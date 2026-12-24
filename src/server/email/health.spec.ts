@@ -112,6 +112,7 @@ import {
   retablissementProuve,
 } from "./health";
 import { SEUIL_ECHECS_CONSECUTIFS, SERIE_VIDE } from "./serie-echecs";
+import { normaliserCibleId } from "@/lib/alertes/cible-id";
 import { MOTIF_ISSUE_INCONNUE, MOTIF_REDIS_INDISPONIBLE } from "@/lib/email/reponse-manuelle-etat";
 
 /**
@@ -163,7 +164,9 @@ beforeEach(() => {
     const cle = `${a.code}:${a.cibleId}`;
     const avant = alertes.get(cle);
     if (avant && !avant.resolue && avant.message === a.message) return null;
-    alertes.set(cle, { ...a, id: cle, resolue: false });
+    // Comme le vrai service : la colonne `cible_id` porte l'identifiant normalisé.
+    const cibleId = a.cibleId === undefined ? undefined : normaliserCibleId(a.cibleId);
+    alertes.set(cle, { ...a, ...(cibleId ? { cibleId } : {}), id: cle, resolue: false });
     return { id: cle };
   });
   alerteFindManyMock.mockImplementation(
@@ -1014,6 +1017,77 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     await verifierSanteEmails();
     expect(alertes.get("b")?.resolue).toBe(true);
     expect(alertes.get("b")?.message).toContain("Rétabli le");
+  });
+
+  /** Alerte « bloquée » déjà ouverte pour la réponse `id`. */
+  const alerteBloquee = (id: string) =>
+    alertes.set(id, {
+      id,
+      code: "reponses_envoi_bloque",
+      cibleId: normaliserCibleId(`submission-reply:${id}`),
+      message: "Envoi en file depuis le 18/11/2026",
+      resolue: false,
+    });
+  const enRetard = (ids: string[], mesureImpossible = false) =>
+    veilleMock.mockResolvedValue({
+      enFileDepuisTrop: ids.map(reponse),
+      perduesCloses: [],
+      interrompuesSansAlerte: [],
+      mesureImpossible,
+      redis: null,
+    });
+
+  it("🔴 r1 repartie, r2 encore bloquée : seule l'alerte de r1 est refermée et datée", async () => {
+    alerteBloquee("r1");
+    alerteBloquee("r2");
+    enRetard(["r2"]);
+    compteurs(0, 0);
+    const r = await verifierSanteEmails();
+    expect(alertes.get("r1")?.resolue).toBe(true);
+    expect(alertes.get("r1")?.message).toContain("Rétabli le");
+    expect(alertes.get("r2")?.resolue).toBe(false);
+    expect(alertes.get("r2")?.message).not.toContain("Rétabli le");
+    expect(r.alertesLevees).toContain("reponses_envoi_bloque");
+    expect(r.alertesResolues).toContain("reponses_envoi_bloque");
+  });
+
+  it.each([
+    ["mesure impossible", ["r2"], true],
+    ["liste au plafond du lot", Array.from({ length: 50 }, (_, i) => `p${i}`), false],
+  ])("%s : aucune alerte « bloquée » n'est refermée", async (_n, ids, impossible) => {
+    alerteBloquee("r1");
+    enRetard(ids as string[], impossible as boolean);
+    compteurs(0, 0);
+    await verifierSanteEmails();
+    expect(alertes.get("r1")?.resolue).toBe(false);
+  });
+
+  it("🔴 issue inconnue écrite PENDANT la fermeture : l'alerte est rouverte", async () => {
+    reponseLueMock
+      .mockResolvedValueOnce({ deliveryStatus: "sent", errorMsg: null })
+      .mockResolvedValue({ deliveryStatus: "failed", errorMsg: MOTIF_ISSUE_INCONNUE });
+    alerteUpdateManyMock.mockResolvedValue({ count: 1 });
+    veilleMock.mockResolvedValue({
+      enFileDepuisTrop: [],
+      perduesCloses: [],
+      interrompuesSansAlerte: [],
+      tracesSansCloture: [reponse("r1")],
+      mesureImpossible: false,
+      redis: null,
+    });
+    compteurs(0, 0);
+    await verifierSanteEmails();
+    expect(alerteUpdateManyMock).toHaveBeenCalledTimes(2);
+    const fermeture = alerteUpdateManyMock.mock.calls[0]?.[0] as { data: { resolueAt: Date } };
+    expect(alerteUpdateManyMock.mock.calls[1]?.[0]).toEqual({
+      where: {
+        code: "reponses_envoi_interrompu",
+        cibleId: normaliserCibleId("submission-reply:r1"),
+        resolue: true,
+        resolueAt: fermeture.data.resolueAt,
+      },
+      data: { resolue: false, resolueAt: null },
+    });
   });
 
   it.each([

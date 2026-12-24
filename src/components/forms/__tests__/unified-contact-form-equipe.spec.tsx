@@ -60,6 +60,16 @@ describe("UnifiedContactForm — props [E1b]", () => {
     expect(screen.getByLabelText(/Société/)).toBeTruthy();
   });
 
+  it("case de consentement : contour des champs du socle, brique une fois cochée, focus visible", () => {
+    render(<UnifiedContactForm />);
+    const classes = document.getElementById("unified-consent")!.className.split(" ");
+    expect(classes).toContain("before:border-border-field");
+    expect(classes).not.toContain("before:border-border");
+    expect(classes).toContain("data-[state=checked]:before:border-terracotta");
+    expect(classes.join(" ")).not.toMatch(/data-\[state=checked\]:before:(?:bg|border)-primary/);
+    expect(classes).toContain("focus-visible:ring-2");
+  });
+
   it("avec champsEquipe : les deux champs existent", () => {
     render(<UnifiedContactForm champsEquipe={{ prenom: "Marie" }} />);
     const siret = screen.getByLabelText("SIRET de votre entreprise (facultatif)");

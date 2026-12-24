@@ -32,6 +32,8 @@ const CLE_WIDGET = "carrieres-widget" as PageRefonte;
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  // Titre ABSOLU : le gabarit racine ajouterait « · Axion-IA.com » une seconde fois.
+  title: { absolute: "Offres d'emploi · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 

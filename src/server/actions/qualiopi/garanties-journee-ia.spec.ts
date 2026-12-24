@@ -24,6 +24,7 @@ const { tx, prisma, emisPartages } = vi.hoisted(() => {
     garantieJourneeIa: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },
     activityLog: { create: vi.fn() },
     $executeRaw: vi.fn(),
+    $queryRaw: vi.fn(),
   };
   const prisma = {
     // Simule le retour arrière : tout avoir « émis » dans une transaction qui échoue disparaît.
@@ -309,7 +310,7 @@ describe("décision, virement, archivage", () => {
       message: "Une facture est adressée à un financeur : à traiter à la main par le dirigeant",
     });
     expect(await va(enregistrerDecisionGarantieJourneeIaAction(remb()))).toMatch(/financeur/);
-    resoudreFacturesGarantie.mockResolvedValueOnce({
+    resoudreFacturesGarantie.mockResolvedValue({
       ok: true,
       factures: [fact("F1", "A", 60000)],
     });
@@ -455,7 +456,7 @@ describe("décision, virement, archivage", () => {
     });
     it("part inatteignable : la transaction est annulée, message sur le TOTAL, rien d'émis", async () => {
       deux();
-      resoudreFacturesGarantie.mockResolvedValueOnce({
+      resoudreFacturesGarantie.mockResolvedValue({
         ok: true,
         factures: [{ ...fact("SO", "SO", 40_000), atteignable: (c: number) => c % 6 !== 3 }],
       });
@@ -816,5 +817,46 @@ describe("décision, virement, archivage", () => {
     );
     expect(tx.garantieJourneeIa.update.mock.calls[0]?.[0].data.archiveLe).toBeInstanceOf(Date);
     expect((tx.garantieJourneeIa as Record<string, unknown>).delete).toBeUndefined();
+  });
+});
+
+describe("remboursement à plusieurs factures : verrou d'un bloc, puis seconde lecture", () => {
+  const AUTRE = "55555555-5555-4555-8555-555555555555";
+  const NOUVELLE = "66666666-6666-4666-8666-666666666666";
+  const remb = () =>
+    form({
+      id: ID,
+      decision: "remboursement",
+      decisionLe: "2026-12-12",
+      montantRembourseEuros: "2000",
+    });
+  const cible = (...factures: ReturnType<typeof fact>[]) => ({ ok: true, factures });
+
+  it("toutes les factures sont verrouillées en UNE requête, avant le premier avoir ; la répartition suit la seconde lecture", async () => {
+    resoudreFacturesGarantie
+      .mockResolvedValueOnce(cible(fact(FACTURE, "F-1", 120_000), fact(AUTRE, "F-2", 120_000)))
+      .mockResolvedValueOnce(cible(fact(FACTURE, "F-1", 120_000), fact(AUTRE, "F-2", 80_000)));
+    expect(await va(enregistrerDecisionGarantieJourneeIaAction(remb()))).toMatch(/ok=decision/);
+    expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
+    const [fragments, ids] = tx.$queryRaw.mock.calls[0] as [TemplateStringsArray, string[]];
+    expect(fragments.join("?")).toMatch(/ORDER BY id\s+FOR UPDATE/);
+    expect(ids).toEqual([FACTURE, AUTRE]);
+    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      genererAvoirFacture.mock.invocationCallOrder[0] as number,
+    );
+    expect(avoirsEmis).toEqual([
+      { factureId: AUTRE, montantTtcCents: 80_000 },
+      { factureId: FACTURE, montantTtcCents: 120_000 },
+    ]);
+  });
+
+  it("une facture apparue hors de l'ensemble verrouillé : refus « recharger la page », aucun avoir", async () => {
+    resoudreFacturesGarantie
+      .mockResolvedValueOnce(cible(fact(FACTURE, "F-1", 240_000)))
+      .mockResolvedValueOnce(cible(fact(FACTURE, "F-1", 240_000), fact(NOUVELLE, "F-3", 120_000)));
+    const r = await va(enregistrerDecisionGarantieJourneeIaAction(remb()));
+    expect(decodeURIComponent(r)).toMatch(/recharger la page/);
+    expect(genererAvoirFacture).not.toHaveBeenCalled();
+    expect(tx.garantieJourneeIa.update).not.toHaveBeenCalled();
   });
 });

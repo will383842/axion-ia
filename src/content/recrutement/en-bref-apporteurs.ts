@@ -27,7 +27,7 @@ export const APPORTEURS_QUESTIONS_LLMS: readonly { question: string; reponse: st
   {
     question: "Comment rejoint-on l'équipe d'Axion-IA.com ?",
     reponse:
-      "Par un dossier de 3 minutes, sans CV, une question par écran. Un e-mail de confirmation, avec un bouton pour réserver un échange de 15 minutes en visio ; si les deux parties poursuivent, un contrat à lire avant de signer.",
+      "Par un dossier de 3 minutes, sans CV, une question par écran. Un e-mail de confirmation, avec un bouton pour réserver un court échange en visio ; si les deux parties poursuivent, un contrat à lire avant de signer.",
   },
   {
     question: "Y a-t-il des frais, un quota ou une exclusivité ?",

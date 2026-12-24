@@ -194,6 +194,15 @@ export interface TotauxFacture {
 }
 
 /**
+ * Arrondit au centime en traitant les négatifs comme les positifs : `Math.round` monte les
+ * demi-centimes vers +∞, et l'avoir d'une facture juste différait alors d'un centime. Jamais -0.
+ */
+export function arrondirCents(n: number): number {
+  const absolu = Math.round(Math.abs(n));
+  return n < 0 && absolu !== 0 ? -absolu : absolu;
+}
+
+/**
  * Calcule les totaux d'une facture : total HT, ventilation de la TVA par taux
  * (base + montant), total TVA et total TTC. La TVA est calculée par GROUPE de
  * taux (somme des bases puis application du taux) — méthode standard.
@@ -218,7 +227,7 @@ export function computeTotauxFacture(
     .map(([tauxPercent, baseHtCents]) => ({
       tauxPercent,
       baseHtCents,
-      montantTvaCents: Math.round((baseHtCents * tauxPercent) / 100),
+      montantTvaCents: arrondirCents((baseHtCents * tauxPercent) / 100),
     }));
 
   const totalTvaCents = ventilation.reduce((sum, v) => sum + v.montantTvaCents, 0);

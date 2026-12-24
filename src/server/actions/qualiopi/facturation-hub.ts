@@ -18,6 +18,7 @@
 
 import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { z } from "zod";
+import type { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { dayKeyInParis } from "@/lib/calendar-grid";
 import {
@@ -44,7 +45,7 @@ import {
   factureCommissionneeParApporteur,
   MESSAGE_AVOIR_COMMISSION,
 } from "@/server/qualiopi/financements/avoir-commission-apporteur";
-import { lirePalierSuivant } from "@/server/qualiopi/devis/palier-suivant";
+import { lirePalierSuivant, motifEcheancierRompu } from "@/server/qualiopi/devis/palier-suivant";
 import { exigerIdccConfirme } from "@/server/qualiopi/financements/blocage-idcc";
 // SSOT du plafond légal (art. L6353-6) : la même constante que `calculerAcompte`
 // applique. Ne pas la recopier en dur ici — c'est ainsi que deux règles divergent.
@@ -62,8 +63,14 @@ import { resoudreDestinataireRelance } from "@/server/qualiopi/financements/rela
 import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import { enqueueEmail } from "@/server/queue/queues";
 import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
+import {
+  factureEteinteParAvoir,
+  factureEteinteSansPaiement,
+  SELECT_FACTURE_LIEE_DEVIS,
+} from "@/server/qualiopi/financements/facture-vivante";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
+import { isRegimeTva, type RegimeTva } from "@/server/qualiopi/legal/tva";
 
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
 const eur = (cents: number): string =>
@@ -153,6 +160,8 @@ const DepuisDevisSchema = z.object({
    * devis MOINS les acomptes déjà facturés (déduits au taux facturé).
    */
   acomptePercent: z.number().int().min(1).max(90).optional(),
+  /** Rang du palier affiché à l'écran (devis à formules). Absent = ancien onglet. */
+  palierRang: z.number().int().positive().optional(),
 });
 
 /**
@@ -235,7 +244,8 @@ export async function genererFactureDepuisDevisAction(
       client: { select: { type: true } },
       facturesFormation: {
         where: { statut: { not: "annulee" }, avoirDeId: null },
-        select: { numero: true, montantHtCents: true, montantTvaCents: true },
+        select: SELECT_FACTURE_LIEE_DEVIS,
+        orderBy: { createdAt: "asc" },
       },
     },
   });
@@ -263,6 +273,25 @@ export async function genererFactureDepuisDevisAction(
     return { error: "Lignes du devis illisibles — corriger le devis." };
   }
 
+  // Une facture non payée et entièrement annulée par avoir ne compte plus : ni dans le palier,
+  // ni dans les acomptes déduits, ni dans le plafond légal.
+  const comptees = devis.facturesFormation.filter((f) => !factureEteinteSansPaiement(f));
+  const totalLignesHtCents = lignesParsed.data.reduce(
+    (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
+    0,
+  );
+  const echeancierRompu = (factures: typeof devis.facturesFormation): string | null =>
+    devisAFormules
+      ? motifEcheancierRompu({
+          offre: devis.offre,
+          formuleRetenue: devis.formuleRetenue,
+          totalHtCents: totalLignesHtCents,
+          factures,
+        })
+      : null;
+  const rompu = echeancierRompu(devis.facturesFormation);
+  if (rompu !== null) return { error: rompu };
+
   // Devis à formules — l'acompte suit l'échéancier du devis, au centime près : même palier,
   // même montant que celui imprimé (`echeancierPhases`), jamais un % libre.
   let montantAcompteHtCents: number | undefined;
@@ -270,13 +299,21 @@ export async function genererFactureDepuisDevisAction(
     const lecture = lirePalierSuivant({
       offre: devis.offre,
       formuleRetenue: devis.formuleRetenue,
-      totalHtCents: lignesParsed.data.reduce(
-        (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
-        0,
-      ),
-      nbFacturesEmises: devis.facturesFormation.length,
+      totalHtCents: totalLignesHtCents,
+      nbFacturesEmises: comptees.length,
     });
     if (!lecture.ok) return { error: lecture.motif };
+    // Écran périmé : deux paliers peuvent porter le même pourcentage, seul le rang les distingue.
+    // Lu sur les mêmes factures que l'empreinte relue sous verrou dans `avant`.
+    const rangAffiche = parsed.data.palierRang;
+    if (rangAffiche !== undefined && lecture.palier !== null) {
+      const p = lecture.palier;
+      if (p.rang !== rangAffiche) {
+        return {
+          error: `Facturation refusée : le palier affiché (${rangAffiche}) n'est plus le palier suivant de l'échéancier (${p.rang}/${p.nbPaliers} — ${p.libelle}) : rechargez la page avant de facturer.`,
+        };
+      }
+    }
     // Le « solde » ne saute pas les paliers intermédiaires : tant que le palier suivant n'est
     // pas le dernier, il faut facturer l'acompte correspondant.
     if (
@@ -307,7 +344,7 @@ export async function genererFactureDepuisDevisAction(
   }
 
   // Taux effectivement facturé sur chaque facture liée (le régime a pu évoluer).
-  const facturesLiees = devis.facturesFormation.map((f) => ({
+  const facturesLiees = comptees.map((f) => ({
     numero: f.numero,
     montantHtCents: f.montantHtCents,
     tauxEffectifPercent:
@@ -389,10 +426,7 @@ export async function genererFactureDepuisDevisAction(
       (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
       0,
     );
-    const dejaFactureHtCents = devis.facturesFormation.reduce(
-      (acc, f) => acc + f.montantHtCents,
-      0,
-    );
+    const dejaFactureHtCents = comptees.reduce((acc, f) => acc + f.montantHtCents, 0);
     const plafondHtCents = Math.floor((totalHtCents * PLAFOND_ACOMPTE_PARTICULIER_PCT) / 100);
     const demandeHtCents =
       montantAcompteHtCents ?? Math.round((totalHtCents * parsed.data.acomptePercent) / 100);
@@ -415,14 +449,42 @@ export async function genererFactureDepuisDevisAction(
   });
   if (!plan.ok) return { error: plan.erreur };
 
-  try {
-    const result = await genererFactureLibre({
-      clientId: devis.clientId,
-      activite: devis.activite,
-      lignes: plan.lignes,
-      devisId: devis.id,
-      ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+  // Le calcul ci-dessus a lu les factures hors transaction : on les reverrouille et on les relit
+  // juste avant de créer, pour que deux demandes simultanées ne facturent pas deux fois.
+  const empreinte = (factures: ReadonlyArray<{ id: string; montantHtCents: number }>): string =>
+    factures
+      .map((f) => `${f.id}:${f.montantHtCents}`)
+      .sort()
+      .join("|");
+  const vues = empreinte(comptees);
+  const avant = async (tx: Prisma.TransactionClient): Promise<void> => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`facturation-devis:${devis.id}`}))`;
+    await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE devis_id = ${devis.id}::uuid ORDER BY id FOR UPDATE`;
+    const relues = await tx.factureFormation.findMany({
+      where: { devisId: devis.id, statut: { not: "annulee" }, avoirDeId: null },
+      select: SELECT_FACTURE_LIEE_DEVIS,
+      orderBy: { createdAt: "asc" },
     });
+    if (empreinte(relues.filter((f) => !factureEteinteSansPaiement(f))) !== vues) {
+      throw new Error(
+        "Les factures de ce devis viennent de changer : rechargez la page avant de facturer.",
+      );
+    }
+    const rompuDepuis = echeancierRompu(relues);
+    if (rompuDepuis !== null) throw new Error(rompuDepuis);
+  };
+
+  try {
+    const result = await genererFactureLibre(
+      {
+        clientId: devis.clientId,
+        activite: devis.activite,
+        lignes: plan.lignes,
+        devisId: devis.id,
+        ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+      },
+      { avant },
+    );
     await logQualiopiActivity({
       action: plan.estAcompte ? "facturation.devis.facturer_acompte" : "facturation.devis.facturer",
       targetType: "Devis",
@@ -504,6 +566,7 @@ export async function genererAvoirAction(
         montantPartielHtCents: parsed.data.montantPartielHtCents ?? null,
         confirmerReprise: parsed.data.confirmerReprise === true,
         gesteCommercial: parsed.data.gesteCommercial === true,
+        soldeeParAvoir: result.soldeeParAvoir,
       },
       session,
     });
@@ -852,6 +915,7 @@ const ImportHistoriqueSchema = z.object({
         montantTtcCents: z.number().int().optional(),
         statut: z.enum(["emise", "payee"]),
         activite: ActiviteSchema.optional(),
+        regimeTva: z.custom<RegimeTva>(isRegimeTva).optional(),
       }),
     )
     .min(1)
@@ -899,6 +963,19 @@ export async function importerFacturesHistoriqueAction(
     };
   }
 
+  // Un régime sans TVA contredit une pièce qui en porte une (avoirs compris).
+  const contradictoire = parsed.data.factures.find(
+    (f) =>
+      f.regimeTva !== undefined &&
+      f.regimeTva !== "assujetti" &&
+      (f.montantTtcCents ?? f.montantHtCents) !== f.montantHtCents,
+  );
+  if (contradictoire !== undefined) {
+    return {
+      error: `Facture « ${contradictoire.numero} » : le régime de TVA indiqué est sans TVA, mais le TTC diffère du HT — corriger le fichier d'import.`,
+    };
+  }
+
   let importees = 0;
   let ignorees = 0;
   for (const f of parsed.data.factures) {
@@ -908,6 +985,8 @@ export async function importerFacturesHistoriqueAction(
           numero: f.numero,
           estImportee: true,
           ...(f.activite !== undefined ? { activite: f.activite } : {}),
+          // Constat d'une pièce passée, pas une émission : enregistré tel quel, sans `regimeTvaApplique`.
+          ...(f.regimeTva !== undefined ? { regimeTva: f.regimeTva } : {}),
           destinataire: "entreprise",
           destinataireNom: f.clientNom,
           montantHtCents: f.montantHtCents,
@@ -1103,6 +1182,7 @@ export async function envoyerRelanceAction(
       statut: true,
       avoirDeId: true,
       montantHtCents: true,
+      montantTvaCents: true,
       montantTtcCents: true,
       echeanceAt: true,
       destinataire: true,
@@ -1133,7 +1213,14 @@ export async function envoyerRelanceAction(
         },
       },
       payments: { select: { amountCents: true, status: true } },
-      avoirs: { select: { montantHtCents: true, montantTtcCents: true, statut: true } },
+      avoirs: {
+        select: {
+          montantHtCents: true,
+          montantTvaCents: true,
+          montantTtcCents: true,
+          statut: true,
+        },
+      },
     },
   });
   if (facture === null) return { error: "Facture introuvable." };
@@ -1179,7 +1266,7 @@ export async function envoyerRelanceAction(
     payments: facture.payments,
     avoirs: facture.avoirs,
   });
-  if (resteDuCents <= 0) {
+  if (resteDuCents <= 0 || factureEteinteParAvoir(facture)) {
     return {
       error: `La facture ${facture.numero} est soldée (reste dû nul) : aucune relance à envoyer. Marquez cette proposition « ignorée ».`,
     };
