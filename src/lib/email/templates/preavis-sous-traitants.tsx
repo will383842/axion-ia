@@ -104,7 +104,7 @@ export function PreavisSousTraitantsEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        À partir du <strong>{dateEffet}</strong>, avec votre accord oral au début de chaque
+        Bonjour, à partir du <strong>{dateEffet}</strong>, avec votre accord oral au début de chaque
         visioconférence Google Meet, le son peut être enregistré. Il est transcrit, et un compte
         rendu est rédigé, par <strong>OpenAI, LLC</strong> (États-Unis, clauses contractuelles
         types), sous-traitant déjà listé sur notre{" "}
@@ -118,9 +118,9 @@ export function PreavisSousTraitantsEmail({
       </Text>
 
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour, nous vous prévenons {DELAI_PREAVIS_JOURS} jours à l&apos;avance parce que vous
-        travaillez déjà avec nous. Ce compte rendu nous sert à préparer la suite de vos projets
-        (proposition, devis, questions à vous poser) sans rien oublier de ce que vous nous avez dit.
+        Nous vous prévenons {DELAI_PREAVIS_JOURS} jours à l&apos;avance parce que vous travaillez
+        déjà avec nous. Ce compte rendu nous sert à préparer la suite de vos projets (proposition,
+        devis, questions à vous poser) sans rien oublier de ce que vous nous avez dit.
       </Text>
 
       <Text style={emailStyles.paragraphStyle}>

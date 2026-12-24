@@ -115,7 +115,6 @@ describe("garde de source", () => {
     "questionnaire-avant-audit.tsx",
     "questionnaire-relance-equipe.tsx",
     "rappel-confirme.tsx",
-    "visio-email-suivi.tsx",
     "vivier-information.tsx",
   ]);
 
