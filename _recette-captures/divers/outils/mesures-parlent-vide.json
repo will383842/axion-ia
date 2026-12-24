@@ -1,0 +1,116 @@
+[
+  {
+    "nom": "parlent--vide-apercu",
+    "chemin": "/fr/ils-parlent-de-nous",
+    "largeur": "pc-1440",
+    "fichier": "parlent--vide-apercu--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/ils-parlent-de-nous",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Ils parlent de nous."],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["CollectionPage", "ItemList", "Organization", "BreadcrumbList", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Ils parlent de nous : presse, vidéos, podcasts · Axion-IA.com",
+    "motsMain": 215,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2792
+  },
+  {
+    "nom": "parlent--vide-apercu",
+    "chemin": "/fr/ils-parlent-de-nous",
+    "largeur": "mobile-390",
+    "fichier": "parlent--vide-apercu--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/ils-parlent-de-nous",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Ils parlent de nous."],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["CollectionPage", "ItemList", "Organization", "BreadcrumbList", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Ils parlent de nous : presse, vidéos, podcasts · Axion-IA.com",
+    "motsMain": 215,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 4076
+  }
+]

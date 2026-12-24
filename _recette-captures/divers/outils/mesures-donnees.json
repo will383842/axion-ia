@@ -1,0 +1,4584 @@
+[
+  {
+    "nom": "presse--normal",
+    "chemin": "/fr/presse",
+    "largeur": "pc-1440",
+    "fichier": "presse--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Salle de presse Axion-IA.com."],
+    "imagesCassees": [],
+    "images": 19,
+    "svgMain": 0,
+    "imagesMain": 17,
+    "cible": {
+      "l": 24,
+      "h": 24,
+      "t": "BUTTON",
+      "z": "main",
+      "c": "relative grid h-6 w-6 shrink-0 place-ite"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 24,
+        "h": 24,
+        "t": "BUTTON",
+        "z": "main",
+        "c": "relative grid h-6 w-6 shrink-0 place-ite"
+      },
+      {
+        "l": 255,
+        "h": 26,
+        "t": "Ajouter des détails (facultatif)",
+        "z": "main",
+        "c": "group text-fg-soft hover:text-terracotta"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": [
+      "CollectionPage",
+      "Person",
+      "ImageObject",
+      "BreadcrumbList",
+      "Organization",
+      "WebSite"
+    ],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Salle de presse Axion-IA.com : faits, communiqués, contact",
+    "motsMain": 1223,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "st le fondateur et dirigeant d'Axion-IA.com, start-up française. Après plus de trente ans de direc"
+      },
+      {
+        "mot": "effectif de l'équipe",
+        "zone": "main",
+        "contexte": "Non préciséTPE — 1 à 19PME — 20 à 250Plus de 250 personnes Secteur d'activité Timing souhaitéNon précis"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 11427
+  },
+  {
+    "nom": "presse--normal",
+    "chemin": "/fr/presse",
+    "largeur": "mobile-390",
+    "fichier": "presse--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["li.pr-fait fort", "b.", "span.t", "li.pr-fait", "span.ic"],
+    "h1": ["Salle de presse Axion-IA.com."],
+    "imagesCassees": [],
+    "images": 19,
+    "svgMain": 0,
+    "imagesMain": 17,
+    "cible": {
+      "l": 24,
+      "h": 24,
+      "t": "BUTTON",
+      "z": "main",
+      "c": "relative grid h-6 w-6 shrink-0 place-ite"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 24,
+        "h": 24,
+        "t": "BUTTON",
+        "z": "main",
+        "c": "relative grid h-6 w-6 shrink-0 place-ite"
+      },
+      {
+        "l": 255,
+        "h": 26,
+        "t": "Ajouter des détails (facultatif)",
+        "z": "main",
+        "c": "group text-fg-soft hover:text-terracotta"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": [
+      "CollectionPage",
+      "Person",
+      "ImageObject",
+      "BreadcrumbList",
+      "Organization",
+      "WebSite"
+    ],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Salle de presse Axion-IA.com : faits, communiqués, contact",
+    "motsMain": 1223,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "st le fondateur et dirigeant d'Axion-IA.com, start-up française. Après plus de trente ans de direc"
+      },
+      {
+        "mot": "effectif de l'équipe",
+        "zone": "main",
+        "contexte": "Non préciséTPE — 1 à 19PME — 20 à 250Plus de 250 personnes Secteur d'activité Timing souhaitéNon précis"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 15958
+  },
+  {
+    "nom": "presse-communique--normal-texte",
+    "chemin": "/fr/presse/communique-fictif-texte",
+    "largeur": "pc-1440",
+    "fichier": "presse-communique--normal-texte--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse/communique-fictif-texte",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Communiqué fictif : un atelier d’essai pour les artisans de Villexemple"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["WebPage", "NewsArticle", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Communiqué fictif : un atelier d’essai pour… · Communiqué",
+    "motsMain": 301,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2988
+  },
+  {
+    "nom": "presse-communique--normal-texte",
+    "chemin": "/fr/presse/communique-fictif-texte",
+    "largeur": "mobile-390",
+    "fichier": "presse-communique--normal-texte--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse/communique-fictif-texte",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Communiqué fictif : un atelier d’essai pour les artisans de Villexemple"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["WebPage", "NewsArticle", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Communiqué fictif : un atelier d’essai pour… · Communiqué",
+    "motsMain": 301,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 5320
+  },
+  {
+    "nom": "presse-communique--normal-pdf",
+    "chemin": "/fr/presse/communique-fictif-pdf",
+    "largeur": "pc-1440",
+    "fichier": "presse-communique--normal-pdf--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse/communique-fictif-pdf",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Loading plugin data from 'http://localhost:3000/api/presse/communique/00000000-0000-4000-8000-000000000102#view=FitH&toolbar=1' violates the following Content Security Policy directive: \"object-src 'none'\". The action has been blocked. @ http://localhost:3000/"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Communiqué fictif en PDF"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["WebPage", "NewsArticle", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Communiqué fictif en PDF · Communiqué",
+    "motsMain": 165,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3351
+  },
+  {
+    "nom": "presse-communique--normal-pdf",
+    "chemin": "/fr/presse/communique-fictif-pdf",
+    "largeur": "mobile-390",
+    "fichier": "presse-communique--normal-pdf--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse/communique-fictif-pdf",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Loading plugin data from 'http://localhost:3000/api/presse/communique/00000000-0000-4000-8000-000000000102#view=FitH&toolbar=1' violates the following Content Security Policy directive: \"object-src 'none'\". The action has been blocked. @ http://localhost:3000/"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Communiqué fictif en PDF"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["WebPage", "NewsArticle", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Communiqué fictif en PDF · Communiqué",
+    "motsMain": 165,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 4884
+  },
+  {
+    "nom": "presse-communique--erreur-inconnu",
+    "chemin": "/fr/presse/communique-inconnu",
+    "largeur": "pc-1440",
+    "fichier": "presse-communique--erreur-inconnu--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/presse/communique-inconnu",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/presse/communique-inconnu"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 509,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2037
+  },
+  {
+    "nom": "presse-communique--erreur-inconnu",
+    "chemin": "/fr/presse/communique-inconnu",
+    "largeur": "mobile-390",
+    "fichier": "presse-communique--erreur-inconnu--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/presse/communique-inconnu",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/presse/communique-inconnu"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 245,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3284
+  },
+  {
+    "nom": "presse-communique--retire",
+    "chemin": "/fr/presse/methode-axionia-quatre-etapes",
+    "largeur": "pc-1440",
+    "fichier": "presse-communique--retire--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Salle de presse Axion-IA.com."],
+    "imagesCassees": [],
+    "images": 19,
+    "svgMain": 0,
+    "imagesMain": 17,
+    "cible": {
+      "l": 24,
+      "h": 24,
+      "t": "BUTTON",
+      "z": "main",
+      "c": "relative grid h-6 w-6 shrink-0 place-ite"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 24,
+        "h": 24,
+        "t": "BUTTON",
+        "z": "main",
+        "c": "relative grid h-6 w-6 shrink-0 place-ite"
+      },
+      {
+        "l": 255,
+        "h": 26,
+        "t": "Ajouter des détails (facultatif)",
+        "z": "main",
+        "c": "group text-fg-soft hover:text-terracotta"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": [
+      "CollectionPage",
+      "Person",
+      "ImageObject",
+      "BreadcrumbList",
+      "Organization",
+      "WebSite"
+    ],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Salle de presse Axion-IA.com : faits, communiqués, contact",
+    "motsMain": 1223,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "st le fondateur et dirigeant d'Axion-IA.com, start-up française. Après plus de trente ans de direc"
+      },
+      {
+        "mot": "effectif de l'équipe",
+        "zone": "main",
+        "contexte": "Non préciséTPE — 1 à 19PME — 20 à 250Plus de 250 personnes Secteur d'activité Timing souhaitéNon précis"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 11427
+  },
+  {
+    "nom": "presse-communique--retire",
+    "chemin": "/fr/presse/methode-axionia-quatre-etapes",
+    "largeur": "mobile-390",
+    "fichier": "presse-communique--retire--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["li.pr-fait fort", "b.", "span.t", "li.pr-fait", "span.ic"],
+    "h1": ["Salle de presse Axion-IA.com."],
+    "imagesCassees": [],
+    "images": 19,
+    "svgMain": 0,
+    "imagesMain": 17,
+    "cible": {
+      "l": 24,
+      "h": 24,
+      "t": "BUTTON",
+      "z": "main",
+      "c": "relative grid h-6 w-6 shrink-0 place-ite"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 24,
+        "h": 24,
+        "t": "BUTTON",
+        "z": "main",
+        "c": "relative grid h-6 w-6 shrink-0 place-ite"
+      },
+      {
+        "l": 255,
+        "h": 26,
+        "t": "Ajouter des détails (facultatif)",
+        "z": "main",
+        "c": "group text-fg-soft hover:text-terracotta"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": [
+      "CollectionPage",
+      "Person",
+      "ImageObject",
+      "BreadcrumbList",
+      "Organization",
+      "WebSite"
+    ],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Salle de presse Axion-IA.com : faits, communiqués, contact",
+    "motsMain": 1223,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "st le fondateur et dirigeant d'Axion-IA.com, start-up française. Après plus de trente ans de direc"
+      },
+      {
+        "mot": "effectif de l'équipe",
+        "zone": "main",
+        "contexte": "Non préciséTPE — 1 à 19PME — 20 à 250Plus de 250 personnes Secteur d'activité Timing souhaitéNon précis"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 15958
+  },
+  {
+    "nom": "attestation--normal-valide",
+    "chemin": "/fr/verifier-attestation/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "largeur": "pc-1440",
+    "fichier": "attestation--normal-valide--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/verifier-attestation/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 83,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 1987
+  },
+  {
+    "nom": "attestation--normal-valide",
+    "chemin": "/fr/verifier-attestation/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "largeur": "mobile-390",
+    "fichier": "attestation--normal-valide--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/verifier-attestation/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 83,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3507
+  },
+  {
+    "nom": "attestation--normal-remplacee",
+    "chemin": "/fr/verifier-attestation/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "largeur": "pc-1440",
+    "fichier": "attestation--normal-remplacee--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/verifier-attestation/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 93,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2268
+  },
+  {
+    "nom": "attestation--normal-remplacee",
+    "chemin": "/fr/verifier-attestation/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "largeur": "mobile-390",
+    "fichier": "attestation--normal-remplacee--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/verifier-attestation/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 93,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3717
+  },
+  {
+    "nom": "attestation--normal-annulee",
+    "chemin": "/fr/verifier-attestation/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "largeur": "pc-1440",
+    "fichier": "attestation--normal-annulee--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/verifier-attestation/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 122,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2316
+  },
+  {
+    "nom": "attestation--normal-annulee",
+    "chemin": "/fr/verifier-attestation/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "largeur": "mobile-390",
+    "fichier": "attestation--normal-annulee--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/verifier-attestation/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 122,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3838
+  },
+  {
+    "nom": "attestation--erreur-introuvable",
+    "chemin": "/fr/verifier-attestation/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "largeur": "pc-1440",
+    "fichier": "attestation--erreur-introuvable--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/verifier-attestation/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/verifier-attestation/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 67,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 1887
+  },
+  {
+    "nom": "attestation--erreur-introuvable",
+    "chemin": "/fr/verifier-attestation/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "largeur": "mobile-390",
+    "fichier": "attestation--erreur-introuvable--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/verifier-attestation/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/verifier-attestation/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 67,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3189
+  },
+  {
+    "nom": "attestation--erreur-jeton-invalide",
+    "chemin": "/fr/verifier-attestation/pas-un-jeton",
+    "largeur": "pc-1440",
+    "fichier": "attestation--erreur-jeton-invalide--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/verifier-attestation/pas-un-jeton",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/verifier-attestation/pas-un-jeton"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 67,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 1887
+  },
+  {
+    "nom": "attestation--erreur-jeton-invalide",
+    "chemin": "/fr/verifier-attestation/pas-un-jeton",
+    "largeur": "mobile-390",
+    "fichier": "attestation--erreur-jeton-invalide--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/verifier-attestation/pas-un-jeton",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/verifier-attestation/pas-un-jeton"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Vérification de document"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 1,
+    "imagesMain": 1,
+    "cible": {
+      "l": 76,
+      "h": 44,
+      "t": "Nous écrire",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Vérifier une attestation · Axion-IA.com",
+    "motsMain": 67,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3189
+  },
+  {
+    "nom": "gabarit-analyse--normal",
+    "chemin": "/fr/blog/apercu-gabarit/analyse",
+    "largeur": "pc-1440",
+    "fichier": "gabarit-analyse--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/analyse",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 757,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 6793
+  },
+  {
+    "nom": "gabarit-analyse--normal",
+    "chemin": "/fr/blog/apercu-gabarit/analyse",
+    "largeur": "mobile-390",
+    "fichier": "gabarit-analyse--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/analyse",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["table.", "caption.", "thead.", "tr.", "th."],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 757,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 8737
+  },
+  {
+    "nom": "gabarit-guide--normal",
+    "chemin": "/fr/blog/apercu-gabarit/guide",
+    "largeur": "pc-1440",
+    "fichier": "gabarit-guide--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/guide",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 758,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 6793
+  },
+  {
+    "nom": "gabarit-guide--normal",
+    "chemin": "/fr/blog/apercu-gabarit/guide",
+    "largeur": "mobile-390",
+    "fichier": "gabarit-guide--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/guide",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["table.", "caption.", "thead.", "tr.", "th."],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 758,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 8737
+  },
+  {
+    "nom": "gabarit-comparatif--normal",
+    "chemin": "/fr/blog/apercu-gabarit/comparatif",
+    "largeur": "pc-1440",
+    "fichier": "gabarit-comparatif--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/comparatif",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 796,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 7121
+  },
+  {
+    "nom": "gabarit-comparatif--normal",
+    "chemin": "/fr/blog/apercu-gabarit/comparatif",
+    "largeur": "mobile-390",
+    "fichier": "gabarit-comparatif--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/comparatif",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["table.", "caption.", "thead.", "tr.", "th."],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 796,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 8961
+  },
+  {
+    "nom": "gabarit-selection--normal",
+    "chemin": "/fr/blog/apercu-gabarit/selection",
+    "largeur": "pc-1440",
+    "fichier": "gabarit-selection--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/selection",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 770,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 7141
+  },
+  {
+    "nom": "gabarit-selection--normal",
+    "chemin": "/fr/blog/apercu-gabarit/selection",
+    "largeur": "mobile-390",
+    "fichier": "gabarit-selection--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/selection",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["table.", "caption.", "thead.", "tr.", "th."],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 770,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 8989
+  },
+  {
+    "nom": "gabarit-cas--normal",
+    "chemin": "/fr/blog/apercu-gabarit/cas",
+    "largeur": "pc-1440",
+    "fichier": "gabarit-cas--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/cas",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 768,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 7045
+  },
+  {
+    "nom": "gabarit-cas--normal",
+    "chemin": "/fr/blog/apercu-gabarit/cas",
+    "largeur": "mobile-390",
+    "fichier": "gabarit-cas--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/cas",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["table.", "caption.", "thead.", "tr.", "th."],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 768,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 8945
+  },
+  {
+    "nom": "gabarit-definition--normal",
+    "chemin": "/fr/blog/apercu-gabarit/definition",
+    "largeur": "pc-1440",
+    "fichier": "gabarit-definition--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/definition",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 759,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 6837
+  },
+  {
+    "nom": "gabarit-definition--normal",
+    "chemin": "/fr/blog/apercu-gabarit/definition",
+    "largeur": "mobile-390",
+    "fichier": "gabarit-definition--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/definition",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["table.", "caption.", "thead.", "tr.", "th."],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 759,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 8737
+  },
+  {
+    "nom": "gabarit-faq--normal",
+    "chemin": "/fr/blog/apercu-gabarit/faq",
+    "largeur": "pc-1440",
+    "fichier": "gabarit-faq--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/faq",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 749,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 7092
+  },
+  {
+    "nom": "gabarit-faq--normal",
+    "chemin": "/fr/blog/apercu-gabarit/faq",
+    "largeur": "mobile-390",
+    "fichier": "gabarit-faq--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/faq",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["table.", "caption.", "thead.", "tr.", "th."],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 749,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 8936
+  },
+  {
+    "nom": "gabarit-chiffres--normal",
+    "chemin": "/fr/blog/apercu-gabarit/chiffres",
+    "largeur": "pc-1440",
+    "fichier": "gabarit-chiffres--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/chiffres",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 760,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 6837
+  },
+  {
+    "nom": "gabarit-chiffres--normal",
+    "chemin": "/fr/blog/apercu-gabarit/chiffres",
+    "largeur": "mobile-390",
+    "fichier": "gabarit-chiffres--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/apercu-gabarit/chiffres",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["table.", "caption.", "thead.", "tr.", "th."],
+    "h1": ["Comment une petite équipe gagne du temps avec l'IA"],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 59,
+      "h": 24,
+      "t": "LinkedIn\n↗",
+      "z": "main",
+      "c": "text-primary hover:text-terracotta-deep "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 59,
+        "h": 24,
+        "t": "LinkedIn\n↗",
+        "z": "main",
+        "c": "text-primary hover:text-terracotta-deep "
+      },
+      {
+        "l": 136,
+        "h": 36,
+        "t": "Copier le lien",
+        "z": "main",
+        "c": "border-border text-fg-soft hover:border-"
+      },
+      {
+        "l": 63,
+        "h": 41,
+        "t": "X",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 111,
+        "h": 41,
+        "t": "LinkedIn",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      },
+      {
+        "l": 97,
+        "h": 41,
+        "t": "E-mail",
+        "z": "main",
+        "c": "inline-flex items-center gap-2 rounded-f"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["BreadcrumbList", "ItemList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 760,
+    "mots": [
+      {
+        "mot": "certifié",
+        "zone": "main",
+        "contexte": "10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses actions de formation (démarch"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "ion-IA.com Publié le 10 mars 2026 LinkedIn ↗ Axion-IA prépare la certification qualité de ses acti"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 8737
+  },
+  {
+    "nom": "gabarit--erreur-inconnu",
+    "chemin": "/fr/blog/apercu-gabarit/gabarit-inconnu",
+    "largeur": "pc-1440",
+    "fichier": "gabarit--erreur-inconnu--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/blog/apercu-gabarit/gabarit-inconnu",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/blog/apercu-gabarit/gabarit-inconnu"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 509,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2037
+  },
+  {
+    "nom": "gabarit--erreur-inconnu",
+    "chemin": "/fr/blog/apercu-gabarit/gabarit-inconnu",
+    "largeur": "mobile-390",
+    "fichier": "gabarit--erreur-inconnu--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/blog/apercu-gabarit/gabarit-inconnu",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/blog/apercu-gabarit/gabarit-inconnu"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 245,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Aperçu de gabarit · Axion-IA.com",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3284
+  },
+  {
+    "nom": "actualite--normal-complete",
+    "chemin": "/fr/actualites/actualite-fictive-complete",
+    "largeur": "pc-1440",
+    "fichier": "actualite--normal-complete--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/actualites/actualite-fictive-complete",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Brève fictive : un outil d’essai relit les devis avant l’envoi"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["NewsArticle", "BreadcrumbList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Brève fictive : un outil d’essai relit les devis avant l’envoi",
+    "motsMain": 353,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 4335
+  },
+  {
+    "nom": "actualite--normal-complete",
+    "chemin": "/fr/actualites/actualite-fictive-complete",
+    "largeur": "mobile-390",
+    "fichier": "actualite--normal-complete--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/actualites/actualite-fictive-complete",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Brève fictive : un outil d’essai relit les devis avant l’envoi"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["NewsArticle", "BreadcrumbList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Brève fictive : un outil d’essai relit les devis avant l’envoi",
+    "motsMain": 353,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 6099
+  },
+  {
+    "nom": "actualite--normal-minimale",
+    "chemin": "/fr/actualites/actualite-fictive-minimale",
+    "largeur": "pc-1440",
+    "fichier": "actualite--normal-minimale--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/actualites/actualite-fictive-minimale",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Brève fictive sans source ni photo"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["NewsArticle", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Brève fictive sans source ni photo · Axion-IA.com",
+    "motsMain": 122,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2776
+  },
+  {
+    "nom": "actualite--normal-minimale",
+    "chemin": "/fr/actualites/actualite-fictive-minimale",
+    "largeur": "mobile-390",
+    "fichier": "actualite--normal-minimale--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/actualites/actualite-fictive-minimale",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Brève fictive sans source ni photo"],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["NewsArticle", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Brève fictive sans source ni photo · Axion-IA.com",
+    "motsMain": 122,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3821
+  },
+  {
+    "nom": "actualite--retiree",
+    "chemin": "/fr/actualites/actualite-fictive-retiree",
+    "largeur": "pc-1440",
+    "fichier": "actualite--retiree--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/actualites/actualite-fictive-retiree",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [
+      "circle.[object SVGAnimatedString]",
+      "circle.[object SVGAnimatedString]",
+      "circle.[object SVGAnimatedString]"
+    ],
+    "h1": ["Brève fictive retirée"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 289,
+      "h": 48,
+      "t": "Voir les actualités récentes →",
+      "z": "main",
+      "c": "inline-flex items-center justify-center "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow | noindex, nofollow",
+    "titre": "Brève fictive retirée · Ressource retirée · Axion-IA.com",
+    "motsMain": 46,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 1622
+  },
+  {
+    "nom": "actualite--retiree",
+    "chemin": "/fr/actualites/actualite-fictive-retiree",
+    "largeur": "mobile-390",
+    "fichier": "actualite--retiree--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/actualites/actualite-fictive-retiree",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Brève fictive retirée"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 289,
+      "h": 48,
+      "t": "Voir les actualités récentes →",
+      "z": "main",
+      "c": "inline-flex items-center justify-center "
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": false,
+    "robots": "noindex, nofollow | noindex, nofollow",
+    "titre": "Brève fictive retirée · Ressource retirée · Axion-IA.com",
+    "motsMain": 46,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2795
+  },
+  {
+    "nom": "actualite--erreur-inconnue",
+    "chemin": "/fr/actualites/actualite-inconnue",
+    "largeur": "pc-1440",
+    "fichier": "actualite--erreur-inconnue--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/actualites/actualite-inconnue",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/actualites/actualite-inconnue"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 509,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2037
+  },
+  {
+    "nom": "actualite--erreur-inconnue",
+    "chemin": "/fr/actualites/actualite-inconnue",
+    "largeur": "mobile-390",
+    "fichier": "actualite--erreur-inconnue--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/actualites/actualite-inconnue",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/actualites/actualite-inconnue"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 245,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3284
+  },
+  {
+    "nom": "offre--normal-complete",
+    "chemin": "/fr/carrieres/offre-fictive-animation",
+    "largeur": "pc-1440",
+    "fichier": "offre--normal-complete--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/offre-fictive-animation",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [
+      "li:nth-child(1) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(2) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.29 (foreground color: #99472a, background color: #8c3010, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(3) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). "
+    ],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Chargé·e d’ateliers (offre fictive)"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["JobPosting", "WebPage", "BreadcrumbList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Chargé·e d’ateliers (offre fictive) · Axion-IA.com",
+    "motsMain": 524,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "de l’IA Qui est Axion-IA.com ? Axion-IA.com, startup tech IA qui accompagne les entreprises sur l"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 4930
+  },
+  {
+    "nom": "offre--normal-complete",
+    "chemin": "/fr/carrieres/offre-fictive-animation",
+    "largeur": "mobile-390",
+    "fichier": "offre--normal-complete--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/offre-fictive-animation",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [
+      "li:nth-child(1) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(2) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.29 (foreground color: #99472a, background color: #8c3010, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(3) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). "
+    ],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Chargé·e d’ateliers (offre fictive)"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["JobPosting", "WebPage", "BreadcrumbList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Chargé·e d’ateliers (offre fictive) · Axion-IA.com",
+    "motsMain": 524,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "de l’IA Qui est Axion-IA.com ? Axion-IA.com, startup tech IA qui accompagne les entreprises sur l"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 7725
+  },
+  {
+    "nom": "offre--normal-minimale",
+    "chemin": "/fr/carrieres/offre-fictive-developpement",
+    "largeur": "pc-1440",
+    "fichier": "offre--normal-minimale--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/offre-fictive-developpement",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [
+      "li:nth-child(1) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(2) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.29 (foreground color: #99472a, background color: #8c3010, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(3) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). "
+    ],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Développeur·euse web (offre fictive)"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["JobPosting", "WebPage", "BreadcrumbList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Développeur·euse web (offre fictive) · Axion-IA.com",
+    "motsMain": 435,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "de l’IA Qui est Axion-IA.com ? Axion-IA.com, startup tech IA qui accompagne les entreprises sur l"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 4144
+  },
+  {
+    "nom": "offre--normal-minimale",
+    "chemin": "/fr/carrieres/offre-fictive-developpement",
+    "largeur": "mobile-390",
+    "fichier": "offre--normal-minimale--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/offre-fictive-developpement",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [
+      "li:nth-child(1) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(2) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.29 (foreground color: #99472a, background color: #8c3010, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(3) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). "
+    ],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Développeur·euse web (offre fictive)"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["JobPosting", "WebPage", "BreadcrumbList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Développeur·euse web (offre fictive) · Axion-IA.com",
+    "motsMain": 435,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "de l’IA Qui est Axion-IA.com ? Axion-IA.com, startup tech IA qui accompagne les entreprises sur l"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 6844
+  },
+  {
+    "nom": "offre--pourvue",
+    "chemin": "/fr/carrieres/offre-fictive-pourvue",
+    "largeur": "pc-1440",
+    "fichier": "offre--pourvue--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/offre-fictive-pourvue",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [
+      "li:nth-child(1) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(2) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.29 (foreground color: #99472a, background color: #8c3010, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(3) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). "
+    ],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Assistant·e de gestion (offre fictive pourvue)"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["WebPage", "BreadcrumbList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, follow",
+    "titre": "Assistant·e de gestion (offre fictive pourvue)",
+    "motsMain": 406,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "de l’IA Qui est Axion-IA.com ? Axion-IA.com, startup tech IA qui accompagne les entreprises sur l"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3733
+  },
+  {
+    "nom": "offre--pourvue",
+    "chemin": "/fr/carrieres/offre-fictive-pourvue",
+    "largeur": "mobile-390",
+    "fichier": "offre--pourvue--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/offre-fictive-pourvue",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [
+      "li:nth-child(1) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(2) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.29 (foreground color: #99472a, background color: #8c3010, font size: 78.0pt (104px), font weight: bold). ",
+      "li:nth-child(3) > .cof-acc-n[aria-hidden=\"true\"] : Element has insufficient color contrast of 1.42 (foreground color: #514942, background color: #3a322b, font size: 78.0pt (104px), font weight: bold). "
+    ],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Assistant·e de gestion (offre fictive pourvue)"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["WebPage", "BreadcrumbList", "FAQPage", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, follow",
+    "titre": "Assistant·e de gestion (offre fictive pourvue)",
+    "motsMain": 406,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "de l’IA Qui est Axion-IA.com ? Axion-IA.com, startup tech IA qui accompagne les entreprises sur l"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 6474
+  },
+  {
+    "nom": "offre--erreur-inconnue",
+    "chemin": "/fr/carrieres/offre-inconnue",
+    "largeur": "pc-1440",
+    "fichier": "offre--erreur-inconnue--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/carrieres/offre-inconnue",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/carrieres/offre-inconnue"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 509,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2037
+  },
+  {
+    "nom": "offre--erreur-inconnue",
+    "chemin": "/fr/carrieres/offre-inconnue",
+    "largeur": "mobile-390",
+    "fichier": "offre--erreur-inconnue--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/carrieres/offre-inconnue",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/carrieres/offre-inconnue"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 245,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3284
+  },
+  {
+    "nom": "offre--erreur-archivee",
+    "chemin": "/fr/carrieres/offre-fictive-archivee",
+    "largeur": "pc-1440",
+    "fichier": "offre--erreur-archivee--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/carrieres/offre-fictive-archivee",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/carrieres/offre-fictive-archivee"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 509,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2037
+  },
+  {
+    "nom": "offre--erreur-archivee",
+    "chemin": "/fr/carrieres/offre-fictive-archivee",
+    "largeur": "mobile-390",
+    "fichier": "offre--erreur-archivee--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/carrieres/offre-fictive-archivee",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/carrieres/offre-fictive-archivee"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 245,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3284
+  },
+  {
+    "nom": "widget--normal-clair",
+    "chemin": "/fr/carrieres/widget",
+    "largeur": "pc-1440",
+    "fichier": "widget--normal-clair--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 106,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 900
+  },
+  {
+    "nom": "widget--normal-clair",
+    "chemin": "/fr/carrieres/widget",
+    "largeur": "mobile-390",
+    "fichier": "widget--normal-clair--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 106,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 844
+  },
+  {
+    "nom": "widget--normal-sombre",
+    "chemin": "/fr/carrieres/widget?theme=dark",
+    "largeur": "pc-1440",
+    "fichier": "widget--normal-sombre--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 106,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 900
+  },
+  {
+    "nom": "widget--normal-sombre",
+    "chemin": "/fr/carrieres/widget?theme=dark",
+    "largeur": "mobile-390",
+    "fichier": "widget--normal-sombre--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 106,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 844
+  },
+  {
+    "nom": "widget--compact-clair",
+    "chemin": "/fr/carrieres/widget?variant=compact",
+    "largeur": "pc-1440",
+    "fichier": "widget--compact-clair--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 58,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 900
+  },
+  {
+    "nom": "widget--compact-clair",
+    "chemin": "/fr/carrieres/widget?variant=compact",
+    "largeur": "mobile-390",
+    "fichier": "widget--compact-clair--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 58,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 844
+  },
+  {
+    "nom": "widget--compact-sombre",
+    "chemin": "/fr/carrieres/widget?variant=compact&theme=dark",
+    "largeur": "pc-1440",
+    "fichier": "widget--compact-sombre--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 58,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 900
+  },
+  {
+    "nom": "widget--compact-sombre",
+    "chemin": "/fr/carrieres/widget?variant=compact&theme=dark",
+    "largeur": "mobile-390",
+    "fichier": "widget--compact-sombre--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 58,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 844
+  }
+]

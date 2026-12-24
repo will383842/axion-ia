@@ -1,0 +1,172 @@
+[
+  {
+    "nom": "temoin-article-blog--normal",
+    "chemin": "/fr/blog/pourquoi-auditer-avant-implementer",
+    "largeur": "pc-1440",
+    "fichier": "temoin-article-blog--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/pourquoi-auditer-avant-implementer",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Pourquoi auditer avant d'implémenter"],
+    "imagesCassees": [],
+    "images": 5,
+    "svgMain": 0,
+    "imagesMain": 3,
+    "cible": {
+      "l": 10,
+      "h": 44,
+      "t": "X",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 10,
+      "h": 44,
+      "t": "X",
+      "z": "main",
+      "c": ""
+    },
+    "ciblesSous44": [
+      {
+        "l": 10,
+        "h": 44,
+        "t": "X",
+        "z": "main",
+        "c": ""
+      },
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 2,
+    "jsonld": ["BlogPosting", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, follow",
+    "titre": "Pourquoi auditer avant d'implémenter · Axion-IA.com",
+    "motsMain": 375,
+    "mots": [
+      {
+        "mot": "offert",
+        "zone": "main",
+        "contexte": "en de parrainage Deux comptes, jusqu’à 430 € offerts FinomPro Compte professionnel en ligne 250 €"
+      },
+      {
+        "mot": "offert",
+        "zone": "main",
+        "contexte": "FinomPro Compte professionnel en ligne 250 €offerts 0 €/mois pour les indépendants IBAN français"
+      },
+      {
+        "mot": "offert",
+        "zone": "main",
+        "contexte": "Perso Banque en ligne, compte personnel 180 €offerts IBAN français Tout se gère dans l’applicatio"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "les zones non-IA. Sur 30 missions menées par Axion-IA en 2025-2026, les organisations ayant fait l"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 5768
+  },
+  {
+    "nom": "temoin-article-blog--normal",
+    "chemin": "/fr/blog/pourquoi-auditer-avant-implementer",
+    "largeur": "mobile-390",
+    "fichier": "temoin-article-blog--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/blog/pourquoi-auditer-avant-implementer",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [
+      ".plausible-event-partenaire\\=finom : Element has insufficient color contrast of 1.16 (foreground color: #1a4dd9, background color: #b23f16, font size: 12.0pt (16px), font weight: bold). E"
+    ],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Pourquoi auditer avant d'implémenter"],
+    "imagesCassees": [],
+    "images": 5,
+    "svgMain": 0,
+    "imagesMain": 3,
+    "cible": {
+      "l": 10,
+      "h": 44,
+      "t": "X",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 10,
+      "h": 44,
+      "t": "X",
+      "z": "main",
+      "c": ""
+    },
+    "ciblesSous44": [
+      {
+        "l": 10,
+        "h": 44,
+        "t": "X",
+        "z": "main",
+        "c": ""
+      },
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 2,
+    "jsonld": ["BlogPosting", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, follow",
+    "titre": "Pourquoi auditer avant d'implémenter · Axion-IA.com",
+    "motsMain": 375,
+    "mots": [
+      {
+        "mot": "offert",
+        "zone": "main",
+        "contexte": "en de parrainage Deux comptes, jusqu’à 430 € offerts FinomPro Compte professionnel en ligne 250 €"
+      },
+      {
+        "mot": "offert",
+        "zone": "main",
+        "contexte": "FinomPro Compte professionnel en ligne 250 €offerts 0 €/mois pour les indépendants IBAN français"
+      },
+      {
+        "mot": "offert",
+        "zone": "main",
+        "contexte": "Perso Banque en ligne, compte personnel 180 €offerts IBAN français Tout se gère dans l’applicatio"
+      },
+      {
+        "mot": "Axion-IA sans .com",
+        "zone": "main",
+        "contexte": "les zones non-IA. Sur 30 missions menées par Axion-IA en 2025-2026, les organisations ayant fait l"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 5896
+  }
+]

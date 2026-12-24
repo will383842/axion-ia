@@ -1,0 +1,344 @@
+[
+  {
+    "nom": "parlent--normal",
+    "chemin": "/fr/ils-parlent-de-nous",
+    "largeur": "pc-1440",
+    "fichier": "parlent--normal--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/ils-parlent-de-nous",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Ils parlent de nous."],
+    "imagesCassees": [],
+    "images": 4,
+    "svgMain": 0,
+    "imagesMain": 2,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["CollectionPage", "ItemList", "Organization", "BreadcrumbList", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Ils parlent de nous : presse, vidéos, podcasts · Axion-IA.com",
+    "motsMain": 452,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 5247
+  },
+  {
+    "nom": "parlent--normal",
+    "chemin": "/fr/ils-parlent-de-nous",
+    "largeur": "mobile-390",
+    "fichier": "parlent--normal--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/ils-parlent-de-nous",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Ils parlent de nous."],
+    "imagesCassees": [],
+    "images": 3,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["CollectionPage", "ItemList", "Organization", "BreadcrumbList", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Ils parlent de nous : presse, vidéos, podcasts · Axion-IA.com",
+    "motsMain": 452,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 6752
+  },
+  {
+    "nom": "parlent-fiche--normal-video",
+    "chemin": "/fr/ils-parlent-de-nous/entretien-fictif",
+    "largeur": "pc-1440",
+    "fichier": "parlent-fiche--normal-video--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/ils-parlent-de-nous/entretien-fictif",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Entretien fictif : relire ses devis sans y passer la soirée"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["VideoObject", "WebPage", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Entretien fictif : rel… · Ils parlent de nous · Axion-IA.com",
+    "motsMain": 153,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3435
+  },
+  {
+    "nom": "parlent-fiche--normal-video",
+    "chemin": "/fr/ils-parlent-de-nous/entretien-fictif",
+    "largeur": "mobile-390",
+    "fichier": "parlent-fiche--normal-video--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/ils-parlent-de-nous/entretien-fictif",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Entretien fictif : relire ses devis sans y passer la soirée"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["VideoObject", "WebPage", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Entretien fictif : rel… · Ils parlent de nous · Axion-IA.com",
+    "motsMain": 153,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 4442
+  },
+  {
+    "nom": "parlent-fiche--normal-podcast",
+    "chemin": "/fr/ils-parlent-de-nous/episode-fictif",
+    "largeur": "pc-1440",
+    "fichier": "parlent-fiche--normal-podcast--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/ils-parlent-de-nous/episode-fictif",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Épisode fictif sans vignette"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["VideoObject", "WebPage", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Épisode fictif sans vi… · Ils parlent de nous · Axion-IA.com",
+    "motsMain": 105,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2712
+  },
+  {
+    "nom": "parlent-fiche--normal-podcast",
+    "chemin": "/fr/ils-parlent-de-nous/episode-fictif",
+    "largeur": "mobile-390",
+    "fichier": "parlent-fiche--normal-podcast--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/ils-parlent-de-nous/episode-fictif",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Épisode fictif sans vignette"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 0,
+    "imagesMain": 0,
+    "cible": {
+      "l": 54,
+      "h": 44,
+      "t": "Accueil",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["VideoObject", "WebPage", "BreadcrumbList", "Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Épisode fictif sans vi… · Ils parlent de nous · Axion-IA.com",
+    "motsMain": 105,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3845
+  }
+]

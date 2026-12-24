@@ -1,0 +1,238 @@
+[
+  {
+    "nom": "parlent--ferme-404",
+    "chemin": "/fr/ils-parlent-de-nous",
+    "largeur": "pc-1440",
+    "fichier": "parlent--ferme-404--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/ils-parlent-de-nous",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/ils-parlent-de-nous"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 509,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2037
+  },
+  {
+    "nom": "parlent--ferme-404",
+    "chemin": "/fr/ils-parlent-de-nous",
+    "largeur": "mobile-390",
+    "fichier": "parlent--ferme-404--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/ils-parlent-de-nous",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/ils-parlent-de-nous"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 245,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3284
+  },
+  {
+    "nom": "parlent-fiche--erreur-inconnue",
+    "chemin": "/fr/ils-parlent-de-nous/fiche-inconnue",
+    "largeur": "pc-1440",
+    "fichier": "parlent-fiche--erreur-inconnue--pc-1440.jpg",
+    "http": 404,
+    "arrivee": "/fr/ils-parlent-de-nous/fiche-inconnue",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/ils-parlent-de-nous/fiche-inconnue"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 509,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 2037
+  },
+  {
+    "nom": "parlent-fiche--erreur-inconnue",
+    "chemin": "/fr/ils-parlent-de-nous/fiche-inconnue",
+    "largeur": "mobile-390",
+    "fichier": "parlent-fiche--erreur-inconnue--mobile-390.jpg",
+    "http": 404,
+    "arrivee": "/fr/ils-parlent-de-nous/fiche-inconnue",
+    "bandeau": "refusé",
+    "erreurs": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/ils-parlent-de-nous/fiche-inconnue"
+    ],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "images": 2,
+    "svgMain": 1,
+    "imagesMain": 0,
+    "cible": {
+      "l": 245,
+      "h": 50,
+      "t": "Rechercher sur Axion-IA.com",
+      "z": "main",
+      "c": ""
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow | noindex",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 36,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 3284
+  }
+]

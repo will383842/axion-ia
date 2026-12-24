@@ -1,0 +1,406 @@
+[
+  {
+    "nom": "presse--vide",
+    "chemin": "/fr/presse",
+    "largeur": "pc-1440",
+    "fichier": "presse--vide--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Salle de presse Axion-IA.com."],
+    "imagesCassees": [],
+    "images": 19,
+    "svgMain": 0,
+    "imagesMain": 17,
+    "cible": {
+      "l": 24,
+      "h": 24,
+      "t": "BUTTON",
+      "z": "main",
+      "c": "relative grid h-6 w-6 shrink-0 place-ite"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 24,
+        "h": 24,
+        "t": "BUTTON",
+        "z": "main",
+        "c": "relative grid h-6 w-6 shrink-0 place-ite"
+      },
+      {
+        "l": 255,
+        "h": 26,
+        "t": "Ajouter des détails (facultatif)",
+        "z": "main",
+        "c": "group text-fg-soft hover:text-terracotta"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": [
+      "CollectionPage",
+      "Person",
+      "ImageObject",
+      "BreadcrumbList",
+      "Organization",
+      "WebSite"
+    ],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Salle de presse Axion-IA.com : faits, communiqués, contact",
+    "motsMain": 1150,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "st le fondateur et dirigeant d'Axion-IA.com, start-up française. Après plus de trente ans de direc"
+      },
+      {
+        "mot": "effectif de l'équipe",
+        "zone": "main",
+        "contexte": "Non préciséTPE — 1 à 19PME — 20 à 250Plus de 250 personnes Secteur d'activité Timing souhaitéNon précis"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 10424
+  },
+  {
+    "nom": "presse--vide",
+    "chemin": "/fr/presse",
+    "largeur": "mobile-390",
+    "fichier": "presse--vide--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/presse",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": ["li.pr-fait fort", "b.", "span.t", "li.pr-fait", "span.ic"],
+    "h1": ["Salle de presse Axion-IA.com."],
+    "imagesCassees": [],
+    "images": 19,
+    "svgMain": 0,
+    "imagesMain": 17,
+    "cible": {
+      "l": 24,
+      "h": 24,
+      "t": "BUTTON",
+      "z": "main",
+      "c": "relative grid h-6 w-6 shrink-0 place-ite"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      },
+      {
+        "l": 24,
+        "h": 24,
+        "t": "BUTTON",
+        "z": "main",
+        "c": "relative grid h-6 w-6 shrink-0 place-ite"
+      },
+      {
+        "l": 255,
+        "h": 26,
+        "t": "Ajouter des détails (facultatif)",
+        "z": "main",
+        "c": "group text-fg-soft hover:text-terracotta"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": [
+      "CollectionPage",
+      "Person",
+      "ImageObject",
+      "BreadcrumbList",
+      "Organization",
+      "WebSite"
+    ],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "index, follow",
+    "titre": "Salle de presse Axion-IA.com : faits, communiqués, contact",
+    "motsMain": 1150,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "main",
+        "contexte": "st le fondateur et dirigeant d'Axion-IA.com, start-up française. Après plus de trente ans de direc"
+      },
+      {
+        "mot": "effectif de l'équipe",
+        "zone": "main",
+        "contexte": "Non préciséTPE — 1 à 19PME — 20 à 250Plus de 250 personnes Secteur d'activité Timing souhaitéNon précis"
+      },
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 14784
+  },
+  {
+    "nom": "widget--vide-clair",
+    "chemin": "/fr/carrieres/widget",
+    "largeur": "pc-1440",
+    "fichier": "widget--vide-clair--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 20,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 900
+  },
+  {
+    "nom": "widget--vide-clair",
+    "chemin": "/fr/carrieres/widget",
+    "largeur": "mobile-390",
+    "fichier": "widget--vide-clair--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 20,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 844
+  },
+  {
+    "nom": "widget--vide-sombre",
+    "chemin": "/fr/carrieres/widget?theme=dark",
+    "largeur": "pc-1440",
+    "fichier": "widget--vide-sombre--pc-1440.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 20,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 900
+  },
+  {
+    "nom": "widget--vide-sombre",
+    "chemin": "/fr/carrieres/widget?theme=dark",
+    "largeur": "mobile-390",
+    "fichier": "widget--vide-sombre--mobile-390.jpg",
+    "http": 200,
+    "arrivee": "/fr/carrieres/widget",
+    "bandeau": "refusé",
+    "erreurs": [],
+    "externes": [],
+    "contrastes": [],
+    "debordement": 0,
+    "debordants": [],
+    "h1": ["Offres d’emploi Axion-IA.com"],
+    "imagesCassees": [],
+    "images": 1,
+    "svgMain": 0,
+    "imagesMain": 1,
+    "cible": {
+      "l": 229,
+      "h": 44,
+      "t": "Voir toutes les offres",
+      "z": "main",
+      "c": "cwi-btn"
+    },
+    "cibleGlobale": {
+      "l": 32,
+      "h": 16,
+      "t": "Aller au contenu",
+      "z": "autre",
+      "c": "bg-fg text-bg focus-visible:ring-primary"
+    },
+    "ciblesSous44": [
+      {
+        "l": 32,
+        "h": 16,
+        "t": "Aller au contenu",
+        "z": "autre",
+        "c": "bg-fg text-bg focus-visible:ring-primary"
+      }
+    ],
+    "ciblesSous24": 1,
+    "jsonld": ["Organization", "WebSite"],
+    "jsonldInvalides": [],
+    "gabarit2027": true,
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "motsMain": 20,
+    "mots": [
+      {
+        "mot": "start-up",
+        "zone": "pied",
+        "contexte": "ées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "hauteur": 844
+  }
+]
