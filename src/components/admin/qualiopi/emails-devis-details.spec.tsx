@@ -21,6 +21,16 @@ const photo = {
   },
 };
 
+const apercuOk = async () => ({ data: { html: "<p>Aperçu</p>" } });
+
+/** I2-3 : la case « J'ai relu » ne s'ouvre qu'après l'aperçu du contenu en cours. */
+async function voirPuisCocher() {
+  fireEvent.click(screen.getByRole("button", { name: /Voir l.e-mail/ }));
+  const relu = screen.getByRole("checkbox") as HTMLInputElement;
+  await waitFor(() => expect(relu.disabled).toBe(false));
+  fireEvent.click(relu);
+}
+
 function carte(extra: Record<string, unknown> = {}) {
   return render(
     <EmailOutboxItem
@@ -40,6 +50,7 @@ function carte(extra: Record<string, unknown> = {}) {
       lienDevis="/fr/adm/qualiopi/devis/d1"
       lienPdf="/api/qualiopi/documents/p1"
       approuverAction={ok}
+      apercuAction={apercuOk}
       refuserAction={async () => ({ data: { id: "e1" } })}
       {...extra}
     />,
@@ -77,7 +88,7 @@ describe("EmailOutboxItem — devis", () => {
   it("champ vide : l'approbation n'envoie aucun message (le serveur garde le prévu)", async () => {
     const approuver = vi.fn(async (_: unknown) => ({ data: { id: "x", envoye: true } }));
     carte({ approuverAction: approuver });
-    fireEvent.click(screen.getByRole("checkbox"));
+    await voirPuisCocher();
     fireEvent.click(screen.getByRole("button", { name: "Approuver et envoyer" }));
     await waitFor(() => expect(approuver).toHaveBeenCalled());
     expect(approuver.mock.calls[0]![0]).toEqual({ id: "e1" });
@@ -89,7 +100,7 @@ describe("EmailOutboxItem — devis", () => {
     fireEvent.change(screen.getByPlaceholderText(/Comme convenu/), {
       target: { value: "Nouveau texte" },
     });
-    fireEvent.click(screen.getByRole("checkbox"));
+    await voirPuisCocher();
     fireEvent.click(screen.getByRole("button", { name: "Approuver et envoyer" }));
     await waitFor(() => expect(approuver).toHaveBeenCalled());
     expect(approuver.mock.calls[0]![0]).toEqual({ id: "e1", messagePersonnalise: "Nouveau texte" });
@@ -225,6 +236,7 @@ describe("construireApercu — libellé du numéro", () => {
           nbPiecesJointes={0}
           accepteMessagePersonnalise={false}
           approuverAction={ok}
+          apercuAction={apercuOk}
           refuserAction={async () => ({ data: { id: "e2" } })}
         />,
       );

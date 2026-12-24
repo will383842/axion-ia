@@ -19,15 +19,20 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
+import {
+  requireAdminRead,
+  requireAdminWrite,
+  logQualiopiActivity,
+} from "@/server/actions/qualiopi/_guards";
 import { enqueueEmail, sonderEnvoiOutboxAvecLien } from "@/server/queue/queues";
 import { cleTacheOutbox, MiseEnFileIncertaine } from "@/server/email/outbox-en-cours";
 import type { MotifRetenue } from "@/server/email/suppression";
-import { CLE_SUJET_CHOISI } from "@/server/qualiopi/devis/contenu-email-devis";
 import type { EmailJobName } from "@/server/queue/types";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { refusGabaritFormateur } from "@/server/email/outbox-policy";
+import { preparerApercuOutbox } from "@/server/actions/qualiopi/email-outbox-apercu";
+import { chargeApprouvee, objetApprouve } from "@/server/qualiopi/emails/outbox-charge";
 import {
   GABARITS_AVEC_LIEN_SIGNATURE,
   masquerLienSignaturePayload,
@@ -59,29 +64,15 @@ const approuverSchema = z.object({
 });
 
 /**
- * L'objet que le worker doit imposer, ou `undefined` (le gabarit décide).
- *
- * Règle d'origine : seul un objet retouché à l'approbation s'impose. Exception unique : un devis
- * (`devis-envoi`) dont l'objet a été choisi à l'envoi — la ligne porte alors le marqueur
- * `sujetChoisi` égal à son objet. Sans marqueur, l'objet de la ligne n'est qu'une étiquette de
- * corbeille (« Devis N — Axion-IA », « Convention à signer — … ») : jamais envoyée au client.
+ * I2-3 — l'aperçu de la file « à valider ». Lecture seule : mêmes droits que la lecture de la file
+ * (session) ; l'accès aux échanges d'un e-mail de devis et le rendu sont dans
+ * `email-outbox-apercu.ts`.
  */
-function sujetAImposerALEnvoi(
-  email: { template: string; sujet: string },
-  payload: Record<string, unknown>,
-  sujetDemande: string | undefined,
-): string | undefined {
-  if (sujetDemande !== undefined) {
-    return sujetDemande !== email.sujet ? sujetDemande : undefined;
-  }
-  if (
-    email.template === "devis-envoi" &&
-    email.sujet.trim() !== "" &&
-    payload[CLE_SUJET_CHOISI] === email.sujet
-  ) {
-    return email.sujet;
-  }
-  return undefined;
+export async function apercuEmailEnAttenteAction(
+  input: Parameters<typeof preparerApercuOutbox>[0],
+): ReturnType<typeof preparerApercuOutbox> {
+  await requireAdminRead();
+  return preparerApercuOutbox(input);
 }
 
 /**
@@ -161,12 +152,12 @@ export async function approuverEmailAction(
 
   // Le message personnalisé rejoint la charge utile : c'est le template qui
   // décide où l'insérer, pas cette action.
-  const payload = {
-    ...((email.payload as Record<string, unknown>) ?? {}),
-    ...(v.messagePersonnalise ? { messagePersonnalise: v.messagePersonnalise } : {}),
-  };
+  const payload = chargeApprouvee(email.payload, v.messagePersonnalise);
 
-  const sujetAImposer = sujetAImposerALEnvoi(email, payload, v.sujet);
+  const sujetAImposer = objetApprouve(v.sujet, email.sujet, {
+    template: email.template,
+    payload,
+  });
 
   const attachments = Array.isArray(email.attachments)
     ? (email.attachments as Array<{ filename: string; r2Key: string; contentType?: string }>)
