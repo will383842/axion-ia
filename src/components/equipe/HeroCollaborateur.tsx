@@ -337,7 +337,7 @@ export function HeroCollaborateur({
  * un nom de ville long réduit la taille des lettres plutôt que de les serrer.
  */
 function Tampon({ lieu }: { lieu: string | null | undefined }) {
-  const texte = lieu ? `Axion-IA.com · ${lieu} · ` : "Axion-IA.com · start-up française · ";
+  const texte = lieu ? `Axion-IA.com · ${lieu} · ` : "Axion-IA.com · entreprise française · ";
   const taille = Math.min(11.5, (9.6 * 29) / texte.length);
   return (
     <svg

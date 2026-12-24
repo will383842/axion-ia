@@ -25,7 +25,7 @@ vi.mock("@/server/press/queries", () => ({
       publishedAt: "2026-05-07",
       tag: "launch",
       title: "Axion-IA.com lance sa plateforme axion-ia.com",
-      dek: "La start-up française ouvre axion-ia.com.",
+      dek: "L’entreprise française ouvre axion-ia.com.",
       pdfUrl: null,
       region: null,
       departement: null,
