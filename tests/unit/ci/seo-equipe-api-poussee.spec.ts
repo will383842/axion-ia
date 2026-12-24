@@ -76,6 +76,7 @@ function banc() {
   git(d, "clone", "-q", travail, agent);
   const paquet = path.join(temp, "livraison.bundle");
   const env = {
+    NODE_ENV: "test" as const,
     PATH: process.env.PATH!,
     HOME: d,
     RUNNER_TEMP: temp,
@@ -504,6 +505,7 @@ describe("passage à blanc (P-autonomie-11) : le coût par modèle va dans le ra
     const r = spawnSync("bash", ["-eo", "pipefail", "-c", script], {
       encoding: "utf8",
       env: {
+        NODE_ENV: "test",
         PATH: `${bin}:${process.env.PATH}`,
         RUNNER_TEMP: d,
         RAPPORT_FICHIER: path.join(d, "rapport.json"),
