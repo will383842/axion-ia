@@ -15,10 +15,10 @@
  *
  * Écartées volontairement (vrai contenu différent) : les deux schémas de facturation et les deux
  * « pipeline » (étapes, chiffres et textes différents), et la « synthèse executive » face à la
- * « méthode 5 étapes » (mêmes textes, accents orange d'un côté, bleus de l'autre).
+ * « méthode 5 étapes » (mêmes textes ; accents alors différents, le bleu ayant été retiré depuis :
+ * paire à revoir avant de l'ajouter).
  * `…-intelligence-collective-equipe-innovation-carre` est la copie d'une image CACHÉE
- * (`…-benefices-premier-jour-…`) : pas de canonique entre une page indexée et une page `noindex`,
- * le propriétaire tranche.
+ * (`…-benefices-premier-jour-…`) : c'est tranché, elle est cachée elle aussi (`images-masquees.ts`).
  *
  * Retour arrière : retirer la ligne. Littéral pur, aucun import.
  */

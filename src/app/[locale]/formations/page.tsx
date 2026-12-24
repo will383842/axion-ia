@@ -1164,7 +1164,7 @@ export default async function FormationsHub({ params }: Props) {
                     alt={
                       isFr
                         ? "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
-                        : "Williams, Axion-IA.com founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French small-business and SME teams with a dedicated team of expert trainers."
+                        : "Williams Jullin, founder of Axion-IA.com, sitting on a stone wall in a sage green shirt, in front of a stone building"
                     }
                     width={800}
                     height={1000}

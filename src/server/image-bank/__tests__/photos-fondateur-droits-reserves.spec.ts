@@ -198,7 +198,7 @@ describe("portraits hors de la galerie (`/illustrations/…`)", () => {
   const portraits = images.filter((i) => /williams/i.test(i.nameFr));
 
   it("chaque portrait du manifeste est reconnu à son fichier, et lui seul", () => {
-    expect(portraits.length).toBeGreaterThan(20);
+    expect(portraits).toHaveLength(7);
     expect(portraits.filter((i) => !estFichierPhotoDuFondateur(i.src))).toEqual([]);
     expect(estFichierPhotoDuFondateur("/illustrations/home-bandeau-team.avif")).toBe(false);
   });
@@ -208,14 +208,14 @@ describe("portraits hors de la galerie (`/illustrations/…`)", () => {
       ({ path }) => buildPageImageGraphJsonLd({ locale, path })?.["@graph"] ?? [],
     );
     const vus = noeuds.filter((n) => estFichierPhotoDuFondateur(n.contentUrl));
-    expect(vus.length).toBeGreaterThan(20);
+    expect(vus).toHaveLength(7);
     for (const n of vus) {
       expect(n).not.toHaveProperty("license");
       expect(n).not.toHaveProperty("acquireLicensePage");
       expect(n.copyrightNotice).toMatch(/— (Tous droits réservés|All rights reserved)$/);
       expect(JSON.stringify(n)).not.toMatch(/creativecommons|CC BY/i);
     }
-    const autre = noeuds.find((n) => n.contentUrl.endsWith("/home-bandeau-team.avif"));
+    const autre = noeuds.find((n) => n.contentUrl.endsWith("-couverture.avif"));
     expect(autre).toHaveProperty("license", "https://creativecommons.org/licenses/by/4.0/");
   });
 });

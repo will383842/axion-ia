@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import { GET } from "@/app/sitemap-images-services.xml/route";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
+import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 import { buildPageImageGraphJsonLd } from "@/lib/seo";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { estUrlPhotoUnsplash } from "@/lib/images/photo-unsplash";
@@ -67,6 +68,8 @@ async function photosDesSources(): Promise<Set<string>> {
       if (dossier) {
         for (const slot of Object.keys(valeur as object)) {
           trouvees.add(`/illustrations/${dossier}/${slot}.avif`);
+          // `/secteurs` sert les mêmes photos en WebP.
+          if (dossier === "secteurs") trouvees.add(`/refonte/secteurs/${slot}-1200.webp`);
         }
       }
       parcourir(valeur);
@@ -76,7 +79,10 @@ async function photosDesSources(): Promise<Set<string>> {
 }
 
 const sources = await photosDesSources();
-const estUnsplash = (src: string) => sources.has(src) || estUrlPhotoUnsplash(src);
+const estUnsplash = (src: string) =>
+  sources.has(src) ||
+  src.startsWith("/illustrations/formations/fiches/") ||
+  estUrlPhotoUnsplash(src);
 const declarees = PAGE_IMAGES_MANIFEST.flatMap((p) => p.images);
 
 describe("IMAGES-125 — licence des photos Unsplash", () => {
@@ -90,7 +96,20 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
     ]) {
       expect(sources.has(src), src).toBe(true);
     }
-    expect(declarees.filter((i) => estUnsplash(i.src)).length).toBeGreaterThan(30);
+    expect(declarees.filter((i) => estUnsplash(i.src))).toHaveLength(10);
+  });
+
+  it("reconnaît les fiches de formation et les photos de `/refonte/secteurs/`", () => {
+    for (const src of [
+      "/illustrations/formations/fiches/ia-pour-la-sante/card.avif",
+      "/illustrations/formations/fiches/fichier-sans-credit/cas-1.webp",
+      "/refonte/secteurs/juridique-1200.webp",
+      "/refonte/secteurs/juridique-640.webp",
+    ]) {
+      expect(estImageUnsplash(src), src).toBe(true);
+    }
+    expect(estImageUnsplash("/refonte/secteurs/nuit-d.svg")).toBe(false);
+    expect(estImageUnsplash("/illustrations/formations/salle.avif")).toBe(false);
   });
 
   it('toute image Unsplash déclarée porte `origin: "unsplash"`, et elle seule', () => {
@@ -122,7 +141,7 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
       const loc = /<image:loc>([^<]+)<\/image:loc>/.exec(b)![1]!;
       return estUnsplash(loc.startsWith("https://images.") ? loc : new URL(loc).pathname);
     });
-    expect(tiers.length).toBeGreaterThan(30);
+    expect(tiers).toHaveLength(10);
     const fautes = tiers.filter(
       (b) => !b.includes(`<image:license>${LICENCE_UNSPLASH}</image:license>`),
     );

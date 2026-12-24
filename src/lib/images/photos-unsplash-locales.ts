@@ -36,6 +36,12 @@ function construire(): ReadonlyMap<string, string> {
   parEmplacement("faq", FAQ_PHOTO_CREDITS);
   parEmplacement("roi", ROI_PHOTO_CREDITS);
   parEmplacement("secteurs", SECTOR_PHOTO_CREDITS);
+  // `/secteurs` sert les mêmes photos en WebP, sous un autre dossier.
+  for (const [slug, c] of Object.entries(SECTOR_PHOTO_CREDITS)) {
+    for (const taille of [96, 640, 1200]) {
+      photos.set(`/refonte/secteurs/${slug}-${taille}.webp`, c.photographer);
+    }
+  }
   for (const [slot, c] of Object.entries(HOME_PHOTO_CREDITS)) {
     photos.set(homePhotoSrc(slot), c.photographer);
   }
@@ -58,9 +64,19 @@ function construire(): ReadonlyMap<string, string> {
 
 export const PHOTOS_UNSPLASH_LOCALES: ReadonlyMap<string, string> = construire();
 
-/** Vrai pour une copie locale connue ou une URL `images.unsplash.com`. */
+/**
+ * Dossier entièrement tiré d'Unsplash (enquête 140 § 1) : des fichiers que plus aucun contenu ne
+ * cite ont perdu leur crédit dans le code, pas leur origine.
+ */
+const DOSSIER_FICHES_UNSPLASH = "/illustrations/formations/fiches/";
+
+/** Vrai pour une copie locale connue, une photo de fiche de formation ou une URL Unsplash. */
 export function estImageUnsplash(src: string): boolean {
-  return PHOTOS_UNSPLASH_LOCALES.has(src) || estUrlPhotoUnsplash(src);
+  return (
+    PHOTOS_UNSPLASH_LOCALES.has(src) ||
+    src.startsWith(DOSSIER_FICHES_UNSPLASH) ||
+    estUrlPhotoUnsplash(src)
+  );
 }
 
 /** Crédit à publier : le photographe s'il est connu, sinon Unsplash seul. */

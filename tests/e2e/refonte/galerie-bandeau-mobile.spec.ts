@@ -191,6 +191,8 @@ test("logo : le nom affiché est « Axion-IA.com »", async ({ page }) => {
     copie.querySelectorAll("script, style").forEach((e) => e.remove());
     return (copie.textContent ?? "").replace(/\u00a0/g, " ");
   });
-  expect(texte).toContain("Logo Axion-IA.com : tous droits réservés.");
+  expect(texte).toContain(
+    "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.",
+  );
   expect(texte).not.toMatch(/logo Axion[ -]IA(?!\.com)/i);
 });

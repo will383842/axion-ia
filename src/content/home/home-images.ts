@@ -31,13 +31,13 @@ function img(slot: string, altFr: string, altEn: string): HomeImage {
 export const HOME_IMAGES: Record<string, HomeImage> = {
   "why-01-aucun-intermediaire": img(
     "why-01-aucun-intermediaire",
-    "Deux professionnels travaillent côte à côte sur un ordinateur portable",
-    "Two professionals working side by side on a laptop",
+    "Deux personnes face à face à une grande table en bois, chacune devant son ordinateur portable",
+    "Two people facing each other at a large wooden table, each working on a laptop",
   ),
   "why-02-cinq-metiers": img(
     "why-02-cinq-metiers",
-    "Une équipe pluridisciplinaire réunie autour d'un même projet",
-    "A multidisciplinary team gathered around a single project",
+    "Un homme debout parle à un groupe assis, près d'un écran, dans un bureau aux murs de brique",
+    "A man standing next to a screen talks to a seated group in a brick-walled office",
   ),
   "why-03-couverture": img(
     "why-03-couverture",

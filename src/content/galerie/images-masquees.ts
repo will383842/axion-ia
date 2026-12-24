@@ -141,6 +141,11 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: `« impact mesurable dès le premier jour », « transformez vos résultats dès demain »`,
   },
   {
+    slug: `${A}formation-ia-intelligence-collective-equipe-innovation-carre`,
+    motif: "promesse-garantie",
+    detail: `copie identique de formation-ia-benefices-premier-jour-formateur-photo-carre : « impact mesurable dès le premier jour », « transformez vos résultats dès demain »`,
+  },
+  {
     slug: `${A}graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz`,
     motif: "marque-tiers",
     detail: `« McKinsey – The State of AI 2024 », PwC 2024, BCG 2023 ; série 2017-2023 et projections (« ≈ 80 % en 2025 », « ROI en 1 à 2 ans ») présentées comme réelles ; courbe incohérente avec l'étiquette 72 % [chiffres-sans-source + marque-tiers]`,
