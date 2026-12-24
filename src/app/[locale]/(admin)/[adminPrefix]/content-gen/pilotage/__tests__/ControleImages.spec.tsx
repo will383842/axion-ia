@@ -41,9 +41,11 @@ describe("ControleImages", () => {
       />,
     );
     expect(screen.getAllByText(/21\/12\/2026/)).toHaveLength(2);
-    expect(screen.getByText("alt_absent")).toBeTruthy();
-    expect(screen.getByText("image_non_200")).toBeTruthy();
-    expect(screen.queryByText("image_pas_une_image")).toBeNull();
+    expect(screen.getByText("Texte alternatif absent")).toBeTruthy();
+    expect(screen.getByText("Image qui ne répond pas")).toBeTruthy();
+    expect(screen.queryByText("Fichier servi qui n'est pas une image")).toBeNull();
+    // Jamais le nom de code à l'écran.
+    expect(document.body.textContent).not.toMatch(/alt_absent|image_non_200/);
   });
 });
 
