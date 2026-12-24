@@ -211,7 +211,7 @@ export function contenuRegion(region: string): ContenuHub | null {
     h1: `${nom} : l'IA au travail en images`,
     titre: `${nom} : l'IA en images`,
     meta: `Votre entreprise est en région ${nom} ? Parcourez les visuels Axion-IA.com de ses villes, CC BY, à créditer, hors images à droits réservés.`,
-    intro: `Votre entreprise se trouve dans la région ${nom} et vous vous demandez si un accompagnement sur l'IA peut venir jusqu'à vous ? Cette page réunit les visuels de la banque d'images liés aux villes de la région, autour de ${prefecture}. Une image porte le nom d'un lieu, mais l'accompagnement ne s'arrête pas à ces villes. Axion IA SAS, start-up française, intervient partout en France avec ses collaborateurs, et la Journée IA se déroule dans les locaux de votre entreprise. Reprenez ces images pour une présentation locale ou un article sur votre territoire, sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.`,
+    intro: `Votre entreprise se trouve dans la région ${nom} et vous vous demandez si un accompagnement sur l'IA peut venir jusqu'à vous ? Cette page réunit les visuels de la banque d'images liés aux villes de la région, autour de ${prefecture}. Une image porte le nom d'un lieu, mais l'accompagnement ne s'arrête pas à ces villes. Axion IA SAS, entreprise française, intervient partout en France avec ses collaborateurs, et la Journée IA se déroule dans les locaux de votre entreprise. Reprenez ces images pour une présentation locale ou un article sur votre territoire, sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.`,
     faq: [
       {
         question: `Ma commune de la région ${nom} n'apparaît pas : pouvez-vous venir ?`,

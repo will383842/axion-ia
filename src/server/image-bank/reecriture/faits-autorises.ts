@@ -81,7 +81,7 @@ export function construireFaitsAutorises(): string {
     "Journée IA : pour les TPE et PME, dans leurs locaux. Jamais proposée sur une fiche destinée à une ETI.",
     "L'attestation est liée à l'après-midi de la Journée IA (la formation) seulement.",
     "Le rapport estime ce que chaque piste peut faire gagner à l'entreprise. Ne donnez jamais de chiffre.",
-    `Entreprise : marque « ${MARQUE} », société ${IDENTITE_LEGALE.legalName}, start-up française avec des collaborateurs.`,
+    `Entreprise : marque « ${MARQUE} », société ${IDENTITE_LEGALE.legalName}, entreprise française avec des collaborateurs.`,
     `Images : licence ${LICENCE_IMAGES}, crédit « ${CREDIT_IMAGES} ». Aucune image de la galerie ne montre une personne de l'entreprise.`,
     "Offres, toujours sans prix. La Journée IA est l'offre phare ; les fiches ne parlent pas que de l'audit :",
     ...Object.values(OFFRES).map((o) => `- ${o.nom} (${o.lien})`),
