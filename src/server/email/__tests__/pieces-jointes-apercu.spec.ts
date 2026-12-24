@@ -24,6 +24,7 @@ import {
   piecesJointesPourApercu,
   referencePieceJointe,
 } from "@/server/email/pieces-jointes-apercu";
+import { CAS } from "@/server/qualiopi/documents/__tests__/table-acces-pieces";
 
 const CONTRAT = {
   filename: "Contrat.pdf",
@@ -165,15 +166,20 @@ describe("lien d'ouverture d'un PDF Qualiopi (`facture-envoi`), rôle par rôle"
   });
 });
 
-describe("pièces des apporteurs (aperçu sans rôle) : règle inchangée, le lien reste", () => {
-  it.each([
-    "documents-apporteurs/generes/a-0123.pdf",
-    "apporteurs/releves/a/1.pdf",
-    "contrats-signes/apporteurs/a/contrat.pdf",
-    "supports-client/v1/abc/fiche.pdf",
-  ])("%s", async (r2Key) => {
+describe("lien d'ouverture : refus par défaut, préfixe par préfixe et rôle par rôle", () => {
+  it.each(CAS)("%s · %s : lien = %s", async (r2Key, role, lien) => {
     h.objets = { [r2Key]: 10 };
-    const [p] = await piecesJointesPourApercu([{ filename: "f.pdf", r2Key }], "adm", null);
-    expect(typeof p?.href).toBe("string");
+    const [p] = await piecesJointesPourApercu([{ filename: "f.pdf", r2Key }], "adm", role);
+    expect(p).toMatchObject({ nom: "f.pdf", taille: 10 });
+    expect(typeof p?.href === "string").toBe(lien);
   });
+
+  it.each(["prefixe-inconnu/x.pdf", "supports-client/v1/abc/fiche.pdf"])(
+    "%s sans rôle : pas de lien",
+    async (r2Key) => {
+      h.objets = { [r2Key]: 10 };
+      const [p] = await piecesJointesPourApercu([{ filename: "f.pdf", r2Key }], "adm", null);
+      expect(p?.href).toBeNull();
+    },
+  );
 });

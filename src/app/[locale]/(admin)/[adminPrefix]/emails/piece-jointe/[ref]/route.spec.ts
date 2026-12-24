@@ -15,7 +15,6 @@ vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: h.role }
 vi.mock("@/lib/prisma", () => ({ prisma: { activityLog: { create: vi.fn() } } }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "127.0.0.1" }));
 vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
-vi.mock("@/server/auth/habilitations", () => ({ peutConsulter: () => true }));
 vi.mock("@/server/email/pieces-jointes-apercu", () => ({ pieceDeLaReference: () => h.piece }));
 vi.mock("@/server/email/pieces-jointes", () => ({
   resoudrePiecesJointes: async () => {
@@ -24,6 +23,8 @@ vi.mock("@/server/email/pieces-jointes", () => ({
     return h.resolu;
   },
 }));
+
+import { CAS } from "@/server/qualiopi/documents/__tests__/table-acces-pieces";
 
 import { GET } from "./route";
 
@@ -115,18 +116,14 @@ describe("route piece-jointe : PDF Qualiopi d'un `facture-envoi`, même règle q
     avec("application/pdf");
     expect((await appeler()).status).toBe(403);
   });
+});
 
-  it.each([
-    ["documents/cgv/CGV-2026.pdf", "application/pdf"],
-    ["supports-client/v1/abc/fiche.pdf", "application/pdf"],
-    ["documents-apporteurs/generes/a-0123.pdf", "application/pdf"],
-    ["apporteurs/releves/a/1.pdf", "application/pdf"],
-    ["contrats-signes/apporteurs/a/contrat.pdf", "application/pdf"],
-    ["agenda-formateur/x.ics", "text/calendar"],
-  ])("%s n'est pas un PDF Qualiopi : règle inchangée", async (r2Key, contentType) => {
-    h.role = "reader";
-    h.piece = { filename: "f", r2Key, contentType };
-    avec(contentType);
-    expect((await appeler()).status).toBe(200);
+describe("route piece-jointe : refus par défaut, préfixe par préfixe et rôle par rôle", () => {
+  it.each(CAS)("%s · %s : ouvre = %s", async (r2Key, role, ouvre) => {
+    h.role = role;
+    h.piece = { filename: "f.pdf", r2Key, contentType: "application/pdf" };
+    avec("application/pdf");
+    expect((await appeler()).status).toBe(ouvre ? 200 : 403);
+    expect(h.relu).toBe(ouvre ? 1 : 0);
   });
 });

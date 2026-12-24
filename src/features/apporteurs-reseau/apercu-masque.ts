@@ -34,6 +34,18 @@ export interface ApercuMasque {
   apercu: ApercuLecteur;
 }
 
+/** Rôle de la session console, ou `null` (aucun lien sur une pièce réservée). */
+async function roleDeLaSession(): Promise<string | null> {
+  try {
+    // Chargé à la demande : les modules qui ne font que rendre n'embarquent pas l'authentification.
+    const { auth } = await import("@/auth");
+    const session = await auth();
+    return (session?.user as { role?: string } | undefined)?.role ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function apercuMasque(
   gabarit: ArgumentsRendu[0],
   locale: ArgumentsRendu[1],
@@ -49,6 +61,8 @@ export async function apercuMasque(
   });
   const html = rendreLiensOuvrables(masque.html);
   const enveloppe = enveloppeExpedition();
+  // Le rôle décide des liens « Ouvrir » : inutile de le lire sans pièce jointe.
+  const role = attachments && attachments.length > 0 ? await roleDeLaSession() : null;
   return {
     sujet: masque.subject,
     html,
@@ -63,8 +77,7 @@ export async function apercuMasque(
       repondreA: enveloppe.replyTo,
       preEntete: extrairePreEntete(html),
       // Les pièces que l'envoi joindra (même fonction que le worker) ; `[]` = « Aucune pièce jointe ».
-      // `null` : les pièces des apporteurs gardent leur règle ; un PDF Qualiopi n'aurait pas de lien.
-      piecesJointes: await piecesJointesPourApercu(attachments, prefixeAdminAttendu() ?? "", null),
+      piecesJointes: await piecesJointesPourApercu(attachments, prefixeAdminAttendu() ?? "", role),
     },
   };
 }
