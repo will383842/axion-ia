@@ -17,6 +17,8 @@ export type OffreAvis =
 export interface OffreMeta {
   readonly value: OffreAvis;
   readonly libelle: string;
+  /** Le même nom avec son article, au milieu d'une phrase (« … pour la Journée IA »). */
+  readonly avecArticle: string;
   /** Page publique où l'offre est présentée (sans préfixe de langue). */
   readonly chemin: string;
   /**
@@ -27,35 +29,52 @@ export interface OffreMeta {
 }
 
 export const OFFRES: readonly OffreMeta[] = [
-  { value: "journee_ia", libelle: "Journée IA", chemin: "/journee-ia", serviceSector: null },
+  {
+    value: "journee_ia",
+    libelle: "Journée IA",
+    avecArticle: "la Journée IA",
+    chemin: "/journee-ia",
+    serviceSector: null,
+  },
   {
     value: "transformation",
     libelle: "Transformation de l'entreprise grâce à l'IA",
+    avecArticle: "la transformation de l'entreprise grâce à l'IA",
     chemin: "/implementation",
     serviceSector: "implementations",
   },
   {
     value: "formation",
     libelle: "Formation IA",
+    avecArticle: "la formation IA",
     chemin: "/formations",
     serviceSector: "interventions_formations",
   },
-  { value: "audit", libelle: "Audit IA", chemin: "/audit", serviceSector: "audits" },
+  {
+    value: "audit",
+    libelle: "Audit IA",
+    avecArticle: "l'audit IA",
+    chemin: "/audit",
+    serviceSector: "audits",
+  },
   {
     value: "implementation",
     libelle: "Mise en place de l'IA",
+    avecArticle: "la mise en place de l'IA",
     chemin: "/implementation",
     serviceSector: "implementations",
   },
   {
     value: "un_a_un",
     libelle: "Accompagnement 1-à-1",
+    avecArticle: "l'accompagnement 1-à-1",
     chemin: "/un-a-un",
     serviceSector: "un_a_un",
   },
   {
     value: "site_web",
     libelle: "Site web augmenté par l'IA",
+    avecArticle: "le site web augmenté par l'IA",
     chemin: "/sites-web-augmentes",
     serviceSector: "sites_web_augmentes",
   },

@@ -266,6 +266,61 @@
 .p27 .fv .space-y-4 > * + * {
   margin-top: 16px;
 }
+/*
+ * Blocs d'action de l'espace (suivi, émargement, réponse à une mission) : boutons en pilule de 56 px et champs à
+ * angles de 18 px (charte § 9). Habillage seul : les classes visées sont celles que les composants portent déjà.
+ */
+.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900, .efa-btn2, .border-neutral-900, [aria-pressed]),
+.p27 .fv .efb-carte a.efb-bouton.bg-terracotta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900),
+.p27 .fv .efb-carte a.efb-bouton.bg-terracotta {
+  border: 0;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+/* Indisponible : aplat sable, texte lisible (jamais une simple transparence). */
+.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900):disabled {
+  background: var(--color-sand-deep);
+  color: var(--color-mocha-soft);
+  opacity: 1;
+}
+.p27 .fv button.efb-t:is(.bg-terracotta, .bg-neutral-900):hover:not(:disabled),
+.p27 .fv .efb-carte a.efb-bouton.bg-terracotta:hover {
+  background: var(--color-terracotta-deep);
+  opacity: 1;
+}
+.p27 .fv button.efb-t:is(.efa-btn2, .border-neutral-900) {
+  border: 2px solid var(--color-fg);
+}
+.p27 .fv button.efb-t:is(.efa-btn2, .border-neutral-900):hover:not(:disabled) {
+  background: var(--color-fg);
+  color: var(--color-paper);
+}
+.p27 .fv :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea).efb-champ {
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-border-field);
+  border-radius: 18px;
+  background-color: var(--color-paper);
+}
+.p27 .fv textarea.efb-champ {
+  min-height: 104px;
+}
+.p27 .fv :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea).efb-champ:focus-visible {
+  border-color: var(--color-terracotta);
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--color-terracotta-soft);
+}
 /* Téléphone : aucun texte sous 16 px (les onglets du bas gardent leur taille, cinq tiennent dans 390 px). */
 @media (max-width: 767px) {
   .p27 .fv .fv-kick,

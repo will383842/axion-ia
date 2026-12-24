@@ -67,25 +67,41 @@ describe("fiche d'une formation", () => {
     convocationJ7EnvoyeeAt: null,
     inscrits: [],
   } as unknown as ComponentProps<typeof Formation2027>["session"];
-  const html = renderToStaticMarkup(
-    <Formation2027
-      session={session}
-      horaires={null}
-      lieu=""
-      contact={null}
-      effectif="8"
-      mission={null}
-      refusLibre={false}
-      pageMission={false}
-      sessionAVenir
-      kit={null}
-      demandeContresignature={null}
-      finFormation={null}
-      evaluation={null}
-      emargement={null}
-      releve={null}
-    />,
-  );
+  const rendre = (plus: object = {}) =>
+    renderToStaticMarkup(
+      <Formation2027
+        session={{ ...session, ...plus }}
+        horaires={null}
+        lieu="2 rue de l'Essai, Lyon"
+        contact={null}
+        effectif="8"
+        mission={null}
+        refusLibre={false}
+        pageMission={false}
+        sessionAVenir
+        kit={null}
+        demandeContresignature={null}
+        finFormation={null}
+        evaluation={null}
+        emargement={null}
+        releve={null}
+      />,
+    );
+  const html = rendre();
+  it("dates, lieu et rôle : dits une seule fois, dans le bandeau", () => {
+    expect(html.match(/mardi 19 janvier 2027/g)).toHaveLength(1);
+    expect(html.match(/rue de l&#x27;Essai/g)).toHaveLength(1);
+    expect(html.match(/Votre rôle/g)).toHaveLength(1);
+    expect(html).not.toContain("en tant que");
+  });
+  it("à distance : « Pour se connecter » ; le droit de clôture reste dit quand il manque", () => {
+    expect(html).toContain("Pour arriver et entrer");
+    expect(html).not.toContain("clôturer");
+    const loin = rendre({ modalite: "distanciel", peutCloturerEmargement: false });
+    expect(loin).toContain("Pour se connecter");
+    expect(loin).not.toContain("Pour arriver et entrer");
+    expect(loin).toContain("Seul le formateur principal peut clôturer");
+  });
   it("les dates écrites suivent l'heure de Paris, comme le feuillet", () => {
     expect(html).toContain("mardi 19 janvier 2027");
     expect(html).not.toContain("lundi 18 janvier 2027");

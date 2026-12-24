@@ -14,7 +14,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/seo";
-import { listPublishedJobOffers } from "@/lib/careers/job-offers";
+import { isOfferOpen, listPublishedJobOffers } from "@/lib/careers/job-offers";
 import { resolveWidgetCity } from "@/lib/careers/city-widget";
 import {
   OffersWidget,
@@ -59,7 +59,8 @@ export default async function WidgetEmbedPage({ params, searchParams }: WidgetPa
   const count = clampOffersCount(sp.count);
   const city = resolveWidgetCity(sp.city);
 
-  const offers = await listPublishedJobOffers();
+  // Une offre pourvue ou expirée ne se propose pas (et ne compte pas) chez un tiers.
+  const offers = (await listPublishedJobOffers()).filter((o) => isOfferOpen(o));
 
   // Refonte 2027 : nouvelle présentation du widget derrière la clé « carrieres-widget ». Mêmes paramètres, mêmes
   // offres, mêmes liens absolus ; la route reste `noindex, nofollow` et encadrable (CSP inchangée).
