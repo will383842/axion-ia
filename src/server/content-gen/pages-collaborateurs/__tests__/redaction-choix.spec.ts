@@ -153,7 +153,7 @@ describe("lot 2b : message et fidélité", () => {
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
-const EMPREINTE_V2 = "371d96eb3fc3faf043b87aa30c29014d7fa0cca6118385dabee42014b87ab1c4";
+const EMPREINTE_V2 = "78f11c7f5c1e04222e47483c3dad43f647c9f862ea55c28853e4d83ecfa2ec50";
 const EMPREINTE_CONTROLE_V2 = "340a3acf2d0f4823024bf43a98feb94db85f76e7122deeeb5c331268aaab5315";
 
 describe("lot 2b : libellés de choix et contrôles déterministes", () => {
