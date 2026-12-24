@@ -48,6 +48,9 @@ const h = vi.hoisted(() => {
     prisma,
     generate: vi.fn(),
     verifier: vi.fn(),
+    assertPlafonds: vi.fn(),
+    appeler: vi.fn(),
+    solder: vi.fn(async () => undefined),
     cumul: vi.fn(async () => 0),
     cumulHorsVerification: vi.fn(async () => 0),
     logStep: vi.fn(async (..._a: unknown[]) => undefined),
@@ -84,10 +87,27 @@ vi.mock("@/server/content-gen/shared/generation-log", () => ({
   logStepError: vi.fn(async () => undefined),
   logGeneration: vi.fn(async () => undefined),
 }));
-vi.mock("@/server/content-gen/providers/blog-claude-ledger", () => ({
+vi.mock("@/server/content-gen/providers/blog-claude-ledger", async (orig) => ({
+  ...(await orig<object>()),
   coutCumuleJobUsd: h.cumul,
   coutHorsVerificationWebJobUsd: h.cumulHorsVerification,
+  solderReservation: h.solder,
 }));
+vi.mock("@/server/content-gen/providers/blog-claude", async (orig) => ({
+  ...(await orig<object>()),
+  assertPlafondsClaude: h.assertPlafonds,
+}));
+vi.mock("@/server/content-gen/clients/claude-search", async (orig) => {
+  const reel = await orig<typeof import("@/server/content-gen/clients/claude-search")>();
+  return {
+    ...reel,
+    // Vrai client, seul l'appel HTTP est simulé.
+    verifierAffirmationsAvecClaude: (
+      args: Parameters<typeof reel.verifierAffirmationsAvecClaude>[0],
+      deps: Parameters<typeof reel.verifierAffirmationsAvecClaude>[1],
+    ) => reel.verifierAffirmationsAvecClaude(args, { ...deps, appeler: h.appeler }),
+  };
+});
 vi.mock("@/server/content-gen/fact-check/verification-web-elargie", async (orig) => ({
   ...(await orig<object>()),
   verifierSortie: h.verifier,
@@ -307,5 +327,76 @@ describe("worker — vérification web élargie (AUD-L5b-4)", () => {
     const verification = source.indexOf("verifierSortie(");
     expect(brouillon).toBeGreaterThan(0);
     expect(verification).toBeGreaterThan(brouillon);
+  });
+});
+
+describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
+  /** 20 affirmations : deux lots. */
+  const AVEC_FAITS = {
+    ...SORTIE,
+    bodyHtml: `<p>${Array.from({ length: 20 }, (_, i) => `Le secteur ${i + 1} compte ${i + 11} % d'entreprises.`).join(" ")}</p>`,
+  };
+  const reponse = {
+    content: [
+      {
+        type: "text",
+        text: JSON.stringify(
+          Array.from({ length: 12 }, (_, i) => ({ id: i + 1, statut: "non-verifiee" })),
+        ),
+      },
+    ],
+    stop_reason: "end_turn",
+    usage: { input_tokens: 100, output_tokens: 100 },
+  };
+
+  beforeEach(async () => {
+    const reel = await vi.importActual<
+      typeof import("@/server/content-gen/fact-check/verification-web-elargie")
+    >("@/server/content-gen/fact-check/verification-web-elargie");
+    h.verifier.mockImplementation(reel.verifierSortie);
+    h.generate.mockResolvedValue(AVEC_FAITS);
+    h.appeler.mockResolvedValue(reponse);
+    h.assertPlafonds.mockResolvedValue({
+      model: "claude-sonnet-5-5",
+      reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+      coutReserveUsd: 0.5,
+    });
+  });
+
+  it("assertPlafondsClaude, plafond 3 $, AVANT chaque lot", async () => {
+    await lancer();
+    expect(h.assertPlafonds).toHaveBeenCalledTimes(2);
+    expect(h.appeler).toHaveBeenCalledTimes(2);
+    for (const appel of h.assertPlafonds.mock.calls) {
+      expect(appel[6]).toEqual({ plafondJobUsd: 3 });
+    }
+    const reserves = h.assertPlafonds.mock.invocationCallOrder;
+    const appels = h.appeler.mock.invocationCallOrder;
+    expect(reserves[0]!).toBeLessThan(appels[0]!);
+    expect(reserves[1]!).toBeGreaterThan(appels[0]!);
+    expect(reserves[1]!).toBeLessThan(appels[1]!);
+  });
+
+  it("plafond refusé : le client de recherche n'est pas appelé, l'article continue", async () => {
+    h.assertPlafonds.mockRejectedValue(
+      Object.assign(new Error("Plafond du job atteint"), { code: "plafond_job" }),
+    );
+    await lancer();
+    expect(h.appeler).not.toHaveBeenCalled();
+    expect(h.photo).toHaveBeenCalled();
+    expect(h.etat.ligne["outputJsonRaw"]).toMatchObject({
+      verificationWeb: { statut: "impossible" },
+    });
+  });
+
+  it("arrêt entre le paiement d'un lot et la sauvegarde : la reprise repaie", async () => {
+    const { MARQUEUR_GENERATION_TERMINEE } =
+      await import("@/server/content-gen/queue/reprise-et-budget");
+    // État laissé par le processus arrêté : brouillon sauvé avant la vérification, sans note.
+    await lancer({ ...AVEC_FAITS, [MARQUEUR_GENERATION_TERMINEE]: true });
+    expect(h.generate).not.toHaveBeenCalled();
+    // Aucune trace du premier paiement dans le brouillon : les lots sont réservés à nouveau.
+    expect(h.assertPlafonds).toHaveBeenCalledTimes(2);
+    expect(h.appeler).toHaveBeenCalledTimes(2);
   });
 });

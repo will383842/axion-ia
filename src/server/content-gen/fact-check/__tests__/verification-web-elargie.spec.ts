@@ -103,6 +103,11 @@ describe("réglage et types", () => {
     ).toBe(false);
   });
 
+  it.each(["TRUE", "True", "1", "yes", ""])("réglage « %s » : ÉTEINT (AUD-L5b-5)", (valeur) => {
+    const env = { ...ALLUME, CONTENU_VERIFICATION_WEB_ELARGIE: valeur };
+    expect(verificationWebActive("guide_pilier", env)).toBe(false);
+  });
+
   it("type hors liste : faux", () => {
     expect(verificationWebActive("blog_article", ALLUME)).toBe(false);
     expect(verificationWebActive("calculator_roi", ALLUME)).toBe(false);
