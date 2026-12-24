@@ -59,6 +59,17 @@ export function quandLisible(debutIso: string | undefined): string | null {
   return `${jour} à ${heure}`;
 }
 
+/** Le lien de la visio est-il un lien Google Meet ? Seul ce cas autorise à le nommer. */
+export function estLienGoogleMeet(lien: unknown): boolean {
+  if (typeof lien !== "string") return false;
+  try {
+    const u = new URL(lien);
+    return u.protocol === "https:" && u.hostname === "meet.google.com";
+  } catch {
+    return false;
+  }
+}
+
 export const rencontreInvitationSubject = (_locale: Locale, p: Record<string, unknown>): string => {
   const quand = quandLisible(typeof p["debutIso"] === "string" ? p["debutIso"] : undefined);
   return quand ? `Notre visio du ${quand.split(" à ")[0]}` : "Notre prochaine visio";
@@ -76,14 +87,18 @@ export function RencontreInvitationEmail({
   const lien =
     typeof p.lienVisio === "string" && p.lienVisio.startsWith("https://") ? p.lienVisio : null;
   const duree = typeof p.dureeMin === "number" && p.dureeMin > 0 ? p.dureeMin : null;
+  const visio = estLienGoogleMeet(lien) ? "visioconférence Google Meet" : "visioconférence";
+  const quandEtDuree = quand ? `Le ${quand}${duree ? `, ${duree} minutes` : ""}` : null;
 
   return (
     <EmailLayout
       famille="C"
       preview={
-        quand
-          ? `Le ${quand}${duree ? `, ${duree} minutes` : ""} — le lien est dans ce message.`
-          : "La date et le lien de notre prochain échange."
+        quandEtDuree
+          ? `${quandEtDuree}${lien ? " — le lien est dans ce message." : "."}`
+          : lien
+            ? "La date et le lien de notre prochain échange."
+            : "Au sujet de notre prochain rendez-vous."
       }
       title="Notre prochain échange en visio"
       locale={locale}
@@ -92,10 +107,10 @@ export function RencontreInvitationEmail({
         {quand ? (
           <>
             Notre rendez-vous est prévu le <strong>{quand}</strong>
-            {duree ? ` (${duree} minutes)` : ""}, en visioconférence Google Meet.
+            {duree ? ` (${duree} minutes)` : ""}, en {visio}.
           </>
         ) : (
-          <>Notre prochain rendez-vous se tiendra en visioconférence Google Meet.</>
+          <>Notre prochain rendez-vous se tiendra en {visio}.</>
         )}
       </Text>
 
@@ -112,7 +127,7 @@ export function RencontreInvitationEmail({
         </Text>
       ) : (
         <Text style={emailStyles.paragraphStyle}>
-          Le lien de la visio vous sera envoyé avant le rendez-vous.
+          Nous vous enverrons le lien de la visio dans un message séparé.
         </Text>
       )}
 
