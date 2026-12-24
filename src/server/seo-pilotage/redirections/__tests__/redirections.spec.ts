@@ -59,6 +59,7 @@ function base(
     article?: Partial<Article> | null;
     renommages?: number;
     mesures?: Array<Record<string, unknown>>;
+    corrigees?: Array<Record<string, unknown>>;
   } = {},
 ) {
   const article: Article | null =
@@ -80,6 +81,8 @@ function base(
   const modifications: Array<Record<string, unknown>> = [];
   /** Lignes du registre propres à l'article source (mesures ouvertes, propositions). */
   const mesures = o.mesures ?? [];
+  /** Lignes du registre des recettes (`page_corrigee`), suivies par adresse. */
+  const corrigees = o.corrigees ?? [];
   const opp = {
     id: "o1",
     etat: "ouverte",
@@ -139,18 +142,23 @@ function base(
       },
       update: async (a: { where: { id: string }; data: object }) =>
         Object.assign(
-          mesures.find((m) => m["id"] === a.where.id)!,
+          [...mesures, ...corrigees].find((m) => m["id"] === a.where.id)!,
           a.data,
         ),
       findMany: async (a: {
-        where: { cibleType?: string; cibleId?: unknown; etat?: { in: string[] } };
-      }) =>
-        a.where.cibleType === "article"
+        where: { cibleType?: string; cibleId?: unknown; url?: string; etat?: { in: string[] } };
+      }) => {
+        const { cibleType, cibleId, url, etat } = a.where;
+        if (cibleType === "page_corrigee")
+          return corrigees.filter(
+            (m) => m["url"] === url && etat!.in.includes(m["etat"] as string),
+          );
+        return cibleType === "article"
           ? mesures.filter(
-              (m) =>
-                m["cibleId"] === a.where.cibleId && a.where.etat!.in.includes(m["etat"] as string),
+              (m) => m["cibleId"] === cibleId && etat!.in.includes(m["etat"] as string),
             )
-          : modifications,
+          : modifications;
+      },
     },
     articleTranslation: {
       findMany: async (a: { where: { slug: { in: string[] } } }) =>
@@ -180,7 +188,7 @@ function base(
     $executeRaw: vi.fn(async () => 1),
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
   };
-  return { prisma: prisma as never, lignes, modifications, mesures, opp, article };
+  return { prisma: prisma as never, lignes, modifications, mesures, corrigees, opp, article };
 }
 
 const page = (chemin: string, tete = "") =>
@@ -318,6 +326,55 @@ describe("validerRedirection", () => {
   it("refuse si la source est redevenue un article publié, ou si la cible ne l'est plus", async () => {
     expect(await valider(base({ publies: ["ancien", "nouveau"] }))).toMatchObject({ ok: false });
     expect(await valider(base({ publies: [] }))).toMatchObject({ ok: false });
+  });
+});
+
+describe("page du registre des recettes devenue la source d'une 301", () => {
+  const corrigees = () => [
+    { id: "p1", url: A, etat: "appliquee", mesureApres: null },
+    {
+      id: "p2",
+      url: A,
+      etat: "appliquee",
+      mesureApres: { releves: [], verdict: "neutre", final: true },
+    },
+    { id: "p3", url: B, etat: "appliquee", mesureApres: null },
+  ];
+  const attendu = (c: Array<Record<string, unknown>>) => {
+    // Ouverte : fermée sans conclure, sinon la baisse se lirait comme une correction ratée.
+    expect(c[0]).toMatchObject({
+      verdict: "non_concluant",
+      mesureApres: { final: true, verdict: "non_concluant", fermee: "fusion" },
+    });
+    // Déjà finie, ou page d'arrivée : intactes.
+    expect(c.slice(1)).toEqual(corrigees().slice(1));
+  };
+
+  it("fusion : sa mesure ouverte est fermée", async () => {
+    const b = base({ article: {}, corrigees: corrigees() });
+    const r = await fusionnerArticle(
+      { prisma: b.prisma, env: ENV, fetchImpl: site(introuvable), maintenant: () => T },
+      { articleId: "a1", cible: B },
+      "u1",
+    );
+    expect(r.ok).toBe(true);
+    attendu(b.corrigees);
+  });
+
+  it("301 validée : sa mesure ouverte est fermée ; refusée, rien ne bouge", async () => {
+    const b = base({ corrigees: corrigees() });
+    expect((await valider(b)).ok).toBe(true);
+    attendu(b.corrigees);
+    const c = base({ corrigees: corrigees() });
+    expect(
+      (
+        await valider(
+          c,
+          site(() => page(A)),
+        )
+      ).ok,
+    ).toBe(false);
+    expect(c.corrigees).toEqual(corrigees());
   });
 });
 
