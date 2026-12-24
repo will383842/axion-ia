@@ -109,7 +109,7 @@ export async function serieEnrichisParType(
       WITH lignes AS (
         SELECT chemin, jour, type, elements, valides, erreurs, avertissements
         FROM gsc_inspection_enrichi
-        WHERE jour >= ${amorce}::date
+        WHERE propriete = '' AND jour >= ${amorce}::date
       ),
       visites AS (
         SELECT chemin, jour,

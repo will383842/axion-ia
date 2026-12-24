@@ -19833,6 +19833,8 @@ model GscImportRun {
   erreurCode    String?   @map("erreur_code") @db.VarChar(80)
   debutLe       DateTime  @default(now()) @map("debut_le") @db.Timestamptz(3)
   finLe         DateTime? @map("fin_le") @db.Timestamptz(3)
+  /// Propriété Search Console de la ligne ; vide = celle du site (P-gsc-12 B3).
+  propriete     String    @default("") @db.VarChar(200)
 
   @@unique([jour, typeRecherche], map: "gsc_import_runs_jour_type_recherche_key")
   @@index([statut, jour], map: "gsc_import_runs_statut_jour_idx")
@@ -19859,6 +19861,8 @@ model GscPageJour {
   categorie             String?  @db.VarChar(40)
   typePage              String?  @map("type_page") @db.VarChar(40)
   creeLe                DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+  /// Propriété Search Console de la ligne ; vide = celle du site (P-gsc-12 B3).
+  propriete             String   @default("") @db.VarChar(200)
 
   @@unique([date, typeRecherche, chemin], map: "gsc_page_jours_date_type_recherche_chemin_key")
   @@index([chemin, date], map: "gsc_page_jours_chemin_date_idx")
@@ -19878,6 +19882,8 @@ model GscApparenceJour {
   /// Jour récent, encore susceptible de changer (`dataState: all`).
   provisoire  Boolean  @default(false)
   creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+  /// Propriété Search Console de la ligne ; vide = celle du site (P-gsc-12 B3).
+  propriete   String   @default("") @db.VarChar(200)
 
   @@unique([jour, type], map: "gsc_apparence_jours_jour_type_key")
   @@index([type, jour], map: "gsc_apparence_jours_type_jour_idx")
@@ -19901,6 +19907,8 @@ model GscInspectionEnrichi {
   problemes           Json?
   dernierPassageRobot DateTime? @map("dernier_passage_robot") @db.Timestamptz(3)
   creeLe              DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  /// Propriété Search Console de la ligne ; vide = celle du site (P-gsc-12 B3).
+  propriete           String    @default("") @db.VarChar(200)
 
   @@unique([chemin, jour, type], map: "gsc_inspection_enrichi_chemin_jour_type_key")
   @@index([type, jour], map: "gsc_inspection_enrichi_type_jour_idx")
@@ -19917,6 +19925,8 @@ model GscRequete {
   texte      String   @unique @db.VarChar(512)
   premiereLe DateTime @map("premiere_le") @db.Date
   derniereLe DateTime @map("derniere_le") @db.Date
+  /// Propriété Search Console de la ligne ; vide = celle du site (P-gsc-12 B3).
+  propriete  String   @default("") @db.VarChar(200)
 
   @@index([derniereLe], map: "gsc_requetes_derniere_le_idx")
   @@map("gsc_requetes")
@@ -19934,6 +19944,8 @@ model GscPageRequeteJour {
   clics         Int      @default(0)
   impressions   Int      @default(0)
   positionSum   Float    @default(0) @map("position_sum")
+  /// Propriété Search Console de la ligne ; vide = celle du site (P-gsc-12 B3).
+  propriete     String   @default("") @db.VarChar(200)
 
   @@unique([date, typeRecherche, chemin, requeteId], map: "gsc_page_requete_jours_cle_key")
   @@index([requeteId, date], map: "gsc_page_requete_jours_requete_id_date_idx")
@@ -19952,6 +19964,8 @@ model GscPageRequeteSemaine {
   clics         Int      @default(0)
   impressions   Int      @default(0)
   positionSum   Float    @default(0) @map("position_sum")
+  /// Propriété Search Console de la ligne ; vide = celle du site (P-gsc-12 B3).
+  propriete     String   @default("") @db.VarChar(200)
 
   @@unique([semaine, typeRecherche, chemin, requeteId], map: "gsc_page_requete_semaines_cle_key")
   @@index([requeteId, semaine], map: "gsc_page_requete_semaines_requete_id_semaine_idx")
@@ -19976,6 +19990,8 @@ model GscInspection {
   indexingState       String?   @map("indexing_state") @db.VarChar(60)
   /// Résumé borné à 8 Ko : { verdict, types, erreurs, avertissements, tronque? }.
   richResultsResult   Json?     @map("rich_results_result")
+  /// Propriété Search Console de la ligne ; vide = celle du site (P-gsc-12 B3).
+  propriete           String    @default("") @db.VarChar(200)
 
   @@index([chemin, inspecteLe], map: "gsc_inspections_chemin_inspecte_le_idx")
   @@index([inspecteLe], map: "gsc_inspections_inspecte_le_idx")

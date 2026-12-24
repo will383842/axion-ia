@@ -180,7 +180,7 @@ export async function tacheSerieEnrichis(deps: DepsSerie): Promise<IssueSerie> {
         { chemin: string; rich_results_result: unknown }[]
       >`SELECT DISTINCT ON (chemin) chemin, rich_results_result
         FROM gsc_inspections
-        WHERE (${apres}::text IS NULL OR chemin > ${apres}::text)
+        WHERE propriete = '' AND (${apres}::text IS NULL OR chemin > ${apres}::text)
         ORDER BY chemin, inspecte_le DESC
         LIMIT ${limite}`;
       return rows.map((r) => ({ chemin: r.chemin, richResultsResult: r.rich_results_result }));

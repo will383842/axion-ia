@@ -4,7 +4,8 @@
  * La propriété ACTUELLE (`GSC_PROPERTY_URL`) garde ses adresses, ses clés et ses tables. Une AUTRE
  * propriété exige `SEO_GSC_MULTIPROPRIETE_ENABLED="true"` exact (éteint par défaut) ; sinon elle est
  * indisponible, sans jamais se replier sur la propriété actuelle (cela mélangerait les données).
- * Les tables `gsc_*` n'ont pas de colonne de propriété : elles restent réservées à l'actuelle.
+ * Les tables `gsc_*` restent réservées à l'actuelle : leur colonne `propriete` existe (B3, étape 1)
+ * mais la base refuse une autre valeur tant que les clés uniques ne la portent pas.
  */
 type Env = Readonly<Record<string, string | undefined>>;
 

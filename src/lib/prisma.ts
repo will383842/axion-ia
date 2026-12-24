@@ -14,6 +14,7 @@
 // un vrai PrismaClient.
 
 import { PrismaClient } from "../../prisma/generated/client";
+import { avecFiltrePropriete } from "./prisma-propriete-gsc";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -82,8 +83,10 @@ export const prisma =
   globalForPrisma.prisma ??
   (isBuildStub
     ? createStubPrisma()
-    : new PrismaClient({
-        log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-      }));
+    : avecFiltrePropriete(
+        new PrismaClient({
+          log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+        }),
+      ));
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
