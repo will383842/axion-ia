@@ -7,6 +7,7 @@ import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/u
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { activateKillSwitch, deactivateKillSwitch } from "@/server/actions/content-gen/kill-switch";
 import { formatDateFr } from "@/lib/format-date-fr";
+import { RefusAvantQuestion, TexteObligatoire } from "./RaisonObligatoire";
 
 interface KillSwitchState {
   active: boolean;
@@ -71,23 +72,24 @@ export function KillSwitchV2({ state }: Props): React.ReactElement {
               <label htmlFor="reason" className="admin-label">
                 Raison (min 3 caractères, max 280)
               </label>
-              <textarea
+              <TexteObligatoire
                 id="reason"
                 name="reason"
                 className="admin-input"
                 rows={3}
-                required
                 minLength={3}
                 maxLength={280}
                 placeholder="Ex. incident chez un fournisseur — pause d'urgence"
               />
             </div>
-            <ConfirmSubmitButton
-              className="admin-button-danger"
-              confirmMessage="Arrêter toute la génération de contenu ? Plus aucune tâche ne démarrera tant que l'interrupteur est actif."
-            >
-              Arrêter les générations
-            </ConfirmSubmitButton>
+            <RefusAvantQuestion>
+              <ConfirmSubmitButton
+                className="admin-button-danger"
+                confirmMessage="Arrêter toute la génération de contenu ? Plus aucune tâche ne démarrera tant que l'interrupteur est actif."
+              >
+                Arrêter les générations
+              </ConfirmSubmitButton>
+            </RefusAvantQuestion>
           </FormulaireAction>
         )}
       </AdminCard>
