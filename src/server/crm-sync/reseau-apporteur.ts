@@ -84,7 +84,7 @@ type Issue =
   | { genre: "canal"; code: string };
 
 /** Lit au plus `TAILLE_REPONSE_MAX` octets ; au-delà, `null`. */
-async function lireBorne(reponse: Response): Promise<string | null> {
+export async function lireBorne(reponse: Response): Promise<string | null> {
   const lecteur = reponse.body?.getReader();
   if (!lecteur) return "";
   const morceaux: Uint8Array[] = [];
@@ -206,14 +206,14 @@ async function lireResiliations(ids: string[]): Promise<Map<string, LigneResilia
 }
 
 /** La mise à l'écart n'a pas pu être lue : rien ne doit partir de ce passage. */
-class OppositionsIllisibles extends Error {}
+export class OppositionsIllisibles extends Error {}
 
 /**
  * Parmi `ids`, les apporteurs qui ont demandé l'effacement : marque posée sur leur adresse
  * actuelle ou sur une adresse quittée par un changement CONFIRMÉ. Les empreintes ne sortent
  * jamais d'ici.
  */
-async function lireEcartes(ids: string[]): Promise<Set<string>> {
+export async function lireEcartes(ids: string[]): Promise<Set<string>> {
   try {
     const fiches = await prisma.apporteurReseau.findMany({
       where: { id: { in: ids } },
