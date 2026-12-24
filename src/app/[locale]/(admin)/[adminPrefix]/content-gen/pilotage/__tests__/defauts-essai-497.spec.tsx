@@ -69,3 +69,11 @@ describe("jargon à l'écran", () => {
     expect(lire("../_v2/ControlesCi.tsx")).toContain("n&apos;est pas activée sur ce serveur");
   });
 });
+
+describe("cartes de plafond de l'équipe", () => {
+  it("expliquent le plafond en une phrase, sans « calcul console = variables serveur »", () => {
+    const src = lire("../_v2/Depenses.tsx");
+    expect(src).not.toContain("calcul console = variables serveur");
+    expect(src).toContain("console calcule avec les réglages du serveur");
+  });
+});
