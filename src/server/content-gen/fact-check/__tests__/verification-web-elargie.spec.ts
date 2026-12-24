@@ -14,7 +14,7 @@ import { getGenerator } from "../../generators";
 import { guidePilierGenerator } from "../../generators/guide-pilier";
 import type { GeneratorOutput } from "../../generators/types";
 import { reparerFormeSansRisque } from "../../quality/reparer-forme";
-import type { ReponseMessages } from "../../clients/claude-search";
+import { verifierAffirmationsAvecClaude, type ReponseMessages } from "../../clients/claude-search";
 import { ContentType } from "../../../../../prisma/generated/client";
 
 const ALLUME = { CONTENU_VERIFICATION_WEB_ELARGIE: "true", CONTENT_GEN_BLOG_CLAUDE: "true" };
@@ -222,5 +222,58 @@ describe("survie jusqu'à la sortie enregistrée par le worker", () => {
       contentType: "guide_pilier",
     });
     expect(forme.sortie["verificationWeb"]).toEqual(out.verificationWeb);
+  });
+});
+
+/** Réponse Messages dont le texte est fourni tel quel. */
+function reponseTexte(texte: string): ReponseMessages {
+  return { ...reponse(), content: [reponse().content[0]!, { type: "text", text: texte }] };
+}
+
+const verdict = (id: number, statut = "verifiee") => ({
+  id,
+  statut,
+  sources: [URL_A],
+  note: "note",
+});
+
+describe("réponses du modèle sans verdict (AUD-L5b-4)", () => {
+  it("JSON illisible : impossible, raison donnée, coût compté", async () => {
+    const d = deps();
+    d.appeler.mockResolvedValue(reponseTexte("[{ illisible"));
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.verificationWeb?.raison).toContain("sans verdict");
+    expect(out.verificationWeb?.verdicts).toHaveLength(0);
+    expect(out.totalCostUsd).toBeGreaterThan(0.2);
+  });
+
+  it("lot 2 sans aucun verdict : partielle, le lot 1 est gardé, les deux coûts comptés", async () => {
+    const d = deps();
+    d.appeler.mockResolvedValueOnce(reponse()).mockResolvedValueOnce(reponseTexte("aucun"));
+    const out = await verifierSortie(sortie(20), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.verdicts).toHaveLength(12);
+    expect(d.solder).toHaveBeenCalledTimes(2);
+  });
+
+  it("id manquant ou statut inconnu : partielle avec une raison", async () => {
+    const d = deps();
+    d.appeler.mockResolvedValue(
+      reponseTexte(JSON.stringify([verdict(1), verdict(2, "peut-etre")])),
+    );
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.raison).toContain("2 affirmation(s) sans verdict");
+    expect(out.verificationWeb?.verdicts).toHaveLength(3);
+  });
+
+  it("client : `sansVerdict` absent quand la réponse est complète", async () => {
+    const d = deps();
+    const complet = await verifierAffirmationsAvecClaude({ ...CTX, affirmations: ["a", "b"] }, d);
+    expect(complet).not.toHaveProperty("sansVerdict");
+    d.appeler.mockResolvedValue(reponseTexte(JSON.stringify([verdict(1, "non-verifiee")])));
+    const trou = await verifierAffirmationsAvecClaude({ ...CTX, affirmations: ["a", "b"] }, d);
+    expect(trou.sansVerdict).toBe(1);
   });
 });

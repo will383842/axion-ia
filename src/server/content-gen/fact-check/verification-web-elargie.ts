@@ -64,6 +64,7 @@ export async function verifierSortie(
   let coutUsd = 0;
   let total = 0;
   let raison: string | undefined;
+  let sansVerdict = 0;
   try {
     const affirmations = affirmationsDe(output);
     total = affirmations.length;
@@ -103,6 +104,12 @@ export async function verifierSortie(
             },
           );
           coutUsd += r.coutUsd;
+          // Aucun verdict lisible dans tout le lot : on s'arrête, sans rien tenir pour lu.
+          if ((r.sansVerdict ?? 0) >= r.verdicts.length) {
+            raison = "réponse du modèle sans verdict exploitable";
+            break;
+          }
+          sansVerdict += r.sansVerdict ?? 0;
           verdicts.push(...r.verdicts);
           for (const s of r.sources) sources.set(s.url, s.title);
         } catch (err) {
@@ -111,6 +118,9 @@ export async function verifierSortie(
           raison = message(err);
           break;
         }
+      }
+      if (!raison && sansVerdict > 0) {
+        raison = `${sansVerdict} affirmation(s) sans verdict dans la réponse du modèle`;
       }
       if (!raison && verdicts.length < total) {
         raison = `${total - verdicts.length} affirmation(s) au-delà des ${MAX_LOTS} lots`;
