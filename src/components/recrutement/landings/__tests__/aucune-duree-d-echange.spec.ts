@@ -11,10 +11,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+// `src/content/recrutement/**` n'est pas listé : corrigé par la PR n° 4870, à ajouter après sa fusion.
 const FICHIERS = [
   "src/components/recrutement/landings/SectionsPrincipale.tsx",
   "src/components/recrutement/landings/SectionsDossier.tsx",
+  "src/components/recrutement/landings/SectionsPub.tsx",
+  "src/components/recrutement/landings/faq.tsx",
   "src/components/recrutement/landings/faq-pages.tsx",
+  "src/app/[locale]/devenir-commercial-ia/candidature/page.tsx",
+  "src/app/[locale]/devenir-commercial-ia/candidature/_v2027/Corps.tsx",
   "src/components/forms/commercial-application/CommercialApplicationWizard.tsx",
 ];
 
