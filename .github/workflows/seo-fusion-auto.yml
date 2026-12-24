@@ -1,0 +1,117 @@
+# P-autonomie-7 : fusion automatique des corrections SEO de classe A SEULEMENT (décision D3). ÉTEINTE PAR DÉFAUT :
+# tout saute tant que la variable de dépôt SEO_FUSION_AUTO n'est pas exactement « true » (ou « a_blanc » : tout est
+# jugé, rien n'est réservé ni fusionné).
+# Marche à suivre, menaces et retour arrière : docs/equipe-seo-geo/FUSION-AUTO.md.
+#
+# Le contrôle vient TOUJOURS de main (issue_comment et workflow_dispatch y lisent ce fichier) et ne récupère
+# jamais le code d'une PR. Le jeton du workflow est en lecture seule ; seule l'App GitHub dédiée fusionne. Sa clé
+# et le jeton du site sont des secrets de l'environnement `fusion-auto`, limité à main : jamais des secrets du dépôt,
+# que n'importe quel workflow de branche pourrait lire. Actions épinglées par commit : ce job reçoit une clé d'écriture.
+name: SEO · fusion automatique (éteinte)
+
+on:
+  # Le relecteur commente après une CI verte : c'est le bon moment pour juger. Le commentaire n'est qu'un signal,
+  # son texte est relu par l'API.
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      a_blanc:
+        description: "À blanc : juger sans rien réserver ni fusionner"
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  # SANS environnement : ce job ne voit que les secrets du dépôt. S'il en voit un, il est mal rangé : rouge, et le job
+  # de fusion ne part pas. Il ne reçoit jamais la valeur, seulement « vide ou non ».
+  cle-bien-rangee:
+    if: >-
+      (vars.SEO_FUSION_AUTO == 'true' || vars.SEO_FUSION_AUTO == 'a_blanc')
+      && github.ref == 'refs/heads/main'
+      && (github.event_name == 'workflow_dispatch'
+      || (github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner
+      && contains(github.event.comment.body, 'VERDICT-FUSION ')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Rien ne doit être lisible hors du coffre
+        id: coffre
+        env:
+          HORS_COFFRE: ${{ secrets.SEO_FUSION_APP_CLE != '' || secrets.SEO_FUSION_JETON != '' }}
+        run: |
+          if [ "$HORS_COFFRE" != "false" ]; then
+            echo "::error::Clé ou jeton de fusion rangé dans les secrets du dépôt : le supprimer, en refaire un neuf, et le ranger dans l'environnement fusion-auto."
+            exit 1
+          fi
+
+  fusion:
+    needs: cle-bien-rangee
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: fusion-auto
+    # Une seule fusion à la fois ; un passage en cours n'est jamais coupé. Chaque passage relit toutes les PR.
+    concurrency:
+      group: seo-fusion-auto
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      actions: read # réglage de l'environnement
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+        with:
+          version: 10.33.4
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      # Plafond sur les ÉTAPES : un dépassement les fait échouer, donc l'alerte part.
+      - name: Dépendances de main (tsx), sans aucun script d'installation
+        timeout-minutes: 6
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Juger les PR de l'équipe, en fusionner une au plus
+        timeout-minutes: 8
+        env:
+          SEO_FUSION_AUTO: ${{ vars.SEO_FUSION_AUTO }}
+          SEO_FUSION_APP_ID: ${{ vars.SEO_FUSION_APP_ID }}
+          SEO_FUSION_APP_CLE: ${{ secrets.SEO_FUSION_APP_CLE }}
+          SEO_FUSION_JETON: ${{ secrets.SEO_FUSION_JETON }}
+          SEO_FUSION_A_BLANC: ${{ github.event_name == 'workflow_dispatch' && inputs.a_blanc }}
+          GH_TOKEN: ${{ github.token }}
+          SITE_URL: https://axion-ia.com
+        run: node --import tsx scripts/ci/seo-fusion-auto.ts
+
+  # Un passage coupé après la fusion laisse une réservation « en cours » : rien n'est planifié pour la conclure, il
+  # faut donc prévenir. Aucun texte de PR ni de commentaire dans le message.
+  alerte:
+    name: Alerte Telegram
+    needs: [cle-bien-rangee, fusion]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Prévenir
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PASSAGE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ]; then
+            echo "::warning::TELEGRAM_BOT_TOKEN absent : alerte non envoyée"
+            exit 0
+          fi
+          curl -sf --max-time 20 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=🔴 Fusion automatique SEO : passage en échec. Lire le résumé, vérifier si une PR a été fusionnée, puis relancer le workflow (a_blanc décoché) après 30 minutes pour remettre la trace à jour : ${PASSAGE}" \
+            --data-urlencode "disable_web_page_preview=true"
