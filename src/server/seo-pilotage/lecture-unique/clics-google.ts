@@ -283,3 +283,16 @@ export async function lireJoursCouvertsGoogle(
   const jours = await db.gscPageJour.groupBy({ by: ["date"], where: ou(filtre) });
   return jours.length;
 }
+
+/** P-mesure-10 : clics par page sur une période (hausses et baisses du rapport mensuel). */
+export async function lireClicsGoogleToutesPages(
+  db: LecteurClicsGoogle,
+  filtre: Pick<FiltreClics, "debut" | "fin" | "typeRecherche">,
+): Promise<Map<string, number>> {
+  const lignes = await db.gscPageJour.groupBy({
+    by: ["chemin"],
+    where: ou(filtre),
+    _sum: { clics: true },
+  });
+  return new Map(lignes.map((l) => [l.chemin, l._sum.clics ?? 0]));
+}

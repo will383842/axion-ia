@@ -59,6 +59,7 @@ import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
 import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
 import { GeoConcurrentsBloc } from "./GeoConcurrents";
 import { IaGenerativeBloc } from "./IaGenerative";
+import { IaGoogleApiBloc } from "./IaGoogleApi";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import {
@@ -74,6 +75,8 @@ import { Prospects } from "./Prospects";
 import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
+import { JournalMisesEnLigne } from "./JournalMisesEnLigne";
+import type { ReleveControle } from "@/server/seo-pilotage/controles-mise-en-ligne/lecture";
 import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
@@ -591,6 +594,8 @@ interface Props {
   readonly alertesSeo?: ReadonlyArray<LigneAlerteSeo> | null | undefined;
   /** Onglet « Santé » : site réclamé chez Google et Bing. */
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
+  /** Onglet « Santé » : contrôles après mise en ligne (`null` = illisible, absent = non chargé). */
+  readonly journalControles?: ReadonlyArray<ReleveControle> | null | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
   /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
@@ -690,6 +695,7 @@ export function PilotageV2({
   sitemaps = null,
   aujourdhui = null,
   verifications = [],
+  journalControles,
   audience,
   prospects = null,
   prospectsAutorise = false,
@@ -812,6 +818,7 @@ export function PilotageV2({
               <PagesTemoins vue={pagesTemoins} />
             </Section>
           ) : null}
+          <JournalMisesEnLigne journal={journalControles} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
           </Section>
@@ -927,6 +934,7 @@ export function PilotageV2({
             />
           </Section>
           <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
+            <IaGoogleApiBloc donnees={iaBing?.iaGoogleApi ?? null} />
             <IaGenerativeBloc
               source="google"
               donnees={iaBing?.iaGenerative?.google ?? null}

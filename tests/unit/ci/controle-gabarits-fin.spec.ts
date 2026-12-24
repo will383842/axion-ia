@@ -61,7 +61,14 @@ function site(remplace: Record<string, () => Response> = {}) {
   const image = (corps: Buffer, type = "image/png") =>
     new Response(new Uint8Array(corps), { headers: { "content-type": type } });
   const base: Record<string, () => Response> = {
-    "/fr": () => new Response(ACCUEIL),
+    "/fr": () =>
+      new Response(ACCUEIL, {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "content-encoding": "br",
+          vary: "Accept-Encoding",
+        },
+      }),
     "/robots.txt": () => new Response("User-agent: *\nDisallow: /api/\n"),
     "/favicon.ico": () => image(ico(16, 32, 48), "image/x-icon"),
     "/icon.png?a1": () => image(png(192)),

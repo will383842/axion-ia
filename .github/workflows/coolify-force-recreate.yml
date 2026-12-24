@@ -15,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: 'SHA git court attendu après recreate (7 chars)'
+        description: "SHA git court attendu après recreate (7 chars)"
         required: true
-        default: ''
+        default: ""
         type: string
 
 permissions:

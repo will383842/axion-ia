@@ -1,7 +1,8 @@
 /**
  * Signature de l'envoi « réseau apporteur » (lot V2-23). Module PUR : le secret et
  * le `kid` sont reçus en paramètres, jamais lus dans l'environnement ni
- * journalisés. Appelants : `reseau-apporteur.ts` (V2-24) et `reseau-declaration.ts`.
+ * journalisés. Appelants : `reseau-apporteur.ts` (V2-24),
+ * `reseau-declaration.ts` et `reseau-indicateurs.ts`.
  *
  * Liste FERMÉE de routes (chemin signé et préfixe de la clé d'idempotence).
  *
@@ -14,9 +15,12 @@ export const CHEMIN_RESEAU_SYNCHRO = "/api/internal/partners/v1/reseau-apporteur
 
 export const CHEMIN_RESEAU_DECLARATION = "/api/internal/partners/v1/reseau-apporteur-declaration";
 
+export const CHEMIN_RESEAU_INDICATEURS = "/api/internal/partners/v1/reseau-apporteur-indicateurs";
+
 const PREFIXES_DE_CLE = {
   [CHEMIN_RESEAU_SYNCHRO]: "site-ra:",
   [CHEMIN_RESEAU_DECLARATION]: "site-rd:",
+  [CHEMIN_RESEAU_INDICATEURS]: "site-ri:",
 } as const;
 
 export type CheminReseau = keyof typeof PREFIXES_DE_CLE;

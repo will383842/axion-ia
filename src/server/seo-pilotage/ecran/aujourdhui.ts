@@ -256,6 +256,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "gsc-ia-generative",
+    libelle: "Présence dans les réponses d'IA de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "echantillon-familles",
     libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
     cadence: "chaque jour",
@@ -313,6 +319,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cle: "veille-docs-google",
     libelle: "Nouveautés de la documentation Google à relire",
     cadence: "chaque mois",
+    quotidienne: false,
+  },
+  {
+    cle: "rapport-mensuel",
+    libelle: "Rapport d'une page envoyé par e-mail chaque mois",
+    cadence: "à partir du 1er lundi du mois",
     quotidienne: false,
   },
 ];
