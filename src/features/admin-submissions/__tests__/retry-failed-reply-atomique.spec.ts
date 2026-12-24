@@ -30,6 +30,7 @@ vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
 }));
 
 import { retryFailedReplyAction } from "../reply-actions";
+import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 function ligne(statut: string) {
   return {
@@ -67,6 +68,19 @@ describe("retryFailedReplyAction — prise atomique", () => {
     expect([a, b]).toContainEqual({ ok: false, error: "not_retryable" });
     expect(enqueue).toHaveBeenCalledTimes(1);
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("🔴 motif changé depuis la lecture (issue inconnue, même essai) : la prise ne la reprend pas", async () => {
+    find.mockResolvedValue({
+      ...ligne("failed"),
+      errorMsg: "enqueue_failed (file d'envoi indisponible)",
+    });
+    // En base, la tâche annoncée en échec a fini en issue inconnue, sans toucher `retryCount`.
+    updateMany.mockImplementation(async (a: { where: { errorMsg?: string | null } }) => ({
+      count: a.where.errorMsg === undefined || a.where.errorMsg === MOTIF_ISSUE_INCONNUE ? 1 : 0,
+    }));
+    expect(await retryFailedReplyAction("r1")).toEqual({ ok: false, error: "not_retryable" });
+    expect(enqueue).not.toHaveBeenCalled();
   });
 
   it("🔴 rejouée et de nouveau échouée depuis la lecture : la prise ne la reprend pas", async () => {
