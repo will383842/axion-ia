@@ -18,6 +18,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { normaliserChemin } from "../donnees";
+import { typePageDepuisChemin } from "../donnees/types-page";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { MISES_A_JOUR_GOOGLE, type MiseAJourGoogle } from "../donnees/mises-a-jour-google";
 import { lireClicsGoogleParChemin, type SommeClics } from "../lecture-unique/clics-google";
@@ -309,7 +310,12 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
           };
           await prisma.seoModification.update({
             where: { id: m.id },
-            data: { mesureApres: stocke as never },
+            data: {
+              mesureApres: stocke as never,
+              verdict: NON_REEXPLOREE,
+              indicateur: "clics",
+              pool: typePageDepuisChemin(chemin),
+            },
           });
         }
         continue;
@@ -435,6 +441,8 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
       data: {
         mesureApres: stocke as never,
         ...(nonAnnulable && retour === RAISON_A_REVENIR ? { raison: RAISON_A_REVENIR } : {}),
+        temoinGele: { chemins: stockeAvant.temoins.map((t) => t.chemin) },
+        ...(final ? { verdict: v, indicateur: "clics", pool: typePageDepuisChemin(chemin) } : {}),
       },
     });
   }

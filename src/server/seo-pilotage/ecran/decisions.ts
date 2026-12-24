@@ -3,6 +3,7 @@
  * Lecture seule. `null` = indisponible (jamais une liste vide quand la table n'a pas pu être lue).
  */
 import { MS_JOUR } from "../actions/journal";
+import { estModificationDePage } from "../actions/registre";
 
 /** Dernier relevé de la mesure d'effet (P15 : J+21 puis J+28). */
 export const JOURS_MESURE = 28;
@@ -26,6 +27,11 @@ export interface EnMesureEcran {
   readonly etat: string;
   readonly appliqueeLe: string;
   readonly echeance: string;
+  /** Faux pour une ligne qui n'est pas la modification d'une page (PR, gabarit). */
+  readonly annulable: boolean;
+  /** `null` = inconnu. */
+  readonly recette: string | null;
+  readonly verdict: string | null;
 }
 
 export interface DecisionsEcran {
@@ -45,10 +51,20 @@ interface LigneBrute {
   raison?: string | null;
   proposeeLe?: Date;
   appliqueeLe?: Date | null;
+  recette?: string | null;
+  verdict?: string | null;
+  mesureApres?: unknown;
 }
 
 export interface LecteurDecisions {
   seoModification: { findMany(a: unknown): Promise<unknown[]> };
+}
+
+/** Verdict écrit ; à défaut le verdict FINAL déjà rangé dans la mesure (lignes antérieures). */
+function verdictDe(m: LigneBrute): string | null {
+  if (m.verdict) return m.verdict;
+  const a = m.mesureApres as { verdict?: unknown; final?: unknown } | null | undefined;
+  return a?.final === true && typeof a.verdict === "string" ? a.verdict : null;
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -90,6 +106,9 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
           etat: m.etat ?? "appliquee",
           appliqueeLe: jour(m.appliqueeLe!),
           echeance: jour(new Date(m.appliqueeLe!.getTime() + JOURS_MESURE * MS_JOUR)),
+          annulable: estModificationDePage(m.cibleType),
+          recette: m.recette ?? null,
+          verdict: verdictDe(m),
         })),
     };
   } catch {

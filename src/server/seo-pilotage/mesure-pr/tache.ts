@@ -136,6 +136,10 @@ async function creerLignes(deps: DepsMesurePr, maintenant: Date): Promise<number
           origine: "deploiement",
           etat: "appliquee",
           appliqueeLe: d.creeLe,
+          prNumero: pr,
+          shaDeploye: d.sha.slice(0, 40),
+          pool: champ,
+          indicateur: "clics",
         })),
       });
       creees += gabarits.length;
@@ -260,7 +264,7 @@ async function mesurer(deps: DepsMesurePr, maintenant: Date): Promise<number> {
     const stocke: MesurePr = { releves: tous, verdict: v, final };
     await prisma.seoModification.update({
       where: { id: l.id },
-      data: { mesureApres: stocke as never, ...(final ? { etat: "mesuree" } : {}) },
+      data: { mesureApres: stocke as never, ...(final ? { etat: "mesuree", verdict: v } : {}) },
     });
   }
   return releves;

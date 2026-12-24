@@ -395,6 +395,7 @@ export async function tacheCorrectionsAuto(
             etat: "appliquee",
             origine: DECIDE_PAR_K10,
             raison: c.motif,
+            recette: "retirer_du_plan",
             appliqueeLe: maintenant,
             decidePar: DECIDE_PAR_K10,
           },

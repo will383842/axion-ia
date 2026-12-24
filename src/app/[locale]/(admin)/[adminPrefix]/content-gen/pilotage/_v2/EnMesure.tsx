@@ -7,7 +7,25 @@ import type { EnMesureEcran } from "@/server/seo-pilotage/ecran/decisions";
 import { ConfirmerAction } from "./ConfirmerAction";
 import { jourFr, libelleChamp } from "./Propositions";
 
+/** Libellés des codes connus ; un code nouveau s'affiche tel quel. */
+const LIBELLES: Readonly<Record<string, string>> = {
+  reecrire_meta: "Réécriture du titre ou de la description",
+  retirer_du_plan: "Retrait du plan du site",
+  amelioration: "Amélioration",
+  neutre: "Sans effet",
+  degradation_unique: "Baisse à confirmer",
+  degradation_confirmee: "Dégradation confirmée",
+  non_concluant: "Non concluant",
+  non_reexploree: "Pas revue par Google",
+  efficace: "Efficace",
+  sans_effet: "Sans effet",
+  nuisible: "Nuisible",
+  indetermine: "Indéterminé",
+};
+const libelleCode = (c: string | null): string => (c ? (LIBELLES[c] ?? c) : "Inconnu");
+
 function Annuler({ l }: { readonly l: EnMesureEcran }) {
+  if (!l.annulable) return <span>—</span>;
   return (
     <ConfirmerAction
       libelle="Annuler"
@@ -51,6 +69,8 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
           <AdminBadge tone="info">En mesure</AdminBadge>
         ),
     },
+    { key: "recette", header: "Recette", cell: (l) => libelleCode(l.recette) },
+    { key: "verdict", header: "Verdict", cell: (l) => libelleCode(l.verdict) },
     {
       key: "actions",
       header: "Décision",
@@ -79,6 +99,9 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
               Publiée le {jourFr(l.appliqueeLe)} · fin de la mesure le {jourFr(l.echeance)}
             </p>
             <p>{l.etat === "mesuree" ? "Mesurée" : "En mesure"}</p>
+            <p>
+              Recette : {libelleCode(l.recette)} · verdict : {libelleCode(l.verdict)}
+            </p>
             <Annuler l={l} />
           </li>
         ))}
