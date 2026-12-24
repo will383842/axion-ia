@@ -18,13 +18,14 @@ import { revalidatePath, updateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
-import { decryptPii } from "@/lib/pii-crypto";
+import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 import { INBOX_COUNTS_TAG } from "@/features/admin-inbox/cache-tags";
 import { MODELES_REPONSE_IDS, remplirModele } from "@/content/recrutement/modeles-reponse";
 
 import { PLAFOND_EN_MASSE } from "./en-masse";
 import { ecrireEtEnfilerReponse } from "./envoyer-reponse";
+import { apercevoirReponseCandidat, type ApercuReponseCandidat } from "./rendu-reponse";
 import { lienComplement } from "@/features/job-application/complement";
 import {
   preparerEnvois,
@@ -58,6 +59,49 @@ const schema = z.object({
   bodyMarkdown: z.string().min(1).max(50_000),
   modele: z.enum(MODELES_REPONSE_IDS).default("libre"),
 });
+
+/**
+ * Dossiers chargés et messages personnalisés, un par destinataire : ce que l'envoi et
+ * l'aperçu partagent. `null` : aucun dossier trouvé. Non exporté (fichier `"use server"`).
+ */
+async function preparerEnMasse(data: z.output<typeof schema>) {
+  const dossiers = await prisma.jobApplication.findMany({
+    where: { id: { in: data.ids } },
+    select: {
+      id: true,
+      email: true,
+      locale: true,
+      status: true,
+      offerTitleSnap: true,
+      firstName: true,
+      offer: { select: { id: true, screeningQuestions: true } },
+    },
+  });
+  if (dossiers.length === 0) return null;
+
+  // Le prénom est CHIFFRÉ en base. On le déchiffre ici, dans le processus web
+  // qui a la clé, et uniquement pour le substituer : il ne repart pas en base.
+  // Le lien n'est signé que s'il est employé : inutile de fabriquer cinquante
+  // jetons pour un message qui n'en contient pas.
+  const avecLien = `${data.subject}
+${data.bodyMarkdown}`.includes("{lien_complement}");
+  const destinataires: DestinatairePrepare[] = await Promise.all(
+    dossiers.map(async (d) => ({
+      id: d.id,
+      prenom: prenomLisible(d.firstName),
+      poste: d.offerTitleSnap,
+      lienComplement: avecLien ? await lienComplement(d.id, d.offer) : null,
+    })),
+  );
+
+  const { envois, ecartes } = preparerEnvois(
+    destinataires,
+    { objet: data.subject, corps: data.bodyMarkdown },
+    remplirModele,
+  );
+
+  return { dossiers, envois, ecartes };
+}
 
 /**
  * Répond à une sélection de candidatures — un message par personne.
@@ -120,40 +164,9 @@ export async function repondreEnMasseAction(
     return { ok: false, error: "Objet et message sont obligatoires." };
   }
 
-  const dossiers = await prisma.jobApplication.findMany({
-    where: { id: { in: parsed.data.ids } },
-    select: {
-      id: true,
-      email: true,
-      locale: true,
-      status: true,
-      offerTitleSnap: true,
-      firstName: true,
-      offer: { select: { id: true, screeningQuestions: true } },
-    },
-  });
-  if (dossiers.length === 0) return { ok: false, error: "Aucune candidature trouvée." };
-
-  // Le prénom est CHIFFRÉ en base. On le déchiffre ici, dans le processus web
-  // qui a la clé, et uniquement pour le substituer : il ne repart pas en base.
-  // Le lien n'est signé que s'il est employé : inutile de fabriquer cinquante
-  // jetons pour un message qui n'en contient pas.
-  const avecLien = `${parsed.data.subject}
-${parsed.data.bodyMarkdown}`.includes("{lien_complement}");
-  const destinataires: DestinatairePrepare[] = await Promise.all(
-    dossiers.map(async (d) => ({
-      id: d.id,
-      prenom: prenomLisible(d.firstName),
-      poste: d.offerTitleSnap,
-      lienComplement: avecLien ? await lienComplement(d.id, d.offer) : null,
-    })),
-  );
-
-  const { envois, ecartes } = preparerEnvois(
-    destinataires,
-    { objet: parsed.data.subject, corps: parsed.data.bodyMarkdown },
-    remplirModele,
-  );
+  const prepare = await preparerEnMasse(parsed.data);
+  if (!prepare) return { ok: false, error: "Aucune candidature trouvée." };
+  const { dossiers, envois, ecartes } = prepare;
 
   const parId = new Map(dossiers.map((d) => [d.id, d]));
   const details: EcartPrepare[] = [...ecartes];
@@ -204,6 +217,61 @@ ${parsed.data.bodyMarkdown}`.includes("{lien_complement}");
     echouees,
     details,
   };
+}
+
+export type EtatApercuEnMasse =
+  | {
+      ok: true;
+      /** Combien de personnes recevront l'e-mail. */
+      nombre: number;
+      /** Ces personnes, pour choisir laquelle regarder. */
+      choix: readonly { id: string; libelle: string }[];
+      /** `null` quand personne ne recevrait rien. */
+      apercu: (ApercuReponseCandidat & { id: string }) | null;
+    }
+  | { ok: false; error: string };
+
+const schemaApercu = schema.extend({ voir: z.string().uuid().optional() });
+
+/**
+ * Aperçu d'un envoi groupé, pour UN destinataire au choix : même garde, même préparation et
+ * même rendu que l'envoi. N'écrit rien, ne met rien en file, ne journalise rien.
+ */
+export async function apercuReponseEnMasseAction(
+  input: z.input<typeof schemaApercu>,
+): Promise<EtatApercuEnMasse> {
+  try {
+    await requireEcritureCandidature();
+  } catch {
+    return { ok: false, error: "Permission insuffisante." };
+  }
+  const parsed = schemaApercu.safeParse(input);
+  if (!parsed.success)
+    return { ok: false, error: "Objet, message et sélection sont obligatoires." };
+  const prepare = await preparerEnMasse(parsed.data);
+  if (!prepare) return { ok: false, error: "Aucune candidature trouvée." };
+
+  const parId = new Map(prepare.dossiers.map((d) => [d.id, d]));
+  // Même tri que l'envoi : une adresse illisible n'est pas comptée.
+  const recoivent = prepare.envois.flatMap((envoi) => {
+    const dossier = parId.get(envoi.id);
+    return dossier && isDecryptedEmailUsable(decryptPii(dossier.email)) ? [{ envoi, dossier }] : [];
+  });
+  const choix = recoivent.map(({ dossier }) => ({
+    id: dossier.id,
+    libelle: `${prenomLisible(dossier.firstName) ?? "Sans prénom"} (${dossier.id.slice(0, 8)})`,
+  }));
+  const vu = recoivent.find((r) => r.envoi.id === parsed.data.voir) ?? recoivent[0];
+  if (!vu) return { ok: true, nombre: 0, choix, apercu: null };
+  try {
+    const apercu = await apercevoirReponseCandidat(vu.dossier, {
+      subject: vu.envoi.objet,
+      bodyMarkdown: vu.envoi.corps,
+    });
+    return { ok: true, nombre: recoivent.length, choix, apercu: { id: vu.envoi.id, ...apercu } };
+  } catch {
+    return { ok: false, error: "L’aperçu n’a pas pu être rendu." };
+  }
 }
 
 /** Prénom en clair, ou `null` si absent ou indéchiffrable. */
