@@ -1536,8 +1536,10 @@ async function processJobInterne(
         ).catch(() => undefined);
       }
     }
-    // AUD-L5b-6 — la vérification web n'entre pas dans le plafond de l'équipe : elle ne retient
-    // jamais l'article. Éteinte : le cumul total, comme avant.
+    // AUD-L5b-6 — la vérification web n'entre pas dans le plafond interne de l'équipe. Les articles
+    // de campagne gardent en plus `inputPayload.plafondJobUsd` (3 $), qui porte sur toutes les
+    // lignes du job, vérification comprise : un appel Claude suivant peut alors être refusé et
+    // l'article retenu pour relecture humaine. Éteinte : le cumul total, comme avant.
     // Fonctions différées : éteint, le lecteur « hors vérification » n'est jamais touché.
     const cumulEquipe = cumulRedaction(
       contentType,
