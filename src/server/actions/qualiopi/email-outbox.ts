@@ -19,11 +19,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import {
-  requireAdminRead,
-  requireAdminWrite,
-  logQualiopiActivity,
-} from "@/server/actions/qualiopi/_guards";
+import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import { enqueueEmail, sonderEnvoiOutboxAvecLien } from "@/server/queue/queues";
 import { cleTacheOutbox, MiseEnFileIncertaine } from "@/server/email/outbox-en-cours";
 import type { MotifRetenue } from "@/server/email/suppression";
@@ -46,7 +42,7 @@ import {
 } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
 import * as Sentry from "@sentry/nextjs";
 import { AccesRefuse, exigerAccesEchanges } from "@/features/dossier-client/acces";
-import { porteUnLienDeSignatureDevis } from "@/server/qualiopi/emails/outbox-devis";
+import { estEmailDeDevis } from "@/server/qualiopi/emails/outbox-devis";
 import type { Prisma } from "../../../../prisma/generated/client";
 
 type ActionResult<T> = { data: T } | { error: string };
@@ -64,15 +60,15 @@ const approuverSchema = z.object({
 });
 
 /**
- * I2-3 — l'aperçu de la file « à valider ». Lecture seule : mêmes droits que la lecture de la file
- * (session) ; l'accès aux échanges d'un e-mail de devis et le rendu sont dans
- * `email-outbox-apercu.ts`.
+ * I2-3 — l'aperçu de la file « à valider ». Rien n'est écrit, mais il montre ce qui partira :
+ * mêmes droits que l'approbation (droit d'écriture, gabarits formateur réservés au super-admin,
+ * accès aux échanges pour un e-mail de devis). Le rendu est dans `email-outbox-apercu.ts`.
  */
 export async function apercuEmailEnAttenteAction(
   input: Parameters<typeof preparerApercuOutbox>[0],
 ): ReturnType<typeof preparerApercuOutbox> {
-  await requireAdminRead();
-  return preparerApercuOutbox(input);
+  const session = await requireAdminWrite();
+  return preparerApercuOutbox(input, estSuperAdmin(session.role));
 }
 
 /**
@@ -118,14 +114,13 @@ export async function approuverEmailAction(
     return { error: `Cet email a déjà été traité (statut : ${email.statut}).` };
   }
 
-  // B3-S1 — un e-mail de devis à lien de signature engage le dossier client : écrire dans la
-  // console ne suffit pas, il faut l'accès aux échanges. AVANT le verrou et avant tout jeton.
-  if (porteUnLienDeSignatureDevis(email.template, email.payload)) {
+  // B3-S1 — un e-mail de devis (avec ou sans lien) engage le dossier client : écrire dans la
+  // console ne suffit pas, il faut l'accès aux échanges, comme pour son aperçu.
+  // AVANT le verrou et avant tout jeton.
+  if (estEmailDeDevis(email.template, email.payload)) {
     try {
       await exigerAccesEchanges(
-        () =>
-          "Cet e-mail porte un lien de signature de devis : sa validation est réservée à " +
-          "Williams et aux administrateurs.",
+        () => "La validation d'un e-mail de devis est réservée à Williams et aux administrateurs.",
       );
     } catch (err) {
       if (err instanceof AccesRefuse) return { error: err.message };

@@ -5,7 +5,8 @@
  *    qu'`approuverEmailAction` passe à `enqueueEmail` (et l'objet forcé aussi).
  * 2. Message personnalisé : présent pour un gabarit qui le lit, jamais injecté sinon.
  * 3. L'objet saisi remplace l'objet de la file.
- * 4. Statut ≠ `a_valider`, rôle sans écriture, identifiant inconnu : refus sans rendu.
+ * 4. Statut ≠ `a_valider`, rôle sans écriture, identifiant inconnu, ligne effacée, gabarit
+ *    formateur hors super-admin : refus sans rendu.
  * 5. Lien d'opposition masqué, aucun `href`.
  * Seuls le rendu, la file et la base sont simulés ; aucun e-mail ne part.
  */
@@ -25,7 +26,7 @@ const h = vi.hoisted(() => ({
   render: vi.fn(),
   garde: vi.fn(),
   log: vi.fn(),
-  lecture: vi.fn(),
+  pieces: vi.fn(),
   role: { v: "super_admin" },
   jeton: vi.fn(),
 }));
@@ -44,13 +45,33 @@ vi.mock("@/server/qualiopi/documents/signature/token-document", () => ({
 }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: () => h.garde(),
-  requireAdminRead: () => h.lecture(),
   logQualiopiActivity: (...a: unknown[]) => h.log(...a),
 }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: (...a: unknown[]) => h.enqueue(...a) }));
 vi.mock("@/lib/email/templates", () => ({
   renderEmailTemplate: (...a: unknown[]) => h.render(...a),
 }));
+vi.mock("@/server/email/pieces-jointes-apercu", () => ({
+  piecesJointesPourApercu: (...a: unknown[]) => h.pieces(...a),
+}));
+vi.mock("@/server/qualiopi/documents/signature/lien-a-l-envoi", async (importOriginal) => {
+  const reel =
+    await importOriginal<typeof import("@/server/qualiopi/documents/signature/lien-a-l-envoi")>();
+  return {
+    ...reel,
+    // Une charge à marqueur : pas de jeton réel, mais la même pose du lien qu'à l'envoi.
+    envoyerAvecLienALEnvoi: async (a: Parameters<typeof reel.envoyerAvecLienALEnvoi>[0]) =>
+      reel.lireMarqueur(a.payload)
+        ? {
+            type: "envoi" as const,
+            res: await a.enfiler(
+              reel.payloadPourEnvoi(a.payload, "https://exemple.test/signer/reel"),
+              a.ligne.recipient,
+            ),
+          }
+        : reel.envoyerAvecLienALEnvoi(a),
+  };
+});
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     emailOutbox: {
@@ -91,7 +112,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.role.v = "super_admin";
   h.garde.mockResolvedValue({ userId: "u-1", role: "super_admin" });
-  h.lecture.mockResolvedValue({ userId: "u-1", role: "super_admin" });
+  h.pieces.mockResolvedValue([{ nom: "devis.pdf", taille: 10, href: "/fr/adm/x" }]);
   h.findUnique.mockResolvedValue(ligne());
   h.updateMany.mockResolvedValue({ count: 1 });
   h.update.mockResolvedValue({});
@@ -144,7 +165,7 @@ describe("apercuEmailEnAttenteAction", () => {
     h.findUnique.mockResolvedValue(null);
     expect("error" in (await apercuOutboxAction({ id: ID }))).toBe(true);
     h.findUnique.mockResolvedValue(ligne());
-    h.lecture.mockRejectedValue(new Error("unauthorized"));
+    h.garde.mockRejectedValue(new Error("unauthorized"));
     await expect(apercuOutboxAction({ id: ID })).rejects.toThrow();
     expect(h.render).not.toHaveBeenCalled();
     expect(h.enqueue).not.toHaveBeenCalled();
@@ -168,11 +189,86 @@ describe("apercuEmailEnAttenteAction", () => {
     expect(h.enqueue).not.toHaveBeenCalled();
   });
 
-  it("droits de la lecture : un rôle sans écriture lit un e-mail hors devis", async () => {
-    h.role.v = "reader";
+  it("un rôle sans écriture est refusé : ni rendu ni lien de pièce jointe", async () => {
     h.findUnique.mockResolvedValue(ligne({ template: NE_LIT_PAS }));
+    h.garde.mockRejectedValue(new Error("forbidden"));
+    await expect(apercuOutboxAction({ id: ID })).rejects.toThrow("forbidden");
+    expect(h.findUnique).not.toHaveBeenCalled();
+    expect(h.render).not.toHaveBeenCalled();
+    expect(h.pieces).not.toHaveBeenCalled();
+  });
+
+  it("ligne effacée (effaceLe) : refus sans rendu ni pièce jointe", async () => {
+    h.findUnique.mockResolvedValue(ligne({ effaceLe: new Date("2026-12-01T00:00:00Z") }));
+    expect(await apercuOutboxAction({ id: ID })).toEqual({ error: "Email introuvable" });
+    expect(h.render).not.toHaveBeenCalled();
+    expect(h.pieces).not.toHaveBeenCalled();
+  });
+
+  it("gabarit formateur indépendant : réservé au super-admin, comme l'approbation", async () => {
+    h.findUnique.mockResolvedValue(ligne({ template: "formateur-issue-non-retenu" }));
+    h.garde.mockResolvedValue({ userId: "u-1", role: "editor" });
+    const r = await apercuOutboxAction({ id: ID });
+    expect(r).toEqual({ error: expect.stringContaining("super-admin") });
+    expect(r).toEqual(await approuverEmailAction({ id: ID }));
+    expect(h.render).not.toHaveBeenCalled();
+    expect(h.pieces).not.toHaveBeenCalled();
+
+    h.garde.mockResolvedValue({ userId: "u-1", role: "super_admin" });
     expect("data" in (await apercuOutboxAction({ id: ID }))).toBe(true);
-    expect(h.garde).not.toHaveBeenCalled();
+  });
+
+  it("code à six chiffres : masqué dans l'objet, le HTML et le texte", async () => {
+    h.findUnique.mockResolvedValue(ligne({ template: NE_LIT_PAS }));
+    h.render.mockResolvedValue({
+      subject: "Votre code 482913",
+      html: "<p>Code : 482913</p>",
+      text: "Code : 482913",
+    });
+    const r = await apercuOutboxAction({ id: ID });
+    if (!("data" in r)) throw new Error("aperçu attendu");
+    expect(JSON.stringify(r.data)).not.toContain("482913");
+  });
+
+  it("annexe écartée : le rendu ne la promet pas (champ `ecartee`, pas le texte de la remarque)", async () => {
+    h.findUnique.mockResolvedValue(
+      ligne({
+        template: "apporteur-dossier-lien",
+        payload: { annexesJointes: ["livret", "fiche-loi-ia"] },
+      }),
+    );
+    h.pieces.mockResolvedValue([
+      { nom: "Livret-apporteur-Axion-IA.com.pdf", ecartee: true, remarque: "libellé libre" },
+    ]);
+    await apercuOutboxAction({ id: ID });
+    expect(h.render.mock.calls[0]![2]).toEqual({ annexesJointes: ["fiche-loi-ia"] });
+  });
+
+  it("charge à marqueur de lien : mêmes gabarit, langue, charge et objet à l'aperçu et à l'envoi", async () => {
+    const marqueur = {
+      v: 1,
+      nature: "devis-renvoi",
+      documentGenereId: "piece-1",
+      partie: "client",
+      devisId: "devis-1",
+    };
+    h.findUnique.mockResolvedValue(
+      ligne({
+        template: "devis-envoi",
+        payload: { montant: 42, lienSignatureALEnvoi: marqueur },
+      }),
+    );
+    const saisie = { id: ID, sujet: "Objet corrigé", messagePersonnalise: "Un mot." };
+    const r = await apercuOutboxAction(saisie);
+    await approuverEmailAction(saisie);
+    if (!("data" in r)) throw new Error("aperçu attendu");
+    const [gabarit, locale, charge] = h.render.mock.calls[0]!;
+    const [gabaritFile, , localeFile, chargeFile, options] = h.enqueue.mock.calls[0]!;
+    expect([gabarit, locale]).toEqual([gabaritFile, localeFile]);
+    // Seule l'adresse diffère : factice à l'aperçu, vraie à l'envoi.
+    expect({ ...charge, signatureUrl: "" }).toEqual({ ...chargeFile, signatureUrl: "" });
+    expect(charge).not.toHaveProperty("lienSignatureALEnvoi");
+    expect(options.sujetForce).toBe(r.data.objet);
   });
 
   it.each(["devis-envoi", "relance-devis-client"])(

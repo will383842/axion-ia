@@ -59,6 +59,8 @@ describe("piecesJointesPourApercu : la même liste que l'envoi", () => {
     const ecartees = apercu.filter((p) => typeof p.taille !== "number");
     expect(ecartees.map((p) => p.nom)).toEqual(envoi.omises.map((o) => o.filename));
     expect(ecartees[0]?.href).toBeUndefined();
+    expect(ecartees.map((p) => p.ecartee)).toEqual(ecartees.map(() => true));
+    expect(jointesApercu.some((p) => p.ecartee)).toBe(false);
     expect(ecartees[0]?.remarque).toMatch(/ne sera pas jointe/);
     // Ordre d'origine conservé.
     expect(apercu.map((p) => p.nom)).toEqual(["Contrat.pdf", "Fiche.pdf", "Livret.pdf"]);

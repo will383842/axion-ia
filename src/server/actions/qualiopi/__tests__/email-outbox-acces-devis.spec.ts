@@ -1,5 +1,6 @@
 /**
- * B3-S1 — valider un e-mail de devis à lien de signature exige l'accès aux échanges.
+ * B3-S1 — valider un e-mail de devis (avec ou sans lien) exige l'accès aux échanges,
+ * comme son aperçu.
  * La vraie garde `exigerAccesEchanges` tourne : seule la session est simulée.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -54,7 +55,9 @@ const ligne = (template: string, payload: Record<string, unknown>) => ({
   attachments: null,
 });
 
-const DEVIS_A_LIEN: [string, Record<string, unknown>][] = [
+const DEVIS: [string, Record<string, unknown>][] = [
+  ["devis-envoi", {}],
+  ["relance-devis-client", {}],
   ["devis-envoi", MARQUEUR],
   ["devis-envoi", { signatureUrl: LIEN }],
   ["relance-devis-client", MARQUEUR],
@@ -67,13 +70,13 @@ beforeEach(() => {
   h.envoyer.mockResolvedValue({ type: "enfile", res: { enqueued: true } });
 });
 
-describe("B3-S1 — accès aux échanges pour un devis à lien de signature", () => {
+describe("B3-S1 — accès aux échanges pour un e-mail de devis", () => {
   for (const role of ["editor", "secretaire", "responsable_qualite"]) {
-    it.each(DEVIS_A_LIEN)(`refuse %s %o au rôle ${role}, sans rien écrire`, async (t, p) => {
+    it.each(DEVIS)(`refuse %s %o au rôle ${role}, sans rien écrire`, async (t, p) => {
       h.role.v = role;
       h.findUnique.mockResolvedValue(ligne(t, p));
       const r = await approuverEmailAction({ id: ID });
-      expect(r).toEqual({ error: expect.stringContaining("lien de signature de devis") });
+      expect(r).toEqual({ error: expect.stringContaining("validation d'un e-mail de devis") });
       expect(h.updateMany).not.toHaveBeenCalled();
       expect(h.envoyer).not.toHaveBeenCalled();
       expect(h.log).not.toHaveBeenCalled();
@@ -81,7 +84,7 @@ describe("B3-S1 — accès aux échanges pour un devis à lien de signature", ()
   }
 
   for (const role of ["super_admin", "admin"]) {
-    it.each(DEVIS_A_LIEN)(`accorde %s %o au rôle ${role}`, async (t, p) => {
+    it.each(DEVIS)(`accorde %s %o au rôle ${role}`, async (t, p) => {
       h.role.v = role;
       h.findUnique.mockResolvedValue(ligne(t, p));
       const r = await approuverEmailAction({ id: ID });
@@ -92,7 +95,6 @@ describe("B3-S1 — accès aux échanges pour un devis à lien de signature", ()
 
   it.each([
     ["convention-envoi", { signatureUrl: LIEN }],
-    ["devis-envoi", {}],
     ["contact-confirmed", {}],
   ])("%s garde la règle actuelle (rôle qui écrit)", async (t, p) => {
     h.role.v = "editor";

@@ -17,13 +17,19 @@
  */
 
 import { useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { libelleTemplateEmail } from "@/server/email/outbox-policy";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
-import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
+
+// Chargé à la demande (poids de la console) : le lecteur ne sert qu'après « Voir l'e-mail ».
+const LecteurEmail = dynamic(
+  () => import("@/components/admin/ui/LecteurEmail").then((m) => m.LecteurEmail),
+  { ssr: false },
+);
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -136,6 +142,8 @@ export function EmailOutboxItem({
 
   function voirApercu() {
     setErreur(null);
+    // Chaque nouvel aperçu se relit : la confirmation précédente ne vaut plus.
+    setConfirmeEnvoi(false);
     const saisie = empreinte;
     startTransition(async () => {
       const r = await apercuAction({

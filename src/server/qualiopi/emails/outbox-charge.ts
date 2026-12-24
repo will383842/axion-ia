@@ -1,7 +1,7 @@
 // I2-3 — ce que l'approbation d'un e-mail de la file « à valider » envoie au worker.
 //
 // Deux fonctions PURES, appelées à l'identique par `approuverEmailAction` (l'envoi) et par
-// `apercuOutboxAction` (l'aperçu) : une seule définition de la charge et de l'objet, donc un
+// `apercuEmailEnAttenteAction` (l'aperçu) : une seule définition de la charge et de l'objet, donc un
 // aperçu exact par construction.
 
 import { CLE_SUJET_CHOISI } from "@/server/qualiopi/devis/contenu-email-devis";

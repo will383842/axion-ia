@@ -62,6 +62,9 @@ describe("EmailOutboxItem — aperçu exact", () => {
     fireEvent.click(voir());
     await waitFor(() => expect(apercuAction).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(caseRelu().disabled).toBe(false));
+    // La confirmation donnée sur l'ancien aperçu ne vaut pas pour le nouveau.
+    expect(caseRelu().checked).toBe(false);
+    expect((envoyer() as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("le message personnalisé modifié reverrouille aussi", async () => {
@@ -75,7 +78,10 @@ describe("EmailOutboxItem — aperçu exact", () => {
   it("l'aperçu passe par le lecteur isolé : cadre sandbox vide", async () => {
     const { container } = monter();
     fireEvent.click(voir());
-    await waitFor(() => expect(container.querySelector("iframe")).not.toBeNull());
+    // Chargé à la demande : le premier chargement du module peut dépasser le délai par défaut.
+    await waitFor(() => expect(container.querySelector("iframe")).not.toBeNull(), {
+      timeout: 10_000,
+    });
     expect(container.querySelector("iframe")?.getAttribute("sandbox")).toBe("");
   });
 

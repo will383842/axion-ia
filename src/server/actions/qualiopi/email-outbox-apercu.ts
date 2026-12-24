@@ -13,7 +13,8 @@
  * Ce module n'est PAS un point d'entrée : la seule action est `apercuEmailEnAttenteAction`
  * (`email-outbox.ts`), qui exige la session avant de l'appeler.
  *
- * Droits : ceux de la lecture de la file, et l'accès aux échanges pour un e-mail de devis.
+ * Droits : ceux de l'approbation (droit d'écriture, gabarits formateur réservés au super-admin,
+ * accès aux échanges pour un e-mail de devis).
  * Lecture seule : rien n'est écrit, rien n'est mis en file, aucun lien n'est créé.
  * Jamais journalisé, jamais mis en cache : le HTML rendu porte des liens personnels.
  */
@@ -38,7 +39,7 @@ import { codeDuPayload, masquerCode, payloadPourRendu } from "@/server/email/cod
 import { chargeApprouvee, objetApprouve } from "@/server/qualiopi/emails/outbox-charge";
 import { estEmailDeDevis } from "@/server/qualiopi/emails/outbox-devis";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
-import { gabaritLitLeMessage } from "@/server/email/outbox-policy";
+import { gabaritLitLeMessage, refusGabaritFormateur } from "@/server/email/outbox-policy";
 import {
   lireMarqueur,
   payloadPourEnvoi,
@@ -58,7 +59,10 @@ type Resultat =
   | { data: ApercuLecteur & { html: string; objet: string; lienCreeALEnvoi: boolean } }
   | { error: string };
 
-export async function preparerApercuOutbox(input: z.infer<typeof apercuSchema>): Promise<Resultat> {
+export async function preparerApercuOutbox(
+  input: z.infer<typeof apercuSchema>,
+  superAdmin: boolean,
+): Promise<Resultat> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible pendant le build" };
   }
@@ -93,6 +97,8 @@ export async function preparerApercuOutbox(input: z.infer<typeof apercuSchema>):
     }
   }
   if (gabaritEnSommeil(email.template)) return { error: MESSAGE_EMAIL_EN_SOMMEIL };
+  const refusFormateur = refusGabaritFormateur(email.template, superAdmin);
+  if (refusFormateur) return { error: refusFormateur };
   if (email.statut !== "a_valider") {
     return { error: `Cet email a déjà été traité (statut : ${email.statut}).` };
   }
@@ -132,7 +138,7 @@ export async function preparerApercuOutbox(input: z.infer<typeof apercuSchema>):
     if (GABARITS_A_PHRASE_PIECES_JOINTES.has(email.template)) {
       chargeDuRendu = payloadSansAnnexesOmises(
         chargeDuRendu,
-        pieces.filter((p) => p.remarque?.startsWith("ne sera pas jointe")).map((p) => p.nom),
+        pieces.filter((p) => p.ecartee === true).map((p) => p.nom),
       );
     }
     rendu = await renderEmailTemplate(
