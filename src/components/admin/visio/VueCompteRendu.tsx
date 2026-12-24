@@ -15,6 +15,7 @@
 // Rendu en TEXTE BRUT : aucun HTML, aucun lien produit par l'IA. Formulaires
 // sans JavaScript (le poids de la console ne bouge pas).
 
+import { ChampsIdentite } from "@/components/admin/dossier-client/ChampsIdentite";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import {
   DocumentCompteRenduVue,
@@ -239,6 +240,7 @@ export function VueCompteRendu({ vue, rencontreId, retour }: Props) {
                     placeholder="Prénom et nom"
                     className={bouton}
                   />
+                  <ChampsIdentite champ={bouton} etiquette="flex items-center gap-1" />
                   <input
                     name="fonction"
                     maxLength={150}

@@ -183,11 +183,20 @@ export async function creerRencontre(
     });
 
     let premiereAdresse: string | null = null;
+    // Identité de la personne qui porte cette adresse : celle qu'on salue.
+    let identiteDestinataire: Record<string, string> = {};
     const contactNoms: string[] = [];
     for (const contactId of [...new Set(e.contactIds ?? [])]) {
       const c = await tx.clientContact.findUnique({
         where: { id: contactId },
-        select: { id: true, clientId: true, nom: true },
+        select: {
+          id: true,
+          clientId: true,
+          nom: true,
+          civilite: true,
+          prenom: true,
+          nomFamille: true,
+        },
       });
       if (c === null || c.clientId !== e.clientId) {
         throw new ErreurCreationRencontre("Une personne choisie n'appartient pas à ce client.");
@@ -197,7 +206,14 @@ export async function creerRencontre(
         orderBy: { ajouteeLe: "asc" },
         select: { email: true },
       });
-      premiereAdresse ??= adresse?.email ?? null;
+      if (premiereAdresse === null && adresse) {
+        premiereAdresse = adresse.email;
+        identiteDestinataire = {
+          ...(c.civilite ? { civilite: c.civilite } : {}),
+          ...(c.prenom ? { prenom: c.prenom } : {}),
+          ...(c.nomFamille ? { nomFamille: c.nomFamille } : {}),
+        };
+      }
       contactNoms.push(c.nom.slice(0, 200));
       await tx.rencontreParticipant.create({
         data: {
@@ -231,6 +247,7 @@ export async function creerRencontre(
               dureeMin: e.dureeMin,
               lienVisio: lien,
               phraseEnregistrement: ENREGISTREMENT_ANNONCE_AUX_CLIENTS || e.testInterne === true,
+              ...identiteDestinataire,
             },
           }
         : null;
