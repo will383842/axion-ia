@@ -36,8 +36,8 @@ export function KillSwitchV2({ state }: Props): React.ReactElement {
   return (
     <AdminPageShell>
       <AdminPageHeader
-        title="Kill switch"
-        description="Stop immédiat de toutes les générations content-gen. Tant que l'interrupteur est actif, aucune génération de contenu n'est lancée."
+        title="Arrêt d'urgence"
+        description="Arrêt immédiat de toutes les générations de contenu. Tant que l'interrupteur est actif, aucune génération de contenu n'est lancée."
       />
 
       <AdminCard
@@ -45,7 +45,9 @@ export function KillSwitchV2({ state }: Props): React.ReactElement {
           ? { className: "border-l-4 border-l-[color:var(--color-admin-destructive)]" }
           : {})}
       >
-        <h2 className="admin-h2">{state.active ? "Kill switch ACTIF" : "Kill switch INACTIF"}</h2>
+        <h2 className="admin-h2">
+          {state.active ? "Arrêt d'urgence ACTIF" : "Arrêt d'urgence inactif"}
+        </h2>
         {state.active ? (
           <>
             <p className="admin-meta-block">
@@ -57,9 +59,9 @@ export function KillSwitchV2({ state }: Props): React.ReactElement {
             <FormulaireAction action={deactivate}>
               <ConfirmSubmitButton
                 className="admin-button"
-                confirmMessage="Relancer la génération de contenu ? Les jobs en attente reprendront."
+                confirmMessage="Relancer la génération de contenu ? Les tâches en attente reprendront."
               >
-                Désactiver le kill switch
+                Relancer les générations
               </ConfirmSubmitButton>
             </FormulaireAction>
           </>
@@ -77,14 +79,14 @@ export function KillSwitchV2({ state }: Props): React.ReactElement {
                 required
                 minLength={3}
                 maxLength={280}
-                placeholder="Ex. incident provider — pause d'urgence"
+                placeholder="Ex. incident chez un fournisseur — pause d'urgence"
               />
             </div>
             <ConfirmSubmitButton
               className="admin-button-danger"
-              confirmMessage="Arrêter toute la génération de contenu ? Plus aucun job ne démarrera tant que l'interrupteur est actif."
+              confirmMessage="Arrêter toute la génération de contenu ? Plus aucune tâche ne démarrera tant que l'interrupteur est actif."
             >
-              Activer le kill switch
+              Arrêter les générations
             </ConfirmSubmitButton>
           </FormulaireAction>
         )}
