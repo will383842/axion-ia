@@ -103,6 +103,49 @@ test.describe("Visibilité, partie 2 @visibilite", () => {
     await expect(page.getByRole("button", { name: "Déposer le fichier" })).toHaveCount(0);
   });
 
+  test("un éditeur voit l'état de l'équipe éditoriale, sans bouton de marche ni d'arrêt", async ({
+    page,
+  }) => {
+    test.skip(
+      !armerBacASable(),
+      "Compte éditeur créé par le bac à sable : APPORTEUR_BAC_A_SABLE=1.",
+    );
+    const c = compteAdmin("editor");
+    await loginAsAdmin(page, { email: c.email, password: c.motDePasse, sansCachePartage: true });
+    await page.goto(`${CONSOLE}/equipe-editoriale`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("h1").first()).toHaveText("Équipe éditoriale");
+    await expect(page.getByText("Réglage console")).toBeVisible();
+    await expect(page.getByText("réservées aux administrateurs")).toBeVisible();
+    await expect(page.getByRole("button", { name: /l'équipe/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Enregistrer les quotas" })).toBeEnabled();
+  });
+
+  test("arrêt d'urgence sans raison : refusé avant toute question", async ({ page }) => {
+    await connecter(page);
+    const questions: string[] = [];
+    // Toute question est refusée : même en cas de régression, l'arrêt n'est jamais activé.
+    page.on("dialog", (d) => {
+      questions.push(d.message());
+      void d.dismiss();
+    });
+    await page.goto(`${CONSOLE}/settings/kill-switch`, { waitUntil: "load" });
+    const raison = page.locator("textarea[name='reason']");
+    const bouton = page.getByRole("button", { name: "Arrêter les générations" });
+    // Témoin d'hydratation : une vraie raison fait bien paraître la question.
+    await expect(async () => {
+      await raison.fill("essai sans suite");
+      await bouton.click();
+      expect(questions.length).toBeGreaterThan(0);
+    }).toPass({ timeout: 30_000 });
+    questions.length = 0;
+    for (const vide of ["", "     "]) {
+      await raison.fill(vide);
+      await bouton.click();
+      expect(await raison.evaluate((t: HTMLTextAreaElement) => t.validity.valid)).toBe(false);
+    }
+    expect(questions).toEqual([]);
+  });
+
   test("réglages et arrêt d'urgence : en français, à 390 px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await connecter(page);
