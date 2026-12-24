@@ -28,6 +28,7 @@ import {
   normaliserPourPorte2,
   termeRefuse,
   termesRefuses,
+  termesRefusesParMotif,
 } from "./porte2";
 
 export { INTERDITS_PUBLICS, normaliserPourPorte2 };
@@ -807,15 +808,18 @@ function motDur(valeur: unknown, termes: readonly string[]): string | undefined 
 }
 
 /**
- * Termes que la porte 2 refuse dans la valeur et qui ne sont pas listés. Les deux lectures de la porte : le
- * champ entier (celle des overrides) et phrase à phrase (celle du filet).
+ * Termes que la porte 2 refuse dans la valeur. Les deux lectures de la porte : le champ entier (celle des
+ * overrides) et phrase à phrase (celle du filet) ; et, sur chacune, chaque motif cherché séparément.
  */
-function termesNonListes(valeur: unknown, listes: readonly string[]): string[] {
+function termesDeLaValeur(valeur: unknown): Set<string> {
   const textes = textesDe(valeur);
-  const refuses = new Set<string>(termesRefuses(textes.join("\n")));
-  for (const t of textes)
-    for (const ph of decouperPhrases(t)) for (const x of termesRefuses(ph)) refuses.add(x);
-  return [...refuses].filter((t) => !listes.includes(t));
+  const lectures = [textes.join("\n"), ...textes.flatMap((t) => decouperPhrases(t))];
+  return new Set(lectures.flatMap((t) => [...termesRefuses(t), ...termesRefusesParMotif(t)]));
+}
+
+/** Termes refusés dans la valeur et qui ne sont pas listés, à l'identique (terme entier). */
+function termesNonListes(valeur: unknown, listes: readonly string[]): string[] {
+  return [...termesDeLaValeur(valeur)].filter((t) => !listes.includes(t));
 }
 
 /** Nombre d'emplois d'un terme (mot entier, casse ignorée) dans le texte visible d'une valeur. */
@@ -823,10 +827,8 @@ function occurrences(valeur: unknown, terme: string): number {
   const texte = normaliserPourPorte2(textesDe(valeur).join("\n"))
     .replace(/[«»]/g, "")
     .replace(/\s+/g, " ");
-  // Un terme coupé à 60 caractères par `termeRefuse` peut finir au milieu d'un mot.
-  const fin = terme.length >= 60 ? "" : "(?![\\p{L}\\p{N}])";
   const motif = normaliserPourPorte2(terme).replace(/\s+/g, " ").trim();
-  const re = new RegExp(`(?<![\\p{L}\\p{N}])${echapperRegExp(motif)}${fin}`, "giu");
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${echapperRegExp(motif)}(?![\\p{L}\\p{N}])`, "giu");
   return texte.match(re)?.length ?? 0;
 }
 
@@ -837,7 +839,7 @@ const partiesDuTerme = (terme: string): string[] =>
 /**
  * « Termes gardés » : la valeur RÉÉCRITE est acceptée malgré la porte 2 seulement si la liste est bien
  * formée, sans aucun mot du lexique dur (valeur et liste), si le moteur de réécriture ne vise rien dans la
- * valeur, si chaque terme refusé par la porte 2 est listé, et, quand l'original est connu, si aucun terme
+ * valeur, si les termes listés sont exactement ceux que la porte 2 refuse (aucun manquant, aucun inutile), et, quand l'original est connu, si aucun terme
  * gardé n'y est plus fréquent que dans lui. Rend la raison du refus, ou `null`.
  */
 function refusDeTermesGardes(
@@ -859,6 +861,13 @@ function refusDeTermesGardes(
   const manquants = termesNonListes(valeur, termes);
   if (manquants.length > 0)
     return `terme(s) refusé(s) par la porte 2 absent(s) de termesGardes (${manquants.join(", ")})`;
+  // Le texte brut dérivé ne porte pas forcément chaque terme du HTML : la liste n'y est pas exigée entière.
+  if (!Object.values(CHAMP_TEXTE_DU_CORPS).includes(champ)) {
+    const refuses = termesDeLaValeur(valeur);
+    const inutiles = termes.filter((t) => !refuses.has(t));
+    if (inutiles.length > 0)
+      return `terme(s) de termesGardes que la porte 2 ne refuse pas dans la valeur (${inutiles.join(", ")})`;
+  }
   if (original) {
     const ajoutes = termes.filter((t) =>
       partiesDuTerme(t).some((x) => occurrences(valeur, x) > occurrences(original.valeur, x)),
