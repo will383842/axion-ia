@@ -95,7 +95,12 @@ describe("overrides du lot de 26 articles", () => {
     const avecTermes = cles.filter((cle) =>
       Object.values(overrides[cle]!).some((o) => o.termesGardes),
     );
-    expect(avecTermes.length).toBeGreaterThan(0);
+    const champs = avecTermes.flatMap((cle) =>
+      Object.entries(overrides[cle]!)
+        .filter(([, o]) => o.termesGardes)
+        .map(([champ]) => `${cle}.${champ}`),
+    );
+    expect(champs).toHaveLength(7);
     for (const cle of avecTermes) {
       const premier = integrerOverrides(proposer(cle), cle, origines[cle]!, overrides);
       const base = { ...origines[cle]!, ...premier.proposition!.apres };
