@@ -96,11 +96,16 @@ on:
           # Zone Cloudflare des robots d'IA (worker), clés des trois moteurs du panel GEO
           # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
           # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà, sauf les trois clés du panel
-          # GEO, posées sur le worker SEULEMENT (créées si absentes, jamais sur le site).
+          # GEO et les trois réglages CRM_RESEAU_*, posés sur le worker SEULEMENT (créés si absents, jamais sur le site).
           - CLOUDFLARE_ZONE_ID
           - PANEL_GEO_OPENAI_API_KEY
           - PANEL_GEO_PERPLEXITY_API_KEY
           - PANEL_GEO_GEMINI_API_KEY
+          # Envoi de la photo des apporteurs contresignés au CRM (worker SEULEMENT, éteint tant que
+          # CRM_SYNC_RESEAU_ENABLED n'est pas à true). Même secret que CRM_PARTNERS_SITE_SECRETS côté CRM.
+          - CRM_RESEAU_URL
+          - CRM_RESEAU_KID
+          - CRM_RESEAU_SECRET
           - SEO_EQUIPE_JETON
           # Plafonds de dépense de l'équipe SEO et jeton de lecture Sentry : site seulement,
           # chacun porté par le secret GitHub du même nom (valeur jamais affichée).
@@ -207,11 +212,11 @@ jobs:
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
           set -euo pipefail
-          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo` et l'envoi au CRM, importés seulement par le worker) :
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
           case "$CIBLE" in
-            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY)
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET)
               echo "Clé réservée au worker : rien n'est écrit sur l'application web."
               exit 0 ;;
           esac
@@ -295,11 +300,11 @@ jobs:
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
-          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo` et l'envoi au CRM, importés seulement par le worker) :
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
           case "$CIBLE" in
-            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY)
+            PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET)
               echo "Clé réservée au worker : rien à vérifier sur l'application web."
               exit 0 ;;
           esac
@@ -345,6 +350,9 @@ jobs:
           PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
           PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
           PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}
+          CRM_RESEAU_URL: ${{ secrets.CRM_RESEAU_URL }}
+          CRM_RESEAU_KID: ${{ secrets.CRM_RESEAU_KID }}
+          CRM_RESEAU_SECRET: ${{ secrets.CRM_RESEAU_SECRET }}
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
@@ -360,7 +368,7 @@ jobs:
           methode=PATCH
           if [ "$existe" -eq 0 ]; then
             case "$CIBLE" in
-              PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY) methode=POST ;;
+              PANEL_GEO_OPENAI_API_KEY|PANEL_GEO_PERPLEXITY_API_KEY|PANEL_GEO_GEMINI_API_KEY|CRM_RESEAU_URL|CRM_RESEAU_KID|CRM_RESEAU_SECRET) methode=POST ;;
               *)
                 echo "Absente du worker : rien à faire."
                 exit 0 ;;
