@@ -11,6 +11,11 @@ export interface CaptureEcran {
   alt: string;
 }
 
+/**
+ * 24/12/2026 : les primes et les challenges changent chaque mois, la page ne montre donc plus aucun montant de prime.
+ * Les captures des primes affichent toujours un montant : retirées (`null`). Celles de l’espace apporteur sont refaites
+ * sans challenge.
+ */
 export const CAPTURES: {
   pageTel: CaptureEcran | null;
   pageBureau: CaptureEcran | null;
@@ -31,18 +36,8 @@ export const CAPTURES: {
     hauteur: 1800,
     alt: "Exemple sur ordinateur : la page web d’une apporteuse fictive, Julie, à Lyon, avec sa présentation et la carte de son département.",
   },
-  primesTel: {
-    src: "/refonte/pages/landing-apporteurs/primes-tel.webp",
-    largeur: 780,
-    hauteur: 1688,
-    alt: "Exemple sur téléphone : un challenge à venir dans l’espace apporteur, avec sa prime, la condition à remplir et le début du calendrier.",
-  },
-  primesBureau: {
-    src: "/refonte/pages/landing-apporteurs/primes-bureau.webp",
-    largeur: 2880,
-    hauteur: 1800,
-    alt: "Exemple sur ordinateur : un challenge à venir dans l’espace apporteur, avec le menu, la prime, la condition à remplir et le calendrier.",
-  },
+  primesTel: null,
+  primesBureau: null,
   espaceTel: {
     src: "/refonte/pages/landing-apporteurs/espace-tel.webp",
     largeur: 780,
@@ -53,6 +48,6 @@ export const CAPTURES: {
     src: "/refonte/pages/landing-apporteurs/espace-bureau.webp",
     largeur: 2880,
     hauteur: 1800,
-    alt: "Exemple sur ordinateur : l’accueil de l’espace apporteur, avec le menu, le prochain virement, trois entreprises fictives et un challenge à venir.",
+    alt: "Exemple sur ordinateur : l’accueil de l’espace apporteur, avec le menu, le prochain virement, et trois entreprises fictives.",
   },
 };

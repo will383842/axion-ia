@@ -423,9 +423,10 @@ describe("cartes devis et factures", () => {
           />,
         ),
       );
-    it("qui se complètent : « Soldée », sans rappel", () => {
+    it("qui se complètent : « Rien à réclamer », sans rappel", () => {
       const h = carte(60000, -60000);
-      expect(h).toContain("Soldée");
+      expect(h).toContain("Rien à réclamer");
+      expect(h).not.toContain("Soldée");
       expect(h).not.toContain("En retard");
       expect(h).not.toContain("Envoyer un rappel");
       expect(h).not.toContain("restent à encaisser");
@@ -434,6 +435,7 @@ describe("cartes devis et factures", () => {
       const h = carte(59999, -60000);
       expect(h).toContain("En retard");
       expect(h).toContain("Envoyer un rappel");
+      expect(h).not.toContain("Rien à réclamer");
     });
     it("sans avoir : inchangé", () => {
       const h = carte(60000, null);

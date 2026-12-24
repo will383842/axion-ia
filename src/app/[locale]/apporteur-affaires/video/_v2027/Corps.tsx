@@ -81,7 +81,7 @@ export function CorpsVideo2027({
       <VslVue landing={VSL_SLUG} />
 
       {/* 1. Bloc B1, variante sombre des pages d'atterrissage de campagne : promesse, écran, UN bouton. */}
-      <section className={`avd-hero${film ? "avd-hero--film" : ""}`} aria-labelledby="avd-h1">
+      <section className={`avd-hero ${film ? "avd-hero--film" : ""}`} aria-labelledby="avd-h1">
         <div className="p27-in avd-hero-g">
           <p className="avd-badge">
             <i aria-hidden="true" />
@@ -127,7 +127,7 @@ export function CorpsVideo2027({
       {AFFICHER_BLOC_COMMISSION ? (
         <section className="avd-com" aria-labelledby="vsl-commission">
           <div className="p27-in">
-            <div className={`avd-clap${avecMontant ? "" : "avd-clap--texte"}`}>
+            <div className={`avd-clap ${avecMontant ? "" : "avd-clap--texte"}`}>
               <span className="avd-clap-bras" aria-hidden="true" />
               <h2 id="vsl-commission" className="avd-clap-t">
                 {commission.titre}

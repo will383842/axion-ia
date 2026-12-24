@@ -60,6 +60,7 @@ import {
   calculerStatutEncaissement,
   dateDeSolde,
   htPourTtcAvoir,
+  tauxDeFactureSansLignes,
 } from "@/server/qualiopi/financements/facture-libre-pur";
 
 // Ré-export de la logique pure (SSOT : facture-libre-pur.ts, testée isolément).
@@ -550,7 +551,26 @@ export async function genererAvoirFacture(
     ? origine.regimeTva
     : REGIME_TVA_DEFAUT;
   const tauxStandard = (await getQualiopiConfig("taux_tva_standard_percent")) || TAUX_TVA_STANDARD;
-  const lignesOrigine = (origine.lignes ?? []) as unknown as LigneFacture[];
+  let lignesOrigine = (origine.lignes ?? []) as unknown as LigneFacture[];
+  // Facture sans lignes (reprise d'historique) : une ligne unique, au taux retrouvé sur ses totaux.
+  const sansLignes = lignesOrigine.length === 0;
+  if (sansLignes) {
+    const taux = tauxDeFactureSansLignes(
+      origine.montantHtCents,
+      origine.montantTvaCents,
+      regimeTva,
+      tauxStandard,
+    );
+    if (!taux.ok) throw new Error(taux.message);
+    lignesOrigine = [
+      {
+        designation: `Facture ${origine.numero}`,
+        quantite: 1,
+        prixUnitaireHtCents: origine.montantHtCents,
+        tauxTvaPercent: taux.tauxPercent,
+      },
+    ];
+  }
 
   // Négation intégrale seulement si aucun avoir antérieur (sinon on
   // dépasserait le restant) ; partiel ↔ ligne unique AU TAUX DE LA FACTURE.
@@ -592,6 +612,29 @@ export async function genererAvoirFacture(
     tauxUniforme,
   );
   const totaux = computeTotauxFacture(lignesAvoir, regimeTva, tauxStandard);
+  // Sans lignes, le taux est déduit : l'avoir total doit annuler la facture au centime près.
+  if (
+    sansLignes &&
+    negationIntegrale &&
+    (totaux.totalHtCents !== -origine.montantHtCents ||
+      totaux.totalTvaCents !== -origine.montantTvaCents ||
+      totaux.totalTtcCents !== -origineTtcCents)
+  ) {
+    throw new Error(
+      "Avoir total impossible au centime : les montants recalculés diffèrent de ceux de la facture d'origine.",
+    );
+  }
+  // Avant toute allocation de numéro : jamais d'avoir à 0 ou positif.
+  if (totaux.totalHtCents >= 0) {
+    throw new Error("Avoir impossible : le montant HT de l'avoir calculé n'est pas négatif.");
+  }
+  // Sans lignes, la TVA recalculée sur un HT peut dépasser d'un centime celle de la facture.
+  if (sansLignes && Math.abs(totaux.totalTtcCents) > restantTtcCents) {
+    const euros = (c: number) => (c / 100).toFixed(2).replace(".", ",");
+    throw new Error(
+      `Avoir impossible : son TTC (${euros(Math.abs(totaux.totalTtcCents))} €) dépasse le restant de la facture (${euros(restantTtcCents)} €). Saisir un montant HT inférieur d'un centime.`,
+    );
+  }
   if (
     input.montantTtcCents !== undefined &&
     Math.abs(totaux.totalTtcCents) !== input.montantTtcCents
@@ -680,6 +723,7 @@ export async function genererAvoirFacture(
             montantTvaCents: totaux.totalTvaCents,
             montantTtcCents: totaux.totalTtcCents,
             lignes: lignesAvoir as never,
+            // Jamais en brouillon : `factureEteinteParAvoir` compte tout avoir non annulé.
             statut: "emise",
             emiseAt: now,
           },

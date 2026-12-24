@@ -202,6 +202,53 @@ describe("signature partielle", () => {
   });
 });
 
+describe("copie partielle : un échec se voit (L5b-S1)", () => {
+  const partielle = () =>
+    ctx({ statutSignature: "partielle", partie: "formateur", acteur: { type: "signataire" } });
+  const messages = async () =>
+    vi.mocked((await import("@sentry/nextjs")).captureMessage).mock.calls;
+
+  it.each(["rendu_impossible", "archivage_impossible", "file_indisponible"])(
+    "%s : un message Sentry, motif, identifiant et type seulement",
+    async (motif) => {
+      h.copie.mockResolvedValue({ ok: false, motif });
+      await apresSignature(partielle());
+      expect(await messages()).toEqual([
+        [
+          "Copie de signature non transmise",
+          {
+            level: "warning",
+            tags: { action: "apresSignature:copie_partielle", motif },
+            extra: { documentGenereId: DOC, type: "lettre_mission" },
+          },
+        ],
+      ]);
+    },
+  );
+
+  it.each(["organisme", "pas_partielle", "annulee", "aucun_destinataire"])(
+    "%s : aucun message",
+    async (motif) => {
+      h.copie.mockResolvedValue({ ok: false, motif });
+      await apresSignature(partielle());
+      expect(h.copie).toHaveBeenCalledOnce();
+      expect(await messages()).toEqual([]);
+    },
+  );
+
+  it("copie partie : aucun message", async () => {
+    await apresSignature(partielle());
+    expect(h.copie).toHaveBeenCalledOnce();
+    expect(await messages()).toEqual([]);
+  });
+
+  it("l'échec ne change pas le résultat de la signature ni la suite", async () => {
+    h.copie.mockResolvedValue({ ok: false, motif: "file_indisponible" });
+    await expect(apresSignature(partielle())).resolves.toEqual({ activationRefusee: null });
+    expect(h.reevaluer).toHaveBeenCalledOnce();
+  });
+});
+
 describe("pièce engageante", () => {
   it("convention intégralement signée : positionnement puis crochet lettreDue", async () => {
     await apresSignature(ctx({ type: "convention" }));

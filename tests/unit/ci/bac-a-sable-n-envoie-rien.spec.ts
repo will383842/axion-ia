@@ -57,6 +57,8 @@ describe("verifierAucunMessageReel", () => {
   it.each([
     ["ZEPTOMAIL_WEBHOOK_KEY"],
     ["ZOHO_MAIL_REFRESH_TOKEN"],
+    ["GSC_BOITE_ZOHO_REFRESH_TOKEN"],
+    ["GSC_BOITE_ZOHO_CLIENT_SECRET"],
     ["ZOHO_MAIL_CLIENT_SECRET"],
     ["CALENDLY_API_TOKEN"],
     ["DOCUSEAL_API_KEY"],

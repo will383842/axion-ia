@@ -14,6 +14,7 @@ import {
   ACTIVITES_EXONERABLES,
   htPourTtcAvoir,
   dateDeSolde,
+  tauxDeFactureSansLignes,
 } from "./facture-libre-pur";
 import { computeTotauxFacture } from "@/server/qualiopi/legal/tva";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
@@ -339,5 +340,50 @@ describe("dateDeSolde", () => {
   });
   it("un paiement sans date ne compte pas", () => {
     expect(dateDeSolde([p(900, null), p(100, "05")], 1000)).toBeNull();
+  });
+});
+
+describe("tauxDeFactureSansLignes (facture importée, sans lignes)", () => {
+  const taux = (ht: number, tva: number, regime = "assujetti" as const) =>
+    tauxDeFactureSansLignes(ht, tva, regime, 20);
+
+  it.each([
+    [100_000, 20_000, 20],
+    [100_000, 10_000, 10],
+    [100_000, 5_500, 5.5],
+    [100_000, 2_100, 2.1],
+    [100_003, 20_000, 20],
+  ])("HT %i, TVA %i : taux %f %%", (ht, tva, attendu) => {
+    expect(taux(ht, tva)).toEqual({ ok: true, tauxPercent: attendu });
+  });
+
+  it("le taux standard configuré est essayé en premier", () => {
+    expect(tauxDeFactureSansLignes(100_000, 8_500, "assujetti", 8.5)).toEqual({
+      ok: true,
+      tauxPercent: 8.5,
+    });
+  });
+
+  it("mélange de taux (écart de plus d'un centime) : refus en clair", () => {
+    for (const tva of [15_000, 20_002]) {
+      const r = taux(100_000, tva);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.message).toMatch(/taux.*non déterminable/i);
+    }
+  });
+
+  it("TVA à zéro : refus si `assujetti`, taux 0 sinon", () => {
+    const r = taux(100_000, 0);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toMatch(/TVA n'est pas renseignée/);
+    for (const regime of ["exoneration_261", "franchise_293b"] as const) {
+      expect(tauxDeFactureSansLignes(100_000, 0, regime, 20)).toEqual({ ok: true, tauxPercent: 0 });
+    }
+  });
+});
+
+describe("htPourTtcAvoir : même arrondi que la facture annulée", () => {
+  it("retrouve le HT d'une facture dont la TVA tombe sur un demi-centime", () => {
+    expect(htPourTtcAvoir(110_006, "assujetti", 10, 20)).toEqual({ ok: true, htCents: 100_005 });
   });
 });

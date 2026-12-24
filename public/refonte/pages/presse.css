@@ -186,6 +186,13 @@
 /* Fiches de la galerie : même grille, tout le bloc est un lien */
 .p27 .pr-fiches { margin-bottom: 0; }
 .p27 .pr-fiches a { display: grid; gap: var(--s-1); width: 100%; min-height: 44px; color: var(--color-terracotta-deep); font-weight: 700; line-height: 1.3; text-decoration: underline; text-underline-offset: 4px; }
+/* Cadre carré de la vignette, le même pour toutes : ce qui dépasse est coupé, la taille de la tuile ne bouge pas. */
+.p27 .pr-fiches .pr-vig { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-card); }
+.p27 .pr-fiches .pr-vig img { height: 100%; border-radius: 0; }
+/* Visuel « Journée IA en santé » : une affiche (titre, photo, logo). La photo n'occupe que les lignes 118 à 316 sur 400 :
+   on agrandit pour ne montrer qu'elle, sans le titre coupé ni la bande vide. Même valeur dans les deux règles : le cadre tombe sur la photo. */
+.p27 .pr-fiches .pr-vig img[src*="journee-ia-sante"] { object-position: 50% 58.25%; transform: scale(1.376); transform-origin: 50% 58.25%; }
+@media (max-width: 699px) { .p27 .pr-fiches .pr-vig { border-radius: 18px; } }
 /* Sans tuile « Communiqué », logo et parutions se partagent la ligne au téléphone. */
 @media (max-width: 599px) { .p27 .pr-preuves:not(:has(.pv-com)) .pv-parus { grid-column: auto; } }
 /* Formulaire presse : cibles de 44 px */
