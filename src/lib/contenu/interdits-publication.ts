@@ -219,6 +219,50 @@ const MULTIPLE_AUTRE = String.raw`(?:(?:[0-9]+(?:[.,][0-9]+)?|un|deux|quatre|cin
 // sur le texte normalisé).
 const NUMERO_LEGAL = String.raw`(?:declaration d['e]? ?activite|certificat|certification qualiopi|qualiopi|${B}nda${E}) ?(?:qualiopi ?)?(?:n[°ºo]|numero|:) ?\d|${B}nda${E} ?\d{3}`;
 
+// Briques de la règle « stat-axion » (texte normalisé). Un « caractère de phrase » n'est jamais une
+// fin de phrase (un point collé à une lettre ou un chiffre, « 2.3 » ou « Axion-IA.com », en reste
+// un) ; les portées sont bornées à 160 caractères.
+const CAR_PHRASE = String.raw`(?:[^.!?]|[.!?](?=[a-z0-9]))`;
+const PORTEE = `${CAR_PHRASE}{0,160}`;
+const AXION = String.raw`axion-?ia(?:\.com)?`;
+/** Nombre présenté comme un résultat (%, fois, heures, points, « 8 sur 10 »), hors durée annoncée. */
+const NOMBRE_STAT = String.raw`(?<![0-9.,])(?<!(?:dure|durent|prend|duree de|pendant) )[0-9]{1,6}(?:[.,][0-9]{1,3})? ?(?:%|pour ?cent${E}|(?:fois|heures?|points?)${E}|sur (?:5|10)${E})`;
+const NOTE_SUR_5 = String.raw`(?<![0-9.,])[0-5](?:[.,][0-9]{1,2})? ?(?:/|sur )5(?![0-9])`;
+/** « nos données », « notre suivi »… : un corpus maison. */
+const CORPUS_MAISON = String.raw`${B}(?:nos|notre) (?:propres? )?(?:donnees|chiffres?|mesures?|observations?|retours?|evaluations?|cohortes?|statistiques?|etudes?|suivi)${E}`;
+const CORPUS_INTERNE = String.raw`${B}(?<!vos )(?:donnees (?:internes|de suivi)|suivi interne)${E}`;
+const SELON_AXION = String.raw`${B}(?:(?:selon|d'apres) |etude (?:de |d')(?:l'entreprise )?)${AXION}${E}`;
+
+/** Vrai quand `ancre` et `voisin` sont dans la même phrase, dans un ordre ou dans l'autre. */
+function dansLaPhrase(ancre: string, voisin: string): string {
+  return `(?=${ancre})(?:(?<=${voisin}${PORTEE})${ancre}|${ancre}(?=${PORTEE}${voisin}))`;
+}
+
+const STAT_AXION = [
+  // Formes nominales : « données Axion-IA », « étude interne », « évaluations 2025 », « n = 87 ».
+  String.raw`${B}(?:donnees|mesures|chiffres|statistiques?|etude|enquete|barometre|observatoire|analyse)s? (?:internes? )?(?:d'|de |du )?axion-?ia`,
+  String.raw`${B}axion-?ia,? \(?20[0-9]{2}`,
+  String.raw`source ?: ?axion`,
+  String.raw`${B}etude interne`,
+  String.raw`${B}evaluations? 20[0-9]{2}`,
+  String.raw`${B}n ?= ?[0-9]`,
+  // Note de satisfaction maison sur 5.
+  dansLaPhrase(
+    NOTE_SUR_5,
+    String.raw`${B}(?:(?:nos|notre) ${PORTEE}(?:satisfaction|evalu|note)|(?:satisfaction|evalu[a-z]{0,8}|note[a-z]{0,3}) ${PORTEE}(?:nos|notre|${AXION})${E})`,
+  ),
+  // Corpus maison ou interne + nombre.
+  dansLaPhrase(CORPUS_MAISON, NOMBRE_STAT),
+  dansLaPhrase(CORPUS_INTERNE, NOMBRE_STAT),
+  // « Selon Axion-IA », « (source Axion-IA) » + nombre.
+  dansLaPhrase(SELON_AXION, "[0-9]"),
+  dansLaPhrase(String.raw`\((?:source ?:? ?)?${AXION}(?:,? 20[0-9]{2})? ?\)`, "[0-9]"),
+  // Public formé par Axion-IA, en pourcentage.
+  String.raw`[0-9] ?% (?:des |de nos )?(?:equipes|participants|stagiaires|apprenants)(?: formee?s)? par ${AXION}${E}`,
+  // Cohortes datées.
+  String.raw`${B}(?:suivi|cohortes?|evaluations?) (?:post-formation )?20[0-9]{2} ?- ?20[0-9]{2}`,
+].join("|");
+
 /**
  * Motifs interdits, appliqués au texte passé par `normaliserPourControle`.
  * Toutes les regex ont le drapeau `g` et n'ont pas `u`.
@@ -291,10 +335,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
   },
   {
     code: "stat-axion",
-    re: new RegExp(
-      String.raw`${B}(?:donnees|mesures|chiffres|statistiques?|etude|enquete|barometre|observatoire|analyse)s? (?:internes? )?(?:d'|de |du )?axion-?ia|${B}axion-?ia,? \(?20[0-9]{2}|source ?: ?axion|${B}etude interne|${B}evaluations? 20[0-9]{2}|${B}n ?= ?[0-9]`,
-      "g",
-    ),
+    re: new RegExp(STAT_AXION, "g"),
     raison:
       "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
   },
