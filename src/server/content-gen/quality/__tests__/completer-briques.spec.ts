@@ -297,7 +297,7 @@ describe("resteDansLArticle", () => {
 describe("remettreAdressesDuCatalogue", () => {
   it("barre finale ou utm en trop : remise à l'écriture du catalogue ; autre page intacte", () => {
     const variante = L3.url.endsWith("/") ? L3.url.slice(0, -1) : `${L3.url}/`;
-    const html = `<a href="${variante}?utm_source=x">a</a><a href="${new URL(L3.url).origin}/autre-page-inconnue">b</a>`;
+    const html = `<a href="${variante}?UTM_Source=x&utm_medium=y">a</a><a href="${new URL(L3.url).origin}/autre-page-inconnue">b</a>`;
     expect(detectHallucinations(html).valid).toHaveLength(0);
     const r = remettreAdressesDuCatalogue(html, ALL_EXTERNAL_LINKS);
     expect(detectHallucinations(r).valid).toEqual([L3.id]);

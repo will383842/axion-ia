@@ -229,7 +229,10 @@ const reponseConvient = (t: string): boolean =>
 function cleAdresse(url: string): string | null {
   try {
     const u = new URL(url.replace(/&amp;/g, "&"));
-    for (const k of [...u.searchParams.keys()]) if (/^utm_/i.test(k)) u.searchParams.delete(k);
+    // Retrait des paramètres utm_ ; la requête n'est réécrite que s'il y en a.
+    const params = [...u.searchParams];
+    const gardes = params.filter(([k]) => !/^utm_/i.test(k));
+    if (gardes.length !== params.length) u.search = new URLSearchParams(gardes).toString();
     const chemin = u.pathname.replace(/\/+$/, "");
     return `${u.hostname.toLowerCase().replace(/^www\./, "")}${chemin}${u.search}`;
   } catch {
