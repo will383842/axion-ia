@@ -8,6 +8,7 @@
 import { htmlVersBlocs, blocsTexteJson, blocsDeSection } from "./regles";
 import type { Proposition } from "./plan";
 import { ambigusNonCouverts, gabaritOverrides, resume } from "./plan";
+import { estChampEtiquette } from "./etiquettes";
 
 export const CONTEXTE_CARACTERES = 150;
 const RETIRE_MAX = 800;
@@ -326,12 +327,13 @@ export function construireRapport(
   ];
   const r = resume(propositions);
   l.push(
-    `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}`,
+    `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}${r.reportes ? ` · reportés : ${r.reportes}` : ""}`,
     "",
   );
   l.push("## Modifications (passage retiré, contexte, remplacement)");
   for (const x of propositions)
-    for (const c of Object.keys(x.apres))
+    // Les étiquettes détachées ont leur propre section (ajoutée par le script).
+    for (const c of Object.keys(x.apres).filter((k) => !estChampEtiquette(k)))
       l.push(...lignesModification(x.cle, c, x.avant[c], x.apres[c]));
   l.push("", "## Règles ciblées appliquées (fragments, décomptes, cellules, questions)");
   for (const x of propositions) for (const g of x.regles ?? []) l.push(`- \`${x.cle}\` · ${g}`);
