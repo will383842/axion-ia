@@ -53,10 +53,10 @@ export const FRESNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Fresnes (94260, Val-de-Marne), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très particulier du Sud parisien, sur l'A86. La commune abrite le siège social de Fresenius Medical Care France — premier opérateur privé mondial de dialyse, avenue des Pépinières — et le siège mondial de MGI Digital Technology, ETI cotée Euronext qui fabrique des presses d'impression et d'embellissement numériques. Autour d'eux gravitent les zones P.A. Médicis et Cerisaie (Castorama, BUT, Renault Retail Group, Elior Restauration) et un pôle administratif singulier (centre pénitentiaire de Fresnes, EPSNF). Nous construisons pour ces acteurs des portails métiers, des plateformes e-commerce multi-CMS et des interfaces IA-native — UX/UI, mobile et hébergement UE/RGPD compris.",
+        hero: "À Fresnes (94260, Val-de-Marne), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique très particulier du Sud parisien, sur l'A86. La commune abrite le siège social de Fresenius Medical Care France — premier opérateur privé mondial de dialyse, avenue des Pépinières — et le siège mondial de MGI Digital Technology, entreprise cotée Euronext qui fabrique des presses d'impression et d'embellissement numériques. Autour d'eux gravitent les zones P.A. Médicis et Cerisaie (Castorama, BUT, Renault Retail Group, Elior Restauration) et un pôle administratif singulier (centre pénitentiaire de Fresnes, EPSNF). Nous construisons pour ces acteurs des portails métiers, des plateformes e-commerce multi-CMS et des interfaces IA-native — UX/UI, mobile et hébergement UE/RGPD compris.",
         whyHere: [
           "Fresnes accueille le siège de Fresenius Medical Care France, leader mondial de la dialyse : nous y concevons des portails patients, des outils de suivi de centres et des interfaces métier où la conformité RGPD-données de santé et l'hébergement UE sont structurants dès la première ligne de code.",
-          "MGI Digital Technology, ETI cotée Euronext fondée à Fresnes en 1982 (presses d'embellissement numérique, partenariat mondial Konica Minolta), illustre l'industrie graphique high-tech locale : configurateurs produit, espaces revendeurs et SaaS de pilotage de parc machines sont des cas que nous traitons sur place.",
+          "MGI Digital Technology, entreprise cotée Euronext fondée à Fresnes en 1982 (presses d'embellissement numérique, partenariat mondial Konica Minolta), illustre l'industrie graphique high-tech locale : configurateurs produit, espaces revendeurs et SaaS de pilotage de parc machines sont des cas que nous traitons sur place.",
           "Les zones P.A. Médicis (≈513 entreprises) et le parc commercial La Cerisaie (Castorama, BUT, Renault Retail Group) concentrent distribution et restauration collective : nous y déployons des plateformes e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) et des outils de gestion de catalogue augmentés par l'IA.",
           "La proximité immédiate du MIN de Rungis (5 km), d'Orly (8 km) et du RER B Antony alimente un tissu logistique et tertiaire : portails clients, suivi de flux et automatisation documentaire sont nos cas d'usage récurrents pour les PME du corridor A86.",
         ],
@@ -124,7 +124,7 @@ export const FRESNES_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous accompagner une entreprise industrielle comme MGI Digital Technology à Fresnes ?",
-            a: "Oui. MGI Digital Technology, ETI cotée Euronext et siège mondial à Fresnes, illustre le type de projet que nous traitons : SaaS de pilotage de parc machines, espaces revendeurs, configurateurs produit et search sémantique sur documentation technique. Code custom et intégration à vos systèmes de production.",
+            a: "Oui. MGI Digital Technology, entreprise cotée Euronext et siège mondial à Fresnes, illustre le type de projet que nous traitons : SaaS de pilotage de parc machines, espaces revendeurs, configurateurs produit et search sémantique sur documentation technique. Code custom et intégration à vos systèmes de production.",
           },
           {
             q: "Gérez-vous l'e-commerce multi-CMS pour les enseignes des zones Médicis et Cerisaie ?",

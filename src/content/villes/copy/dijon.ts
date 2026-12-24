@@ -69,7 +69,7 @@ export const DIJON_COPY: VilleCopy = {
     "Dijon-Ville station: LGV Rhin-Rhône, Paris in ~1h34, Lyon in ~1h50, Strasbourg in ~2h. Divia tram lines T1 and T2 to reach your offices across the Dijon metropolitan area. Dijon-Bourgogne Airport (DIJ) 6 km away.",
 
   ecosystemFr:
-    "14 946 établissements actifs — TPE artisanales et cabinets dijonnais, PME industrielles Côte-d'Or, ETI agroalimentaires (URGO Chenôve, Amora siège), pôle académique (Université de Bourgogne, BSB, Institut Agro Dijon, ESIREM), capitale French Tech BFC labellisée 2023, accélérateur ToasterLab / Vitagora, Village by CA, Cité Internationale de la Gastronomie et du Vin.",
+    "14 946 établissements actifs — TPE artisanales et cabinets dijonnais, PME industrielles Côte-d'Or, sièges industriels (URGO Chenôve, Amora), pôle académique (Université de Bourgogne, BSB, Institut Agro Dijon, ESIREM), capitale French Tech BFC labellisée 2023, accélérateur ToasterLab / Vitagora, Village by CA, Cité Internationale de la Gastronomie et du Vin.",
   ecosystemEn:
     "14,946 active establishments — artisan micro-businesses and Dijon practices, Côte-d'Or industrial SMEs, agri-food mid-caps (URGO Chenôve HQ, Amora HQ), academic hub (Université de Bourgogne, BSB, Institut Agro Dijon, ESIREM), 2023-labelled French Tech BFC capital, ToasterLab / Vitagora accelerator, Village by CA, International City of Gastronomy and Wine.",
 

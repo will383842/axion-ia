@@ -14,7 +14,7 @@ export const BAYONNE_COPY: VilleCopy = {
     "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "port, agroalimentaire & aéronautique",
   ecosystemFr:
-    "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales, quelques ETI industrielles.",
+    "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales.",
   ecosystemEn:
     "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales, quelques ETI industrielles.",
   distancesFr:
