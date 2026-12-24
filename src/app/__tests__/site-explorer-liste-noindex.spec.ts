@@ -3,8 +3,8 @@
  * Périmée, elle faisait dire au Site Explorer (et au relevé « hors plan ») que `/simulateur`, `noindex`,
  * était indexable, donc à remettre au plan.
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -33,6 +33,30 @@ const DISPARUES = ["/booking", "/reserver"];
 const SANS_CONDITION =
   /^(?:export const metadata.*|(?: {2}| {4})| {2}return \{.*)robots: \{ index: false/m;
 
+/** Redirection permanente au premier niveau du composant de page : sans condition. */
+const REDIRIGEE = /^ {2}permanentRedirect\(/m;
+
+/** `noindex` posé par un `layout.tsx` parent, que la page ne remplace pas par des balises indexables. */
+function noindexParLeGabarit(p: string, source: string): boolean {
+  if (/index: true|buildProductMetadata/.test(source)) return false;
+  for (let d = p; d !== "/" && d !== "."; d = dirname(d)) {
+    const gabarit = join(RACINE, d, "layout.tsx");
+    if (existsSync(gabarit) && SANS_CONDITION.test(readFileSync(gabarit, "utf8"))) return true;
+  }
+  return false;
+}
+
+function horsIndex(p: string): boolean {
+  const source = readFileSync(join(RACINE, p, "page.tsx"), "utf8");
+  return (
+    SANS_CONDITION.test(source) ||
+    REDIRIGEE.test(source) ||
+    // Pages d'annonce : `noindex` écrit dans leur gabarit partagé.
+    source.includes("buildPartenaireMetadata(") ||
+    noindexParLeGabarit(p, source)
+  );
+}
+
 function pagesStatiques(dossier = RACINE): string[] {
   return readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
     if (e.isDirectory()) return /^[[(_]/.test(e.name) ? [] : pagesStatiques(join(dossier, e.name));
@@ -40,17 +64,20 @@ function pagesStatiques(dossier = RACINE): string[] {
   });
 }
 const noindexReelles = pagesStatiques()
-  .filter((p) => SANS_CONDITION.test(readFileSync(join(RACINE, p, "page.tsx"), "utf8")))
+  .filter(horsIndex)
   .filter((p) => !CONDITIONNELLES.includes(p));
 
 describe("liste des pages statiques hors index", () => {
   it("la lecture des pages voit bien les cas connus", () => {
     for (const p of ["/simulateur", "/design", "/recherche", "/carrieres/widget", "/mes-donnees"])
       expect(noindexReelles, p).toContain(p);
+    // Gabarit parent, gabarit partagé, redirection.
+    for (const p of ["/portail/mon-espace/documents", "/indeed", "/galerie/audits"])
+      expect(noindexReelles, p).toContain(p);
     expect(noindexReelles).not.toContain("/journee-ia");
   });
 
-  it("chaque page réelle en `noindex` sans condition est dite hors index", () => {
+  it("chaque page réelle en `noindex` ou redirigée sans condition est dite hors index", () => {
     expect(noindexReelles.filter(indexable)).toEqual([]);
   });
 
@@ -58,7 +85,7 @@ describe("liste des pages statiques hors index", () => {
     expect(EXCLUDED_FROM_INDEX.filter(indexable).sort()).toEqual(EXCLUES_MAIS_INDEXABLES);
   });
 
-  it("aucune entrée sans raison : page `noindex`, page exclue du plan, ou adresse disparue", () => {
+  it("aucune entrée sans raison : page `noindex` ou redirigée, page exclue du plan, ou adresse disparue", () => {
     const raisons = new Set<string>([...noindexReelles, ...EXCLUDED_FROM_INDEX, ...DISPARUES]);
     expect([...NOINDEX_STATIC_PATHS].filter((p) => !raisons.has(p))).toEqual([]);
   });
