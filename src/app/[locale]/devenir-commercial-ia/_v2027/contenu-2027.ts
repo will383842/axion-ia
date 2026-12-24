@@ -91,7 +91,7 @@ export const PRIMES = {
   ],
   regle: "Journée IA apportée et payée",
   detail:
-    "Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise. Les primes et les challenges changent chaque mois : ceux du mois en cours sont dans votre espace apporteur, avec leur règlement.",
+    "Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise. Les primes et les challenges changent chaque mois : ceux du mois en cours sont dans l’espace apporteur, avec leur règlement.",
   legende: "Écran des primes dans l’espace apporteur",
 };
 

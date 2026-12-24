@@ -119,7 +119,7 @@ describe("l'argent", () => {
       expect(t).not.toMatch(/paliers?\b|premiers[\s\u00a0]jours/i);
     }
     expect(texteDe(section)).toContain("Ils changent chaque mois.");
-    expect(texteDe(section)).toContain("dans votre espace apporteur, avec leur règlement");
+    expect(texteDe(section)).toContain("dans l’espace apporteur, avec leur règlement");
     // Trois cartes pleines, sans aucun chiffre.
     expect(contenu.PRIMES.cartes).toHaveLength(3);
     for (const c of contenu.PRIMES.cartes) {
