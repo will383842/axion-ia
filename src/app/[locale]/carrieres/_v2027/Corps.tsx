@@ -81,7 +81,7 @@ export async function CorpsCarrieres2027({
     locale: "fr",
     path: "/carrieres",
     id: `${SITE_URL}/fr/carrieres#webpage`,
-    name: "Emploi start-up IA · Axion-IA.com",
+    name: "Emploi IA · Axion-IA.com",
     speakable: { selectors: ["h1", "[data-speakable]"] },
   });
 

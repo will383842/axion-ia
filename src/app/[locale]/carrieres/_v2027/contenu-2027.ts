@@ -18,14 +18,14 @@ export const SURTITRE = "Offres d’emploi";
 /** Même H1 que l'ancienne page, mot d'accent déplacé sur le verbe. */
 export const H1 = {
   debut: "Emploi ",
-  /** Bloc insécable : pas de coupure au trait d'union de « start-up » sur un écran étroit. */
-  insecable: "start-up IA\u00a0:",
+  /** Bloc insécable : « IA : » ne se coupe jamais en fin de ligne. */
+  insecable: "IA\u00a0:",
   accent: "rejoignez",
   marque: "Axion-IA.com",
 };
 export const HERO = {
   court: "Tous métiers, partout en France et en télétravail.",
-  long: "Start-up française de l’IA à taille humaine. Nous recrutons dans de nombreux métiers, partout en France et en télétravail.",
+  long: "Entreprise française de l’IA à taille humaine. Nous recrutons dans de nombreux métiers, partout en France et en télétravail.",
   principal: "Voir les offres",
   secondaire: "Candidature spontanée",
   badge: "Votre poste",

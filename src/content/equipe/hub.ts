@@ -20,7 +20,7 @@ export const HUB_META_DESCRIPTION =
   "Qui travaille chez Axion-IA.com ? Williams Jullin, fondateur, et des collaborateurs. Une équipe complète, partout en France.";
 
 /** Réponse auto-portante (AEO) : première phrase = nom + nature + cible + périmètre. */
-export const HUB_REPONSE = `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les dirigeants à gagner du temps grâce à l’IA, partout en France. L’équipe d’Axion-IA.com suit votre dossier, de la première prise de contact jusqu’à la mise en place. Plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale.`;
+export const HUB_REPONSE = `Axion-IA.com est une entreprise française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les dirigeants à gagner du temps grâce à l’IA, partout en France. L’équipe d’Axion-IA.com suit votre dossier, de la première prise de contact jusqu’à la mise en place. Plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale.`;
 
 export const HUB_TRAVAIL_TITRE = "Comment l'équipe travaille avec vous";
 
@@ -69,7 +69,7 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
   {
     id: "qui-a-fonde",
     question: "Qui a fondé Axion-IA.com ?",
-    answer: `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. C'est une start-up française qui aide les TPE, PME, associations et fédérations à gagner en rentabilité avec l'équipe qu'ils ont déjà.`,
+    answer: `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. C'est une entreprise française qui aide les TPE, PME, associations et fédérations à gagner en rentabilité avec l'équipe qu'ils ont déjà.`,
   },
   {
     id: "partout-en-france",

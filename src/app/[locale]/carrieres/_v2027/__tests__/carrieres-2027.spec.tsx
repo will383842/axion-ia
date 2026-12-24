@@ -154,7 +154,7 @@ describe("carrières et candidatures v2027", () => {
     expect(contenu.FAQ).toHaveLength(5);
     expect(
       `${contenu.H1.debut}${contenu.H1.insecable} ${contenu.H1.accent} ${contenu.H1.marque}`,
-    ).toBe("Emploi start-up IA\u00a0: rejoignez Axion-IA.com");
+    ).toBe("Emploi IA\u00a0: rejoignez Axion-IA.com");
   });
 
   it("marqueComplete écrit « Axion-IA.com » sans toucher une adresse ni une balise", () => {

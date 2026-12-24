@@ -92,7 +92,7 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `ACTUALITES_PART_PROPRE_ENABLED`        | worker     | Actualité trop proche de sa source : retenue                                                                                                                                                                                                                                                                                                     | **Change le contenu publié**                                            | Code : `seo/lot-sujets-tri`                                                                                                                                                                 | À la génération                                                |
 | `CLOUDFLARE_DERIVE_ENABLED`             | worker     | Dérive des réglages Cloudflare                                                                                                                                                                                                                                                                                                                   | Mesure + alerte                                                         | Code : `seo/lot-cloudflare-maintenance` ; `CLOUDFLARE_LECTURE_TOKEN`, `CLOUDFLARE_DERIVE_REFERENCE`                                                                                         | Avec la tâche planifiée                                        |
 | `PSI_BUREAU_ENABLED`                    | worker     | Relevé PageSpeed « bureau » des mêmes pages                                                                                                                                                                                                                                                                                                      | Mesure                                                                  | Code : `seo/lot-cloudflare-maintenance`                                                                                                                                                     | Avec le relevé PageSpeed                                       |
-| `SEO_CORRECTEUR_ENABLED`                | worker     | Garde du correcteur de code (aucun passage branché à ce jour)                                                                                                                                                                                                                                                                                    | Aucun effet seul                                                        | Code : `seo/lot-boucle-corrections`                                                                                                                                                         | Jamais à ce jour                                               |
+| `SEO_CORRECTEUR_ENABLED`                | site       | Section `correcteur` du dossier de passage (PR de correction permises) ; le chef ne confie que ces corrections                                                                                                                                                                                                                                   | Aucun effet tant qu'aucune recette n'est éprouvée                       | `SEO_ECART_PLAN_ENABLED` (worker)                                                                                                                                                           | À chaque dossier de passage                                    |
 | `SEO_VERIFICATEUR_ENABLED`              | worker     | Vérification à J+7, J+14, J+28 des modifications                                                                                                                                                                                                                                                                                                 | Mesure                                                                  | Code : `seo/lot-boucle-corrections`                                                                                                                                                         | Avec la mesure des modifications                               |
 | `SEO_GSC_QUOTA_ENABLED`                 | worker     | Compteur des appels Search Analytics et des refus 429, par tâche                                                                                                                                                                                                                                                                                 | Mesure                                                                  | Code : `seo/p-gsc-11`                                                                                                                                                                       | À chaque appel                                                 |
 | `INDEXATION_STAGNANT_ALERT_ENABLED`     | worker     | Alerte « indexation qui stagne »                                                                                                                                                                                                                                                                                                                 | **Écriture externe** (alerte)                                           | Suivi de l'indexation en service                                                                                                                                                            | Avec la surveillance du contenu                                |
@@ -117,6 +117,7 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `SOURCES_TRAFIC_ENABLED`                | les-deux   | Visites venues des autres moteurs et des IA, en totaux par semaine (R18)                                                                                                                                                                                                                                                                         | Mesure + alerte                                                         | `PLAUSIBLE_*` sur le worker ; `CONTENT_PILOTAGE_ALERTES` pour les alertes                                                                                                                   | Lundi 10 h 57                                                  |
 | `SEO_DOSSIER_BING_IA_ENABLED`           | **site**   | Le dossier de passage de l'équipe SEO porte le dernier dépôt « AI Performance » de Bing (`geo.bingAiPerformance`), lu par R6                                                                                                                                                                                                                     | Mesure (lecture seule)                                                  | Un CSV déposé dans l'onglet « IA et Bing » (sinon « indisponible »)                                                                                                                         | À la lecture du dossier                                        |
 | `SEO_ARTICLES_VILLE_ENABLED`            | site       | Relevé des articles « mot-clé + ville » : compte par état, texte commun, par région (onglet Google, au clic)                                                                                                                                                                                                                                     | Mesure (lecture seule)                                                  | Code : `seo/p-dc-5`                                                                                                                                                                         | Au clic                                                        |
+| `SITEMAP_LASTMOD_REEL_ENABLED`          | site       | Dates de modification réelles (K8) dans les plans du site : la date relevée par les empreintes remplace la date actuelle ; page inconnue, panne ou date future : date actuelle ; accueil du blog : la plus récente des deux                                                                                                                      | **Change le site public** (dates des plans : Google, Bing, IndexNow)    | `SEO_EMPREINTES_ENABLED` allumé depuis 7 jours, table remplie, requête « dates douteuses » ci-dessous sans lot suspect                                                                      | À la régénération des plans (24 h au plus)                     |
 | `SEO_ENRICHIS_ARCHIVE_ENABLED`          | les-deux   | Archive en base des résultats enrichis lus à l'inspection (page × jour × type) et courbes dans l'onglet Google (P-mesure-3)                                                                                                                                                                                                                      | Mesure                                                                  | Migration `gsc_inspection_enrichi` passée ; inspection allumée                                                                                                                              | À chaque inspection (07 h 00, 07 h 52)                         |
 | `SEO_SERIES_DATEES_ENABLED`             | worker     | Une ligne datée par instantané (résumé chiffré) et cumul mensuel des mesures techniques (P-mesure-7, R41)                                                                                                                                                                                                                                        | Mesure                                                                  | Migration `seo_series_datees` passée                                                                                                                                                        | À chaque passage des tâches ; cumul le dimanche (`purge`)      |
 | `SEO_CONSERVATION_A_BLANC_ENABLED`      | worker     | Compte le détail de plus de 400 jours qui serait supprimé, sans rien effacer ; l'emporte sur la purge (R41)                                                                                                                                                                                                                                      | Mesure                                                                  | Migration `seo_series_datees` passée                                                                                                                                                        | Le dimanche (`purge`)                                          |
@@ -227,6 +228,17 @@ Un journal « sauté : eteinte » (ou `controle_images_eteint`) veut dire interr
 Éteindre l'interrupteur concerné (`valeur=false`, même cible). Pour tout arrêter d'un coup :
 `CONTENT_PILOTAGE_SEO=false` sur `les-deux`.
 
+## Poussée des branches du secours (variable GitHub, pas Coolify)
+
+`SEO_EQUIPE_POUSSEE` (variable du dépôt, `true` exact, absente = éteint) : le job `pousser` de `seo-equipe-api.yml`
+contrôle puis pousse 3 branches `seo-equipe/*` au plus. Sans effet si `SEO_EQUIPE_BAC_A_SABLE` n'est pas `true` aussi.
+À poser après la relecture sécurité et un passage à blanc. Éteindre : supprimer la variable.
+
+- Une branche poussée est **publique tout de suite**. Le contrôle refuse une requête (deux mots ou plus) ou un nombre
+  (trois chiffres ou plus) du dossier privé recopié tel quel ; il ne voit ni la paraphrase, ni l'arrondi, ni l'encodage.
+- La CI ne part pas seule : **lire tout le diff, puis** ouvrir la PR à la main. Ouvrir la PR fait exécuter le code de
+  l'agent par la CI.
+
 ## Plafonds de dépenses de l'équipe SEO (deux sources à tenir identiques)
 
 Le workflow `seo-equipe-api.yml` applique les plafonds des **secrets GitHub**. La console (jauges,
@@ -328,7 +340,7 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `SEO_ALERTES_VALEUR_ENABLED`            | `false`. Plus aucun envoi ensuite ; ce qui est déjà parti ne se rappelle pas.                                                                                                                         |
 | `SEO_BATTEMENT_ENABLED`                 | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
 | `SEO_COHERENCE_PLAN_ENABLED`            | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
-| `SEO_CORRECTEUR_ENABLED`                | `false`. Aucun passage n'est branché : rien n'est ouvert, rien à défaire.                                                                                                                             |
+| `SEO_CORRECTEUR_ENABLED`                | `false` sur le site. La section `correcteur` redevient vide ; une PR déjà ouverte reste à fermer à la main.                                                                                           |
 | `SEO_CORRECTIONS_AUTO_ENABLED`          | `false` sur le site ET le worker : toutes les adresses retirées reviennent au plan à la régénération suivante. Pour UNE adresse : « Écarter » sa proposition à l'écran (remise au passage quotidien). |
 | `SEO_DEPLOIEMENTS_RELEVE_ENABLED`       | `false`. La tâche saute au passage suivant ; les relevés déjà écrits restent en base, sans effet sur le site.                                                                                         |
 | `SEO_EMPREINTES_ENABLED`                | `false`. Les dates de modification déjà notées restent en base et ne bougent plus.                                                                                                                    |
@@ -390,6 +402,7 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `VIDEOS_SITE_ENABLED`                   | `false` sur les deux. Les pages vidéos publiques se ferment ; une page déjà indexée le reste jusqu'au passage des moteurs.                                                                            |
 | `SEO_DOSSIER_BING_IA_ENABLED`           | `false`. Le dossier de passage ne porte plus le dépôt « AI Performance » ; le dépôt reste en base.                                                                                                    |
 | `SEO_ARTICLES_VILLE_ENABLED`            | `false`. Le bloc disparaît de la console ; lecture seule, rien à défaire.                                                                                                                             |
+| `SITEMAP_LASTMOD_REEL_ENABLED`          | `false` sur le site. Les plans reprennent les dates actuelles à la régénération (24 h au plus) ; la table des empreintes n'est pas touchée.                                                           |
 | `SEO_ENRICHIS_ARCHIVE_ENABLED`          | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
 | `SEO_GSC_IA_GENERATIVE_ENABLED`         | `false` sur le worker. La tâche saute au passage suivant ; le dernier relevé reste dans les réglages, sans effet sur le site.                                                                         |
 | `SEO_RAPPORT_MENSUEL_ENABLED`           | `false` sur le worker. Plus aucun envoi ; les e-mails déjà partis ne se rappellent pas.                                                                                                               |
@@ -402,8 +415,38 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 
 Éteints par défaut, à poser à la main dans Coolify tant que le workflow ne les liste pas :
 `SEO_VERIFICATEUR_ENABLED` (worker), `SEO_CORRECTIONS_AUTO_ENABLED` (site ET worker),
-`CONTENT_SUIVI_MOTS_CLES` (worker, avec `CONTENT_CHAINE_SUIVI`). `SEO_CORRECTEUR_ENABLED` n'a aucun
-appelant : ne pas le poser.
+`CONTENT_SUIVI_MOTS_CLES` (worker, avec `CONTENT_CHAINE_SUIVI`).
+
+### Dates douteuses avant `SITEMAP_LASTMOD_REEL_ENABLED` (lecture seule)
+
+Avant le train 9, une nuit sans relevé pendant un changement de gabarit datait toutes les pages comme de
+vraies modifications. Cette requête liste les lots datés la même nuit au-delà des seuils de la garde (300
+pages en tout, ou 20 % d'un sous-plan d'au moins 30 pages) :
+
+```sql
+BEGIN READ ONLY;
+WITH plans AS (
+  SELECT coalesce(sous_plan, '') AS sous_plan, count(*) AS pages
+  FROM seo_pages_empreintes GROUP BY 1
+), datees AS (
+  SELECT (modifiee_le AT TIME ZONE 'Europe/Paris')::date AS nuit,
+         coalesce(sous_plan, '') AS sous_plan, count(*) AS datees
+  FROM seo_pages_empreintes WHERE origine_date = 'empreinte' GROUP BY 1, 2
+), lots AS (
+  SELECT d.*, p.pages, sum(d.datees) OVER (PARTITION BY d.nuit) AS total_nuit
+  FROM datees d JOIN plans p USING (sous_plan)
+)
+SELECT nuit, sous_plan, datees, pages,
+       round(100.0 * datees / pages) AS part_pct, total_nuit
+FROM lots
+WHERE total_nuit > 300 OR (pages >= 30 AND datees > 0.2 * pages)
+ORDER BY nuit, datees DESC;
+ROLLBACK;
+```
+
+Aucune ligne : aucun lot suspect. Une ligne n'est pas une preuve : comparer la nuit aux mises en ligne qui
+ont changé un gabarit. Un lot plus petit que les seuils n'est pas vu. Ne rien corriger en base sans accord
+de Will.
 
 K10-auto ne retire qu'en mode `auto_borne`, disjoncteur fermé, après deux contrôles du plan terminés à
 deux jours différents. Au rallumage, un retrait non reconfirmé depuis 3 jours est ignoré jusqu'au

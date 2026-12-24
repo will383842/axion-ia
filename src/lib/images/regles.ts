@@ -209,7 +209,7 @@ export const SCHEMAS = {
       ...BASE,
       titre: titre.default("Transformer votre entreprise par l'IA"),
       accent: court(30).default("IA"),
-      sousTitre: court(120).default("Start-up française. Nous auditons, formons et réalisons."),
+      sousTitre: court(120).default("Entreprise française. Nous auditons, formons et réalisons."),
     }),
   ),
   /** Carte service : fond orange (mandarine) ou safran. */

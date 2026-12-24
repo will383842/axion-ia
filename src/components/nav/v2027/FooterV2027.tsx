@@ -254,7 +254,7 @@ export async function FooterV2027() {
             {isFr
               ? "Prix hors taxes. Prestations réservées aux professionnels. "
               : "Prices exclude VAT. Services for professionals only. "}
-            <span className="pd-copy">{`© ${year} ${BRAND.legalName}${isFr ? ", start-up française" : ""}`}</span>
+            <span className="pd-copy">{`© ${year} ${BRAND.legalName}${isFr ? ", entreprise française" : ""}`}</span>
           </p>
         </div>
       </div>
