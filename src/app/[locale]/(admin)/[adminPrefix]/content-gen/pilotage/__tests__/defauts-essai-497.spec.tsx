@@ -67,7 +67,7 @@ describe("phrases à l'écran", () => {
 describe("jargon à l'écran", () => {
   it("contrôles de la CI éteints : pas de « drapeau »", () => {
     expect(lire("../_v2/ControlesCi.tsx")).not.toMatch(/drapeau\s+<code>/);
-    expect(lire("../_v2/ControlesCi.tsx")).toContain("n&apos;est pas activée sur ce serveur");
+    expect(lire("../_v2/ControlesCi.tsx")).toContain("la lecture de ces contrôles est éteinte");
   });
 });
 

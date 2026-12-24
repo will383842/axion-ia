@@ -29,10 +29,7 @@ export function ControlesCi({
             Les contrôles n&apos;ont pas pu être lus : ce n&apos;est pas un « tout va bien ».
           </p>
         ) : lignes.length === 0 ? (
-          <p className="text-sm">
-            Non branché : cette lecture n&apos;est pas activée sur ce serveur (réglage{" "}
-            <code>SEO_CONTROLES_CI</code>).
-          </p>
+          <p className="text-sm">Non branché : la lecture de ces contrôles est éteinte.</p>
         ) : (
           <ul className="space-y-3">
             {lignes.map((l) => (
