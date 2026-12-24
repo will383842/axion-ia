@@ -27,6 +27,7 @@ import {
   lignesSalutationIsolee,
   mesurerGabarit,
   messageCliquet,
+  ouvertureParagraphes,
   paragraphes,
   preEnTete,
   type Regle,
@@ -133,6 +134,11 @@ describe("G-salutation-isolee — aucune salutation seule sur sa ligne, dans auc
       const r = rendus.get(nom);
       expect(r).toBeDefined();
       for (const locale of ["fr", "en"] as const) {
+        // Le bloc ouverture n'a aucune dette : il se vérifie avant, et sans exception.
+        expect(
+          lignesSalutationIsolee(ouvertureParagraphes(r![locale].html)),
+          `${nom} (${locale}) : salutation seule dans le bloc ouverture.`,
+        ).toEqual([]);
         const isolees = lignesSalutationIsolee(corpsParagraphes(r![locale].html));
         if (isolees.length === 0) continue;
         expect(
@@ -198,6 +204,31 @@ function faux(corps: string, options: { preheader?: string; destinataire?: boole
     `<div data-bloc="pied">pied</div></body></html>`;
   return { subject: "Objet", html, text: corps.replace(/<[^>]*>/g, " ") };
 }
+
+describe("bloc ouverture : la prop n'est pas un contournement", () => {
+  const avec = (ouverture: string): Rendu => {
+    const r = faux("<p>Le corps.</p>", { destinataire: true });
+    return {
+      ...r,
+      html: r.html.replace(
+        '<span data-bloc="debut-corps"',
+        `<p data-bloc="ouverture">${ouverture}</p><span data-bloc="debut-corps"`,
+      ),
+    };
+  };
+
+  it("une salutation seule dans l'ouverture est détectée", () => {
+    expect(
+      lignesSalutationIsolee(ouvertureParagraphes(avec("Bonjour Camille,").html)),
+    ).toHaveLength(1);
+  });
+
+  it("les autres règles lisent aussi l'ouverture ; la salutation y est à sa place", async () => {
+    const violees = await mesurerGabarit(async () => avec("Bonjour, réponse sous 48 heures."), {});
+    expect(violees.has("delaiEnDur")).toBe(true);
+    expect(violees.has("salutationHorsOuverture")).toBe(false);
+  });
+});
 
 const rendreFaux =
   (corps: string, options?: Parameters<typeof faux>[1]): Rendre =>
