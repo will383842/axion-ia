@@ -36,9 +36,9 @@ const sortie = (p: Partial<GeneratorOutput> = {}): GeneratorOutput =>
     metaDescription: "",
     slug: "relancer-impayes",
     directAnswer: REPONSE,
-    bodyHtml: `<h2>Préparer les relances</h2><p>Texte.</p><h2>Garder la main</h2><p>Suite.</p>`,
+    bodyHtml: `<h2>Préparer les relances</h2><p>Pour chaque client.</p><h2>Garder la main</h2><p>Suite.</p>`,
     bodyText: "",
-    faq: NOMS.slice(0, 4).map(faqItem),
+    faq: NOMS.slice(0, 5).map(faqItem),
     tags: [],
     totalCostUsd: 0.1,
     citations: [],
@@ -68,7 +68,7 @@ const lancer = (
 const complet: Partial<GeneratorOutput> = {
   keyTakeaway: "L'assistant prépare les relances, vous validez.",
   expertQuote: { ...SIGNATURE_AVIS, text: AVIS },
-  bodyHtml: `<h2>A</h2><p><a href="${L1.url}">un</a> <a href="${L2.url}">deux</a></p>`,
+  bodyHtml: `<h2>A</h2><p>Par client : <a href="${L1.url}">un</a>, <a href="${L2.url}">deux</a></p>`,
 };
 
 describe("completerBriques", () => {
@@ -102,7 +102,7 @@ describe("completerBriques", () => {
         citationCount: detectHallucinations(r.sortie.bodyHtml).valid.length,
       }).ok,
     ).toBe(true);
-    expect(r.sortie.faq).toHaveLength(4);
+    expect(r.sortie.faq).toHaveLength(5);
     expect(r.sortie.totalCostUsd).toBeCloseTo(0.11);
     // Chaque lecture est posée dans SA section, et le contrôle des faits ne retient pas l'article.
     const [, premiere, seconde] = r.sortie.bodyHtml.split("<h2>");
@@ -154,7 +154,7 @@ describe("completerBriques", () => {
   });
 
   it("FAQ : les intertitres-questions du corps servent d'abord, sans appel", async () => {
-    const corps = NOMS.slice(0, 4)
+    const corps = NOMS.slice(0, 5)
       .map(faqItem)
       .map((f) => `<h2>${f.question}</h2><p data-aeo="answer">${f.answer}</p>`)
       .join("");
@@ -163,7 +163,7 @@ describe("completerBriques", () => {
     );
     expect(r.generer).not.toHaveBeenCalled();
     expect(r.sortie.faq.map((f) => f.question)).toEqual(
-      NOMS.slice(0, 4).map((n) => faqItem(n).question),
+      NOMS.slice(0, 5).map((n) => faqItem(n).question),
     );
   });
 
@@ -271,11 +271,26 @@ describe("resteDansLArticle", () => {
     "L'outil divise le temps de saisie par deux.",
     "Un changement constaté par Martin Leroy.",
     "Le constat est celui de McKinsey.",
+    // Phrases de la relecture de la PR 4578.
+    "Trois entreprises sur quatre ont déjà adopté cette méthode.",
+    "Neuf dirigeants sur dix la jugent plus simple.",
+    "Deux clients nous l'ont confirmé : la méthode tient.",
+    "Microsoft recommande cette méthode de relance.",
+    "Vous doublez votre productivité.",
+    "Un salarié gagne une heure par jour.",
+    "Vous triplerez vos encaissements.",
+    "Vous économisez une demi-journée.",
+    "Un dirigeant témoigne de ce changement.",
   ])("refuse : %s", (t) => expect(resteDansLArticle(t, article)).toBe(false));
   it.each([
     "Avec Pennylane, prévoyez deux heures par semaine.",
     "L'IA prépare, vous validez. Votre PME garde la main avec Axion-IA.com.",
     "Une seule tâche suffit : Commencez par les relances.",
+    "Commencez par une tâche connue, puis relisez chaque message avant envoi.",
+    "La méthode propose une relance, vous la validez.",
+    "Évitez les doublons et relisez une fois par semaine.",
+    "Une heure suffit pour poser les règles.",
+    AVIS,
   ])("accepte : %s", (t) => expect(resteDansLArticle(t, article)).toBe(true));
 });
 

@@ -15,11 +15,13 @@
  *    section. Aucun lien de remplissage (C28) : à défaut, la brique reste signalée manquante.
  *
  * Jamais bloquant : toute erreur rend l'article tel quel. Module sans base ni fournisseur (injectés).
+ * LIVRÉE ÉTEINTE : le worker ne l'appelle que si `CONTENU_COMPLETER_BRIQUES_V1` vaut « true ».
  */
 
 import type { GeneratorOutput } from "../generators/types";
 import { SIGNATURE_AVIS } from "../brand/expert-bank";
 import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE } from "../brand/consigne-briques";
+import { GEO_FAQ_MIN } from "../brand/consigne-geo-article";
 import { pointCleDepuis } from "../chaine/contrat-porte";
 import { bornerReponseDirecte, reponseDirecteTropLongue } from "../porte-qualite/preparer-sortie";
 import { texteDe, titres, type Titre } from "../porte-qualite/html";
@@ -31,7 +33,6 @@ import {
   MIN_CITATIONS,
   MIN_DIRECT_ANSWER_WORDS,
   MIN_EXPERT_QUOTE_WORDS,
-  MIN_FAQ_ITEMS,
   MIN_KEY_TAKEAWAY_WORDS,
   validateDataQuality,
   wordCount,
@@ -69,6 +70,8 @@ export interface ResultatCompletion {
 }
 
 const MAX_APPELS = 2;
+/** FAQ visée par l'étape (règle GEO : 5 à 8). Le seuil de la porte (`MIN_FAQ_ITEMS`) est inchangé. */
+const CIBLE_FAQ = GEO_FAQ_MIN;
 const MAX_CONTEXTE = 9_000;
 /** L'avis reste une prise de position courte. */
 const MAX_AVIS_MOTS = 70;
@@ -83,23 +86,54 @@ const QUANTITE_EN_LETTRES = new RegExp(
   `(?<!\\p{L})(?:${NOMBRE}(?:[\\s-]+(?:et[\\s-]+)?${NOMBRE})*\\s+(?:pour\\s+cent|fois|heures?|minutes?|jours?|journées?|semaines?|mois|ans?|années?|euros?|millions?|milliards?)|(?:dizaine|douzaine|quinzaine|vingtaine|trentaine|cinquantaine|centaine|millier)s?|moitié|tiers|quarts?|(?:divis|multipli)\\p{L}*[^.!?]{0,60}?\\spar\\s+${NOMBRE})(?!\\p{L})`,
   "giu",
 );
+/** Nombre en lettres suivi d'un mot (« deux clients »), ou rapport (« neuf sur dix », « un sur deux »). */
+const NOMBRE_SUIVI = new RegExp(
+  `(?<!\\p{L})(?:(?:un|une|${NOMBRE})\\s+sur\\s+${NOMBRE}|${NOMBRE}(?:[\\s-]+(?:et[\\s-]+)?${NOMBRE})*\\s+\\p{L}+)`,
+  "giu",
+);
+const DUREE = "(?:un|une)\\s+(?:demi[\\s-]?)?(?:heure|journée|jour|semaine|mois)";
+/** Durée gagnée, en lettres : « une heure par jour », « vous économisez une demi-journée ». */
+const DUREE_GAGNEE = new RegExp(
+  `(?<!\\p{L})(?:${DUREE}(?:\\s+et\\s+demie?)?\\s+(?:par|chaque|de\\s+(?:gagnée?|économisée?))(?!\\p{L})|(?:gagn|économis|récup[èé]r|lib[èé]r|[ée]pargn)\\p{L}*[^.!?]{0,30}?(?<!\\p{L})${DUREE}(?!\\p{L}))`,
+  "giu",
+);
+/** « doubler » et « tripler » conjugués (« les doublons » et « doublure » ne sont pas visés). */
+const MULTIPLIE =
+  /(?<!\p{L})(?:(?:doubl|tripl)(?:e|es|er|é|ée|és|ées|ent|ez|ant|a|ai|as|ait|aient|era|erai|eras|erez|erons|eront|erais|erait|eraient)|(?<=nous\s+)(?:doubl|tripl)ons)(?!\p{L})/giu;
+/** Ce qui ferait croire à un client ou à un témoignage. */
+const TEMOIGNAGE = /(?<!\p{L})(?:clients?|témoign\p{L}*|confirm\p{L}*)/giu;
+const INTERDITS = [QUANTITE_EN_LETTRES, NOMBRE_SUIVI, DUREE_GAGNEE, MULTIPLIE, TEMOIGNAGE];
+
 /** Mot à majuscule qui n'ouvre pas une phrase : nom de personne, d'entreprise, d'organisme, d'outil. */
 const NOM_PROPRE = /(?<!^|[.!?…:]\s+)(?<![\p{L}-])\p{Lu}[\p{L}-]*/gu;
+/** Mot à majuscule en tête de phrase, sujet d'un verbe d'avis ou d'usage (« Microsoft recommande »). */
+const NOM_EN_TETE =
+  /(?<=^|[.!?…:]\s+)\p{Lu}[\p{L}-]*(?=\s+(?:(?:le|la|les|nous|vous|aussi|également)\s+)?(?:(?:recommand|conseill|préconis|estim|affirm|assur|indiqu|annonc|constat|observ|confirm|témoign|propos|utilis|emploi|jug)(?:e|ent)(?!\p{L})|(?:a|ont)\s+(?:adopté|choisi|recommandé|montré)))/gu;
 const NOMS_PERMIS: ReadonlySet<string> = new Set(["IA", "Axion-IA", "TPE", "PME", "ETI"]);
+/** Mots ordinaires qui peuvent être sujet en tête de phrase. */
+const SUJETS_ORDINAIRES: ReadonlySet<string> = new Set(
+  "Le La Les Un Une Ce Cet Cette Ces Il Elle Ils Elles On Nous Vous Cela Ceci Ça Chacun Chacune Personne Rien Tout Qui".split(
+    " ",
+  ),
+);
 
 /**
- * Un texte écrit par le modèle n'apporte ni quantité ni nom absents de l'article : la consigne le
- * demande, ce contrôle le vérifie (un gain « de dix heures » ou un client cité serait inventé).
- * Limite : un nom qui ouvre une phrase n'est pas distingué d'un mot ordinaire.
+ * Un texte écrit par le modèle n'apporte ni quantité, ni gain, ni témoignage, ni nom absents de
+ * l'article : la consigne le demande, ce contrôle le vérifie. Un refus laisse seulement la brique
+ * vide. Limite : en tête de phrase, un nom n'est reconnu que devant un verbe d'avis ou d'usage.
  */
 export function resteDansLArticle(texte: string, article: string): boolean {
   const unifier = (t: string): string => t.replace(/’/g, "'").replace(/\s+/g, " ");
   const t = unifier(texte).trim();
   const source = unifier(article);
   const sourceMin = source.toLowerCase();
+  const nomPermis = (n: string): boolean => NOMS_PERMIS.has(n) || source.includes(n);
   return (
-    (t.match(QUANTITE_EN_LETTRES) ?? []).every((q) => sourceMin.includes(q.toLowerCase())) &&
-    (t.match(NOM_PROPRE) ?? []).every((n) => NOMS_PERMIS.has(n) || source.includes(n))
+    INTERDITS.every((motif) =>
+      (t.match(motif) ?? []).every((q) => sourceMin.includes(q.toLowerCase())),
+    ) &&
+    (t.match(NOM_PROPRE) ?? []).every(nomPermis) &&
+    (t.match(NOM_EN_TETE) ?? []).every((n) => SUJETS_ORDINAIRES.has(n) || nomPermis(n))
   );
 }
 
@@ -273,7 +307,7 @@ function messageCompletion(s: GeneratorOutput, b: Besoins, sections: ReadonlyArr
   if (b.faq > 0) {
     const deja = parseFaqItems(faqLue(s), { strict: true }).map((i) => `« ${i.question} »`);
     demandes.push(
-      `"faq" : [{"question","answer"}], ${b.faq + 2} questions qu'un dirigeant se pose et auxquelles l'article répond déjà ; réponses de 40 à 55 mots. ${CONSIGNE_FAQ_VALIDE}${deja.length > 0 ? ` Questions déjà posées, à ne pas reprendre : ${deja.join(", ")}.` : ""}`,
+      `"faq" : [{"question","answer"}], ${b.faq + 2} questions qu'un dirigeant se pose et auxquelles l'article répond déjà ; réponses de 40 à 60 mots. ${CONSIGNE_FAQ_VALIDE}${deja.length > 0 ? ` Questions déjà posées, à ne pas reprendre : ${deja.join(", ")}.` : ""}`,
     );
   }
   if (b.sources > 0)
@@ -303,7 +337,7 @@ function besoinsDe(s: GeneratorOutput, entree: EntreeCompletion): Besoins {
     reponse: wordCount(s.directAnswer ?? "") < MIN_DIRECT_ANSWER_WORDS,
     pointCle: !actualite && wordCount(s.keyTakeaway ?? "") < MIN_KEY_TAKEAWAY_WORDS,
     avis: !actualite && wordCount(s.expertQuote?.text ?? "") < MIN_EXPERT_QUOTE_WORDS,
-    faq: Math.max(0, MIN_FAQ_ITEMS - nbFaqValides(s)),
+    faq: Math.max(0, CIBLE_FAQ - nbFaqValides(s)),
     sources: candidats.length > 0 && sectionsDuCorps(s.bodyHtml).length > 0 ? manque : 0,
     candidats,
   };
@@ -417,6 +451,10 @@ function sansLever<T>(calcul: () => T, repli: T): T {
     return repli;
   }
 }
+
+/** Interrupteur de l'étape (appels payants) : actif pour la valeur exacte « true » seulement. */
+export const completionBriquesAllumee = (): boolean =>
+  process.env.CONTENU_COMPLETER_BRIQUES_V1 === "true";
 
 export async function completerBriques(entree: EntreeCompletion): Promise<ResultatCompletion> {
   const { contentType, sortie } = entree;

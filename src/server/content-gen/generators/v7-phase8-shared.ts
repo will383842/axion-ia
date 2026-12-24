@@ -329,9 +329,6 @@ ${externalLinksCtx.markdownSection}${feedbackSection}
 href : ${config.recommendedCtaHref}
 label : ${config.recommendedCtaLabel}
 
-## Avis d'expert
-${CONSIGNE_AVIS}
-
 ## Champs synthèse (AEO)
 - "directAnswer": OBLIGATOIRE — réponse directe et autonome de 40 à 60 mots à la question / au sujet principal ("${safeKeyword}"), en phrases complètes, citable telle quelle par une IA. Jamais vide, jamais sous 40 mots.
 - ${CONSIGNE_POINT_CLE}

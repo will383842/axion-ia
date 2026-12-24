@@ -225,7 +225,10 @@ import {
   reponseDirecteTropLongue,
 } from "@/server/content-gen/porte-qualite/preparer-sortie";
 import { reparerFormeSansRisque } from "@/server/content-gen/quality/reparer-forme";
-import { completerBriques } from "@/server/content-gen/quality/completer-briques";
+import {
+  completerBriques,
+  completionBriquesAllumee,
+} from "@/server/content-gen/quality/completer-briques";
 import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
 import { maxTokensChemin } from "@/server/content-gen/providers/blog-claude-budgets";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
@@ -2220,39 +2223,42 @@ async function processJobInterne(
       }
       // PQ-BRIQUES : point clé, avis, FAQ, réponse directe et sources exigés par la porte de complétude
       // sont complétés ici ; ce qui manque encore est journalisé, l'article n'est jamais abandonné.
-      await leverSiAnnule(contentGenJobId, jeton);
-      const briques = await completerBriques({
-        contentType,
-        sortie: output,
-        catalogue: ALL_EXTERNAL_LINKS,
-        doctrineOk: async (texte) => (await checkDoctrine(texte)).passed,
-        generer: async (req) => {
-          const r = await routerGenerate({
-            jobId: contentGenJobId,
-            contentType,
-            role: "text",
-            blogClaudeRole: "court",
-            responseFormatJson: true,
-            systemPrompt: req.systemPrompt,
-            userPrompt: req.userPrompt,
-            maxTokens: maxTokensChemin(contentType, 1_800, 6_000),
-            temperature: 0.4,
-          });
-          return { output: r.output, costUsd: r.costUsd };
-        },
-      });
-      output = briques.sortie;
-      if (briques.completees.length > 0 || briques.manquantes.length > 0) {
-        await logStep(
-          contentGenJobId,
-          "validation",
-          `Briques complétées : ${briques.completees.join(", ") || "aucune"}${briques.manquantes.length > 0 ? ` ; encore manquantes : ${briques.manquantes.join(" ; ")}` : ""}`,
-          {
-            briques_completees: briques.completees,
-            briques_manquantes: briques.manquantes,
-            cost_usd: briques.coutUsd,
+      // Appels payants : éteint tant que CONTENU_COMPLETER_BRIQUES_V1 ne vaut pas « true ».
+      if (completionBriquesAllumee()) {
+        await leverSiAnnule(contentGenJobId, jeton);
+        const briques = await completerBriques({
+          contentType,
+          sortie: output,
+          catalogue: ALL_EXTERNAL_LINKS,
+          doctrineOk: async (texte) => (await checkDoctrine(texte)).passed,
+          generer: async (req) => {
+            const r = await routerGenerate({
+              jobId: contentGenJobId,
+              contentType,
+              role: "text",
+              blogClaudeRole: "court",
+              responseFormatJson: true,
+              systemPrompt: req.systemPrompt,
+              userPrompt: req.userPrompt,
+              maxTokens: maxTokensChemin(contentType, 1_800, 6_000),
+              temperature: 0.4,
+            });
+            return { output: r.output, costUsd: r.costUsd };
           },
-        );
+        });
+        output = briques.sortie;
+        if (briques.completees.length > 0 || briques.manquantes.length > 0) {
+          await logStep(
+            contentGenJobId,
+            "validation",
+            `Briques complétées : ${briques.completees.join(", ") || "aucune"}${briques.manquantes.length > 0 ? ` ; encore manquantes : ${briques.manquantes.join(" ; ")}` : ""}`,
+            {
+              briques_completees: briques.completees,
+              briques_manquantes: briques.manquantes,
+              cost_usd: briques.coutUsd,
+            },
+          );
+        }
       }
       return output;
     };

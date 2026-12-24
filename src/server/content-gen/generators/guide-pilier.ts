@@ -106,7 +106,7 @@ Output STRICT JSON (zéro prose hors JSON) :
     {"position": 1, "title": "string", "brief": "1-2 phrases résumé"}
   ],
   "tags": ["..."],
-  "faq": [{"q": "...", "a": "..."}] (OBLIGATOIREMENT 6 à 8 questions-réponses, réponses de 40 à 55 mots),
+  "faq": [{"q": "...", "a": "..."}] (OBLIGATOIREMENT 6 à 8 questions-réponses, réponses de 40 à 60 mots),
   "keyTakeaway": "...",
   "expertTake": "..."
 }`,
