@@ -117,7 +117,7 @@ describe("enregistrerDemandeGuide — la nature de l'adresse décide, côté ser
     });
     // La demande porte la version de la mention PERSO.
     const data = (guideCreate.mock.calls[0]?.[0] as { data: Record<string, unknown> }).data;
-    expect(data["version"]).toBe("guide-mention-perso-v2-2026-10-11");
+    expect(data["version"]).toBe("guide-mention-perso-v3-2026-12-24");
   });
 
   it("adresse PERSO + case cochée : inscrite, preuve « optin » avec le texte de la CASE", async () => {

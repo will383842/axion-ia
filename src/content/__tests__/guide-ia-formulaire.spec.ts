@@ -42,8 +42,8 @@ const FIGEES: ReadonlyArray<readonly [string, string, string, unknown]> = [
   ],
   ["guide-mention-pro-v3-2026-10-11", "bac267e99a9af404", VERSION_MENTION.pro, TEXTE_MENTION.pro],
   [
-    "guide-mention-perso-v2-2026-10-11",
-    "8e5dae3cf6c15cdc",
+    "guide-mention-perso-v3-2026-12-24",
+    "c7326ebcb6129188",
     VERSION_MENTION.perso,
     TEXTE_MENTION.perso,
   ],
