@@ -35,6 +35,7 @@ function faux(opts: { mods: Mod[]; taux: Taux; retourAuto?: unknown }) {
           : null,
     },
     seoModification: {
+      findFirst: async () => null,
       findMany: async (a: { where?: { etat?: unknown } }) =>
         a.where?.etat !== undefined
           ? opts.mods.filter((m) => ["appliquee", "mesuree"].includes(m.etat))

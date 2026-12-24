@@ -78,3 +78,29 @@ describe("lireCorrections : adresses retirées du plan (K10-auto)", () => {
     expect(r?.retirees).toEqual([]);
   });
 });
+
+describe("lireCorrections : essai O8 (SEO_EXPLOREES_ENABLED)", () => {
+  const lignes = [
+    ["1", { action: "enrichir_ou_fusionner", chemin: "/fr/blog/a" }],
+    ["2", { action: "enrichir_ou_fusionner", chemin: "/fr/glossaire/a" }],
+    ["3", { action: "laisser_404", chemin: "/fr/blog/b" }],
+  ].map(([id, d]) => ({ id, priorite: 1, details: det(d as Record<string, unknown>) }));
+  const prisma = {
+    seoOpportunite: {
+      findFirst: async () => ({ semaine: new Date("2026-12-14") }),
+      findMany: async (a: { where: { etat: string } }) =>
+        a.where.etat === "ouverte" ? lignes : [],
+    },
+    seoUrlConnue: { findMany: async () => [] },
+  } as never;
+  const ids = async (env: Record<string, string>) =>
+    (await lireCorrections(prisma, env))?.ouvertes.map((c) => c.id);
+
+  it("éteint : liste identique à aujourd'hui", async () => {
+    expect(await ids({})).toEqual(["1", "2", "3"]);
+    expect(await ids({ SEO_EXPLOREES_ENABLED: "oui" })).toEqual(["1", "2", "3"]);
+  });
+  it("allumé : les articles du blog passent dans l'essai, les autres familles restent", async () => {
+    expect(await ids({ SEO_EXPLOREES_ENABLED: "true" })).toEqual(["2", "3"]);
+  });
+});

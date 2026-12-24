@@ -140,4 +140,60 @@ describe.skipIf(!jetable)("démentis vers le CRM sur Postgres réel", () => {
       expect(await lire(id)).toMatchObject({ emisLe: null, essais: 0 });
     }
   });
+
+  it("photo « ignorée » par le CRM : le démenti part ; refusée (422) : il ne part pas", async () => {
+    const cas = [
+      { apporteur: randomUUID(), presentation: randomUUID(), code: "200_ignore" },
+      { apporteur: randomUUID(), presentation: randomUUID(), code: "422" },
+    ];
+    for (const c of cas) {
+      await prisma.apporteurReseau.create({
+        data: {
+          id: c.apporteur,
+          prenom: "Alex",
+          nom: "Essai",
+          email: `${c.apporteur}@exemple.invalid`,
+          emailHash: c.apporteur,
+          statut: "signe",
+          statutJuridique: "sas",
+          signeParApporteurAt: new Date("2026-03-01T10:00:00Z"),
+          signeParSocieteAt: new Date("2026-03-02T10:00:00Z"),
+          contratSigneCle: "essai/contrat.pdf",
+        },
+      });
+      await prisma.crmReseauSynchro.create({
+        data: { apporteurId: c.apporteur, acquitteLe: T0, refuseLe: T0, dernierCode: c.code },
+      });
+      await prisma.presentationEntreprise.create({
+        data: {
+          id: c.presentation,
+          apporteurId: c.apporteur,
+          siren: "111111111",
+          denomination: "Essai",
+          personneNom: "essai",
+          personneEmail: "essai",
+          recueAt: T0,
+          statut: "dementie",
+        },
+      });
+      await prisma.crmReseauDementi.create({
+        data: {
+          presentationId: c.presentation,
+          dementiPar: "personne",
+          saisiLe: T0,
+          confirmeLe: T0,
+        },
+      });
+      await prisma.crmReseauDeclarationSynchro.create({
+        data: { presentationId: c.presentation, emisLe: T0 },
+      });
+    }
+    const [ignoree, refusee] = [cas[0]!.presentation, cas[1]!.presentation];
+
+    for (let tour = 0; tour < 50 && !(await lire(ignoree)).acquitteLe; tour += 1) {
+      await balayer(T0);
+    }
+    expect((await lire(ignoree)).acquitteLe).not.toBeNull();
+    expect(await lire(refusee)).toMatchObject({ emisLe: null, essais: 0 });
+  });
 });
