@@ -144,6 +144,9 @@ on:
           # Guide de conviction et de contenu (couche de consignes des rédacteurs). Lu au démarrage du site ET du
           # worker : cible les-deux, puis redémarrer les deux. Valeurs : true | false. ÉTEINT par défaut.
           - "CONTENU_GUIDE_CONVICTION_V1"
+          # Questions des NOUVEAUX articles : true = plus recopiées en pages à part (elles restent dans l'article).
+          # Lu par le WORKER de publication seulement : cible « worker ». Valeurs : true | false. ÉTEINT par défaut.
+          - "CONTENU_SANS_COPIE_FAQ_V1"
           # Nouveaux modèles de pages d'articles (M-ON). Valeurs : true | false. ÉTEINT par défaut.
           - "BLOG_GABARITS_V2"
           # Pilotage SEO & IA (P4 à P16) : file seo-pilotage, collecte Search Console, robots d'IA, panel GEO.
@@ -458,6 +461,9 @@ jobs:
           fi
           if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "CONTENU_SANS_COPIE_FAQ_V1" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "KB_FACT_FUSION_THEMES" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
