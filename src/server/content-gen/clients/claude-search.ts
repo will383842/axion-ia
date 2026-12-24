@@ -75,6 +75,11 @@ export interface ResultatFactCheck {
   readonly sources: ReadonlyArray<{ url: string; title: string }>;
   readonly recherches: number;
   readonly coutUsd: number;
+  /**
+   * Affirmations envoyées sans verdict exploitable (JSON illisible, id absent, statut inconnu) :
+   * comptées « non-verifiee », mais signalées. Présent seulement si supérieur à 0.
+   */
+  readonly sansVerdict?: number;
 }
 
 /** Échec du fact-check : l'appelant doit traiter l'article comme NON vérifié. */
@@ -272,11 +277,13 @@ export function sourcesDeLaRecherche(reponse: ReponseMessages): {
   return { sources, erreurs };
 }
 
+const STATUTS_CONNUS: ReadonlySet<unknown> = new Set(["verifiee", "refutee", "non-verifiee"]);
+
 function analyserVerdicts(
   texte: string,
   affirmations: ReadonlyArray<string>,
   sourcesTrouvees: ReadonlyMap<string, string>,
-): ReadonlyArray<VerdictAffirmation> {
+): { verdicts: ReadonlyArray<VerdictAffirmation>; sansVerdict: number } {
   const debut = texte.indexOf("[");
   const fin = texte.lastIndexOf("]");
   let brut: Array<{ id?: unknown; statut?: unknown; sources?: unknown; note?: unknown }> = [];
@@ -288,9 +295,11 @@ function analyserVerdicts(
       brut = [];
     }
   }
-  return affirmations.map((affirmation, i) => {
+  let sansVerdict = 0;
+  const verdicts = affirmations.map((affirmation, i) => {
     const ligne = brut.find((b) => b?.id === i + 1);
     const statutBrut = ligne?.statut;
+    if (!STATUTS_CONNUS.has(statutBrut)) sansVerdict += 1;
     const sources = Array.isArray(ligne?.sources)
       ? (ligne.sources as unknown[]).filter(
           (u): u is string => urlValide(u) && sourcesTrouvees.has(u),
@@ -311,6 +320,7 @@ function analyserVerdicts(
       note: note || "Aucune source fiable confirmée",
     };
   });
+  return { verdicts, sansVerdict };
 }
 
 /**
@@ -424,8 +434,9 @@ export async function verifierAffirmationsAvecClaude(
     .filter((b) => b.type === "text" && typeof b.text === "string")
     .map((b) => b.text as string)
     .join("\n");
+  const lus = analyserVerdicts(texte, aVerifier, sources);
   const verdicts = [
-    ...analyserVerdicts(texte, aVerifier, sources),
+    ...lus.verdicts,
     ...restantes.map((affirmation): VerdictAffirmation => ({
       affirmation,
       statut: "non-verifiee",
@@ -438,5 +449,6 @@ export async function verifierAffirmationsAvecClaude(
     sources: [...sources].map(([url, title]) => ({ url, title })),
     recherches,
     coutUsd,
+    ...(lus.sansVerdict > 0 ? { sansVerdict: lus.sansVerdict } : {}),
   };
 }
