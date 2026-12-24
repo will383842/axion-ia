@@ -8,6 +8,7 @@ import { AlertesSeoEtats } from "../_v2/AlertesSeoEtats";
 import { PlansDuSite } from "../_v2/PlansDuSite";
 import { ControlesCi } from "../_v2/ControlesCi";
 import { construireFeuxSante } from "@/server/seo-pilotage/lecture-unique/feux-sante";
+import { RedirectionsEtRendu } from "../_v2/ReleveSondes";
 
 describe("Heure par heure : la valeur et sa référence ne se collent pas", () => {
   it("« 7 j avant » passe à la ligne (sinon 3 puis 7 se lisent « 37 »)", () => {
@@ -167,5 +168,25 @@ describe("Feu « Écarts » : un inventaire lu n'est pas « pas encore de relev�
     }).find((f) => f.cle === "ecarts");
   it.each([0, 2])("%i écart(s) : le pied donne le jour de l'inventaire", (n) => {
     expect(feu(n)?.pied).toBe("Inventaire du 10/03/2026");
+  });
+});
+
+describe("Redirections en écart : l'accord au singulier", () => {
+  it("1 contrôlée, 1 non lue", () => {
+    const html = renderToStaticMarkup(
+      <RedirectionsEtRendu
+        releve={{
+          redirections: {
+            releveLe: "2026-03-10T10:00:00Z",
+            controlees: 1,
+            nonLues: 1,
+            totalEcarts: 0,
+            ecarts: [],
+          },
+          gabarits: null,
+        }}
+      />,
+    );
+    expect(html.replace(/<!-- -->/g, "")).toContain("1 contrôlée, 1 non lue.");
   });
 });
