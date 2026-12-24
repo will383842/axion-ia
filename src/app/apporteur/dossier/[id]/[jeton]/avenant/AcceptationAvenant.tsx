@@ -166,11 +166,15 @@ export function AcceptationAvenant({
     );
   }
 
+  // Avenant n° 2 : une case facultative ; avenant n° 3 : deux cases, toutes obligatoires.
+  const toutObligatoire = liste?.every((c) => c.obligatoire) ?? false;
+
   const casesListe = liste ? (
     <fieldset id={ID_CASES_AVENANT} className="mt-1">
       <legend className="text-fg-soft text-[15px]">
-        Les trois premières cases sont obligatoires pour accepter. La quatrième est facultative : si
-        vous ne la cochez pas, cela ne change rien à la mise à jour.
+        {toutObligatoire
+          ? "Les deux cases doivent être cochées pour accepter la mise à jour."
+          : "Les trois premières cases sont obligatoires pour accepter. La quatrième est facultative : si vous ne la cochez pas, cela ne change rien à la mise à jour."}
       </legend>
       {liste.map((c) => (
         <label
@@ -226,7 +230,7 @@ export function AcceptationAvenant({
           ))}
       {!completes ? (
         <p className="text-fg-soft mt-4 text-[15px]">
-          {liste
+          {liste && !toutObligatoire
             ? "Cochez les trois cases obligatoires avant d'accepter."
             : "Cochez les deux cases avant d'accepter."}
         </p>

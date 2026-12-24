@@ -4,6 +4,8 @@
 assez vite. Le script `scripts/ops/retour-arriere.sh` remet en ligne l'image déjà construite d'une
 version précédente (pas de nouvelle construction).
 
+Autre procédure, par le workflow (`forcer=true`, avec reconstruction) : [`R10-coolify-deploy-fail.md`](R10-coolify-deploy-fail.md), « Rollback ».
+
 ## Ce qu'il ne fait pas
 
 - **Il refuse** si une migration sépare les deux versions : corriger vers l'avant.

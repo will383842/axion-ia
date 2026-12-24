@@ -61,6 +61,8 @@ function fichiers(d: string, s: string[] = []): string[] {
 const EXCEPTIONS: Readonly<Record<string, string>> = {
   "src/features/apporteurs-reseau/contrat-v2.ts":
     "contrat signé par les apporteurs (empreinte et version) : changer la règle demande une nouvelle version du contrat, décision du dirigeant",
+  "src/features/apporteurs-reseau/avenant/texte-avenant-2-12.ts":
+    "cite l'ancienne règle pour expliquer le changement",
   "src/server/actions/qualiopi/garanties-journee-ia.ts":
     "plafond de l'avoir que la console peut offrir (4 470 € HT, décision du 25/11/2026), distinct du seuil de remboursement",
   "src/server/qualiopi/devis/assistant/textes-rubriques.ts":

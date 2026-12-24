@@ -18,6 +18,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { NouvelApporteurForm } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ProposerAvenantATous } from "@/components/admin/apporteurs/fiche/ProposerAvenantATous";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
+import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
 import {
   LIBELLE_STATUT_APPORTEUR,
   PAR_PAGE,
@@ -393,6 +394,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
               <AdminBlocRepliable titre="Avenant n° 2 (version 2.11)">
                 <ProposerAvenantATous numero={2} />
               </AdminBlocRepliable>
+              {contrat2_12Actif() ? (
+                <AdminBlocRepliable titre="Avenant n° 3 (version 2.12)">
+                  <ProposerAvenantATous numero={3} />
+                </AdminBlocRepliable>
+              ) : null}
             </>
           ) : (
             <AdminBlocRepliable titre="Avenant 2.8">

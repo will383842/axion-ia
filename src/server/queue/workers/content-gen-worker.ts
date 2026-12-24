@@ -19,6 +19,7 @@
  * Rate-limit 10/min (alignée OpenAI tier 5).
  */
 
+import { attendreExtraits } from "@/server/content-gen/links/extraits-sources";
 import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-secteur";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
@@ -1692,6 +1693,18 @@ async function processJobInterne(
         : { decision: "feu_vert", raison: "gardien passé" };
     } else if (!parChaine && equipeEditorialeActive() && factCheckClaudeActif(contentType)) {
       await constituerPhaseA();
+    }
+
+    // AUD-L5 — le cache des extraits de sources est chargé avant la première étape qui choisit des
+    // liens externes (générateur, puis plancher d'intention), qui le lisent sans attendre. Réglage
+    // éteint : aucune lecture.
+    try {
+      await attendreExtraits();
+    } catch (err) {
+      console.warn(
+        "[gen] extraits de sources indisponibles, le job continue :",
+        err instanceof Error ? err.message : String(err),
+      );
     }
 
     const startedAt = Date.now();
