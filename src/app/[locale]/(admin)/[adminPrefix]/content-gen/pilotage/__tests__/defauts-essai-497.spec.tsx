@@ -1,4 +1,6 @@
 // Défauts relevés à l'écran par l'essai navigateur 497.
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -36,5 +38,13 @@ describe("nom du champ modifié", () => {
     const h = renderToStaticMarkup(<EnMesure lignes={[ligne(champ)]} />);
     expect(h).not.toContain(`>${champ}<`);
     expect(h).toContain(attendu.replace("'", "&#x27;"));
+  });
+});
+
+describe("onglet Google : identifiants de section", () => {
+  it("chaque section a un identifiant à elle", () => {
+    const src = readFileSync(path.join(__dirname, "../_v2/PilotageV2.tsx"), "utf8");
+    const ids = [...src.matchAll(/<Section id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
   });
 });
