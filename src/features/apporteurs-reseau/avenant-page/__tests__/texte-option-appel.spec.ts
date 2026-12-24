@@ -189,6 +189,35 @@ describe("versions du contrat admises : 2.8, 2.9, 2.11 seulement", () => {
   });
 });
 
+describe("l'avenant n° 3 (2.12) ne retire pas le droit à l'option d'appel", () => {
+  const A = new Date("2027-03-01T10:00:00Z");
+  const av = (cible: string, at: string) => ({
+    statut: "enregistre",
+    enregistreAt: new Date(at),
+    versionCible: cible,
+  });
+
+  it("signé 2.11 puis n° 3 : toujours 2.11", () => {
+    expect(versionContratPourAvenantAppel({ version: "2.11" }, [av("2.12", "2027-01-15")], A)).toBe(
+      "2.11",
+    );
+  });
+
+  it("signé 2.9 puis n° 2 puis n° 3 : toujours 2.11", () => {
+    expect(
+      versionContratPourAvenantAppel(
+        { version: "2.9" },
+        [av("2.11", "2027-01-10"), av("2.12", "2027-02-10")],
+        A,
+      ),
+    ).toBe("2.11");
+  });
+
+  it("contre-témoin : signataire DIRECT 2.12 : non admis", () => {
+    expect(versionContratPourAvenantAppel({ version: "2.12" }, null, A)).toBeNull();
+  });
+});
+
 describe("transitions de la table", () => {
   it("accepte → retire : permis pour option-appel-v1 SEULEMENT", () => {
     expect(transitionAutoriseePage("accepte", "retire", VERSION_AVENANT_APPEL)).toBe(true);
