@@ -509,6 +509,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/components/espace-formateur/VueMission.tsx",
   "src/app/[locale]/espace-formateur/_coquille.tsx",
   "src/components/espace-formateur/PropositionSixLignes.tsx",
+  // Le test de l'écran de contresignature : il lit les DEUX mentions du domaine
+  //    (stagiaire, formateur) pour prouver que l'écran montre celle du formateur, sans
+  //    recopier un texte réglementaire dans le test.
+  "src/components/espace-formateur/__tests__/emargement-groupe-texte-du-formateur.spec.tsx",
   // Lot E (M13, M12, M14) — « Mon dossier » de l'espace formateur : l'état des pièces
   //    suivies (règles L13), le dépôt par `deposerPieceFormateur` (antivirus, chiffrement)
   //    et la DEMANDE de changement de compte ou d'adresse, tous bornés au `trainerId` de la

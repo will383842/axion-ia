@@ -1,4 +1,5 @@
 import type { QuestionFaq } from "@/components/pages-2027/socle/Faq";
+import { TRAITS_REGLES, type RegleAvis } from "./famille";
 
 /** Questions du hub : mots du code actuel. Retirée : « partout en France » (rien ne prouve une telle répartition). */
 export const FAQ_HUB: ReadonlyArray<QuestionFaq> = [
@@ -24,14 +25,27 @@ export const FAQ_HUB: ReadonlyArray<QuestionFaq> = [
   },
 ];
 
-export const REGLES: ReadonlyArray<{ t: string; d: string }> = [
-  { t: "Relu à la main", d: "Chaque avis est relu par le fondateur avant publication." },
-  { t: "Négatifs publiés", d: "Une note basse n’est jamais une raison de refuser un avis." },
+export const REGLES: ReadonlyArray<RegleAvis> = [
+  {
+    t: "Relu à la main",
+    d: "Chaque avis est relu par notre équipe avant publication.",
+    trait: TRAITS_REGLES.coche,
+  },
+  {
+    t: "Négatifs publiés",
+    d: "Une note basse n’est jamais une raison de refuser un avis.",
+    trait: TRAITS_REGLES.etoile,
+  },
   {
     t: "Du plus récent au plus ancien",
     d: "Aucun tri par note, aucun avis mis en avant pour sa note.",
+    trait: TRAITS_REGLES.ordre,
   },
-  { t: "Aucune contrepartie", d: "Ni remise, ni cadeau en échange d’un avis." },
+  {
+    t: "Aucune contrepartie",
+    d: "Ni remise, ni cadeau en échange d’un avis.",
+    trait: TRAITS_REGLES.sansCadeau,
+  },
 ];
 
 export const ETAPES: ReadonlyArray<{ t: string; d: string }> = [
@@ -47,4 +61,12 @@ export const ETAPES: ReadonlyArray<{ t: string; d: string }> = [
     t: "Publication et réponse",
     d: "Une fois validé, votre avis est publié, et nous pouvons y répondre publiquement.",
   },
+];
+
+/** Bas du hub (plein ou vide). */
+export const LIENS_HUB: ReadonlyArray<{ href: string; nom: string }> = [
+  { href: "/fr/avis/charte", nom: "Comment nous contrôlons les avis" },
+  { href: "/fr/avis/deposer", nom: "Déposer un avis" },
+  { href: "/fr/journee-ia", nom: "La Journée IA" },
+  { href: "/fr/contact", nom: "Contact" },
 ];

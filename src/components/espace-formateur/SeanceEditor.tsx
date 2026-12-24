@@ -80,10 +80,25 @@ const TABS = [
   { key: "cartographie", label: "Cartographie" },
   { key: "optimisations", label: "Optimisations" },
   { key: "plan", label: "Plan" },
-  { key: "cr", label: "Comptes-rendus" },
+  { key: "cr", label: "Comptes rendus" },
   { key: "journal", label: "Journal" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
+
+// ── Formats français ─────────────────────────────────────────────────────────
+const NOMBRE_FR = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+const DATE_FR = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** « 21 décembre 2026 » depuis le jour civil `AAAA-MM-JJ` transmis par la page. */
+function dateLisible(iso: string): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : DATE_FR.format(d);
+}
 
 // ── Primitives UI ────────────────────────────────────────────────────────────
 const inputCls = "border-border block w-full rounded border px-2 py-1.5 text-sm efb-t efb-champ";
@@ -121,7 +136,7 @@ function RepeatableRows({
   return (
     <div className="space-y-2">
       {rows.map((row, i) => (
-        <div key={i} className="border-sand flex flex-wrap items-end gap-2 rounded border p-2">
+        <div key={i} className="border-sand grid gap-2 rounded border p-2 sm:grid-cols-2">
           {columns.map((c) => (
             <label key={c.key} className="text-fg-muted text-[11px]">
               {c.label}
@@ -136,14 +151,14 @@ function RepeatableRows({
                   };
                   onChange(next);
                 }}
-                className="border-border efb-champ efb-t mt-0.5 block w-32 rounded border px-2 py-1 text-sm"
+                className="border-border efb-champ efb-t mt-0.5 block w-full rounded border px-2 py-1 text-sm"
               />
             </label>
           ))}
           <button
             type="button"
             onClick={() => onChange(rows.filter((_, j) => j !== i))}
-            className="text-error efb-tp text-xs hover:underline"
+            className="text-error efb-tp justify-self-start text-xs hover:underline sm:col-span-2"
           >
             Retirer
           </button>
@@ -440,7 +455,7 @@ function OptimisationsTab({
                 </span>
                 {o.gainTempsMinParOcc && o.occurrencesSemaine ? (
                   <span className="text-success efb-tp ml-2 text-xs">
-                    ≈ {((o.gainTempsMinParOcc * o.occurrencesSemaine) / 60).toFixed(1)} h/sem
+                    ≈ {NOMBRE_FR.format((o.gainTempsMinParOcc * o.occurrencesSemaine) / 60)} h/sem
                   </span>
                 ) : null}
               </div>
@@ -703,7 +718,7 @@ function ComptesRendusTab({
           {session.comptesRendus.map((c) => (
             <li key={c.id} className="border-border bg-sand efb-t rounded border p-3 text-sm">
               <div className="flex items-center justify-between">
-                <span className="text-mocha font-medium">{c.dateSeance}</span>
+                <span className="text-mocha font-medium">{dateLisible(c.dateSeance)}</span>
                 <button
                   type="button"
                   disabled={pending}
@@ -722,11 +737,11 @@ function ComptesRendusTab({
           ))}
         </ul>
       ) : (
-        <p className="text-fg-muted efb-t text-sm">Aucun compte-rendu.</p>
+        <p className="text-fg-muted efb-t text-sm">Aucun compte rendu.</p>
       )}
 
       <div className="border-border efb-carte space-y-2 rounded-lg border p-3">
-        <h3 className="text-mocha efb-t text-sm font-semibold">Nouveau compte-rendu</h3>
+        <h3 className="text-mocha efb-t text-sm font-semibold">Nouveau compte rendu</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <Field label="Date de la séance">
             <input
@@ -783,7 +798,7 @@ function ComptesRendusTab({
           onClick={add}
           className="bg-terracotta efb-t rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
-          {pending ? "Ajout…" : "Ajouter le compte-rendu"}
+          {pending ? "Ajout…" : "Ajouter le compte rendu"}
         </button>
       </div>
     </div>
@@ -864,7 +879,7 @@ function JournalTab({
               {j.acquisitions ? <p className="text-fg-muted mt-1">{j.acquisitions}</p> : null}
               {j.gainTempsCumuleHSem != null ? (
                 <p className="text-success efb-tp text-xs">
-                  {j.gainTempsCumuleHSem} h/sem cumulées
+                  {NOMBRE_FR.format(j.gainTempsCumuleHSem)} h/sem cumulées
                 </p>
               ) : null}
             </li>

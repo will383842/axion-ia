@@ -34,3 +34,46 @@ describe("ChampsAvisClient : repli des champs facultatifs", () => {
     }
   });
 });
+
+describe("ChampsAvisClient : saisie rendue après un refus", () => {
+  const saisie = {
+    comment: "Mon avis <b>complet</b>",
+    lastName: "Durand",
+    firstName: "",
+    rating: "4",
+    offre: "audit",
+    companySize: "",
+    photoKind: "logo",
+    consent: "on",
+  };
+  const html = renderToStaticMarkup(
+    <ChampsAvisClient
+      avecEmail={false}
+      replie
+      valeurs={{ prenom: "Camille", offre: "journee_ia" }}
+      saisie={saisie}
+    />,
+  );
+  it("texte, listes, note et cases reviennent comme la personne les a laissés", () => {
+    expect(html).toContain("Mon avis &lt;b&gt;complet&lt;/b&gt;</textarea>");
+    expect(html).toContain('value="Durand"');
+    expect(html).not.toContain("Camille"); // effacé par la personne : on ne le remet pas
+    expect(html).toMatch(/<option value="audit" selected="">/);
+    expect(html).toMatch(/<option value="logo" selected="">/);
+    expect(html).toMatch(/id="note-4"[^>]*checked=""/);
+    expect(html).toMatch(/name="consent"[^>]*checked=""|checked=""[^>]*name="consent"/);
+    expect(html).not.toMatch(/<input[^>]*name="entrepriseAffichee"[^>]*checked/);
+  });
+  it("sans saisie : rien n'est coché d'avance, les valeurs connues sont proposées", () => {
+    const neuf = renderToStaticMarkup(
+      <ChampsAvisClient avecEmail={false} valeurs={{ prenom: "Camille" }} />,
+    );
+    expect(neuf).toContain('value="Camille"');
+    expect(neuf).not.toContain('checked=""');
+  });
+  it("aucun émoji ni bleu du site d'avant (charte § 11)", () => {
+    expect(html).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(html).not.toContain("text-primary");
+    expect(html.match(/<svg[^>]*text-terracotta/g)).toHaveLength(3);
+  });
+});

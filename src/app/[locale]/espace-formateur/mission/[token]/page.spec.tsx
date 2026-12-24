@@ -93,6 +93,7 @@ describe("page de proposition (F23)", () => {
   });
   it("clé allumée : les dates écrites suivent l'heure de Paris, comme le feuillet", async () => {
     h.nouvelle = true;
+    h.cartes = false; // sans proposition chiffrée, le billet écrit « Du … au … »
     const avant = h.mission.session.dateDebut;
     // 0 h 30 à Paris le 10 novembre : encore le 9 en UTC.
     h.mission.session.dateDebut = new Date("2026-11-09T23:30:00Z");
@@ -104,6 +105,31 @@ describe("page de proposition (F23)", () => {
       h.mission.session.dateDebut = avant;
     }
   });
+  it("clé allumée : le billet dit les journées, le tableau ne répète ni la formation ni le lieu", async () => {
+    h.nouvelle = true;
+    const html = await rendu();
+    expect(html.match(/IA en entreprise/g)).toHaveLength(1);
+    expect(html.match(/>Lyon</g)).toHaveLength(1);
+    expect(html.match(/mardi 10 novembre · journée/g)).toHaveLength(1);
+    // 10 h UTC le 1er novembre : 11 h à Paris, au format français.
+    expect(html).toContain("à 11\u00a0h\u00a000");
+  });
+  it.each([true, false])(
+    "délai dépassé (clé %s) : ni liberté d'accepter, ni « a été libérée… peut-être pas »",
+    async (nouvelle) => {
+      h.nouvelle = nouvelle;
+      h.mission.delaiDepasse = true;
+      try {
+        const html = await rendu();
+        expect(html).toContain("Le délai de réponse est dépassé.");
+        expect(html).toContain("La session peut être confiée à quelqu&#x27;un d&#x27;autre.");
+        expect(html).not.toContain("libre d&#x27;accepter");
+        expect(html).not.toContain("peut-être pas encore");
+      } finally {
+        h.mission.delaiDepasse = false;
+      }
+    },
+  );
   it("clé allumée : refus libre enregistré, aucun paragraphe vide", async () => {
     h.nouvelle = true;
     h.refusLibre = true;

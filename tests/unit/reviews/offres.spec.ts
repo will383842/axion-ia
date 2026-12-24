@@ -30,6 +30,15 @@ describe("offres notées", () => {
     expect(getOffre("transformation")?.chemin).toBe("/implementation");
     expect(getOffre("transformation")?.libelle).toBe("Transformation de l'entreprise grâce à l'IA");
   });
+  it("forme avec article : elle suit « pour » dans une phrase et reprend le libellé", () => {
+    for (const o of OFFRES) {
+      expect(o.avecArticle).toMatch(/^(la |le |l')/);
+      const nom = o.avecArticle.replace(/^(la |le |l')/, "");
+      expect(nom.toLowerCase()).toBe(o.libelle.toLowerCase());
+    }
+    expect(getOffre("journee_ia")?.avecArticle).toBe("la Journée IA");
+    expect(getOffre("implementation")?.avecArticle).toBe("la mise en place de l'IA");
+  });
   it("isOffre / getOffre", () => {
     expect(isOffre("journee_ia")).toBe(true);
     expect(isOffre("autre")).toBe(false);

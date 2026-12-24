@@ -148,8 +148,8 @@
   line-clamp: 2;
 }
 .p27 .cwi-m {
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
   font-weight: 700;
 }
 .p27 .cwi-fl {
