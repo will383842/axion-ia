@@ -12,6 +12,7 @@ import { depsParDefaut, type DepsAlerteBudget } from "@/server/content-gen/alert
 import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
 import { chercherDoublonSujet } from "@/server/content-gen/plan-365/controle-doublon-io";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
+import { notify } from "@/server/notifications";
 import { normaliserSujet } from "./garde-doublon-sujet";
 
 /**
@@ -71,14 +72,33 @@ type DepsAlerte = Pick<
   "maintenant" | "poserMarqueur" | "libererMarqueur" | "envoyer"
 >;
 
+/**
+ * `sendTelegram` répond « parti » même quand le plafond horaire a bloqué l'envoi : on passe donc par
+ * `notify` avec `force`, et un envoi plafonné compte comme raté.
+ */
+async function envoyerAlerte(texte: string): Promise<boolean> {
+  const r = await notify({
+    category: "MONITORING_ALERT",
+    severity: "warn",
+    payload: { kind: "MONITORING", details: { legacyBody: texte } },
+    sync: true,
+    force: true,
+  });
+  return r.ok && r.rateLimited !== true;
+}
+
 /** Au plus un envoi par jour de Paris et par sujet ; marqueur libéré si l'envoi rate. Ne lève jamais. */
 async function alerterUneFoisParJour(sujet: string, texte: string, deps?: DepsAlerte) {
   try {
-    const d = deps ?? depsParDefaut();
+    const d = deps ?? { ...depsParDefaut(), envoyer: envoyerAlerte };
     const cle = `alerte-${sujet}:${jourParis(d.maintenant())}`;
     if (!(await d.poserMarqueur(cle, 2 * 86_400))) return;
     const parti = await d.envoyer(texte).catch(() => false);
-    if (!parti) await d.libererMarqueur(cle);
+    if (!parti) {
+      // Le texte reste au moins dans le journal.
+      console.warn(JSON.stringify({ event: "porte_qualite.alerte_non_envoyee", sujet, texte }));
+      await d.libererMarqueur(cle);
+    }
   } catch (err) {
     console.warn(
       `[porte-qualite] alerte « ${sujet} » non envoyée:`,

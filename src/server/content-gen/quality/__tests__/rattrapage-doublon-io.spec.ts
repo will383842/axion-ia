@@ -6,7 +6,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   jobFindUnique: vi.fn(),
   chercher: vi.fn(),
+  notify: vi.fn(),
+  redisSet: vi.fn(),
+  redisDel: vi.fn(),
 }));
+vi.mock("@/server/notifications", () => ({ notify: h.notify }));
+vi.mock("@/lib/redis", () => ({ redis: { set: h.redisSet, del: h.redisDel } }));
 vi.mock("@/lib/prisma", () => ({ prisma: { contentGenJob: { findUnique: h.jobFindUnique } } }));
 vi.mock("@/server/content-gen/plan-365/controle-doublon-io", () => ({
   chercherDoublonSujet: h.chercher,
@@ -17,6 +22,7 @@ import {
   alerterDoublonEnPanne,
   rejeuDoublonActif,
   rejouerDoublonSujet,
+  texteAlerteDoublonEnPanne,
 } from "../rattrapage-doublon-io";
 
 const creeLe = new Date("2026-12-20T08:00:00Z");
@@ -134,5 +140,38 @@ describe("alerterComparaisonSensEnPanne", () => {
         },
       }),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe("alerte par défaut (sans deps) : plafond horaire des notifications", () => {
+  beforeEach(() => {
+    h.redisSet.mockResolvedValue("OK");
+    h.redisDel.mockResolvedValue(1);
+    h.notify.mockResolvedValue({ ok: true, channels: { telegram: "sent" } });
+  });
+
+  it("envoi forcé, avec le texte ; parti : marqueur gardé", async () => {
+    await alerterDoublonEnPanne();
+    expect(h.notify).toHaveBeenCalledWith({
+      category: "MONITORING_ALERT",
+      severity: "warn",
+      payload: { kind: "MONITORING", details: { legacyBody: texteAlerteDoublonEnPanne() } },
+      sync: true,
+      force: true,
+    });
+    expect(h.redisDel).not.toHaveBeenCalled();
+  });
+
+  it("ok mais bloqué par le plafond : avertissement journalisé, marqueur supprimé", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    h.notify.mockResolvedValue({ ok: true, rateLimited: true, channels: {} });
+    await alerterDoublonEnPanne();
+    expect(JSON.parse(warn.mock.calls[0]![0] as string)).toEqual({
+      event: "porte_qualite.alerte_non_envoyee",
+      sujet: "doublon-en-panne",
+      texte: texteAlerteDoublonEnPanne(),
+    });
+    expect(h.redisDel).toHaveBeenCalledWith(h.redisSet.mock.calls[0]![0]);
+    warn.mockRestore();
   });
 });
