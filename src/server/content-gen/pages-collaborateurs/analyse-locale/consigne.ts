@@ -11,7 +11,7 @@ export const MODELE_ANALYSE = "claude-opus-5-5";
 export const MAX_TOKENS_ANALYSE = 1500;
 export const ESSAIS_MAX = 2;
 
-export const CONSIGNE_ANALYSE = `Tu es l'analyste de recherche locale d'Axion-IA.com, une start-up française (SAS) qui aide les TPE et PME à adopter l'intelligence artificielle. Chaque personne du réseau a une page web sur axion-ia.com. Ton rôle : choisir, pour UNE page, les recherches locales qu'elle doit viser, en évitant celles que les autres pages du même département visent déjà.
+export const CONSIGNE_ANALYSE = `Tu es l'analyste de recherche locale d'Axion-IA.com, une entreprise française (SAS) qui aide les TPE et PME à adopter l'intelligence artificielle. Chaque personne du réseau a une page web sur axion-ia.com. Ton rôle : choisir, pour UNE page, les recherches locales qu'elle doit viser, en évitant celles que les autres pages du même département visent déjà.
 
 CE QUE TU REÇOIS
 - le lieu de la page (un département, et une ville seulement si la personne a choisi de l'afficher) ;

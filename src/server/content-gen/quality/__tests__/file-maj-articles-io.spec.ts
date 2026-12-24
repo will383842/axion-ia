@@ -410,7 +410,7 @@ describe("reecrire", () => {
 
   it("la consigne système annonce le rédacteur, la FAQ, le tableau et le format", () => {
     const s = systemeMajArticle("informational");
-    expect(s).toContain("Tu es rédacteur pour Axion-IA");
+    expect(s).toContain("Tu es rédacteur pour Axion-IA.com, une entreprise française");
     expect(s).not.toContain("Manon");
     expect(s).toMatch(/FAQ OBLIGATOIRE/);
     expect(s).toMatch(/<thead>/);
