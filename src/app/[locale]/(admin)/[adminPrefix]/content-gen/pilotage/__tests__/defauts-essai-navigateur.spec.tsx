@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AnalytiqueHoraire } from "../_v2/AnalytiqueHoraire";
 import { PagesTemoins } from "../_v2/PagesTemoins";
+import { libelleErreurImport } from "../_v2/libelles-erreurs";
 
 describe("Heure par heure : la valeur et sa référence ne se collent pas", () => {
   it("« 7 j avant » passe à la ligne (sinon 3 puis 7 se lisent « 37 »)", () => {
@@ -53,5 +54,24 @@ describe("Pages témoins : les régressions s'écrivent en français", () => {
       "titre vide",
     ])
       expect(html).toContain(texte);
+  });
+});
+
+describe("Fiabilité des chiffres : l'erreur d'un chargement s'écrit en français", () => {
+  it.each([
+    ["quota", "quota de Google atteint"],
+    ["refus", "accès refusé par Google"],
+    ["identifiants_absents", "identifiants Google absents"],
+    ["erreur", "Google a répondu par une erreur"],
+    ["incomplet", "réponse de Google incomplète"],
+    ["exception", "panne pendant le chargement"],
+    ["tables_absentes", "base pas encore à jour"],
+    ["jour_invalide", "date demandée invalide"],
+  ])("%s", (code, texte) => {
+    expect(libelleErreurImport(code)).toBe(texte);
+  });
+  it("code inconnu : montré tel quel ; aucun : tiret", () => {
+    expect(libelleErreurImport("autre_code")).toBe("autre_code");
+    expect(libelleErreurImport(null)).toBe("—");
   });
 });

@@ -85,6 +85,7 @@ import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
 import { ControleImages } from "./ControleImages";
+import { libelleErreurImport } from "./libelles-erreurs";
 import { PagesTemoins } from "./PagesTemoins";
 import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { EnrichisInspection } from "./EnrichisInspection";
@@ -468,7 +469,7 @@ function Sante({
       cell: (l) => (comptesMesures(l.statut) ? nombre(l.nbLignesRequete) : "—"),
     },
     { key: "t", header: "Essais", align: "right", cell: (l) => nombre(l.tentatives) },
-    { key: "e", header: "Erreur", cell: (l) => l.erreurCode ?? "—" },
+    { key: "e", header: "Erreur", cell: (l) => libelleErreurImport(l.erreurCode) },
   ];
   return (
     <div className="space-y-2">
