@@ -61,8 +61,11 @@ import {
   LIEN_VILLES,
   OFFRES_HUB,
   TITRES_SECTIONS,
+  MENTION_SANS_LICENCE_IA,
 } from "./hub-contenu";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
+import { SLUGS_IMAGES_IA } from "@/content/galerie/images-ia";
 import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
 import {
   LICENCE_DROITS_RESERVES_PRESSE,
@@ -276,7 +279,7 @@ export default async function GalleryIndexPage({
         h1={h1}
         bref={
           contenu?.intro ??
-          `${total} image${total > 1 ? "s" : ""} de la banque d’images d’Axion-IA.com. Licence CC BY 4.0, hors logos et images réservées.`
+          `${total} image${total > 1 ? "s" : ""} de la banque d’images d’Axion-IA.com. Licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`
         }
         nbImages={total}
         {...(filters.module === "logo" ? { mention: MENTION_LOGO_DROITS_RESERVES } : {})}
@@ -337,8 +340,8 @@ export default async function GalleryIndexPage({
           {filters.module === "logo"
             ? MENTION_LOGO_DROITS_RESERVES
             : locale === "fr"
-              ? `${total} image${total > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées`
-              : `${total} image${total > 1 ? "s" : ""} · CC BY 4.0 license, excluding logos and reserved-rights images`}
+              ? `${total} image${total > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`
+              : `${total} image${total > 1 ? "s" : ""} · CC BY 4.0 license, excluding logos, reserved-rights and AI-made images`}
         </p>
       </header>
 
@@ -429,6 +432,7 @@ function slugsDuTheme(theme: string): string[] {
 function buildWhere(
   filters: Filters,
   locale: "fr" | "en",
+  idsNoindex: string[],
   idsRegion?: string[],
 ): Prisma.ImageAssetWhereInput {
   return {
@@ -449,6 +453,8 @@ function buildWhere(
       // Décision du fondateur : les images masquées (noindex) quittent les sections, les vues
       // « voir tout » et le JSON-LD du hub. Leur fiche reste en ligne ; rien n'est supprimé.
       SANS_IMAGES_MASQUEES,
+      // Aucune fiche `noindex` n'est liée depuis une liste (même règle que la page).
+      { id: { notIn: idsNoindex } },
       // Grenoble n'apparaît nulle part hors de sa propre fiche.
       ...exclureGrenobleDuHub(),
       ...(filters.theme
@@ -470,9 +476,10 @@ async function whereDeVue(
   filters: Filters,
   locale: "fr" | "en",
 ): Promise<Prisma.ImageAssetWhereInput> {
-  if (!filters.region) return buildWhere(filters, locale);
+  const idsNoindex = await idsFichesNoindex(locale);
+  if (!filters.region) return buildWhere(filters, locale, idsNoindex);
   const villes = await prisma.imageAsset.findMany({
-    where: buildWhere({ module: "ville" }, locale),
+    where: buildWhere({ module: "ville" }, locale, idsNoindex),
     select: {
       id: true,
       module: true,
@@ -492,7 +499,7 @@ async function whereDeVue(
         }) === filters.region,
     )
     .map((v) => v.id);
-  return buildWhere(filters, locale, ids);
+  return buildWhere(filters, locale, idsNoindex, ids);
 }
 
 /** Dernier niveau du fil d'Ariane (vue filtrée) : thème, région ou rubrique. */
@@ -562,7 +569,7 @@ function avec(
 
 async function pageHubEnSections(locale: "fr" | "en") {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
-  const base = buildWhere({}, locale);
+  const base = await whereDeVue({}, locale);
   const slugsVitrines = THEMES.flatMap((t) => [...(VITRINES[t.cle] ?? [])]);
   const avecTraduction = {
     translations: { where: { languageCode: locale }, take: 1 },
@@ -570,7 +577,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
 
   // Trois requêtes en parallèle : les vitrines, les décomptes par rubrique, la mise en place
   // (slugs seuls, pour compter par tâche) ; plus les images de villes (L5).
-  const [vitrinesLues, parModule, miseEnPlace, villesLues, nbReservees] = await Promise.all([
+  const [vitrinesLues, parModule, miseEnPlace, villesLues, nbNonLibres] = await Promise.all([
     prisma.imageAsset.findMany({
       where: avec(base, {
         translations: { some: { languageCode: locale, slug: { in: slugsVitrines } } },
@@ -588,13 +595,15 @@ async function pageHubEnSections(locale: "fr" | "en") {
       where: { ...base, module: "ville" },
       include: avecTraduction,
     }),
-    // Images réservées hors logos (dont les photos du fondateur, quoi que dise la base).
+    // Images hors logos sans licence libre, quoi que dise la base : réservées (dont les photos du
+    // fondateur) ou faites par IA (aucune licence annoncée).
     prisma.imageAsset.count({
       where: avec(base, {
         module: { not: "logo" },
         OR: [
           { licenseType: { in: [LICENCE_TOUS_DROITS_RESERVES, LICENCE_DROITS_RESERVES_PRESSE] } },
-          { slug: { in: [...SLUGS_PHOTOS_FONDATEUR] } },
+          { slug: { in: [...SLUGS_PHOTOS_FONDATEUR, ...SLUGS_IMAGES_IA] } },
+          { translations: { some: { slug: { in: [...SLUGS_IMAGES_IA] } } } },
         ],
       }),
     }),
@@ -604,8 +613,8 @@ async function pageHubEnSections(locale: "fr" | "en") {
     (parModule ?? []).map((g) => [g.module ?? "", g._count._all] as const),
   );
   const total = [...nbParModule.values()].reduce((a, b) => a + b, 0);
-  // Ni les logos d'Axion IA ni les images réservées ne comptent parmi les images libres.
-  const totalLibres = total - (nbParModule.get("logo") ?? 0) - (nbReservees ?? 0);
+  // Ni les logos d'Axion IA, ni les images réservées, ni celles faites par IA ne sont comptées libres.
+  const totalLibres = total - (nbParModule.get("logo") ?? 0) - (nbNonLibres ?? 0);
   const nbParTheme = new Map<string, number>();
   for (const img of miseEnPlace ?? []) {
     const cle = THEME_DES_IMAGES[img.translations[0]?.slug ?? ""];
@@ -897,7 +906,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-base text-gray-600">
-          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées`}
+          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`}
         </p>
       </header>
 

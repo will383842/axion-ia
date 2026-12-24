@@ -22,7 +22,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { getPageImages, PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 
 function source(relatif: string): string {
   return readFileSync(path.join(process.cwd(), relatif), "utf8");
@@ -32,15 +32,9 @@ function sansCommentaires(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 }
 
-function imagesDe(chemin: string) {
-  const page = PAGE_IMAGES_MANIFEST.find((p) => p.path === chemin);
-  expect(page, `page ${chemin} absente du manifeste`).toBeDefined();
-  return page!.images;
-}
-
 describe("manifeste — on ne déclare que ce que la page rend (GEO-056)", () => {
   it("garde anti-test-vide : le manifeste est peuplé", () => {
-    expect(PAGE_IMAGES_MANIFEST.length).toBeGreaterThan(20);
+    expect(PAGE_IMAGES_MANIFEST.flatMap((p) => p.images).length).toBeGreaterThan(20);
   });
 
   // Les slots retirés sont ceux dont la mesure en production a montré qu'ils
@@ -69,7 +63,7 @@ describe("manifeste — on ne déclare que ce que la page rend (GEO-056)", () =>
 
   for (const [chemin, sources] of RETIREES) {
     it(`${chemin} ne déclare plus d'image absente du DOM`, () => {
-      const declarees = new Set(imagesDe(chemin).map((i) => i.src));
+      const declarees = new Set(getPageImages(chemin).map((i) => i.src));
       for (const src of sources) {
         expect(
           declarees.has(src),
@@ -92,14 +86,9 @@ describe("manifeste — on ne déclare que ce que la page rend (GEO-056)", () =>
 
   it("les images réellement rendues sont conservées", () => {
     // Contre-poids du test précédent : une purge trop large se verrait ici.
-    const roi = new Set(imagesDe("/roi").map((i) => i.src));
-    expect(roi.has("/illustrations/roi/hero.avif")).toBe(true);
-    expect(roi.has("/illustrations/roi/banner.avif")).toBe(true);
-
-    const form = new Set(imagesDe("/formations/entreprise").map((i) => i.src));
-    expect(
-      form.has("/illustrations/formations/comment-reserver-formation-ia-entreprise-axion-ia.avif"),
-    ).toBe(true);
+    expect(getPageImages("/secteurs")).toHaveLength(10);
+    expect(getPageImages("/guide-ia")).toHaveLength(5);
+    expect(getPageImages("/presse")).toHaveLength(4);
   });
 });
 

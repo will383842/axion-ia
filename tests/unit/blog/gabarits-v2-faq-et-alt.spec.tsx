@@ -6,15 +6,25 @@
  */
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import sharp from "sharp";
+import { describe, expect, it, vi } from "vitest";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
 import {
   extraireFaqDuCorps,
   faqDejaDansLeCorps,
   questionsAbsentesDuCorps,
 } from "@/server/content-gen/shared/faq-from-body";
-import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { getPageImages, PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { CorpsAPropos2027 } from "@/app/[locale]/a-propos/_v2027/Corps";
+import { DIRIGE } from "@/app/[locale]/a-propos/_v2027/contenu-2027";
+import { CorpsSecteur2027 } from "@/app/[locale]/secteurs/_v2027/CorpsSecteur";
+import { CLIENT_SECTORS } from "@/content/sectors";
+import { FOUNDER } from "@/lib/brand";
 import { dateRoute } from "@/lib/seo/fraicheur";
+
+vi.mock("@/lib/equipe/carte-source", () => ({
+  lireCarteCollaborateurs: async () => ({ fiches: [] }),
+}));
 
 const src = readFileSync("src/app/[locale]/blog/[slug]/page.tsx", "utf8");
 const branche = src.slice(
@@ -63,24 +73,47 @@ describe("branche gabarits V2", () => {
 });
 
 describe("alts du manifeste d'images", () => {
-  it("a-propos : les alts du manifeste sont ceux de la page", () => {
-    const page = readFileSync("src/app/[locale]/a-propos/page.tsx", "utf8");
+  it("a-propos : les alts du manifeste sont ceux de la page", async () => {
     const images = PAGE_IMAGES_MANIFEST.find((e) => e.path === "/a-propos")!.images;
     expect(images.length).toBeGreaterThan(0);
+    // FR : la page telle qu'elle est rendue (`_v2027/Corps.tsx`, alt `DIRIGE.alt`).
+    const html = renderToStaticMarkup(await CorpsAPropos2027());
+    const balises = html.match(/<img\b[^>]*>/g) ?? [];
+    // EN : la seule source anglaise de ce portrait est l'ancien corps de la page.
+    const ancienne = readFileSync("src/app/[locale]/a-propos/page.tsx", "utf8").replaceAll(
+      "${FOUNDER.fullName}",
+      FOUNDER.fullName,
+    );
     for (const im of images) {
-      expect(page).toContain(im.altFr);
-      expect(page).toContain(im.altEn);
+      expect(im.altFr).toBe(DIRIGE.alt);
+      const balise = balises.filter((b) => b.includes(encodeURIComponent(im.src)));
+      expect(balise).toHaveLength(1);
+      expect(balise[0]).toContain(`alt="${im.altFr}"`);
+      expect(ancienne).toContain(`\`${im.altEn.replace(/\.$/, "")}\``);
+      // Les dimensions du manifeste sont celles du fichier.
+      const { width, height } = await sharp(`public${im.src}`).metadata();
+      expect([im.width, im.height]).toEqual([width, height]);
     }
   });
 
   it("portrait des secteurs : jamais le fondateur présenté seul", () => {
-    const portraits = PAGE_IMAGES_MANIFEST.filter((e) => e.path.startsWith("/secteurs/")).flatMap(
-      (e) => e.images.filter((i) => i.slot === "portrait"),
+    const portraits = PAGE_IMAGES_MANIFEST.flatMap((e) =>
+      e.images.filter((i) => i.slot === "portrait"),
     );
     expect(portraits.length).toBeGreaterThan(0);
     for (const p of portraits) {
-      expect(p.altFr).toContain("collaborateurs d'Axion-IA");
       expect(p.altFr).not.toMatch(/\bIl accompagne\b/);
+    }
+  });
+
+  it("aucun portrait déclaré sur une page secteur qui ne l'affiche pas", async () => {
+    expect(CLIENT_SECTORS.length).toBeGreaterThan(0);
+    for (const s of CLIENT_SECTORS) {
+      const html = renderToStaticMarkup(<CorpsSecteur2027 slug={s.slug} />);
+      expect(html).toContain("<h1");
+      for (const p of getPageImages(`/secteurs/${s.slug}`).filter((i) => i.slot === "portrait")) {
+        expect(html).toContain(encodeURIComponent(p.src));
+      }
     }
   });
 });

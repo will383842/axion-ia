@@ -58,8 +58,7 @@ const ECRANS: Array<[string, ReactNode, string]> = [
       echec=""
       jeton="jeton-x"
       locale="fr"
-      lienDeplacer={null}
-      hrefReprise="/appel"
+      lienDeplacer="/fr/appel/reporter?t=jeton-y"
     />,
     "Annuler ce rendez-vous ?",
   ],
@@ -160,7 +159,7 @@ describe("le geste reste un formulaire", () => {
     expect(html).toContain('data-cta="appel_annuler_confirmer"');
     expect(html).toContain("Oui, annuler ce rendez-vous");
     expect(html).toContain("Vous préférez le déplacer");
-    expect(html).toContain("Choisir un autre créneau");
+    expect(html).toContain('<a href="/fr/appel/reporter?t=jeton-y">Choisir un autre créneau</a>');
   });
 
   it("reporter : les deux horaires côte à côte, puis un <form> avec le nouveau début en champ caché", () => {

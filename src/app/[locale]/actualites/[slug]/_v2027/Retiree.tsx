@@ -6,13 +6,17 @@ import Link from "next/link";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { getPathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 
 export function ActualiteRetiree2027({
   titre,
   raison,
+  locale,
 }: {
   titre: string;
   raison: "archived" | "rolled_back";
+  locale: Locale;
 }) {
   return (
     <CadrePage2027 cle="erreur">
@@ -32,10 +36,18 @@ export function ActualiteRetiree2027({
             Les plus récentes sont sur la page Actualités.
           </p>
           <div className="err-act">
-            <Link className="p27-btn" href="/fr/actualites" prefetch={false}>
+            <Link
+              className="p27-btn"
+              href={getPathname({ href: "/actualites", locale })}
+              prefetch={false}
+            >
               Voir les actualités récentes
             </Link>
-            <Link className="err-contour" href="/fr/contact" prefetch={false}>
+            <Link
+              className="err-contour"
+              href={getPathname({ href: "/contact", locale })}
+              prefetch={false}
+            >
               Nous écrire
             </Link>
           </div>

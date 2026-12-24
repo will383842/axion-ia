@@ -401,6 +401,10 @@ import {
   questionnaireReponsesRecuesSubject,
 } from "./questionnaire-reponses-recues";
 import {
+  QuestionnaireCadrageRecuEmail,
+  questionnaireCadrageRecuSubject,
+} from "./questionnaire-cadrage-recu";
+import {
   QuestionnaireAvantAuditEmail,
   questionnaireAvantAuditSubject,
 } from "./questionnaire-avant-audit";
@@ -1157,6 +1161,11 @@ const TEMPLATES: TemplateMap = {
   "questionnaire-reponses-recues": {
     subject: questionnaireReponsesRecuesSubject,
     component: QuestionnaireReponsesRecuesEmail,
+  },
+  // L5c, temps 1 — connu du worker, émis par personne pour l'instant.
+  "questionnaire-cadrage-recu": {
+    subject: questionnaireCadrageRecuSubject,
+    component: QuestionnaireCadrageRecuEmail,
   },
   // Questionnaire de pré-audit (2026-10-24) — envoyé UNIQUEMENT par clic de Will, avec aperçu.
   "questionnaire-avant-audit": {

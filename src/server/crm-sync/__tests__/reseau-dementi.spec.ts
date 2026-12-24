@@ -391,6 +391,52 @@ describe("l'envoi", () => {
   });
 });
 
+describe.each(["declaration_inconnue", "apporteur_inconnu", "apporteur_inactif"])(
+  "422 « %s » : attente",
+  (code) => {
+    const refus = () => json(422, { erreur: code });
+
+    it("même corps et même clé après 24 h, puis acquitté", async () => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => refus());
+      expect(await passage()).toMatchObject({ enAttente: 1, figes: 0, arret: null });
+      expect(ligne()).toMatchObject({ dernierCode: code, refuseLe: null });
+      expect(natures()).toEqual([]);
+      await passage(JOUR - MINUTE);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect((await passage(JOUR)).acquittes).toBe(1);
+      expect(corpsBrut(1)).toBe(corpsBrut(0));
+      expect(entetes(1)["Idempotency-Key"]).toBe(entetes(0)["Idempotency-Key"]);
+    });
+
+    it("un arrêt du canal garde le code et l'attente", async () => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => refus());
+      await passage();
+      fetchMock.mockImplementationOnce(async () => statut(503));
+      expect((await passage(JOUR)).arret).toBe("503");
+      expect(ligne()).toMatchObject({ dernierCode: code, refuseLe: null });
+      await passage(JOUR + HEURE);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("plus de 14 jours après emis_le : figé, alerté avec un libellé vrai", async () => {
+      cas(1);
+      fetchMock.mockImplementation(async () => refus());
+      await passage();
+      expect(await passage(15 * JOUR)).toMatchObject({ expires: 1, envoyes: 1 });
+      expect(ligne()).toMatchObject({ dernierCode: code, resultat: "delai_depasse" });
+      expect(ligne()["refuseLe"]).toBeInstanceOf(Date);
+      expect(h.alerte).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          nature: "dementi_delai",
+          detail: "démentis figés (toujours refusés après 14 jours) : 1",
+        }),
+      );
+    });
+  },
+);
+
 describe("attente avant un nouvel essai", () => {
   it("503 sur une ligne inconnue : le code et l'attente sont gardés, l'alerte porte le 503", async () => {
     cas(1);

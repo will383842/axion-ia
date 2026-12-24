@@ -36,6 +36,7 @@ vi.mock("next/image", () => ({
 import { THEMES, VITRINES } from "@/content/galerie/classement";
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
 import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
+import { IMAGES_FAITES_PAR_IA } from "@/content/galerie/images-ia";
 import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
@@ -250,6 +251,25 @@ describe("hub nu en sections", () => {
     expect(JSON.stringify(arg.where)).toContain("axion-ia-williams-jullin-reunion-dirigeant");
   });
 
+  it("les images faites par IA ne comptent pas parmi les images sous CC BY", async () => {
+    type Condition = {
+      slug?: { in: string[] };
+      translations?: { some: { slug: { in: string[] } } };
+    };
+    const slugs = IMAGES_FAITES_PAR_IA.map((i) => i.slug);
+    // Base en mémoire : autant de fiches que d'images faites par IA, toutes en CC BY en base.
+    bd.count.mockImplementation(async (arg: { where: { AND: Array<{ OR?: Condition[] }> } }) => {
+      const ou = arg.where.AND.flatMap((c) => c.OR ?? []);
+      return slugs.filter((s) => ou.some((c) => c.slug?.in.includes(s))).length;
+    });
+    expect(await rendre()).toContain(`>${147 - slugs.length} images · licence CC BY 4.0`);
+    // Le slug d'une image peut n'être que dans sa traduction : elle est écartée aussi.
+    const ou = bd.count.mock.calls[0]![0].where.AND.flatMap(
+      (c: { OR?: Condition[] }) => c.OR ?? [],
+    );
+    expect(ou).toContainEqual({ translations: { some: { slug: { in: slugs } } } });
+  });
+
   it("JSON-LD du hub : une photo du fondateur, en cc-by-4.0 en base, n'a aucune licence", async () => {
     const theme = THEMES.find((t) =>
       VITRINES[t.cle]?.some((s) => estPhotoDuFondateur({ slug: s })),
@@ -288,13 +308,35 @@ describe("hub nu en sections", () => {
 describe("images masquées (noindex) : retirées du hub", () => {
   it("toutes les requêtes du hub écartent les images masquées par leur slug", async () => {
     await rendre();
-    const requetes = [...bd.findMany.mock.calls, ...bd.groupBy.mock.calls];
+    // La recherche des fiches `noindex` (textes seuls, rien d'affiché) n'est pas une requête de liste.
+    const listes = bd.findMany.mock.calls.filter(
+      ([a]) => !a.select?.translations?.select?.description,
+    );
+    const requetes = [...listes, ...bd.groupBy.mock.calls];
     expect(requetes.length).toBeGreaterThanOrEqual(4);
     const masques = IMAGES_MASQUEES.map((i) => i.slug);
     for (const [arg] of requetes) {
       const json = JSON.stringify(arg.where.AND);
       expect(json).toContain(masques[0] as string);
       expect(json).toContain(masques[masques.length - 1] as string);
+    }
+  });
+});
+
+describe("fiches noindex : jamais liées depuis le hub", () => {
+  it("chaque requête de liste et de décompte écarte leurs identifiants", async () => {
+    // La recherche des fiches rend ces deux-là sans texte : leurs fiches sont `noindex`.
+    charger([image("sans-texte-a"), image("sans-texte-b")]);
+    await rendre();
+    const listes = bd.findMany.mock.calls.filter(
+      ([a]) => !a.select?.translations?.select?.description,
+    );
+    const requetes = [...listes, ...bd.groupBy.mock.calls, ...bd.count.mock.calls];
+    expect(requetes.length).toBeGreaterThanOrEqual(5);
+    for (const [arg] of requetes) {
+      expect(arg.where.AND).toContainEqual({
+        id: { notIn: ["id-sans-texte-a", "id-sans-texte-b"] },
+      });
     }
   });
 });
