@@ -115,7 +115,8 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
     contexte = await browser.newContext({ baseURL: BASE_URL });
     page = await contexte.newPage();
     try {
-      await loginAsAdmin(page, { sansCachePartage: true });
+      // Session partagée : le nombre de connexions par compte est limité pour toute la tranche.
+      await loginAsAdmin(page);
     } catch (e) {
       if (baseSemeeAttendue()) throw e;
       motifDeSaut = "Base non semée : connexion admin impossible.";
@@ -135,7 +136,7 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
   test("alertes : envoi en échec dit clairement, puis clavier et double clic", async () => {
     await ouvrir(page, "sante");
     const alerte = principal(page).locator("li", { hasText: "E2E alerte d'essai" });
-    await expect(alerte).toContainText("dernier le ");
+    await expect(alerte).toContainText("détectée le ");
 
     // Erreur d'envoi : l'action n'atteint pas le serveur.
     await page.route("**/content-gen/pilotage**", (r) =>
@@ -154,7 +155,18 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
     await expect(confirmer).toBeEnabled();
     await expect(principal(page).getByText("c'est enregistré")).toHaveCount(0);
 
-    // Au clavier : Entrée confirme.
+    // Au clavier : Entrée gardée enfoncée (répétition) demande la confirmation, sans la donner.
+    await ouvrir(page, "sante");
+    await alerte.getByRole("button", { name: "Réglée", exact: true }).focus();
+    await page.keyboard.down("Enter");
+    await expect(confirmer).toBeFocused();
+    await page.keyboard.down("Enter");
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await expect(confirmer).toBeEnabled();
+    await expect(principal(page).getByText("c'est enregistré")).toHaveCount(0);
+
+    // Un nouvel appui sur Entrée confirme.
     await confirmer.focus();
     await page.keyboard.press("Enter");
     await expect(

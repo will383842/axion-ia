@@ -24,10 +24,15 @@ const ETATS: Readonly<
   reglee: { tone: "success", texte: "Réglée" },
   fausse: { tone: "neutral", texte: "Fausse alerte" },
 };
-const jourParis = (iso: string): string =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "Europe/Paris" }).format(
-    new Date(iso),
-  );
+/** `derniereLe` = dernière DÉTECTION (elle avance aussi quand l'envoi est coupé ou tu 24 h). */
+const detectee = (iso: string): string => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "date inconnue";
+  const jour = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "Europe/Paris" });
+  return `détectée le ${jour.format(d)}`;
+};
+/** En dessous de ce délai, le second appui d'un double clic ou d'un double toucher ne confirme pas. */
+const DELAI_SECOND_GESTE_MS = 500;
 
 const ACTIONS: ReadonlyArray<{ etat: EtatMarquable; libelle: string; confirme: boolean }> = [
   { etat: "vue", libelle: "Vue", confirme: false },
@@ -41,7 +46,11 @@ const BOUTON_PLEIN =
 
 export function AlertesSeoEtats({ lignes }: { readonly lignes: ReadonlyArray<LigneAlerteSeo> }) {
   const [attente, enAttente] = useTransition();
-  const [aConfirmer, setAConfirmer] = useState<{ cle: string; etat: EtatMarquable } | null>(null);
+  const [aConfirmer, setAConfirmer] = useState<{
+    cle: string;
+    etat: EtatMarquable;
+    le: number;
+  } | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
   const [locaux, setLocaux] = useState<Readonly<Record<string, EtatAlerte>>>({});
 
@@ -92,7 +101,7 @@ export function AlertesSeoEtats({ lignes }: { readonly lignes: ReadonlyArray<Lig
                 <strong>{l.titre}</strong>
                 <AdminBadge tone={e.tone}>{e.texte}</AdminBadge>
                 <span className="admin-meta-block">
-                  {l.renvois} envoi{l.renvois > 1 ? "s" : ""} · dernier le {jourParis(l.derniereLe)}
+                  {l.renvois} envoi{l.renvois > 1 ? "s" : ""} · {detectee(l.derniereLe)}
                 </span>
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -103,9 +112,14 @@ export function AlertesSeoEtats({ lignes }: { readonly lignes: ReadonlyArray<Lig
                       type="button"
                       className={BOUTON_PLEIN}
                       disabled={attente}
-                      // Le second clic d'un double clic (`detail` 2) n'est pas une confirmation.
+                      // Au doigt, `detail` peut rester à 1 : on regarde donc le délai. Au clavier (`detail` 0),
+                      // seule la répétition d'Entrée gardée enfoncée est écartée.
                       onClick={(ev) => {
-                        if (ev.detail <= 1) poser(l.cle, a.etat);
+                        const tropTot = ev.timeStamp - aConfirmer.le < DELAI_SECOND_GESTE_MS;
+                        if (ev.detail === 0 || (ev.detail === 1 && !tropTot)) poser(l.cle, a.etat);
+                      }}
+                      onKeyDown={(ev) => {
+                        if (ev.repeat && ev.key === "Enter") ev.preventDefault();
                       }}
                     >
                       Confirmer : {a.libelle.toLowerCase()}
@@ -116,9 +130,9 @@ export function AlertesSeoEtats({ lignes }: { readonly lignes: ReadonlyArray<Lig
                       type="button"
                       className={BOUTON}
                       disabled={attente || etat === a.etat}
-                      onClick={() =>
+                      onClick={(ev) =>
                         a.confirme
-                          ? setAConfirmer({ cle: l.cle, etat: a.etat })
+                          ? setAConfirmer({ cle: l.cle, etat: a.etat, le: ev.timeStamp })
                           : poser(l.cle, a.etat)
                       }
                     >
