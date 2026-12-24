@@ -233,6 +233,9 @@ const CORPUS_MAISON = String.raw`${B}(?:nos|notre) (?:propres? )?(?:donnees|chif
 const CORPUS_INTERNE = String.raw`${B}(?<!vos )(?:donnees (?:internes|de suivi)|suivi interne)${E}`;
 const SELON_AXION = String.raw`${B}(?:(?:selon|d'apres) |etude (?:de |d')(?:l'entreprise )?)${AXION}${E}`;
 
+/** Résultat chiffré : un pourcentage, « 3,5x » ou « 2 fois ». */
+const RESULTAT = String.raw`(?:[0-9] ?%|[0-9] ?x${E}|[0-9] fois${E})`;
+
 /** Vrai quand `ancre` et `voisin` sont dans la même phrase, dans un ordre ou dans l'autre. */
 function dansLaPhrase(ancre: string, voisin: string): string {
   return `(?=${ancre})(?:(?<=${voisin}${PORTEE})${ancre}|${ancre}(?=${PORTEE}${voisin}))`;
@@ -261,6 +264,22 @@ const STAT_AXION = [
   String.raw`[0-9] ?% (?:des |de nos )?(?:equipes|participants|stagiaires|apprenants)(?: formee?s)? par ${AXION}${E}`,
   // Cohortes datées.
   String.raw`${B}(?:suivi|cohortes?|evaluations?) (?:post-formation )?20[0-9]{2} ?- ?20[0-9]{2}`,
+  // Statistiques maison connues comme inventées (68 % des équipes formées, 89 % avec référent,
+  // satisfaction sur 5, 2 à 4 heures par semaine) et résultats chiffrés attribués à nos clients
+  // ou à Axion-IA.
+  dansLaPhrase(NOTE_SUR_5, String.raw`${B}taux de satisfaction${E}`),
+  String.raw`${B}68 ?% des (?:equipes(?: formees)?|entreprises formees)${PORTEE}(?:integr|utilis|adopt)`,
+  String.raw`${B}68 ?%${PORTEE}equipes formees`,
+  String.raw`${B}taux d.adoption(?: de l.ia)? de 68 ?%`,
+  dansLaPhrase(String.raw`${B}89 ?%`, String.raw`${B}(?:champion|referent) (?:ia|interne)${E}`),
+  String.raw`${B}ce (?:taux|chiffre) (?:monte|grimpe|atteint|passe) a 89 ?%`,
+  dansLaPhrase(String.raw`${B}selon notre experience${E}`, String.raw`[0-9] ?%`),
+  String.raw`${B}2 a 4 heures(?: de travail)? (?:hebdomadaires?|par semaine)`,
+  String.raw`${B}hebdomadaire de 2 a 4 heures`,
+  dansLaPhrase(
+    String.raw`${B}(?:nos clients|que nous (?:animons|formons|accompagnons|realisons)|${AXION} (?:constate|observe|mesure|releve|enregistre))${E}`,
+    RESULTAT,
+  ),
 ].join("|");
 
 /**

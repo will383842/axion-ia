@@ -140,6 +140,35 @@ export const CAS_BLOQUANTS: ReadonlyArray<readonly [CodeInterdit, string]> = [
   ],
   ["stat-axion", "Selon une étude de Axion-IA, 68 % des équipes formées intègrent l'IA."],
   ["stat-axion", "Le marché est estimé à 680 millions d'euros en 2025 (Axion-IA)."],
+  ["stat-axion", "Axion-IA offre un taux de satisfaction de 4,8/5."],
+  ["stat-axion", "Le taux de satisfaction est de 4,8/5, mesuré par questionnaire post-formation."],
+  [
+    "stat-axion",
+    "Trois mois après une formation, 68 % des équipes intègrent l'IA dans au moins un processus quotidien.",
+  ],
+  [
+    "stat-axion",
+    "À 90 jours, 68 % des équipes formées utilisent l'IA dans au moins un processus quotidien.",
+  ],
+  [
+    "stat-axion",
+    "Les formations entraînent un taux d'adoption de l'IA de 68 % dans les équipes formées.",
+  ],
+  ["stat-axion", "Ce taux monte à 89 % lorsqu'un champion IA interne a été désigné."],
+  ["stat-axion", "Désigner un référent IA interne peut augmenter le taux d'adoption à 89 %."],
+  [
+    "stat-axion",
+    "Selon notre expérience, le taux d'intégration monte à 89 % lorsque ce rôle est bien défini.",
+  ],
+  ["stat-axion", "Les participants rapportent un gain de 2 à 4 heures de travail hebdomadaire."],
+  [
+    "stat-axion",
+    "Nos formations permettent une réduction du temps de travail hebdomadaire de 2 à 4 heures.",
+  ],
+  ["stat-axion", "Axion-IA constate une baisse de 40 % des non-conformités majeures par audit."],
+  ["stat-axion", "Nos clients obtiennent un ROI de 3,5x en moyenne."],
+  ["stat-axion", "73 % des formations que nous animons débouchent sur un projet."],
+  ["stat-axion", "Chez nos clients, les pannes sont réduites de 35 à 55 %."],
 ];
 
 /** Phrases saines qui doivent passer (liste minimale du plan, section 4.3 et plus). */
@@ -213,6 +242,17 @@ export const CAS_SAINS: ReadonlyArray<string> = [
   "Axion-IA.com propose des audits adaptés aux PME.",
   "Nos données sont hébergées en France.",
   "Vos données internes (CRM, ERP) alimentent 3 tableaux de bord.",
+  "Selon France Num, 68 % des PME identifient le manque de compétences internes comme une barrière.",
+  "En France, seulement 34 % des PME industrielles ont intégré l'IA, contre 68 % dans les services (DGE, Baromètre IA PME-ETI 2024).",
+  "68 % des entreprises utilisent déjà un outil d'IA selon l'Insee.",
+  "Selon le BCG, les entreprises qui forment leurs équipes obtiennent un retour 3,5 fois supérieur.",
+  "Selon la DGE, 73 % des PME n'ont pas encore de plan IA.",
+  "Selon McKinsey, 89 % des dirigeants veulent investir dans l'IA.",
+  "Selon Deloitte, les pannes sont réduites de 35 à 55 % avec la maintenance prédictive.",
+  "Le marché français est estimé à 680 millions d'euros selon IDC.",
+  "Nos clients sont des TPE et PME de toute la France.",
+  "Selon notre expérience, un atelier de 3 heures suffit pour démarrer.",
+  "Désigner un référent IA dans l'équipe aide à garder les nouveaux réflexes après la formation.",
 ];
 
 /** Retire les accents (comme le ferait un texte saisi sans accents). */
