@@ -204,6 +204,11 @@ export interface GeneratorOutput {
     readonly verdicts: ReadonlyArray<VerdictAffirmation>;
     readonly sources: ReadonlyArray<{ url: string; title: string }>;
   };
+  /**
+   * AUD-L5b-5 — vérification web abandonnée APRÈS paiement, sans aucun verdict : raison. Sert
+   * seulement à ne pas la repayer à la reprise du brouillon.
+   */
+  readonly verificationWebAbandonnee?: string;
   /** F135 — Bilan de la dernière correction ciblée demandée par un relecteur. */
   readonly correctionHumaine?: {
     readonly pointsNonTraites: ReadonlyArray<string>;

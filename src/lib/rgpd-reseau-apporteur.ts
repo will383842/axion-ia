@@ -215,6 +215,12 @@ export interface ExportReseauApporteur {
     readonly presenteeLe: Date;
     /** Date du contact déclarée par l'apporteur (formulaire de déclaration). */
     readonly contactLe: Date | null;
+    /** Démenti CONFIRMÉ de cette présentation : qui le dit, noté le, confirmé le. */
+    readonly dementi?: {
+      readonly par: string;
+      readonly noteLe: Date;
+      readonly confirmeLe: Date | null;
+    };
   }>;
 }
 
@@ -332,6 +338,26 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       });
   } catch (err) {
     if (!estTableAbsente(err)) throw err;
+  }
+  // Démentis : lus pour la seule personne présentée, jamais pour l'apporteur (savoir qui l'a démenti est la donnée
+  // d'un tiers). Confirmés seulement : une saisie dont le démenti a été refusé n'en est pas un, et le statut
+  // `dementie` ne suffit pas (un manquement le pose aussi). Table ou colonne pas encore migrée : aucun champ.
+  const dementis = new Map<string, ExportReseauApporteur["presenteePar"][number]["dementi"]>();
+  if (presentee.length > 0) {
+    try {
+      const lignes = await prisma.crmReseauDementi.findMany({
+        where: { presentationId: { in: presentee.map((p) => p.id) }, confirmeLe: { not: null } },
+        select: { presentationId: true, dementiPar: true, saisiLe: true, confirmeLe: true },
+      });
+      for (const l of lignes)
+        dementis.set(l.presentationId, {
+          par: l.dementiPar,
+          noteLe: l.saisiLe,
+          confirmeLe: l.confirmeLe,
+        });
+    } catch (err) {
+      if (!estTableOuColonneAbsente(err)) throw err;
+    }
   }
   const pieces = a
     ? await prisma.pieceApporteur.findMany({
@@ -695,6 +721,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         }
       : null,
     presenteePar: presentee.map((p) => ({
+      ...(dementis.has(p.id) ? { dementi: dementis.get(p.id)! } : {}),
       entreprise: p.denomination,
       nom: decryptPii(p.personneNom) ?? "",
       prenom: coordonnees.get(p.id)?.prenom ?? null,

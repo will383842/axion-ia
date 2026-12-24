@@ -68,10 +68,42 @@ describe("rejouerDoublonSujet (contrôle réel des titres)", () => {
     expect(await rejouerDoublonSujet({ jobId: "j1", titre: TITRE })).toBeNull();
   });
 
-  it.each(["", "   ", "???"])("titre « %s » : lève sans aucune lecture", async (titre) => {
-    await expect(rejouerDoublonSujet({ jobId: "j1", titre })).rejects.toThrow("titre vide");
-    expect(h.jobFindUnique).not.toHaveBeenCalled();
-    expect(h.jobFindMany).not.toHaveBeenCalled();
-    expect(h.articleFindMany).not.toHaveBeenCalled();
+  it.each(["", "   ", "???"])(
+    "titre « %s » : aucun doublon, aucune lecture, un avertissement",
+    async (titre) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      expect(await rejouerDoublonSujet({ jobId: "j1", titre })).toBeNull();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(warn.mock.calls[0]![0] as string)).toEqual({
+        event: "porte_qualite.rejeu_titre_vide",
+        jobId: "j1",
+      });
+      expect(h.jobFindUnique).not.toHaveBeenCalled();
+      expect(h.jobFindMany).not.toHaveBeenCalled();
+      expect(h.articleFindMany).not.toHaveBeenCalled();
+      warn.mockRestore();
+    },
+  );
+
+  it("deux rafraîchissements du même article au même titre : aucun doublon", async () => {
+    h.jobFindUnique.mockResolvedValue(job({ refreshArticleId: "art-1" }));
+    h.jobFindMany.mockResolvedValue([
+      { inputPayload: { title: TITRE, refreshArticleId: "art-1" } },
+    ]);
+    expect(await rejouerDoublonSujet({ jobId: "j2", titre: TITRE })).toBeNull();
+  });
+
+  it.each([
+    ["qui rafraîchit un AUTRE article", { title: TITRE, refreshArticleId: "art-9" }],
+    ["qui n'est pas un rafraîchissement", { title: TITRE }],
+  ])("rafraîchissement contre un job en file %s : doublon", async (_nom, inputPayload) => {
+    h.jobFindUnique.mockResolvedValue(job({ refreshArticleId: "art-1" }));
+    h.jobFindMany.mockResolvedValue([{ inputPayload }]);
+    expect(await rejouerDoublonSujet({ jobId: "j2", titre: TITRE })).not.toBeNull();
+    // Mêmes jobs comparés qu'ailleurs : en file, créés avant, jamais lui-même.
+    expect(h.jobFindMany.mock.calls[0]![0].where).toMatchObject({
+      id: { not: "j2" },
+      createdAt: { lt: creeLe },
+    });
   });
 });

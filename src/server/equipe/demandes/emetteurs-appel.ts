@@ -5,6 +5,7 @@
  * régime `appel_v4`, et ne met en file qu'avec :
  *   · un `jobId` STABLE (`demande-appel-<e-mail>-<identifiant>`) : un même e-mail rejoué ne part pas deux fois ;
  *   · une charge `{ v: 1, demandeId, limiteAt, … }` que les gabarits `demande-appel-*` savent lire.
+ * `prenom` est celui de l'APPORTEUR destinataire (sa salutation), facultatif.
  * Aucune coordonnée du client (nom, e-mail, téléphone, message, besoin libre) dans une charge, un `jobId` ou un journal :
  * seul le nom de l'entreprise, déjà présent dans l'e-mail d'offre, y figure.
  *
@@ -109,12 +110,23 @@ async function nomEntreprise(submissionId: string): Promise<string> {
   return s?.companyName?.trim() || "Une entreprise";
 }
 
-async function adresseApporteur(apporteurId: string): Promise<string | null> {
+/** L'adresse de l'apporteur et la charge de sa salutation (`prenom`, omis s'il manque ou ne se lit pas). */
+async function lireApporteur(
+  apporteurId: string,
+): Promise<{ adresse: string; salut: { prenom?: string } } | null> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { email: true },
+    select: { email: true, prenom: true },
   });
-  return a ? decryptPii(a.email) : null;
+  const adresse = a ? decryptPii(a.email) : null;
+  if (!a || !adresse) return null;
+  let prenom = "";
+  try {
+    prenom = (a.prenom ? decryptPii(a.prenom) : "") ?? "";
+  } catch {
+    // Prénom illisible : « Bonjour, », l'e-mail part quand même.
+  }
+  return { adresse, salut: prenom.trim() ? { prenom: prenom.trim() } : {} };
 }
 
 const aussiResultat = (r: string): ResultatEmission =>
@@ -157,13 +169,14 @@ export async function emettreOffre(
     return "ignore";
   }
   if (l.appelEtat !== null || l.appelPrisAt !== null || l.repriseAt !== null) return "ignore";
-  const destinataire = await adresseApporteur(l.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(l.apporteurId);
+  if (!qui) return "indisponible";
   const nom = entreprise?.trim() || (await nomEntreprise(l.submissionId));
   const r = await envoyer({
     gabarit: "demande-appel-offre",
-    destinataire,
+    destinataire: qui.adresse,
     payload: charge(l.id, l.gardeJusquAt, {
+      ...qui.salut,
       entreprise: nom,
       limite: libelleLimiteAppel(l.gardeJusquAt),
       rappelSouhaite: l.rappelSouhaite,
@@ -186,12 +199,13 @@ export async function emettreCoordonnees(demandeId: string): Promise<ResultatEmi
   if (!l?.apporteurId || l.appelPrisAt === null || !l.appelJusquAt || l.repriseAt !== null) {
     return "ignore";
   }
-  const destinataire = await adresseApporteur(l.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(l.apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-coordonnees",
-    destinataire,
+    destinataire: qui.adresse,
     payload: charge(l.id, l.appelJusquAt, {
+      ...qui.salut,
       entreprise: await nomEntreprise(l.submissionId),
       limite: libelleLimiteAppel(l.appelJusquAt),
     }),
@@ -214,12 +228,13 @@ export async function emettreRappeler(
   if (!l?.apporteurId || l.appelEtat !== "essai" || !l.appelJusquAt || l.repriseAt !== null) {
     return "ignore";
   }
-  const destinataire = await adresseApporteur(l.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(l.apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-rappeler",
-    destinataire,
+    destinataire: qui.adresse,
     payload: charge(l.id, l.appelJusquAt, {
+      ...qui.salut,
       entreprise: await nomEntreprise(l.submissionId),
       limite: libelleLimiteAppel(l.appelJusquAt),
     }),
@@ -354,12 +369,13 @@ export async function emettreReservee(
 ): Promise<ResultatEmission> {
   const l = await lireLigne(demandeId);
   if (!l?.apporteurId) return "ignore";
-  const destinataire = await adresseApporteur(l.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(l.apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-reservee",
-    destinataire,
+    destinataire: qui.adresse,
     payload: charge(l.id, finReservationAt, {
+      ...qui.salut,
       entreprise: await nomEntreprise(l.submissionId),
       dateFin: libelleJour(finReservationAt),
       ...(appelFaitAt
@@ -385,12 +401,13 @@ export async function emettreAttribuee(
   if (!UUID.test(demandeId) || !(await emissionPermise(demandeId))) return "ignore";
   const l = await lireLigne(demandeId);
   if (!l) return "ignore";
-  const destinataire = await adresseApporteur(apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-attribuee",
-    destinataire,
+    destinataire: qui.adresse,
     payload: charge(l.id, l.appelJusquAt ?? l.gardeJusquAt, {
+      ...qui.salut,
       entreprise: await nomEntreprise(l.submissionId),
     }),
     entityType: "ApporteurReseau",
@@ -410,12 +427,15 @@ export const jobIdDelaiFini = (demandeId: string): string =>
 export async function emettreDelaiFini(demandeId: string): Promise<ResultatEmission> {
   const l = await lireLigne(demandeId);
   if (!l?.apporteurId || l.repriseAt === null || l.appelEtat !== "echue") return "ignore";
-  const destinataire = await adresseApporteur(l.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(l.apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-delai-fini",
-    destinataire,
-    payload: charge(l.id, l.appelJusquAt, { entreprise: await nomEntreprise(l.submissionId) }),
+    destinataire: qui.adresse,
+    payload: charge(l.id, l.appelJusquAt, {
+      ...qui.salut,
+      entreprise: await nomEntreprise(l.submissionId),
+    }),
     entityType: "ApporteurReseau",
     entityId: l.apporteurId,
     jobId: jobIdDelaiFini(l.id),
@@ -444,12 +464,13 @@ export async function emettreReponseClient(
     return "ignore";
   }
   if (l.repriseAt !== null || l.appelPrisAt === null) return "ignore";
-  const destinataire = await adresseApporteur(l.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(l.apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-reponse",
-    destinataire,
+    destinataire: qui.adresse,
     payload: charge(l.id, l.appelJusquAt ?? l.gardeJusquAt, {
+      ...qui.salut,
       entreprise: await nomEntreprise(l.submissionId),
     }),
     entityType: "ApporteurReseau",
@@ -502,12 +523,13 @@ export async function emettreRappelOffre(
   if (await dejaEnvoye(jobId)) return "deja";
   const gare = await jobIdDejaGare(jobId);
   if (gare !== false) return gare ? "deja" : "indisponible";
-  const destinataire = await adresseApporteur(l.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(l.apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-rappel-offre",
-    destinataire,
+    destinataire: qui.adresse,
     payload: charge(l.id, l.gardeJusquAt, {
+      ...qui.salut,
       entreprise: await nomEntreprise(l.submissionId),
       limite: libelleLimiteAppel(l.gardeJusquAt),
     }),
@@ -564,12 +586,13 @@ export async function emettreQuestionDeclaration(
   if (!texte || texte.length > QUESTION_MAX) return "ignore";
   const d = await lireDeclaration(appelId);
   if (!d || declarationTranchee(d.appel)) return "ignore";
-  const destinataire = await adresseApporteur(d.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(d.apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-question-declaration",
-    destinataire,
+    destinataire: qui.adresse,
     payload: charge(d.ligne.id, null, {
+      ...qui.salut,
       appelId: d.appel.id,
       dateDeclaration: libelleJour(d.appel.declareAt),
       question: texte,
@@ -597,12 +620,17 @@ export async function emettreDecisionDeclaration(
   if (!dec || dec.length > DECISION_MAX || !mot || mot.length > MOTIF_MAX) return "ignore";
   const d = await lireDeclaration(appelId);
   if (!d) return "ignore";
-  const destinataire = await adresseApporteur(d.apporteurId);
-  if (!destinataire) return "indisponible";
+  const qui = await lireApporteur(d.apporteurId);
+  if (!qui) return "indisponible";
   const r = await envoyer({
     gabarit: "demande-appel-decision-declaration",
-    destinataire,
-    payload: charge(d.ligne.id, null, { appelId: d.appel.id, decision: dec, motif: mot }),
+    destinataire: qui.adresse,
+    payload: charge(d.ligne.id, null, {
+      ...qui.salut,
+      appelId: d.appel.id,
+      decision: dec,
+      motif: mot,
+    }),
     entityType: "ApporteurReseau",
     entityId: d.apporteurId,
     jobId: jobIdDecisionDeclaration(d.appel.id),
