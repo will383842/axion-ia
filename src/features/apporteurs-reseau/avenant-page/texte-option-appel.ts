@@ -16,7 +16,7 @@
 
 import { createHash } from "node:crypto";
 
-import { avenantEnVigueur, versionNormalisee } from "../regle-attribution";
+import { avenantEnVigueur, sansAvenantGarantie, versionNormalisee } from "../regle-attribution";
 import { TEXTE_AVENANT_APPEL_V1 } from "./texte-option-appel-modele";
 
 export { TEXTE_AVENANT_APPEL_V1 };
@@ -185,7 +185,8 @@ function plusGrande(a: string, b: string): string {
 /**
  * La version du contrat en vigueur pour l'avenant d'appel à l'instant `a` : celle de la signature, ou celle
  * d'un avenant de contrat ENREGISTRÉ et déjà en vigueur (`avenantEnVigueur`), la plus haute des deux. Rend la
- * version seulement si elle est admise (2.8, 2.9, 2.11) ; sinon `null`.
+ * version seulement si elle est admise (2.8, 2.9, 2.11) ; sinon `null`. L'avenant n° 3 (2.12) est ignoré : il ne
+ * change que le paragraphe « Garantie » et ne retire pas le droit à cet avenant.
  */
 export function versionContratPourAvenantAppel(
   signature: unknown,
@@ -193,7 +194,7 @@ export function versionContratPourAvenantAppel(
   a: Date,
 ): string | null {
   const signee = versionDeSignature(signature);
-  const enVigueur = avenantEnVigueur(avenantsContrat, a);
+  const enVigueur = avenantEnVigueur(sansAvenantGarantie(avenantsContrat), a);
   const cible = enVigueur === null ? null : versionNormalisee(versionCibleDe(enVigueur));
   const retenue = signee && cible ? plusGrande(signee, cible) : (signee ?? cible);
   return retenue && VERSIONS_CONTRAT_AVENANT_APPEL.includes(retenue) ? retenue : null;

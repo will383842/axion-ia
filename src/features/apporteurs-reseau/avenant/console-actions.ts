@@ -27,6 +27,7 @@ import {
   type RetourAvenant,
 } from "./console";
 import { contrat2_11Actif } from "../interrupteur-contrat-2-11";
+import { contrat2_12Actif } from "../interrupteur-contrat-2-12";
 import { erreurNeutre } from "../nom-erreur-neutre";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -92,13 +93,13 @@ export async function apercuAvenantAction(input: {
   }
 }
 
-/** `numero` : 1 ou 2 (contrat 2.11 allumé), sinon ignoré ; toute autre valeur venue du navigateur : refusée. */
-function numeroValide(numero: unknown): numero is 1 | 2 | undefined {
-  return numero === undefined || numero === 1 || numero === 2;
+/** `numero` : 1, 2 ou 3 (contrats allumés), sinon ignoré ; toute autre valeur venue du navigateur : refusée. */
+function numeroValide(numero: unknown): numero is 1 | 2 | 3 | undefined {
+  return numero === undefined || numero === 1 || numero === 2 || numero === 3;
 }
 
 export async function apercuTousEligiblesAction(
-  numero?: 1 | 2,
+  numero?: 1 | 2 | 3,
 ): Promise<
   | { ok: true; eligibles: Array<{ id: string; nom: string; versionSignee: string }> }
   | { ok: false; message: string }
@@ -106,7 +107,7 @@ export async function apercuTousEligiblesAction(
   const a = await acteur();
   if ("erreur" in a) return { ok: false, message: a.erreur };
   if (!numeroValide(numero)) return { ok: false, message: "Avenant inconnu." };
-  if (numero !== undefined && !contrat2_11Actif())
+  if ((numero !== undefined && !contrat2_11Actif()) || (numero === 3 && !contrat2_12Actif()))
     return { ok: false, message: MESSAGE_VERSION_CHANGEE };
   try {
     return {
@@ -122,7 +123,7 @@ export async function apercuTousEligiblesAction(
 }
 
 export async function proposerAvenantATousAction(
-  numero?: 1 | 2,
+  numero?: 1 | 2 | 3,
 ): Promise<
   { ok: true; proposes: number; enEchec: number; message: string } | { ok: false; message: string }
 > {
