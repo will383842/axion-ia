@@ -32,7 +32,6 @@
 
 import type { ContentType } from "../../../../prisma/generated/client";
 import type { Generator } from "./types";
-import { verificationWebActive } from "../fact-check/verification-web-elargie";
 import { blogArticleGenerator } from "./blog-article";
 import { blogFromRssGenerator } from "./blog-from-rss";
 import { blogFromKeywordsGenerator } from "./blog-from-keywords";
@@ -90,28 +89,7 @@ export function getGenerator(contentType: ContentType): Generator {
   if (!gen) {
     throw new Error(`No generator registered for ContentType '${contentType}'`);
   }
-  // AUD-L5b-2 — réglage éteint (défaut) : le même objet, rien ne change.
-  if (!verificationWebActive(contentType)) return gen;
-  return avecVerificationWeb(gen);
-}
-
-function avecVerificationWeb(gen: Generator): Generator {
-  return {
-    contentType: gen.contentType,
-    async generate(input) {
-      const sortie = await gen.generate(input);
-      try {
-        const { verifierSortie } = await import("../fact-check/verification-web-elargie");
-        return await verifierSortie(sortie, {
-          jobId: input.jobId,
-          contentType: input.contentType,
-        });
-      } catch {
-        // La vérification ne fait jamais échouer la rédaction déjà payée.
-        return sortie;
-      }
-    },
-  };
+  return gen;
 }
 
 /**

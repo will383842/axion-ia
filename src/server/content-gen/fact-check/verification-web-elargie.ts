@@ -11,7 +11,11 @@
  * journal ne sont chargés qu'à la vérification.
  */
 
-import { extractClaimsComplet } from "./claims-extractor";
+import {
+  extractClaimsComplet,
+  retirerSectionSourcesPlateforme,
+  splitSentences,
+} from "./claims-extractor";
 import { factCheckClaudeActif, type EnvFactCheck } from "./fact-check-claude-drapeau";
 import { PLAFOND_CONTENU_USD, TYPES_VERIFICATION_WEB } from "../providers/types-claude";
 import type { DependancesFactCheck, VerdictAffirmation } from "../clients/claude-search";
@@ -21,6 +25,8 @@ export { PLAFOND_CONTENU_USD, TYPES_VERIFICATION_WEB };
 
 /** Lots de vérification par contenu (12 affirmations chacun), appelés en série. */
 export const MAX_LOTS = 2;
+/** Temps de job restant sous lequel aucun lot n'est lancé (un appel peut durer 5 min). */
+const TEMPS_MINIMAL_PAR_LOT_MS = 420_000;
 
 export function verificationWebActive(type: string, env: EnvFactCheck = process.env): boolean {
   return (
@@ -33,6 +39,8 @@ export function verificationWebActive(type: string, env: EnvFactCheck = process.
 }
 
 export interface DependancesVerificationWeb extends DependancesFactCheck {
+  /** Temps restant au job, en millisecondes. Absent = non borné. */
+  readonly tempsRestantMs?: () => number;
   readonly journaliser?: (
     jobId: string,
     message: string,
@@ -43,14 +51,83 @@ export interface DependancesVerificationWeb extends DependancesFactCheck {
 const message = (err: unknown): string =>
   (err instanceof Error ? err.message : String(err)).slice(0, 300);
 
-/** Phrases à vérifier : corps, réponse directe et FAQ, dédoublonnées. */
+/** Longueur au-delà de laquelle l'extracteur partagé tronque une phrase : on coupe avant. */
+const MAX_PHRASE = 280;
+
+const BALISES_DE_BLOC =
+  /<\/?(?:address|article|aside|blockquote|br|caption|dd|div|dl|dt|figcaption|figure|h[1-6]|hr|li|ol|p|pre|section|table|tbody|tfoot|thead|tr|ul)\b[^>]*>/gi;
+
+const sansBalises = (html: string): string =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Chaque ligne de tableau devient « en-tête : valeur ; … », lisible hors du tableau. */
+function lignesDeTableau(interieur: string): string {
+  let enTetes: string[] = [];
+  const phrases: string[] = [];
+  for (const [, ligne = ""] of interieur.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cellules = [...ligne.matchAll(/<(t[hd])\b[^>]*>([\s\S]*?)<\/\1>/gi)];
+    const textes = cellules.map((c) => sansBalises(c[2] ?? ""));
+    if (enTetes.length === 0 && cellules.every((c) => c[1]?.toLowerCase() === "th")) {
+      enTetes = textes;
+      // La ligne d'en-têtes peut porter elle-même un fait.
+      phrases.push(textes.join(" ; "));
+      continue;
+    }
+    phrases.push(
+      textes
+        .map((t, i) => (enTetes[i] ? `${enTetes[i]} : ${t}` : t))
+        .filter(Boolean)
+        .join(" ; "),
+    );
+  }
+  const legende = /<caption\b[^>]*>([\s\S]*?)<\/caption>/i.exec(interieur)?.[1] ?? "";
+  return [legende, ...phrases].map((p) => `<p>${p}</p>`).join("");
+}
+
+/** Position de coupe d'une phrase trop longue, sans jamais séparer un nombre (« 1 200 EUR »). */
+function positionDeCoupe(phrase: string): number {
+  const debut = phrase.slice(0, MAX_PHRASE);
+  let coupe = -1;
+  for (const m of debut.matchAll(/[;,:](?= )/g)) coupe = m.index + 1;
+  if (coupe > 0) return coupe;
+  const espaces = [...phrase.matchAll(/(?<!\d) (?!\d)/g)].map((m) => m.index);
+  return espaces.filter((i) => i <= MAX_PHRASE).pop() ?? espaces[0] ?? -1;
+}
+
+function morceaux(phrase: string): string[] {
+  const sortie: string[] = [];
+  let reste = phrase;
+  while (reste.length > MAX_PHRASE) {
+    const coupe = positionDeCoupe(reste);
+    if (coupe <= 0) break;
+    sortie.push(reste.slice(0, coupe).trim());
+    reste = reste.slice(coupe).trim();
+  }
+  sortie.push(reste);
+  return sortie;
+}
+
+/** Phrases à vérifier, champ par champ puis bloc par bloc, dédoublonnées. */
 function affirmationsDe(output: GeneratorOutput): string[] {
+  const corps = retirerSectionSourcesPlateforme(output.bodyHtml ?? "").replace(
+    /<table\b[^>]*>([\s\S]*?)<\/table>/gi,
+    (_, interieur: string) => lignesDeTableau(interieur),
+  );
   const parties = [
-    output.bodyHtml,
+    output.title,
+    output.metaTitle,
+    output.metaDescription,
     output.directAnswer,
+    output.keyTakeaway,
+    output.expertQuote?.text,
+    ...corps.split(BALISES_DE_BLOC),
     ...output.faq.flatMap((f) => [f.question, f.answer]),
   ];
-  return [...new Set(parties.flatMap((p) => extractClaimsComplet(p ?? "").map((c) => c.sentence)))];
+  const phrases = parties.flatMap((p) => splitSentences(p ?? "").flatMap(morceaux));
+  return [...new Set(phrases.filter((p) => extractClaimsComplet(p).length > 0))];
 }
 
 /** Ne lève JAMAIS. */
@@ -64,6 +141,7 @@ export async function verifierSortie(
   let coutUsd = 0;
   let total = 0;
   let raison: string | undefined;
+  let sansVerdict = 0;
   try {
     const affirmations = affirmationsDe(output);
     total = affirmations.length;
@@ -79,6 +157,10 @@ export async function verifierSortie(
           });
         });
       for (let lot = 0; lot < MAX_LOTS && lot * MAX_AFFIRMATIONS < total; lot++) {
+        if (deps.tempsRestantMs && deps.tempsRestantMs() < TEMPS_MINIMAL_PAR_LOT_MS) {
+          raison = "délai insuffisant";
+          break;
+        }
         let solde: number | undefined;
         try {
           const r = await verifierAffirmationsAvecClaude(
@@ -103,6 +185,12 @@ export async function verifierSortie(
             },
           );
           coutUsd += r.coutUsd;
+          // Aucun verdict lisible dans tout le lot : on s'arrête, sans rien tenir pour lu.
+          if ((r.sansVerdict ?? 0) >= r.verdicts.length) {
+            raison = "réponse du modèle sans verdict exploitable";
+            break;
+          }
+          sansVerdict += r.sansVerdict ?? 0;
           verdicts.push(...r.verdicts);
           for (const s of r.sources) sources.set(s.url, s.title);
         } catch (err) {
@@ -111,6 +199,9 @@ export async function verifierSortie(
           raison = message(err);
           break;
         }
+      }
+      if (!raison && sansVerdict > 0) {
+        raison = `${sansVerdict} affirmation(s) sans verdict dans la réponse du modèle`;
       }
       if (!raison && verdicts.length < total) {
         raison = `${total - verdicts.length} affirmation(s) au-delà des ${MAX_LOTS} lots`;

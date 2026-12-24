@@ -4,6 +4,7 @@
 // le fait :
 //   - famille A : jamais de lien d'opposition (une facture, un lien de
 //     connexion ne se « désabonnent » pas) ;
+//   - alertes internes (à l'équipe) : jamais de lien (S11) ;
 //   - familles B, C, D : le lien est là, il porte un jeton VALIDE pour ce
 //     destinataire, et il tient dans le budget de liens du régime ;
 //   - la famille est estampillée dans le HTML (`data-famille`), c'est ce que
@@ -14,6 +15,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 
 import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES, familleDuHtml } from "./index";
 import { REGIME_FAMILLE } from "./_layout";
+import { famille2027 } from "../v2027/familles";
 import { PAYLOAD_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import { lireJetonOpposition } from "@/server/email/opposition-jeton";
 
@@ -43,6 +45,11 @@ describe("lien d'opposition — 44 gabarits rendus avec un destinataire", () => 
       expect(familleDuHtml(html)).toBe(famille);
 
       const lien = lienOpposition(html);
+      // S11 : les alertes internes partent à l'équipe, jamais à une personne extérieure.
+      if (famille2027(name) === "alertes") {
+        expect(lien, `${name} (alerte interne) : aucun lien d'opposition`).toBeNull();
+        return;
+      }
       if (famille === "A") {
         expect(lien, `${name} (A) ne doit porter aucun lien d'opposition`).toBeNull();
         return;

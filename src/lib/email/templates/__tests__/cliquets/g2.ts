@@ -97,7 +97,7 @@ export const GROUPE_G2 = {
       `questionnaire-avant-audit-confirmation`,
     ],
     repondezDansLeCorps: ["rdv-salon-confirme", "rdv-salon-rappel-j2", "rdv-salon-rappel-j1"],
-    delaiEnDur: ["roi-report", "rappel-confirme", "chatbot-demande-transmise"],
+    delaiEnDur: ["roi-report"],
     valeurTechnique: [],
     vocabulaire: ["newsletter-confirm-optin"],
   },

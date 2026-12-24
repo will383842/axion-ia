@@ -12,7 +12,12 @@ export interface NombreTrouve {
 }
 
 export function nombresDe(texte: string): NombreTrouve[] {
-  const sortie: NombreTrouve[] = [];
+  return nombresSitues(texte).map(({ position: _position, ...nombre }) => nombre);
+}
+
+/** Comme `nombresDe`, avec la position de chaque nombre dans le texte normalisé (NFKC). */
+export function nombresSitues(texte: string): (NombreTrouve & { readonly position: number })[] {
+  const sortie: (NombreTrouve & { position: number })[] = [];
   // Chiffres non ASCII (pleine chasse, arabes-indiens, fractions) : NFKC, puis tout \p{Nd} restant
   // devient un nombre inconnu du dossier (échec fermé), jamais un chiffre ignoré.
   texte = texte.normalize("NFKC").replace(/(?![0-9])\p{Nd}/gu, "9");
@@ -33,6 +38,7 @@ export function nombresDe(texte: string): NombreTrouve[] {
       ) ||
       /\bsur\s*$/i.test(avant);
     sortie.push({
+      position: m.index ?? 0,
       cle: `${dec ? `${entier}.${dec}` : entier}${unite}`,
       valeur,
       notable: unite !== "" || dec !== undefined || valeur > 10 || statistique,
@@ -43,6 +49,7 @@ export function nombresDe(texte: string): NombreTrouve[] {
   // Statistiques écrites en lettres : « huit PME sur dix », « la moitié », « 12 pour cent ».
   for (const m of texte.matchAll(RE_LETTRES)) {
     sortie.push({
+      position: m.index ?? 0,
       cle: `txt:${m[0].toLowerCase().replace(/\s+/g, " ").trim()}`,
       valeur: 0,
       notable: true,

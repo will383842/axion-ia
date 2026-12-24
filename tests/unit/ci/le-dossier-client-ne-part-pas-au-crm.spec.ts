@@ -270,6 +270,14 @@ function horsExceptionReseau(texte: string): string[] {
   return fautes;
 }
 
+/**
+ * TROISIÈME EXCEPTION (CRM12) : le retour « opposition réseau » du CRM vérifie que l'apporteur
+ * désigné existe. Sens ENTRANT : rien ne part. Une seule forme admise, l'identifiant seul, une fois.
+ */
+const FICHIER_DU_RETOUR_RESEAU = "src/server/crm-sync/retour-reseau.ts";
+const LECTURE_DU_RETOUR_RESEAU =
+  /\.apporteurReseau\.findUnique\(\{\s*where: \{ id: m\.apporteurId \},\s*select: \{ id: true \},\s*\}\)/;
+
 const IMPORT_CRM =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`][^"'`]*server\/crm-sync(?:\/[^"'`]*)?["'`]/;
 
@@ -315,6 +323,7 @@ describe("le dossier client ne part pas au CRM", () => {
           f !== FICHIER_DES_DECLARATIONS &&
           f !== FICHIER_DES_VENTES &&
           f !== FICHIER_DES_INDICATEURS &&
+          f !== FICHIER_DU_RETOUR_RESEAU &&
           f !== FICHIER_DES_DEMENTIS,
       )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
@@ -389,6 +398,18 @@ describe("le dossier client ne part pas au CRM", () => {
     const sqlBrut = /\$(?:queryRaw|executeRaw)/;
     expect(sqlBrut.test(source)).toBe(false);
     expect(sqlBrut.test("await prisma.$queryRaw`SELECT 1`")).toBe(true);
+  });
+
+  it("l'exception du retour réseau : l'identifiant seul, sous une forme exacte", () => {
+    const source = sansCommentaires(lire(FICHIER_DU_RETOUR_RESEAU));
+    expect(LECTURE_DU_RETOUR_RESEAU.test(source)).toBe(true);
+    expect(lectureDuDossier().test(source.replace(LECTURE_DU_RETOUR_RESEAU, ";"))).toBe(false);
+    const bon =
+      "prisma.apporteurReseau.findUnique({ where: { id: m.apporteurId }, select: { id: true }, })";
+    expect(LECTURE_DU_RETOUR_RESEAU.test(bon)).toBe(true);
+    expect(LECTURE_DU_RETOUR_RESEAU.test(bon.replace("id: true }", "id: true, iban: true }"))).toBe(
+      false,
+    );
   });
 
   it("l'exception des ventes : deux lectures de la fiche, figées mot pour mot", () => {

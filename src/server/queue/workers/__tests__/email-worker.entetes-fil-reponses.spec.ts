@@ -208,6 +208,7 @@ vi.mock("@/server/email/email-log", () => ({
 }));
 
 import { startEmailWorker } from "../email-worker";
+import { lireJetonOpposition } from "@/server/email/opposition-jeton";
 
 type Processeur = (job: Record<string, unknown>, token?: string) => Promise<void>;
 function processeur(): Processeur {
@@ -394,5 +395,24 @@ describe("L4f : en-têtes de fil", () => {
     expect(iVerrou).toBeGreaterThan(0);
     expect(iFil).toBeGreaterThan(iVerrou);
     expect(iEnvoi).toBeGreaterThan(iFil);
+  });
+});
+
+describe("S2-S1 : en-tête de désabonnement accordé au corps d'une réponse écrite à la main", () => {
+  const LIEN = '<p><a href="https://axion-ia.com/api/unsubscribe?token=op1.a.b">Stop</a></p>';
+
+  it.each(GABARITS)(
+    "$template : lien dans le corps → en-tête au jeton du destinataire",
+    async (g) => {
+      poser(g, { bodyHtml: LIEN });
+      await processeur()(job(g));
+      expect(lireJetonOpposition(String(appel()["unsubscribeToken"]))).toBe("nadia@exemple.fr");
+    },
+  );
+
+  it.each(GABARITS)("$template : aucun lien → aucun en-tête", async (g) => {
+    poser(g);
+    await processeur()(job(g));
+    expect(appel()).not.toHaveProperty("unsubscribeToken");
   });
 });
