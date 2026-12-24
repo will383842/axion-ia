@@ -13,6 +13,13 @@ import { prisma } from "@/lib/prisma";
 /** Chemins par requête (un plan peut en compter 45 000 ; Postgres borne le nombre de paramètres). */
 export const TAILLE_LOT_LECTURE = 5_000;
 
+/**
+ * Accueil du blog : sa liste « Derniers articles » est exclue de l'empreinte (bloc tournant), donc une
+ * parution ne change pas la date relevée. La plus récente des deux dates est servie (le repli est la date du
+ * dernier article paru).
+ */
+const LISTES_HORS_EMPREINTE: ReadonlySet<string> = new Set(["/fr/blog"]);
+
 type Env = Readonly<Record<string, string | undefined>>;
 
 /** Date réelle de la page, sinon `repli` tel quel. */
@@ -66,7 +73,16 @@ export async function lecteurLastmod(
     );
     return REPLI_SEUL;
   }
-  return (url, repli) => dates.get(cheminDuPlan(url) ?? "") ?? repli;
+  return (url, repli) => {
+    const chemin = cheminDuPlan(url) ?? "";
+    const reelle = dates.get(chemin);
+    if (reelle === undefined) return repli;
+    if (LISTES_HORS_EMPREINTE.has(chemin) && (repli instanceof Date || typeof repli === "string")) {
+      const t = new Date(repli).getTime();
+      if (t > reelle.getTime() && t <= maintenant) return repli;
+    }
+    return reelle;
+  };
 }
 
 /** Applique les dates réelles à un plan `MetadataRoute.Sitemap`. Éteint : le tableau reçu, inchangé. */

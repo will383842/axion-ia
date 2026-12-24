@@ -28,6 +28,21 @@ function lireBlocsJsonLd(html: string): string[] {
   ].map((m) => m[1] ?? "");
 }
 
+/**
+ * Note la date d'une page au plan. Une page peut figurer dans plusieurs plans (pages, images) : la date la
+ * plus récente est gardée, et un plan sans date (images) n'efface jamais celle d'un autre.
+ */
+export function noterAuPlan(
+  plan: Map<string, string | null>,
+  chemin: string,
+  lastmod: string | null,
+): void {
+  const connue = plan.get(chemin) ?? null;
+  const t = (d: string | null) => (d === null ? NaN : Date.parse(d));
+  const garder = connue !== null && !(t(lastmod) > t(connue) || Number.isNaN(t(connue)));
+  plan.set(chemin, garder ? connue : (lastmod ?? connue));
+}
+
 export function controlerPage(
   url: string,
   html: string,

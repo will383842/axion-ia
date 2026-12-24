@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { REFONTE } from "@/lib/refonte/pages";
-import { comparerPages, controlerPage, lireEtatSeo } from "../controle";
+import { comparerPages, controlerPage, lireEtatSeo, noterAuPlan } from "../controle";
 
 const URL_PAGE = "https://axion-ia.com/fr/tarifs";
 const page = (tete: string, corps = "<h1>Tarifs</h1>") =>
@@ -130,5 +130,23 @@ describe("comparaison avant / après", () => {
     const r = comparerPages([entree(etat(AVANT, graphe), panne)]);
     expect(r.nonComparees[0]?.motif).toBe("après : HTTP 503");
     expect(r.aPurgerEtSignaler).toEqual([]);
+  });
+});
+
+describe("date d'une page présente dans plusieurs plans", () => {
+  const A = "2026-12-01T00:00:00.000Z";
+  const B = "2026-12-10";
+  it.each([
+    ["plan de pages puis plan d'images sans date", [A, null], A],
+    ["plan d'images d'abord", [null, A], A],
+    ["deux dates : la plus récente, dans les deux ordres", [B, A], B],
+    ["deux dates, ordre inverse", [A, B], B],
+    ["date illisible : elle n'écrase pas une date lisible", [A, "bientôt"], A],
+    ["jamais datée", [null, null], null],
+  ])("%s", (_nom, dates, attendu) => {
+    const plan = new Map<string, string | null>();
+    for (const d of dates) noterAuPlan(plan, "/fr/services/a", d);
+    expect(plan.get("/fr/services/a")).toBe(attendu);
+    expect(plan.has("/fr/services/a")).toBe(true);
   });
 });

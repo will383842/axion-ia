@@ -16,6 +16,7 @@ import {
   comparerPages,
   controlerPage,
   lireEtatSeo,
+  noterAuPlan,
 } from "../../src/server/seo-pilotage/refonte/controle";
 
 /** Les pages et le plan du site d'un serveur. */
@@ -40,7 +41,11 @@ async function ouvrir(base: string) {
       const loc = locs(bloc)[0];
       if (loc) {
         origine = new URL(loc).origin;
-        plan.set(new URL(loc).pathname, /<lastmod>([^<]+)<\/lastmod>/.exec(bloc)?.[1] ?? null);
+        noterAuPlan(
+          plan,
+          new URL(loc).pathname,
+          /<lastmod>([^<]+)<\/lastmod>/.exec(bloc)?.[1] ?? null,
+        );
       }
     }
   }

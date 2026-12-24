@@ -82,6 +82,33 @@ describe("lecteurLastmod · allumé", () => {
   });
 });
 
+describe("lecteurLastmod · accueil du blog", () => {
+  const BLOG = `${BASE}/fr/blog`;
+  const AVANT = new Date("2026-12-14T00:00:00.000Z");
+  const PARUTION = new Date("2026-12-20T08:00:00.000Z");
+  const FUTUR = new Date(MAINTENANT.getTime() + 1);
+  beforeEach(() => {
+    m.lire.mockResolvedValue([
+      { chemin: "/fr/blog", modifieeLe: REELLE },
+      { chemin: "/fr/a", modifieeLe: REELLE },
+    ]);
+  });
+
+  it("un article paru après la date relevée fait avancer la date", async () => {
+    expect((await lecteur(ALLUME, [BLOG]))(BLOG, PARUTION)).toBe(PARUTION);
+  });
+
+  it("date relevée plus récente, repli absent, futur ou illisible : la date relevée", async () => {
+    const lastmodPour = await lecteur(ALLUME, [BLOG]);
+    for (const repli of [AVANT, undefined, FUTUR, "bientôt"])
+      expect(lastmodPour(BLOG, repli)).toEqual(REELLE);
+  });
+
+  it("les autres pages gardent la seule date relevée", async () => {
+    expect((await lecteur(ALLUME, [A]))(A, PARUTION)).toEqual(REELLE);
+  });
+});
+
 describe("clé et écriture", () => {
   it("même clé que le relevé des empreintes : chemin + requête, 1 000 caractères au plus", () => {
     expect(cheminDuPlan(`${BASE}/fr/é?a=1#x`)).toBe("/fr/%C3%A9?a=1");
