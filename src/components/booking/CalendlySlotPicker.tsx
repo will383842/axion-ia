@@ -348,7 +348,7 @@ export function CalendlySlotPicker({
         {/* ── Le calendrier ──────────────────────────────────────────── */}
         {/* Au téléphone : jours de 44 px. Sept cases font 308 px ; la boîte en fait 320 au
             moins, d'où la marge de 4 px sous `sm`. À partir de `md`, la colonne (17rem) est
-            trop étroite pour des cases de 44 px : elles restent à 40. */}
+            trop étroite pour des cases de 44 px : elles gardent leur taille d'avant. */}
         <div className="border-border shrink-0 px-1 py-4 sm:px-4 md:min-h-0 md:overflow-y-auto md:border-r">
           {months.map((month) => (
             <div key={`${month.y}-${month.m}`} className="mb-5 last:mb-0">
@@ -395,7 +395,7 @@ export function CalendlySlotPicker({
                             ? `${libelle} — ${day.slots.length} créneaux disponibles`
                             : `${libelle} — ${day.slots.length} slots available`
                         }
-                        className="bg-terracotta/10 text-terracotta hover:bg-terracotta hover:text-mocha-fg focus-visible:ring-terracotta flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none md:h-10 md:w-10"
+                        className="bg-terracotta/10 text-terracotta hover:bg-terracotta hover:text-mocha-fg focus-visible:ring-terracotta flex h-11 w-11 items-center justify-center rounded-full text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none md:h-10 md:w-10"
                       >
                         {cell.d}
                       </a>
