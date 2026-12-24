@@ -5,6 +5,7 @@
 // agrégée (évite le « données factices »). L'AggregateRating est NICHÉ sur l'entité
 // notée (Organization / Service / Course) — forme correcte schema.org.
 
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import "server-only";
 import { buildReviewJsonLd, SITE_URL } from "@/lib/seo";
 import { AGGREGATE_MIN_COUNT } from "@/lib/reviews/config";
@@ -23,7 +24,7 @@ export function reviewToJsonLd(r: PublicReview) {
     authorName: reviewAuthorName(r),
     ratingValue: r.rating,
     reviewBody: r.comment,
-    itemReviewed: { type: "Organization", name: "Axion-IA" },
+    itemReviewed: { type: "Organization", name: NOM_ENTITE_JSONLD },
     datePublished: datePublicationAffichee(r).toISOString(),
   });
 }
@@ -48,7 +49,7 @@ export function orgAggregateJsonLd(agg: AggregateRatingData | null) {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
-    name: "Axion-IA",
+    name: NOM_ENTITE_JSONLD,
     aggregateRating: ar,
   } as const;
 }
