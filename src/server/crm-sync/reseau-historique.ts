@@ -1,0 +1,340 @@
+/**
+ * HISTORIQUE d'attribution envoyé au CRM. ÉTEINT par défaut. Aucun effet sur la commission.
+ *
+ * Un événement par état atteint par une déclaration (`etatsDe`), déduit des dates des lignes. Il est
+ * écrit dans la file d'envoi `crm_sync_outbox` sous un identifiant DÉTERMINISTE
+ * (déclaration, étape) : une étape n'est mise en file qu'une fois et son contenu n'est plus jamais
+ * réécrit, même si une date change ensuite sur la ligne. Le balayage de la file l'envoie ; le
+ * drapeau et la mise à l'écart de l'apporteur sont relus juste avant (`emit.ts`).
+ *
+ * Contenu fermé : SIREN, SIRET éventuel, état, date avec heure, référence d'apporteur. Ni nom, ni
+ * coordonnée, ni besoin, ni note, ni montant.
+ *
+ * Au plus `PLAFOND_HISTORIQUE` lignes par passage, et aucune quand la file attend déjà : les autres
+ * événements ne sont pas retardés. Ne lève JAMAIS. Journal et alertes : compteurs et codes.
+ *
+ * ⚠️ Destiné au WORKER : aucun `server-only`, même indirect.
+ */
+
+import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
+import { AVANT_2_6 } from "@/features/apporteurs-reseau/etablissement-presentation";
+import { prisma } from "@/lib/prisma";
+
+import { alertCrmSync } from "./alerts";
+import {
+  EVENEMENT_HISTORIQUE,
+  dateHistoriqueDepuis,
+  isCrmSyncReseauHistoriqueEnabled,
+} from "./config";
+import { eventIdDeterministe } from "./event-id";
+import { lireOccupees, lireRetenues, type Reservation } from "./reseau-abstention";
+import { OppositionsIllisibles, lireEcartes } from "./reseau-apporteur";
+
+export const PLAFOND_HISTORIQUE = 20;
+/** Lignes en attente dans la file au-delà desquelles l'historique n'ajoute plus rien. */
+export const FILE_MAX_HISTORIQUE = 40;
+const PAGE = 500;
+
+export type Etape =
+  | "declaree"
+  | "reservee"
+  | "validee"
+  | "etendue"
+  | "forcee"
+  | "echue-reservation"
+  | "echue-protection";
+
+export interface EtatAtteint {
+  /** Nom de l'étape : entre dans l'identifiant de l'événement. */
+  etape: Etape;
+  etat: "declaree" | "reservee" | "validee" | "etendue" | "forcee" | "echue";
+  le: Date;
+  siret?: string;
+}
+
+export interface PresentationHistorique {
+  siren: string;
+  statut: string;
+  recueAt: Date;
+  confirmeeAt: Date | null;
+  protegeeJusquAt: Date | null;
+  reservation: {
+    reserveeJusquAt: Date;
+    echueAt: Date | null;
+    valideeAt: Date | null;
+    retenue: boolean;
+  } | null;
+  etablissement: { siret: string; entreprise: boolean; etendueAt: Date | null } | null;
+  /** Née d'une affectation forcée. */
+  forcee: boolean;
+}
+
+/** Les états atteints, d'après la ligne. L'appelant écarte les dates à venir. */
+export function etatsDe(p: PresentationHistorique): EtatAtteint[] {
+  if (p.statut === "deja_connue" || p.statut === "hors_champ") return [];
+  const e = p.etablissement;
+  const r = p.reservation;
+  const etats: EtatAtteint[] = [];
+  const ajouter = (etape: Etape, etat: EtatAtteint["etat"], le: Date | null) => {
+    if (!le) return;
+    // Le SIRET vaut pour ce qui est daté AVANT l'extension à toute l'entreprise : le contenu reste
+    // le même que l'événement parte avant ou après elle. L'extension elle-même n'en porte pas.
+    const vise =
+      !!e &&
+      etape !== "etendue" &&
+      /^\d{14}$/.test(e.siret) &&
+      e.siret.startsWith(p.siren) &&
+      (e.etendueAt ? le < e.etendueAt : !e.entreprise);
+    etats.push({ etape, etat, le, ...(vise ? { siret: e.siret } : {}) });
+  };
+
+  if (p.forcee) ajouter("forcee", "forcee", p.recueAt);
+  else {
+    ajouter("declaree", "declaree", p.recueAt);
+    ajouter("reservee", "reservee", p.recueAt);
+  }
+  // Démentie : rien de plus que la déclaration (le démenti part par son propre canal).
+  if (p.statut === "dementie") return etats;
+
+  if (!p.forcee && p.confirmeeAt) {
+    // Rattrapage après échéance : la validation est datée du jour où elle est constatée.
+    ajouter("validee", "validee", r?.echueAt && r.valideeAt ? r.valideeAt : p.confirmeeAt);
+  }
+  if (e?.etendueAt) ajouter("etendue", "etendue", e.etendueAt);
+  if (p.statut !== "terminee") return etats;
+  if (p.confirmeeAt) {
+    ajouter("echue-protection", "echue", p.protegeeJusquAt ?? r?.reserveeJusquAt ?? null);
+  } else if (!p.forcee && r && !r.valideeAt && r.reserveeJusquAt >= p.recueAt) {
+    ajouter("echue-reservation", "echue", r.retenue && r.echueAt ? r.echueAt : r.reserveeJusquAt);
+  }
+  return etats;
+}
+
+export const eventIdHistorique = (presentationId: string, etape: Etape) =>
+  eventIdDeterministe(`reseau-historique:${presentationId}:${etape}`);
+
+export interface BilanHistorique {
+  /** Lignes mises en file. */
+  ecrites: number;
+  /** Code de l'arrêt du passage, ou `null`. */
+  arret: string | null;
+}
+
+/** Une page de présentations : met en file au plus `places` événements. Rend le nombre écrit. */
+async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): Promise<number> {
+  const ids = lignes.map((l) => l.id);
+  const apporteurs = [...new Set(lignes.map((l) => l.apporteurId))];
+  // La photo de l'apporteur doit être connue du CRM, et non refusée depuis (comme les déclarations).
+  const photos = await prisma.crmReseauSynchro.findMany({
+    where: {
+      apporteurId: { in: apporteurs },
+      acquitteLe: { not: null },
+      OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
+    },
+    select: { apporteurId: true },
+  });
+  const connus = new Set(photos.map((p) => p.apporteurId));
+  const ecartes = await lireEcartes(apporteurs);
+  const horsEssai = await idsApporteursHorsEssai(apporteurs);
+  const etablissements = new Map(
+    (
+      await prisma.presentationEtablissement.findMany({
+        where: { presentationId: { in: ids } },
+        select: { presentationId: true, siret: true, entreprise: true, etendueAt: true },
+      })
+    ).map((e) => [e.presentationId, e]),
+  );
+  const reservations = new Map<string, Reservation>(
+    (
+      await prisma.presentationReservation.findMany({
+        where: { presentationId: { in: ids } },
+        select: {
+          presentationId: true,
+          reserveeJusquAt: true,
+          echueAt: true,
+          valideeAt: true,
+          rendezVousPrisAt: true,
+        },
+      })
+    ).map((r) => [r.presentationId, r]),
+  );
+  const retenues = await lireRetenues(lignes, reservations);
+  const forcees = new Set(
+    (
+      await prisma.apporteurAffectationForcee.findMany({
+        where: { presentationId: { in: ids } },
+        select: { presentationId: true },
+      })
+    ).map((f) => f.presentationId),
+  );
+  const enAttente = new Set(
+    (
+      await prisma.declarationEnAttente.findMany({
+        where: { presentationId: { in: ids }, statut: { in: ["en_attente", "informee"] } },
+        select: { presentationId: true },
+      })
+    ).map((f) => f.presentationId),
+  );
+  // Sans réponse encore, sur une entreprise qu'un autre occupe : rien n'est réservé.
+  const occupees = await lireOccupees(
+    lignes.filter((l) => l.statut === "reservee" && !l.contactEnvoyeAt && !forcees.has(l.id)),
+    new Map(
+      [...etablissements].map(([id, e]) => [
+        id,
+        { siret: e.siret, entreprise: e.entreprise, exclus: AVANT_2_6.exclus },
+      ]),
+    ),
+  );
+
+  const prevus = lignes.flatMap((l) => {
+    if (!connus.has(l.apporteurId) || ecartes.has(l.apporteurId)) return [];
+    if (!horsEssai.has(l.apporteurId) || l.apporteur.siren === l.siren) return [];
+    if (!/^\d{9}$/.test(l.siren) || enAttente.has(l.id) || occupees.has(l.id)) return [];
+    const r = reservations.get(l.id);
+    return etatsDe({
+      ...l,
+      reservation: r ? { ...r, retenue: retenues.has(l.id) } : null,
+      etablissement: etablissements.get(l.id) ?? null,
+      forcee: forcees.has(l.id),
+    })
+      .filter((e) => e.le <= maintenant)
+      .map((e) => ({ ligne: l, ...e, eventId: eventIdHistorique(l.id, e.etape) }));
+  });
+  if (prevus.length === 0) return 0;
+
+  const debuts = lignes.flatMap((l) => [
+    eventIdHistorique(l.id, "declaree"),
+    eventIdHistorique(l.id, "forcee"),
+  ]);
+  const enFile = new Map(
+    (
+      await prisma.crmSyncOutbox.findMany({
+        where: { eventId: { in: [...debuts, ...prevus.map((p) => p.eventId)] } },
+        select: { eventId: true, status: true },
+      })
+    ).map((o) => [o.eventId, o.status]),
+  );
+
+  let ecrites = 0;
+  for (const p of prevus) {
+    if (ecrites >= places) break;
+    if (enFile.has(p.eventId)) continue;
+    // Contrat résilié : seulement la fin d'une histoire dont le début est parti.
+    if (p.ligne.apporteur.statut !== "signe") {
+      const parti = (etape: Etape) => enFile.get(eventIdHistorique(p.ligne.id, etape)) === "sent";
+      if (p.etat !== "echue" || !(parti("declaree") || parti("forcee"))) continue;
+    }
+    const le = p.le.toISOString();
+    const subjectRef = `site:presentation:${p.ligne.id}`;
+    try {
+      await prisma.crmSyncOutbox.create({
+        data: {
+          eventId: p.eventId,
+          eventType: EVENEMENT_HISTORIQUE,
+          subjectRef,
+          universe: "business",
+          payload: {
+            schema_version: 4,
+            event_id: p.eventId,
+            event_type: EVENEMENT_HISTORIQUE,
+            occurred_at: le,
+            subject_ref: subjectRef,
+            payload: {
+              siren: p.ligne.siren,
+              ...(p.siret ? { siret: p.siret } : {}),
+              etat: p.etat,
+              le,
+              apporteur_ref: `site:apporteur:${p.ligne.apporteurId}`,
+            },
+          },
+        },
+      });
+      ecrites += 1;
+    } catch (e) {
+      // Déjà en file.
+      if ((e as { code?: unknown } | null)?.code !== "P2002") throw e;
+    }
+  }
+  return ecrites;
+}
+
+interface Ligne {
+  id: string;
+  apporteurId: string;
+  siren: string;
+  statut: string;
+  recueAt: Date;
+  confirmeeAt: Date | null;
+  protegeeJusquAt: Date | null;
+  contactEnvoyeAt: Date | null;
+  apporteur: { siren: string | null; statut: string };
+}
+
+export async function balayerHistoriqueReseau(maintenant: Date): Promise<BilanHistorique> {
+  const bilan: BilanHistorique = { ecrites: 0, arret: null };
+  // Drapeaux et date : AVANT toute lecture.
+  if (!isCrmSyncReseauHistoriqueEnabled()) return bilan;
+
+  try {
+    const depuis = dateHistoriqueDepuis();
+    if (!depuis) {
+      bilan.arret = "date";
+      await alertCrmSync({ kind: "reseau_canal", nature: "historique_date", detail: bilan.arret });
+      return bilan;
+    }
+    const attente = await prisma.crmSyncOutbox.count({
+      where: { status: { in: ["pending", "failed"] } },
+    });
+    const places = Math.min(PLAFOND_HISTORIQUE, FILE_MAX_HISTORIQUE - attente);
+
+    for (let apres: string | null = null; bilan.ecrites < places;) {
+      const lignes: Ligne[] = await prisma.presentationEntreprise.findMany({
+        where: {
+          recueAt: { gte: depuis },
+          statut: { in: ["reservee", "confirmee", "terminee", "dementie"] },
+          apporteur: {
+            statut: { in: ["signe", "resilie"] },
+            signeParApporteurAt: { not: null },
+            signeParSocieteAt: { not: null },
+            contratSigneCle: { not: null },
+          },
+          ...(apres ? { id: { gt: apres } } : {}),
+        },
+        select: {
+          id: true,
+          apporteurId: true,
+          siren: true,
+          statut: true,
+          recueAt: true,
+          confirmeeAt: true,
+          protegeeJusquAt: true,
+          contactEnvoyeAt: true,
+          apporteur: { select: { siren: true, statut: true } },
+        },
+        orderBy: { id: "asc" },
+        take: PAGE,
+      });
+      if (lignes.length === 0) break;
+      bilan.ecrites += await traiterPage(lignes, maintenant, places - bilan.ecrites);
+      if (lignes.length < PAGE) break;
+      apres = lignes[lignes.length - 1]!.id;
+    }
+    return bilan;
+  } catch (e) {
+    const code = (e as { code?: unknown } | null)?.code;
+    // Table ou colonne pas encore migrée (fenêtre app/worker) : sortie propre.
+    if (code === "P2021" || code === "P2022") {
+      bilan.arret = "table_absente";
+      return bilan;
+    }
+    bilan.arret =
+      e instanceof OppositionsIllisibles
+        ? "oppositions_illisibles"
+        : typeof code === "string"
+          ? code.slice(0, 32)
+          : "erreur_interne";
+    console.error(`[crm-reseau] historique interrompu : ${bilan.arret}`);
+    await alertCrmSync({ kind: "reseau_canal", nature: "historique_erreur", detail: bilan.arret });
+    return bilan;
+  }
+}

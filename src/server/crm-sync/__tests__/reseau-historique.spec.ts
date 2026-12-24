@@ -1,0 +1,435 @@
+// Historique d'attribution vers le CRM (éteint par défaut). Aucune donnée réelle.
+import { createHmac } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => {
+  type Ligne = Record<string, unknown>;
+  const etat = {
+    presentations: [] as Ligne[],
+    reservations: [] as Ligne[],
+    etablissements: [] as Ligne[],
+    forcees: [] as Ligne[],
+    attentes: [] as Ligne[],
+    photos: [] as Ligne[],
+    outbox: [] as Ligne[],
+    ecartes: new Set<string>(),
+    lectures: 0,
+    panne: null as unknown,
+  };
+  function vrai(valeur: unknown, filtre: unknown): boolean {
+    if (filtre === null || typeof filtre !== "object") return valeur === filtre;
+    const f = filtre as Record<string, unknown>;
+    if ("not" in f) return (valeur ?? null) !== f["not"];
+    if ("in" in f) return (f["in"] as unknown[]).includes(valeur);
+    if ("gte" in f) return valeur != null && (valeur as Date) >= (f["gte"] as Date);
+    if ("gt" in f) return valeur != null && (valeur as string) > (f["gt"] as string);
+    return correspond((valeur ?? {}) as Ligne, f);
+  }
+  function correspond(l: Ligne, where: Ligne): boolean {
+    return Object.entries(where).every(([k, f]) =>
+      k === "OR" ? (f as Ligne[]).some((w) => correspond(l, w)) : vrai(l[k] ?? null, f),
+    );
+  }
+  const table = (
+    nom: "presentations" | "reservations" | "etablissements" | "forcees" | "attentes" | "photos",
+  ) => ({
+    findMany: vi.fn(async (a: { where?: Ligne }) => {
+      etat.lectures += 1;
+      if (etat.panne) throw etat.panne;
+      return etat[nom].filter((l) => correspond(l, a.where ?? {}));
+    }),
+  });
+  return {
+    etat,
+    prisma: {
+      presentationEntreprise: table("presentations"),
+      presentationReservation: table("reservations"),
+      presentationEtablissement: table("etablissements"),
+      apporteurAffectationForcee: table("forcees"),
+      declarationEnAttente: table("attentes"),
+      crmReseauSynchro: table("photos"),
+      propositionRendezVousPresentation: { findMany: vi.fn(async () => []) },
+      crmSyncOutbox: {
+        count: vi.fn(async (a: { where: Ligne }) => {
+          etat.lectures += 1;
+          return etat.outbox.filter((l) => correspond(l, a.where)).length;
+        }),
+        findMany: vi.fn(async (a: { where: Ligne }) =>
+          etat.outbox.filter((l) => correspond(l, a.where)),
+        ),
+        findUnique: vi.fn(
+          async (a: { where: { id: string } }) =>
+            etat.outbox.find((l) => l["id"] === a.where.id) ?? null,
+        ),
+        create: vi.fn(async ({ data }: { data: Ligne }) => {
+          if (etat.outbox.some((l) => l["eventId"] === data["eventId"]))
+            throw Object.assign(new Error("x"), { code: "P2002" });
+          const ligne = { id: `o${etat.outbox.length}`, status: "pending", attempts: 0, ...data };
+          etat.outbox.push(ligne);
+          return ligne;
+        }),
+        update: vi.fn(async (a: { where: { id: string }; data: Ligne }) => {
+          Object.assign(
+            etat.outbox.find((l) => l["id"] === a.where.id)!,
+            a.data,
+          );
+        }),
+      },
+    },
+    alerte: vi.fn(async () => undefined),
+  };
+});
+
+vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+vi.mock("@/lib/redis", () => ({ redis: {} }));
+vi.mock("../alerts", () => ({ alertCrmSync: h.alerte }));
+vi.mock("@/features/apporteurs-reseau/dossiers-essai-lecture", () => ({
+  idsApporteursHorsEssai: vi.fn(async (ids: string[]) => new Set(ids)),
+}));
+vi.mock("@/features/apporteurs-reseau/occupation", () => ({
+  priseEnChargeSocieteOccupe: vi.fn(async () => false),
+}));
+vi.mock("../reseau-apporteur", () => ({
+  OppositionsIllisibles: class extends Error {},
+  lireEcartes: vi.fn(async () => h.etat.ecartes),
+  lireBorne: vi.fn(),
+}));
+
+import { emitOutboxRow } from "../emit";
+import { eventIdDeterministe } from "../event-id";
+import {
+  balayerHistoriqueReseau,
+  etatsDe,
+  eventIdHistorique,
+  type PresentationHistorique,
+} from "../reseau-historique";
+
+const d = (s: string) => new Date(s);
+const RECUE = d("2027-01-10T10:00:00+01:00");
+const TERME = d("2027-03-10T23:59:59.999+01:00");
+const MAINTENANT = d("2027-05-01T08:00:00+02:00");
+
+const base: PresentationHistorique = {
+  siren: "100000000",
+  statut: "reservee",
+  recueAt: RECUE,
+  confirmeeAt: null,
+  protegeeJusquAt: null,
+  reservation: { reserveeJusquAt: TERME, echueAt: null, valideeAt: null, retenue: false },
+  etablissement: { siret: "10000000000017", entreprise: false, etendueAt: null },
+  forcee: false,
+};
+const etapes = (p: Partial<PresentationHistorique>) =>
+  etatsDe({ ...base, ...p }).map((e) => e.etape);
+
+describe("etatsDe", () => {
+  it("déclarée et réservée, datées avec l'heure", () => {
+    expect(etatsDe(base)).toEqual([
+      { etape: "declaree", etat: "declaree", le: RECUE, siret: "10000000000017" },
+      { etape: "reservee", etat: "reservee", le: RECUE, siret: "10000000000017" },
+    ]);
+  });
+
+  it("déjà connue et hors champ : rien ; démentie : la déclaration seule", () => {
+    expect(etapes({ statut: "deja_connue" })).toEqual([]);
+    expect(etapes({ statut: "hors_champ" })).toEqual([]);
+    expect(etapes({ statut: "dementie", confirmeeAt: MAINTENANT })).toEqual([
+      "declaree",
+      "reservee",
+    ]);
+  });
+
+  it("validée : confirmeeAt, ou valideeAt en cas de rattrapage", () => {
+    const confirmee = d("2027-03-18T14:00:00+01:00");
+    const validee = d("2027-03-20T09:00:00+01:00");
+    const r = { ...base.reservation!, valideeAt: validee };
+    const lue = (reservation: PresentationHistorique["reservation"]) =>
+      etatsDe({ ...base, statut: "confirmee", confirmeeAt: confirmee, reservation })[2]!.le;
+    expect(lue(r)).toBe(confirmee);
+    expect(lue({ ...r, echueAt: d("2027-03-11T06:00:00+01:00") })).toBe(validee);
+  });
+
+  it("échue de réservation : le terme, ou echueAt si retenue ; jamais après validation", () => {
+    const echueAt = d("2027-03-25T06:00:00+01:00");
+    const r = { ...base.reservation!, echueAt };
+    const fin = etatsDe({ ...base, statut: "terminee", reservation: r }).at(-1)!;
+    expect(fin).toMatchObject({ etape: "echue-reservation", etat: "echue", le: TERME });
+    expect(
+      etatsDe({ ...base, statut: "terminee", reservation: { ...r, retenue: true } }).at(-1)!.le,
+    ).toBe(echueAt);
+    expect(etapes({ statut: "terminee", reservation: { ...r, valideeAt: echueAt } })).toEqual([
+      "declaree",
+      "reservee",
+    ]);
+  });
+
+  it("échue de protection : protegeeJusquAt, sinon le terme de la réservation", () => {
+    const protegee = d("2027-04-18T14:00:00+02:00");
+    const p = { statut: "terminee", confirmeeAt: d("2027-02-01T10:00:00+01:00") };
+    expect(etatsDe({ ...base, ...p, protegeeJusquAt: protegee }).at(-1)).toMatchObject({
+      etape: "echue-protection",
+      le: protegee,
+    });
+    expect(etatsDe({ ...base, ...p }).at(-1)!.le).toBe(TERME);
+  });
+
+  it("extension : sans SIRET ; le SIRET reste sur ce qui la précède", () => {
+    const etendueAt = d("2027-02-15T10:00:00+01:00");
+    const etats = etatsDe({
+      ...base,
+      statut: "confirmee",
+      confirmeeAt: d("2027-03-01T10:00:00+01:00"),
+      etablissement: { siret: "10000000000017", entreprise: true, etendueAt },
+    });
+    expect(etats.map((e) => [e.etape, e.siret])).toEqual([
+      ["declaree", "10000000000017"],
+      ["reservee", "10000000000017"],
+      ["validee", undefined],
+      ["etendue", undefined],
+    ]);
+  });
+
+  it("affectation forcée : un seul événement", () => {
+    expect(etapes({ forcee: true, statut: "confirmee", confirmeeAt: RECUE })).toEqual(["forcee"]);
+  });
+
+  it("identifiant stable et déterministe, distinct par étape", () => {
+    expect(eventIdHistorique("p1", "declaree")).toBe(
+      eventIdDeterministe("reseau-historique:p1:declaree"),
+    );
+    expect(eventIdHistorique("p1", "echue-reservation")).not.toBe(
+      eventIdHistorique("p1", "echue-protection"),
+    );
+  });
+});
+
+const ID = "00000000-0000-4000-8000-000000000001";
+const APPORTEUR = "00000000-0000-4000-8000-0000000000a1";
+
+function presentation(extra: Record<string, unknown> = {}, apporteur = {}) {
+  const ligne = {
+    id: ID,
+    apporteurId: APPORTEUR,
+    siren: "100000000",
+    statut: "reservee",
+    recueAt: RECUE,
+    confirmeeAt: null,
+    protegeeJusquAt: null,
+    contactEnvoyeAt: RECUE,
+    apporteur: {
+      siren: "999999999",
+      statut: "signe",
+      signeParApporteurAt: RECUE,
+      signeParSocieteAt: RECUE,
+      contratSigneCle: "cle",
+      ...apporteur,
+    },
+    ...extra,
+  };
+  h.etat.presentations.push(ligne);
+  return ligne as Record<string, unknown> & { apporteur: { statut: string } };
+}
+
+beforeEach(() => {
+  Object.assign(h.etat, {
+    presentations: [],
+    reservations: [],
+    etablissements: [],
+    forcees: [],
+    attentes: [],
+    photos: [{ apporteurId: APPORTEUR, acquitteLe: RECUE, refuseLe: null }],
+    outbox: [],
+    ecartes: new Set(),
+    lectures: 0,
+    panne: null,
+  });
+  h.alerte.mockClear();
+  vi.stubEnv("CRM_SYNC_ENABLED", "true");
+  vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
+  vi.stubEnv("CRM_SYNC_RESEAU_DECLARATIONS_ENABLED", "true");
+  vi.stubEnv("CRM_SYNC_RESEAU_HISTORIQUE_ENABLED", "true");
+  vi.stubEnv("CRM_RESEAU_HISTORIQUE_DEPUIS", "2027-01-01T00:00:00Z");
+  vi.stubEnv("CRM_SYNC_URL", "https://crm.example.test/api/internal/site-sync");
+  vi.stubEnv("SITE_SYNC_HMAC_SECRET", "s".repeat(64));
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("balayerHistoriqueReseau", () => {
+  it.each([
+    "CRM_SYNC_ENABLED",
+    "CRM_SYNC_RESEAU_ENABLED",
+    "CRM_SYNC_RESEAU_DECLARATIONS_ENABLED",
+    "CRM_SYNC_RESEAU_HISTORIQUE_ENABLED",
+  ])("%s éteint : aucune lecture", async (cle) => {
+    presentation();
+    vi.stubEnv(cle, "false");
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(h.etat.lectures).toBe(0);
+    expect(h.etat.outbox).toEqual([]);
+  });
+
+  it.each(["", "2027-01-01", "demain"])("date « %s » : rien", async (date) => {
+    presentation();
+    vi.stubEnv("CRM_RESEAU_HISTORIQUE_DEPUIS", date);
+    expect((await balayerHistoriqueReseau(MAINTENANT)).arret).toBe("date");
+    expect(h.etat.lectures).toBe(0);
+  });
+
+  it("enveloppe à clés exactes ; deux passages = les mêmes lignes", async () => {
+    presentation();
+    await balayerHistoriqueReseau(MAINTENANT);
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(h.etat.outbox).toHaveLength(2);
+    const eventId = eventIdHistorique(ID, "declaree");
+    expect(h.etat.outbox[0]!["payload"]).toEqual({
+      schema_version: 4,
+      event_id: eventId,
+      event_type: "reseau_attribution_historique",
+      occurred_at: "2027-01-10T09:00:00.000Z",
+      subject_ref: `site:presentation:${ID}`,
+      payload: {
+        siren: "100000000",
+        etat: "declaree",
+        le: "2027-01-10T09:00:00.000Z",
+        apporteur_ref: `site:apporteur:${APPORTEUR}`,
+      },
+    });
+  });
+
+  it("une date changée après la mise en file ne réécrit pas l'événement", async () => {
+    const ligne = presentation({
+      statut: "terminee",
+      confirmeeAt: d("2027-02-01T10:00:00+01:00"),
+      protegeeJusquAt: d("2027-04-01T10:00:00+02:00"),
+    });
+    await balayerHistoriqueReseau(MAINTENANT);
+    const avant = JSON.stringify(h.etat.outbox);
+    ligne.protegeeJusquAt = d("2027-04-20T10:00:00+02:00");
+    h.etat.etablissements.push({
+      presentationId: ID,
+      siret: "10000000000017",
+      entreprise: false,
+      etendueAt: null,
+    });
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(JSON.stringify(h.etat.outbox)).toBe(avant);
+  });
+
+  it("rien avant la date de départ, sans photo, ou pour un apporteur écarté", async () => {
+    presentation({ recueAt: d("2026-12-31T10:00:00Z") });
+    await balayerHistoriqueReseau(MAINTENANT);
+    h.etat.presentations = [];
+    presentation();
+    h.etat.ecartes.add(APPORTEUR);
+    await balayerHistoriqueReseau(MAINTENANT);
+    h.etat.ecartes.clear();
+    h.etat.photos = [];
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(h.etat.outbox).toEqual([]);
+  });
+
+  it("sans réponse et entreprise occupée par un autre : rien", async () => {
+    presentation({ contactEnvoyeAt: null });
+    h.etat.presentations.push({
+      id: "00000000-0000-4000-8000-000000000000",
+      apporteurId: "autre",
+      siren: "100000000",
+      statut: "reservee",
+      recueAt: d("2027-01-02T10:00:00Z"),
+      apporteur: {},
+    });
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(h.etat.outbox).toEqual([]);
+  });
+
+  it("résilié : la fin seulement, et si le début est parti", async () => {
+    const ligne = presentation();
+    await balayerHistoriqueReseau(MAINTENANT);
+    ligne.statut = "terminee";
+    ligne.apporteur.statut = "resilie";
+    h.etat.reservations.push({
+      presentationId: ID,
+      reserveeJusquAt: TERME,
+      echueAt: null,
+      valideeAt: null,
+      rendezVousPrisAt: null,
+    });
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(h.etat.outbox).toHaveLength(2);
+    for (const o of h.etat.outbox) o["status"] = "sent";
+    await balayerHistoriqueReseau(MAINTENANT);
+    expect(h.etat.outbox).toHaveLength(3);
+    expect(h.etat.outbox[2]!["eventId"]).toBe(eventIdHistorique(ID, "echue-reservation"));
+  });
+
+  it("20 lignes par passage, et plus rien au-delà de 40 en attente", async () => {
+    for (let i = 0; i < 30; i++) presentation({ id: `p${String(i).padStart(2, "0")}` });
+    expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(20);
+    expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(20);
+    expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+  });
+
+  it.each(["P2021", "P1001"])("panne %s : ne lève pas", async (code) => {
+    h.etat.panne = Object.assign(new Error("x"), { code });
+    expect((await balayerHistoriqueReseau(MAINTENANT)).arret).not.toBeNull();
+    expect(h.etat.outbox).toEqual([]);
+  });
+});
+
+describe("envoi d'une ligne d'historique", () => {
+  async function enFile() {
+    presentation();
+    await balayerHistoriqueReseau(MAINTENANT);
+    return h.etat.outbox[0]!;
+  }
+
+  it("signée comme site-sync", async () => {
+    const ligne = await enFile();
+    const appel = vi.fn(async (_u: string, _i: RequestInit) => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", appel);
+    expect((await emitOutboxRow(ligne["id"] as string)).status).toBe("sent");
+    const [url, init] = appel.mock.calls[0]!;
+    expect(url).toBe("https://crm.example.test/api/internal/site-sync");
+    const entetes = init.headers as Record<string, string>;
+    expect(entetes["X-Site-Signature"]).toBe(
+      createHmac("sha256", "s".repeat(64))
+        .update(`${entetes["X-Site-Timestamp"]}.${String(init.body)}`)
+        .digest("hex"),
+    );
+  });
+
+  it("drapeau refermé : reportée sans essai consommé ni appel", async () => {
+    const ligne = await enFile();
+    const appel = vi.fn();
+    vi.stubGlobal("fetch", appel);
+    vi.stubEnv("CRM_SYNC_RESEAU_HISTORIQUE_ENABLED", "false");
+    expect((await emitOutboxRow(ligne["id"] as string)).status).toBe("skipped");
+    expect(appel).not.toHaveBeenCalled();
+    expect(ligne).toMatchObject({ status: "failed", attempts: 0 });
+    expect((ligne["nextAttemptAt"] as Date).getTime()).toBeGreaterThan(Date.now());
+  });
+
+  it("apporteur écarté après la mise en file : jamais envoyée, jamais supprimée", async () => {
+    const ligne = await enFile();
+    const appel = vi.fn();
+    vi.stubGlobal("fetch", appel);
+    h.etat.ecartes.add(APPORTEUR);
+    await emitOutboxRow(ligne["id"] as string);
+    expect(appel).not.toHaveBeenCalled();
+    expect(ligne["status"]).toBe("gave_up");
+    expect(h.etat.outbox).toHaveLength(2);
+  });
+
+  it("503 : attendre, sans essai consommé", async () => {
+    const ligne = await enFile();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response('{"error":"reseau_ingest_disabled"}', { status: 503 })),
+    );
+    await emitOutboxRow(ligne["id"] as string);
+    expect(ligne).toMatchObject({ status: "failed", attempts: 0 });
+  });
+});

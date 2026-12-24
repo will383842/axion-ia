@@ -7,7 +7,9 @@ import {
   CRM_SYNC_TIMEOUT_MS,
   crmSyncSecret,
   crmSyncUrl,
+  EVENEMENT_HISTORIQUE,
   isCrmSyncEnabled,
+  isCrmSyncReseauHistoriqueEnabled,
   nextAttemptDelayMs,
 } from "./config";
 import { ENVOI_COUPE, estEnvoiCoupe } from "./coupure-recrutement";
@@ -88,6 +90,12 @@ export async function emitOutboxRow(outboxId: string): Promise<EmitResult> {
       });
       return { status: "skipped", error: "bloquée par opposition" };
     }
+  }
+
+  // Historique d'attribution : drapeau et mise à l'écart de l'apporteur relus JUSTE AVANT l'envoi.
+  if (row.eventType === EVENEMENT_HISTORIQUE) {
+    const blocage = await retenirHistorique(outboxId, row.payload);
+    if (blocage) return blocage;
   }
 
   const url = crmSyncUrl();
@@ -209,6 +217,43 @@ export async function emitOutboxRow(outboxId: string): Promise<EmitResult> {
     }
     return { status: "failed", httpStatus, error: "network" };
   }
+}
+
+/** Délai avant de regarder à nouveau une ligne d'historique retenue. */
+const REPORT_HISTORIQUE_MS = 30 * 60_000;
+
+/**
+ * Une ligne d'historique d'attribution peut-elle partir ? `null` : oui. Drapeau refermé (ou mise à
+ * l'écart illisible) : reportée, SANS essai consommé. Apporteur écarté : soldée, jamais envoyée ni
+ * supprimée.
+ */
+async function retenirHistorique(outboxId: string, payload: unknown): Promise<EmitResult | null> {
+  const reporter = async (motif: string): Promise<EmitResult> => {
+    await prisma.crmSyncOutbox.update({
+      where: { id: outboxId },
+      data: {
+        status: "failed",
+        nextAttemptAt: new Date(Date.now() + REPORT_HISTORIQUE_MS),
+        lastError: motif,
+      },
+    });
+    return { status: "skipped", error: motif };
+  };
+  if (!isCrmSyncReseauHistoriqueEnabled()) return reporter("envoi fermé (drapeau)");
+
+  const ref = (payload as { payload?: { apporteur_ref?: unknown } } | null)?.payload?.apporteur_ref;
+  const id = typeof ref === "string" ? ref.replace(/^site:apporteur:/, "") : "";
+  try {
+    const { lireEcartes } = await import("./reseau-apporteur");
+    if (id && !(await lireEcartes([id])).has(id)) return null;
+  } catch {
+    return reporter("mise à l'écart illisible");
+  }
+  await prisma.crmSyncOutbox.update({
+    where: { id: outboxId },
+    data: { status: "gave_up", nextAttemptAt: null, lastError: "bloquée : apporteur écarté" },
+  });
+  return { status: "skipped", error: "apporteur écarté" };
 }
 
 /**

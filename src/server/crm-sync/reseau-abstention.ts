@@ -121,7 +121,7 @@ export interface BilanAbstentions {
   arret: string | null;
 }
 
-interface Presentation {
+export interface Presentation {
   id: string;
   apporteurId: string;
   siren: string;
@@ -131,7 +131,7 @@ interface Presentation {
   protegeeJusquAt: Date | null;
 }
 
-interface Reservation {
+export interface Reservation {
   presentationId: string;
   reserveeJusquAt: Date;
   echueAt: Date | null;
@@ -173,7 +173,7 @@ async function lireEtablissementsBruts(
 }
 
 /** Parmi les présentations échues, celles qu'un rendez-vous pris pendant la réservation a retenues. */
-async function lireRetenues(
+export async function lireRetenues(
   presentations: Presentation[],
   reservations: Map<string, Reservation>,
 ): Promise<Set<string>> {
@@ -204,7 +204,7 @@ async function lireRetenues(
  * Parmi les refus « hors champ », ceux dont l'entreprise était occupée par un autre à la réception
  * (autre apporteur, ou prise en charge de la Société) : la réserve de l'art. 3.5 ne s'applique pas.
  */
-async function lireOccupees(
+export async function lireOccupees(
   refus: Presentation[],
   etablissements: Map<string, Etablissement>,
 ): Promise<Set<string>> {
