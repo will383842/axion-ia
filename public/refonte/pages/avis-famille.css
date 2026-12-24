@@ -304,7 +304,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-4) var(--s-3);
   }
-  .p27 .avm-grille--une > li:first-child {
+  .p27 .avm-grille--une > li:first-child,
+  .p27 .avm-grille--pleine > li:last-child {
     grid-column: span 2;
   }
   .p27 .avm-carte--grande {
@@ -353,7 +354,7 @@
   }
 }
 
-/* Trois règles de contrôle, en pictogrammes */
+/* Règles de contrôle, en pictogrammes : trois (facettes) ou quatre (hub) */
 .p27 .avm-regles {
   display: grid;
   gap: var(--s-2);
@@ -407,6 +408,28 @@
     padding: var(--s-3);
   }
   .p27 .avm-regles li:nth-child(2) {
+    transform: translateY(var(--s-3));
+  }
+}
+
+/* Quatre règles : deux par ligne, puis les quatre de front */
+.p27 .avm-regles--4 {
+  margin-top: var(--s-3);
+}
+@media (min-width: 900px) {
+  .p27 .avm-regles--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27 .avm-regles--4 li:nth-child(2) {
+    transform: none;
+  }
+}
+@media (min-width: 1100px) {
+  .p27 .avm-regles--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-bottom: var(--s-3);
+  }
+  .p27 .avm-regles--4 li:nth-child(even) {
     transform: translateY(var(--s-3));
   }
 }
