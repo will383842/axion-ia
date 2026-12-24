@@ -219,6 +219,105 @@ const MULTIPLE_AUTRE = String.raw`(?:(?:[0-9]+(?:[.,][0-9]+)?|un|deux|quatre|cin
 // sur le texte normalisé).
 const NUMERO_LEGAL = String.raw`(?:declaration d['e]? ?activite|certificat|certification qualiopi|qualiopi|${B}nda${E}) ?(?:qualiopi ?)?(?:n[°ºo]|numero|:) ?\d|${B}nda${E} ?\d{3}`;
 
+// Briques de la règle « stat-axion » (texte normalisé). Un « caractère de phrase » n'est jamais une
+// fin de phrase (un point collé à une lettre ou un chiffre, « 2.3 » ou « Axion-IA.com », en reste
+// un) ; les portées sont bornées à 160 caractères.
+const CAR_PHRASE = String.raw`(?:[^.!?]|[.!?](?=[a-z0-9]))`;
+const PORTEE = `${CAR_PHRASE}{0,160}`;
+const AXION = String.raw`axion-?ia(?:\.com)?`;
+/** Nombre présenté comme un résultat (%, fois, heures, points, « 8 sur 10 »), hors durée annoncée. */
+const NOMBRE_STAT = String.raw`(?<![0-9.,])(?<!(?:dure|durent|prend|duree de|pendant) )[0-9]{1,6}(?:[.,][0-9]{1,3})? ?(?:%|pour ?cent${E}|(?:fois|heures?|points?)${E}|sur (?:5|10)${E})`;
+const NOTE_SUR_5 = String.raw`(?<![0-9.,])[0-5](?:[.,][0-9]{1,2})? ?(?:/|sur )5(?![0-9])`;
+/** « nos données », « nos chiffres »… : un corpus maison (hors « mesures de sécurité »). */
+const CORPUS_MAISON = String.raw`${B}(?:nos|notre) (?:propres? )?(?:donnees|chiffres?|mesures?(?! de securite)|observations?|retours?|evaluations?|cohortes?|statistiques?|etudes?)${E}`;
+const CORPUS_INTERNE = String.raw`${B}(?<!vos )donnees (?:internes|de suivi)${E}`;
+const CORPUS_SUIVI = String.raw`${B}(?:(?:nos|notre) (?:propres? )?suivi|(?<!vos )suivi interne)${E}`;
+const SELON_AXION = String.raw`${B}(?:(?:selon|d'apres) |etude (?:de |d')(?:l'entreprise )?)${AXION}${E}`;
+
+/** Pourcentage, 100 % exclu (« chiffrées à 100 % » n'est pas une statistique). */
+const POURCENT_HORS_100 = String.raw`(?<![0-9.,])(?!100 ?(?:%|pour))[0-9]{1,3}(?:[.,][0-9]{1,3})? ?(?:%|pour ?cent${E})`;
+/** `NOMBRE_STAT`, 100 % exclu. */
+const NOMBRE_STAT_HORS_100 = String.raw`(?!100 ?(?:%|pour))${NOMBRE_STAT}`;
+/** Nombre de statistique : pourcentage, multiplicateur, note sur 5 ou 10, millions, milliards. */
+const NOMBRE_DE_STATISTIQUE = String.raw`(?:[0-9] ?(?:%|pour ?cent${E}|x${E}|(?:/|sur )(?:5|10)(?![0-9])|(?:millions?|milliards?)${E})|${B}[x×] ?[0-9])`;
+/** Résultat d'un client : un pourcentage ou « 3,5x » (jamais « fois » : « payer en 3 fois »). */
+const RESULTAT = String.raw`(?:[0-9] ?%|[0-9] ?x${E})`;
+/** Verbes qui annoncent un résultat. */
+const VERBE_RESULTAT = String.raw`${B}(?:obtiennent|gagnent|economisent|reduisent|constatent|enregistrent|atteignent|voient|constate une (?:baisse|hausse)|(?<!sur )mesure|observe|releve)${E}`;
+const PROCHE = `${CAR_PHRASE}{0,60}`;
+const CLIENTS = String.raw`${B}(?:nos clients|que nous (?:animons|formons|accompagnons|realisons))${E}`;
+/** Ancre « nos clients » avec un verbe de résultat à proximité, avant ou après. */
+const CLIENTS_AVEC_VERBE = `${CLIENTS}(?:(?=${PROCHE}${VERBE_RESULTAT})|(?<=${VERBE_RESULTAT}${PROCHE}${CLIENTS}))`;
+const DEUX_A_QUATRE_HEURES = String.raw`${B}(?:2 a 4 heures(?: de travail)? (?:hebdomadaires?|par semaine)|hebdomadaire de 2 a 4 heures)`;
+const MOT_DE_GAIN = String.raw`${B}(?:gains?|gagn(?:er|e|ent)|economis(?:er|e|ent)|reductions?|liber(?:er|e|ent))${E}`;
+/** Phrase qui cite une source externe : sa statistique n'est pas attribuée à Axion-IA.com. */
+const SOURCE_EXTERNE = new RegExp(
+  String.raw`${B}(?:france num|insee|dge|bpifrance|bcg|mckinsey|deloitte|gartner|eurostat|ocde|microsoft|g2|syntec|idc|forrester|pwc|kpmg|accenture|capgemini|dares|cnil|commission europeenne|banque de france|medef|cpme|ifop|opinionway|statista|harvard|mit|stanford|openai|anthropic|google|linkedin)${E}`,
+);
+
+/** Vrai quand `ancre` et `voisin` sont dans la même phrase, dans un ordre ou dans l'autre. */
+function dansLaPhrase(ancre: string, voisin: string): string {
+  return `(?=${ancre})(?:(?<=${voisin}${PORTEE})${ancre}|${ancre}(?=${PORTEE}${voisin}))`;
+}
+
+/**
+ * Élargissement de « stat-axion », livré ÉTEINT (`CONTENU_STAT_AXION_ELARGI`) : la règle est aussi
+ * lue au rendu, à la régénération et dans l'audit de la console.
+ */
+const STAT_AXION_ELARGI = [
+  // Note de satisfaction maison sur 5.
+  dansLaPhrase(
+    NOTE_SUR_5,
+    String.raw`${B}(?:(?:nos|notre) ${PORTEE}(?:satisfaction|evalu|note)|(?:satisfaction|evalu[a-z]{0,8}|note[a-z]{0,3}) ${PORTEE}(?:nos|notre|${AXION})${E})`,
+  ),
+  // Corpus maison ou interne + nombre (100 % exclu ; « suivi » : pourcentage seulement).
+  dansLaPhrase(CORPUS_MAISON, NOMBRE_STAT_HORS_100),
+  dansLaPhrase(CORPUS_INTERNE, NOMBRE_STAT_HORS_100),
+  dansLaPhrase(CORPUS_SUIVI, POURCENT_HORS_100),
+  // « Selon Axion-IA », « (source Axion-IA) » + nombre.
+  dansLaPhrase(SELON_AXION, NOMBRE_DE_STATISTIQUE),
+  dansLaPhrase(
+    String.raw`\((?:source ?:? ?)?${AXION}(?:,? 20[0-9]{2})? ?\)`,
+    NOMBRE_DE_STATISTIQUE,
+  ),
+  // Public formé par Axion-IA, en pourcentage.
+  String.raw`[0-9] ?% (?:des |de nos )?(?:equipes|participants|stagiaires|apprenants)(?: formee?s)? par ${AXION}${E}`,
+  // Cohortes datées.
+  String.raw`${B}(?:suivi|cohortes?|evaluations?) (?:post-formation )?20[0-9]{2} ?- ?20[0-9]{2}`,
+  // Statistiques maison connues comme inventées (68 % des équipes formées, 89 % avec référent,
+  // satisfaction sur 5, 2 à 4 heures par semaine) et résultats chiffrés attribués à nos clients
+  // ou à Axion-IA.
+  dansLaPhrase(NOTE_SUR_5, String.raw`${B}taux de satisfaction${E}`),
+  String.raw`${B}68 ?% des (?:equipes(?: formees)?|entreprises formees)${PORTEE}(?:integr|utilis|adopt)`,
+  String.raw`${B}68 ?%${PORTEE}equipes formees`,
+  String.raw`${B}taux d.adoption(?: de l.ia)? de 68 ?%`,
+  dansLaPhrase(String.raw`${B}89 ?%`, String.raw`${B}(?:champion|referent) (?:ia|interne)${E}`),
+  String.raw`${B}ce (?:taux|chiffre) (?:monte|grimpe|atteint|passe) a 89 ?%`,
+  dansLaPhrase(String.raw`${B}selon notre experience${E}`, String.raw`[0-9] ?%`),
+  dansLaPhrase(DEUX_A_QUATRE_HEURES, MOT_DE_GAIN),
+  dansLaPhrase(CLIENTS_AVEC_VERBE, RESULTAT),
+  dansLaPhrase(
+    String.raw`${B}${AXION} (?:constate|observe|mesure|releve|enregistre)${E}`,
+    RESULTAT,
+  ),
+].join("|");
+
+const RAISON_STAT_AXION =
+  "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.";
+
+/** Seconde entrée « stat-axion » : présente seulement quand le réglage est allumé. */
+function statAxionElargi(actif: boolean): ReadonlyArray<MotifInterdit> {
+  if (!actif) return [];
+  return [
+    {
+      code: "stat-axion",
+      re: new RegExp(STAT_AXION_ELARGI, "g"),
+      excuse: SOURCE_EXTERNE,
+      raison: RAISON_STAT_AXION,
+    },
+  ];
+}
+
 /**
  * Motifs interdits, appliqués au texte passé par `normaliserPourControle`.
  * Toutes les regex ont le drapeau `g` et n'ont pas `u`.
@@ -295,9 +394,9 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       String.raw`${B}(?:donnees|mesures|chiffres|statistiques?|etude|enquete|barometre|observatoire|analyse)s? (?:internes? )?(?:d'|de |du )?axion-?ia|${B}axion-?ia,? \(?20[0-9]{2}|source ?: ?axion|${B}etude interne|${B}evaluations? 20[0-9]{2}|${B}n ?= ?[0-9]`,
       "g",
     ),
-    raison:
-      "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
+    raison: RAISON_STAT_AXION,
   },
+  ...statAxionElargi(process.env.CONTENU_STAT_AXION_ELARGI === "true"),
   {
     code: "ancrage-local",
     re: new RegExp(
@@ -450,7 +549,15 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
 export function motifInterdit(code: CodeInterdit): RegExp {
   const m = TOUS_MOTIFS().find((x) => x.code === code);
   if (!m) throw new Error(`aucun motif pour le code d'interdit « ${code} »`);
-  return new RegExp(m.re.source, m.re.flags.replace("g", ""));
+  // « stat-axion » élargi tient en deux entrées : le motif rendu réunit les deux (sans `excuse`).
+  const source =
+    code === "stat-axion"
+      ? TOUS_MOTIFS()
+          .filter((x) => x.code === code)
+          .map((x) => x.re.source)
+          .join("|")
+      : m.re.source;
+  return new RegExp(source, m.re.flags.replace("g", ""));
 }
 
 /** Raison lisible d'un code (journaux, rapports). */
@@ -496,6 +603,8 @@ function detecter(
   for (const m of TOUS_MOTIFS()) {
     if ((m.avertissement === true) !== avertissements) continue;
     if (!motifActif(m, opts)) continue;
+    // Seconde entrée « stat-axion » : un seul constat par code.
+    if (m.code === "stat-axion" && trouves.some((t) => t.code === m.code)) continue;
     const { texte: lu, occ } = occurrencesDe(m, normalise, brut);
     if (occ.length === 0) continue;
     const premiere = occ[0]!;
