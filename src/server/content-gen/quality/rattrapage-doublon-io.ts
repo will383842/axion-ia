@@ -8,12 +8,19 @@
  * quotidienne signale que la comparaison par le sens est en panne.
  */
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import { depsParDefaut, type DepsAlerteBudget } from "@/server/content-gen/alertes-budget";
 import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
 import { chercherDoublonSujet } from "@/server/content-gen/plan-365/controle-doublon-io";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { notify } from "@/server/notifications";
 import { normaliserSujet } from "./garde-doublon-sujet";
+
+/**
+ * Envoi non confirmé : le marqueur reste 20 minutes. Une alerte livrée mais dont la réponse a expiré
+ * ne repart donc pas à chaque article, et une alerte vraiment perdue est retentée ensuite.
+ */
+const TTL_ENVOI_NON_PARTI_SEC = 20 * 60;
 
 /**
  * Le rejeu change ce qui est publié : actif seulement si `CONTENU_REJEU_DOUBLON_V1` vaut exactement
@@ -71,10 +78,15 @@ export function texteAlerteComparaisonSensEnPanne(): string {
   );
 }
 
-type DepsAlerte = Pick<
-  DepsAlerteBudget,
-  "maintenant" | "poserMarqueur" | "libererMarqueur" | "envoyer"
->;
+type DepsAlerte = Pick<DepsAlerteBudget, "maintenant" | "poserMarqueur" | "envoyer"> & {
+  /** Réécrit un marqueur déjà posé, avec une nouvelle durée de vie. */
+  readonly reposerMarqueur: (cle: string, ttlSec: number) => Promise<void>;
+};
+
+/** Même forme que `poserMarqueur`, sans `NX` : la clé existe déjà. */
+async function reposerMarqueur(cle: string, ttlSec: number): Promise<void> {
+  await redis.set(cle, "1", "EX", ttlSec);
+}
 
 /**
  * `sendTelegram` répond « parti » même quand le plafond horaire a bloqué l'envoi : on passe donc par
@@ -91,17 +103,20 @@ async function envoyerAlerte(texte: string): Promise<boolean> {
   return r.ok && r.rateLimited !== true;
 }
 
-/** Au plus un envoi par jour de Paris et par sujet ; marqueur libéré si l'envoi rate. Ne lève jamais. */
+/**
+ * Au plus un envoi par jour de Paris et par sujet ; envoi raté : marqueur raccourci à 20 minutes.
+ * Ne lève jamais.
+ */
 async function alerterUneFoisParJour(sujet: string, texte: string, deps?: DepsAlerte) {
   try {
-    const d = deps ?? { ...depsParDefaut(), envoyer: envoyerAlerte };
+    const d = deps ?? { ...depsParDefaut(), envoyer: envoyerAlerte, reposerMarqueur };
     const cle = `alerte-${sujet}:${jourParis(d.maintenant())}`;
     if (!(await d.poserMarqueur(cle, 2 * 86_400))) return;
     const parti = await d.envoyer(texte).catch(() => false);
     if (!parti) {
       // Le texte reste au moins dans le journal.
       console.warn(JSON.stringify({ event: "porte_qualite.alerte_non_envoyee", sujet, texte }));
-      await d.libererMarqueur(cle);
+      await d.reposerMarqueur(cle, TTL_ENVOI_NON_PARTI_SEC);
     }
   } catch (err) {
     console.warn(
