@@ -25,6 +25,7 @@ import {
   JOURS_ATTENTE_REEXPLORATION,
   NON_REEXPLOREE,
   TYPE_PAGE_CORRIGEE,
+  TYPE_REDIRECTION_301,
   TYPES_HORS_REGISTRE_RECETTES,
 } from "./types-mesures";
 
@@ -284,12 +285,17 @@ const detailVide = (): Record<VerdictPage, number> => ({
   non_reexploree: 0,
 });
 
-/** Regroupement PUR : une page compte une fois par recette (sa modification la plus récente). */
+/**
+ * Regroupement PUR : une page compte une fois par recette (sa modification la plus récente).
+ * `partiesEn301` : jour où une page est devenue la source d'une 301. Ce que Google en dit ensuite
+ * (« page avec redirection ») vient de la 301, pas de la correction.
+ */
 export function regrouperParRecette(
   modifications: ReadonlyArray<ModificationLue>,
   inspections: ReadonlyArray<InspectionLue>,
   maintenant: Date,
   misesAJour: ReadonlyArray<MiseAJourGoogle> = MISES_A_JOUR_GOOGLE,
+  partiesEn301: ReadonlyMap<string, Date> = new Map(),
 ): VerdictRecette[] {
   const inspectionsPar = new Map<string, InspectionLue[]>();
   for (const i of inspections) {
@@ -315,8 +321,8 @@ export function regrouperParRecette(
     const dejaVues = new Set<CleRecette>();
     // De la plus récente à la plus ancienne.
     for (const m of mods.sort((a, b) => b.appliqueeLe.getTime() - a.appliqueeLe.getTime())) {
-      const suivantes = mods
-        .map((x) => x.appliqueeLe.getTime())
+      const suivantes = [...mods.map((x) => x.appliqueeLe), partiesEn301.get(chemin)]
+        .map((d) => d?.getTime() ?? 0)
         .filter((t) => t > m.appliqueeLe.getTime());
       const suivanteLe = suivantes.length > 0 ? new Date(Math.min(...suivantes)) : null;
       if (m.annuleeLe) suivantes.push(m.annuleeLe.getTime());
@@ -359,6 +365,12 @@ export function regrouperParRecette(
     );
 }
 
+/** Page de départ d'une 301, lue dans `avant` de sa ligne ; `null` si illisible. */
+export function sourceDe301(avant: unknown): string | null {
+  const source = (avant as { source?: unknown } | null | undefined)?.source;
+  return typeof source === "string" ? normaliserChemin(source) : null;
+}
+
 /** Lecture bornée puis regroupement. Lève si une table ne répond pas : l'appelant dit « indisponible ». */
 export async function lireVerdictsParRecette(
   prisma: Pick<PrismaClient, "seoModification" | "gscInspection">,
@@ -390,6 +402,19 @@ export async function lireVerdictsParRecette(
   const modifications = [
     ...new Map([...historiques, ...corrigees].map((m) => [m.id ?? m, m])).values(),
   ];
+  const partiesEn301 = new Map<string, Date>();
+  if (modifications.length > 0) {
+    const redirections = await prisma.seoModification.findMany({
+      where: { cibleType: TYPE_REDIRECTION_301, appliqueeLe: { not: null, gte: depuis } },
+      orderBy: { appliqueeLe: "desc" },
+      take: MODIFICATIONS_MAX,
+      select: { avant: true, appliqueeLe: true },
+    });
+    for (const r of redirections) {
+      const source = sourceDe301(r.avant);
+      if (source && r.appliqueeLe) partiesEn301.set(source, r.appliqueeLe);
+    }
+  }
   const chemins = [
     ...new Set(
       modifications
@@ -421,5 +446,11 @@ export async function lireVerdictsParRecette(
       })),
     );
   }
-  return regrouperParRecette(modifications, inspections, maintenant);
+  return regrouperParRecette(
+    modifications,
+    inspections,
+    maintenant,
+    MISES_A_JOUR_GOOGLE,
+    partiesEn301,
+  );
 }

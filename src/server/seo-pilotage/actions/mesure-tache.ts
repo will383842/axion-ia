@@ -144,7 +144,7 @@ export interface MesureApresStockee {
   readonly reexploreeLe?: string | null;
   /** Page statique : l'alerte de perte est-elle partie ? */
   readonly alerte?: boolean;
-  /** Fermée avant l'heure : l'article a été fusionné vers un autre, ses clics ne disent plus rien. */
+  /** Fermée avant l'heure : la page est partie en 301 (fusion ou redirection), ses clics ne disent plus rien. */
   readonly fermee?: "fusion";
   /** O6 : verdict chiffré (calendrier J+7 / J+14 / J+28 seulement). */
   readonly verificateur?: VerdictChiffre;
@@ -459,7 +459,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     if (
       final &&
       (v === "neutre" || v === "amelioration") &&
-      m.cibleType === "article" &&
+      (m.cibleType === "article" || m.cibleType === TYPE_PAGE_CORRIGEE) &&
       (await aRecuUneRedirection(prisma, chemin, debutAvant, fin(calendrier.at(-1)!)))
     ) {
       v = "non_concluant";

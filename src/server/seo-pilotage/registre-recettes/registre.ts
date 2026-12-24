@@ -18,6 +18,10 @@ export const PAGES_MAX_PAR_ENTREE = 100;
 export const ENTREES_MAX = 100;
 /** `SeoModification.cibleId` est un VarChar(120). */
 const CIBLE_ID_MAX = 120;
+/** `SeoModification.prNumero` est un entier de 32 bits. */
+const PR_MAX = 2_147_483_647;
+/** Lettres, chiffres, `/`, `-`, `_`, `.`, `~` : ni paramètre, ni ancre, ni espace, ni encodage. */
+const CHEMIN_SIMPLE = /^[\p{L}\p{N}/_.~-]+$/u;
 
 const CAUSES = [...CAUSES_GOOGLE, ...CAUSES_INTERNES] as [CauseDiagnostic, ...CauseDiagnostic[]];
 
@@ -31,7 +35,7 @@ const EntreeSchema = z
   .object({
     cause: z.enum(CAUSES),
     pages: z.array(z.string().min(1).max(500)).min(1).max(PAGES_MAX_PAR_ENTREE),
-    pr: z.number().int().positive(),
+    pr: z.number().int().positive().max(PR_MAX),
     misEnLigneLe: z.string().refine(jourValide, "date AAAA-MM-JJ"),
   })
   .strict();
@@ -56,7 +60,7 @@ export const cibleIdRecette = (p: Pick<PageCorrigee, "chemin" | "cause">): strin
 
 /** Chemin français relatif, ou `null` : ni URL complète, ni « //hôte ». */
 function cheminValide(brut: string, cause: CauseDiagnostic): string | null {
-  if (!/^\/fr(\/|$)/i.test(brut)) return null;
+  if (!CHEMIN_SIMPLE.test(brut) || !/^\/fr(\/|$)/i.test(brut)) return null;
   const chemin = normaliserChemin(brut);
   if (!chemin || !/^\/fr(\/|$)/.test(chemin)) return null;
   return cibleIdRecette({ chemin, cause }).length <= CIBLE_ID_MAX ? chemin : null;

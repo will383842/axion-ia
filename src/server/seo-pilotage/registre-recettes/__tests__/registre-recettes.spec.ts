@@ -26,9 +26,10 @@ function faux(initiales: Ligne[] = []) {
   const lectures = vi.fn();
   const prisma = {
     seoModification: {
-      findMany: async () => {
+      findMany: async (a: { where?: { cibleType?: unknown } }) => {
         lectures();
-        return lignes;
+        const type = a.where?.cibleType;
+        return typeof type === "string" ? lignes.filter((l) => l["cibleType"] === type) : lignes;
       },
       create: vi.fn(async (a: { data: Ligne }) => {
         lignes.push(a.data);
@@ -64,6 +65,14 @@ describe("registre des recettes : lecture", () => {
       { ...VALIDE, pages: ["//exemple.org/fr/x"] },
       { ...VALIDE, pages: ["/en/about"] },
       { ...VALIDE, pages: [`/fr/${"a".repeat(200)}`] },
+      { ...VALIDE, pages: ["/fr/../admin"] },
+      { ...VALIDE, pages: ["/fr/contact?utm=1"] },
+      { ...VALIDE, pages: ["/fr/contact%0a"] },
+      { ...VALIDE, pages: ["/fr/con tact"] },
+      { ...VALIDE, pages: ["/fr/contact\u0000"] },
+      { ...VALIDE, pages: [PAGE, "/fr/contact#ancre"] },
+      // Au-delà de la colonne `pr_numero` : l'écriture ferait échouer toute la tâche.
+      { ...VALIDE, pr: 2_147_483_648 },
       { ...VALIDE, pr: 0 },
       { ...VALIDE, misEnLigneLe: "2026-02-31" },
       { ...VALIDE, enPlus: true },
@@ -86,7 +95,7 @@ describe("registre des recettes : tâche", () => {
       const f = faux();
       expect((await f.passer([VALIDE], env)).issue).toBe("saute");
       expect(f.lectures).not.toHaveBeenCalled();
-      expect(f.lignes).toEqual([]);
+      expect(f.prisma.seoModification.create).not.toHaveBeenCalled();
     }
   });
 
@@ -191,6 +200,44 @@ describe("registre des recettes : tâche", () => {
     expect(r).toMatchObject({ enAttente: 1, tropAnciennes: 1 });
   });
 
+  it("page source d'une 301 active, ou touchée par une 301 proche même annulée : pas de ligne", async () => {
+    const r301 = (o: Ligne) => ({
+      cibleType: "redirection_301",
+      cibleId: "h",
+      url: "/fr/blog/arrivee",
+      etat: "appliquee",
+      appliqueeLe: new Date("2026-12-10T00:00:00.000Z"),
+      mesureApres: { final: true },
+      avant: { source: PAGE, cible: null },
+      ...o,
+    });
+    const ancienne = new Date("2026-05-01T00:00:00.000Z");
+    for (const l of [
+      r301({}),
+      r301({ appliqueeLe: ancienne }),
+      r301({ etat: "annulee" }),
+      r301({ etat: "annulee", url: PAGE, avant: { source: "/fr/blog/x" } }),
+    ]) {
+      const f = faux([l]);
+      expect(await f.passer([VALIDE])).toMatchObject({ creees: 0, enMesure: 1 });
+    }
+    for (const l of [
+      r301({ etat: "annulee", appliqueeLe: ancienne }),
+      r301({ avant: { source: "/fr/blog/x" } }),
+      r301({ avant: null }),
+    ]) {
+      const f = faux([l]);
+      expect(await f.passer([VALIDE])).toMatchObject({ creees: 1 });
+    }
+  });
+
+  it("deux passages en même temps : l'index unique refuse la seconde ligne, sans erreur", async () => {
+    const f = faux();
+    const doublon = Object.assign(new Error("unique"), { code: "P2002" });
+    (f.prisma.seoModification.create as ReturnType<typeof vi.fn>).mockRejectedValueOnce(doublon);
+    expect(await f.passer([VALIDE])).toMatchObject({ creees: 0, dejaLa: 1 });
+  });
+
   it("signale les entrées ignorées", async () => {
     const alerte = vi.spyOn(console, "warn").mockImplementation(() => {});
     const f = faux();
@@ -246,7 +293,38 @@ describe("registre des recettes : mesure et verdict", () => {
     expect(regrouperParRecette([], [], MAINTENANT)).toEqual([]);
   });
 
-  it("perte confirmée, retour_auto vrai : JAMAIS d'annulation, marquée « à revenir »", async () => {
+  it("page partie en 301 : l'exclusion vue ensuite ne condamne pas la recette", async () => {
+    const pages = ["/fr/blog/a", "/fr/blog/b", "/fr/blog/c"];
+    const f = faux();
+    await f.passer([{ ...VALIDE, pages, misEnLigneLe: "2026-09-28" }]);
+    const redirections = pages.map((source) => ({
+      cibleType: "redirection_301",
+      appliqueeLe: new Date("2026-10-20T00:00:00.000Z"),
+      avant: { source, cible: null },
+    }));
+    const inspections = pages.flatMap((p) => [
+      inspection(p, -2, "Submitted and indexed"),
+      inspection(p, 30, "Page with redirect"),
+    ]);
+    const prisma = {
+      seoModification: {
+        findMany: vi.fn(async (a: { where: { cibleType: unknown } }) =>
+          a.where.cibleType === "page_corrigee"
+            ? f.lignes
+            : a.where.cibleType === "redirection_301"
+              ? redirections
+              : [],
+        ),
+      },
+      gscInspection: { findMany: vi.fn().mockResolvedValue(inspections) },
+    };
+    const v = await lireVerdictsParRecette(prisma as never, MAINTENANT);
+    expect(v).toHaveLength(1);
+    expect(v[0]).toMatchObject({ pages: 3, concluants: 0, verdict: "non_concluant" });
+  });
+
+  /** Une page corrigée le 1er novembre, mesurée le 24 décembre ; `apres` = clics par jour ensuite. */
+  async function mesurer(apres: number, recue301 = false) {
     const f = faux();
     await f.passer([{ ...VALIDE, misEnLigneLe: "2026-11-01" }]);
     const mod: Ligne = { id: "r1", mesureAvant: null, mesureApres: null, ...f.lignes[0] };
@@ -254,8 +332,8 @@ describe("registre des recettes : mesure et verdict", () => {
     const prisma = {
       contentGenConfig: { findUnique: async () => ({ value: true }) },
       seoModification: {
-        findMany: async (a: { where?: { etat?: unknown } }) =>
-          a.where?.etat !== undefined ? [mod] : [mod],
+        findMany: async () => [mod],
+        findFirst: async () => (recue301 ? { id: "r301" } : null),
         update: async (a: { data: Ligne }) => Object.assign(mod, a.data),
       },
       gscInspection: {
@@ -272,10 +350,10 @@ describe("registre des recettes : mesure et verdict", () => {
             let i = 0;
             let ps = 0;
             for (let t = a.where.date.gte.getTime(); t <= a.where.date.lte.getTime(); t += 864e5) {
-              const chute = chemin === PAGE && enJour(new Date(t)) >= "2026-11-01";
-              c += chute ? 2 : 10;
+              const change = chemin === PAGE && enJour(new Date(t)) >= "2026-11-01";
+              c += change ? apres : 10;
               i += 100;
-              ps += 100 * (chute ? 9 : 5);
+              ps += 100 * (change ? (apres < 10 ? 9 : 2) : 5);
             }
             return { chemin, _sum: { clics: c, impressions: i, positionSum: ps } };
           }),
@@ -284,9 +362,20 @@ describe("registre des recettes : mesure et verdict", () => {
     const annuler = vi.fn().mockResolvedValue({ ok: true });
     const alerter = vi.fn().mockResolvedValue(undefined);
     await tacheMesureEffets({ prisma, maintenant: () => MAINTENANT, annuler, alerter });
+    return { mod, annuler, alerter };
+  }
+
+  it("perte confirmée, retour_auto vrai : JAMAIS d'annulation, marquée « à revenir »", async () => {
+    const { mod, annuler, alerter } = await mesurer(2);
     expect(annuler).not.toHaveBeenCalled();
     expect(alerter).toHaveBeenCalledTimes(1);
     expect(mod["verdict"]).toBe("degradation_confirmee");
     expect((mod["mesureApres"] as { retour: string }).retour).toBe("a_revenir");
+  });
+
+  it("page d'arrivée d'une 301 : une hausse ne prouve pas la recette, une baisse reste une baisse", async () => {
+    expect((await mesurer(30)).mod["verdict"]).toBe("amelioration");
+    expect((await mesurer(30, true)).mod["verdict"]).toBe("non_concluant");
+    expect((await mesurer(2, true)).mod["verdict"]).toBe("degradation_confirmee");
   });
 });
