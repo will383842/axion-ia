@@ -51,7 +51,11 @@ export interface DependancesVerificationWeb extends DependancesFactCheck {
   ) => Promise<void>;
   /** Le coût perdu d'une exécution précédente entre dans `totalCostUsd`. */
   readonly compterDejaPaye?: boolean;
+  /** Sortie précédente : sa note est gardée si le registre refuse de revérifier le texte neuf. */
+  readonly ancienne?: Parameters<typeof reporterNote>[0];
 }
+
+const RAISON_DEJA_PAYEE = "déjà payée lors d'une exécution précédente, résultat perdu";
 
 const message = (err: unknown): string =>
   (err instanceof Error ? err.message : String(err)).slice(0, 300);
@@ -201,13 +205,13 @@ export async function verifierSortie(
         await import("../clients/claude-search");
       for (let lot = 0; lot < MAX_LOTS && lot * MAX_AFFIRMATIONS < total; lot++) {
         if (deps.tempsRestantMs && deps.tempsRestantMs() < TEMPS_MINIMAL_PAR_LOT_MS) {
-          raison = "délai insuffisant";
-          abandon = true;
+          raison ??= "délai insuffisant";
+          abandon = !dejaPayee;
           break;
         }
         // Contrôle en panne = non annulé.
         if (lot > 0 && (await (async () => deps.estAnnule?.())().catch(() => false))) {
-          raison = "job annulé";
+          raison ??= "job annulé";
           break;
         }
         // AUD-L5b-6 — le rang du lot part avec la réservation : un lot déjà payé n'est pas repayé.
@@ -220,6 +224,7 @@ export async function verifierSortie(
               lot,
             });
           });
+        let lotDejaPaye = false;
         let solde: number | undefined;
         // Montant réservé au registre : reste compté si le lot échoue avant d'être soldé.
         let reserve = 0;
@@ -248,6 +253,7 @@ export async function verifierSortie(
                   } | null;
                   if (refus?.code === "verification_deja_payee") {
                     dejaPayee = true;
+                    lotDejaPaye = true;
                     dejaPayeUsd = refus.chiffres?.cumulUsd ?? 0;
                   }
                   throw err;
@@ -277,13 +283,13 @@ export async function verifierSortie(
         } catch (err) {
           // Arrêt à la première erreur : les résultats déjà obtenus sont gardés.
           coutUsd += solde ?? Math.max(reserve, (err as { coutUsd?: number }).coutUsd ?? 0);
-          if (dejaPayee) {
-            raison = "déjà payée lors d'une exécution précédente, résultat perdu";
-            abandon = false;
-          } else {
-            raison = message(err);
-            abandon = !plafondAtteint;
+          // Lot déjà payé : on passe au suivant, qui ne l'est peut-être pas.
+          if (lotDejaPaye) {
+            raison = RAISON_DEJA_PAYEE;
+            continue;
           }
+          raison ??= message(err);
+          abandon = !plafondAtteint && !dejaPayee;
           break;
         }
       }
@@ -332,6 +338,12 @@ export async function verifierSortie(
   }
 
   const totalCostUsd = output.totalCostUsd + coutUsd + (deps.compterDejaPaye ? dejaPayeUsd : 0);
+  // Revérification refusée par le registre : l'ancienne note vaut mieux qu'une note vide.
+  if (dejaPayee && verdicts.length === 0) {
+    const base = { ...output, totalCostUsd };
+    const reportee = reporterNote(deps.ancienne, base);
+    if (reportee !== base) return reportee;
+  }
   // Rien de vérifié et abandon : pas de note. Déjà payé : marqué, une reprise ne repaie pas.
   if (abandon && verdicts.length === 0) {
     return {

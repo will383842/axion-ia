@@ -41,6 +41,19 @@ function estLienWeb(v: unknown): v is string {
   }
 }
 
+const LIBELLES: Record<VerdictLu, string> = {
+  refutee: "Contredit",
+  "non-verifiee": "Sans preuve",
+  verifiee: "Confirmé",
+};
+
+/** Libellé affiché ; un fait contredit sans aucune source le dit. */
+export function libelleVerdict(f: Pick<FaitLu, "statut" | "sources">): string {
+  return f.statut === "refutee" && f.sources.length === 0
+    ? "Contredit sans source"
+    : LIBELLES[f.statut];
+}
+
 export function lireNoteVerificationWeb(outputJsonRaw: unknown): NoteVerificationWebLue | null {
   if (!estObjet(outputJsonRaw)) return null;
   const note = outputJsonRaw["verificationWeb"];
@@ -71,7 +84,8 @@ export function lireNoteVerificationWeb(outputJsonRaw: unknown): NoteVerificatio
       affirmation: texte(v["affirmation"]),
       statut: s,
       note: texte(v["note"]),
-      sources: Array.isArray(v["sources"]) ? v["sources"].filter(estLienWeb) : [],
+      // Sans doublon : une adresse citée deux fois ne s'affiche qu'une fois.
+      sources: Array.isArray(v["sources"]) ? [...new Set(v["sources"].filter(estLienWeb))] : [],
     });
   }
   const compte = (s: VerdictLu): number => faits.filter((f) => f.statut === s).length;

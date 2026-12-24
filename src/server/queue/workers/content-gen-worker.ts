@@ -2066,6 +2066,8 @@ async function processJobInterne(
             estAnnule: async () => (await etatExecution(contentGenJobId, jeton)) !== "a_nous",
             // AUD-L5b-6 — hors réécriture, un paiement perdu reste compté dans le coût du contenu.
             compterDejaPaye: improvementFeedback === undefined,
+            // AUD-L5b-6 — relance : si le registre refuse, l'ancienne note est gardée.
+            ancienne: prevOutput as Partial<GeneratorOutput> | null,
           },
         );
         sortieEcrite = output;

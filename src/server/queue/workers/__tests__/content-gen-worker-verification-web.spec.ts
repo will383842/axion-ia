@@ -473,6 +473,33 @@ describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
     expect(h.appeler).toHaveBeenCalledTimes(2);
   });
 
+  it("relance qui régénère, refusée par le registre : l'ancienne note est gardée", async () => {
+    await lancer();
+    h.appeler.mockClear();
+    await lancer({ ...SORTIE, verificationWeb: NOTE });
+    expect(h.appeler).not.toHaveBeenCalled();
+    expect(derniereSortie()).toMatchObject({ verificationWeb: { ...NOTE, texteReecrit: true } });
+  });
+
+  it("lot 0 déjà payé, lot 1 jamais tenté : seul le lot 1 est vérifié", async () => {
+    h.assertPlafonds.mockImplementationOnce(async () => {
+      throw Object.assign(new Error("Vérification web déjà payée pour ce contenu"), {
+        code: "verification_deja_payee",
+        chiffres: { cumulUsd: 0.5 },
+      });
+    });
+    await lancer();
+    expect(h.appeler).toHaveBeenCalledTimes(1);
+    const note = derniereSortie()?.["verificationWeb"] as {
+      statut: string;
+      raison: string;
+      verdicts: unknown[];
+    };
+    expect(note.statut).toBe("partielle");
+    expect(note.raison).toContain("déjà payée");
+    expect(note.verdicts.length).toBeGreaterThan(0);
+  });
+
   it("réécriture rejouée après paiement : aucun second appel", async () => {
     await lancer({ ...SORTIE, judgeIssues: "à reprendre" });
     expect(h.appeler).toHaveBeenCalledTimes(2);

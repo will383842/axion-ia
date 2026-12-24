@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lireNoteVerificationWeb } from "./note-verification-web";
+import { libelleVerdict, lireNoteVerificationWeb } from "./note-verification-web";
 
 const fait = (statut: string, affirmation: string, sources: unknown[] = []) => ({
   affirmation,
@@ -49,6 +49,20 @@ describe("lireNoteVerificationWeb", () => {
       verificationWeb: { statut: "complete", verdicts: [fait("verifiee", "a", sources)] },
     });
     expect(n?.faits[0]?.sources).toEqual(["https://a.fr/x"]);
+  });
+  it("adresse citée deux fois : une seule", () => {
+    const n = lireNoteVerificationWeb({
+      verificationWeb: {
+        statut: "complete",
+        verdicts: [fait("verifiee", "a", ["https://a.fr/x", "https://a.fr/x"])],
+      },
+    });
+    expect(n?.faits[0]?.sources).toEqual(["https://a.fr/x"]);
+  });
+  it("contredit sans source : le libellé le dit", () => {
+    expect(libelleVerdict({ statut: "refutee", sources: [] })).toBe("Contredit sans source");
+    expect(libelleVerdict({ statut: "refutee", sources: ["https://a.fr"] })).toBe("Contredit");
+    expect(libelleVerdict({ statut: "verifiee", sources: [] })).toBe("Confirmé");
   });
   it("abandon payé : état « Non faite » avec sa raison", () => {
     expect(lireNoteVerificationWeb({ verificationWebAbandonnee: "réseau" })).toMatchObject({

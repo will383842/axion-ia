@@ -4,13 +4,7 @@
  */
 
 import { AdminCard } from "@/components/admin/ui";
-import { lireNoteVerificationWeb, type VerdictLu } from "./note-verification-web";
-
-const LIBELLES: Record<VerdictLu, string> = {
-  refutee: "Contredit",
-  "non-verifiee": "Sans preuve",
-  verifiee: "Confirmé",
-};
+import { libelleVerdict, lireNoteVerificationWeb } from "./note-verification-web";
 
 export function PanneauVerificationWeb({
   outputJsonRaw,
@@ -52,7 +46,7 @@ export function PanneauVerificationWeb({
             <tbody>
               {n.faits.map((f, i) => (
                 <tr key={i}>
-                  <td>{LIBELLES[f.statut]}</td>
+                  <td>{libelleVerdict(f)}</td>
                   <td>{f.affirmation}</td>
                   <td>{f.note}</td>
                   <td>
