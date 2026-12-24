@@ -295,10 +295,11 @@ export function avenantAffiche(
   e: { readonly espace: string; readonly lienPdf: string | null },
 ): Avenant28Affiche | null {
   const vue = avenant28Affiche(avenant, e);
-  if (vue === null || avenant.versionCible !== "2.11" || vue.statut === "propose") return vue;
+  const numero = avenant.versionCible === "2.11" ? 2 : avenant.versionCible === "2.12" ? 3 : null;
+  if (vue === null || numero === null || vue.statut === "propose") return vue;
   return {
     ...vue,
-    titre: `Avenant n° 2, version 2.11 (accepté le ${dateFrancaise(avenant.accepteAt as Date)})`,
-    description: "La version 2.11 de votre contrat, avec la preuve de votre acceptation.",
+    titre: `Avenant n° ${numero}, version ${avenant.versionCible} (accepté le ${dateFrancaise(avenant.accepteAt as Date)})`,
+    description: `La version ${avenant.versionCible} de votre contrat, avec la preuve de votre acceptation.`,
   };
 }

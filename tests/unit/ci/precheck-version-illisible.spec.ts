@@ -3,6 +3,7 @@
  * sautée en silence. Le script de l'étape est EXÉCUTÉ avec de faux `curl`, `gh` et `sleep`.
  *   · un 503 de maintenance (R16) porte `x-axion-build-sha` : la version est lue, la garde est jouée ;
  *   · version illisible sur `/fr` ET `/api/healthz` après 3 tours : REFUS (push, relance), pas un saut ;
+ *   · sauf un push pendant un autre run : le build part, l'étape `garde` du job `deploy` tranche ;
  *   · le lancement manuel passe toujours.
  */
 import { spawnSync } from "node:child_process";
@@ -34,6 +35,8 @@ interface Cas {
   /** Runs déjà en échec sur ce SHA, et combien portent l'étape « Refus rejouable ». */
   readonly echecs?: number;
   readonly rejouables?: number;
+  /** Runs plus anciens encore en cours, dont le job `deploy` n'est pas terminé. */
+  readonly enCours?: number;
   readonly env?: Record<string, string>;
 }
 
@@ -42,9 +45,12 @@ function jouer({
   nouvelles = 0,
   echecs = 0,
   rejouables = 0,
+  enCours = 0,
   env = {},
 }: Cas = {}) {
   const migrations = Array.from({ length: nouvelles }, (_, i) => `echo m${i + 1}`).join("; ");
+  const ids = (n: number, debut: number) =>
+    Array.from({ length: n }, (_, i) => `echo ${debut + i}`).join("; ") || ":";
   const faux = {
     curl: `for a in "$@"; do case "$a" in https://*) url="$a" ;; esac; done
 echo "$url" >> "${dossier}/appels"
@@ -52,10 +58,12 @@ case "$url" in *deploy-notify) exit 0 ;; esac
 case " $* " in *" -f"*) echec=22 ;; *) echec=0 ;; esac
 ${tete}`,
     gh: `case "$*" in
-  *deploy-coolify.yml/runs*event=push*) echo ${echecs} ;;
-  *"runs?status=completed"*) ${Array.from({ length: echecs }, (_, i) => `echo ${i + 1}`).join("; ") || ":"} ;;
-  *deploy-coolify.yml/runs*) echo 0 ;;
-  *actions/runs/*/jobs*) n="$*"; n="\${n#*actions/runs/}"; [ "\${n%%/*}" -le ${rejouables} ] && echo 1 || echo 0 ;;
+  *deploy-coolify.yml/runs*event=push*) ${ids(echecs, 1)} ;;
+  *deploy-coolify.yml/runs*event=schedule*) : ;;
+  *deploy-coolify.yml/runs*"| length"*) echo ${enCours} ;;
+  *deploy-coolify.yml/runs*) ${ids(enCours, 9001)} ;;
+  *actions/runs/900*/jobs*) echo 0 ;;
+  *actions/runs/*/jobs*) n="$*"; n="\${n#*actions/runs/}"; [ "\${n%%/*}" -le ${rejouables} ] && echo true || echo false ;;
   *"/commits/"*) echo "${PROD}" ;;
   *"${TETE}:prisma"*) echo m0; ${migrations || ":"} ;;
   *"${PROD}:prisma"*) echo m0 ;;
@@ -122,6 +130,15 @@ describe("precheck : version en ligne lisible", () => {
   });
 });
 
+describe("precheck : `/fr` est lu hors du cache Cloudflare", () => {
+  it("cache qui répond à la place d'un site en panne : la version reste illisible", () => {
+    const tete = `case "$url" in *"?z="*|*/api/healthz) exit 6 ;; *) echo "x-axion-build-sha: ${PROD}" ;; esac`;
+    const r = jouer({ tete, env: { EVENT: "schedule" } });
+    expect([r.code, r.sortie]).toEqual([0, "go=false"]);
+    expect(r.appels).toMatch(/\/fr\?z=\d+\n/);
+  });
+});
+
 describe("precheck : version en ligne illisible", () => {
   it.each([
     ["push", {}],
@@ -133,6 +150,25 @@ describe("precheck : version en ligne illisible", () => {
     expect(r.journal).toContain("gh workflow run deploy-coolify.yml");
     expect(r.appels).toContain("/api/internal/deploy-notify");
     expect(r.journal).not.toContain("secret-factice");
+  });
+
+  it("push pendant un autre run : le build part sans alerte, la garde du job deploy tranchera", () => {
+    const r = jouer({ tete: MUET, nouvelles: 2, enCours: 1 });
+    expect([r.code, r.sortie]).toEqual([0, "go=true"]);
+    expect(r.journal).toContain("::warning::Version en ligne illisible");
+    expect(r.appels).not.toContain("deploy-notify");
+  });
+
+  it("relance pendant un autre run : sautée, sans échec", () => {
+    const env = { EVENT: "workflow_dispatch", RELANCE: "true" };
+    const r = jouer({ tete: MUET, enCours: 1, env });
+    expect([r.code, r.sortie]).toEqual([0, "go=false"]);
+  });
+
+  it("reprises bornées : 3 refus rejouables au plus par commit", () => {
+    const planifie = { EVENT: "schedule" };
+    expect(jouer({ echecs: 3, rejouables: 3, env: planifie }).sortie).toBe("go=true");
+    expect(jouer({ echecs: 4, rejouables: 4, env: planifie }).sortie).toBe("go=false");
   });
 
   it("un refus « illisible » passé ne condamne pas le commit : il part dès que le site répond", () => {

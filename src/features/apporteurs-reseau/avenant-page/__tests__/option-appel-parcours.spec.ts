@@ -619,3 +619,59 @@ describe("renvoyer la confirmation, fin demandée", () => {
     expect(r).toEqual({ ok: false, message: MESSAGES_AVENANT_APPEL.rienAFinir });
   });
 });
+
+describe("après l'avenant n° 3 (2.12), l'option d'appel reste ouverte sur la 2.11", () => {
+  const EMPREINTE_2_11 = "a".repeat(64);
+  const contrat = (versionCible: string, at: string, sha: string) => ({
+    statut: "enregistre",
+    enregistreAt: new Date(at),
+    versionCible,
+    texteContratSha256: sha,
+  });
+  const n2 = contrat("2.11", "2026-11-10T10:00:00Z", EMPREINTE_2_11);
+  const n3 = contrat("2.12", "2026-12-01T10:00:00Z", "b".repeat(64));
+
+  const PARCOURS = [
+    ["2.11 directe puis n° 3", "2.11", [n3], "c".repeat(64)],
+    ["2.9 puis n° 2 puis n° 3", "2.9", [n2, n3], EMPREINTE_2_11],
+  ] as const;
+
+  it.each(PARCOURS)("%s : éligible, proposition possible", async (_n, signee, avenants, sha) => {
+    m.apporteur!.signatureApporteur = { version: signee };
+    m.avenantEnregistre.mockResolvedValue(avenants);
+    expect((await lireAvenantAppelConsole(ID, MAINTENANT))?.eligible).toBe(true);
+    expect((await proposerAvenantAppel(ID, MAINTENANT)).ok).toBe(true);
+    const l = m.lignes[0]!;
+    expect(l.texte).toContain("en version 2.11, conclu le");
+    expect(l.preuve).toEqual({ contrat: { version: "2.11", sha256: sha } });
+  });
+
+  it.each(PARCOURS)(
+    "%s : une proposition en attente faite AVANT le n° 3 reste acceptable",
+    async (_n, signee, avenants) => {
+      m.apporteur!.signatureApporteur = { version: signee };
+      m.avenantEnregistre.mockResolvedValue(avenants.slice(0, -1));
+      expect((await proposerAvenantAppel(ID, MAINTENANT)).ok).toBe(true);
+      m.avenantEnregistre.mockResolvedValue(avenants);
+      const l = m.lignes[0]!;
+      const r = await deciderAvenantAppel({
+        apporteurId: ID,
+        jeton: "jeton",
+        decision: "accepte",
+        cases: TOUTES,
+        ipHash: "ip",
+        userAgent: "Mozilla/5.0",
+        empreinteLue: l.texteSha256,
+        maintenant: MAINTENANT,
+      });
+      expect(r).toMatchObject({ ok: true });
+      expect(l.statut).toBe("accepte");
+    },
+  );
+
+  it("contre-témoin : signataire DIRECT 2.12 : refusé", async () => {
+    m.apporteur!.signatureApporteur = { version: "2.12" };
+    expect((await proposerAvenantAppel(ID, MAINTENANT)).ok).toBe(false);
+    expect(m.lignes).toHaveLength(0);
+  });
+});
