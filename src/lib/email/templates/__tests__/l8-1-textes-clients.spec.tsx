@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { famille2027 } from "@/lib/email/v2027/familles";
 import { recapRendezVous } from "@/lib/email/v2027/familles/rendez-vous-recap";
+import { AvisDemandeClientEmail } from "../avis-demande-client";
+import { AvisPublieEmail } from "../avis-publie";
 import { AvisRefuseEmail } from "../avis-refuse";
 import { PreavisSousTraitantsEmail } from "../preavis-sous-traitants";
 import { RencontreInvitationEmail } from "../rencontre-invitation";
@@ -51,6 +53,15 @@ describe("invitation à la visio", () => {
     );
     expect(ou?.valeur).toBe(meet ? "Visioconférence Google Meet" : "En visioconférence");
   });
+
+  it.each([
+    [{ civilite: "monsieur", nomFamille: "Dupont" }, "Bonjour Monsieur Dupont,"],
+    [{ prenom: "Camille" }, "Bonjour Camille,"],
+    [{}, "Bonjour,"],
+  ])("salue %j", async (identite, attendu) => {
+    const r = await rendu(RencontreInvitationEmail, { debutIso: DEBUT, ...identite });
+    expect(r.tout).toContain(`${attendu} notre rendez-vous`);
+  });
 });
 
 describe("suivi d'un rendez-vous", () => {
@@ -83,10 +94,17 @@ describe("préavis", () => {
 });
 
 describe("salutation en tête", () => {
-  it("ressources : la salutation ouvre le premier paragraphe", async () => {
-    const r = await rendu(RessourcesMagicLinkEmail, { magicLink: "https://axion-ia.com/x" });
+  it.each([
+    ["ressources", RessourcesMagicLinkEmail, { magicLink: "https://axion-ia.com/x" }, "Bonjour,"],
+    ["avis demandé", AvisDemandeClientEmail, { prenom: "Camille" }, "Bonjour Camille,"],
+    ["avis refusé", AvisRefuseEmail, { prenom: "Camille" }, "Bonjour Camille,"],
+    ["avis publié", AvisPublieEmail, { prenom: "Camille" }, "Bonjour Camille,"],
+    ["avis publié sans prénom", AvisPublieEmail, {}, "Bonjour,"],
+  ] as const)("%s", async (_nom, G, payload, attendu) => {
+    const r = await rendu(G, payload);
+    // La salutation ouvre un paragraphe, suivie de la première phrase sur la même ligne.
     expect(r.lignes.filter((l) => l.startsWith("Bonjour"))).toEqual([
-      expect.stringMatching(/^Bonjour, vos documents/),
+      expect.stringMatching(new RegExp(`^${attendu} \\p{Ll}`, "u")),
     ]);
   });
 });
