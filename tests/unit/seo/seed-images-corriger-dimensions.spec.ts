@@ -13,6 +13,8 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { imageVersionFor } from "@/server/image-bank/utils/paths";
+
 const { principal } = createRequire(import.meta.url)(
   join(process.cwd(), "scripts", "image-bank", "corriger-dimensions.cjs"),
 ) as { principal: (argv: string[], deps: any) => Promise<any> };
@@ -142,6 +144,19 @@ describe("corriger-dimensions", () => {
     expect(db.lignes[0].fileHash).toBe(empreinte);
     expect(db.lignes[0].updatedAt.getTime()).toBeGreaterThan(HIER.getTime());
   });
+
+  // IMAGES-153 — un fichier réécrit sous la même adresse : le `?v=` doit changer, sinon le cache
+  // long garde l'ancien. Vrai avec une empreinte déjà écrite comme sans empreinte.
+  it.each([["0".repeat(64)], [null]])(
+    "--appliquer change le `?v=` de l'adresse (empreinte d'avant : %s)",
+    async (fileHash) => {
+      const db = base([ligne("a", { fileHash })]);
+      const avant = imageVersionFor(db.lignes[0]);
+      await lancer(db, "--appliquer", "--sauvegarde", sauvegarde());
+      expect(imageVersionFor(db.lignes[0])).toBe(empreinte.slice(0, 12));
+      expect(imageVersionFor(db.lignes[0])).not.toBe(avant);
+    },
+  );
 
   it("ne touche ni les images de la console, ni les supprimées, ni celles sans fichier", async () => {
     const lignes = [
