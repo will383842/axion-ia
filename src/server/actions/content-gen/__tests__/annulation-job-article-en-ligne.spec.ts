@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   job: { id: "job-1", status: "quarantined_factcheck" },
-  articles: [] as Array<{ generatedByJobId: string; status: string }>,
+  articles: [] as Array<{ id?: string; generatedByJobId: string; status: string }>,
+  jobsSortie: [] as Array<{ id: string; outputBlogPostId: string | null }>,
   intention: { etat: "reservee", source: "porte:job-1" },
 }));
 
@@ -23,11 +24,19 @@ vi.mock("@/lib/prisma", () => ({
         return { count: 1 };
       },
       findUnique: async () => null,
+      findMany: async (a: { where: { id: { in: string[] } } }) =>
+        h.jobsSortie.filter((j) => a.where.id.in.includes(j.id)),
     },
     reviewQueue: { updateMany: async () => ({ count: 0 }) },
     article: {
-      findMany: async (a: { where: { generatedByJobId: { in: string[] } } }) =>
-        h.articles.filter((x) => a.where.generatedByJobId.in.includes(x.generatedByJobId)),
+      findMany: async (a: {
+        where: { generatedByJobId?: { in: string[] }; id?: { in: string[] } };
+      }) =>
+        h.articles.filter((x) =>
+          a.where.id
+            ? a.where.id.in.includes(x.id ?? "")
+            : a.where.generatedByJobId!.in.includes(x.generatedByJobId),
+        ),
     },
     contentIntention: {
       updateMany: async (a: {
@@ -60,6 +69,7 @@ beforeEach(() => {
   h.job.status = "quarantined_factcheck";
   h.intention.etat = "reservee";
   h.articles = [];
+  h.jobsSortie = [];
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -68,6 +78,13 @@ describe("cancelJob — sujet d'un article en ligne", () => {
     h.articles = [{ generatedByJobId: "job-1", status: "published" }];
     expect(await cancelJob("job-1")).toEqual({ ok: true });
     expect(h.job.status).toBe("cancelled");
+    expect(h.intention.etat).toBe("reservee");
+  });
+
+  it("article rafraîchi par un autre job (J2) : annuler J1 garde le sujet réservé", async () => {
+    h.jobsSortie = [{ id: "job-1", outputBlogPostId: "art-1" }];
+    h.articles = [{ id: "art-1", generatedByJobId: "job-2", status: "published" }];
+    expect(await cancelJob("job-1")).toEqual({ ok: true });
     expect(h.intention.etat).toBe("reservee");
   });
 

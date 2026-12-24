@@ -325,9 +325,11 @@ export interface ReleveBingEcran {
 export const JOURS_RELEVE_BING = 90;
 
 export function construireReleveBing(
-  lignes: ReadonlyArray<LigneMotifLue>,
+  toutes: ReadonlyArray<LigneMotifLue>,
   maintenant: Date,
 ): ReleveBingEcran {
+  // Les compteurs du médecin (P-bing-6) sont des actions, pas une lecture : ils ne datent rien.
+  const lignes = toutes.filter((l) => !l.motif.startsWith("medecin_"));
   // `cle_refusee` n'est pas une lecture : elle ne date rien et ne rend rien frais.
   const jours = lignes
     .filter((l) => l.motif !== "cle_refusee")

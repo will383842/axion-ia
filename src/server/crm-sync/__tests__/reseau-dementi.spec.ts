@@ -27,7 +27,11 @@ const h = vi.hoisted(() => {
     return correspond(valeur as Ligne, f);
   }
   function correspond(l: Ligne, where: Ligne): boolean {
-    return Object.entries(where).every(([cle, filtre]) => vrai(l[cle] ?? null, filtre));
+    return Object.entries(where).every(([cle, filtre]) =>
+      cle === "OR"
+        ? (filtre as Ligne[]).some((f) => correspond(l, f))
+        : vrai(l[cle] ?? null, filtre),
+    );
   }
   function lire(table: Ligne[], a: Ligne, cle: string): Ligne[] {
     etat.lectures += 1;
@@ -437,6 +441,17 @@ describe("qui ne part pas", () => {
     ["sa propre entreprise", () => cas(1, { apporteur: { siren: "111111111" } })],
     ["photo jamais acquittée", () => (cas(1), (h.etat.photos[0]!["acquitteLe"] = null))],
     ["photo refusée", () => (cas(1), (h.etat.photos[0]!["refuseLe"] = T0))],
+    [
+      "photo ignorée sans accord antérieur",
+      () => {
+        cas(1);
+        Object.assign(h.etat.photos[0]!, {
+          acquitteLe: null,
+          refuseLe: T0,
+          dernierCode: "200_ignore",
+        });
+      },
+    ],
     ["effacement demandé", () => (cas(1), h.etat.ecartes.add(appId(1)))],
     ["dossier d'essai", () => (cas(1), h.etat.essais.add(appId(1)))],
     ["déjà acquitté", () => cas(1, { dementi: { acquitteLe: T0 } })],
@@ -444,6 +459,13 @@ describe("qui ne part pas", () => {
   ])("%s : rien", async (_nom, semer) => {
     semer();
     await rien();
+  });
+
+  it("photo acquittée puis ignorée : le CRM connaît la fiche, le démenti part", async () => {
+    cas(1);
+    Object.assign(h.etat.photos[0]!, { refuseLe: T0, dernierCode: "200_ignore" });
+    expect((await passage()).envoyes).toBe(1);
+    expect(envoyees()).toEqual([ref(1)]);
   });
 
   it("auteur illisible : anomalie, rien", async () => {

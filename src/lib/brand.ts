@@ -171,3 +171,10 @@ export function founderUrl(): string {
  * jusqu'au JSON-LD des livres fabriqués par BookForge — doit citer CETTE chaîne.
  */
 export const FOUNDER_PERSON_ID = `${founderUrl()}#person` as const;
+
+/**
+ * Nom de l'entité dans les données structurées (nœuds Organization et WebSite) : Google y lit le
+ * nom du site. `BRAND.name` reste « Axion-IA » (logo, en-tête, titres), et devient un nom alternatif.
+ */
+export const NOM_ENTITE_JSONLD = `${BRAND.name}.com`;
+export const NOMS_ALTERNATIFS_JSONLD: readonly string[] = [BRAND.name, ...BRAND.alternateName];

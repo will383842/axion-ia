@@ -11,7 +11,7 @@
 import { NOM_COMPLET_BRAS_DROIT_IA } from "@/content/bras-droit-ia";
 import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 import { offresLlms } from "@/app/_llms/reference";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -57,6 +57,7 @@ vi.mock("@/app/_llms/rubriques-galerie", async (importOriginal) => {
   return { ...actual, rubriquesGaleriePourLlms: async () => actual.rubriquesAnnoncees() };
 });
 
+import { EXCLUDED_FROM_INDEX, estIndexableAuPlan } from "../sitemap";
 import { GET as getLlms } from "../llms.txt/route";
 import { GET as getLlmsFull } from "../llms-full.txt/route";
 import { GET as getAiTxt } from "../ai.txt/route";
@@ -165,6 +166,19 @@ const SECTIONS_LLMS = [
 ] as const;
 
 const LIEN_NORME = /^- \[[^\]]+\]\(https:\/\/axion-ia\.com[^)\s]*\): \S/;
+
+/** Clé de `routing.pathnames` qui sert ce chemin français, si son fichier de page existe. */
+function cleDeRoute(chemin: string): string | undefined {
+  const paire = Object.entries(routing.pathnames).find(([, v]) => {
+    const fr = typeof v === "string" ? v : v.fr;
+    return new RegExp(`^${fr.replace(/\[[^\]]+\]/g, "[^/]+")}$`).test(chemin);
+  });
+  const cle = paire?.[0];
+  const dossier = cle === "/" ? "" : (cle ?? chemin);
+  return existsSync(path.join(process.cwd(), "src/app/[locale]", dossier, "page.tsx"))
+    ? (cle ?? chemin)
+    : undefined;
+}
 
 describe("1. Structure : présentation officielle en tête, sections dans l'ordre", () => {
   it("titre, citation = présentation officielle, slogan officiel", async () => {
@@ -600,7 +614,7 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     /^\/sitemap-blog\.xml$/,
     /^\/sitemaps\/images-(?:fr|en)\.xml$/,
     /^\/tour-france-ia(?:\/conditions-generales)?$/,
-    /^\/api\/markdown\/(?:glossaire|actualites)\/\{slug\}$/,
+    /^\/api\/markdown\/(?:blog|actualites|guides|centre-aide|faq|glossaire|connaissances)\/\{slug\}$/,
     /^\/api\/observatoire\/export-(?:csv|json)$/,
   ];
 
@@ -848,4 +862,110 @@ describe("11. Lot L14 (audit GEO V2) : année, gain, slogan, cinq offres", () =>
     },
     30_000,
   );
+});
+
+/**
+ * R20 : format llmstxt.org des deux fichiers, liens contre les fichiers de routes et les règles du
+ * plan du site (sans réseau), versions Markdown annoncées.
+ */
+describe("11. R20 : format, liens et versions Markdown", () => {
+  const racine = (chemin: string) => path.join(process.cwd(), "src/app", chemin);
+  const sources = [
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ] as const;
+
+  it.each(sources)(
+    "%s : un seul titre, un résumé en citation, des sections non vides",
+    async (_n, lire) => {
+      const corps = await lire();
+      const lignes = corps.split("\n");
+      expect(lignes[0]).toMatch(/^# \S/);
+      expect(lignes.filter((l) => /^# /.test(l))).toHaveLength(1);
+      expect(lignes.slice(1).find((l) => l.trim() !== "")).toMatch(/^> \S/);
+      const sections = corps.split(/^## /m).slice(1);
+      expect(sections.length).toBeGreaterThan(3);
+      for (const s of sections) {
+        const [titre, ...reste] = s.split("\n");
+        expect(reste.join("").trim(), `section vide : ${titre}`).not.toBe("");
+      }
+    },
+    30_000,
+  );
+
+  it.each(sources)(
+    "%s : tout lien Markdown a un titre et une adresse absolue",
+    async (_n, lire) => {
+      const corps = await lire();
+      const cibles = [...corps.matchAll(/\[([^\]\n]*)\]\(([^)\n]*)\)/g)];
+      expect(cibles.length).toBeGreaterThan(20);
+      for (const [tout, titre, url] of cibles) {
+        expect(titre?.trim(), tout).not.toBe("");
+        expect(url, tout).toMatch(/^https:\/\/\S+$/);
+      }
+    },
+    30_000,
+  );
+
+  it.each(sources)(
+    "%s : chaque adresse mène à une page ou un fichier qui existe, et que le plan du site peut lister",
+    async (_n, lire) => {
+      const corps = await lire();
+      const adresses = [...corps.matchAll(/https:\/\/axion-ia\.com[^\s)<>]*/g)].map((m) =>
+        m[0].replace(/[.,;:]+$/, ""),
+      );
+      for (const a of new Set(adresses)) {
+        const chemin = a.slice(SITE.length).replace(/[?#].*$/, "");
+        if (chemin === "" || chemin === "/") continue;
+        if (chemin === "/fr" || chemin.startsWith("/fr/")) {
+          const fr = chemin.slice(3) || "/";
+          if (fr.endsWith("/feed.xml")) {
+            expect(existsSync(racine(`[locale]${fr}/route.ts`)), `flux absent : ${a}`).toBe(true);
+            continue;
+          }
+          const cle = cleDeRoute(fr);
+          expect(cle, `aucune route française pour ${a}`).toBeDefined();
+          // Hors `pages.xml` mais listées par un plan dédié (`glossaire.xml`, `sitemap-videos.xml`).
+          if (cle !== "/glossaire" && cle !== "/videos") {
+            expect(EXCLUDED_FROM_INDEX as readonly string[], `page hors plan : ${a}`).not.toContain(
+              cle,
+            );
+          }
+          expect(estIndexableAuPlan(a), `refusée par le plan du site : ${a}`).toBe(true);
+        } else if (!chemin.includes("{")) {
+          const candidats = [
+            `${chemin}/route.ts`,
+            `[locale]${chemin}/page.tsx`,
+            `${chemin}/page.tsx`,
+          ];
+          expect(
+            candidats.some((c) => existsSync(racine(c))),
+            `rien ne sert ${a}`,
+          ).toBe(true);
+        }
+      }
+    },
+    30_000,
+  );
+
+  it("chaque type Markdown servi et indexable est annoncé dans llms-full.txt, et sa page porte l'alternate", async () => {
+    const route = readFileSync(racine("api/markdown/[type]/[slug]/route.ts"), "utf8");
+    const bloc = /ALLOWED_TYPES = new Set\(\[([^\]]*)\]/.exec(route)?.[1] ?? "";
+    const types = [...bloc.matchAll(/"([^"]+)"/g)].map((m) => m[1] as string);
+    expect(types.length).toBeGreaterThanOrEqual(8);
+    const complet = await lireFull();
+    for (const type of types) {
+      // Les cas concrets sont éteints (cas inventés retirés) : leur Markdown répond 404.
+      if (type === "cas-concrets") {
+        expect(complet).not.toContain("/api/markdown/cas-concrets/");
+        continue;
+      }
+      expect(complet, type).toContain(`${SITE}/api/markdown/${type}/{slug}`);
+      expect(
+        readFileSync(racine(`[locale]/${type}/[slug]/page.tsx`), "utf8"),
+        `alternate absent : ${type}`,
+      ).toMatch(new RegExp(`/api/markdown/${type}/`));
+    }
+    expect(await lireLlms()).toContain("versions texte (Markdown)");
+  }, 30_000);
 });

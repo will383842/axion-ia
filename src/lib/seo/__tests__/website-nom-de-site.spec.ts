@@ -6,7 +6,7 @@ describe("nom de site : WebSite et Organization portent les mêmes noms alternat
   const site = buildWebsiteJsonLd({ locale: "fr" });
   const org = buildOrganizationJsonLd({ locale: "fr" });
   it("WebSite : name, alternateName (Axion IA, AxionIA, domaine), url", () => {
-    expect(site.name).toBe("Axion-IA");
+    expect(site.name).toBe("Axion-IA.com");
     expect(site.alternateName).toEqual(
       expect.arrayContaining(["Axion IA", "AxionIA", "axion-ia.com"]),
     );
