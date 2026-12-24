@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { AccuseReception } from "@/features/admin-job-applications/accuse-reception";
 
 import { FriseCandidature } from "./FriseCandidature";
+import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 function rendre(accuse: AccuseReception | null): string {
   return renderToStaticMarkup(<FriseCandidature entrees={[]} accuse={accuse} />);
@@ -99,5 +100,47 @@ describe("FriseCandidature — l'accusé de réception automatique", () => {
     const html = rendre(null);
     expect(html).toContain("Rien n’a encore été consigné");
     expect(html).not.toContain("Accusé de réception automatique");
+  });
+});
+
+describe("FriseCandidature — les gestes d'une réponse en échec", () => {
+  const rendreReponse = (
+    statut: "failed" | "pending" | "sent" | "bounced",
+    erreur: string | null,
+  ) =>
+    renderToStaticMarkup(
+      <FriseCandidature
+        entrees={[
+          {
+            id: "e1",
+            type: "email_envoye",
+            occurredAt: new Date("2026-09-18T16:00:00Z"),
+            authorName: "Will",
+            summary: "Réponse",
+            body: null,
+            livraison: { replyId: "r1", statut, erreur, envoyeeAt: null, reessais: 0 },
+          },
+        ]}
+      />,
+    );
+
+  it("échec simple : « Réessayer », sans « Marquer comme envoyée » ni case à cocher", () => {
+    const html = rendreReponse("failed", "enqueue_failed");
+    expect(html).toContain("Réessayer");
+    expect(html).not.toContain("Marquer comme envoyée");
+    expect(html).not.toContain('type="checkbox"');
+  });
+
+  it("issue inconnue : les deux gestes, « Réessayer » après confirmation", () => {
+    const html = rendreReponse("failed", MOTIF_ISSUE_INCONNUE);
+    expect(html).toContain("Réessayer");
+    expect(html).toContain("Marquer comme envoyée");
+    expect(html).toContain('type="checkbox"');
+  });
+
+  it.each(["pending", "sent", "bounced"] as const)("%s : aucun geste", (statut) => {
+    const html = rendreReponse(statut, null);
+    expect(html).not.toContain("Réessayer");
+    expect(html).not.toContain("Marquer comme envoyée");
   });
 });

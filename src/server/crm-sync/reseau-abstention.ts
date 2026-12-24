@@ -13,7 +13,8 @@
  * entière des fins à venir est recalculée à chaque passage ; elle part si son empreinte a changé,
  * sinon au plus une fois par 24 h. L'empreinte est dans Redis : la perdre ne coûte qu'un renvoi.
  * Un lot refusé (422) est retenté au plus une fois par 24 h. Une redirection n'est jamais suivie.
- * Des échecs passagers sans envoi réussi depuis plus de 24 h alertent.
+ * Une série d'échecs passagers de plus de 24 h alerte. Elle est close par un passage allé au bout,
+ * ou sans rien à envoyer, et repart de zéro après 24 h sans échec.
  *
  * Ne lève JAMAIS. Une lecture en échec : rien ne part (jamais de liste partielle). Journal et
  * alertes : compteurs et codes seulement.
@@ -69,6 +70,8 @@ export interface EntreeAbstention {
     retenue: boolean;
     /** Terme passé sans échéance constatée : la résiliation de l'apporteur l'a ramené. */
     coupee?: boolean;
+    /** Date d'effet de la résiliation de l'apporteur, si récente. */
+    resilieAt?: Date | null;
   } | null;
 }
 
@@ -83,7 +86,9 @@ export function finDeLAbstention(e: EntreeAbstention): string | null {
   if (!r.echueAt && !r.coupee) return null;
   // Terme ramené avant la réception : la réservation n'a jamais couru.
   if (r.reserveeJusquAt.getTime() < e.recueAt.getTime()) return null;
-  const terme = apres(r.reserveeJusquAt);
+  // Coupée : retenue au-delà de son terme, elle n'a fini qu'à la résiliation.
+  const resilie = r.coupee ? r.resilieAt : null;
+  const terme = apres(resilie && resilie > r.reserveeJusquAt ? resilie : r.reserveeJusquAt);
   if (!r.retenue || !r.echueAt) return terme;
   // Retenue : la fin réelle est celle constatée, comptée comme le repos des 30 jours.
   const reelle = jourParis(finDuNiemeJourParis(r.echueAt, JOURS_SANS_DECLARATION_APRES_FIN));
@@ -282,9 +287,10 @@ async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string 
     select: SELECT_RESERVATION,
   });
   // Terme passé sans échéance constatée : la résiliation (ou le passage quotidien pas encore
-  // venu, auquel cas la présentation est encore `reservee` et ne compte pas).
+  // venu, auquel cas la présentation est encore `reservee` et ne compte pas). Sans borne d'âge :
+  // une réservation retenue a pu finir à la résiliation, bien après son terme.
   const coupees: Reservation[] = await prisma.presentationReservation.findMany({
-    where: { echueAt: null, valideeAt: null, reserveeJusquAt: { gte: depuis, lte: maintenant } },
+    where: { echueAt: null, valideeAt: null, reserveeJusquAt: { lte: maintenant } },
     select: SELECT_RESERVATION,
   });
   const reservations = new Map([...echues, ...coupees].map((r) => [r.presentationId, r]));
@@ -310,6 +316,17 @@ async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string 
   const horsEssai = await idsApporteursHorsEssai([...new Set(toutes.map((p) => p.apporteurId))]);
   const etablissements = await lireEtablissementsBruts(ids);
   const retenues = await lireRetenues(terminees, reservations);
+  const resilies = new Map(
+    (
+      await prisma.apporteurReseau.findMany({
+        where: {
+          id: { in: [...new Set(terminees.map((p) => p.apporteurId))] },
+          resilieAt: { gte: depuis },
+        },
+        select: { id: true, resilieAt: true },
+      })
+    ).map((a) => [a.id, a.resilieAt]),
+  );
   const occupees = await lireOccupees(refus, etablissements);
   const aujourdhui = jourParis(maintenant);
 
@@ -321,17 +338,28 @@ async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string 
       statut: p.statut,
       recueAt: p.recueAt,
       confirmeeAt: p.confirmeeAt,
-      reservation: r ? { ...r, retenue: retenues.has(p.id), coupee: !r.echueAt } : null,
+      reservation: r
+        ? {
+            ...r,
+            retenue: retenues.has(p.id),
+            coupee: !r.echueAt,
+            resilieAt: resilies.get(p.apporteurId) ?? null,
+          }
+        : null,
     };
     // Seule une levée passe avec une date passée.
     const fin = finDeLAbstention(entree);
-    const finLe = fin && fin >= aujourdhui ? fin : finDeLaLevee(entree);
+    const levee = !fin || fin < aujourdhui;
+    const finLe = levee ? finDeLaLevee(entree) : fin;
     if (!finLe) continue;
     const e = etablissements.get(p.id);
     // SIRET si l'attribution vise un établissement, SIREN si toute l'entreprise. Un SIRET qui
     // n'est pas de cette entreprise donne une clé vide : ligne fausse, écartée et comptée.
     const cle = !e || e.entreprise ? p.siren : e.siret.startsWith(p.siren) ? e.siret : "";
     fins.push({ cle, finLe });
+    // La fin a pu partir sur le SIRET avant l'élargissement à toute l'entreprise : lever aussi.
+    if (levee && e?.entreprise && /^\d{14}$/.test(e.siret) && e.siret.startsWith(p.siren))
+      fins.push({ cle: e.siret, finLe });
   }
   return fins;
 }
@@ -343,6 +371,8 @@ interface Etat {
   refuses: { marque: string; le: number }[];
   /** Début de la série d'échecs passagers, ou `null`. */
   echecDepuis: number | null;
+  /** Dernier échec passager, ou `null` (absent d'un état ancien). */
+  dernierEchecLe: number | null;
 }
 
 async function lireEtat(): Promise<Etat> {
@@ -353,9 +383,10 @@ async function lireEtat(): Promise<Etat> {
       envoyeLe: lu.envoyeLe ?? 0,
       refuses: (lu.refuses ?? []).filter((x) => typeof x?.marque === "string"),
       echecDepuis: lu.echecDepuis ?? null,
+      dernierEchecLe: lu.dernierEchecLe ?? null,
     };
   } catch {
-    return { empreinte: null, envoyeLe: 0, refuses: [], echecDepuis: null };
+    return { empreinte: null, envoyeLe: 0, refuses: [], echecDepuis: null, dernierEchecLe: null };
   }
 }
 
@@ -442,10 +473,17 @@ export async function balayerAbstentionsReseau(maintenant: Date): Promise<BilanA
 
     const { entreprises, ecartees } = corpsAbstention(await lireFins(maintenant));
     bilan.ecartees = ecartees;
-    if (entreprises.length === 0) return bilan;
+    const etat = await lireEtat();
+    // Rien à envoyer : la série d'échecs est close (empreinte et refus gardés).
+    const clore = async () => {
+      if (etat.echecDepuis !== null) await ecrireEtat({ ...etat, echecDepuis: null });
+    };
+    if (entreprises.length === 0) {
+      await clore();
+      return bilan;
+    }
 
     const liste = empreinte(JSON.stringify(entreprises));
-    const etat = await lireEtat();
     const lots = [];
     for (let i = 0; i < entreprises.length; i += TAILLE_LOT) {
       const lot = entreprises.slice(i, i + TAILLE_LOT);
@@ -461,10 +499,12 @@ export async function balayerAbstentionsReseau(maintenant: Date): Promise<BilanA
       !aRetenter &&
       etat.empreinte === liste &&
       maintenant.getTime() - etat.envoyeLe < RENVOI_ABSTENTION_MS
-    )
+    ) {
+      await clore();
       return bilan;
+    }
 
-    let echecDepuis = etat.echecDepuis;
+    let { echecDepuis, dernierEchecLe } = etat;
     const debut = Date.now();
     for (const { corps, marque, lignes } of lots) {
       const le = refusLe.get(marque);
@@ -489,20 +529,25 @@ export async function balayerAbstentionsReseau(maintenant: Date): Promise<BilanA
         if (!estPassager(issue)) {
           await alerterCanal(issue);
         } else {
+          // Canal resté éteint : un échec vieux de plus de 24 h n'ouvre plus la série.
+          if (dernierEchecLe !== null && maintenant.getTime() - dernierEchecLe > SILENCE_MAX_MS)
+            echecDepuis = null;
           echecDepuis ??= maintenant.getTime();
+          dernierEchecLe = maintenant.getTime();
           // Dédoublonnée par jour dans `alertCrmSync`.
           if (maintenant.getTime() - echecDepuis >= SILENCE_MAX_MS) await alerterCanal(issue);
         }
         break;
       }
     }
-    // Un passage allé au bout avec au moins un envoi réussi clôt la série.
-    if (!bilan.arret && bilan.acquittes > 0) echecDepuis = null;
+    // Un passage allé au bout clôt la série : le CRM a répondu, même par des 422.
+    if (!bilan.arret) echecDepuis = null;
     await ecrireEtat({
       empreinte: bilan.arret ? etat.empreinte : liste,
       envoyeLe: bilan.arret ? etat.envoyeLe : maintenant.getTime(),
       refuses: etat.refuses,
       echecDepuis,
+      dernierEchecLe,
     });
     return bilan;
   } catch (e) {

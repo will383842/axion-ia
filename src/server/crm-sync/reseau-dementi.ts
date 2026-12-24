@@ -13,8 +13,9 @@
  * `emis_le` est écrit AVANT le premier essai et réutilisé ensuite : même corps et même clé. Juste
  * avant chaque envoi, tout est relu puis la ligne est réservée : la réservation est
  * conditionnelle (la ligne ne doit pas avoir changé), et le worker passe un seul travail à la fois.
- * `declaration_inconnue` est retenté après 24 h, 14 jours au plus ; `200_inattendu` aussi après
- * 24 h, sans limite de jours. Un arrêt du canal garde ces deux codes.
+ * `declaration_inconnue` est retenté après 24 h ; la ligne n'est figée que si cette réponse est
+ * reçue plus de 14 jours après `emis_le`. `200_inattendu` est aussi retenté après 24 h, sans limite
+ * de jours. Un arrêt du canal garde ces deux codes.
  * Un 429 arrête le passage ; `Retry-After` n'est pas mémorisé (aucune colonne prévue pour cela).
  *
  * Passe EN DERNIER. Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais une
@@ -232,14 +233,8 @@ async function preparer(maintenant: Date, bilan: BilanDementis): Promise<Pret[]>
   for (const c of await candidats(undefined, bilan)) {
     const { suivi } = c;
     const emisLe = suivi.emisLe ?? maintenant;
+    // Aucune expiration avant envoi : la déclaration a pu arriver depuis le dernier essai.
     if (CODES_EN_ATTENTE.includes(suivi.dernierCode)) {
-      if (suivi.dernierCode === INCONNUE && delaiDementiDepasse(emisLe, maintenant)) {
-        bilan.expires += await noter(suivi.presentationId, {
-          refuseLe: maintenant,
-          resultat: "delai_depasse",
-        });
-        continue;
-      }
       const dernier = suivi.dernierEssaiLe?.getTime() ?? 0;
       if (maintenant.getTime() - dernier < ATTENTE_DECLARATION_MS) continue;
     }
