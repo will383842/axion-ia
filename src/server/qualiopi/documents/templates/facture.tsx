@@ -47,6 +47,7 @@ import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { LEGAL_MENTIONS } from "@/server/qualiopi/legal/legal-mentions";
 import {
   computeTotauxFacture,
+  htLigneCents,
   mentionTva,
   TAUX_TVA_STANDARD,
   type RegimeTva,
@@ -327,7 +328,7 @@ export function FacturePdf({ data }: { data: FactureData }): React.ReactElement 
             qte: String(ligne.quantite),
             pu: formatEurosFromCents(ligne.prixUnitaireHtCents),
             tva: `${pct(tauxLigne(ligne))} %`,
-            total: formatEurosFromCents(ligne.quantite * ligne.prixUnitaireHtCents),
+            total: formatEurosFromCents(htLigneCents(ligne)),
           }))}
         />
 

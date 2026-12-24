@@ -10,7 +10,11 @@
  */
 
 import type { ActiviteFacturation } from "../../../../prisma/generated/client";
-import { clampTauxLigneCreation, computeTotauxFacture } from "@/server/qualiopi/legal/tva";
+import {
+  clampTauxLigneCreation,
+  computeTotauxFacture,
+  htLigneCents,
+} from "@/server/qualiopi/legal/tva";
 import { activitesDansPerimetreQualiopi } from "@/server/qualiopi/perimetre";
 import type { RegimeTva } from "@/server/qualiopi/legal/tva";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
@@ -214,10 +218,7 @@ export function planifierFacturationDevis(input: {
    */
   montantAcompteHtCents?: number;
 }): PlanFacturationDevis {
-  const totalDevisHtCents = input.lignesDevis.reduce(
-    (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
-    0,
-  );
+  const totalDevisHtCents = input.lignesDevis.reduce((acc, l) => acc + htLigneCents(l), 0);
   if (totalDevisHtCents <= 0) {
     return { ok: false, erreur: "Devis sans montant facturable." };
   }

@@ -70,7 +70,7 @@ import {
 } from "@/server/qualiopi/financements/facture-vivante";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
-import { isRegimeTva, type RegimeTva } from "@/server/qualiopi/legal/tva";
+import { htLigneCents, isRegimeTva, type RegimeTva } from "@/server/qualiopi/legal/tva";
 
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
 const eur = (cents: number): string =>
@@ -276,10 +276,7 @@ export async function genererFactureDepuisDevisAction(
   // Une facture non payée et entièrement annulée par avoir ne compte plus : ni dans le palier,
   // ni dans les acomptes déduits, ni dans le plafond légal.
   const comptees = devis.facturesFormation.filter((f) => !factureEteinteSansPaiement(f));
-  const totalLignesHtCents = lignesParsed.data.reduce(
-    (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
-    0,
-  );
+  const totalLignesHtCents = lignesParsed.data.reduce((acc, l) => acc + htLigneCents(l), 0);
   const echeancierRompu = (factures: typeof devis.facturesFormation): string | null =>
     devisAFormules
       ? motifEcheancierRompu({
@@ -422,10 +419,7 @@ export async function genererFactureDepuisDevisAction(
   }
 
   if (parsed.data.acomptePercent !== undefined && devis.client.type === "particulier") {
-    const totalHtCents = lignesParsed.data.reduce(
-      (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
-      0,
-    );
+    const totalHtCents = lignesParsed.data.reduce((acc, l) => acc + htLigneCents(l), 0);
     const dejaFactureHtCents = comptees.reduce((acc, f) => acc + f.montantHtCents, 0);
     const plafondHtCents = Math.floor((totalHtCents * PLAFOND_ACOMPTE_PARTICULIER_PCT) / 100);
     const demandeHtCents =
