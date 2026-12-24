@@ -14,8 +14,13 @@
 }
 .p27 .fo-hero .p27-h--1 {
   max-width: 16ch;
-  font-size: clamp(2.125rem, 1rem + 3.3vw, 3.5rem);
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
   line-height: 1.03;
+}
+/* h2 à l'échelle du socle : `formations.css` monte à 72 px, au-dessus du h1 de la fiche. */
+.p27 .p27-in > .p27-h--2,
+.p27 .fm-nuit .p27-h {
+  font-size: var(--fs-h2);
 }
 .p27 .fo-nb {
   white-space: nowrap;

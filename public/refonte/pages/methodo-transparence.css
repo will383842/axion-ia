@@ -409,7 +409,7 @@
 }
 .p27 .mt-prod {
   padding-block: var(--s-3);
-  background: var(--color-bg-sand, var(--color-ivoire));
+  background: var(--color-sand);
   font-size: var(--fs-small);
   color: var(--color-fg-muted);
 }

@@ -67,7 +67,7 @@
 .p27 .sc-pg figure{margin:0}
 .p27 .sc-pg ul,
 .p27 .sc-pg ol{padding:0;list-style:none}
-.p27 .sc-pg .h2{overflow-wrap:anywhere;font:800 clamp(1.85rem,1rem + 4vw,4.5rem)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
+.p27 .sc-pg .h2{overflow-wrap:anywhere;font:800 var(--fs-h2)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
 .p27 .sc-pg .h2.large{max-width:20ch}
 .p27 .sc-pg .acc{font-family:"Fraunces Italique 2027",var(--font-serif);font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em;position:relative;top:.02em;color:var(--color-terracotta)}
 .p27 .sc-pg .mocha .acc,
@@ -117,7 +117,7 @@
 .p27 .sc-pg .m-pts span.on{opacity:.9;transform:scale(1.25)}
 }
 .p27 .sc-pg{--cart:var(--color-bg)}
-.p27 .sc-pg h1.sc-h1{font:800 clamp(2.1rem,.9rem + 5vw,3.6rem)/1 var(--font-sans);letter-spacing:-.05em;text-wrap:balance;overflow-wrap:anywhere;max-width:22ch}
+.p27 .sc-pg h1.sc-h1{font:800 clamp(2.1rem,.9rem + 5vw,3.75rem)/1 var(--font-sans);letter-spacing:-.05em;text-wrap:balance;overflow-wrap:anywhere;max-width:22ch}
 .p27 .sc-pg h1.sc-h1.long{max-width:21ch;font-size:clamp(1.9rem,.9rem + 3.6vw,3.2rem)}
 .p27 .sc-pg .sc-hero{position:relative;overflow:hidden;padding-block:clamp(16px,2vw,40px) clamp(48px,6vw,104px)}
 .p27 .sc-pg .sc-hero .in{display:grid;gap:var(--s-6);align-items:center}

@@ -72,9 +72,8 @@
 @media(min-width:900px){.p27 .sc-pg .p27-in>.sc-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--s-6);align-items:center}}
 
 /* ===== Finition (22/12/2026) : règles propres aux pages « pour » (classes `pub-*` ou héros `.p27-in>.sc-hero`). ===== */
-/* Héros : taille du h1 de la maquette (`sc-h1 long`). Le h1 du socle montait à 80 px : cinq lignes à 1 440 px pour « Fédérations… ». */
-.p27 .sc-pg .p27-in>.sc-hero h1.p27-h{font-size:clamp(1.9rem,.9rem + 3.6vw,3.2rem);line-height:1.02;letter-spacing:-.045em;max-width:21ch;overflow-wrap:break-word}
-@media(max-width:767px){.p27 .sc-pg .p27-in>.sc-hero h1.p27-h{font-size:clamp(1.55rem,.6rem + 6.2vw,2.4rem)}}
+/* Héros : h1 toujours 4 px au moins au-dessus du h2 du socle, 60 px au plus. Le h1 du socle montait à 80 px : cinq lignes à 1 440 px pour « Fédérations… ». */
+.p27 .sc-pg .p27-in>.sc-hero h1.p27-h{font-size:clamp(2.125rem,1.25rem + 3vw,3.75rem);line-height:1.02;letter-spacing:-.045em;max-width:21ch;overflow-wrap:break-word}
 /* « En bref » : ici un <p> (pas le <details> des secteurs), resté sans règle : 16 px collé au titre. Réglages de la maquette. */
 .p27 .sc-pg p.sc-bref{font:500 clamp(1.0625rem,.98rem + .35vw,1.25rem)/1.5 var(--font-sans);max-width:50ch;margin-top:var(--s-4);text-wrap:pretty}
 .p27 .sc-pg .p27-in>.sc-hero .sc-micro{max-width:60ch;text-wrap:pretty}

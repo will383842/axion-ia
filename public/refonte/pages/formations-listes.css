@@ -223,6 +223,46 @@
   text-underline-offset: 3px;
 }
 
+/* h2 à l'échelle du socle : `formations.css` monte à 72 px, au-dessus du h1 des listes. */
+.p27 .p27-in > .p27-h--2,
+.p27 .fm-nuit .p27-h {
+  font-size: var(--fs-h2);
+}
+
+/* Repli téléphone des questions au-delà de la troisième (<details class="tel-pli">, sans JavaScript) */
+.p27 details.tel-pli {
+  margin-top: var(--s-2);
+}
+.p27 details.tel-pli > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: var(--s-3);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.p27 details.tel-pli > summary::-webkit-details-marker {
+  display: none;
+}
+.p27 details.tel-pli[open] > summary {
+  margin-bottom: var(--s-2);
+}
+@media (min-width: 600px) {
+  @supports selector(::details-content) {
+    .p27 details.tel-pli > summary {
+      display: none;
+    }
+    .p27 details.tel-pli::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .p27 .fl-carte {
     transition: none;
