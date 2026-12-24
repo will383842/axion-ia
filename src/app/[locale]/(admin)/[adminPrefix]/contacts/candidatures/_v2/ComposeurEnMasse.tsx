@@ -201,10 +201,15 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
   const saisie = JSON.stringify([selection, objet, corps]);
   const [bilan, setBilan] = useState<{
     saisie: string;
-    source: Extract<EtatApercuEnMasse, { ok: true }>;
+    source: EtatApercuEnMasse;
+    nombre: number;
+    ecartes: readonly EcartPrepare[];
   } | null>(null);
-  if (apercu?.ok && bilan?.source !== apercu) setBilan({ saisie, source: apercu });
-  const connu = bilan?.saisie === saisie ? bilan.source : null;
+  // Un rendu en échec porte quand même le nombre et les écartés.
+  if (apercu?.nombre !== undefined && apercu.ecartes && bilan?.source !== apercu) {
+    setBilan({ saisie, source: apercu, nombre: apercu.nombre, ecartes: apercu.ecartes });
+  }
+  const connu = bilan?.saisie === saisie ? bilan : null;
   const nbRecevront = connu ? connu.nombre : nbSelectionnes;
   const nbEcartes = connu ? connu.ecartes.length : 0;
 
@@ -512,7 +517,7 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
                 ? ` · ${etat.echouees} en échec d’envoi, rejouable${etat.echouees > 1 ? "s" : ""} depuis la fiche`
                 : ""}
               {dejaEnFile > 0
-                ? ` · ${dejaEnFile} non renvoyé${dejaEnFile > 1 ? "s" : ""} : le même message est déjà en cours d’envoi ou vient de partir`
+                ? ` · ${dejaEnFile} non renvoyé${dejaEnFile > 1 ? "s" : ""} : le même message est déjà en cours d’envoi, déjà parti depuis moins de 24 h, ou à vérifier dans ZeptoMail (voir la fiche)`
                 : ""}
               .
             </p>

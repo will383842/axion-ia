@@ -60,6 +60,13 @@ const schema = z.object({
   modele: z.enum(MODELES_REPONSE_IDS).default("libre"),
 });
 
+/** Le jeton du lien change à chaque appel : dans l'objet, aucun doublon ne serait reconnu. */
+const REFUS_LIEN_DANS_OBJET =
+  "La variable {lien_complement} n’est pas permise dans l’objet. Placez-la dans le message.";
+
+/** Fenêtre longue : un lot interrompu se reprend bien après le double clic. */
+const FENETRE_DOUBLON_ENVOI_GROUPE_MS = 24 * 3600_000;
+
 /**
  * Dossiers chargés et messages personnalisés, un par destinataire : ce que l'envoi et
  * l'aperçu partagent. `null` : aucun dossier trouvé. Non exporté (fichier `"use server"`).
@@ -83,8 +90,7 @@ async function preparerEnMasse(data: z.output<typeof schema>) {
   // qui a la clé, et uniquement pour le substituer : il ne repart pas en base.
   // Le lien n'est signé que s'il est employé : inutile de fabriquer cinquante
   // jetons pour un message qui n'en contient pas.
-  const avecLien = `${data.subject}
-${data.bodyMarkdown}`.includes("{lien_complement}");
+  const avecLien = data.bodyMarkdown.includes("{lien_complement}");
   const destinataires: DestinatairePrepare[] = await Promise.all(
     dossiers.map(async (d) => ({
       id: d.id,
@@ -116,12 +122,13 @@ export type EtatEnvoiGroupe = EtatReponseEnMasse & { dejaEnFile?: number };
  * transaction qui le rappelle.
  *
  * On procède donc destinataire par destinataire, et on rend un compte rendu à
- * TROIS nombres qui ne se mélangent pas :
+ * QUATRE nombres qui ne se mélangent pas :
  *
  *   · `envoyees`  — écrites en base ET acceptées par la file ;
  *   · `ecartees`  — écartées AVANT tout envoi, rien n'a été écrit pour elles ;
  *   · `echouees`  — écrites, mais refusées par la file : elles portent `failed`
  *                   et la fiche propose de les rejouer.
+ *   · `dejaEnFile` — retenues par la garde contre le doublon, rien n'a été écrit.
  *
  * Un seul total « 50 traitées » aurait été un mensonge utile à personne. C'est
  * précisément ce compte rendu qu'on relit quand un candidat dit « je n'ai rien
@@ -167,6 +174,10 @@ export async function repondreEnMasseAction(
     return { ok: false, error: "Objet et message sont obligatoires." };
   }
 
+  if (parsed.data.subject.includes("{lien_complement}")) {
+    return { ok: false, error: REFUS_LIEN_DANS_OBJET };
+  }
+
   const prepare = await preparerEnMasse(parsed.data);
   if (!prepare) return { ok: false, error: "Aucune candidature trouvée." };
   const { dossiers, envois, ecartes } = prepare;
@@ -188,8 +199,9 @@ export async function repondreEnMasseAction(
     const dossier = parId.get(envoi.id);
     if (!dossier) continue;
 
-    // 🔴 La même garde que l'envoi unitaire. Elle compare le texte AVANT le remplacement de
-    // `{lien_complement}`, dont le jeton change à chaque appel.
+    // 🔴 La garde de l'envoi unitaire, élargie pour la reprise d'un lot : 24 h et « issue
+    // inconnue ». Elle compare le texte AVANT le remplacement de `{lien_complement}`, dont le
+    // jeton change à chaque appel.
     const issue = await ecrireEtEnfilerReponse(
       dossier,
       acteur,
@@ -202,7 +214,11 @@ export async function repondreEnMasseAction(
         }),
         modele: parsed.data.modele,
       },
-      { garderContreDoublon: true },
+      {
+        garderContreDoublon: true,
+        fenetreEnvoyeMs: FENETRE_DOUBLON_ENVOI_GROUPE_MS,
+        retenirIssueInconnue: true,
+      },
     );
 
     if (!issue.ecrit && issue.error === "doublon") {
@@ -251,7 +267,13 @@ export type EtatApercuEnMasse =
       /** Les dossiers cochés qui ne recevront rien, avec le motif que l'envoi donnerait. */
       ecartes: readonly EcartPrepare[];
     }
-  | { ok: false; error: string };
+  | {
+      ok: false;
+      error: string;
+      /** Présents quand seul le rendu a échoué : les écartés sont déjà connus. */
+      nombre?: number;
+      ecartes?: readonly EcartPrepare[];
+    };
 
 const schemaApercu = schema.extend({ voir: z.string().uuid().optional() });
 
@@ -270,6 +292,9 @@ export async function apercuReponseEnMasseAction(
   const parsed = schemaApercu.safeParse(input);
   if (!parsed.success)
     return { ok: false, error: "Objet, message et sélection sont obligatoires." };
+  if (parsed.data.subject.includes("{lien_complement}")) {
+    return { ok: false, error: REFUS_LIEN_DANS_OBJET };
+  }
   const prepare = await preparerEnMasse(parsed.data);
   if (!prepare) return { ok: false, error: "Aucune candidature trouvée." };
 
@@ -308,7 +333,12 @@ export async function apercuReponseEnMasseAction(
       ecartes,
     };
   } catch {
-    return { ok: false, error: "L’aperçu n’a pas pu être rendu." };
+    return {
+      ok: false,
+      error: "L’aperçu n’a pas pu être rendu.",
+      nombre: recoivent.length,
+      ecartes,
+    };
   }
 }
 

@@ -114,6 +114,21 @@ describe("ComposeurEnMasse — aperçu", () => {
     expect(screen.getByRole("button", { name: "Envoyer à la sélection" })).toBeDisabled();
   });
 
+  it("🔴 aperçu non rendu : les écartés s'affichent et le compte reste juste", async () => {
+    apercu.mockResolvedValue({
+      ok: false,
+      error: "L’aperçu n’a pas pu être rendu.",
+      nombre: 1,
+      ecartes: [{ id: "bbbbbbbb-1234", motif: "destinataire_injoignable", variables: [] }],
+    });
+    await preparer();
+    expect(document.body.textContent).toContain("L’aperçu n’a pas pu être rendu.");
+    expect(document.body.textContent).toContain("2 sélectionnés : 1 va recevoir ce message");
+    expect(screen.getByText("bbbbbbbb").closest("li")?.textContent).toContain(
+      "adresse absente ou illisible",
+    );
+  });
+
   it("🔴 montre l'adresse du destinataire regardé", async () => {
     await preparer();
     expect(screen.getByText("À").nextElementSibling?.textContent).toBe("a@exemple.test");

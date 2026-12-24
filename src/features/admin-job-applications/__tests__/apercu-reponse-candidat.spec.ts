@@ -14,7 +14,14 @@ const d = vi.hoisted(() => ({
   role: "admin" as string | null,
   lire: vi.fn(),
   creations: [] as Array<{
-    data: { applicationId: string; subject: string; bodyHtml: string };
+    data: {
+      applicationId: string;
+      subject: string;
+      bodyHtml: string;
+      deliveryStatus: string;
+      repliedAt?: Date;
+      errorMsg?: string;
+    };
   }>,
   enqueue: vi.fn(),
   lien: vi.fn(),
@@ -56,14 +63,33 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     $executeRaw: async () => 1,
     jobApplicationReply: {
-      findMany: async (q: { where: { applicationId: string; subject: string } }) =>
+      // Le filtre reçu est appliqué aux lignes : statut, âge et motif d'échec comptent.
+      findMany: async (q: {
+        where: {
+          applicationId: string;
+          subject: string;
+          OR: Array<{
+            deliveryStatus: string;
+            repliedAt?: { gte: Date };
+            errorMsg?: { startsWith: string };
+          }>;
+        };
+      }) =>
         d.creations
           .map((c, i) => ({ id: `r${i + 1}`, ...c.data }))
           .filter(
-            (c) => c.applicationId === q.where.applicationId && c.subject === q.where.subject,
+            (c) =>
+              c.applicationId === q.where.applicationId &&
+              c.subject === q.where.subject &&
+              q.where.OR.some(
+                (f) =>
+                  c.deliveryStatus === f.deliveryStatus &&
+                  (!f.repliedAt || c.repliedAt! >= f.repliedAt.gte) &&
+                  (!f.errorMsg || (c.errorMsg ?? "").startsWith(f.errorMsg.startsWith)),
+              ),
           ),
       create: async (a: (typeof d.creations)[number]) => {
-        d.creations.push(a);
+        d.creations.push({ data: { ...a.data, repliedAt: new Date() } });
         return { id: `r${d.creations.length}` };
       },
     },
@@ -136,6 +162,7 @@ vi.mock("@/server/recrutement/jeton-complement", () => ({
   verifierJetonComplement: async () => ({ ok: false, reason: "test" }),
 }));
 
+import { MOTIF_ECHEC_SANS_ENVOI, MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { rendreLiensOuvrables } from "@/lib/email/apercu-lecteur";
 import * as gabarits from "@/lib/email/templates";
@@ -330,6 +357,67 @@ describe("envoi groupé", () => {
     expect(second.ok && second.ecartees).toBe(1);
     expect(d.creations).toHaveLength(2);
     expect(d.enqueue).toHaveBeenCalledTimes(2);
+  });
+
+  const envoyerA = async (...ids: string[]) => {
+    const f = formulaire();
+    f.delete("ids");
+    for (const id of ids) f.append("ids", id);
+    return repondreEnMasseAction({ ok: false, error: "" }, f);
+  };
+
+  it("🔴 lot interrompu, repris 2 min plus tard : seuls les non servis partent", async () => {
+    expect(await envoyerA(A)).toMatchObject({ envoyees: 1 });
+    Object.assign(d.creations[0]!.data, {
+      deliveryStatus: "sent",
+      repliedAt: new Date(Date.now() - 120_000),
+    });
+    expect(await envoyerA(A, B)).toMatchObject({ envoyees: 1, dejaEnFile: 1 });
+    expect(d.creations.map((c) => c.data.applicationId)).toEqual([A, B]);
+    expect(d.enqueue).toHaveBeenCalledTimes(2);
+  });
+
+  it("🔴 une réponse en « issue inconnue » n'est pas renvoyée par l'envoi groupé", async () => {
+    await envoyerA(A);
+    Object.assign(d.creations[0]!.data, {
+      deliveryStatus: "failed",
+      errorMsg: MOTIF_ISSUE_INCONNUE,
+      repliedAt: new Date(Date.now() - 48 * 3600_000),
+    });
+    expect(await envoyerA(A)).toMatchObject({ envoyees: 0, dejaEnFile: 1 });
+    expect(d.creations).toHaveLength(1);
+  });
+
+  it("un échec simple, rien n'est parti : la réponse est renvoyée", async () => {
+    await envoyerA(A);
+    Object.assign(d.creations[0]!.data, {
+      deliveryStatus: "failed",
+      errorMsg: MOTIF_ECHEC_SANS_ENVOI,
+    });
+    expect(await envoyerA(A)).toMatchObject({ envoyees: 1, dejaEnFile: 0 });
+    expect(d.creations).toHaveLength(2);
+  });
+
+  it("🔴 {lien_complement} est refusé dans l'objet, à l'aperçu comme à l'envoi", async () => {
+    d.questions = [{ id: "prix", labelFr: "Votre prix ?", type: "text" }];
+    const objet = "Complétez : {lien_complement}";
+    const refus = { ok: false, error: expect.stringContaining("pas permise dans l’objet") };
+    expect(await apercuReponseEnMasseAction({ ...GROUPE, subject: objet })).toEqual(refus);
+    const f = formulaire();
+    f.set("subject", objet);
+    expect(await repondreEnMasseAction({ ok: false, error: "" }, f)).toEqual(refus);
+    expect(d.creations).toHaveLength(0);
+    expect(d.enqueue).not.toHaveBeenCalled();
+  });
+
+  it("🔴 un rendu en échec rend quand même le nombre et les écartés", async () => {
+    const rendu = vi.spyOn(gabarits, "renderEmailTemplate").mockRejectedValue(new Error("x"));
+    expect(await apercuReponseEnMasseAction(GROUPE)).toMatchObject({
+      ok: false,
+      nombre: 2,
+      ecartes: [{ id: C, motif: "destinataire_injoignable" }],
+    });
+    rendu.mockRestore();
   });
 
   it("🔴 (4) même contrôle d'accès que l'envoi", async () => {
