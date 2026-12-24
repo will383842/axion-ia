@@ -54,7 +54,7 @@
   "questions_longues": [
     {
       "question": "L'IA juge-t-elle la qualité d'un manuscrit ?",
-      "reponse": "Non, l'IA ne juge pas la qualité littéraire d'un manuscrit dans ce suivi : elle tient à jour son arrivée, son lecteur et son état. Les lecteurs rédigent leur avis et l'éditeur décide. Vous évitez ainsi qu'un outil écarte un texte que personne n'aurait ouvert."
+      "reponse": "Non, l'IA ne juge pas la qualité littéraire d'un manuscrit : elle tient à jour son arrivée, son lecteur et son état. Les lecteurs rédigent leur avis et l'éditeur décide. Vous évitez ainsi qu'un outil écarte un texte que personne n'aurait ouvert."
     },
     {
       "question": "Que reçoit l'auteur après son envoi ?",
@@ -66,11 +66,11 @@
     },
     {
       "question": "Et si un lecteur ne rend pas son avis ?",
-      "reponse": "Le manuscrit reste en lecture et apparaît en retard dès que la date prévue est passée. Vous pouvez relancer le lecteur, lui accorder du temps ou confier le texte à une autre personne. La liste garde le nom du premier lecteur et la nouvelle date."
+      "reponse": "Si un lecteur ne rend pas son avis, le manuscrit reste en lecture et apparaît en retard dès que la date prévue est passée. Vous pouvez relancer le lecteur, lui accorder du temps ou confier le texte à une autre personne. La liste garde le nom du premier lecteur et la nouvelle date."
     },
     {
       "question": "Le texte d'un auteur sert-il à entraîner un outil ?",
-      "reponse": "Cela dépend de l'outil : lisez ses conditions d'utilisation et ses réglages avant de le choisir. N'y déposez aucun manuscrit tant que la réponse n'est pas claire et écrite. Limitez aussi l'accès aux seules personnes de la maison qui suivent la lecture des textes."
+      "reponse": "Selon l'outil, le texte d'un auteur peut servir à l'entraîner : lisez ses conditions d'utilisation et ses réglages avant de le choisir. N'y déposez aucun manuscrit tant que la réponse n'est pas claire et écrite. Limitez aussi l'accès aux seules personnes de la maison qui suivent la lecture des textes."
     }
   ],
   "chiffre_public": null,

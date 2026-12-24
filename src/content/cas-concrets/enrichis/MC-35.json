@@ -55,7 +55,7 @@
     },
     {
       "question": "Que faire quand un acte est signalé absent ?",
-      "reponse": "Un acte signalé absent se vérifie d'abord dans les notes et auprès de la personne qui l'a saisi. S'il a bien été réalisé, ajoutez la ligne à la facture avant de la remettre. S'il a été accordé sans frais ou saisi par erreur, notez-le pour comprendre l'écart plus tard."
+      "reponse": "Un acte signalé absent de la facture se vérifie d'abord dans les notes et auprès de la personne qui l'a saisi. S'il a bien été réalisé, ajoutez la ligne à la facture avant de la remettre. S'il a été accordé sans frais ou saisi par erreur, notez-le pour comprendre l'écart plus tard."
     },
     {
       "question": "Le propriétaire reçoit-il un résumé de la visite ?",
@@ -66,7 +66,7 @@
       "reponse": "Le devis d'un acte important se prépare en cochant les actes prévus dans la liste du cabinet, avec leurs tarifs hors taxes. Le vétérinaire ajuste les quantités et relit avant de l'expliquer. Après la visite, ce devis sert de point de comparaison avec la facture."
     },
     {
-      "question": "Ce rapprochement remplace-t-il la relecture de la facture ?",
+      "question": "Le rapprochement des actes remplace-t-il la relecture de la facture ?",
       "reponse": "Non, le rapprochement ne remplace pas la relecture de la facture par l'équipe. Il signale les actes notés qui n'y figurent pas, mais ne vérifie pas tout : une remise, une quantité ou un produit remis au comptoir peuvent demander un contrôle à la main."
     }
   ],

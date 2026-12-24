@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   appUpdate: vi.fn(),
   presUpdateMany: vi.fn(),
   presFindMany: vi.fn(),
+  dementiFindMany: vi.fn(),
   contenuDeleteMany: vi.fn(),
   pieceUpdateMany: vi.fn(),
   pieceFindMany: vi.fn(),
@@ -75,6 +76,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async () => [],
       updateMany: async () => ({ count: 0 }),
     },
+    crmReseauDementi: { findMany: (...a: unknown[]) => h.dementiFindMany(...a) },
     presentationEntreprise: {
       updateMany: (...a: unknown[]) => h.presUpdateMany(...a),
       findMany: (...a: unknown[]) => h.presFindMany(...a),
@@ -116,6 +118,8 @@ beforeEach(() => {
   h.absencesFindMany.mockResolvedValue([]);
   h.presUpdateMany.mockResolvedValue({ count: 0 });
   h.presFindMany.mockResolvedValue([]);
+  h.dementiFindMany.mockReset();
+  h.dementiFindMany.mockResolvedValue([]);
   h.pieceFindMany.mockResolvedValue([]);
   h.commissionFindMany.mockResolvedValue([]);
   h.fileUpdateMany.mockResolvedValue({ count: 0 });
@@ -325,6 +329,20 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
         verseeAt: new Date("2026-11-03T00:00:00Z"),
         autofactureNumero: "AXI-APP-2026-0001",
       },
+    ]);
+  });
+
+  it("ses entreprises présentées ne disent rien d'un démenti : qui l'a démenti est la donnée d'un tiers", async () => {
+    // Présentée par personne ; la seconde lecture rend les présentations de l'apporteur.
+    h.presFindMany.mockImplementation(async (q: { where: { apporteurId?: string } }) =>
+      q.where.apporteurId
+        ? [{ denomination: "Entreprise fictive", recueAt: new Date(0), statut: "dementie" }]
+        : [],
+    );
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(h.dementiFindMany).not.toHaveBeenCalled();
+    expect(r.apporteur!.entreprisesPresentees).toEqual([
+      { entreprise: "Entreprise fictive", presenteeLe: new Date(0), statut: "dementie" },
     ]);
   });
 

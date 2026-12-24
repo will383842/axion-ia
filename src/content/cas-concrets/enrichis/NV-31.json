@@ -56,7 +56,7 @@
       "reponse": "Une photo de bon manuscrit n'est pas toujours lue correctement, surtout avec une écriture serrée ou un pli. Les lignes douteuses sont signalées à côté de l'image d'origine. L'assistante compare les deux et rappelle le client quand le doute persiste, avant de confirmer la commande."
     },
     {
-      "question": "Mon logiciel de gestion acceptera-t-il ces commandes préparées ?",
+      "question": "Mon logiciel de gestion acceptera-t-il les commandes préparées par l'IA ?",
       "reponse": "Votre logiciel de gestion acceptera les commandes préparées seulement s'il permet un import ou une connexion. Cette possibilité se vérifie avant de commencer, avec un essai sur quelques exemples. Les limites vous sont dites à ce moment-là, pour décider si le projet vaut la peine."
     },
     {
@@ -68,8 +68,8 @@
       "reponse": "Non, les préparateurs n'ont plus à recopier les quantités quand le bon de préparation vient directement de la commande confirmée. Ils le reçoivent imprimé ou sur écran, selon votre organisation. S'ils constatent une rupture, ils la signalent au bureau, qui prévient le client."
     },
     {
-      "question": "Une commande passée par téléphone entre-t-elle dans ce circuit ?",
-      "reponse": "Une commande passée par téléphone peut entrer dans le même circuit si l'assistante la dicte ou la note juste après l'appel. L'outil prépare alors les lignes et les références. Elle relit pendant que la conversation est fraîche, et rappelle le client en cas de doute sur un article."
+      "question": "Peut-on traiter avec l'IA une commande passée par téléphone ?",
+      "reponse": "Une commande passée par téléphone peut se traiter avec l'IA si l'assistante la dicte ou la note juste après l'appel. L'IA prépare alors les lignes et les références. L'assistante relit pendant que la conversation est fraîche, et rappelle le client en cas de doute sur un article."
     }
   ],
   "chiffre_public": null,

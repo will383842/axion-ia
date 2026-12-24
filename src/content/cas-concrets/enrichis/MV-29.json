@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Quels champs saisir pendant une conversation sur le stand ?",
-      "reponse": "Saisissez peu de champs : la personne, son besoin en quelques mots, son intérêt et la suite promise. Le reste peut attendre. Testez la saisie avant le salon avec l'équipe, debout et en parlant, pour retirer ce qui ralentit et qui ferait regarder le téléphone plutôt que le visiteur."
+      "reponse": "Pour noter un visiteur du stand, saisissez peu de champs : la personne, son besoin en quelques mots, son intérêt et la suite promise. Le reste peut attendre. Testez la saisie avant le salon avec l'équipe, debout et en parlant, pour retirer ce qui ralentit et qui ferait regarder le téléphone plutôt que le visiteur."
     },
     {
       "question": "Que se passe-t-il si le réseau manque sur le salon ?",

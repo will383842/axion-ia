@@ -22,7 +22,7 @@
       "Formule : prix × nouvel indice / ancien indice. Indices A et B fictifs.",
       "Atelier Blin : 1 200 € HT, indice A, 100 puis 104.",
       "Garage Noël : 800 € HT, indice B, 120 puis 123.",
-      "Bureau Arc : 2 000 € HT, indice A, 100 puis 104 ; prix limité à 2 050 € HT."
+      "Bureau Arc : 2 000 € HT, indice A, 100 puis 104 ; vous choisissez de limiter le prix à 2 050 € HT."
     ],
     "traitement": [
       "Le calcul est arrondi au centime.",
@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Que faut-il vérifier avant le premier calcul ?",
-      "reponse": "Avant le premier calcul, vous et votre conseil validez les clauses qui seront appliquées. Les contrats douteux restent à part, sans montant proposé. Contrôlez ensuite la formule recopiée et les valeurs d'indice sur quelques contrats, à la main, pour vérifier que le tableau reproduit bien l'accord."
+      "reponse": "Avant le premier calcul de révision de prix, vous et votre conseil validez les clauses qui seront appliquées. Les contrats douteux restent à part, sans montant proposé. Contrôlez ensuite la formule recopiée et les valeurs d'indice sur quelques contrats, à la main, pour vérifier que le tableau reproduit bien l'accord."
     },
     {
       "question": "Pouvez-vous accorder une hausse plus faible ?",
@@ -64,7 +64,7 @@
     },
     {
       "question": "Que dire au client qui s'étonne de la hausse ?",
-      "reponse": "Au client qui s'étonne, montrez la clause, les deux valeurs d'indice et le calcul ligne par ligne. Une lettre claire évite de longs échanges. Écoutez aussi ses remarques : vous gardez la possibilité de revoir le montant avec lui, selon votre politique commerciale."
+      "reponse": "Au client qui s'étonne de la hausse, montrez la clause, les deux valeurs d'indice et le calcul ligne par ligne. Une lettre claire évite de longs échanges. Écoutez aussi ses remarques : vous gardez la possibilité de revoir le montant avec lui, selon votre politique commerciale."
     },
     {
       "question": "Comment ne pas laisser passer une date anniversaire ?",

@@ -64,7 +64,7 @@
         {
           "id": "PI-38",
           "slug": "simulations-avant-une-grande-decision",
-          "phrase": "Vous changez un prix, un volume ou une embauche et voyez l'effet sur la marge, la trésorerie et le résultat avant de décider."
+          "phrase": "Vous comparez plusieurs hypothèses d'embauche et voyez leur coût, la marge attendue et l'effet sur la trésorerie avant de décider."
         }
       ]
     },
@@ -163,7 +163,7 @@
     },
     {
       "question": "Que noter après la rencontre avec la banque ?",
-      "reponse": "Notez le jour même ce qui a été demandé, ce que chacun a promis et les dates convenues. Envoyez au besoin un court message pour confirmer votre compréhension. Placez chaque action dans votre agenda avec un responsable. Ce relevé vous servira à préparer le point suivant."
+      "reponse": "Après la rencontre avec la banque, notez le jour même ce qui a été demandé, ce que chacun a promis et les dates convenues. Envoyez au besoin un court message pour confirmer votre compréhension. Placez chaque action dans votre agenda avec un responsable. Ce relevé vous servira à préparer le point suivant."
     }
   ],
   "image": {

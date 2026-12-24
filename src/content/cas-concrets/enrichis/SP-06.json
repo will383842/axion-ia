@@ -44,7 +44,7 @@
   "limites": [
     "Si les deux ateliers fabriquent des pièces très différentes, l'écart de coût ne prouve rien.",
     "Des arrêts courts notés dans un atelier et ignorés dans l'autre faussent toute la comparaison.",
-    "La page montre où chercher, mais n'explique pas seule la cause d'un écart constaté."
+    "La comparaison montre où chercher, mais n'explique pas seule la cause d'un écart constaté."
   ],
   "questions_longues": [
     {
@@ -53,15 +53,15 @@
     },
     {
       "question": "Peut-on comparer des ateliers aux pièces différentes ?",
-      "reponse": "Des ateliers aux pièces différentes se comparent seulement sur les mesures qui gardent le même sens. Le rebut en valeur de matière peut se rapprocher ; les heures par pièce, beaucoup moins. La page indique alors les mesures écartées et les volumes, pour éviter une conclusion hâtive."
+      "reponse": "Des ateliers aux pièces différentes se comparent seulement sur les mesures qui gardent le même sens. Le rebut en valeur de matière peut se rapprocher ; les heures par pièce, beaucoup moins. La comparaison indique alors les mesures écartées et les volumes, pour éviter une conclusion hâtive."
     },
     {
       "question": "Les opérateurs vont-ils se sentir notés ?",
-      "reponse": "Les opérateurs peuvent se sentir notés si le but n'est pas expliqué. Les chiffres portent sur les machines, la matière et le total des heures d'atelier, pas sur une personne. Présentez la page à l'équipe avant le démarrage, et demandez ce qui complique la saisie."
+      "reponse": "Les opérateurs peuvent se sentir notés si le but n'est pas expliqué. Les chiffres portent sur les machines, la matière et le total des heures d'atelier, pas sur une personne. Présentez la comparaison à l'équipe avant le démarrage, et demandez ce qui complique la saisie."
     },
     {
       "question": "Que faire si un chef d'atelier conteste un chiffre ?",
-      "reponse": "Un chiffre contesté se vérifie à partir des saisies du jour concerné, avec le chef d'atelier. Il le corrige ou le confirme avant la comparaison. Tant qu'un atelier n'a pas validé sa semaine, la page le signale, et vous attendez pour décider d'une action."
+      "reponse": "Un chiffre contesté se vérifie à partir des saisies du jour concerné, avec le chef d'atelier. Il le corrige ou le confirme avant la comparaison. Tant qu'un atelier n'a pas validé sa semaine, la comparaison le signale, et vous attendez pour décider d'une action."
     },
     {
       "question": "Que faire une fois la cause d'un écart trouvée ?",

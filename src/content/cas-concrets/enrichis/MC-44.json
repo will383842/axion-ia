@@ -30,9 +30,9 @@
       "titre": "Exemple fictif : suivi des pièces du chantier Martin",
       "colonnes": ["Pièce", "État", "Demandée le", "Relance par"],
       "lignes": [
-        ["Devis accepté", "Reçue", "1er septembre", "Personne"],
-        ["Photo du toit", "Reçue", "1er septembre", "Personne"],
-        ["Facture matériel", "Reçue", "1er septembre", "Personne"],
+        ["Devis accepté", "Reçue", "1er septembre", "Sans relance"],
+        ["Photo du toit", "Reçue", "1er septembre", "Sans relance"],
+        ["Facture matériel", "Reçue", "1er septembre", "Sans relance"],
         ["Plan d'implantation", "Manquante", "1er septembre", "Nadia"]
       ]
     },

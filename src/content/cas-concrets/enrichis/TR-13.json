@@ -65,7 +65,7 @@
     },
     {
       "question": "Que faire quand la cliente conteste le solde affiché ?",
-      "reponse": "Un solde contesté se vérifie ligne par ligne avec la cliente : date de l'achat, puis chaque utilisation enregistrée. Si une ligne manque ou paraît fausse, comparez avec le carnet ou le ticket. Corrigez ensuite la fiche en notant qui l'a fait et pourquoi."
+      "reponse": "Un solde de carte cadeau contesté se vérifie ligne par ligne avec la cliente : date de l'achat, puis chaque utilisation enregistrée. Si une ligne manque ou paraît fausse, comparez avec le carnet ou le ticket. Corrigez ensuite la fiche en notant qui l'a fait et pourquoi."
     },
     {
       "question": "Comment reconnaître une cliente qui a parrainé des amies ?",

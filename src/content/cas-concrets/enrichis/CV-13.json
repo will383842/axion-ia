@@ -66,7 +66,7 @@
       "reponse": "Les devis très anciens peuvent être sortis de la liste après un contrôle rapide. Parcourez-les au démarrage : clos, perdu ou encore possible. Pour ceux qui restent possibles, vérifiez que les prix tiennent toujours avant de relancer, puis proposez au besoin une nouvelle version au client."
     },
     {
-      "question": "Faut-il un logiciel de devis particulier pour ce classement ?",
+      "question": "Faut-il un logiciel particulier pour le classement des devis ?",
       "reponse": "Le classement des devis ne demande pas de logiciel particulier au départ. Il faut pouvoir tirer de votre outil le montant, la date d'envoi et le statut de chaque devis, même sous forme d'export. Ce point est vérifié avec vous avant de construire la liste du matin."
     },
     {

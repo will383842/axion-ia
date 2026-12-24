@@ -150,11 +150,11 @@
     },
     {
       "question": "Faut-il brader tout de suite un stock dormant ?",
-      "reponse": "Brader n'est qu'une des sorties possibles, à comparer avec les autres. Demandez d'abord si un retour est accepté, puis pensez au lot, à l'utilisation interne ou à un autre point de vente. Une remise décidée article par article évite de sacrifier des produits qui se vendront à la bonne saison. Avant de descendre sous votre prix d'achat, interrogez votre expert-comptable."
+      "reponse": "Brader n'est qu'une des sorties possibles d'un stock dormant. Demandez d'abord si un retour est accepté, puis pensez au lot, à l'utilisation interne ou à un autre point de vente. Une remise décidée article par article évite de sacrifier des produits qui se vendront à la bonne saison. Avant de descendre sous votre prix d'achat, interrogez votre expert-comptable."
     },
     {
       "question": "Comment faire si le stock informatique est faux ?",
-      "reponse": "Commencez par un comptage limité aux articles qui coûtent le plus cher ou qui posent souvent problème. Corrigez les quantités, puis cherchez d'où vient l'écart : réception non saisie, casse oubliée, vente passée sous une autre référence. Étendez ensuite le contrôle, famille par famille, avant de vous fier aux alertes."
+      "reponse": "Quand le stock informatique est faux, commencez par un comptage limité aux articles qui coûtent le plus cher ou qui posent souvent problème. Corrigez les quantités, puis cherchez d'où vient l'écart : réception non saisie, casse oubliée, vente passée sous une autre référence. Étendez ensuite le contrôle, famille par famille, avant de vous fier aux alertes."
     },
     {
       "question": "Mon logiciel de caisse suffit-il pour repérer un stock dormant ?",
@@ -162,11 +162,11 @@
     },
     {
       "question": "Comment commander sans retomber dans le même excès ?",
-      "reponse": "Partez de ce que vous avez vendu et de ce qui reste, plutôt que de la commande de l'an dernier. Ajoutez les devis, les réservations et les événements connus. Regardez enfin la date du paiement et le solde prévu ce jour-là. Une remise sur volume ne vaut rien si les cartons restent."
+      "reponse": "Pour ne pas retomber dans l'excès de stock, partez de ce que vous avez vendu et de ce qui reste, plutôt que de la commande de l'an dernier. Ajoutez les devis, les réservations et les événements connus. Regardez enfin la date du paiement et le solde prévu ce jour-là. Une remise sur volume ne vaut rien si les cartons restent."
     },
     {
       "question": "Qui doit s'occuper du suivi du stock ?",
-      "reponse": "Une personne nommée tient la liste et la présente à date fixe, même dans une très petite équipe. Ceux qui reçoivent, vendent ou utilisent les articles signalent les écarts. Le dirigeant tranche les retours, les remises et les arrêts de référence. Sans responsable désigné, la liste vieillit vite."
+      "reponse": "Une personne nommée tient la liste des articles sans vente et la présente à date fixe, même dans une très petite équipe. Ceux qui reçoivent, vendent ou utilisent les articles signalent les écarts. Le dirigeant tranche les retours, les remises et les arrêts de référence. Sans responsable désigné, la liste vieillit vite."
     }
   ],
   "image": {

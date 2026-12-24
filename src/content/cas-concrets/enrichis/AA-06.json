@@ -59,7 +59,7 @@
     },
     {
       "question": "Que fait-on quand un montant diffère du mois précédent ?",
-      "reponse": "Un montant différent du mois précédent est signalé dans le lot, à côté de l'ancien. Le responsable ouvre le contrat ou la facture pour comprendre : nouveau tarif, avenant ou erreur de saisie. Il corrige ou valide ensuite. Rien n'est enregistré tant que le lot attend son accord."
+      "reponse": "Un montant différent du mois précédent est signalé dans le lot d'écritures, à côté de l'ancien. Le responsable ouvre le contrat ou la facture pour comprendre : nouveau tarif, avenant ou erreur de saisie. Il corrige ou valide ensuite. Rien n'est enregistré tant que le lot attend son accord."
     },
     {
       "question": "Et si la facture annuelle n'est pas encore arrivée ?",

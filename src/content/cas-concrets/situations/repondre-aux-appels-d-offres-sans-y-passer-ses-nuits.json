@@ -164,7 +164,7 @@
     },
     {
       "question": "Comment répondre à un premier appel d'offres sans anciens dossiers ?",
-      "reponse": "Écrivez d'abord une présentation courte de votre entreprise, de vos moyens et de votre façon de travailler. Ajoutez quelques travaux récents, même pour des particuliers, avec leur accord. Choisissez ensuite un marché simple et proche de votre métier. Ce premier dossier servira de base aux suivants, après correction."
+      "reponse": "Pour un premier appel d'offres, écrivez d'abord une présentation courte de votre entreprise, de vos moyens et de votre façon de travailler. Ajoutez quelques travaux récents, même pour des particuliers, avec leur accord. Choisissez ensuite un marché simple et proche de votre métier. Ce premier dossier servira de base aux suivants, après correction."
     },
     {
       "question": "Peut-on confier des documents sensibles à une IA ?",
@@ -172,11 +172,11 @@
     },
     {
       "question": "Que faire quand la date limite est très proche ?",
-      "reponse": "Commencez par vérifier que les pièces demandées sont disponibles et valables. S'il en manque une, posez la question à l'acheteur par le moyen qu'il indique, avant d'aller plus loin. Répartissez ensuite texte, prix et relecture, avec une heure limite pour chaque étape. Notez ce qui a manqué pour le prochain dossier."
+      "reponse": "Quand la date limite d'un appel d'offres approche, vérifiez d'abord que les pièces demandées sont disponibles et valables. S'il en manque une, posez la question à l'acheteur par le moyen qu'il indique, avant d'aller plus loin. Répartissez ensuite texte, prix et relecture, avec une heure limite pour chaque étape. Notez ce qui a manqué pour le prochain dossier."
     },
     {
       "question": "Comment apprendre d'une offre refusée ?",
-      "reponse": "Demandez à l'acheteur les raisons du choix et votre position sur chaque critère, puis notez la réponse. Comparez avec votre dossier : prix trop haut, exemples trop éloignés, texte trop général. Corrigez le modèle pendant que le souvenir est frais. Pour toute contestation, parlez-en à votre avocat."
+      "reponse": "Après une offre refusée, demandez à l'acheteur les raisons du choix et votre position sur chaque critère, puis notez la réponse. Comparez avec votre dossier : prix trop haut, exemples trop éloignés, texte trop général. Corrigez le modèle pendant que le souvenir est frais. Pour toute contestation, parlez-en à votre avocat."
     }
   ],
   "image": {

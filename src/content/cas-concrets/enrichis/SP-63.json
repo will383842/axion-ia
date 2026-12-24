@@ -38,7 +38,7 @@
         ["Place Verte", "0", "11 mars", "Compteur en panne", "Visite à prévoir"]
       ]
     },
-    "lecture": "La rue des Lilas cumule trois fuites, dont une à traiter. La route Haute est réparée, mais ses deux fuites sont à comparer sur place."
+    "lecture": "La rue des Lilas cumule trois fuites, dont une à traiter. Les deux fuites de la route Haute, déjà réparées, sont à comparer sur place."
   },
   "prerequis": [
     "Un lieu précis noté pour chaque signalement, même ancien.",
@@ -48,7 +48,7 @@
   "limites": [
     "Une rue mal orthographiée ou un lieu vague peut séparer deux fuites survenues au même endroit.",
     "Deux fuites proches peuvent avoir des causes différentes : seul l'examen sur place permet de conclure.",
-    "Les incidents restés sur d'anciennes fiches papier et non repris n'entrent pas dans le compte."
+    "Les incidents restés sur d'anciennes fiches papier et non repris n'entrent pas dans le compte des fuites."
   ],
   "questions_longues": [
     {
@@ -60,12 +60,12 @@
       "reponse": "La saisie sans réseau dépend de l'outil retenu, qui doit garder la fiche sur le téléphone puis la transmettre plus tard. Ce fonctionnement se teste sur votre territoire avant tout usage courant. En attendant l'envoi, la fiche n'apparaît pas au bureau : l'agent prévient pour une urgence."
     },
     {
-      "question": "Les relevés de compteurs peuvent-ils rejoindre le même suivi ?",
-      "reponse": "Les relevés de compteurs peuvent rejoindre le même suivi, saisis sur place ou repris d'un export quand votre matériel le permet. Ils restent distincts des signalements de fuite. Une consommation inhabituelle ouvre une question à vérifier, sans prouver qu'il existe une fuite à cet endroit."
+      "question": "Les relevés de compteurs peuvent-ils rejoindre le suivi des fuites ?",
+      "reponse": "Les relevés de compteurs peuvent rejoindre le suivi des fuites, saisis sur place ou repris d'un export quand votre matériel le permet. Ils restent distincts des signalements de fuite. Une consommation inhabituelle ouvre une question à vérifier, sans prouver qu'il existe une fuite à cet endroit."
     },
     {
       "question": "Faut-il reprendre l'historique des anciennes fiches papier ?",
-      "reponse": "L'historique papier n'a pas à être repris en entier pour commencer le suivi. Choisissez les secteurs qui posent souvent problème et une période récente. Chaque fiche reprise garde sa date d'origine ; quand le lieu reste illisible, laissez-la de côté au lieu de le supposer."
+      "reponse": "L'historique papier n'a pas à être repris en entier pour commencer le suivi des fuites d'eau. Choisissez les secteurs qui posent souvent problème et une période récente. Chaque fiche reprise garde sa date d'origine ; quand le lieu reste illisible, laissez-la de côté au lieu de le supposer."
     },
     {
       "question": "Une carte suffit-elle pour décider de remplacer une conduite ?",

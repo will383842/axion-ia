@@ -22,7 +22,7 @@
       "Bague : 4 g d'or fin, façon 150 €, prix affiché 480 €.",
       "Chaîne : 8 g d'or fin, façon 100 €, prix affiché 1 200 €.",
       "Jonc : 10 g d'or fin, façon 200 €, prix affiché 1 100 €.",
-      "Tous les montants sont hors taxes, prix affichés ramenés hors taxes compris."
+      "Tous les montants sont hors taxes, y compris les prix affichés, ramenés hors taxes."
     ],
     "traitement": [
       "Coût de remplacement = poids d'or fin × cours + façon.",
@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Faut-il changer les prix à chaque variation du cours ?",
-      "reponse": "Les prix n'ont pas à changer à chaque variation : la liste est revue une fois par mois, au rythme que vous choisissez. Elle montre les pièces dont le prix affiché passe sous le coût de remplacement. Vous décidez lesquelles modifier et lesquelles laisser."
+      "reponse": "Les prix n'ont pas à changer à chaque variation du cours de l'or : la liste est revue une fois par mois, au rythme que vous choisissez. Elle montre les pièces dont le prix affiché passe sous le coût de remplacement. Vous décidez lesquelles modifier et lesquelles laisser."
     },
     {
       "question": "Comment fixer le prix d'une pièce signée ou ancienne ?",
@@ -64,7 +64,7 @@
     },
     {
       "question": "Le cours est-il recherché automatiquement ?",
-      "reponse": "Le cours peut être repris d'une source publique que vous avez choisie, ou saisi à la main le jour du calcul. La liste affiche la valeur utilisée et sa date, pour que vous puissiez la vérifier. Un cours erroné fausse toutes les pièces à la fois."
+      "reponse": "Le cours de l'or peut être repris d'une source publique que vous avez choisie, ou saisi à la main le jour du calcul. La liste affiche la valeur utilisée et sa date, pour que vous puissiez la vérifier. Un cours erroné fausse toutes les pièces à la fois."
     },
     {
       "question": "La marge habituelle entre-t-elle dans la liste ?",

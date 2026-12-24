@@ -95,7 +95,7 @@
     },
     {
       "intertitre": "Faire circuler ce qui marche",
-      "texte": "Une adresse trouve souvent la bonne idée avant les autres. Elle reste chez elle faute de canal. Proposez un moyen simple de la remonter, par écrit ou à la voix.\n\nRépondez à chaque message, testez l'idée, puis décidez si elle vaut pour tous. Un problème signalé par plusieurs sites mérite d'être traité une seule fois.",
+      "texte": "Une adresse trouve souvent la bonne idée avant les autres. L'idée reste chez elle faute de canal. Proposez un moyen simple de la remonter, par écrit ou à la voix.\n\nRépondez à chaque message, testez l'idée, puis décidez si elle vaut pour tous. Un problème signalé par plusieurs sites mérite d'être traité une seule fois.",
       "cas": [
         {
           "id": "OR-33",
@@ -143,10 +143,10 @@
     },
     {
       "question": "Comment garder les mêmes prix partout sans brider les équipes ?",
-      "reponse": "Écrivez peu de règles, claires, et prévoyez les exceptions dès le départ. Le responsable de site garde une marge de décision dans des limites connues. Au-delà, il demande un accord avant d'envoyer son devis. Relisez chaque mois les exceptions accordées : elles montrent souvent une règle à ajuster."
+      "reponse": "Pour les prix, écrivez peu de règles, claires, et prévoyez les exceptions dès le départ. Le responsable de site garde une marge de décision dans des limites connues. Au-delà, il demande un accord avant d'envoyer son devis. Relisez chaque mois les exceptions accordées : elles montrent souvent une règle à ajuster."
     },
     {
-      "question": "Les responsables de site vont-ils le vivre comme une surveillance ?",
+      "question": "Les responsables vont-ils vivre le suivi des sites comme une surveillance ?",
       "reponse": "Le suivi est mieux accepté quand il porte sur les sites et les postes, pas sur les personnes. Montrez à chaque responsable ses propres chiffres avant toute réunion. Laissez-le les corriger et les expliquer. Décidez avec lui d'une seule action pour le mois suivant, puis regardez ensemble ce qu'elle donne."
     },
     {

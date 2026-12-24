@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "Que faire si un accord n'est pas clair ?",
-      "reponse": "Un accord peu clair est marqué comme incertain dans le tableau, avec la phrase qui pose question. Vous en parlez avec le fournisseur avant de réclamer quoi que ce soit. Sa réponse écrite peut ensuite être rangée avec l'accord, pour préciser le palier suivi les mois suivants."
+      "reponse": "Un accord de remise peu clair est marqué comme incertain dans le tableau, avec la phrase qui pose question. Vous en parlez avec le fournisseur avant de réclamer quoi que ce soit. Sa réponse écrite peut ensuite être rangée avec l'accord, pour préciser le palier suivi les mois suivants."
     },
     {
       "question": "Réclamer une remise risque-t-il de fâcher un fournisseur ?",
@@ -67,7 +67,7 @@
     },
     {
       "question": "Faut-il changer de logiciel d'achat ?",
-      "reponse": "Non, vous pouvez partir des factures que vous recevez déjà, en fichier ou en photo lisible. Si votre logiciel permet un export des achats, il évite une partie de la lecture. La liaison possible se vérifie avant de commencer, fournisseur par fournisseur si nécessaire."
+      "reponse": "Non, pour suivre vos remises fournisseurs, vous pouvez partir des factures que vous recevez déjà, en fichier ou en photo lisible. Si votre logiciel permet un export des achats, il évite une partie de la lecture. La liaison possible se vérifie avant de commencer, fournisseur par fournisseur si nécessaire."
     }
   ],
   "chiffre_public": null,

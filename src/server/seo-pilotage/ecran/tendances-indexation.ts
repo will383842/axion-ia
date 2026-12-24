@@ -5,6 +5,7 @@
  * (12 points au plus) vit dans `ContentGenConfig`, clé `seo:tendances-indexation`.
  * Journaux : des compteurs seulement, jamais un chemin ni une URL. Source absente : « indisponible ».
  */
+import { enregistrerPoint } from "../series/ecrire";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import type {
   GscSitemap,
@@ -168,5 +169,12 @@ export async function tacheTendancesIndexation(deps: {
     },
     update: { value: valeur },
   });
+  await enregistrerPoint(
+    deps.prisma,
+    "tendances-indexation",
+    { sitemaps, motifs },
+    new Date(`${jour}T00:00:00Z`),
+    env,
+  );
   return { issue: "fait", alertes: alertes.length };
 }

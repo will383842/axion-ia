@@ -53,11 +53,11 @@
   "questions_longues": [
     {
       "question": "La famille reçoit-elle des messages automatiques ?",
-      "reponse": "La famille ne reçoit aucun message automatique de ce dossier. Les courriers et les textes sont préparés, puis le conseiller les relit et choisit de les transmettre ou non. Les échanges avec les proches restent menés par une personne, au téléphone ou à l'agence, comme aujourd'hui."
+      "reponse": "La famille ne reçoit aucun message automatique du dossier des obsèques. Les courriers et les textes sont préparés, puis le conseiller les relit et choisit de les transmettre ou non. Les échanges avec les proches restent menés par une personne, au téléphone ou à l'agence, comme aujourd'hui."
     },
     {
       "question": "Peut-on ajouter une démarche imprévue au dossier ?",
-      "reponse": "Une démarche imprévue peut être ajoutée au dossier à tout moment, par exemple un musicien ou un transport demandé la veille. Vous lui donnez un nom, une personne chargée et une date. Elle apparaît alors avec les autres points ouverts, jusqu'à ce que quelqu'un la termine."
+      "reponse": "Une démarche imprévue peut être ajoutée au dossier des obsèques à tout moment, par exemple un musicien ou un transport demandé la veille. Vous lui donnez un nom, une personne chargée et une date. Elle apparaît alors avec les autres points ouverts, jusqu'à ce que quelqu'un la termine."
     },
     {
       "question": "Qui peut lire les informations sur le défunt ?",
@@ -95,7 +95,7 @@
     "titre": "Un dossier par famille, des souhaits jusqu'aux démarches",
     "resume_court": "Souhaits, démarches et réservations de chaque famille sont réunis dans un dossier que votre conseiller vérifie.",
     "ce_que_ca_change": "Le conseiller retrouve en un endroit ce que la famille a déjà dit. Il peut consacrer l'appel à l'écoute, et voir les démarches encore ouvertes.",
-    "situation_depart": "La fille du défunt a donné sa date de naissance au téléphone, puis à l'agence. La mairie la demande à son tour, le conseiller rappelle. Les fleurs sont notées sur un carnet, le cimetière sur courriel, le faire-part sur feuille.",
+    "situation_depart": "La fille a donné la date de naissance du défunt au téléphone, puis à l'agence. La mairie la demande à son tour, le conseiller rappelle. Les fleurs sont notées sur un carnet, le cimetière sur courriel, le faire-part sur feuille.",
     "moyen": "Au premier échange, les souhaits et les informations sont saisis dans le dossier. Les courriers reprennent ces données sans nouvelle saisie, et chaque démarche porte un état que l'équipe met à jour.",
     "etapes": [
       "Vous recueillez les souhaits de la famille",

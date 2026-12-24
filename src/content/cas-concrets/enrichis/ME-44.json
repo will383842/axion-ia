@@ -65,7 +65,7 @@
     },
     {
       "question": "Peut-on s'en servir pour une salle indisponible ?",
-      "reponse": "Une salle indisponible se traite de la même façon : les cours concernés sont listés avec les autres salles libres aux mêmes heures. Le matériel nécessaire, comme un piano ou un miroir de danse, doit être indiqué pour chaque salle, sinon la proposition peut tomber à côté."
+      "reponse": "Une salle indisponible se traite comme un professeur absent : les cours concernés sont listés avec les autres salles libres aux mêmes heures. Le matériel nécessaire, comme un piano ou un miroir de danse, doit être indiqué pour chaque salle, sinon la proposition peut tomber à côté."
     },
     {
       "question": "Que faire si le remplaçant proposé refuse ?",

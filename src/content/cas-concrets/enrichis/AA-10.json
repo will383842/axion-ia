@@ -48,7 +48,7 @@
   "limites": [
     "Un contrat modifié par téléphone mais jamais mis à jour produira une proposition de facture erronée.",
     "Les montants liés à une quantité restent incomplets tant que personne ne l'a saisie.",
-    "Ce calendrier ne suit pas les règlements : une facture envoyée n'est pas une facture payée."
+    "Le calendrier de facturation récurrente ne suit pas les règlements : une facture envoyée n'est pas une facture payée."
   ],
   "questions_longues": [
     {
@@ -61,7 +61,7 @@
     },
     {
       "question": "L'IA envoie-t-elle les factures toute seule ?",
-      "reponse": "L'IA n'envoie aucune facture avant votre accord dans ce fonctionnement. Elle prépare un récapitulatif avec les montants et les points à vérifier. Vous pouvez valider, modifier ou suspendre chaque ligne. Seules les factures validées partent ensuite, par le moyen d'envoi que vous avez choisi."
+      "reponse": "L'IA n'envoie aucune facture avant votre accord. Elle prépare un récapitulatif avec les montants et les points à vérifier. Vous pouvez valider, modifier ou suspendre chaque ligne. Seules les factures validées partent ensuite, par le moyen d'envoi que vous avez choisi."
     },
     {
       "question": "Comment traiter un montant qui change chaque mois ?",

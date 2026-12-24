@@ -20966,6 +20966,35 @@ model BingPageSemaine {
   @@map("bing_pages_semaine")
 }
 
+/// Séries datées du pilotage (P-mesure-7) : un résumé chiffré par clé et par jour, sans chemin de page.
+/// rgpd: technique — états et compteurs agrégés du site public ; aucune donnée sur une personne
+model SeoSerieJour {
+  id     Int      @id @default(autoincrement())
+  cle    String   @db.VarChar(60)
+  jour   DateTime @db.Date
+  valeur Json
+  creeLe DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([cle, jour], map: "seo_series_jour_cle_jour_key")
+  @@map("seo_series_jour")
+}
+
+/// Cumul mensuel (P-mesure-7), conservé sans limite. `purgeLe` = le détail du mois a été supprimé :
+/// la ligne est alors scellée.
+/// rgpd: technique — cumuls de mesures techniques ; aucune donnée sur une personne
+model SeoSerieMois {
+  id        Int       @id @default(autoincrement())
+  cle       String    @db.VarChar(80)
+  mois      DateTime  @db.Date
+  valeur    Json
+  nbLignes  Int       @map("nb_lignes")
+  calculeLe DateTime  @map("calcule_le") @db.Timestamptz(3)
+  purgeLe   DateTime? @map("purge_le") @db.Timestamptz(3)
+
+  @@unique([cle, mois], map: "seo_series_mois_cle_mois_key")
+  @@map("seo_series_mois")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Chaîne éditoriale IA (C3) : tables NOUVELLES, additives, non branchées.
 // Aucune énumération Postgres : statuts, intentions, rôles et codes de raison sont du TEXTE
@@ -21648,7 +21677,7 @@ model ApporteurReseauOpposition {
 /// Démenti d'une présentation et suivi de son envoi au CRM Pro : une ligne par présentation.
 /// `dementiPar` : `entreprise` ou `personne` (CHECK en base) ; `saisiLe` / `confirmeLe` : saisie puis
 /// confirmation ; `emisLe` / `acquitteLe` / `resultat` : envoi et réponse ; `refuseLe` / `dernierCode` /
-/// `dernierEssaiLe` / `essais` : refus et essais. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// `dernierEssaiLe` / `essais` : refus et essais. La console écrit la saisie et la confirmation ; rien ne l'envoie encore.
 /// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
 /// rgpd: dossier-client
 model CrmReseauDementi {

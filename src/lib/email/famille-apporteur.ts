@@ -13,6 +13,12 @@
  * parcourt le registre et rougit pour un gabarit `apporteur-*` qui sortirait de la règle sans le dire.
  */
 
+import {
+  NOM_APPEL_DECISION_DECLARATION,
+  NOM_APPEL_QUESTION_DECLARATION,
+  NOMS_APPEL_A1_A9,
+} from "./templates/demande-appel-noms";
+
 /** Alertes INTERNES : adressées à l'équipe, jamais à un apporteur. Hors habillage. */
 const INTERNES: ReadonlySet<string> = new Set([
   "apporteur-declaration-recue",
@@ -20,8 +26,15 @@ const INTERNES: ReadonlySet<string> = new Set([
   "candidature-commercial-recap",
 ]);
 
-/** Noms hors préfixe qui appartiennent à la famille. */
-const NOMS: ReadonlySet<string> = new Set<string>([]);
+/**
+ * Noms hors préfixe qui appartiennent à la famille : les dix e-mails d'appel à l'apporteur. PAS
+ * `demande-appel-client-essai`, qui s'adresse au CLIENT (d'où des noms, pas le préfixe `demande-appel-`).
+ */
+const NOMS: ReadonlySet<string> = new Set<string>([
+  ...NOMS_APPEL_A1_A9,
+  NOM_APPEL_QUESTION_DECLARATION,
+  NOM_APPEL_DECISION_DECLARATION,
+]);
 
 const PREFIXES = ["apporteur-", "lead-apporteur-", "candidature-commercial-"] as const;
 

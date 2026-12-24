@@ -72,6 +72,7 @@ const COPY_DEMANDE_VIA_PAGE_GARDE = {
   rappelNon: "Cette entreprise n'a pas demandé à être rappelée par téléphone.",
   offre: () =>
     `Vous pouvez prendre cette demande avant qu'Axion-IA.com ne la reprenne. Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une pénalité.`,
+  preview: "Vous pouvez prendre cette demande si vous le souhaitez.",
   bouton: "Ouvrir la demande",
   repriseDoublon:
     "Cette entreprise vous a de nouveau écrit depuis votre page. C'est la même offre que la précédente : elle est déjà offerte ou réservée pour vous, vous n'avez rien de plus à faire.",
@@ -174,7 +175,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={c.preview}
+      preview={garde ? COPY_DEMANDE_VIA_PAGE_GARDE.preview : c.preview}
       title={c.title}
       locale={locale === "fr" ? "fr" : "en"}
       sansReseauxSociaux

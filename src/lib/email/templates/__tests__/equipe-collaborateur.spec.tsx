@@ -32,7 +32,9 @@ describe("equipe-questionnaire-invitation", () => {
       "Ce lien est personnel, valable jusqu'au 19 décembre 2026, et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.",
     );
     expect(r.t).toContain("Merci d'avance, et à très vite.");
-    expect(r.t).toContain("L'équipe Axion-IA.com");
+    // D22 : une seule signature.
+    expect(r.t).not.toContain("L'équipe Axion-IA.com");
+    expect(r.t).toContain("Williams Jullin");
     expect(r.t).toContain("Répondre au questionnaire");
     expect(r.html).toContain(LIEN);
   });
@@ -75,7 +77,9 @@ describe("equipe-page-en-ligne", () => {
     );
     expect(r.t).toContain("Retirer ma page web ou une partie");
     expect(r.html).toContain(RETRAIT);
-    expect(r.t).toContain("L'équipe Axion-IA.com");
+    // D22 : une seule signature.
+    expect(r.t).not.toContain("L'équipe Axion-IA.com");
+    expect(r.t).toContain("Williams Jullin");
   });
 
   it("sans lien : aucun lien de retrait, phrase de repli", async () => {

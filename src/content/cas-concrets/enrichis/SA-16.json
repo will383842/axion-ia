@@ -68,8 +68,8 @@
       "reponse": "Le suivi au laboratoire peut commencer par les lots encore en stock et les prochaines maintenances. Commencez par un seul poste, comparez la liste avec les étagères, puis étendez le suivi aux autres postes quand l'équipe scanne à l'arrivée sans qu'on le lui rappelle."
     },
     {
-      "question": "Comment préparer les commandes avec cette liste ?",
-      "reponse": "La liste aide à préparer les commandes en montrant les lots qui arrivent bientôt à leur date limite. Elle ne connaît pas la quantité restante si personne ne la saisit. Regardez l'étagère avant de commander, puis notez la commande pour éviter qu'un collègue la repasse."
+      "question": "Comment préparer les commandes avec la liste des réactifs ?",
+      "reponse": "La liste des réactifs aide à préparer les commandes en montrant les lots qui arrivent bientôt à leur date limite. Elle ne connaît pas la quantité restante si personne ne la saisit. Regardez l'étagère avant de commander, puis notez la commande pour éviter qu'un collègue la repasse."
     }
   ],
   "chiffre_public": null,

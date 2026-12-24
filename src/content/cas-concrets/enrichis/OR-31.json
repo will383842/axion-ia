@@ -69,8 +69,8 @@
       "reponse": "Les magasins posent leurs questions en répondant au message de la consigne, pour que tout reste au même endroit. L'IA les regroupe et signale celles qui reviennent plusieurs fois. L'animateur répond, puis ajoute la précision au texte si elle concerne aussi les autres points de vente."
     },
     {
-      "question": "Cette méthode convient-elle à l'arrivée d'un produit ?",
-      "reponse": "Cette méthode convient à l'arrivée d'un produit comme à une nouvelle affiche. La consigne précise la date de réception, l'emplacement prévu et le support à installer. Chaque magasin confirme ou signale ce qui manque, et l'animateur voit les points à régler avant le jour choisi."
+      "question": "La confirmation de consigne convient-elle à l'arrivée d'un produit ?",
+      "reponse": "La confirmation de consigne en magasin convient à l'arrivée d'un produit comme à une nouvelle affiche. La consigne précise la date de réception, l'emplacement prévu et le support à installer. Chaque magasin confirme ou signale ce qui manque, et l'animateur voit les points à régler avant le jour choisi."
     }
   ],
   "chiffre_public": null,

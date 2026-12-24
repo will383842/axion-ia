@@ -880,6 +880,7 @@ describe("demanderAccesParEmail", () => {
       expect.objectContaining({
         stagiairePrenomNom: "Jean Dupont",
         lienPortail: expect.stringContaining("/portail/acces/"),
+        joursValidite: 90,
       }),
       // L'e-mail est rattaché à l'accès (et donc au dossier) dans le journal des envois.
       { entityType: "PortailAcces", entityId: "acc-1" },

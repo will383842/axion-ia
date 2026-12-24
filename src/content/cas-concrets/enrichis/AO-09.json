@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "Que faire si les heures n'ont jamais été notées par chantier ?",
-      "reponse": "Sans heures notées par chantier, commencez avec les factures d'achat et les plannings qui existent. La main-d'œuvre sera alors estimée avec le chef d'équipe, et marquée comme telle. Demandez ensuite une saisie simple sur chaque nouveau chantier : nom, date, poste et durée."
+      "reponse": "Sans heures notées par chantier, commencez à chiffrer avec les factures d'achat et les plannings qui existent. La main-d'œuvre sera alors estimée avec le chef d'équipe, et marquée comme telle. Demandez ensuite une saisie simple sur chaque nouveau chantier : nom, date, poste et durée."
     },
     {
       "question": "Comment choisir les chantiers qui servent de référence ?",
@@ -63,7 +63,7 @@
     },
     {
       "question": "Peut-on chiffrer des prestations qui ne sont pas des travaux ?",
-      "reponse": "Oui, des prestations répétées peuvent être chiffrées de la même manière : maintenance, étude, campagne ou transport. Il faut choisir une unité comparable, comme l'intervention, la journée ou le trajet. Quand chaque mission est très différente, la comparaison aide surtout à ne pas oublier un poste."
+      "reponse": "Oui, des prestations répétées peuvent être chiffrées à partir de leurs coûts passés : maintenance, étude, campagne ou transport. Il faut choisir une unité comparable, comme l'intervention, la journée ou le trajet. Quand chaque mission est très différente, la comparaison aide surtout à ne pas oublier un poste."
     },
     {
       "question": "Faut-il comparer le chiffrage avec le résultat après coup ?",
