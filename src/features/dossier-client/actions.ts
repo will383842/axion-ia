@@ -109,6 +109,9 @@ const personneSchema = z.object({
   email: z.string().email().optional().or(z.literal("")),
   telephone: z.string().max(40).optional(),
   fonction: z.string().max(150).optional(),
+  civilite: z.enum(["madame", "monsieur"]).optional().or(z.literal("")),
+  prenom: z.string().max(80).optional(),
+  nomFamille: z.string().max(80).optional(),
 });
 
 /** « Ajouter cette personne à la fiche » — plutôt qu'une seconde fiche. */
@@ -135,6 +138,9 @@ export async function ajouterPersonneALaFicheAction(
       ...(v.data.email ? { email: v.data.email } : {}),
       ...(v.data.telephone ? { telephone: v.data.telephone } : {}),
       ...(v.data.fonction ? { fonction: v.data.fonction } : {}),
+      ...(v.data.civilite ? { civilite: v.data.civilite } : {}),
+      ...(v.data.prenom ? { prenom: v.data.prenom } : {}),
+      ...(v.data.nomFamille ? { nomFamille: v.data.nomFamille } : {}),
     },
     userId,
   );
@@ -162,6 +168,9 @@ export async function ajouterPersonneFormAction(formData: FormData): Promise<voi
     email: String(formData.get("email") ?? "").trim(),
     telephone: String(formData.get("telephone") ?? "").trim(),
     fonction: String(formData.get("fonction") ?? "").trim(),
+    civilite: String(formData.get("civilite") ?? "") as "madame" | "monsieur" | "",
+    prenom: String(formData.get("prenom") ?? "").trim(),
+    nomFamille: String(formData.get("nomFamille") ?? "").trim(),
   });
   const base = adminPath("fr", `qualiopi/clients/${clientId}`);
   if (!r.ok) redirect(avecMessageDeRetour(`${base}?onglet=personnes`, "erreur", r.erreur));

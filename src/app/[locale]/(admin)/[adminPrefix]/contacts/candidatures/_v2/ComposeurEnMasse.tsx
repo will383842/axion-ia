@@ -22,7 +22,13 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 
-import { repondreEnMasseAction } from "@/features/admin-job-applications/actions-reponse-en-masse";
+import {
+  apercuReponseEnMasseAction,
+  repondreEnMasseAction,
+} from "@/features/admin-job-applications/actions-reponse-en-masse";
+import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+
+import { useApercuVif } from "./useApercuVif";
 import type {
   EtatReponseEnMasse,
   MotifEcart,
@@ -46,6 +52,13 @@ export interface ModeleProposable {
   readonly quand: string;
   readonly objet: string;
   readonly corps: string;
+}
+
+/** La saisie est portée par la clé : l'aperçu reçu est toujours celui de CE texte. */
+function chargerApercu(cle: string) {
+  return apercuReponseEnMasseAction(
+    JSON.parse(cle) as Parameters<typeof apercuReponseEnMasseAction>[0],
+  );
 }
 
 const INITIAL: EtatReponseEnMasse = {
@@ -115,13 +128,17 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
    * seule source commune est le `<form>` qui les enveloppe tous deux.
    */
   const detailsRef = useRef<HTMLDetailsElement>(null);
-  const [nbSelectionnes, setNbSelectionnes] = useState(0);
+  const [selection, setSelection] = useState("");
+  const nbSelectionnes = selection ? selection.split(",").length : 0;
+  const [ouvert, setOuvert] = useState(false);
+  const [voir, setVoir] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     const form = detailsRef.current?.closest("form");
     if (!form) return;
     const compter = (): void => {
-      setNbSelectionnes(form.querySelectorAll('input[name="ids"]:checked').length);
+      const coches = form.querySelectorAll<HTMLInputElement>('input[name="ids"]:checked');
+      setSelection(Array.from(coches, (c) => c.value).join(","));
     };
     compter();
     // `change` bubbles depuis chaque case cochée de la table, même si elle vit
@@ -134,7 +151,7 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
    * 🔑 `confirme` est DÉRIVÉ, pas synchronisé par effet.
    *
    * La première version réarmait la confirmation dans un `useEffect` dépendant
-   * de `[nbSelectionnes, objet, corps, choisi]` — `setState` synchrone dans un
+   * de `[selection, objet, corps, choisi]` — `setState` synchrone dans un
    * effet, que la garde `react-hooks/set-state-in-effect` refuse à raison
    * (cascade de rendus). On mémorise à la place l'EMPREINTE de ce qui a été
    * confirmé ; tant que rien n'a changé, l'empreinte actuelle y correspond
@@ -143,7 +160,7 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
    * lecture, pas une synchronisation.
    */
   const [confirmePour, setConfirmePour] = useState<string | null>(null);
-  const empreinteActuelle = `${nbSelectionnes}|${choisi}|${objet}|${corps}`;
+  const empreinteActuelle = `${selection}|${choisi}|${objet}|${corps}`;
   const confirme = confirmePour === empreinteActuelle;
 
   function choisirModele(id: string): void {
@@ -162,8 +179,27 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
   const messagePret = objet.trim().length > 0 && corps.trim().length > 0;
   const envoiPossible = messagePret && nbSelectionnes > 0 && confirme && !enCours && !dejaEnvoye;
 
+  const apercuPossible =
+    ouvert && nbSelectionnes > 0 && objet.trim().length >= 2 && corps.trim().length > 0;
+  const { resultat: apercu, enEchec } = useApercuVif(
+    apercuPossible
+      ? JSON.stringify({
+          ids: selection.split(","),
+          subject: objet,
+          bodyMarkdown: corps,
+          modele: choisi,
+          voir,
+        })
+      : null,
+    chargerApercu,
+  );
+
   return (
-    <details ref={detailsRef} className="mt-[var(--space-admin-4)]">
+    <details
+      ref={detailsRef}
+      className="mt-[var(--space-admin-4)]"
+      onToggle={(e) => setOuvert(e.currentTarget.open)}
+    >
       <summary className="admin-label cursor-pointer">Écrire à la sélection</summary>
 
       <div className="mt-[var(--space-admin-3)] flex flex-col gap-[var(--space-admin-3)]">
@@ -285,6 +321,55 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
               setRetouche(true);
             }}
           />
+        </div>
+
+        {/* APERÇU — calculé par le serveur avec le rendu de l'envoi. Le choix du destinataire
+            n'a pas de `name` : il ne part pas avec le formulaire. */}
+        <div className="admin-field">
+          <span className="admin-label">Aperçu</span>
+          {apercu?.ok && apercu.apercu ? (
+            <>
+              <p aria-live="polite">
+                <strong>
+                  {apercu.nombre} personne{apercu.nombre > 1 ? "s" : ""}
+                </strong>{" "}
+                recevr{apercu.nombre > 1 ? "ont" : "a"} cet e-mail.
+              </p>
+              <label className="admin-label" htmlFor="masse-apercu-de">
+                Voir l’e-mail de
+              </label>
+              <select
+                id="masse-apercu-de"
+                className="admin-input"
+                value={apercu.apercu.id}
+                onChange={(e) => setVoir(e.target.value)}
+              >
+                {apercu.choix.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.libelle}
+                  </option>
+                ))}
+              </select>
+              <LecteurEmail
+                html={apercu.apercu.html}
+                objet={apercu.apercu.objet}
+                liensOuvrables
+                titre="Aperçu de l’envoi groupé"
+              />
+            </>
+          ) : (
+            <p className="admin-meta-small" aria-live="polite">
+              {!apercuPossible
+                ? "Cochez des candidatures et rédigez le message pour voir l’aperçu."
+                : apercu
+                  ? apercu.ok
+                    ? "Personne ne recevrait cet e-mail : dossiers incomplets ou adresses illisibles."
+                    : apercu.error
+                  : enEchec
+                    ? "Aperçu indisponible pour le moment."
+                    : "Préparation de l’aperçu…"}
+            </p>
+          )}
         </div>
 
         {/* 🔑 CONFIRMATION EXPLICITE, DISTINCTE DU BOUTON D'ENVOI.

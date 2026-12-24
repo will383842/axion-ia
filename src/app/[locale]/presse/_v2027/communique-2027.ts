@@ -26,8 +26,12 @@ export const PHRASE_ENTITE =
   "Axion-IA.com met l’IA au travail dans les entreprises, associations, collectivités et organisations.";
 export const APROPOS_TITRE = "À propos d’Axion-IA.com";
 
-export function enBref(dateLisible: string): string {
-  return `${PHRASE_ENTITE} Ce communiqué, daté du ${dateLisible}, est publié dans la salle de presse d’Axion-IA.com. Le texte complet est sur cette page, avec le contact presse.`;
+/** « En bref » : un communiqué en PDF ne montre pas son texte sur la page, la phrase le dit. */
+export function enBref(dateLisible: string, enPdf = false): string {
+  const suite = enPdf
+    ? "Le texte complet est dans le PDF à télécharger ; le contact presse est sur cette page."
+    : "Le texte complet est sur cette page, avec le contact presse.";
+  return `${PHRASE_ENTITE} Ce communiqué, daté du ${dateLisible}, est publié dans la salle de presse d’Axion-IA.com. ${suite}`;
 }
 
 export const FICHE = { date: "Date", type: "Type", contact: "Contact presse" } as const;
@@ -53,9 +57,9 @@ export const MICRO_VISUELS = {
 } as const;
 
 export const PDF = {
-  titre: "Ce communiqué est un document PDF.",
+  titre: "Le texte complet est dans le PDF.",
+  detail: "Ouvrez-le pour le lire, ou gardez-le pour votre article.",
   bouton: "Télécharger le PDF",
-  libelleObjet: (titre: string) => `Communiqué : ${titre}`,
 } as const;
 
 /** « {titre} · Communiqué » si ça tient en 60 caractères, sinon titre coupé à un mot entier. */

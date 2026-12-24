@@ -598,6 +598,10 @@
   font-size: var(--fs-small);
   text-align: center;
 }
+/* Le point médian reste collé à « Qui est derrière » : jamais seul en fin de ligne. */
+.p27 .imp-maj-qui {
+  white-space: nowrap;
+}
 .p27 .imp-maj a {
   display: inline-flex;
   align-items: center;
@@ -642,5 +646,11 @@
 @keyframes imp-flotte {
   50% {
     transform: translateY(-6px);
+  }
+}
+/* Téléphone : l'intitulé de la page est déjà le H1, le fil s'arrête à la page mère et tient sur une ligne. */
+@media (max-width: 599px) {
+  .p27 .imp-hero .p27-fil li:last-child {
+    display: none;
   }
 }

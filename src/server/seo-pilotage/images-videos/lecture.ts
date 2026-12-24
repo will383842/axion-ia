@@ -8,6 +8,7 @@
  * fenêtres de 7 jours ont au moins 6 jours importés. Lens (`webMultimodal`) n'apparaît que si Google
  * l'a réellement rendu.
  */
+import { CIBLES_HORS_PAGE } from "../actions/registre";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import type { Alerte } from "../alertes/detecteurs";
 import { normaliserChemin } from "../donnees/chemins";
@@ -223,6 +224,7 @@ export async function lireImagesVideos(
               lte: new Date(maintenant.getTime() - AGE_MIN_RELEVE_JOURS * 86_400_000),
             },
             url: { not: "" },
+            cibleType: { notIn: [...CIBLES_HORS_PAGE] },
           },
           orderBy: { appliqueeLe: "desc" },
           take: MODIFICATIONS_MAX,

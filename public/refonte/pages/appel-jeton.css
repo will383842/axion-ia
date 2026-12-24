@@ -99,6 +99,10 @@
   font-size: clamp(2rem, 1rem + 3.6vw, 4rem);
   text-wrap: balance;
 }
+/* « Ce rendez-vous est annulé. » : l'équilibrage des lignes coupait « rendez- / vous ». */
+.p27 .jt-top:has(.jt-pic--att) h1 {
+  text-wrap: wrap;
+}
 .p27 .jt-top p {
   margin: 0;
   max-width: 38ch;
@@ -436,6 +440,7 @@
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 .p27 .jt-lc-u--2 {
   transform: translateX(34%) rotate(-5deg);
@@ -578,6 +583,25 @@
 .p27 .jt-creneaux {
   margin-top: var(--s-2);
 }
+/* Calendrier : jours de 44 px et jours de la semaine lisibles (14 px), sur cet écran seulement. */
+.p27 .jt-creneaux a[data-cta="appel_cal_day"] {
+  width: 44px;
+  height: 44px;
+}
+.p27 .jt-creneaux .grid-cols-7 > [aria-hidden="true"] {
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+@media (max-width: 379px) {
+  .p27 .jt-creneaux .shrink-0:has(> div > .grid-cols-7) {
+    padding-inline: 4px;
+  }
+}
+@media (min-width: 768px) {
+  .p27 .jt-creneaux [data-axion-cal] > div:last-child {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+}
 /* Report « sur place » : l'ancien composant garde son texte et ses classes, dans la colonne de gauche. */
 .p27 .jt-ancien {
   max-width: 34rem;
@@ -624,7 +648,19 @@
   }
   .p27 .jt-recap--barre .jt-qd,
   .p27 .jt-recap--nouveau .jt-qd {
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+  }
+  /* Écran du calendrier : feuillets plus étroits, « visioconférence » doit y tenir en entier. */
+  .p27 .jt-g--large .jt-recap--barre .jt-qd {
+    padding-inline: 10px;
+  }
+  .p27 .jt-g--large .jt-recap--barre .jt-qd .s {
+    font-size: 0.875rem;
+  }
+  /* « Prendre un nouveau rendez-vous » sur une seule ligne à 390 px. */
+  .p27 .jt-act a.p27-btn {
+    padding-inline: 1rem;
+    font-size: 1.0625rem;
   }
 }
 @media (max-width: 380px) {

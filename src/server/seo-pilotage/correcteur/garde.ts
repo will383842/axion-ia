@@ -3,12 +3,15 @@
  * fusionne rien : il dit QUOI peut partir en PR et QUELS fichiers une telle PR a le droit de toucher.
  * La fusion reste humaine (P-autonomie-7 + décision de Will).
  *
- * ÉTEINT PAR DÉFAUT : `SEO_CORRECTEUR_ENABLED="true"` exact. L'appelant (le passage qui ouvrirait
- * les PR) n'est pas branché : il demande un workflow et un jeton, hors de ce lot.
+ * ÉTEINT PAR DÉFAUT : `SEO_CORRECTEUR_ENABLED="true"` exact. Appelant : le dossier de passage
+ * (`equipe/dossier.ts`, section `correcteur`), lu par le chef de l'équipe SEO/GEO. Il est construit
+ * par le SITE : l'interrupteur se pose donc sur le site.
  */
 import { posix } from "node:path";
 
+import type { VerdictRecette } from "../actions/verdict-recette";
 import { RECETTES, type CauseDiagnostic } from "../diagnostic/recettes";
+import { typePageDepuisChemin } from "../donnees/types-page";
 
 export const PR_MAX_PAR_PASSAGE = 3;
 export const PAGES_MAX_PAR_PR = 50;
@@ -37,6 +40,31 @@ export interface Candidat {
   readonly pages: ReadonlyArray<string>;
 }
 
+export const correcteurActif = (
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean => env["SEO_CORRECTEUR_ENABLED"] === "true";
+
+/**
+ * Candidats tirés du relevé « hors plan » (seule recette de classe A qui a une source : « absente du
+ * plan »). « Éprouvée » = un verdict « efficace » de cette recette pour le type de la page, et aucun
+ * verdict « nuisible » de la recette sur aucun type.
+ */
+export function candidatsCorrecteur(
+  horsPlan: ReadonlyArray<string>,
+  verdicts: ReadonlyArray<Pick<VerdictRecette, "recette" | "typePage" | "verdict">>,
+): Candidat[] {
+  const cause = "absente_du_plan" satisfies CauseDiagnostic;
+  const siens = verdicts.filter((v) => v.recette === cause);
+  const nuisible = siens.some((v) => v.verdict === "nuisible");
+  const eprouves = new Set(
+    nuisible ? [] : siens.filter((v) => v.verdict === "efficace").map((v) => v.typePage),
+  );
+  return [true, false].flatMap((eprouvee) => {
+    const pages = horsPlan.filter((p) => eprouves.has(typePageDepuisChemin(p)) === eprouvee);
+    return pages.length > 0 ? [{ cause, eprouvee, pages }] : [];
+  });
+}
+
 export interface PlanPr {
   readonly pr: ReadonlyArray<{ readonly cause: CauseDiagnostic; readonly pages: string[] }>;
   readonly ecartes: ReadonlyArray<{
@@ -49,7 +77,7 @@ export function planifierPr(
   candidats: ReadonlyArray<Candidat>,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): PlanPr {
-  if (env["SEO_CORRECTEUR_ENABLED"] !== "true") return { pr: [], ecartes: [] };
+  if (!correcteurActif(env)) return { pr: [], ecartes: [] };
   const ecartes: Array<PlanPr["ecartes"][number]> = [];
   const parCause = new Map<CauseDiagnostic, Set<string>>();
   for (const c of candidats) {

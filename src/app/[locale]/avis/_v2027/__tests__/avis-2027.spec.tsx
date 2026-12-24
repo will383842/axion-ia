@@ -27,6 +27,8 @@ import { CorpsHub2027 } from "../CorpsHub";
 import { CorpsHubVide2027 } from "../CorpsHubVide";
 import { CorpsJeton2027 } from "../CorpsJeton";
 import { REGLES } from "../contenu-2027";
+import { GrilleAvisFamille } from "../famille";
+import type { EtatInvitation } from "@/server/reviews/invitation-lecture";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 import { couper, META_PAGE_A_JETON } from "../meta-2027";
 
@@ -219,7 +221,7 @@ describe("facette et fiche", () => {
     // La note affichée en grand est celle de CET avis (4), jamais une moyenne.
     expect(html).toMatch(/class="avf-note-n"><b>4<\/b>/);
   });
-  it("fiche : la prestation garde « IA » en majuscules dans la phrase d'appui", () => {
+  it("fiche : la prestation prend son article et garde « IA » en majuscules dans la phrase d'appui", () => {
     const html = renderToStaticMarkup(
       <CorpsFiche2027
         r={avis(1, { offre: "journee_ia" })}
@@ -230,7 +232,7 @@ describe("facette et fiche", () => {
         similaires={[]}
       />,
     );
-    expect(html).toContain(" pour journée IA");
+    expect(html).toContain(" pour la Journée IA");
     expect(html).not.toContain("journée ia");
   });
 });
@@ -260,6 +262,7 @@ describe("pages à jeton : aucune fuite", () => {
     renderToStaticMarkup(
       <CorpsEtatJeton2027
         etiquette="Avis clients"
+        etat="expiree"
         titre="Lien expiré"
         texte="Ce lien n'est plus valable."
         merci={false}
@@ -283,6 +286,90 @@ describe("pages à jeton : aucune fuite", () => {
       const src = readFileSync(resolve(PAGES, f), "utf8");
       expect(src).toContain("META_PAGE_A_JETON");
     }
+  });
+});
+
+describe("états d'une invitation", () => {
+  const etat = (e: EtatInvitation, merci = false) =>
+    renderToStaticMarkup(
+      <CorpsEtatJeton2027 etiquette="Avis" etat={e} titre="t" texte="x" merci={merci} />,
+    );
+  it.each(["invalide", "expiree"] as const)("%s : lien coupé et bouton vers le contact", (e) => {
+    const html = etat(e);
+    expect(html).toContain('class="avj-t-maillon"');
+    expect(html).toMatch(/<a class="p27-btn" href="\/fr\/contact">Nous écrire<\/a>/);
+  });
+  it("utilisée : coche verte, jamais le lien coupé, aucun bouton de contact", () => {
+    for (const html of [etat("utilisee"), etat("utilisee", true)]) {
+      expect(html).toContain('class="avj-t-coche avj-t-coche--gros"');
+      expect(html).not.toContain('class="avj-t-maillon"');
+      expect(html).not.toContain("/fr/contact");
+    }
+  });
+  it.each(["revoquee", "indisponible"] as const)("%s : lien coupé, aucun bouton", (e) => {
+    const html = etat(e);
+    expect(html).toContain('class="avj-t-maillon"');
+    expect(html).not.toContain("<a ");
+  });
+});
+
+describe("grille d'avis : aucun trou à trois colonnes", () => {
+  it.each([3, 4, 5, 6, 7, 8, 9, 10])("%i avis", (n) => {
+    const html = renderToStaticMarkup(
+      <GrilleAvisFamille avis={Array.from({ length: n }, (_, i) => avis(i))} une />,
+    );
+    const cases =
+      n +
+      (html.includes("avm-grille--une") ? 1 : 0) +
+      (html.includes("avm-grille--pleine") ? 1 : 0);
+    expect(cases % 3).toBe(0);
+  });
+});
+
+describe("hub : lieux et règles en images", () => {
+  it("une carte à pictogramme par façon de chercher, seulement si elle a des avis", () => {
+    const rendu = (departements: { key: string; count: number }[]) =>
+      renderToStaticMarkup(
+        <CorpsHub2027
+          avis={trois}
+          total={3}
+          totalPublies={3}
+          page={1}
+          pages={1}
+          agg={null}
+          services={[]}
+          secteurs={[{ key: "artisanat_services", count: 4 }]}
+          villes={[{ key: "lyon", count: 3 }]}
+          departements={departements}
+          filtres={{}}
+        />,
+      );
+    expect(rendu([{ key: "69", count: 3 }]).match(/class="av-lieu"/g)).toHaveLength(3);
+    const html = rendu([]);
+    expect(html.match(/class="av-lieu"/g)).toHaveLength(2);
+    expect(html).not.toContain("Par département");
+    expect(html).toContain('href="/fr/avis/secteur/artisanat_services"');
+  });
+  it("quatre règles avec pictogramme, et une seule réponse à « qui relit ? »", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)]) {
+      const bloc = html.slice(html.indexOf('class="avm-regles'));
+      expect(bloc.slice(0, bloc.indexOf("</ul>")).match(/<svg /g)).toHaveLength(4);
+      expect(html).not.toMatch(/fondateur/i);
+    }
+  });
+  it("le badge « Expérience vérifiée » a les mêmes couleurs partout", () => {
+    const couleurs = (f: string, c: string) => {
+      const css = readFileSync(
+        resolve(DOSSIER, `../../../../../public/refonte/pages/${f}.css`),
+        "utf8",
+      );
+      const regle = css.slice(css.indexOf(`.p27 .${c} {`));
+      return [
+        ...regle.slice(0, regle.indexOf("}")).matchAll(/(?:^|\s)(?:background|color): [^;]+;/g),
+      ].map((m) => m[0].trim());
+    };
+    expect(couleurs("avis", "av-badge")).toHaveLength(2);
+    expect(couleurs("avis", "av-badge")).toEqual(couleurs("avis-famille", "avm-badge"));
   });
 });
 

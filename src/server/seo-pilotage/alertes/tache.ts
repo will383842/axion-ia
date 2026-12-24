@@ -84,6 +84,7 @@ import {
   type RunCollecte,
   alertesHote,
   alertesDomaine,
+  alertesRedirections,
   alertesRendu,
 } from "./detecteurs";
 import { alerteApparencesActive, alerteFraicheActive, alertesApparences } from "./apparences";
@@ -671,6 +672,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesHote(hote, maintenant),
     ...alertesDomaine(hote?.domaine, maintenant),
     ...alertesRendu(rendu, maintenant),
+    ...alertesRedirections(releveSondes, maintenant),
     ...alertesApercus(apercus, maintenant),
     ...alertesRobotsIaRefuses(refusRobotsIa, maintenant),
     ...alertesCloudflareDerive(deriveCloudflare, maintenant),

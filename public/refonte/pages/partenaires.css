@@ -6,7 +6,6 @@
 .pa-pub{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:4px 10px;border-radius:999px;background:var(--color-sand);color:var(--color-fg-muted);font:700 .75rem/1.2 var(--f)}
 .pa-pub::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pa-mini{margin:0;font:500 .75rem/1.4 var(--f);color:var(--color-fg-soft)}
-.pa-mini a{color:inherit}
 .pa-t{margin:0;font:800 1.375rem/1.05 var(--f);letter-spacing:-.03em;color:var(--color-ink);text-wrap:balance}
 .pa-carte{display:grid;gap:8px;padding:14px 16px 16px;border:1px solid var(--color-border);border-top:5px solid var(--color-terracotta);border-radius:20px;background:var(--color-paper)}
 .pa-carte.perso{border-top-color:#b0174a}
@@ -25,6 +24,10 @@
 .pa-btn,.sy-btn{display:flex;justify-content:center;align-items:center;min-height:48px;padding:0 18px;border-radius:999px;border:2px solid var(--color-terracotta);background:var(--color-terracotta);color:#fff;font:800 .9375rem/1.1 var(--f);text-align:center;text-decoration:none}
 .pa-btn:hover{background:var(--color-terracotta-deep);border-color:var(--color-terracotta-deep)}
 .pa-btn.contour{background:transparent;border-color:#b0174a;color:#8f1239}
+/* Plus fort que `[data-gabarit] a` et son survol, qui mettaient leur couleur de lien sur le bouton. */
+.p27 a.pa-btn,.p27 a.pa-btn:hover,.p27 a.sy-btn,.p27 a.sy-btn:hover{color:#fff}
+.p27 a.pa-btn.contour,.p27 a.pa-btn.contour:hover{color:#8f1239}
+.p27 .pa-mini a,.p27 .pa-mini a:hover{color:inherit}
 .pa-btn:focus-visible,.sy-btn:focus-visible{outline:3px solid var(--color-ink);outline-offset:3px}
 .pa-duo{display:grid;gap:12px}
 .pa-duo:not(.x2){max-width:440px}
@@ -37,6 +40,8 @@
 .pa-fin>.pa-mini{color:var(--color-ink)}
 .pa-cachet{position:absolute;right:14px;top:-40px;width:104px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:#b0174a;color:#fff;font:800 .8125rem/1.1 var(--f);border:3px solid var(--color-bg);rotate:12deg}
 .pa-cachet b{display:block;font-size:1.4rem;letter-spacing:-.03em}
+/* Téléphone : la pastille monte au-dessus de la mention « Publicité », qui se lit en entier. */
+@media(max-width:619px){.pa-fin{margin-top:calc(var(--s-8) + 16px)}.pa-cachet{top:-78px;width:96px}}
 /* Barre fine sous 1000 px : place réservée par le HTML (CLS 0), un seul bouton, fermeture par case à cocher, sans JavaScript. */
 .pa-cc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .pa-barre{display:none}

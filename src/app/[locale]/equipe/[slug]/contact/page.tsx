@@ -16,7 +16,7 @@ import {
   ficheApporteurSollicitable,
   ficheEnPause,
 } from "@/lib/equipe/repli-fiche";
-import { Container } from "@/components/layout/Container";
+import { CadreLiens2027 } from "@/components/equipe/CadreLiens2027";
 import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { paletteCarte } from "@/components/equipe/libelle-role";
 import type { FichePublique } from "@/lib/equipe";
@@ -213,7 +213,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
   setRequestLocale(locale as Locale);
 
   return (
-    <>
+    <CadreLiens2027 page="equipe-contact">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -222,7 +222,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           url: `${SITE_URL}/fr/equipe/${slug}/contact`,
         }}
       />
-      <Container className="border-border border-b py-3">
+      <div className="eql-fil">
         <Breadcrumbs
           emitJsonLd={false}
           items={[
@@ -231,23 +231,18 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             { href: `/equipe/${slug}/contact`, label: `Écrire à ${c.prenom}` },
           ]}
         />
-      </Container>
-      <Container className="max-w-2xl py-10 sm:py-14">
-        <h1
-          className={`text-fg text-3xl leading-tight font-medium tracking-tight [overflow-wrap:anywhere] sm:text-4xl ${c.provisoire ? "mb-8" : ""}`}
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          Écrire à {c.prenom}
-        </h1>
+      </div>
+      <div className="eql">
+        <h1>Écrire à {c.prenom}</h1>
         {c.provisoire ? null : (
-          <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
+          <p className="eql-intro">
             {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
           </p>
         )}
         <ol
           aria-label="Mise en relation"
           data-palette={paletteCarte(c.fiche)}
-          className="bg-sand mb-6 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 rounded-3xl p-4 text-center text-sm leading-snug font-medium data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
+          className="eql-schema bg-sand data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
         >
           <li className="min-w-0">Vous</li>
           <li aria-hidden="true">→</li>
@@ -259,48 +254,39 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             </span>
             <span>{c.prenom}</span>
             {c.fiche.ville ? (
-              <span className="text-fg-muted text-xs font-normal">{c.fiche.ville}</span>
+              <span className="text-fg-muted text-sm font-normal">{c.fiche.ville}</span>
             ) : null}
           </li>
         </ol>
-        <p className="mb-8 text-sm">
-          <Link
-            href={`/equipe/${slug}` as never}
-            className="text-terracotta-deep inline-flex min-h-11 items-center underline underline-offset-2"
-          >
+        <p>
+          <Link href={`/equipe/${slug}` as never} className="eql-retour">
             Revenir à la page de {c.prenom}
           </Link>
         </p>
         {c.provisoire ? (
           // Page provisoire : le sous-titre est posé juste au-dessus des champs, en taille normale (texte validé le 16/12/2026).
-          <p className="text-fg mb-4 text-base leading-relaxed">
-            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
-          </p>
+          <p>{sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}</p>
         ) : null}
-        <FormulaireEcrireA
-          action={submitContactEquipeAction.bind(null, slug)}
-          prenom={c.prenom}
-          accord={c.accord}
-          promesse={c.promesse}
-          depuisAppel={depuisDeLaFiche(slug, true)}
-          provisoire={c.provisoire}
-        />
-        <section aria-labelledby="ensuite" className="bg-sand mt-10 rounded-3xl p-5">
-          <h2
-            id="ensuite"
-            className="text-fg text-xl font-medium"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            Ce qui se passe ensuite
-          </h2>
-          <ol className="text-fg-soft mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
+        <div className="eql-ecrire">
+          <FormulaireEcrireA
+            action={submitContactEquipeAction.bind(null, slug)}
+            prenom={c.prenom}
+            accord={c.accord}
+            promesse={c.promesse}
+            depuisAppel={depuisDeLaFiche(slug, true)}
+            provisoire={c.provisoire}
+          />
+        </div>
+        <section aria-labelledby="ensuite" className="eql-suite eql-carte">
+          <h2 id="ensuite">Ce qui se passe ensuite</h2>
+          <ol className="text-fg-soft eql-frise">
             {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ol>
         </section>
-        <p className="text-fg-muted mt-10 text-center text-xs">{LIGNE_STATUT}</p>
-      </Container>
-    </>
+        <p className="eql-statut">{LIGNE_STATUT}</p>
+      </div>
+    </CadreLiens2027>
   );
 }
