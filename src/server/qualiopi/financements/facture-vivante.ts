@@ -31,3 +31,70 @@ export function factureVivante(f: FactureVivanteInput): boolean {
   const rectifie = avoirs.reduce((somme, a) => somme + Math.abs(a.montantHtCents), 0);
   return typeof f.montantHtCents === "number" ? rectifie < f.montantHtCents : true;
 }
+
+export interface FactureEteinteInput {
+  statut?: string;
+  montantHtCents: number;
+  avoirs?: ReadonlyArray<{
+    statut: string;
+    montantHtCents: number;
+    gesteCommercial?: boolean | null;
+  }> | null;
+  payments?: ReadonlyArray<{ status: string }> | null;
+}
+
+/**
+ * Facture NON payée et entièrement annulée par ses avoirs : elle ne compte plus
+ * comme « déjà facturée » sur son devis (le solde peut être refait).
+ *
+ * Prudente par construction : un champ absent, un encaissement réussi (même
+ * partiel), un reste d'un seul centime ou un avoir qui ne rectifie rien
+ * (annulé, brouillon, geste commercial) donnent `false`.
+ */
+export function factureEteinteSansPaiement(f: FactureEteinteInput): boolean {
+  if (f.statut === undefined || f.statut === "payee" || f.statut === "annulee") return false;
+  if (!f.avoirs || !f.payments) return false;
+  if (f.payments.some((p) => p.status === "succeeded")) return false;
+  const actifs = f.avoirs.filter(
+    (a) => a.statut !== "annulee" && a.statut !== "brouillon" && a.gesteCommercial !== true,
+  );
+  if (actifs.length === 0) return false;
+  return f.montantHtCents + actifs.reduce((somme, a) => somme + a.montantHtCents, 0) <= 0;
+}
+
+/** TTC d'une pièce ; non renseigné (pièces anciennes) : HT + TVA. */
+export function ttcCents(piece: {
+  montantTtcCents?: number | null;
+  montantHtCents: number;
+  montantTvaCents?: number | null;
+}): number {
+  return piece.montantTtcCents ?? piece.montantHtCents + (piece.montantTvaCents ?? 0);
+}
+
+type Montants = Parameters<typeof ttcCents>[0];
+
+/**
+ * Éteinte par avoir : au moins un avoir non annulé ET TTC net OU HT net nul. Elle n'attend plus
+ * aucun encaissement. La TVA est arrondie pièce par pièce : des avoirs qui annulent tout le HT
+ * peuvent laisser 1 centime de TTC.
+ */
+export function factureEteinteParAvoir(
+  f: Montants & { avoirs: ReadonlyArray<Montants & { statut?: string }> },
+): boolean {
+  const avoirs = f.avoirs.filter((a) => a.statut !== "annulee");
+  if (avoirs.length === 0) return false;
+  const ttcNet = avoirs.reduce((somme, a) => somme + ttcCents(a), ttcCents(f));
+  const htNet = avoirs.reduce((somme, a) => somme + a.montantHtCents, f.montantHtCents);
+  return ttcNet <= 0 || htNet <= 0;
+}
+
+/** Lecture des factures d'un devis, partagée par l'action et la page du devis. */
+export const SELECT_FACTURE_LIEE_DEVIS = {
+  id: true,
+  numero: true,
+  montantHtCents: true,
+  montantTvaCents: true,
+  statut: true,
+  avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+  payments: { select: { status: true } },
+} as const;
