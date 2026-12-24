@@ -102,6 +102,8 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
   let motifDeSaut: string | null = null;
 
   test.beforeAll(async ({ browser }) => {
+    // `describe.configure` ne vaut pas pour un crochet (30 s par défaut) : serveur (150 s) puis connexion (180 s).
+    test.setTimeout(360_000);
     if (!baseLocaleDeTest()) {
       motifDeSaut = motifDeSautHorsCi("Base d'e2e locale requise pour poser les relevés d'essai.");
       return;
