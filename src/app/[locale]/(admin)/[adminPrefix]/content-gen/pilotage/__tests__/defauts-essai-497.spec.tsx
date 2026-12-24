@@ -25,6 +25,8 @@ const ligne = (champ: string) => ({
   verdict: null,
 });
 
+const lire = (f: string): string => readFileSync(path.join(__dirname, f), "utf8");
+
 describe("nom du champ modifié", () => {
   it.each([
     ["title", "Titre dans Google"],
@@ -46,5 +48,13 @@ describe("onglet Google : identifiants de section", () => {
     const src = readFileSync(path.join(__dirname, "../_v2/PilotageV2.tsx"), "utf8");
     const ids = [...src.matchAll(/<Section id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+});
+
+describe("phrases à l'écran", () => {
+  it("un éditeur lit « le mode et le nombre de chantiers »", () => {
+    expect(lire("../_v2/EquipeSeo.tsx")).toContain(
+      '{voitLArgent ? ", le nombre de chantiers et le coût" : " et le nombre de chantiers"}',
+    );
   });
 });
