@@ -153,6 +153,9 @@ export const TACHES_SEO_PILOTAGE = [
   // P-mesure-10 : rapport mensuel d'une page, À LA FIN (un ancien worker l'ignore : tâche inconnue).
   // Éteint par `SEO_RAPPORT_MENSUEL_ENABLED`.
   "rapport-mensuel",
+  // R19 : Microsoft Clarity, hebdomadaire, À LA FIN (un ancien worker l'ignore). Éteinte par
+  // `CLARITY_LECTURE_ENABLED`.
+  "clarity",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -1020,6 +1023,18 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] motifs-jour (${mode}) : ${b.codes} motif(s), ${b.adresses} adresse(s), alerte ${b.alerte}`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "clarity") {
+      // Interrupteur et jeton lus dans la tâche AVANT toute lecture.
+      const { tacheClarity } = await import("@/server/seo-pilotage/clarity/tache");
+      const b = await tacheClarity({ prisma });
+      if (b.issue === "saute") {
+        // Motif fixe : ni jeton, ni adresse, ni corps de réponse.
+        console.log(`[seo-pilotage-worker] clarity sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] clarity (${mode}) : ${b.alertes.length} alerte(s)`);
       return { issue: "fait", tache };
     }
     if (tache === "sources-trafic") {

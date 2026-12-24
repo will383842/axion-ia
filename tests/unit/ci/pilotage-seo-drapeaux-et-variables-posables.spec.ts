@@ -99,6 +99,7 @@ const DRAPEAUX_LES_DEUX = [
   "SUJETS_MOTCLE_PAR_TYPE_ENABLED",
   "SUJETS_MOTS_CLES_PROBLEMES_ENABLED",
   "SUJETS_VILLES_ORGANISATIONS_ENABLED",
+  "CLARITY_LECTURE_ENABLED",
 ];
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
 // Lisibles par coolify-lire-drapeaux.yml (les interrupteurs plus anciens n'y sont pas tous).

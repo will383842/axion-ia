@@ -52,6 +52,11 @@ import {
   lireSourcesEcran,
   type SourcesEcran,
 } from "@/server/seo-pilotage/sources-trafic/historique";
+import {
+  clarityActif,
+  lireClarityEcran,
+  type ClarityEcran,
+} from "@/server/seo-pilotage/clarity/tache";
 import { CLE_INSTANTANE_SOURCES_TRAFIC } from "@/server/seo-pilotage/sources-trafic/tache";
 import {
   lireIaApi,
@@ -272,6 +277,13 @@ export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
 export async function chargerResultatsEnrichis(): Promise<VueApparences | null> {
   await requireAdmin();
   return lireApparencesJour(prisma, new Date());
+}
+
+/** Onglet « Prospects » : gêne par page (R19). `undefined` = éteint, `null` = illisible. */
+export async function chargerClarity(): Promise<ClarityEcran | null | undefined> {
+  await requireAdmin();
+  if (!clarityActif()) return undefined;
+  return lireClarityEcran(prisma, new Date());
 }
 
 /** Onglet « Santé » : pages témoins (G6). `undefined` = jamais passée. */
