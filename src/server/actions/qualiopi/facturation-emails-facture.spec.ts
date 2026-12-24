@@ -15,9 +15,9 @@
  *   - le gabarit, la pièce jointe (clé R2 dérivée du document), le `clientId`,
  *     le sujet et le montant réclamé (reste dû net) ;
  *   - un e-mail GARÉ en validation est un succès, et il est journalisé ;
- *   - le bouton ne force PAS la validation : les règles d'automatisation par
- *     client restent souveraines sur ce chemin (c'est la génération
- *     automatique, et elle seule, qui l'exige).
+ *   - avec le droit d'ouvrir le PDF, le bouton ne force PAS la validation : les
+ *     règles d'automatisation par client restent souveraines ;
+ *   - sans ce droit, l'e-mail attend toujours la relecture.
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -147,6 +147,34 @@ describe("envoyerFactureEmailAction — comportement du bouton", () => {
     expect(r).toHaveProperty("data");
     expect(d.enqueueEmail).toHaveBeenCalledTimes(1);
   });
+
+  it("sans le droit sur le PDF : toujours garé, même en envoi automatique", async () => {
+    d.role = "editor";
+    // La file imite l'envoi automatique : seule `exigerValidation` la fait garer.
+    d.enqueueEmail.mockImplementation(async (...a: unknown[]) =>
+      (a[4] as { exigerValidation?: boolean }).exigerValidation === true
+        ? { enqueued: false, garePourValidation: true, outboxId: "o-1" }
+        : { enqueued: true },
+    );
+    const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID });
+    expect(r).toEqual({
+      data: { enqueued: false, garePourValidation: true, to: "compta@acme.test" },
+    });
+    expect(d.enqueueEmail.mock.calls[0]![4]).toMatchObject({ exigerValidation: true });
+  });
+
+  it.each(["super_admin", "admin"])(
+    "%s : envoi automatique inchangé, aucune option passée",
+    async (role) => {
+      d.role = role;
+      d.enqueueEmail.mockResolvedValue({ enqueued: true });
+      const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID });
+      expect(r).toEqual({
+        data: { enqueued: true, garePourValidation: false, to: "compta@acme.test" },
+      });
+      expect(d.enqueueEmail.mock.calls[0]![4]).not.toHaveProperty("exigerValidation");
+    },
+  );
 
   it("brouillon : refus, rien en file, rien au journal", async () => {
     d.factureFindUnique.mockResolvedValue(facture({ statut: "brouillon" }));

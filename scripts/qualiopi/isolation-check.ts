@@ -149,13 +149,13 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Sortie manuelle d'un envoi d'issue inconnue (S6-SORTIE, #4885) : le test vérifie que « parti »
   // libère bien le devis, avec la vraie règle du domaine (`emailDevisEnAttente`).
   "src/server/email/__tests__/trancher-issue-outbox.spec.ts",
-  // Aperçu des pièces jointes d'un e-mail (I2-3, #4808, 24/12/2026) : l'écran et la route demandent à
-  // `peutOuvrirPieceJointe` si le lecteur a droit au document. Règle UNIQUE du domaine : la recopier ici la
-  // ferait diverger, donc ouvrirait un document à tort. Les deux tests lisent sa table de cas. Nommés un par un.
   // Qui lit le corps d'un e-mail : la règle consomme le classement des gabarits « devis » ;
   // son test confronte les droits à ceux des pièces jointes.
   "src/server/email/droit-corps-email.ts",
   "src/server/email/__tests__/droit-corps-email.spec.ts",
+  // Aperçu des pièces jointes d'un e-mail (I2-3, #4808, 24/12/2026) : l'écran et la route demandent à
+  // `peutOuvrirPieceJointe` si le lecteur a droit au document. Règle UNIQUE du domaine : la recopier ici la
+  // ferait diverger, donc ouvrirait un document à tort. Les deux tests lisent sa table de cas. Nommés un par un.
   "src/server/email/pieces-jointes-apercu.ts",
   "src/server/email/__tests__/pieces-jointes-apercu.spec.ts",
   "src/app/[locale]/(admin)/[adminPrefix]/emails/piece-jointe/[ref]/route.ts",
