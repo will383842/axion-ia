@@ -210,6 +210,7 @@ export async function ecrireCorpsJournalise(
   if (ecrit.count !== 1) throw new ConflitEcritureError(e.articleId);
   await tx.article.update({ where: { id: e.articleId }, data: { updatedAt: e.dateModifiee } });
   return tx.seoModification.create({
+    select: { id: true },
     data: {
       cibleType: TYPE_CIBLE_ARTICLE,
       cibleId: e.articleId,

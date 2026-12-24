@@ -144,7 +144,22 @@ export async function appliquerProposition(
     return { ok: false, motif: "mode_non_proposition" };
   if (await e.killSwitchActif()) return { ok: false, motif: "arret_urgence" };
 
-  const m = await tx.seoModification.findUnique({ where: { id: e.modificationId } });
+  const m = await tx.seoModification.findUnique({
+    where: { id: e.modificationId },
+    // Colonnes nommées : valider doit marcher même si la base n'a pas encore celles du registre.
+    select: {
+      id: true,
+      cibleType: true,
+      cibleId: true,
+      champ: true,
+      etat: true,
+      url: true,
+      avant: true,
+      apres: true,
+      hashAvant: true,
+      proposeeLe: true,
+    },
+  });
   if (!m) return { ok: false, motif: "introuvable" };
   if (m.etat !== "proposee") return { ok: false, motif: "deja_traitee" };
   if (e.maintenant.getTime() - m.proposeeLe.getTime() >= JOURS_EXPIRATION * MS_JOUR) {

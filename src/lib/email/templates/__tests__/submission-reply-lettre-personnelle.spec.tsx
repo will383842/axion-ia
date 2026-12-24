@@ -55,7 +55,7 @@ describe("submission-reply : lettre personnelle (client)", () => {
   it("signature de la charte par défaut, jamais « cabinet IA opérationnel »", async () => {
     const { html, text } = await rendre();
     expect(text).toContain("Williams");
-    expect(text).toContain("Axion-IA.com, start-up française");
+    expect(text).toContain("Axion-IA.com, entreprise française");
     expect(html).not.toMatch(/cabinet IA/i);
     expect(text).not.toMatch(/cabinet IA/i);
     expect(text).not.toContain("Williams Jullin");
@@ -64,7 +64,7 @@ describe("submission-reply : lettre personnelle (client)", () => {
   it("une signature fournie par l'appelant reste respectée", async () => {
     const { text } = await rendre({ signature: "Williams\nAxion-IA.com" });
     expect(text).toContain("Axion-IA.com");
-    expect(text).not.toContain("start-up française");
+    expect(text).not.toContain("entreprise française");
   });
 
   it("version texte lisible : le message, le bouton et rien de la mise en page", async () => {

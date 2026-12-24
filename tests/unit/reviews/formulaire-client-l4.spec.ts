@@ -7,15 +7,17 @@ const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const PAGE = "src/app/[locale]/avis/donner/[id]/[jeton]/page.tsx";
 
 describe("page d'arrivée par lien à jeton (/avis/donner/<id>/<jeton>)", () => {
-  it("existe, est dynamique, noindex, serveur sans JS client", () => {
+  it("existe, est dynamique, noindex, rendue par le serveur", () => {
     expect(existsSync(join(process.cwd(), PAGE))).toBe(true);
     const s = lire(PAGE);
     expect(s).not.toMatch(/^\s*["']use client["']/m);
     expect(s).toContain('export const dynamic = "force-dynamic"');
     expect(s).toMatch(/robots:\s*\{[^}]*index:\s*false/);
-    expect(s).toContain("<form");
-    expect(s).toMatch(/action=\{/);
-    expect(s).toContain('encType="multipart/form-data"');
+    expect(s).toContain("FormulaireAvisClient");
+    // Le formulaire marche aussi sans JavaScript : une vraie balise avec l'action serveur (React y pose l'envoi de fichier).
+    const cadre = lire("src/components/reviews/CadreFormulaireAvis.tsx");
+    expect(cadre).toContain("<form");
+    expect(cadre).toMatch(/action=\{/);
   });
   it("pas de Turnstile (le jeton authentifie) et e-mail non redemandé", () => {
     const s = lire(PAGE);
@@ -70,7 +72,7 @@ describe("champs communs du formulaire client", () => {
   });
   it("sert les deux chemins : formulaire spontané ET page à jeton", () => {
     expect(lire("src/components/forms/ReviewSubmissionForm.tsx")).toContain("ChampsAvisClient");
-    expect(lire(PAGE)).toContain("ChampsAvisClient");
+    expect(lire("src/components/reviews/FormulaireAvisClient.tsx")).toContain("ChampsAvisClient");
   });
   it("la case entreprise est affichée seulement si la prestation à jeton n'exige pas l'e-mail", () => {
     expect(champs).toContain("avecEmail");

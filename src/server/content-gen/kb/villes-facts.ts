@@ -92,7 +92,7 @@ export const KB_VILLES_ECONOMY: readonly KbFact[] = [
   },
   {
     id: "ville-018",
-    text: "La French Tech Toulouse réunit plus de 800 startups avec des forces dans l'aérospatial, la cybersécurité, le healthtech et l'agritech. La ville accueille également l'IoT Valley, hub spécialisé en objets connectés.",
+    text: "La French Tech Toulouse réunit des startups avec des forces dans l'aérospatial, la cybersécurité, le healthtech et l'agritech. La ville accueille également l'IoT Valley, hub spécialisé en objets connectés.",
     source: "French Tech Toulouse — Rapport 2024",
     sourceUrl: "https://lafrenchtech.com/fr/la-french-tech/french-tech-toulouse",
     verifiedAt: "2026-05-25",
@@ -111,7 +111,7 @@ export const KB_VILLES_ECONOMY: readonly KbFact[] = [
   },
   {
     id: "ville-020",
-    text: "Bordeaux concentre un écosystème startup actif avec Bordeaux Métropole French Tech, comptant plus de 1 500 startups recensées dans les secteurs wine-tech, healthtech, cleantech et edtech.",
+    text: "Bordeaux concentre un écosystème startup actif avec Bordeaux Métropole French Tech, dans les secteurs wine-tech, healthtech, cleantech et edtech.",
     source: "French Tech Bordeaux — Rapport 2024",
     sourceUrl: "https://lafrenchtech.com/fr/la-french-tech/french-tech-bordeaux",
     verifiedAt: "2026-05-25",
@@ -168,7 +168,7 @@ export const KB_VILLES_ECONOMY: readonly KbFact[] = [
   },
   {
     id: "ville-029",
-    text: "Strasbourg abrite l'Espace Européen de l'Entreprise (EEE), principal parc d'activités d'Alsace, et la French Tech Alsace qui fédère 500+ startups. La proximité avec l'Allemagne et la Suisse en fait un hub transfrontalier unique.",
+    text: "Strasbourg abrite l'Espace Européen de l'Entreprise (EEE), principal parc d'activités d'Alsace, et la French Tech Alsace qui fédère des startups de la région. La proximité avec l'Allemagne et la Suisse en fait un hub transfrontalier unique.",
     source: "French Tech Alsace — 2024",
     sourceUrl: "https://lafrenchtech.com/fr/la-french-tech/french-tech-alsace",
     verifiedAt: "2026-05-25",
@@ -197,7 +197,7 @@ export const KB_VILLES_ECONOMY: readonly KbFact[] = [
   },
   {
     id: "ville-036",
-    text: "La French Tech Lille regroupe 700+ startups et une expertise reconnue en retail-tech (présence de Décathlon, Leroy Merlin, La Redoute, CDiscount), e-commerce et supply chain intelligente.",
+    text: "La French Tech Lille réunit des startups et une expertise reconnue en retail-tech (présence de Décathlon, Leroy Merlin, La Redoute, CDiscount), e-commerce et supply chain intelligente.",
     source: "French Tech Lille — 2024",
     sourceUrl: "https://lafrenchtech.com/fr/la-french-tech/french-tech-lille",
     verifiedAt: "2026-05-25",
@@ -1017,7 +1017,7 @@ export const KB_ROI_IA: readonly KbFact[] = [
   },
   {
     id: "roi-ia-008",
-    text: "Une étude Stanford HAI / MIT (2023) portant sur 6 000 agents de support client a montré que l'assistance IA augmentait leur productivité de 14 % en moyenne, avec un bénéfice 2x supérieur pour les agents juniors.",
+    text: "Une étude Stanford HAI / MIT (2023) menée auprès d'agents de support client a montré que l'assistance IA augmentait leur productivité de 14 % en moyenne, avec un bénéfice plus marqué pour les agents juniors.",
     source: "Brynjolfsson, Li, Raymond — Generative AI at Work, Stanford/MIT 2023",
     sourceUrl: "https://www.nber.org/papers/w31161",
     verifiedAt: "2026-05-25",
@@ -1026,7 +1026,7 @@ export const KB_ROI_IA: readonly KbFact[] = [
   },
   {
     id: "roi-ia-009",
-    text: "GitHub Copilot a permis à 88 % des développeurs interrogés de finir leurs tâches plus rapidement, avec une réduction médiane du temps de codage de 55 % sur des tâches répétitives (étude GitHub 2023, 2 000 développeurs).",
+    text: "Les assistants de code comme GitHub Copilot accélèrent les tâches de développement répétitives ; le gain réel se mesure sur les tâches de l'équipe.",
     source: "GitHub — Copilot Impact Report 2023",
     sourceUrl:
       "https://github.blog/2023-06-27-research-quantifying-github-copilots-impact-in-education/",
@@ -1055,7 +1055,7 @@ export const KB_ROI_IA: readonly KbFact[] = [
   },
   {
     id: "roi-ia-018",
-    text: "L'IA appliquée au recrutement permet de réduire le temps de screening des CVs de 75 % et le coût par embauche de 30-40 %, selon des études LinkedIn et Workday (2024). Cependant, ces outils entrent dans le périmètre haut risque de l'AI Act.",
+    text: "L'IA appliquée au recrutement peut réduire le temps de présélection des CV et le coût d'une embauche. Ces outils entrent cependant dans le périmètre à haut risque de l'AI Act.",
     source: "LinkedIn — Future of Recruiting 2024",
     sourceUrl:
       "https://business.linkedin.com/fr-fr/talent-solutions/resources/talent-strategy/future-of-recruiting",
@@ -1112,7 +1112,7 @@ export const KB_ROI_IA: readonly KbFact[] = [
   },
   {
     id: "roi-ia-039",
-    text: "L'IA dans la logistique (optimisation de tournées, gestion des entrepôts) génère des économies de 15-25 % sur les coûts de transport et de stockage, selon des études DHL/Amazon Robotics/McKinsey sur des déploiements à grande échelle (2023-2024).",
+    text: "L'IA dans la logistique (optimisation de tournées, gestion des entrepôts) peut réduire les coûts de transport et de stockage ; l'ampleur du gain dépend des flux et des données de chaque site.",
     source: "DHL + McKinsey — AI in Logistics 2023",
     sourceUrl: "https://www.dhl.com/global-en/delivered/digitalization/ai-logistics.html",
     verifiedAt: "2026-05-25",

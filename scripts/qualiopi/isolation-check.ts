@@ -146,6 +146,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Pilotage SEO (P-produit-4, 24/12/2026) : relais de l'adaptateur vers la fonction pure `parseCsvRows`,
+  // déjà lue par les imports Search Console (en chemin relatif, donc non vue ici). Aucune donnée du domaine.
+  "src/server/seo-pilotage/adaptateur/axion-server-qualiopi-presence-csv-utils.ts",
   // Ventes du réseau vers le CRM (23/12/2026) — les factures d'essai ne doivent jamais partir : le filtre
   // `FACTURE_HORS_ESSAI` est la règle unique du domaine, la recopier ici la ferait diverger.
   // N'importe que ce module (`essai/perimetre`). Nommé seul.
@@ -506,6 +509,10 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/components/espace-formateur/VueMission.tsx",
   "src/app/[locale]/espace-formateur/_coquille.tsx",
   "src/components/espace-formateur/PropositionSixLignes.tsx",
+  // Le test de l'écran de contresignature : il lit les DEUX mentions du domaine
+  //    (stagiaire, formateur) pour prouver que l'écran montre celle du formateur, sans
+  //    recopier un texte réglementaire dans le test.
+  "src/components/espace-formateur/__tests__/emargement-groupe-texte-du-formateur.spec.tsx",
   // Lot E (M13, M12, M14) — « Mon dossier » de l'espace formateur : l'état des pièces
   //    suivies (règles L13), le dépôt par `deposerPieceFormateur` (antivirus, chiffrement)
   //    et la DEMANDE de changement de compte ou d'adresse, tous bornés au `trainerId` de la

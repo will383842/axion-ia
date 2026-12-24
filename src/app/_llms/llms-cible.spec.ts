@@ -734,9 +734,9 @@ describe("8. Audit M-LLMS (04/12/2026), phase 1", () => {
     }
   }, 30_000);
 
-  it("l'en-tête dit start-up, collaborateurs, raison sociale et SIREN", async () => {
+  it("l'en-tête dit entreprise française, collaborateurs, raison sociale et SIREN", async () => {
     const entete = enteteLlms(SITE);
-    expect(entete).toContain("start-up française");
+    expect(entete).toContain("entreprise française");
     expect(entete).toContain("collaborateurs");
     expect(entete).toContain("SIREN 108 018 631");
     expect(entete).toContain("vos devis partent le jour même");
@@ -798,9 +798,9 @@ describe("P-ia-faits-dates : ni « start-up » ni date de création (interrupteu
     }
   }, 30_000);
 
-  it("éteint : « start-up » reste, sans année (lot L14)", async () => {
+  it("éteint : « entreprise française » reste, sans année (lot L14)", async () => {
     const court = await lireLlms();
-    expect(court).toContain("une start-up française, société par actions simplifiée fondée par");
+    expect(court).toContain("une entreprise française, société par actions simplifiée fondée par");
     expect(court).not.toMatch(/fondée en 2026/);
   }, 30_000);
 });
@@ -815,7 +815,9 @@ describe("11. Lot L14 (audit GEO V2) : année, gain, slogan, cinq offres", () =>
     "%s : aucune année de création",
     async (_n, lire) => {
       // Le glossaire cite l'année de sociétés tierces : seules les lignes qui parlent de nous comptent.
-      const nous = (await lire()).split("\n").filter((l) => /start-up|Williams|simplifiée/.test(l));
+      const nous = (await lire())
+        .split("\n")
+        .filter((l) => /start-up|Axion-IA\.com.*entreprise française|Williams|simplifiée/.test(l));
       expect(nous.length).toBeGreaterThan(0);
       for (const l of nous)
         expect(l).not.toMatch(/(?:fondée?|créée?|immatriculée?)[^.]{0,40}20\d\d/i);

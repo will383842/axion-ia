@@ -135,6 +135,18 @@ export function construireApercu(
   const libelleDuNumero = template === GABARIT_DEVIS ? "Devis n°" : null;
   if (libelleDuNumero !== null) LIBELLES["numero"] = libelleDuNumero;
   const out: Array<{ label: string; valeur: string }> = [];
+  // Invitation à une visio sans lien : l'e-mail annonce un envoi séparé, qui reste à faire à la main.
+  const lienVisio = (payload as Record<string, unknown>)["lienVisio"];
+  if (
+    template === "rencontre-invitation" &&
+    !(typeof lienVisio === "string" && lienVisio.startsWith("https://"))
+  ) {
+    out.push({
+      label: "Attention",
+      valeur:
+        "aucun lien de visio dans cette invitation. Elle annonce un message séparé : envoyez vous-même le lien après l'avoir validée.",
+    });
+  }
   for (const [cle, libelle] of Object.entries(LIBELLES)) {
     const v = (payload as Record<string, unknown>)[cle];
     if (v === undefined || v === null || v === "") continue;

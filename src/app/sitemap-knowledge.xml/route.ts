@@ -25,6 +25,7 @@
 // Le cap dur sitemaps.org (50 000 URLs) reste très au-dessus.
 
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
+import { lecteurLastmod, texteLastmod } from "@/lib/seo/lastmod-reel";
 import { listKnowledgeSitemapEntries } from "@/server/exporters/knowledge-sitemap";
 import { buildExcludeSlugsByType } from "@/app/sitemap";
 import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
@@ -83,10 +84,14 @@ export async function GET(req?: Request): Promise<Response> {
     );
   }
 
+  // K8 : dates réelles (éteint : `lastmodPour` rend la date actuelle).
+  const lastmodPour = await lecteurLastmod(
+    capped.flatMap((e) => (EN_LOCALE_ENABLED ? [e.url, e.urlEn] : [e.url])),
+  );
+
   const urlBlocks: string[] = [];
   for (const e of capped) {
-    const lastmod =
-      e.lastModified instanceof Date ? e.lastModified.toISOString() : String(e.lastModified);
+    const lastmodDe = (url: string): string => texteLastmod(lastmodPour(url, e.lastModified));
     const priority = e.status === "deprecated" ? "0.3" : "0.6";
     const frLoc = escapeXml(e.url);
 
@@ -97,11 +102,14 @@ export async function GET(req?: Request): Promise<Response> {
         `    <xhtml:link rel="alternate" hreflang="fr" href="${frLoc}" />\n` +
         `    <xhtml:link rel="alternate" hreflang="en" href="${enLoc}" />\n` +
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${frLoc}" />`;
-      for (const loc of [frLoc, enLoc]) {
+      for (const [loc, url] of [
+        [frLoc, e.url],
+        [enLoc, e.urlEn],
+      ] as const) {
         urlBlocks.push(
           `  <url>
     <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${lastmodDe(url)}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
 ${alternates}
@@ -113,7 +121,7 @@ ${alternates}
       urlBlocks.push(
         `  <url>
     <loc>${frLoc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${lastmodDe(e.url)}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
     <xhtml:link rel="alternate" hreflang="fr" href="${frLoc}" />

@@ -5,8 +5,8 @@
       "Service": 1,
       "ItemList": 1,
       "FAQPage": 1,
-      "Organization": 1,
-      "WebSite": 1,
+      "Organization": 2,
+      "WebSite": 2,
       "SiteNavigationElement": 1
     },
     "liens": 73,
@@ -19,8 +19,8 @@
       "ProfessionalService": 1,
       "BreadcrumbList": 1,
       "FAQPage": 1,
-      "Organization": 1,
-      "WebSite": 1,
+      "Organization": 2,
+      "WebSite": 2,
       "SiteNavigationElement": 1
     },
     "liens": 48,
@@ -31,8 +31,7 @@
       "CollectionPage": 1,
       "BreadcrumbList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 142,
     "illisibles": 0
@@ -44,8 +43,7 @@
       "BreadcrumbList": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 47,
     "illisibles": 0
@@ -57,8 +55,7 @@
       "BreadcrumbList": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 58,
     "illisibles": 0
@@ -70,8 +67,7 @@
       "BreadcrumbList": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 48,
     "illisibles": 0
@@ -83,8 +79,7 @@
       "BreadcrumbList": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 48,
     "illisibles": 0
@@ -96,8 +91,7 @@
       "WebPage": 1,
       "ItemList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 89,
     "illisibles": 0
@@ -109,8 +103,7 @@
       "CollectionPage": 1,
       "ImageGallery": 1,
       "BreadcrumbList": 1,
-      "FAQPage": 1,
-      "SiteNavigationElement": 1
+      "FAQPage": 1
     },
     "liens": 62,
     "illisibles": 0
@@ -122,8 +115,7 @@
       "FAQPage": 1,
       "BreadcrumbList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 59,
     "illisibles": 0
@@ -135,8 +127,7 @@
       "WebPage": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 343,
     "illisibles": 0
@@ -146,8 +137,7 @@
       "ItemList": 1,
       "BreadcrumbList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 72,
     "illisibles": 0
@@ -159,8 +149,7 @@
       "WebPage": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 48,
     "illisibles": 0
@@ -172,8 +161,7 @@
       "BreadcrumbList": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 45,
     "illisibles": 0
@@ -185,8 +173,7 @@
       "BreadcrumbList": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 76,
     "illisibles": 0
@@ -197,8 +184,7 @@
       "WebPage": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 47,
     "illisibles": 0
@@ -213,8 +199,7 @@
       "HowTo": 1,
       "ImageObject": 4,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 51,
     "illisibles": 0
@@ -227,8 +212,7 @@
       "Service": 1,
       "ItemList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 72,
     "illisibles": 0
@@ -239,8 +223,7 @@
       "BreadcrumbList": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 45,
     "illisibles": 0
@@ -253,8 +236,7 @@
       "Course": 1,
       "Service": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 48,
     "illisibles": 0
@@ -267,8 +249,7 @@
       "ItemList": 1,
       "Course": 9,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 56,
     "illisibles": 0
@@ -281,8 +262,7 @@
       "ItemList": 1,
       "Course": 8,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 54,
     "illisibles": 0
@@ -295,8 +275,7 @@
       "ItemList": 1,
       "BreadcrumbList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 59,
     "illisibles": 0
@@ -307,8 +286,7 @@
       "FAQPage": 1,
       "BreadcrumbList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 77,
     "illisibles": 0
@@ -320,8 +298,7 @@
       "Person": 1,
       "BreadcrumbList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 51,
     "illisibles": 0
@@ -333,8 +310,7 @@
       "ImageObject": 2,
       "BreadcrumbList": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 62,
     "illisibles": 0
@@ -347,8 +323,7 @@
       "BreadcrumbList": 1,
       "FAQPage": 1,
       "Organization": 1,
-      "WebSite": 1,
-      "SiteNavigationElement": 1
+      "WebSite": 1
     },
     "liens": 47,
     "illisibles": 0

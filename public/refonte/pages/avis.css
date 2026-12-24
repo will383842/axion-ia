@@ -160,10 +160,11 @@
   gap: 0.35rem;
   padding: 0.25rem 0.75rem;
   border-radius: var(--radius-pill);
-  background: var(--color-pep-peche);
-  color: var(--color-terracotta-deep);
+  /* Mêmes couleurs que les fiches et les facettes (`.avm-badge`) : un seul badge « Expérience vérifiée ». */
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
   font-size: var(--fs-small);
-  font-weight: 700;
+  font-weight: 800;
 }
 .p27 .av-rep {
   /* Au-dessus du lien qui couvre la carte : sinon la réponse ne s'ouvre pas au clic. */
@@ -345,34 +346,43 @@
   margin-top: var(--s-4);
 }
 
-/* Règles, étapes, voir aussi */
-.p27 .av-tuiles {
+/* Parcourir par lieu ou métier : une carte par façon de chercher, côte à côte à l'ordinateur */
+.p27 .av-lieux {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
-  margin: var(--s-3) 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: var(--s-2);
 }
-@media (min-width: 768px) {
-  .p27 .av-tuiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1100px) {
-  .p27 .av-tuiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.p27 .av-tuiles li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.p27 .av-lieu {
+  min-width: 0;
   padding: var(--s-3);
-  background: var(--color-paper);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+  background: var(--color-paper);
 }
+.p27 .av-lieu-p {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+}
+.p27 .av-lieu .av-h3 {
+  margin-top: var(--s-2);
+}
+.p27 .av-lieu .av-puces {
+  margin-bottom: 0;
+}
+@media (min-width: 900px) {
+  .p27 .av-lieux {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+}
+
+/* Étapes, voir aussi */
 .p27 .av-etapes {
   display: grid;
   gap: var(--s-2);

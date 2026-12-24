@@ -537,7 +537,7 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // P-produit-4 : les relais `axion-*.ts` de l'adaptateur (`export *`) sont la frontière elle-même ;
   // leur nom porte celui du module relayé, donc qui les importe reste vu. Les autres fichiers du
   // dossier sont nommés un par un plus bas. Son test cite ces chemins pour prouver la règle.
-  /^src\/server\/seo-pilotage\/adaptateur\/axion-[a-z0-9-]+\.ts$/,
+  /^src\/server\/seo-pilotage\/adaptateur\/axion-[A-Za-z0-9-]+\.ts$/,
   /^src\/server\/seo-pilotage\/__tests__\/frontiere-adaptateur\.spec\.ts$/,
   // Exceptions 2026-11-27 (pilotage SEO, P7 « opportunités »). CONSOMMATEURS LÉGITIMES
   // en lecture seule de deux fonctions pures de content-gen, pas du code content-gen :

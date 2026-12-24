@@ -8,7 +8,7 @@
  * ils sont À ALIGNER sur un export réel (fixture à fournir par Will, S10 § 1.1). La reconnaissance
  * est tolérante (casse, accents, apostrophes), et le refus est explicite si rien ne correspond.
  */
-import { parseCsvRows } from "../../qualiopi/presence/_csv-utils";
+import { parseCsvRows } from "../adaptateur/axion-server-qualiopi-presence-csv-utils";
 import {
   normaliserAncre,
   normaliserCible,

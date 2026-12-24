@@ -39,6 +39,12 @@ const FAQ = [
 const relLien = (p: Passage) =>
   p.sponsorise ? "sponsored noopener noreferrer external" : "noopener noreferrer external";
 
+/** « Sans contrepartie » ne s'écrit pas au-dessus d'une carte qui dit « contenu sponsorisé ». */
+const introDe = (t: TypePassage, liste: readonly Passage[]): string =>
+  t === "sites" && liste.some((p) => p.sponsorise)
+    ? "Mentions sur des sites et des blogs. Un contenu sponsorisé est signalé sur sa carte."
+    : LIBELLES_TYPES[t].intro;
+
 function Carte({ p }: { p: Passage }) {
   const fiche = (p.type === "videos" || p.type === "podcasts") && p.slug ? p.slug : null;
   const verbe =
@@ -82,7 +88,7 @@ function Carte({ p }: { p: Passage }) {
       </p>
       {fiche ? (
         <Link className="p27-btn" href={`/fr/ils-parlent-de-nous/${fiche}`} prefetch={false}>
-          Voir la fiche : moments clés
+          {estVideo(p) && p.momentsCles?.length ? "Voir la fiche : moments clés" : "Voir la fiche"}
         </Link>
       ) : (
         <a
@@ -96,6 +102,27 @@ function Carte({ p }: { p: Passage }) {
         </a>
       )}
     </article>
+  );
+}
+
+/** Visuel du premier écran : deux bulles de parole. Décoratif, chaque forme prend un jeton. */
+function Bulles() {
+  return (
+    <svg className="ip-bulles" viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+      <path
+        className="ip-b1"
+        d="M34 10h168a26 26 0 0 1 26 26v70a26 26 0 0 1-26 26H92l-36 32v-32H34A26 26 0 0 1 8 106V36a26 26 0 0 1 26-26Z"
+      />
+      <path className="ip-b1t" d="M44 48h148M44 72h148M44 96h92" />
+      <path
+        className="ip-b2"
+        d="M174 92h112a26 26 0 0 1 26 26v44a26 26 0 0 1-26 26h-10v26l-32-26h-70a26 26 0 0 1-26-26v-44a26 26 0 0 1 26-26Z"
+      />
+      <path
+        className="ip-b2t"
+        d="M204 122l-16 18 16 18M228 122l-16 18 16 18M242 122l16 18-16 18M266 122l16 18-16 18"
+      />
+    </svg>
   );
 }
 
@@ -126,6 +153,7 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
           Articles, vidéos et podcasts qui parlent d’Axion-IA.com. Chaque passage est daté et relié
           à sa source ; nous le résumons avec nos mots et ne recopions jamais un article.
         </p>
+        <Bulles />
       </Section>
       {groupes.length ? (
         <nav className="ip-filtres p27-in" aria-label="Aller à un type de passage">
@@ -144,7 +172,7 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
         groupes.map((g) => (
           <Section key={g.t} id={LIBELLES_TYPES[g.t].ancre} etiquette={`h-${g.t}`}>
             <Titre niveau={2} texte={LIBELLES_TYPES[g.t].pluriel} id={`h-${g.t}`} />
-            <p className="ip-intro">{LIBELLES_TYPES[g.t].intro}</p>
+            <p className="ip-intro">{introDe(g.t, g.liste)}</p>
             <div className="ip-grille">
               {g.liste.map((p) => (
                 <Carte key={p.id} p={p} />

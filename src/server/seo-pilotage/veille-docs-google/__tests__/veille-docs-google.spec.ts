@@ -3,6 +3,7 @@ import {
   dateDuTitre,
   debutFenetre,
   lireEntreesDocs,
+  relancerAlerteVeilleDocs,
   tablesTouchees,
   tacheVeilleDocsGoogle,
 } from "../index";
@@ -82,7 +83,7 @@ describe("tacheVeilleDocsGoogle", () => {
     const r = await tacheVeilleDocsGoogle(deps);
     expect(r).toMatchObject({ issue: "fait", entrees: 7, touchent: 2 });
     expect(alerter).toHaveBeenCalledTimes(1);
-    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(upsert).toHaveBeenCalledTimes(2); // « à alerter », puis attente vidée
     const r2 = await tacheVeilleDocsGoogle(deps);
     expect(r2).toMatchObject({ issue: "fait", nouvelles: 0, touchent: 0 });
     expect(alerter).toHaveBeenCalledTimes(1);
@@ -130,5 +131,57 @@ describe("tacheVeilleDocsGoogle", () => {
     });
     expect(r).toMatchObject({ issue: "fait", entrees: 0, nouvelles: 0, touchent: 0 });
     expect(alerter).not.toHaveBeenCalled();
+  });
+  describe("alerte jamais perdue", () => {
+    const pages = vi.fn(
+      async (u: string | URL | Request) =>
+        new Response(String(u).includes("/search/updates") ? PAGE_UPDATES : "", { status: 200 }),
+    ) as unknown as typeof fetch;
+
+    it.each([
+      ["refusée", async () => false],
+      [
+        "en erreur",
+        async () => {
+          throw new Error("panne");
+        },
+      ],
+    ])("envoi %s : la même alerte repart, puis plus rien après le succès", async (_, echec) => {
+      const { prisma } = prismaFactice();
+      const alerter = vi.fn(async (_a: { cle: string; detail: string }) => true);
+      alerter.mockImplementationOnce(echec);
+      const deps = { prisma, env: ENV, fetcher: pages, alerter, maintenant: MAINTENANT };
+      expect(await tacheVeilleDocsGoogle(deps)).toMatchObject({ issue: "fait", touchent: 2 });
+      await tacheVeilleDocsGoogle(deps);
+      await tacheVeilleDocsGoogle(deps);
+      expect(alerter).toHaveBeenCalledTimes(2);
+      expect(alerter.mock.calls[1]![0]).toEqual(alerter.mock.calls[0]![0]);
+    });
+
+    it("repart même si les pages sont devenues illisibles", async () => {
+      const { prisma } = prismaFactice();
+      const alerter = vi.fn(async () => true);
+      alerter.mockResolvedValueOnce(false);
+      const deps = { prisma, env: ENV, alerter, maintenant: MAINTENANT };
+      await tacheVeilleDocsGoogle({ ...deps, fetcher: pages });
+      await tacheVeilleDocsGoogle({ ...deps, fetcher: reponse("", 500) });
+      expect(alerter).toHaveBeenCalledTimes(2);
+    });
+
+    it("la relance seule (passage quotidien) envoie l'attente sans aucun appel réseau", async () => {
+      const { prisma } = prismaFactice();
+      const alerter = vi.fn(async () => true);
+      alerter.mockResolvedValueOnce(false);
+      await tacheVeilleDocsGoogle({
+        prisma,
+        env: ENV,
+        fetcher: pages,
+        alerter,
+        maintenant: MAINTENANT,
+      });
+      expect(await relancerAlerteVeilleDocs({ prisma, env: ENV, alerter })).toBe(true);
+      expect(await relancerAlerteVeilleDocs({ prisma, env: ENV, alerter })).toBe(false);
+      expect(alerter).toHaveBeenCalledTimes(2);
+    });
   });
 });

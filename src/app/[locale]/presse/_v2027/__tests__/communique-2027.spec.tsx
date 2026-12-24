@@ -109,11 +109,14 @@ describe("communiqué v2027 : rendu", () => {
       if (h !== "/presse/lancement-plateforme-axion-ia-2026") expect(lienResolu(h), h).toBe(true);
   });
 
-  it("communiqué PDF : lecteur intégré + téléchargement, corps texte absent", () => {
+  it("communiqué PDF : carte courte et téléchargement, jamais de lecteur intégré, corps texte absent", () => {
     const pdf = renderToStaticMarkup(
       <CorpsCommunique2027 release={{ ...LANCEMENT, body: "", pdfUrl: "/api/presse/x.pdf" }} />,
     );
-    expect(pdf).toContain("<object");
+    // `object-src 'none'` (csp.ts) bloque tout lecteur intégré : il ne montrait qu'un cadre vide.
+    expect(pdf).not.toMatch(/<(?:object|embed|iframe)\b/);
+    expect(pdf).toContain("Le texte complet est dans le PDF à télécharger");
+    expect(pdf).not.toContain("Le texte complet est sur cette page");
     expect(pdf).toContain('href="/api/presse/x.pdf"');
     expect(pdf).toContain("Télécharger le PDF");
     // Le lien « lire » du premier écran mène au bloc du PDF, pas au texte (absent ici).
@@ -183,12 +186,8 @@ describe("communiqués retirés et titre", () => {
     expect(contenu.enBref("7 mai 2026")).not.toContain("ci-dessous");
   });
 
-  it("lecteur PDF : hauteur réduite au téléphone, déclarée après la règle générale", () => {
-    const css = readFileSync(
-      resolve(DOSSIER, "../../../../../public/refonte/pages/presse-communique.css"),
-      "utf8",
-    );
-    expect(css.indexOf("height: 440px")).toBeGreaterThan(css.indexOf("height: 85vh"));
+  it("communiqué en texte : « En bref » dit que le texte est sur la page", () => {
+    expect(contenu.enBref("7 mai 2026")).toContain("Le texte complet est sur cette page");
   });
 });
 

@@ -13,6 +13,8 @@
  *
  * Journaux : des NOMBRES seulement, jamais une requête ni une URL.
  */
+import { join } from "node:path";
+
 import { enregistrerPoint, resumerImages } from "../series/ecrire";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
@@ -26,6 +28,7 @@ import {
   type DefautPage,
 } from "./analyse";
 import { agreger, releverChemin, type AgregatImages, type ReleveChemin } from "./agregat";
+import type { GroupeDoublons } from "./doublons";
 import { typePageDepuisChemin } from "../donnees/types-page";
 
 export const CLE_CONFIG_IMAGES = "seo:images";
@@ -37,6 +40,21 @@ export const PAGES_MAX = 1500;
 const TIMEOUT_MS = 10_000;
 const PAUSE_MS = 250;
 const TAILLE_XML_MAX = 5_000_000;
+/** Sous-dossier de `public/` examiné par le rapport des doublons. */
+export const DOSSIER_BANQUE = "illustrations";
+/** Plafonds des listes gardées dans l'instantané (les totaux restent entiers). */
+export const GROUPES_MAX = 50;
+export const ORPHELINES_MAX = 100;
+
+/** P-images-5 : rapport seulement, aucune suppression. */
+export interface ReleveDoublons {
+  readonly calculeLe: string;
+  readonly fichiers: number;
+  readonly totalGroupes: number;
+  readonly groupes: readonly GroupeDoublons[];
+  readonly totalOrphelines: number;
+  readonly orphelines: readonly string[];
+}
 
 export interface InstantaneImages {
   readonly calculeLe: string;
@@ -44,6 +62,8 @@ export interface InstantaneImages {
   readonly totalPages: number;
   readonly releves: readonly ReleveChemin[];
   readonly agregat: AgregatImages;
+  /** Absent tant que le rapport des doublons est éteint ou n'a jamais abouti. */
+  readonly doublons?: ReleveDoublons;
 }
 
 export type IssueImages =
@@ -66,6 +86,44 @@ export interface DepsImages {
   readonly maintenant?: () => Date;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly attendre?: (ms: number) => Promise<void>;
+  /** Racine de `public/` et dossiers de code à relire (défaut : depuis le répertoire courant). */
+  readonly banque?: { readonly racinePublic: string; readonly code: readonly string[] };
+}
+
+/** ÉTEINT PAR DÉFAUT, en plus de `CONTROLE_IMAGES_ENABLED`. */
+export function doublonsImagesActifs(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["IMAGES_DOUBLONS_ENABLED"] === "true";
+}
+
+/** `null` si la banque ou le code sont illisibles : « indisponible », jamais un zéro. */
+async function releverDoublons(
+  banque: NonNullable<DepsImages["banque"]>,
+  cites: ReadonlySet<string>,
+  maintenant: Date,
+): Promise<ReleveDoublons | null> {
+  try {
+    const { rapportDoublons, referencesDuCode } = await import("./doublons");
+    const code = await referencesDuCode(banque.code);
+    const r = await rapportDoublons(
+      banque.racinePublic,
+      DOSSIER_BANQUE,
+      new Set([...code.noms, ...cites]),
+      code.motifs,
+    );
+    if (r.fichiers === 0) return null;
+    return {
+      calculeLe: maintenant.toISOString(),
+      fichiers: r.fichiers,
+      totalGroupes: r.groupes.length,
+      groupes: r.groupes.slice(0, GROUPES_MAX),
+      totalOrphelines: r.orphelines.length,
+      orphelines: r.orphelines.slice(0, ORPHELINES_MAX),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function controleImagesActif(
@@ -135,6 +193,12 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
   const urlsIndex = new Set(cheminsIndex.map((c) => `https://${HOTE_SITE}${c}`));
   const locsParChemin = new Map<string, string[]>();
   const dansSitemap: string[] = [];
+  // Noms de fichiers cités par un plan ou une page lue : jamais orphelins.
+  const cites = new Set<string>();
+  const citer = (url: string): void => {
+    const nom = url.split(/[?#]/)[0]?.split("/").pop();
+    if (nom) cites.add(nom);
+  };
   let plansLus = 0;
   for (const u of urlsPlans) {
     const xml = await lire(u);
@@ -146,6 +210,9 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
     plansLus += 1;
     for (const p of extraireSitemapImages(xml)) dansSitemap.push(p.chemin);
     for (const bloc of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+      for (const m of (bloc[1] ?? "").matchAll(/<image:loc>\s*([^<]+?)\s*<\/image:loc>/g)) {
+        citer(m[1] ?? "");
+      }
       const loc = /<loc>\s*([^<\s]+)\s*<\/loc>/.exec(bloc[1] ?? "")?.[1];
       const c = loc ? cheminDe(loc) : null;
       if (!c) continue;
@@ -211,6 +278,8 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
           if (!ok) defautsPage.push("og_image_inaccessible");
         }
       }
+      for (const i of a.images) cites.add(i.fichier);
+      if (a.ogImage) citer(a.ogImage);
       nouveaux.set(chemin, releverChemin(chemin, a.images, defautsPage));
     }
     await attendre(PAUSE_MS);
@@ -228,12 +297,25 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
   const releves = [...fusion.values()];
   const agregat = agreger(releves);
 
+  const env = deps.env ?? process.env;
+  const doublons = doublonsImagesActifs(env)
+    ? ((await releverDoublons(
+        deps.banque ?? {
+          racinePublic: join(process.cwd(), "public"),
+          code: [join(process.cwd(), "src")],
+        },
+        cites,
+        maintenant,
+      )) ?? precedent?.doublons)
+    : undefined;
+
   const valeur: InstantaneImages = {
     calculeLe: maintenant.toISOString(),
     curseur,
     totalPages: chemins.length,
     releves,
     agregat,
+    ...(doublons ? { doublons } : {}),
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await prisma.contentGenConfig.upsert({
@@ -263,6 +345,20 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
   };
 }
 
+function lireDoublons(v: unknown): ReleveDoublons | null {
+  if (typeof v !== "object" || v === null) return null;
+  const d = v as Partial<ReleveDoublons>;
+  return typeof d.calculeLe === "string" &&
+    typeof d.fichiers === "number" &&
+    typeof d.totalGroupes === "number" &&
+    typeof d.totalOrphelines === "number" &&
+    Array.isArray(d.groupes) &&
+    d.groupes.every((g) => Array.isArray(g?.chemins)) &&
+    Array.isArray(d.orphelines)
+    ? (d as ReleveDoublons)
+    : null;
+}
+
 /** Lecture tolérante : toute valeur illisible rend `null` (jamais un zéro). */
 export async function lireInstantane(
   prisma: Pick<PrismaClient, "contentGenConfig">,
@@ -279,7 +375,9 @@ export async function lireInstantane(
       typeof (r as { chemin?: unknown }).chemin === "string" &&
       typeof (r as { images?: unknown }).images === "number",
   );
+  const doublons = lireDoublons(o["doublons"]);
   return {
+    ...(doublons ? { doublons } : {}),
     calculeLe: typeof o["calculeLe"] === "string" ? o["calculeLe"] : "",
     curseur: o["curseur"],
     totalPages: typeof o["totalPages"] === "number" ? o["totalPages"] : releves.length,
