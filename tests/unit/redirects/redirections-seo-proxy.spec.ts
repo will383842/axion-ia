@@ -87,11 +87,20 @@ describe("liste en mémoire", () => {
           throw new Error("réseau");
         }),
     ],
-  ])("panne après un succès (%s) : plus aucune redirection, aucune erreur", async (_n, panne) => {
-    let t = 1_000;
+    ["page d'erreur en 200", () => liste("<!doctype html>\n<p>Maintenance</p>\n")],
+  ])("panne après un succès (%s) : l'ancienne liste sert encore, bornée", async (_n, panne) => {
+    const t = 1_000;
+    const f = panne() as never;
     expect(await lire(A, liste(`${A}\t${B}\n`), t)).toBe(B);
-    t += TTL_MS + 1;
-    expect(await lire(A, panne() as never, t)).toBeNull();
+    expect(await lire(A, f, t + TTL_MS + 1)).toBe(B);
+    // La panne dure : au-delà de l'âge maximal, plus rien n'est redirigé.
+    expect(await lire(A, f, t + AGE_MAX_MS)).toBe(B);
+    expect(await lire(A, f, t + AGE_MAX_MS + 1)).toBeNull();
+  });
+
+  it("liste vide valide (tout annulé) : appliquée tout de suite", async () => {
+    expect(await lire(A, liste(`${A}\t${B}\n`))).toBe(B);
+    expect(await lire(A, liste(""), 1_001 + TTL_MS)).toBeNull();
   });
 
   it("une liste trop vieille n'est plus appliquée", async () => {

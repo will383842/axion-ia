@@ -4,8 +4,8 @@
  * Éteint (`SEO_REDIRECTIONS_ENABLED` différent de `true`) : rend `null` tout de suite, aucun appel.
  * Allumé : la liste est en mémoire, bornée, relue en ARRIÈRE-PLAN toutes les 5 minutes au plus par un
  * `fetch` de `/api/interne/redirections`. Aucune visite n'attend cette lecture ; tant qu'elle n'est pas
- * arrivée (démarrage), aucune redirection. Lecture en échec : la liste est VIDÉE (la page répond comme
- * si rien n'existait) et un nouvel essai part 30 secondes plus tard.
+ * arrivée (démarrage), aucune redirection. Lecture en échec ou réponse incomprise : l'ANCIENNE liste
+ * reste appliquée, 15 minutes au plus après sa lecture, et un nouvel essai part 30 secondes plus tard.
  */
 import {
   couplePermis,
@@ -45,7 +45,11 @@ export interface DepsRedirectionsSeo {
 
 function analyser(corps: string): ReadonlyMap<string, string> {
   const lignes: RedirectionServie[] = [];
-  for (const l of corps.split("\n")) {
+  const brutes = corps.split("\n").filter((l) => l.trim() !== "");
+  // Une page d'erreur servie en 200 n'est pas une liste vide : elle ne doit pas effacer l'ancienne.
+  if (brutes.some((l) => !l.startsWith("/") || !l.includes("\t")))
+    throw new Error("liste illisible");
+  for (const l of brutes) {
     if (lignes.length >= MAX_REDIRECTIONS) break;
     const [source = "", cible = ""] = l.trim().split("\t");
     if (couplePermis(source, cible)) lignes.push({ source, cible });
@@ -66,7 +70,6 @@ async function relire(deps: DepsRedirectionsSeo, t: number): Promise<void> {
     lueLe = t;
     prochaine = t + TTL_MS;
   } catch {
-    liste = VIDE;
     prochaine = t + REESSAI_MS;
   } finally {
     enVol = false;
