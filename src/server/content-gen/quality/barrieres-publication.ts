@@ -23,10 +23,15 @@ import {
   detecterInterditsSurface,
   type OptionsInterdits,
 } from "@/lib/contenu/interdits-publication";
+import {
+  chiffreDansExtraitActif,
+  controlerChiffresDansExtrait,
+} from "../fact-check/chiffres-dans-extrait";
 import { evaluerTexteABlanc, messageRetenue } from "../porte-qualite/a-blanc";
 import type { EntreeLien } from "../porte-qualite/preparer-sortie";
 import type { ReglagesPorte } from "../porte-qualite/reglages";
 import type { GeneratorOutput } from "../generators/types";
+import { extraitDe } from "../links/extraits-sources";
 import { verifierAccrocheTropProche } from "./anti-redite-accroche";
 import {
   fautesFormulesRefusees,
@@ -81,7 +86,8 @@ export type CodeBarriere =
   | "lisibilite-v2"
   | "image-hero"
   | "part-recopiee"
-  | "porte-qualite";
+  | "porte-qualite"
+  | "chiffre-absent-extrait";
 
 export interface BarriereRelecture {
   readonly code: CodeBarriere;
@@ -275,6 +281,32 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
       libelle: `Texte difficile à lire : ${lisibilite.map((p) => p.message).join(" ; ")}`,
       detail: { problemes: lisibilite.map((p) => p.code) },
     });
+  }
+
+  // AUD-L5b-1 (CONTENU_CHIFFRE_DANS_EXTRAIT) : chiffre attribué à une source dont l'extrait lu ne
+  // le contient pas. Éteint : aucune lecture d'extrait. Contrôle en erreur : rien n'est retenu.
+  if (chiffreDansExtraitActif()) {
+    try {
+      const { absents } = controlerChiffresDansExtrait(html, extraitDe);
+      const premier = absents[0];
+      if (premier) {
+        const motif =
+          `Chiffre ${premier.nombre} absent de l'extrait de sa source : « ${premier.phrase} »`.slice(
+            0,
+            300,
+          );
+        barrieres.push({
+          code: "chiffre-absent-extrait",
+          libelle: motif,
+          detail: { motif, total: absents.length },
+        });
+      }
+    } catch (err) {
+      console.warn(
+        "[barrieres-publication] contrôle chiffre/extrait impossible :",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
   }
 
   return barrieres;

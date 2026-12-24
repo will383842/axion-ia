@@ -81,7 +81,7 @@ export function hoteActif(
 }
 
 async function attenduReel(): Promise<string> {
-  const { default: robots } = await import("@/app/robots");
+  const { default: robots } = await import("../adaptateur/axion-app-robots");
   return serialiserRobots(robots() as Parameters<typeof serialiserRobots>[0]);
 }
 

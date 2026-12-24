@@ -9,7 +9,7 @@
  * Plan illisible ou vide : le relevé précédent est gardé (jamais de « 0 » inventé).
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { buildKbPublicUrl } from "@/content/knowledge/routes";
+import { buildKbPublicUrl } from "../adaptateur/axion-content-knowledge-routes";
 import { normaliserAdresse } from "./adresse";
 
 export const CLE_ECART_PLAN = "seo:ecart-plan";

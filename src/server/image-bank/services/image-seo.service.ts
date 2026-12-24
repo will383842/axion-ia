@@ -29,9 +29,8 @@ import {
 } from "../constants";
 import { pageUrlFor, versionedImageUrl } from "../utils/paths";
 import type { SeoScoreBreakdown } from "../types";
-import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
-import { cleanImageTitle } from "../utils/title";
+import { titreAffiche } from "../utils/titre-affiche";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import {
   estPhotoFondateur,
@@ -201,7 +200,7 @@ export class ImageSeoService {
       "@id": `${pageUrl}#image`,
       contentUrl,
       url: pageUrl,
-      name: cleanImageTitle(translation.title),
+      name: titreAffiche(translation.title, image),
       alternateName: translation.alt,
       caption: translation.caption ?? translation.title,
       description: translation.description ?? translation.caption ?? translation.title,
@@ -225,13 +224,8 @@ export class ImageSeoService {
         pageUrl,
         organizationId: this.config.organizationId,
       }),
-      // Selectors alignés sur le DOM réel de `/galerie/[slug]/page.tsx` :
-      // h1 (titre) + figcaption (légende) + .image-description (paragraphe
-      // principal) + .image-about (résumé IA). Doivent matcher des éléments
-      // existants, sinon le Speakable ne résout rien.
-      speakable: buildSpeakableSpecification({
-        selectors: ["h1", "figcaption", ".image-description", ".image-about"],
-      }),
+      // Pas de `speakable` ici : la propriété n'existe pas sur ImageObject
+      // (schema.org). Elle est portée par le nœud WebPage du graphe.
     };
 
     // Abstract (= ai_summary) — version courte 1 phrase citable par LLMs (AEO).

@@ -26,7 +26,7 @@ export interface LigneAvenantAffichee {
   enregistreLe: string | null;
   aPreuve: boolean;
   pdfHref: string | null;
-  /** Contrat 2.11 allumé : la version que la ligne met en place (« 2.8 » n° 1, « 2.11 » n° 2). */
+  /** Contrat 2.11 allumé : la version que la ligne met en place (« 2.8 » n° 1, « 2.11 » n° 2, « 2.12 » n° 3). */
   versionCible?: string;
 }
 
@@ -65,7 +65,7 @@ export function BlocAvenant({
    * Contrat 2.11 allumé SEULEMENT (absent : bloc d'avant, inchangé) : l'avenant que « Proposer » mettrait en place,
    * lu côté serveur sur la version EN VIGUEUR ; `null` : rien à proposer (ou une ligne est déjà en cours).
    */
-  aProposer?: { numero: 1 | 2; versionCible: string } | null;
+  aProposer?: { numero: 1 | 2 | 3; versionCible: string } | null;
 }) {
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
@@ -174,7 +174,8 @@ export function BlocAvenant({
       {ligne ? (
         <>
           <p>
-            {(allume || ligne.versionCible === "2.11") && ligne.versionCible
+            {(allume || ligne.versionCible === "2.11" || ligne.versionCible === "2.12") &&
+            ligne.versionCible
               ? `Dernier avenant (version ${ligne.versionCible}) — état : `
               : "État : "}
             <strong>{LIBELLE_STATUT[ligne.statut]}</strong>
@@ -275,7 +276,11 @@ export function BlocAvenant({
             target="_blank"
             rel="noreferrer"
           >
-            {ligne.versionCible === "2.11" ? "Avenant n° 2 (PDF)" : "Avenant 2.8 (PDF)"}
+            {ligne.versionCible === "2.12"
+              ? "Avenant n° 3 (PDF)"
+              : ligne.versionCible === "2.11"
+                ? "Avenant n° 2 (PDF)"
+                : "Avenant 2.8 (PDF)"}
           </a>
         ) : (
           <p className="text-[color:var(--color-admin-fg-muted)]">

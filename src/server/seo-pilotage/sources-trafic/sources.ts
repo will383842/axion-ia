@@ -4,7 +4,7 @@
  * Les référents IA viennent de la liste UNIQUE `REFERENTS_IA` ; les moteurs reprennent les
  * domaines de `src/lib/tracking-referer.ts` (bing, ddg, qwant, ecosia) plus yahoo.
  */
-import { classerReferentIA } from "@/lib/analytics/referents-ia-pur";
+import { classerReferentIA } from "../adaptateur/axion-lib-analytics-referents-ia-pur";
 
 export type MoteurSuivi = "bing" | "ddg" | "qwant" | "ecosia" | "yahoo" | "apple";
 export const MOTEURS_SUIVIS: readonly MoteurSuivi[] = [

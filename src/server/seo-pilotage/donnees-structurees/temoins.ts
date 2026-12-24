@@ -1,4 +1,4 @@
-import { TYPE_JOB_POSTING } from "@/lib/seo/job-posting";
+import { TYPE_JOB_POSTING } from "../adaptateur/axion-lib-seo-job-posting";
 
 /**
  * Pages témoins : une par gabarit (P-dc-1). `chemin` fixe, ou `motif` résolu par le plan du site

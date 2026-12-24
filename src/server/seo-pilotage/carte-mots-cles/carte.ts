@@ -10,8 +10,11 @@
  * concurrente est un lien interne vers la page principale, avec un signalement « fusion à étudier »
  * qu'un humain tranche (règle 5 du plan). Une page protégée est marquée telle quelle.
  */
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
-import { normaliserRequete, normaliserUrl } from "@/server/content-gen/strategie/carte-requetes";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
+import {
+  normaliserRequete,
+  normaliserUrl,
+} from "../adaptateur/axion-server-content-gen-strategie-carte-requetes";
 import { SEUILS, TYPES_ATTENDUS } from "../opportunites/detecteurs";
 import { estCheminProtege } from "../opportunites/garde-fous";
 import { classerIntention, estRequeteMarque, type Intention } from "../opportunites/intention";

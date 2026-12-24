@@ -70,6 +70,9 @@ describe("P-images-3 : nouveaux défauts", () => {
     expect(analyserPage(`${og(`${H}/og.png`)}${ld(`${H}/autre.png`)}`).ogDiffereJsonLd).toBe(true);
     expect(analyserPage(`${og(`${H}/og.png`)}${ld(`${H}/og.png`)}`).ogDiffereJsonLd).toBe(false);
     expect(analyserPage(og(`${H}/og.png`)).ogDiffereJsonLd).toBe(false);
+    // Fiche de la galerie : la carte de partage est volontairement différente du fichier du JSON-LD.
+    const carte = og(`${H}/api/og/galerie/une-image.jpg?v=1-a`);
+    expect(analyserPage(`${carte}${ld(`${H}/autre.png`)}`).ogDiffereJsonLd).toBe(false);
   });
   it("plan d'images servi mais hors index", async () => {
     const index = `<sitemapindex><sitemap><loc>${H}/sitemap-blog.xml</loc></sitemap><sitemap><loc>${H}/sitemaps/images-fr.xml</loc></sitemap></sitemapindex>`;

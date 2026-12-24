@@ -5,9 +5,12 @@
  * Si l'un de ces fichiers change, la comparaison suit toute seule.
  */
 
-import { JOURNEE_IA_TIER } from "@/content/pricing";
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
-import { detecterInterditsSurface, type CodeInterdit } from "@/lib/contenu/interdits-publication";
+import { JOURNEE_IA_TIER } from "../adaptateur/axion-content-pricing";
+import { DELAI_RAPPORT_JOURS_OUVRES } from "../adaptateur/axion-content-journee-ia-commun";
+import {
+  detecterInterditsSurface,
+  type CodeInterdit,
+} from "../adaptateur/axion-lib-contenu-interdits-publication";
 
 export interface FaitsCanon {
   /** Prix unique de la Journée IA, en euros. */

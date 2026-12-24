@@ -262,7 +262,7 @@ describe("garder sa version (decline)", () => {
       cases: [],
       ipHash: null,
       userAgent: null,
-      empreinteLue: "",
+      empreinteLue: SHA,
       maintenant: MAINTENANT,
     });
     expect(r).toEqual({ ok: true, statut: "decline" });
@@ -290,7 +290,7 @@ describe("idempotence", () => {
       cases: [],
       ipHash: null,
       userAgent: null,
-      empreinteLue: "",
+      empreinteLue: SHA,
     });
     expect(r).toEqual({ ok: true, statut: "decline" });
     expect(h.changerStatut).not.toHaveBeenCalled();
@@ -313,7 +313,7 @@ const refuserSansCase = () =>
     cases: [],
     ipHash: null,
     userAgent: null,
-    empreinteLue: "",
+    empreinteLue: SHA,
     maintenant: MAINTENANT,
   });
 

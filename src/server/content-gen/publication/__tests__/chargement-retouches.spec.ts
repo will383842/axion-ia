@@ -279,6 +279,24 @@ describe("chargement des retouches", () => {
     expect(ecritures.jobs).toBe(0);
   });
 
+  it("écarter rend le sujet réservé par le job ; une panne ne défait pas l'écartement", async () => {
+    const rendus: string[][] = [];
+    const { db } = monde([fiche("a")]);
+    await appliquerRetouches(db, [{ id: "a", verdict: "ECARTER" }], {
+      libererSujets: async (ids) => void rendus.push([...ids]),
+    });
+    expect(rendus).toEqual([["job-a"]]);
+    const b = fiche("b");
+    const m = monde([b]);
+    const r = await appliquerRetouches(m.db, [{ id: "b", verdict: "ECARTER" }], {
+      libererSujets: async () => {
+        throw new Error("base");
+      },
+    });
+    expect(r.ecrites).toBe(1);
+    expect(b.status).toBe("rejected");
+  });
+
   it("GARDER n'écrit rien", async () => {
     const { db, ecritures } = monde([fiche("a")]);
     const r = await appliquerRetouches(db, [{ id: "a", verdict: "GARDER" }]);

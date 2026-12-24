@@ -3,7 +3,10 @@
  * La mesure, elle, est stockée telle quelle : ce filtre ne supprime rien, il classe.
  * Module PUR ; réutilise `detecterInterdits` (aucun motif dupliqué).
  */
-import { detecterInterdits, type OptionsInterdits } from "@/lib/contenu/interdits-publication";
+import {
+  detecterInterdits,
+  type OptionsInterdits,
+} from "../adaptateur/axion-lib-contenu-interdits-publication";
 
 const OPTIONS_PAR_DEFAUT: OptionsInterdits = { actualite: false, financementPublicAutorise: false };
 

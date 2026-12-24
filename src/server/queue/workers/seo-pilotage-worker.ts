@@ -144,6 +144,9 @@ export const TACHES_SEO_PILOTAGE = [
   "veille-google",
   // G2-2 : veille documentaire mensuelle de Google, À LA FIN. Même interrupteur que G2-1.
   "veille-docs-google",
+  // G6 : pages témoins comparées à chaque mise en ligne, À LA FIN (un ancien worker l'ignore).
+  // Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
+  "pages-temoins",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -752,6 +755,36 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "pages-temoins") {
+      // Interrupteur propre `SEO_PAGES_TEMOINS_ENABLED`, lu AVANT toute requête.
+      const { pagesTemoinsActives, tachePagesTemoins } =
+        await import("@/server/seo-pilotage/pages-temoins");
+      if (!pagesTemoinsActives()) return { issue: "saute", motif: "eteint" };
+      const { notify } = await import("@/server/notifications");
+      const b = await tachePagesTemoins({
+        prisma,
+        alerter: async (a) => {
+          const r = await notify({
+            category: "MONITORING_ALERT",
+            payload: { kind: "seo_pages_temoins", details: { titre: a.titre, detail: a.detail } },
+            dedupKey: a.cle,
+          });
+          return Object.values(r.channels).includes("sent");
+        },
+      });
+      if (b.issue === "saute") {
+        // « meme_version » est le cas normal de presque chaque passage : pas de journal.
+        if (b.motif !== "meme_version") {
+          console.log(`[seo-pilotage-worker] pages-temoins sauté : ${b.motif}`);
+        }
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] pages-temoins (${mode}) : ${b.lues} page(s) lue(s), ${b.regressions} régression(s)${b.amorcage ? ", premier relevé" : ""}`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "jsonld-validateur") {
       // Interrupteur propre `JSONLD_VALIDATEUR_ENABLED`, lu dans la tâche AVANT toute requête.
       const { jsonldValidateurActif, tacheJsonldValidateur } =
@@ -1030,6 +1063,7 @@ export async function runSeoPilotageJob(
       // Des nombres seulement.
       console.log(
         `[seo-pilotage-worker] veille-docs-google (${mode}) : ${b.entrees} entrée(s), ${b.nouvelles} nouvelle(s), ${b.touchent} touchent nos tables, ${b.formatsInconnus} source(s) au format inconnu`,
+        `[seo-pilotage-worker] veille-docs-google (${mode}) : ${b.entrees} entrée(s), ${b.nouvelles} nouvelle(s), ${b.touchent} touchent nos tables, ${b.formatsInconnus} source(s) au format inconnu, API IA générative : ${b.apiIaGenerative}`,
       );
       return { issue: "fait", tache };
     }

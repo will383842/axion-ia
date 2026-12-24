@@ -16,7 +16,7 @@
  * Rien n'écrit sur le site ici : une proposition est une ligne `proposee` du journal P13.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
 import { BlogClaudeRefusError } from "../../content-gen/providers/blog-claude-ledger";
 import { interrupteurBlogClaude } from "../../content-gen/providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../../content-gen/providers/job-porteur";

@@ -187,7 +187,12 @@ function CarteEmail({
         </p>
       ) : null}
       {/* Rejouer un échec : même gabarit, mêmes variables (job BullMQ conservé). */}
-      {(r.status === "failed" && r.jobId) || r.reprenable ? (
+      {r.issueDouteuse && (r.status === "failed" || r.status === "pending") ? (
+        <p className="admin-meta-small mt-[var(--space-admin-3)] mb-0">
+          Peut-être déjà arrivé : vérifiez auprès du destinataire.
+        </p>
+      ) : null}
+      {(r.status === "failed" && r.jobId && !r.lienRefuse && !r.issueDouteuse) || r.reprenable ? (
         <form
           action={renvoyerEmailActionFormulaire.bind(null, adminPrefix, r.id)}
           className="mt-[var(--space-admin-3)]"
@@ -231,7 +236,9 @@ function BandeauEchecs({
   adminPrefix: string;
   hrefFiltre: string;
 }): React.ReactElement | null {
-  if (echecs.total === 0 && echecs.sansJob === 0) return null;
+  const jamaisArrives = echecs.total + echecs.sansJob;
+  // Une panne en cours se dit même quand rien n'est à renvoyer d'ici.
+  if (jamaisArrives === 0 && !echecs.lienRefuse && !echecs.panneEnCours) return null;
 
   const personnes =
     echecs.destinatairesDistincts === 1
@@ -260,17 +267,18 @@ function BandeauEchecs({
               {echecs.panneEnCours
                 ? "Les envois échouent en série — la chaîne est en panne EN CE MOMENT. "
                 : ""}
-              {nb(echecs.total + echecs.sansJob)} e-mail(s) ne sont jamais arrivés à destination.
-            </strong>{" "}
-            {personnes} {echecs.destinatairesDistincts === 1 ? "attend" : "attendent"} encore leur
-            message
-            {depuis ? `, le plus ancien depuis ${depuis}` : ""}.
+              {jamaisArrives > 0
+                ? `${nb(jamaisArrives)} e-mail(s) ne sont jamais arrivés à destination.`
+                : null}
+            </strong>
+            {/* Le nombre de personnes ne porte que sur ce qui est rejouable d'ici. */}
+            {echecs.total > 0
+              ? ` ${personnes} ${echecs.destinatairesDistincts === 1 ? "attend" : "attendent"} encore leur message${depuis ? `, le plus ancien depuis ${depuis}` : ""}.`
+              : null}
           </p>
           {echecs.motif ? (
             <div className="mt-1">
-              <span className="admin-meta-small">
-                Dernier motif rendu par le relais : « {echecs.motif} ».
-              </span>
+              <span className="admin-meta-small">Dernier motif : « {echecs.motif} ».</span>
             </div>
           ) : null}
           {echecs.sansJob > 0 ? (
@@ -278,6 +286,14 @@ function BandeauEchecs({
               <span className="admin-meta-small">
                 ⚠️ {nb(echecs.sansJob)} d&apos;entre eux ne sont pas rejouables depuis cet écran (le
                 job a quitté la file) : les ré-émettre depuis leur écran d&apos;origine.
+              </span>
+            </div>
+          ) : null}
+          {echecs.lienRefuse > 0 ? (
+            <div className="mt-1">
+              <span className="admin-meta-small">
+                {nb(echecs.lienRefuse)} devis non envoyé{echecs.lienRefuse > 1 ? "s" : ""} (lien de
+                signature refusé) : à renvoyer depuis la fiche du devis.
               </span>
             </div>
           ) : null}

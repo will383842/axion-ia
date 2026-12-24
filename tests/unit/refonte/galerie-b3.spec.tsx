@@ -217,7 +217,6 @@ describe("rendu serveur : fiche", () => {
         src="https://axion-ia.com/images/atelier.webp?v=h1"
         srcSet="/a.webp 640w"
         sizes="100vw"
-        avifPath={null}
         largeur={1200}
         hauteur={675}
         logo={false}
@@ -276,7 +275,6 @@ describe("rendu serveur : fiche", () => {
         src="/l.webp"
         srcSet={undefined}
         sizes={undefined}
-        avifPath={null}
         largeur={100}
         hauteur={100}
         logo
@@ -314,20 +312,39 @@ describe("textes existants repris par la version 2027", () => {
   });
 });
 
-describe("feuille de la famille", () => {
-  const css = lire("public/refonte/pages/galerie-guides-stack.css").replace(
-    /\/\*[\s\S]*?\*\//g,
-    "",
-  );
-  it("aucun hex ni rgba, toutes les règles sous .p27", () => {
-    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
-    const hors = [...css.matchAll(/([^{}@]+)\{/g)]
-      .map((m) => (m[1] ?? "").trim())
-      .filter((s) => s && !/^(?:from|to|\d+%|media\b.*)$/.test(s))
-      .map((s) => s.replace(/\([^)]*\)/g, "()"))
-      .flatMap((s) => s.split(","))
-      .map((s) => s.trim())
-      .filter((s) => s && !s.startsWith(".p27"));
-    expect(hors).toEqual([]);
-  });
-});
+describe.each(["galerie-guides-stack", "galerie-fiche", "galerie-fiche-vue"])(
+  "feuille %s",
+  (feuille) => {
+    const css = lire(`public/refonte/pages/${feuille}.css`).replace(/\/\*[\s\S]*?\*\//g, "");
+    it("aucun hex ni rgba, toutes les règles sous .p27", () => {
+      expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+      // Seule exception : figer la page pendant que la vue agrandie, qui n'existe que sur ces pages, est ouverte.
+      const sansVueOuverte = css.replace(
+        /(?:^|\s)(?::root|body):has\(\.gf-vue:popover-open\)/g,
+        " .p27",
+      );
+      // Autre exception : réserver la place du bandeau cookies au défilement, sur les seules fiches d'image.
+      const sansBandeau = sansVueOuverte.replace(
+        /:root:has\(\.gf-page\):has\(\[data-cookies-2027\]:not\(\[hidden\]\)\)/g,
+        ".p27",
+      );
+      const sansPerso = sansBandeau.replace(
+        /:root:has\(\.gf-page\):has\(#cookie-consent-perso\)/g,
+        ".p27",
+      );
+      // Police de repli : son nom n'appartient qu'à ces pages, elle ne change donc rien ailleurs.
+      const sansRepli = sansPerso.replace(
+        /@font-face \{\s*font-family: "Manrope Fiche Repli";[^}]*\}/g,
+        "",
+      );
+      const hors = [...sansRepli.matchAll(/([^{}@]+)\{/g)]
+        .map((m) => (m[1] ?? "").trim())
+        .filter((s) => s && !/^(?:from|to|\d+%|(?:media|supports|container fiche)\b.*)$/.test(s))
+        .map((s) => s.replace(/\([^)]*\)/g, "()"))
+        .flatMap((s) => s.split(","))
+        .map((s) => s.trim())
+        .filter((s) => s && !s.startsWith(".p27"));
+      expect(hors).toEqual([]);
+    });
+  },
+);

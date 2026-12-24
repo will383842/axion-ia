@@ -13,7 +13,7 @@ import {
   type GscLotDeps,
   type GscLotResultat,
   type GscSearchAnalyticsParams,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { ajouterJours } from "./dates";
 import { cleParPropriete, estProprieteActuelle, resoudreSiteUrl } from "../adaptateur/propriete";
 
