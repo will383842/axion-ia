@@ -27,6 +27,8 @@ import { peutEngager } from "@/server/auth/habilitations";
 import {
   aucuneIndemniteDueFormAction,
   ecrireIndemniteAnnulationFormAction,
+  indemniteALaMainFormAction,
+  remettreEmailIndemniteFormAction,
 } from "@/server/actions/qualiopi/indemnite-annulation";
 import { instantParis } from "@/server/qualiopi/formateurs-independants/argent/dates";
 import { ContresignerLotButton } from "@/components/admin/qualiopi/ContresignerLotButton";
@@ -38,6 +40,11 @@ import {
   lireMissionsAIndemniser,
   type MissionAIndemniser,
 } from "@/server/qualiopi/formateurs-independants/paiement/indemnite-annulation-base";
+import {
+  lireEmailsARemettre,
+  type EmailARemettre,
+} from "@/server/qualiopi/formateurs-independants/paiement/emails-indemnite";
+import { saisieParis } from "@/server/qualiopi/formateurs-independants/paiement/instant-annulation";
 import type { ApercuIndemnite } from "@/server/qualiopi/formateurs-independants/paiement/indemnite-annulation-decision";
 import { montantEnTexte } from "@/server/qualiopi/formateurs-independants/paiement/virement-fait-envoi";
 
@@ -115,9 +122,11 @@ export default async function MissionsFormateursPage({ params, searchParams }: P
   const base = `/${locale}/${adminPrefix}`;
   const compte = (c: QuiAgit) => lignes.filter((l) => l.quiAgit === c).length;
   // Lot D (M11), L8-5 — missions fermées : la décision d'indemnité.
-  const aIndemniser = peutEngager(acces.role, "remunerer_formateur")
-    ? await lireMissionsAIndemniser()
-    : [];
+  const paie = peutEngager(acces.role, "remunerer_formateur");
+  // `null` : lecture en échec, dit à l'écran (jamais une liste vide à sa place).
+  const lus = paie ? await lireMissionsAIndemniser().catch(() => null) : [];
+  const aRemettre = paie ? await lireEmailsARemettre(maintenant).catch(() => null) : [];
+  const aIndemniser = lus ?? [];
   // L'aperçu se calcule à l'instant SAISI quand l'administrateur l'a demandé
   // (défaut 3 de la relecture lot D), sinon à l'instant proposé.
   const saisies = aIndemniser.map((m) => saisieDemandee(sp, m));
@@ -173,6 +182,26 @@ export default async function MissionsFormateursPage({ params, searchParams }: P
           <ContresignerLotButton ids={aContresigner} />
         </section>
       )}
+      {(lus === null || aRemettre === null) && (
+        <div className="admin-alert admin-alert-error" role="alert">
+          Les indemnités d&apos;annulation n&apos;ont pas pu être lues : rechargez la page. Des
+          décisions peuvent attendre.
+        </div>
+      )}
+      {aRemettre !== null && aRemettre.length > 0 && (
+        <section className="space-y-[var(--space-admin-2)]" aria-labelledby="emails-indemnite">
+          <h2 id="emails-indemnite" className="text-[length:var(--text-admin-lg)] font-semibold">
+            E-mails d&apos;indemnité non partis
+          </h2>
+          {aRemettre.map((e) => (
+            <EmailNonParti
+              key={e.missionId}
+              email={e}
+              retour={`${base}/qualiopi/formateurs/missions`}
+            />
+          ))}
+        </section>
+      )}
       {aIndemniser.length > 0 && (
         <section className="space-y-[var(--space-admin-3)]" aria-labelledby="indemnites">
           <h2 id="indemnites" className="text-[length:var(--text-admin-lg)] font-semibold">
@@ -186,6 +215,7 @@ export default async function MissionsFormateursPage({ params, searchParams }: P
                 apercu={apercus[i] ?? null}
                 retour={`${base}/qualiopi/formateurs/missions`}
               />
+              <IndemniteALaMain mission={m} retour={`${base}/qualiopi/formateurs/missions`} />
               <AucuneIndemnite mission={m} retour={`${base}/qualiopi/formateurs/missions`} />
             </div>
           ))}
@@ -251,20 +281,6 @@ function Ligne({ ligne: l, base }: { ligne: LigneMission; base: string }) {
   );
 }
 
-const SAISIE_PARIS = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Europe/Paris",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-
-/** « AAAA-MM-JJTHH:MM » à l'heure de Paris, pour un champ `datetime-local`. */
-function saisieParis(d: Date): string {
-  return SAISIE_PARIS.format(d).replace(" ", "T");
-}
-
 interface SaisieIndemnite {
   readonly brut: string;
   readonly annuleeA: Date;
@@ -280,9 +296,14 @@ function saisieDemandee(
     const lu = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(sp.annuleeA ?? "");
     if (lu !== null) {
       try {
+        // Saisie inchangée : l'instant exact proposé, comme à l'écriture.
+        const propose = m.annuleeAProposee;
         return {
           brut: lu[0],
-          annuleeA: instantParis(lu[1]!, lu[2]!),
+          annuleeA:
+            propose !== null && saisieParis(propose) === lu[0]
+              ? propose
+              : instantParis(lu[1]!, lu[2]!),
           parAxion: sp.parAxion === "oui",
         };
       } catch {
@@ -321,7 +342,7 @@ function DecisionIndemnite({
         </strong>
         <br />
         Honoraires ou régime de TVA non figés sur cette mission : l&apos;indemnité est à traiter à
-        la main.
+        la main (ci-dessous).
       </p>
     );
   }
@@ -335,6 +356,9 @@ function DecisionIndemnite({
     >
       <input type="hidden" name="retour" value={retour} />
       <input type="hidden" name="missionId" value={m.missionId} />
+      {m.annuleeAProposee !== null && (
+        <input type="hidden" name="instantPropose" value={m.annuleeAProposee.toISOString()} />
+      )}
       {saisie !== null && htVu !== null && (
         <>
           {/* Ce que l'administrateur voit : l'écriture refuse s'il a changé depuis. */}
@@ -420,6 +444,68 @@ function AucuneIndemnite({ mission: m, retour }: { mission: MissionAIndemniser; 
       />
       <button type="submit" className="admin-button-secondary min-h-[40px]">
         Aucune indemnité due
+      </button>
+    </form>
+  );
+}
+
+/** L8-5 — l'outil ne peut pas écrire l'indemnité : montant et référence au journal. */
+function IndemniteALaMain({ mission: m, retour }: { mission: MissionAIndemniser; retour: string }) {
+  const montant = `montant-${m.missionId}`;
+  const reference = `reference-${m.missionId}`;
+  return (
+    <form
+      action={indemniteALaMainFormAction}
+      className="flex flex-wrap items-end gap-[var(--space-admin-2)] px-[var(--space-admin-4)]"
+    >
+      <input type="hidden" name="retour" value={retour} />
+      <input type="hidden" name="missionId" value={m.missionId} />
+      <p className="w-full text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        Si l&apos;indemnité se règle hors de l&apos;outil (honoraires ou TVA non figés, relevé du
+        mois déjà validé, journées introuvables) : cette sortie ne crée AUCUNE ligne à payer.
+      </p>
+      <label htmlFor={montant} className="admin-label">
+        Montant réglé (€)
+      </label>
+      <input id={montant} name="montant" required inputMode="decimal" className="admin-input" />
+      <label htmlFor={reference} className="admin-label">
+        Référence ou motif
+      </label>
+      <input
+        id={reference}
+        name="reference"
+        required
+        minLength={3}
+        maxLength={500}
+        className="admin-input"
+      />
+      <button type="submit" className="admin-button-secondary min-h-[40px]">
+        Indemnité traitée à la main
+      </button>
+    </form>
+  );
+}
+
+/** L8-5 — un e-mail d'indemnité qui n'est pas parti : le remettre en file. */
+function EmailNonParti({ email: e, retour }: { email: EmailARemettre; retour: string }) {
+  return (
+    <form
+      action={remettreEmailIndemniteFormAction}
+      className="flex flex-wrap items-center gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-4)] text-[length:var(--text-admin-sm)]"
+    >
+      <input type="hidden" name="retour" value={retour} />
+      <input type="hidden" name="missionId" value={e.missionId} />
+      <span>
+        <strong>
+          {e.intitule} · {e.numero} · {e.formateur}
+        </strong>
+        <br />
+        {e.sorte === "promesse"
+          ? "L'e-mail annonçant l'indemnité n'est pas dans la file à valider. Une fois son texte validé, remettez-le."
+          : "L'e-mail sans indemnité n'est pas parti."}
+      </span>
+      <button type="submit" className="admin-button-secondary min-h-[40px]">
+        {e.sorte === "promesse" ? "Remettre dans la file à valider" : "Renvoyer"}
       </button>
     </form>
   );

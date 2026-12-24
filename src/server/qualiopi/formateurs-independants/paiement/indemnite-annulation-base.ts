@@ -150,11 +150,27 @@ export async function ecrireIndemniteDecidee(
   }
   if (!apercu.indemnite.due || apercu.indemnite.montantHtCents <= 0) return { issue: "non_due" };
   const [annee, mois] = apercu.indemnite.jourAnnulation.split("-").map(Number) as [number, number];
-  const issue: IssueIndemnite = await prisma.$transaction(async (tx) => {
+  const issue = await prisma.$transaction(async (tx) => {
     await prendreVerrousRemuneration(tx, {
       periodes: [{ year: annee, month: mois }],
       trainerIds: [m!.trainerId],
     });
+    // Relus SOUS le verrou : une autre décision a pu passer depuis l'aperçu.
+    const relue = await tx.missionFormateur.findUnique({
+      where: { id: m!.id },
+      select: { lettreBlocageMotif: true },
+    });
+    if (!EN_ATTENTE().includes(relue?.lettreBlocageMotif ?? "")) return "refusee" as const;
+    const ligne = await tx.trainerFeeLine.findFirst({
+      where: {
+        trainerId: m!.trainerId,
+        sessionId: m!.sessionId,
+        objet: "indemnite_annulation",
+        statut: { not: "annule" },
+      },
+      select: { id: true },
+    });
+    if (ligne !== null) return "deja_ecrite" as const;
     return ecrireIndemniteAnnulation(tx, {
       trainerId: m!.trainerId,
       sessionId: m!.sessionId,
@@ -164,6 +180,7 @@ export async function ecrireIndemniteDecidee(
       maintenant: new Date(),
     });
   }, DELAIS_TRANSACTION_SOUS_VERROU_REMUNERATION);
+  if (issue === "refusee") return { issue };
   return {
     issue,
     montantHtCents: apercu.totaux.totalHtCents,
@@ -184,57 +201,91 @@ export interface MissionAIndemniser {
   readonly aTraiterALaMain: boolean;
 }
 
-/** Au plus 50 : la liste est un tri de décisions, pas un registre. */
+/**
+ * Au plus 50 : la liste est un tri de décisions, pas un registre. Les missions dont
+ * la ligne est écrite sont écartées EN BASE, avant le plafond. Une erreur de base
+ * REMONTE : l'écran la dit, il n'affiche jamais une liste vide à sa place.
+ */
 export async function lireMissionsAIndemniser(): Promise<ReadonlyArray<MissionAIndemniser>> {
-  try {
-    const ms = await prisma.missionFormateur.findMany({
-      where: { lettreBlocageMotif: { in: EN_ATTENTE() } },
-      orderBy: { lettreBlocageNotifieAt: "desc" },
-      take: 50,
-      select: {
-        id: true,
-        trainerId: true,
-        sessionId: true,
-        statut: true,
-        reponduAt: true,
-        accordHorsOutilAt: true,
-        tarifHtCents: true,
-        regimeTvaFige: true,
-        trainer: { select: { prenom: true, nom: true } },
-        session: {
-          select: { numero: true, titreSession: true, statut: true, formateurPrincipalId: true },
-        },
+  const enAttente = await prisma.missionFormateur.findMany({
+    where: { lettreBlocageMotif: { in: EN_ATTENTE() } },
+    select: { trainerId: true, sessionId: true },
+  });
+  if (enAttente.length === 0) return [];
+  const ecrites = await prisma.trainerFeeLine.findMany({
+    where: {
+      objet: "indemnite_annulation",
+      statut: { not: "annule" },
+      OR: enAttente.map((m) => ({ trainerId: m.trainerId, sessionId: m.sessionId })),
+    },
+    select: { trainerId: true, sessionId: true },
+  });
+  const ms = await prisma.missionFormateur.findMany({
+    where: {
+      lettreBlocageMotif: { in: EN_ATTENTE() },
+      ...(ecrites.length > 0
+        ? { NOT: ecrites.map((l) => ({ trainerId: l.trainerId, sessionId: l.sessionId! })) }
+        : {}),
+    },
+    orderBy: { lettreBlocageNotifieAt: "desc" },
+    take: 50,
+    select: {
+      id: true,
+      trainerId: true,
+      sessionId: true,
+      statut: true,
+      reponduAt: true,
+      accordHorsOutilAt: true,
+      tarifHtCents: true,
+      regimeTvaFige: true,
+      trainer: { select: { prenom: true, nom: true } },
+      session: {
+        select: { numero: true, titreSession: true, statut: true, formateurPrincipalId: true },
       },
-    });
-    const deja = await prisma.trainerFeeLine.findMany({
-      where: {
-        objet: "indemnite_annulation",
-        statut: { not: "annule" },
-        OR: ms.map((m) => ({ trainerId: m.trainerId, sessionId: m.sessionId })),
-      },
-      select: { trainerId: true, sessionId: true },
-    });
-    const ecrites = new Set(deja.map((l) => `${l.trainerId}|${l.sessionId}`));
-    return await Promise.all(
-      ms
-        .filter((m) => !ecrites.has(`${m.trainerId}|${m.sessionId}`))
-        .map(async (m) => ({
-          missionId: m.id,
-          sessionId: m.sessionId,
-          numero: m.session.numero,
-          intitule: m.session.titreSession,
-          formateur: `${m.trainer.prenom} ${m.trainer.nom}`.trim(),
-          annuleeAProposee: await instantAnnulation({
-            sessionId: m.sessionId,
-            trainerId: m.trainerId,
-            sessionStatut: m.session.statut,
-            retire: m.statut === "retiree" || m.session.formateurPrincipalId !== m.trainerId,
-            accepteeAt: m.reponduAt ?? m.accordHorsOutilAt ?? null,
-          }),
-          aTraiterALaMain: m.tarifHtCents === null || m.regimeTvaFige === null,
-        })),
-    );
-  } catch {
-    return [];
-  }
+    },
+  });
+  return Promise.all(
+    ms.map(async (m) => ({
+      missionId: m.id,
+      sessionId: m.sessionId,
+      numero: m.session.numero,
+      intitule: m.session.titreSession,
+      formateur: `${m.trainer.prenom} ${m.trainer.nom}`.trim(),
+      annuleeAProposee: await instantAnnulation(faitsInstant(m)),
+      aTraiterALaMain: m.tarifHtCents === null || m.regimeTvaFige === null,
+    })),
+  );
+}
+
+function faitsInstant(m: {
+  trainerId: string;
+  sessionId: string;
+  statut: string;
+  reponduAt: Date | null;
+  accordHorsOutilAt: Date | null;
+  session: { statut: string; formateurPrincipalId: string | null };
+}) {
+  return {
+    sessionId: m.sessionId,
+    trainerId: m.trainerId,
+    sessionStatut: m.session.statut,
+    retire: m.statut === "retiree" || m.session.formateurPrincipalId !== m.trainerId,
+    accepteeAt: m.reponduAt ?? m.accordHorsOutilAt ?? null,
+  };
+}
+
+/** L'instant exact que l'écran propose pour cette mission, recalculé côté serveur. */
+export async function instantProposeDeLaMission(missionId: string): Promise<Date | null> {
+  const m = await prisma.missionFormateur.findUnique({
+    where: { id: missionId },
+    select: {
+      trainerId: true,
+      sessionId: true,
+      statut: true,
+      reponduAt: true,
+      accordHorsOutilAt: true,
+      session: { select: { statut: true, formateurPrincipalId: true } },
+    },
+  });
+  return m === null ? null : instantAnnulation(faitsInstant(m));
 }

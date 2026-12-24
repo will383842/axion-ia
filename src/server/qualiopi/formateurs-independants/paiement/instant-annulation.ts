@@ -52,3 +52,17 @@ export async function instantAnnulation(f: FaitsInstantAnnulation): Promise<Date
     return null;
   }
 }
+
+const SAISIE_PARIS = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Paris",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** « AAAA-MM-JJTHH:MM » à l'heure de Paris, pour un champ `datetime-local`. */
+export function saisieParis(d: Date): string {
+  return SAISIE_PARIS.format(d).replace(" ", "T");
+}

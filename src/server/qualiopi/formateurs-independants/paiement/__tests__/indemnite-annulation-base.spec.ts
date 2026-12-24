@@ -12,7 +12,12 @@ const missionFindUnique = vi.fn();
 const missionFindMany = vi.fn();
 const lignesFindMany = vi.fn();
 const transitionFindFirst = vi.fn();
-const tx = { $executeRawUnsafe: vi.fn() };
+const tx = {
+  $executeRawUnsafe: vi.fn(),
+  // Relus sous le verrou : le marqueur et la ligne.
+  missionFormateur: { findUnique: (...a: unknown[]) => missionFindUnique(...a) },
+  trainerFeeLine: { findFirst: vi.fn(async () => null) },
+};
 const transaction = vi.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx));
 const ecrire = vi.fn();
 const verrous = vi.fn();
