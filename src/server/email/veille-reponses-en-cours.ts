@@ -234,7 +234,8 @@ async function relireSansAlerte(
     where: {
       deliveryStatus: "failed" as const,
       sentAt: null,
-      errorMsg: MOTIF_ISSUE_INCONNUE,
+      // Préfixe et non texte exact : « Redis indisponible » est aussi une issue inconnue.
+      errorMsg: { startsWith: PREFIXE_ISSUE_INCONNUE },
       OR: [{ repliedAt: { gte: depuis } }, { failedAt: { gte: depuis } }],
     },
     orderBy: { repliedAt: "desc" as const },
@@ -319,7 +320,8 @@ async function traiter(
     const ts = premier.get(`${x.g}:${x.l.id}`);
     if (ts !== undefined) {
       if (ts <= seuil) enFile.push(signaler(x.g, x.l, ts));
-    } else if (x.l.repliedAt.getTime() <= seuil) {
+    } else if ((x.l.failedAt ?? x.l.repliedAt).getTime() <= seuil) {
+      // Âge de la DERNIÈRE tentative : un « Réessayer » récent garde un `repliedAt` ancien.
       candidates.push(x);
     }
   }

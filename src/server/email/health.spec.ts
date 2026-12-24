@@ -24,6 +24,7 @@ const alerteUpdateManyMock = vi.fn();
 const notifyMock = vi.fn();
 const alerteFindManyMock = vi.fn();
 const alerteUpdateMock = vi.fn();
+const reponseLueMock = vi.fn();
 
 // Le battement du webhook lit Redis. Sans cette doublure, les tests mesurent
 // un vrai client absent : la lecture est bornée à 1,5 s (cf.
@@ -40,6 +41,8 @@ vi.mock("@/lib/prisma", () => ({
       findFirst: (...a: unknown[]) => findFirstMock(...a),
       findMany: (...a: unknown[]) => findManyMock(...a),
     },
+    submissionReply: { findUnique: (...a: unknown[]) => reponseLueMock(...a) },
+    jobApplicationReply: { findUnique: (...a: unknown[]) => reponseLueMock(...a) },
     // ⚠️ Present ici parce que la sonde RELACHE les accuses de notification
     // pendant une panne de chaine. Sans ce doublon, l appel partirait en
     // TypeError avale par le fail-soft : le test resterait vert en ne mesurant
@@ -109,6 +112,7 @@ import {
   retablissementProuve,
 } from "./health";
 import { SEUIL_ECHECS_CONSECUTIFS, SERIE_VIDE } from "./serie-echecs";
+import { MOTIF_ISSUE_INCONNUE, MOTIF_REDIS_INDISPONIBLE } from "@/lib/email/reponse-manuelle-etat";
 
 /**
  * `count` est appelé TROIS fois depuis le 2026-08-31 : échecs, bloqués, puis
@@ -995,6 +999,40 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     compteurs(0, 0);
     await verifierSanteEmails();
     expect(alerteUpdateMock.mock.calls.length).toBe(ecritures);
+  });
+
+  it("« reponses_envoi_bloque » refermée toute seule : message daté, elle pourra se rouvrir", async () => {
+    alertes.set("b", {
+      id: "b",
+      code: "reponses_envoi_bloque",
+      cibleId: "submission-reply:r1",
+      message: "Envoi en file depuis le 18/11/2026",
+      resolue: false,
+    });
+    rien();
+    compteurs(0, 0);
+    await verifierSanteEmails();
+    expect(alertes.get("b")?.resolue).toBe(true);
+    expect(alertes.get("b")?.message).toContain("Rétabli le");
+  });
+
+  it.each([
+    ["issue inconnue écrite par le worker : l'alerte reste", "failed", MOTIF_ISSUE_INCONNUE, 0],
+    ["« Redis indisponible » : l'alerte reste", "failed", MOTIF_REDIS_INDISPONIBLE, 0],
+    ["ligne envoyée : l'alerte se referme", "sent", null, 1],
+  ])("trace sans clôture, %s", async (_n, deliveryStatus, errorMsg, fermetures) => {
+    reponseLueMock.mockResolvedValue({ deliveryStatus, errorMsg });
+    veilleMock.mockResolvedValue({
+      enFileDepuisTrop: [],
+      perduesCloses: [],
+      interrompuesSansAlerte: [],
+      tracesSansCloture: [reponse("r1")],
+      mesureImpossible: false,
+      redis: null,
+    });
+    compteurs(0, 0);
+    await verifierSanteEmails();
+    expect(alerteUpdateManyMock).toHaveBeenCalledTimes(fermetures);
   });
 
   it("perdue deux fois, alerte encore ouverte : la seconde perte est annoncée", async () => {

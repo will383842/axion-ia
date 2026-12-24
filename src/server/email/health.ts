@@ -48,7 +48,7 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { normaliserCibleId } from "@/lib/alertes/cible-id";
-import { CIBLE_LOT_REPONSES } from "@/lib/email/reponse-manuelle-etat";
+import { CIBLE_LOT_REPONSES, estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 import {
   AGE_APPROUVE_ABANDONNE_MIN,
   FileInjoignable,
@@ -919,6 +919,8 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
     } else if (!veille.mesureImpossible) {
       const fermees = await resoudreAlertesParCode(["reponses_envoi_bloque"]);
       if (fermees > 0) resultat.alertesResolues.push("reponses_envoi_bloque");
+      // Message daté : la même réponse de nouveau bloquée doit pouvoir rouvrir l'alerte.
+      await refermerAlertesRetablies("reponses_envoi_bloque", maintenant);
     }
 
     const interrompues = [...veille.perduesCloses, ...veille.interrompuesSansAlerte];
@@ -931,6 +933,8 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
     }
     // La ligne a bougé entre la trace et l'écriture : son alerte n'a plus d'objet.
     for (const r of veille.tracesSansCloture ?? []) {
+      // Sauf si elle a bougé VERS une issue inconnue (écrite par le worker) : l'alerte reste.
+      if (await resteIssueInconnue(r)) continue;
       await prisma.alerteSysteme.updateMany({
         where: {
           code: "reponses_envoi_interrompu",
@@ -945,7 +949,7 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
     await annoncerReponses(annonces);
 
     if (veille.redis && veille.redis.politique === "noeviction" && veille.redis.aof) {
-      if (await refermerRedisRetabli(maintenant)) {
+      if (await refermerAlertesRetablies("redis_config_risque", maintenant)) {
         resultat.alertesResolues.push("redis_config_risque");
       }
     }
@@ -1112,13 +1116,13 @@ async function interrompuesNonAnnoncees(): Promise<Annonce[]> {
 }
 
 /**
- * Redis redevenu conforme : la sonde referme son alerte, et date le message de TOUTES celles déjà
- * fermées. Sans cela, `creerOuDedup` tiendrait la prochaine dérive (même message) pour « déjà
+ * Cause disparue : la sonde referme ses alertes de ce code, et date le message de TOUTES celles
+ * déjà fermées. Sans cela, `creerOuDedup` tiendrait la prochaine dérive (même message) pour « déjà
  * traitée » et ne la rouvrirait jamais. Rend vrai si une alerte était ouverte.
  */
-async function refermerRedisRetabli(maintenant: Date): Promise<boolean> {
+async function refermerAlertesRetablies(code: string, maintenant: Date): Promise<boolean> {
   const alertes = await prisma.alerteSysteme.findMany({
-    where: { code: "redis_config_risque", NOT: { message: { contains: "Rétabli le" } } },
+    where: { code, NOT: { message: { contains: "Rétabli le" } } },
     select: { id: true, message: true, resolue: true, resolueAt: true },
   });
   let ouverte = false;
@@ -1135,6 +1139,20 @@ async function refermerRedisRetabli(maintenant: Date): Promise<boolean> {
     });
   }
   return ouverte;
+}
+
+/** Vrai si la ligne est en « issue inconnue », ou illisible (dans le doute, on garde l'alerte). */
+async function resteIssueInconnue(r: ReponseSignalee): Promise<boolean> {
+  const args = { where: { id: r.replyId }, select: { deliveryStatus: true, errorMsg: true } };
+  try {
+    const ligne =
+      r.gabarit === "submission-reply"
+        ? await prisma.submissionReply.findUnique(args)
+        : await prisma.jobApplicationReply.findUnique(args);
+    return ligne?.deliveryStatus === "failed" && estIssueInconnue(ligne.errorMsg);
+  } catch {
+    return true;
+  }
 }
 
 const dateParis = (d: Date): string =>

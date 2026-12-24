@@ -14,6 +14,13 @@ const candUpdateMany = vi.fn();
 const alerteFindMany = vi.fn();
 /** Lignes déjà en « issue inconnue » (lecture du rattrapage), distinctes des `pending`. */
 let subCloses: unknown[] = [];
+type FiltreMotif = string | { startsWith: string };
+/** Applique le filtre `errorMsg` demandé aux lignes qui portent un motif. */
+function motifRetenu(l: unknown, filtre?: FiltreMotif): boolean {
+  const motif = (l as { errorMsg?: string }).errorMsg;
+  if (motif === undefined || filtre === undefined) return true;
+  return typeof filtre === "string" ? motif === filtre : motif.startsWith(filtre.startsWith);
+}
 const getJobs = vi.fn();
 const redisInfo = vi.fn();
 const sendEmailSpy = vi.fn();
@@ -22,8 +29,10 @@ const enqueueEmailSpy = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     submissionReply: {
-      findMany: (a: { where: { deliveryStatus: string } }) =>
-        a.where.deliveryStatus === "pending" ? subFindMany(a) : Promise.resolve(subCloses),
+      findMany: (a: { where: { deliveryStatus: string; errorMsg?: FiltreMotif } }) =>
+        a.where.deliveryStatus === "pending"
+          ? subFindMany(a)
+          : Promise.resolve(subCloses.filter((l) => motifRetenu(l, a.where.errorMsg))),
       updateMany: (...a: unknown[]) => subUpdateMany(...a),
     },
     jobApplicationReply: {
@@ -42,7 +51,11 @@ vi.mock("@/server/queue/queues", () => ({
 vi.mock("@/lib/email/client", () => ({ sendEmail: (...a: unknown[]) => sendEmailSpy(...a) }));
 
 import { normaliserCibleId } from "@/lib/alertes/cible-id";
-import { MOTIF_ISSUE_INCONNUE, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import {
+  MOTIF_ISSUE_INCONNUE,
+  MOTIF_REDIS_INDISPONIBLE,
+  PREFIXE_ISSUE_INCONNUE,
+} from "@/lib/email/reponse-manuelle-etat";
 import { lireConfigRedis, veillerReponsesEnCours } from "../veille-reponses-en-cours";
 
 const MAINTENANT = new Date("2026-11-18T12:00:00.000Z");
@@ -328,6 +341,19 @@ describe("veillerReponsesEnCours", () => {
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
     expect(r.interrompuesSansAlerte.map((x) => x.replyId)).toEqual(["r1"]);
     expect(subUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("rattrapage : « Redis indisponible » est aussi une issue inconnue, donc relevée", async () => {
+    subCloses = [{ ...ligne("r1", 120), errorMsg: MOTIF_REDIS_INDISPONIBLE }];
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.interrompuesSansAlerte.map((x) => x.replyId)).toEqual(["r1"]);
+  });
+
+  it("un « Réessayer » de 5 min sur une ligne ancienne, pas encore en file : intacte", async () => {
+    subFindMany.mockResolvedValue([{ ...ligne("r1", 3 * 24 * 60, 1), failedAt: ilYa(5) }]);
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(subUpdateMany).not.toHaveBeenCalled();
+    expect(r.perduesCloses).toHaveLength(0);
   });
 
   it("rattrapage : une alerte de cet essai (même fermée à la main) n'est pas réannoncée", async () => {
