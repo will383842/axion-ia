@@ -100,7 +100,7 @@ export function HeroDonnees2027({
           />
           <p className="l-chip">{chip}</p>
           <Titre id="l-h1" niveau={1} texte={titre} />
-          <p className={`l-intro${introTel ? "tel-non" : ""}`} data-en-bref>
+          <p className={`l-intro ${introTel ? "tel-non" : ""}`} data-en-bref>
             {intro}
           </p>
           {introTel ? <p className="l-intro tel-seul">{introTel}</p> : null}
