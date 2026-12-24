@@ -31,6 +31,15 @@ export type ArticleEssai = Omit<ArticleExplore, "themeId"> & {
   readonly groupe: GroupeEssai;
   readonly geste?: GesteEssai;
 };
+/** Résultat définitif, figé à la première lecture après J+35. Dates en ISO. */
+export interface ResultatFige {
+  /** Date à laquelle il a été figé. */
+  readonly le: string;
+  readonly mesureLe: string;
+  readonly definitifLe: string;
+  /** Verdict, groupes et comptes de `ResultatEssai`, tels quels. */
+  readonly resultat: Readonly<Record<string, unknown>>;
+}
 export interface EssaiO8 {
   readonly version: 1;
   readonly themeId: string;
@@ -38,6 +47,7 @@ export interface EssaiO8 {
   readonly demarreLe: string;
   readonly demarrePar: string;
   readonly arreteLe?: string;
+  readonly fige?: ResultatFige;
   readonly articles: readonly ArticleEssai[];
 }
 
@@ -58,6 +68,15 @@ const estArticle = (v: unknown): boolean =>
       ["enrichi", "fusionne", "ecarte"].includes(v["geste"]["etat"] as string) &&
       estDate(v["geste"]["le"])));
 
+const estFige = (v: unknown): boolean =>
+  estObjet(v) &&
+  ["le", "mesureLe", "definitifLe"].every((c) => estDate(v[c])) &&
+  estObjet(v["resultat"]) &&
+  typeof v["resultat"]["verdict"] === "string" &&
+  ["enrichis", "temoins", "fusions"].every((c) =>
+    estObjet((v["resultat"] as Record<string, unknown>)[c]),
+  );
+
 /** `[]` : jamais d'essai. `null` : valeur incomprise ; ne RIEN écrire par-dessus. */
 export function lireEssais(valeur: unknown): EssaiO8[] | null {
   if (valeur === undefined || valeur === null) return [];
@@ -70,6 +89,7 @@ export function lireEssais(valeur: unknown): EssaiO8[] | null {
       typeof e["themeNom"] === "string" &&
       estDate(e["demarreLe"]) &&
       (e["arreteLe"] === undefined || estDate(e["arreteLe"])) &&
+      (e["fige"] === undefined || estFige(e["fige"])) &&
       Array.isArray(e["articles"]) &&
       e["articles"].every(estArticle),
   );

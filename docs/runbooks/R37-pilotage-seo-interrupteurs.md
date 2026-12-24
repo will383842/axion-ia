@@ -305,8 +305,8 @@ gh workflow run coolify-drapeau.yml -f cle=SEO_REDIRECTIONS_ENABLED -f valeur=tr
 Rien n'est créé sans « Valider » d'un administrateur. À la validation, l'ancienne adresse doit répondre
 404 et la page d'arrivée 200, indexable. Le proxy relit la liste toutes les 5 minutes : une annulation
 prend effet en dix minutes environ (cache du navigateur compris). Une création aussi, sauf si l'ancienne
-adresse est visitée entre-temps : son 404 peut rester une heure chez Cloudflare. Base en panne : plus
-aucune redirection, la page répond comme avant. Une adresse annulée n'est plus redirigée depuis l'écran.
+adresse est visitée entre-temps : son 404 peut rester une heure chez Cloudflare. Liste
+illisible (base ou réseau en panne) : le proxy garde l'ancienne, 15 minutes au plus, puis ne redirige plus rien. Une adresse annulée n'est plus redirigée depuis l'écran.
 
 À savoir : la page d'article redirige déjà (308) tout ancien slug présent dans l'historique, et l'outil ne
 propose que ces slugs-là. « Valider » répond donc presque toujours « l'ancienne adresse ne répond plus
@@ -347,6 +347,8 @@ Onglet « Équipe », section « À valider », bloc « Articles que Google a lu
 2. Pendant 14 jours : enrichir le texte puis « C'est enrichi », « Fusionner », ou « Écarter ». Ne pas toucher
    aux témoins : un témoin dont le texte change sort du compte.
 3. Résultat provisoire à J+28 du dernier geste, définitif à J+35. Aucun verdict n'agit seul.
+   La première ouverture de l'écran après J+35 fige le résultat (date affichée) : l'ouvrir AVANT de
+   modifier les témoins, un témoin changé avant ce jour-là sort du compte.
 
 « Faire réécrire par l'IA » est payant (file `maj-articles`, ses quotas et plafonds) et n'apparaît que si
 `MAJ_ARTICLES_ACTIVE` est allumé.

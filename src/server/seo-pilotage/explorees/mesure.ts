@@ -12,7 +12,7 @@ import { MS_JOUR } from "../actions/journal";
 import { fenetrePerturbee } from "../actions/verificateur";
 import type { MiseAJourGoogle } from "../donnees/mises-a-jour-google";
 import { etatDePage, wilson } from "../inspection/echantillon-familles";
-import { calendrierEssai, type ArticleEssai, type EssaiO8 } from "./modele";
+import { calendrierEssai, type ArticleEssai, type EssaiO8, type ResultatFige } from "./modele";
 
 export const GROUPE_MIN = 10;
 export const JOURS_SANS_INSPECTION = 7;
@@ -55,6 +55,8 @@ export interface GroupeMesure {
 export interface ResultatEssai {
   readonly verdict: VerdictEssai;
   readonly definitif: boolean;
+  /** Figé ce jour-là : plus rien ne le change. `null` : calculé à l'instant. */
+  readonly figeLe: Date | null;
   readonly mesureLe: Date | null;
   readonly definitifLe: Date | null;
   readonly enrichis: GroupeMesure;
@@ -66,6 +68,42 @@ export interface ResultatEssai {
     /** Google voit la redirection. */
     readonly vues: number;
     readonly arriveesIndexees: number;
+  };
+}
+
+/** Ce qu'il faut garder d'un résultat définitif ; `null` s'il ne l'est pas encore. */
+export function aFiger(r: ResultatEssai, maintenant: Date): ResultatFige | null {
+  const { mesureLe, definitifLe, definitif, figeLe: _f, ...resultat } = r;
+  if (!definitif || !mesureLe || !definitifLe) return null;
+  return {
+    le: maintenant.toISOString(),
+    mesureLe: mesureLe.toISOString(),
+    definitifLe: definitifLe.toISOString(),
+    resultat,
+  };
+}
+
+/**
+ * Le résultat figé, tel quel. Seule exception : une mise à jour de Google ajoutée au calendrier depuis, qui
+ * chevauche l'essai, le rend « perturbé ».
+ */
+export function lireFige(
+  demarreLe: string,
+  f: ResultatFige,
+  misesAJour: ReadonlyArray<MiseAJourGoogle>,
+): ResultatEssai {
+  const r = f.resultat as unknown as Omit<
+    ResultatEssai,
+    "definitif" | "figeLe" | "mesureLe" | "definitifLe"
+  >;
+  const perturbe = fenetrePerturbee(demarreLe.slice(0, 10), f.definitifLe.slice(0, 10), misesAJour);
+  return {
+    ...r,
+    verdict: perturbe ? "perturbe" : r.verdict,
+    definitif: true,
+    figeLe: new Date(f.le),
+    mesureLe: new Date(f.mesureLe),
+    definitifLe: new Date(f.definitifLe),
   };
 }
 
@@ -146,6 +184,7 @@ export function mesurerEssai(
   return {
     verdict,
     definitif: cal.definitifLe !== null && maintenant >= cal.definitifLe,
+    figeLe: null,
     mesureLe: cal.mesureLe,
     definitifLe: cal.definitifLe,
     enrichis,

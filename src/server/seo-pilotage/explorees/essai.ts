@@ -23,6 +23,7 @@ import {
   type ArticleEssai,
   type EssaiO8,
   type GesteEssai,
+  type ResultatFige,
 } from "./modele";
 import { chargerExplorees, exploreesActif } from "./releve";
 
@@ -274,6 +275,25 @@ export async function fusionnerDansEssai(
     });
   });
   return { issue: "fusionne", source: r.source, cible: r.cible };
+}
+
+/**
+ * Fige le résultat définitif du dernier essai : après J+35, on peut modifier les témoins ou annuler une
+ * fusion sans qu'il bouge. Le premier écrit gagne ; rend celui qui est en base. N'agit pas sur le site.
+ */
+export function figerResultat(
+  prisma: Base,
+  demarreLe: string,
+  resultat: ResultatFige,
+): Promise<ResultatFige | null> {
+  return sousVerrou(prisma, async (tx) => {
+    const lu = await lireDernierEssai(tx);
+    const e = lu === "illisible" ? undefined : lu.essais.at(-1);
+    if (lu === "illisible" || !e || e.demarreLe !== demarreLe) return null;
+    if (e.fige) return e.fige;
+    await ecrire(tx, [...lu.essais.slice(0, -1), { ...e, fige: resultat }], "resultat_o8");
+    return resultat;
+  });
 }
 
 /** Ferme les gestes et garde l'historique. Les fusions déjà faites restent annulables. */

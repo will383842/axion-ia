@@ -124,6 +124,12 @@ describe("ArticlesExplores", () => {
     // Terminé ou arrêté : un nouvel essai peut se préparer.
     expect(arrete).toContain("Calculer le relevé");
   });
+  it("résultat figé : la date est dite ; calculé à l'instant : rien n'est annoncé", () => {
+    const v = vu([article("a", { fait: "enrichi" })], jours(40));
+    expect(rendre({ essai: v })).not.toContain("figé");
+    const h = rendre({ essai: { ...v, resultat: { ...v.resultat, figeLe: jours(36) } } });
+    expect(h).toContain("Résultat figé le");
+  });
   it("mesuré : effectifs, verdict, limite de l'essai, écartés à part", () => {
     const l = [
       article("a", { fait: "enrichi" }),

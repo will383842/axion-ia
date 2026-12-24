@@ -159,8 +159,18 @@ describe.skipIf(!URL_BASE)("essai O8 (Postgres)", () => {
       fusions: { faites: 1, arriveesIndexees: 1 },
     });
 
+    // Après J+35, deux ouvertures ensemble : un seul résultat figé, que l'annulation ne change plus.
+    const tard = new Date(T.getTime() + 40 * 864e5);
+    const [a, b] = await Promise.all([chargerEssai(db, ENV, tard), chargerEssai(db, ENV, tard)]);
+    expect(a).toMatchObject({
+      resultat: { definitif: true, figeLe: tard, fusions: { faites: 1 } },
+    });
+    expect((b as typeof vu).resultat).toEqual((a as typeof vu).resultat);
+
     const { id } = await db.seoRedirection.findUniqueOrThrow({ where: { source: f.chemin } });
     expect(await annulerRedirection(db, id, "u2")).toEqual({ source: f.chemin, article: "rendu" });
     expect((await lire()).find((a) => a.articleId === f.articleId)!.geste).toBeUndefined();
+    const plusTard = await chargerEssai(db, ENV, new Date(tard.getTime() + 20 * 864e5));
+    expect((plusTard as typeof vu).resultat).toEqual((a as typeof vu).resultat);
   }, 30_000);
 });

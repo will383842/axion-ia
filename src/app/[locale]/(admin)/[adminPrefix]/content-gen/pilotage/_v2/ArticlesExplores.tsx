@@ -273,6 +273,7 @@ function Resultat({ vu }: { readonly vu: EssaiVu }) {
       {r.mesureLe && r.definitifLe ? (
         <p>
           Lecture provisoire à partir du {jour(r.mesureLe)}, définitive le {jour(r.definitifLe)}.
+          {r.figeLe ? ` Résultat figé le ${jour(r.figeLe)} : il ne change plus.` : ""}
         </p>
       ) : null}
       {mesure ? (
