@@ -5,7 +5,7 @@ vi.mock("../../actions/verdict-recette", () => ({ lireVerdictsParRecette: verdic
 
 import { CLE_DISJONCTEUR } from "../../equipe/disjoncteur";
 import { CLE_ECART_PLAN } from "../../inventaire/ecart-plan";
-import { CLE_FUSION_AUTO, traiterFusion } from "../journal";
+import { CLE_FUSION_AUTO, jetonFusion, traiterFusion } from "../journal";
 
 const NOW = new Date("2026-12-24T12:00:00.000Z");
 const SHA = "a".repeat(40);
@@ -19,7 +19,7 @@ const reserver = (o: object = {}) => ({
   ...o,
 });
 
-function base(o: { inspection?: unknown; modifications?: unknown[] } = {}) {
+function base() {
   const lignes = new Map<string, { value: unknown; updatedAt: Date }>();
   let version = 0;
   const poser = (key: string, value: unknown) =>
@@ -48,12 +48,7 @@ function base(o: { inspection?: unknown; modifications?: unknown[] } = {}) {
         return { count: 1 };
       },
     },
-    // Disjoncteur (cherche des nuisibles) et témoins (cherche par PR) passent par la même table.
-    seoModification: {
-      findMany: async (a: { where: { prNumero?: number } }) =>
-        a.where.prNumero ? (o.modifications ?? []) : [],
-    },
-    gscInspection: { findFirst: async () => o.inspection ?? null },
+    seoModification: { findMany: async () => [] },
     $queryRaw: async () => [{ passage: "0", jour: "0", semaine: "0", mois: "0" }],
   };
   const appeler = async (corps: unknown, maintenant = NOW, jeton = "bon") => {
@@ -175,25 +170,33 @@ describe("refus de fond, tracés", () => {
     expect((await c.appeler(reserver())).corps.motif).toBe("journal_illisible");
   });
 
-  it("classe B : page vraiment redirigée, dix pages au plus, témoins figés avant", async () => {
-    const inspection = { couverture: "Page with redirect", pageFetchState: null };
-    const b = (o: Parameters<typeof base>[0], corps: object = {}) =>
-      base(o)
-        .appeler(reserver({ recette: "redirection", ...corps }))
-        .then((r) => r.corps.motif ?? "ok");
-    expect(await b({})).toBe("page_non_concernee");
-    expect(await b({ inspection })).toBe("temoin_absent");
-    expect(await b({ inspection, modifications: [{ temoinGele: { chemins: [] } }] })).toBe(
-      "temoin_absent",
-    );
-    const fige = [{ temoinGele: { chemins: ["/fr/t"] } }];
-    expect(await b({ inspection, modifications: fige })).toBe("ok");
-    const chemins = Array.from({ length: 11 }, (_, i) => `/fr/p${i}`);
-    expect(await b({ inspection, modifications: fige }, { chemins })).toBe("taille");
+  it("classe B : refusée, même recette éprouvée et page vraiment redirigée", async () => {
+    const b = base();
+    expect((await b.appeler(reserver({ recette: "redirection" }))).corps.motif).toBe("recette");
+    expect(b.journal()).toBeUndefined();
   });
 });
 
 describe("route", () => {
+  it("jeton propre à la route : celui de l'équipe ne l'ouvre jamais, absent = route éteinte", async () => {
+    const jeton = "f".repeat(32);
+    expect(jetonFusion({ SEO_FUSION_JETON: jeton, SEO_EQUIPE_JETON: "equipe" })).toBe(jeton);
+    expect(jetonFusion({ SEO_EQUIPE_JETON: "equipe" })).toBeUndefined();
+    expect(jetonFusion({ SEO_FUSION_JETON: "" })).toBeUndefined();
+    expect(jetonFusion({ SEO_FUSION_JETON: "trop-court" })).toBeUndefined();
+    expect(jetonFusion({ SEO_FUSION_JETON: jeton, SEO_EQUIPE_JETON: jeton })).toBeUndefined();
+
+    // Éteinte : 404 avant toute lecture ou écriture en base (le faux client n'a aucune table).
+    vi.stubEnv("SEO_EQUIPE_JETON", "equipe");
+    vi.stubEnv("SEO_FUSION_JETON", "");
+    const r = await traiterFusion(
+      new Request("https://x.test/", { headers: { authorization: "Bearer equipe" } }),
+      { prisma: {} as never },
+    );
+    vi.unstubAllEnvs();
+    expect(r.status).toBe(404);
+  });
+
   it("jeton faux : 404 ; corps inattendu : 400", async () => {
     const b = base();
     expect((await b.appeler(reserver(), NOW, "faux")).status).toBe(404);

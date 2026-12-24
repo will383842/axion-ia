@@ -1,12 +1,16 @@
 /**
- * P-autonomie-7 : fusion automatique des corrections de classe A et B. ÉTEINTE PAR DÉFAUT.
+ * P-autonomie-7 : fusion automatique des corrections de classe A SEULEMENT (décision D3). ÉTEINTE PAR DÉFAUT.
  * Lancé par `.github/workflows/seo-fusion-auto.yml`, depuis `main` SEULEMENT.
  *
  * QUI A QUEL DROIT
  *  - `GH_TOKEN` (jeton du workflow) : LECTURE seule. Il ne peut pas fusionner.
  *  - App GitHub dédiée, créée par le dirigeant : écriture du contenu, rien d'autre. SEULE identité qui
  *    fusionne. Absente, incomplète ou trop puissante : le programme le dit et s'arrête, sans repli.
- *  - `SEO_EQUIPE_JETON` : la route du site, qui réserve et garde la trace. Le site ne fusionne rien.
+ *  - `SEO_FUSION_JETON` : la route du site, qui réserve et garde la trace. Le site ne fusionne rien.
+ *    Ce n'est PAS le jeton de l'équipe : son porteur pourrait sinon fausser la trace et le plafond.
+ *
+ * À BLANC (`SEO_FUSION_AUTO` = « a_blanc », ou `SEO_FUSION_A_BLANC` différent de « false ») : tout est lu et
+ * jugé, puis arrêt AVANT la réservation. Rien n'est écrit, ni sur GitHub, ni sur le site.
  *
  * Aucun code de la PR n'est récupéré ni exécuté : son diff est lu par l'API, épinglé au commit relu.
  * La fusion porte ce même commit (`sha`) : une tête qui a bougé est refusée par GitHub.
@@ -22,6 +26,10 @@ import {
   jugerPr,
   lireRelecture,
   MOTIFS,
+  pageAPublier,
+  RE_SHA,
+  RECETTES_FUSION,
+  verifierBloc,
   type CommentaireLu,
   type ControleLu,
   type FichierLu,
@@ -54,7 +62,10 @@ export async function executer(
   dire: (ligne: string) => void,
   maintenant: () => number = Date.now,
 ): Promise<number> {
-  if (env["SEO_FUSION_AUTO"] !== "true") {
+  const interrupteur = env["SEO_FUSION_AUTO"];
+  // Dans le doute, à blanc : seule la valeur exacte « false » laisse fusionner.
+  const aBlanc = interrupteur === "a_blanc" || env["SEO_FUSION_A_BLANC"] !== "false";
+  if (interrupteur !== "true" && interrupteur !== "a_blanc") {
     dire("Fusion automatique éteinte (SEO_FUSION_AUTO) : la fusion reste manuelle.");
     return 0;
   }
@@ -69,8 +80,8 @@ export async function executer(
   const site = env["SITE_URL"] ?? "";
   const run = env["GITHUB_RUN_ID"] ?? "";
   const lecture = env["GH_TOKEN"] ?? "";
-  const equipe = env["SEO_EQUIPE_JETON"] ?? "";
-  if (!depot || !api || !site || !run || !lecture || !equipe) {
+  const jetonSite = env["SEO_FUSION_JETON"] ?? "";
+  if (!depot || !api || !site || !run || !lecture || !jetonSite) {
     dire("Réglage manquant : arrêt, rien n'est fusionné.");
     return 1;
   }
@@ -111,7 +122,7 @@ export async function executer(
   const auSite = async (corps?: object) => {
     const r = await appeler(
       `${site}/api/admin/seo-equipe/fusion`,
-      equipe,
+      jetonSite,
       corps ? "POST" : "GET",
       corps,
     );
@@ -128,10 +139,13 @@ export async function executer(
   /** Jeton de l'App : une heure, ce dépôt, un seul droit. */
   const jetonApp = async (): Promise<string> => {
     const jwt = jwtApp(appId, cle.replaceAll("\\n", "\n"), maintenant());
-    const inst = await gh<{ id: number; permissions: Record<string, string> }>(
-      "/installation",
-      jwt,
-    );
+    const inst = await gh<{
+      id: number;
+      permissions: Record<string, string>;
+      repository_selection?: string;
+    }>("/installation", jwt);
+    if (inst.repository_selection !== "selected")
+      throw new Arret("App non limitée à des dépôts choisis");
     const droits = Object.entries(inst.permissions);
     if (
       inst.permissions["contents"] !== "write" ||
@@ -161,6 +175,32 @@ export async function executer(
       throw new Arret(`environnement ${ENVIRONNEMENT} non limité à la branche main`);
   };
 
+  /** Le commit de la BRANCHE main : son nom court pourrait aussi désigner une étiquette. */
+  const shaDeMain = async (): Promise<string> => {
+    const r = await gh<{ ref?: string; object?: { type?: string; sha?: string } }>(
+      "/git/ref/heads/main",
+    );
+    const v = r.object?.sha ?? "";
+    if (r.ref !== "refs/heads/main" || r.object?.type !== "commit" || !RE_SHA.test(v))
+      throw new Arret("branche main illisible");
+    return v;
+  };
+
+  const lireFichier = async (fichier: string, commit: string): Promise<string> => {
+    const r = await gh<{ encoding?: string; content?: string }>(
+      `/contents/${fichier}?ref=${commit}`,
+    );
+    if (r.encoding !== "base64" || !r.content) throw new Arret("fichier illisible");
+    return Buffer.from(r.content, "base64").toString("utf8");
+  };
+
+  /** Page servie en ce moment, sans jeton et sans suivre de redirection. */
+  const enLigne = async (chemin: string): Promise<boolean> => {
+    const url = `${site}${chemin}`;
+    const r = await f(url, { redirect: "manual", signal: AbortSignal.timeout(20_000) });
+    return pageAPublier({ status: r.status, entetes: r.headers, html: await r.text() }, url);
+  };
+
   const juger = async (pr: PrLue) => {
     const sha = pr.head.sha;
     const surPr = jugerPr(pr, depot);
@@ -179,12 +219,23 @@ export async function executer(
     );
     if (ci) return { motif: ci };
     // Comparaison ÉPINGLÉE au commit relu : la liste des fichiers de la PR suivrait sa tête.
-    const diff = await gh<{ files?: FichierLu[] }>(`/compare/main...${sha}`);
+    const diff = await gh<{ files?: FichierLu[]; merge_base_commit?: { sha?: string } }>(
+      `/compare/${await shaDeMain()}...${sha}`,
+    );
     const lu = analyserDiff(diff.files ?? [], relecture.recette);
-    return "motif" in lu ? lu : { recette: relecture.recette, chemins: lu.chemins };
+    if ("motif" in lu) return lu;
+    const base = diff.merge_base_commit?.sha ?? "";
+    if (!RE_SHA.test(base)) return { motif: "diff_illisible" as const };
+    const { fichier } = RECETTES_FUSION[relecture.recette];
+    const [avant, apres] = [await lireFichier(fichier, base), await lireFichier(fichier, sha)];
+    if (!verifierBloc(avant, apres, lu.chemins)) return { motif: "forme" as const };
+    for (const chemin of lu.chemins)
+      if (!(await enLigne(chemin))) return { motif: "page_non_concernee" as const };
+    return { recette: relecture.recette, chemins: lu.chemins };
   };
 
   try {
+    if (aBlanc) dire("Passage à blanc : rien ne sera réservé, fusionné ni enregistré.");
     await controlerEnvironnement();
 
     const etat = await auSite();
@@ -193,6 +244,10 @@ export async function executer(
       const { pr, sha, perimee } = etat.enCours;
       if (!perimee) {
         dire("Une autre fusion est en cours : rien n'est fait.");
+        return 0;
+      }
+      if (aBlanc) {
+        dire(`PR ${pr} : réservation ancienne à conclure, laissée telle quelle.`);
         return 0;
       }
       // Passage coupé entre la réservation et la conclusion : GitHub dit ce qui s'est passé.
@@ -213,12 +268,17 @@ export async function executer(
       const j = await juger(pr);
       if (!("recette" in j)) {
         dire(`PR ${pr.number} : non fusionnée (${j.motif}).`);
+        if (aBlanc) continue;
         const t = await auSite({ action: "refus", ...id, motif: j.motif });
         if (!t.ok) throw new Arret(`trace refusée par le site : ${t.motif}`);
         continue;
       }
       // Jeton AVANT la réservation : une App en panne ne brûle pas la tentative.
       const jeton = await jetonApp();
+      if (aBlanc) {
+        dire(`PR ${pr.number} : à blanc, aurait demandé la fusion au site.`);
+        continue;
+      }
       const r = await auSite({
         action: "reserver",
         ...id,

@@ -11,10 +11,8 @@ import { z } from "zod";
 
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { lireVerdictsParRecette } from "../actions/verdict-recette";
-import { classerCauseGoogle } from "../diagnostic/moteur";
-import { RECETTES } from "../diagnostic/recettes";
 import { lireDisjoncteur, type DepsDisjoncteur } from "../equipe/disjoncteur";
-import { jetonAttendu, jetonValide } from "../equipe/jeton";
+import { jetonValide } from "../equipe/jeton";
 import { lireEcartPlan } from "../inventaire/ecart-plan";
 import {
   FUSIONS_MAX_24H,
@@ -57,7 +55,7 @@ const CorpsSchema = z.discriminatedUnion("action", [
       pr,
       sha,
       recette: z.string(),
-      chemins: z.array(z.string().max(300).regex(RE_CHEMIN)).min(1).max(PAGES_MAX.A),
+      chemins: z.array(z.string().max(300).regex(RE_CHEMIN)).min(1).max(PAGES_MAX),
       run_id: runId,
     })
     .strict(),
@@ -76,6 +74,18 @@ const CorpsSchema = z.discriminatedUnion("action", [
 export interface DepsFusion extends Omit<DepsDisjoncteur, "prisma"> {
   readonly prisma: PrismaClient;
   readonly jeton?: string | undefined;
+}
+
+/**
+ * Jeton PROPRE à cette route, lu à l'exécution. Absent, trop court ou égal à celui de l'équipe : la route
+ * est éteinte (404, rien n'est lu ni écrit). Le porteur de `SEO_EQUIPE_JETON` ne peut donc ni conclure
+ * une réservation ni fausser la trace.
+ */
+export function jetonFusion(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string | undefined {
+  const v = env["SEO_FUSION_JETON"];
+  return v && v.length >= 32 && v !== env["SEO_EQUIPE_JETON"] ? v : undefined;
 }
 
 const json = (corps: unknown, status = 200) =>
@@ -109,51 +119,24 @@ async function ecrire(prisma: PrismaClient, etat: Etat, majLe: Date | null): Pro
   }
 }
 
-/** Les pages ont-elles VRAIMENT le défaut que la recette corrige ? Relevés du site, jamais la PR. */
+/** Les pages ont-elles VRAIMENT le défaut que la recette corrige ? Relevé du site, jamais la PR. */
 async function pagesConcernees(
   prisma: PrismaClient,
-  recette: RecetteFusion,
   chemins: ReadonlyArray<string>,
 ): Promise<boolean> {
-  if (recette === "absente_du_plan") {
-    const ecart = await lireEcartPlan(prisma);
-    return ecart !== null && chemins.every((c) => ecart.horsPlan.chemins.includes(c));
-  }
-  for (const chemin of chemins) {
-    const inspection = await prisma.gscInspection.findFirst({
-      where: { chemin },
-      orderBy: { inspecteLe: "desc" },
-    });
-    if (!inspection || classerCauseGoogle(inspection) !== recette) return false;
-  }
-  return true;
-}
-
-/** Classe B : des pages témoins figées AVANT la fusion, rangées sur la ligne de cette PR. */
-async function temoinGele(prisma: PrismaClient, numero: number, recette: string): Promise<boolean> {
-  const lignes = await prisma.seoModification.findMany({
-    where: { prNumero: numero, recette },
-    select: { temoinGele: true },
-    take: 20,
-  });
-  return lignes.some((l) => {
-    const chemins = (l.temoinGele as { chemins?: unknown } | null)?.chemins;
-    return Array.isArray(chemins) && chemins.length > 0;
-  });
+  const ecart = await lireEcartPlan(prisma);
+  return ecart !== null && chemins.every((c) => ecart.horsPlan.chemins.includes(c));
 }
 
 async function refusDeFond(
   d: DepsFusion,
-  b: { pr: number; recette: RecetteFusion; chemins: ReadonlyArray<string> },
+  b: { recette: RecetteFusion; chemins: ReadonlyArray<string> },
   maintenant: Date,
 ): Promise<Motif | null> {
   if ((await lireDisjoncteur({ ...d, maintenant })).declenche) return "disjoncteur";
-  const classe = RECETTES[b.recette].classe;
-  if (classe === "B" && b.chemins.length > PAGES_MAX.B) return "taille";
   const verdicts = await lireVerdictsParRecette(d.prisma, maintenant);
   if (!recetteEprouvee(verdicts, b.recette, b.chemins)) return "recette_non_eprouvee";
-  if (!(await pagesConcernees(d.prisma, b.recette, b.chemins))) return "page_non_concernee";
-  if (classe === "B" && !(await temoinGele(d.prisma, b.pr, b.recette))) return "temoin_absent";
+  if (!(await pagesConcernees(d.prisma, b.chemins))) return "page_non_concernee";
   return null;
 }
 
@@ -168,7 +151,7 @@ function refusDeRang(etat: Etat, b: { pr: number; sha: string }, maintenant: Dat
 
 /** GET : la réservation en cours. POST : `reserver`, `conclure` ou `refus` (trace seule). */
 export async function traiterFusion(req: Request, d: DepsFusion): Promise<NextResponse> {
-  if (!jetonValide(req.headers.get("authorization"), "jeton" in d ? d.jeton : jetonAttendu()))
+  if (!jetonValide(req.headers.get("authorization"), "jeton" in d ? d.jeton : jetonFusion()))
     return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   const maintenant = d.maintenant ?? new Date();
   const refuser = (motif: Motif) => json({ ok: false, motif }, 409);

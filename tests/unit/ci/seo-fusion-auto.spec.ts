@@ -1,15 +1,24 @@
 /** P-autonomie-7 : le programme de fusion et son workflow. GitHub et le site sont simulés. */
 import { generateKeyPairSync } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { scriptEtape } from "./_lire-workflow";
 import { executer } from "../../../scripts/ci/seo-fusion-auto";
 import { CONTEXTES_EXIGES } from "@/server/seo-pilotage/fusion-auto/regles";
 
 const DEPOT = "will383842/axion-ia";
 const SHA = "a".repeat(40);
 const AUTRE = "b".repeat(40);
+const MAIN = "c".repeat(40);
+const BASE = "d".repeat(40);
+const LE = "2026-12-24T10:00:00Z";
+const plan = (exclues: string) =>
+  `export const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [\n${exclues}];\nconst AUTRE = [\n  "/hub",\n];\n`;
+const AVANT = plan('  "/une-page",\n  "/reste",\n');
+const APRES = plan('  "/reste",\n');
 const CLE = generateKeyPairSync("rsa", {
   modulusLength: 2048,
   privateKeyEncoding: { type: "pkcs1", format: "pem" },
@@ -19,7 +28,8 @@ const ENV = {
   SEO_FUSION_AUTO: "true",
   SEO_FUSION_APP_ID: "123",
   SEO_FUSION_APP_CLE: CLE,
-  SEO_EQUIPE_JETON: "jeton-equipe",
+  SEO_FUSION_JETON: "jeton-fusion",
+  SEO_FUSION_A_BLANC: "false",
   GH_TOKEN: "jeton-lecture",
   GITHUB_REPOSITORY: DEPOT,
   GITHUB_API_URL: "https://api.test",
@@ -50,6 +60,10 @@ interface Monde {
   controles?: unknown[];
   fichiers?: unknown[];
   droits?: Record<string, string>;
+  depots?: string;
+  apres?: string;
+  page?: { status?: number; robots?: string; canonique?: string } | "panne";
+  main?: unknown;
   branches?: string[];
   fusion?: { status: number; corps: unknown };
   reservation?: { status: number; corps: unknown };
@@ -58,15 +72,30 @@ interface Monde {
 }
 
 async function jouer(m: Monde = {}, env: Record<string, string | undefined> = ENV) {
-  const appels: { methode: string; url: string; jeton: string; corps: Record<string, unknown> }[] =
-    [];
+  const appels: {
+    methode: string;
+    url: string;
+    jeton: string;
+    corps: Record<string, unknown>;
+    redirect: RequestRedirect | undefined;
+  }[] = [];
   const f = (async (entree: string, init: RequestInit) => {
     const url = String(entree);
     const methode = init.method ?? "GET";
     const corps = init.body ? JSON.parse(String(init.body)) : {};
-    const jeton = (init.headers as Record<string, string>)["authorization"]!.slice(7);
-    appels.push({ methode, url, jeton, corps });
+    const jeton = (
+      (init.headers as Record<string, string> | undefined)?.["authorization"] ?? ""
+    ).slice(7);
+    appels.push({ methode, url, jeton, corps, redirect: init.redirect });
     const rep = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status });
+    if (url.startsWith("https://site.test/fr/")) {
+      if (m.page === "panne") throw new Error("https://secret.test");
+      const { status = 200, robots = "index, follow", canonique = url } = m.page ?? {};
+      return new Response(
+        `<meta name="robots" content="${robots}"/><link rel="canonical" href="${canonique}"/>`,
+        { status },
+      );
+    }
     if (url.startsWith("https://site.test")) {
       if (methode === "GET") return rep({ ok: true, en_cours: m.enCours ?? null });
       if (corps.action === "reserver" && m.reservation)
@@ -82,7 +111,11 @@ async function jouer(m: Monde = {}, env: Record<string, string | undefined> = EN
     if (chemin.endsWith("/deployment-branch-policies"))
       return rep({ branch_policies: (m.branches ?? ["main"]).map((name) => ({ name })) });
     if (chemin === "/installation")
-      return rep({ id: 9, permissions: m.droits ?? { contents: "write", metadata: "read" } });
+      return rep({
+        id: 9,
+        repository_selection: m.depots ?? "selected",
+        permissions: m.droits ?? { contents: "write", metadata: "read" },
+      });
     if (url.endsWith("/access_tokens")) return rep({ token: "jeton-app" }, 201);
     if (chemin.startsWith("/pulls?")) return rep(m.prs ?? [pr()]);
     if (chemin.includes("/comments"))
@@ -90,11 +123,20 @@ async function jouer(m: Monde = {}, env: Record<string, string | undefined> = EN
         {
           body: m.commentaire ?? `VERDICT-FUSION BON ${SHA} absente_du_plan`,
           user: { login: "will383842", type: "User" },
+          created_at: LE,
+          updated_at: LE,
         },
       ]);
     if (chemin.includes("/check-runs")) return rep({ check_runs: m.controles ?? vert });
-    if (chemin.startsWith("/compare/"))
+    if (chemin === "/git/ref/heads/main")
+      return rep(m.main ?? { ref: "refs/heads/main", object: { type: "commit", sha: MAIN } });
+    if (chemin.startsWith("/contents/")) {
+      const texte = chemin.endsWith(`?ref=${BASE}`) ? AVANT : (m.apres ?? APRES);
+      return rep({ encoding: "base64", content: Buffer.from(texte).toString("base64") });
+    }
+    if (chemin === `/compare/${MAIN}...${SHA}`)
       return rep({
+        merge_base_commit: { sha: BASE },
         files: m.fichiers ?? [
           {
             filename: "src/app/sitemap.ts",
@@ -138,6 +180,10 @@ describe("fusion permise", () => {
       expect.objectContaining({ action: "conclure", etat: "fusionnee" }),
     ]);
     expect(r.dit).not.toContain("une-page");
+    // La page est lue avant la réservation, sans jeton et sans suivre une redirection.
+    const page = r.appels.findIndex((a) => a.url === "https://site.test/fr/une-page");
+    expect(r.appels[page]).toMatchObject({ jeton: "", redirect: "manual" });
+    expect(page).toBeLessThan(r.appels.findIndex((a) => a.corps["action"] === "reserver"));
   });
 
   it("une seule fusion par passage, même avec deux PR prêtes", async () => {
@@ -147,6 +193,25 @@ describe("fusion permise", () => {
   it("le jeton demandé est borné à ce dépôt et à un droit", async () => {
     const a = (await jouer()).appels.find((x) => x.url.endsWith("/access_tokens"));
     expect(a?.corps).toEqual({ repositories: ["axion-ia"], permissions: { contents: "write" } });
+  });
+});
+
+describe("à blanc", () => {
+  it.each<[string, Record<string, string | undefined>]>([
+    ["entrée du lancement", { SEO_FUSION_A_BLANC: "true" }],
+    ["valeur absente ou inattendue", { SEO_FUSION_A_BLANC: undefined }],
+    ["interrupteur sur a_blanc", { SEO_FUSION_AUTO: "a_blanc" }],
+  ])("%s : tout est jugé, rien n'est réservé, fusionné ni écrit", async (_nom, o) => {
+    const r = await jouer({}, { ...ENV, ...o });
+    expect(r.code).toBe(0);
+    expect(r.dit).toContain("PR 5 : à blanc, aurait demandé la fusion");
+    expect(r.fusions).toEqual([]);
+    expect(r.actions).toEqual([]);
+    const refus = await jouer({ controles: [] }, { ...ENV, ...o });
+    expect(refus.dit).toContain("ci_incomplete");
+    expect(refus.actions).toEqual([]);
+    const ancienne = { pr: 4, sha: AUTRE, perimee: true };
+    expect((await jouer({ enCours: ancienne }, { ...ENV, ...o })).actions).toEqual([]);
   });
 });
 
@@ -180,6 +245,40 @@ describe("rien ne fusionne", () => {
       expect(r.fusions).toEqual([]);
       expect(r.actions).toEqual([]);
     }
+  });
+
+  it("App installée sur tous les dépôts, ou réglage illisible", async () => {
+    for (const depots of ["all", ""]) {
+      const r = await jouer({ depots });
+      expect(r.code).toBe(1);
+      expect(r.fusions).toEqual([]);
+      expect(r.actions).toEqual([]);
+    }
+  });
+
+  it("jeton propre à la fusion absent : celui de l'équipe n'est jamais essayé", async () => {
+    const r = await jouer(
+      {},
+      { ...ENV, SEO_FUSION_JETON: undefined, SEO_EQUIPE_JETON: "jeton-equipe" },
+    );
+    expect(r.code).toBe(1);
+    expect(r.appels).toEqual([]);
+  });
+
+  it("branche main illisible : arrêt, jamais une comparaison par nom", async () => {
+    for (const main of [{}, { ref: "refs/tags/main", object: { type: "commit", sha: MAIN } }]) {
+      const r = await jouer({ main });
+      expect(r.code).toBe(1);
+      expect(r.fusions).toEqual([]);
+    }
+    expect((await jouer()).appels.filter((a) => /compare\/main/.test(a.url))).toEqual([]);
+  });
+
+  it("page en ligne injoignable : arrêt sans fusion ni détail", async () => {
+    const r = await jouer({ page: "panne" });
+    expect(r.code).toBe(1);
+    expect(r.fusions).toEqual([]);
+    expect(r.dit).not.toContain("secret.test");
   });
 
   it("clé lisible depuis une autre branche que main", async () => {
@@ -218,6 +317,11 @@ describe("rien ne fusionne", () => {
         ],
       },
     ],
+    ["page_non_concernee", { page: { robots: "noindex, follow" } }],
+    ["page_non_concernee", { page: { status: 308 } }],
+    ["page_non_concernee", { page: { canonique: "https://site.test/fr/roi" } }],
+    // Le diff a la bonne forme, mais la ligne sort d'une autre partie du fichier.
+    ["forme", { apres: AVANT.replace('  "/hub",\n', "") }],
   ])("%s : refus tracé, aucune fusion", async (motif, monde) => {
     const r = await jouer(monde);
     expect(r.fusions).toEqual([]);
@@ -275,9 +379,12 @@ describe("workflow seo-fusion-auto.yml", () => {
   const actif = yaml.replace(/^\s*#.*$/gm, "");
 
   it("éteint sans SEO_FUSION_AUTO, depuis main, dans l'environnement limité, un seul à la fois", () => {
-    expect(actif).toContain(
-      "if: >-\n      vars.SEO_FUSION_AUTO == 'true' && github.ref == 'refs/heads/main'",
-    );
+    const garde =
+      "if: >-\n      (vars.SEO_FUSION_AUTO == 'true' || vars.SEO_FUSION_AUTO == 'a_blanc')\n      && github.ref == 'refs/heads/main'";
+    expect(actif.indexOf(garde)).toBeGreaterThan(actif.indexOf("  cle-bien-rangee:\n"));
+    expect(actif.indexOf(garde)).toBeLessThan(actif.indexOf("  fusion:\n"));
+    // Sans condition à lui, le job de fusion saute dès que le premier est sauté ou rouge.
+    expect(actif).toContain("  fusion:\n    needs: cle-bien-rangee\n    runs-on:");
     expect(actif).toContain("environment: fusion-auto");
     expect(actif).toMatch(/group: seo-fusion-auto\n\s+cancel-in-progress: false/);
   });
@@ -289,17 +396,66 @@ describe("workflow seo-fusion-auto.yml", () => {
     // Le texte du commentaire ne sert qu'à la condition, jamais dans une commande.
     expect(actif.match(/comment\.body/g)).toHaveLength(1);
     expect(actif.match(/^\s+run: .*$/gm)?.map((l) => l.trim())).toEqual([
+      "run: |",
       "run: pnpm install --frozen-lockfile --ignore-scripts",
       "run: node --import tsx scripts/ci/seo-fusion-auto.ts",
+      "run: |",
     ]);
   });
 
   it("jeton du workflow en lecture seule ; la clé n'est donnée qu'à la dernière étape", () => {
     expect(actif).toContain("\npermissions: {}\n");
     expect(actif).not.toMatch(/: write/);
-    expect(actif.match(/secrets\.SEO_FUSION_APP_CLE/g)).toHaveLength(1);
-    expect(actif.indexOf("secrets.")).toBeGreaterThan(actif.indexOf("pnpm install"));
+    expect(actif.match(/\$\{\{ secrets\.SEO_FUSION_APP_CLE \}\}/g)).toHaveLength(1);
+    expect(actif.search(/\$\{\{ secrets\.\w+ \}\}/)).toBeGreaterThan(actif.indexOf("pnpm install"));
+    expect(actif).not.toContain("SEO_EQUIPE_JETON");
     expect(actif).not.toMatch(/ANTHROPIC|API_KEY/);
+  });
+
+  it("rouge si la clé ou le jeton est rangé dans les secrets du dépôt", () => {
+    const job = actif.slice(actif.indexOf("  cle-bien-rangee:"), actif.indexOf("  fusion:"));
+    expect(job).not.toContain("environment:");
+    // La valeur n'entre jamais dans ce job : seulement « vide ou non ».
+    expect(job).toContain(
+      "${{ secrets.SEO_FUSION_APP_CLE != '' || secrets.SEO_FUSION_JETON != '' }}",
+    );
+    const script = scriptEtape(yaml, "coffre");
+    const code = (v: string) =>
+      spawnSync("bash", ["-e", "-c", script], {
+        env: { ...process.env, HORS_COFFRE: v },
+      }).status;
+    expect(code("false")).toBe(0);
+    for (const v of ["true", "", "x"]) expect(code(v)).toBe(1);
+  });
+
+  it("chaque action est épinglée par son commit", () => {
+    const uses = actif.match(/uses: .*/g) ?? [];
+    expect(uses).toHaveLength(3);
+    for (const u of uses) expect(u).toMatch(/^uses: [a-z]+\/[a-z-]+@[0-9a-f]{40} # v\d+$/);
+  });
+
+  it("alerte Telegram sur échec, jamais quand tout est éteint", () => {
+    const job = actif.slice(actif.indexOf("  alerte:"));
+    expect(job).toContain("needs: [cle-bien-rangee, fusion]");
+    expect(job).toContain("if: failure()");
+    // Un dépassement de temps doit rendre « échec », pas « annulé » : plafond sur les étapes.
+    expect(actif.match(/^ {8}timeout-minutes: \d+$/gm)).toHaveLength(2);
+    expect(job).not.toMatch(/environment:|SEO_FUSION|comment|issue/);
+  });
+
+  it("lancement à la main : à blanc par défaut", () => {
+    expect(actif).toMatch(/a_blanc:\n\s+description: .*\n\s+type: boolean\n\s+default: true/);
+    expect(actif).toContain(
+      "SEO_FUSION_A_BLANC: ${{ github.event_name == 'workflow_dispatch' && inputs.a_blanc }}",
+    );
+  });
+
+  it("GARDE-FOUS.md et FUSION-AUTO.md ne se contredisent pas", () => {
+    const section = readFileSync("docs/equipe-seo-geo/GARDE-FOUS.md", "utf8")
+      .split("## 3. ")[1]!
+      .split("\n## ")[0]!;
+    expect(section).toContain("ne fusionne jamais");
+    expect(section).toContain("FUSION-AUTO.md");
   });
 
   it("les contextes exigés existent dans ci.yml", () => {

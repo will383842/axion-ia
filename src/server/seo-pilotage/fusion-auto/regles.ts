@@ -1,5 +1,5 @@
 /**
- * Fusion automatique des corrections de classe A et B (fiche P-autonomie-7) : les RÈGLES. Module PUR,
+ * Fusion automatique des corrections de classe A SEULEMENT (décision D3, fiche P-autonomie-7) : les RÈGLES. Module PUR,
  * exécuté depuis `main` par `scripts/ci/seo-fusion-auto.ts` et par le site (`journal.ts`).
  *
  * Le contenu d'une PR est une DONNÉE. Il n'est jamais exécuté ni recopié : seule une forme de diff
@@ -14,31 +14,23 @@ import { typePageDepuisChemin } from "../donnees/types-page";
 /** Fusions automatiques en 24 heures glissantes. */
 export const FUSIONS_MAX_24H = 1;
 export const LIGNES_MAX = 60;
-/** Classe B : lot canari. */
-export const PAGES_MAX = { A: 20, B: 10 } as const;
+export const PAGES_MAX = 20;
 /** Même forme que `scripts/seo-equipe/pousser.sh`. */
 export const RE_BRANCHE = /^seo-equipe\/[0-9]{4}-S[0-9]{2}-[a-z0-9]+(-[a-z0-9]+)*$/;
 export const RE_SHA = /^[0-9a-f]{40}$/;
 /** Chemin français d'une page statique, sans paramètre. */
 export const RE_CHEMIN = /^\/fr(\/[a-z0-9-]+)+$/;
 
-interface RegleRecette {
-  readonly fichier: string;
-  /** `retrait` : on retire des lignes de la liste des pages exclues ; `ajout` : on en ajoute. */
-  readonly sens: "retrait" | "ajout";
-}
-
-/** Liste FERMÉE : recette → le seul fichier et le seul sens de changement permis. */
+/** Liste FERMÉE : recette de classe A → le seul fichier permis. On ne peut qu'y RETIRER des lignes. */
 export const RECETTES_FUSION = {
-  absente_du_plan: { fichier: "src/app/sitemap.ts", sens: "retrait" },
-  redirection: { fichier: "src/app/sitemap.ts", sens: "ajout" },
-} as const satisfies Partial<Record<CauseDiagnostic, RegleRecette>>;
+  absente_du_plan: { fichier: "src/app/sitemap.ts" },
+} as const satisfies Partial<Record<CauseDiagnostic, { readonly fichier: string }>>;
 export type RecetteFusion = keyof typeof RECETTES_FUSION;
 
 export const estRecetteFusion = (v: unknown): v is RecetteFusion =>
   typeof v === "string" &&
   Object.hasOwn(RECETTES_FUSION, v) &&
-  RECETTES[v as RecetteFusion].classe !== "C";
+  RECETTES[v as RecetteFusion].classe === "A";
 
 /** Codes fermés : ils vont au journal et dans un résumé public. */
 export const MOTIFS = [
@@ -58,7 +50,6 @@ export const MOTIFS = [
   "disjoncteur",
   "recette_non_eprouvee",
   "page_non_concernee",
-  "temoin_absent",
   "fusion_en_cours",
   "plafond_24h",
   "deja_tentee",
@@ -89,12 +80,19 @@ export function jugerPr(pr: PrLue, depot: string): Motif | null {
 export interface CommentaireLu {
   readonly body?: string | null;
   readonly user: { readonly login: string; readonly type: string } | null;
+  readonly created_at?: string;
+  readonly updated_at?: string;
 }
 
+const RE_MENTION = /verdict[\W_]*fusion/i;
+const RE_BON = /^VERDICT-FUSION BON ([0-9a-f]{40}) ([a-z0-9_]+)$/;
+
 /**
- * Relecture : une ligne seule, dans un commentaire du PROPRIÉTAIRE du dépôt (même principe que
- * `garde-argent.sh`) : `VERDICT-FUSION BON <sha complet> <recette>` ou `VERDICT-FUSION REFUS <sha complet>`.
- * Un REFUS sur ce commit ne se rattrape pas : il faut un nouveau commit.
+ * Relecture, dans un commentaire du PROPRIÉTAIRE du dépôt.
+ *  - ACCORD : le commentaire ENTIER est `VERDICT-FUSION BON <sha complet> <recette>`, jamais modifié.
+ *  - Toute autre ligne qui parle de VERDICT-FUSION vaut REFUS, même mal écrite, citée ou cachée, sauf si
+ *    elle cite le sha complet d'un autre commit (et pas celui-ci).
+ * Un refus sur ce commit ne se rattrape pas : il faut un nouveau commit.
  */
 export function lireRelecture(
   commentaires: ReadonlyArray<CommentaireLu>,
@@ -104,12 +102,16 @@ export function lireRelecture(
   let recette: string | null = null;
   for (const c of commentaires) {
     if (c.user?.login !== proprietaire || c.user.type !== "User") continue;
-    for (const ligne of (c.body ?? "").split(/\r?\n/)) {
-      const m =
-        /^VERDICT-FUSION (?:(BON) ([0-9a-f]{40}) ([a-z0-9_]+)|(REFUS) ([0-9a-f]{40}))$/.exec(ligne);
-      if (!m) continue;
-      if (m[4] && m[5] === sha) return { motif: "relecture_refus" };
-      if (m[1] && m[2] === sha) recette = m[3] ?? null;
+    const corps = c.body ?? "";
+    const bon = RE_BON.exec(corps);
+    if (bon?.[1] === sha && c.created_at && c.created_at === c.updated_at) {
+      recette = bon[2]!;
+      continue;
+    }
+    for (const ligne of corps.split(/[\r\n]+/)) {
+      if (!RE_MENTION.test(ligne)) continue;
+      const autreCommit = /\b[0-9a-f]{40}\b/.test(ligne) && !ligne.includes(sha.slice(0, 7));
+      if (!autreCommit) return { motif: "relecture_refus" };
     }
   }
   if (recette === null) return { motif: "sans_relecture" };
@@ -169,37 +171,102 @@ export function analyserDiff(
   fichiers: ReadonlyArray<FichierLu>,
   recette: RecetteFusion,
 ): { readonly chemins: ReadonlyArray<string> } | { readonly motif: Motif } {
-  const regle: RegleRecette = RECETTES_FUSION[recette];
+  const { fichier } = RECETTES_FUSION[recette];
   if (fichiers.length === 0) return { motif: "diff_illisible" };
-  if (fichiers.some((f) => f.filename !== regle.fichier)) return { motif: "chemin" };
+  if (fichiers.some((f) => f.filename !== fichier)) return { motif: "chemin" };
   const f = fichiers[0]!;
   if (fichiers.length !== 1 || f.status !== "modified") return { motif: "chemin" };
   if (f.additions + f.deletions > LIGNES_MAX) return { motif: "taille" };
   if (!f.patch) return { motif: "diff_illisible" };
 
   const chemins: string[] = [];
-  let ajouts = 0;
   let retraits = 0;
   for (const ligne of f.patch.split("\n")) {
     if (ligne.startsWith("@@") || ligne.startsWith(" ") || ligne === "") continue;
+    if (!ligne.startsWith("-")) return { motif: "forme" };
+    retraits += 1;
     const texte = ligne.slice(1);
-    if (ligne.startsWith("+")) ajouts += 1;
-    else if (ligne.startsWith("-")) retraits += 1;
-    else return { motif: "forme" };
-    if (ligne.startsWith("+") !== (regle.sens === "ajout")) return { motif: "forme" };
     const m = RE_LIGNE_CHEMIN.exec(texte);
     if (m) chemins.push(`/fr${m[1]}`);
-    // Le commentaire d'une ligne retirée part avec elle ; aucun commentaire n'est ajouté.
-    else if (regle.sens !== "retrait" || !RE_LIGNE_COMMENTAIRE.test(texte))
-      return { motif: "forme" };
+    // Le commentaire d'une ligne retirée part avec elle ; rien n'est ajouté.
+    else if (!RE_LIGNE_COMMENTAIRE.test(texte)) return { motif: "forme" };
   }
   // Diff coupé par GitHub : les comptes ne tombent pas juste.
-  if (ajouts !== f.additions || retraits !== f.deletions) return { motif: "diff_illisible" };
+  if (f.additions !== 0 || retraits !== f.deletions) return { motif: "diff_illisible" };
   const uniques = new Set(chemins);
   if (uniques.size === 0 || uniques.size !== chemins.length) return { motif: "forme" };
-  const classe = RECETTES[recette].classe === "A" ? "A" : "B";
-  if (uniques.size > PAGES_MAX[classe]) return { motif: "taille" };
+  if (uniques.size > PAGES_MAX) return { motif: "taille" };
   return { chemins: [...uniques].sort() };
+}
+
+const DEBUT_BLOC = "export const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [\n";
+
+function decouper(texte: string): { tete: string; bloc: string[]; suite: string } | null {
+  const [tete, reste, ...trop] = texte.split(DEBUT_BLOC);
+  if (tete === undefined || reste === undefined || trop.length > 0) return null;
+  const lignes = reste.split("\n");
+  const fin = lignes.indexOf("];");
+  if (fin < 0) return null;
+  return { tete, bloc: lignes.slice(0, fin), suite: lignes.slice(fin).join("\n") };
+}
+
+/**
+ * Les deux textes entiers du fichier : seul le bloc `EXCLUDED_FROM_INDEX` a changé, uniquement par
+ * retrait, et les pages retirées sont EXACTEMENT celles du diff. Le diff seul ne dit pas où sont ses lignes.
+ */
+export function verifierBloc(
+  avant: string,
+  apres: string,
+  chemins: ReadonlyArray<string>,
+): boolean {
+  const a = decouper(avant);
+  const b = decouper(apres);
+  if (!a || !b || a.tete !== b.tete || a.suite !== b.suite) return false;
+  const retirees: string[] = [];
+  let i = 0;
+  for (const ligne of a.bloc) {
+    if (ligne === b.bloc[i]) i += 1;
+    else if (RE_LIGNE_CHEMIN.test(ligne)) retirees.push(`/fr${RE_LIGNE_CHEMIN.exec(ligne)![1]}`);
+    else if (!RE_LIGNE_COMMENTAIRE.test(ligne)) return false;
+  }
+  return (
+    i === b.bloc.length &&
+    retirees.length > 0 &&
+    retirees.sort().join("\n") === [...chemins].sort().join("\n")
+  );
+}
+
+export interface PageLue {
+  readonly status: number;
+  readonly entetes: Pick<Headers, "get">;
+  readonly html: string;
+}
+
+/**
+ * La page EN LIGNE a-t-elle sa place au plan ? Réponse 200 sans redirection, aucun `noindex`, canonique
+ * égale à elle-même. La liste des exclusions ne contient presque que des exclusions voulues, et le relevé
+ * du site peut se tromper : la page servie tranche, et tout doute refuse.
+ */
+export function pageAPublier(page: PageLue, url: string): boolean {
+  if (page.status !== 200) return false;
+  if (/noindex|none/i.test(page.entetes.get("x-robots-tag") ?? "")) return false;
+  if (/rel\s*=\s*"?[^";,]*canonical/i.test(page.entetes.get("link") ?? "")) return false;
+  const metas = page.html.match(/<meta\b[^>]*>/gi) ?? [];
+  if (
+    metas.some(
+      (m) =>
+        /noindex|http-equiv\s*=\s*["']?refresh/i.test(m) || (/bot/i.test(m) && /\bnone\b/i.test(m)),
+    )
+  )
+    return false;
+  // Balise que le navigateur poserait après coup, écrite dans un script de la page.
+  if (/robots[^<>]{0,60}noindex/i.test(page.html)) return false;
+  const canoniques = (page.html.match(/<link\b[^>]*>/gi) ?? []).filter((l) =>
+    /\brel\s*=\s*["']?canonical\b/i.test(l),
+  );
+  return (
+    canoniques.length === 1 && /\bhref\s*=\s*["']([^"']*)["']/i.exec(canoniques[0]!)?.[1] === url
+  );
 }
 
 /** Prouvée = verdict « efficace » pour le type de CHAQUE page, et aucun « nuisible » sur aucun type. */

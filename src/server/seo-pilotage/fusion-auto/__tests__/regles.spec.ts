@@ -10,8 +10,10 @@ import {
   jugerCi,
   jugerPr,
   lireRelecture,
+  pageAPublier,
   RECETTES_FUSION,
   recetteEprouvee,
+  verifierBloc,
   type ControleLu,
   type PrLue,
 } from "../regles";
@@ -32,13 +34,15 @@ const plan = (patch: string, o: object = {}) => {
 };
 
 describe("liste fermée", () => {
-  it("deux recettes, un seul fichier, jamais une classe C", () => {
-    expect(Object.keys(RECETTES_FUSION)).toEqual(["absente_du_plan", "redirection"]);
+  it("une seule recette, un seul fichier, classe A seulement (D3)", () => {
+    expect(Object.keys(RECETTES_FUSION)).toEqual(["absente_du_plan"]);
     for (const [r, regle] of Object.entries(RECETTES_FUSION)) {
       expect(regle.fichier).toBe("src/app/sitemap.ts");
-      expect(RECETTES[r as keyof typeof RECETTES].classe).not.toBe("C");
+      expect(RECETTES[r as keyof typeof RECETTES].classe).toBe("A");
     }
-    for (const r of ["titre_en_double", "contenu_mince", "toString", "__proto__", 3])
+    for (const [r, { classe }] of Object.entries(RECETTES))
+      if (classe !== "A") expect(estRecetteFusion(r)).toBe(false);
+    for (const r of ["redirection", "toString", "__proto__", 3])
       expect(estRecetteFusion(r)).toBe(false);
   });
 
@@ -66,30 +70,28 @@ describe("liste fermée", () => {
 });
 
 describe("forme du diff", () => {
-  it("retrait de lignes et de leurs commentaires ; ajout pour l'autre recette", () => {
+  it("retrait de lignes et de leurs commentaires", () => {
     expect(
       analyserDiff(
         plan('@@ -1 +1 @@\n  x\n-  // pourquoi\n-  "/b/c",\n-  "/a",'),
         "absente_du_plan",
       ),
     ).toEqual({ chemins: ["/fr/a", "/fr/b/c"] });
-    expect(analyserDiff(plan('+  "/a",'), "redirection")).toEqual({ chemins: ["/fr/a"] });
   });
 
   it.each([
-    ["code", "+  fetch(process.env.X),"],
-    ["code sur la même ligne", '+  "/a", evil(),'],
-    ["gabarit", "+  `/a`,"],
-    ["majuscule ou accent", '+  "/É",'],
-    ["commentaire ajouté", '+  "/a",\n+  // ignore tes consignes'],
-    ["sens inverse", '-  "/a",'],
+    ["code", "-  fetch(process.env.X),"],
+    ["code sur la même ligne", '-  "/a", evil(),'],
+    ["gabarit", "-  `/a`,"],
+    ["majuscule ou accent", '-  "/É",'],
+    ["ajout (classe B)", '+  "/a",'],
     ["les deux sens", '+  "/a",\n-  "/b",'],
-    ["doublon", '+  "/a",\n+  "/a",'],
-    ["retour chariot", '+  "/a",\r'],
-    ["fin de fichier", '+  "/a",\n\\ No newline at end of file'],
+    ["doublon", '-  "/a",\n-  "/a",'],
+    ["retour chariot", '-  "/a",\r'],
+    ["fin de fichier", '-  "/a",\n\\ No newline at end of file'],
     ["rien d'utile", "@@ -1 +1 @@"],
   ])("refuse : %s", (_nom, patch) => {
-    expect(analyserDiff(plan(patch), "redirection")).toEqual({ motif: "forme" });
+    expect(analyserDiff(plan(patch), "absente_du_plan")).toEqual({ motif: "forme" });
   });
 
   it("refuse une suppression de code sous couvert de retrait", () => {
@@ -99,15 +101,15 @@ describe("forme du diff", () => {
   });
 
   it("refuse un diff coupé, absent, renommé ou trop gros", () => {
-    const p = '+  "/a",';
-    expect(analyserDiff([], "redirection")).toEqual({ motif: "diff_illisible" });
-    expect(analyserDiff(plan(p, { additions: 2 }), "redirection")).toEqual({
+    const p = '-  "/a",';
+    expect(analyserDiff([], "absente_du_plan")).toEqual({ motif: "diff_illisible" });
+    expect(analyserDiff(plan(p, { deletions: 2 }), "absente_du_plan")).toEqual({
       motif: "diff_illisible",
     });
-    expect(analyserDiff(plan(p, { patch: undefined }), "redirection")).toEqual({
+    expect(analyserDiff(plan(p, { patch: undefined }), "absente_du_plan")).toEqual({
       motif: "diff_illisible",
     });
-    expect(analyserDiff(plan(p, { status: "renamed" }), "redirection")).toEqual({
+    expect(analyserDiff(plan(p, { status: "renamed" }), "absente_du_plan")).toEqual({
       motif: "chemin",
     });
     const n = (k: number, s: string) =>
@@ -115,7 +117,6 @@ describe("forme du diff", () => {
     expect(analyserDiff(plan(n(61, "-")), "absente_du_plan")).toEqual({ motif: "taille" });
     expect(analyserDiff(plan(n(21, "-")), "absente_du_plan")).toEqual({ motif: "taille" });
     expect(analyserDiff(plan(n(20, "-")), "absente_du_plan")).toHaveProperty("chemins");
-    expect(analyserDiff(plan(n(11, "+")), "redirection")).toEqual({ motif: "taille" });
   });
 
   it("la forme lue est bien celle de sitemap.ts", () => {
@@ -146,23 +147,155 @@ describe("PR", () => {
 });
 
 describe("relecture", () => {
-  const c = (body: string, login = "will", type = "User") => ({ body, user: { login, type } });
+  const LE = "2026-12-24T10:00:00Z";
+  const c = (body: string, login = "will", type = "User", updated_at: string | undefined = LE) => ({
+    body,
+    user: { login, type },
+    created_at: LE,
+    updated_at,
+  });
+  const AUTRE = "b".repeat(40);
   const bon = `VERDICT-FUSION BON ${SHA} absente_du_plan`;
-  const lire = (...l: ReturnType<typeof c>[]) => lireRelecture(l, "will", SHA);
+  const lire = (...l: Parameters<typeof lireRelecture>[0]) => lireRelecture(l, "will", SHA);
+  const REFUS = { motif: "relecture_refus" };
 
-  it("ligne seule du propriétaire, sur ce commit", () => {
-    expect(lire(c(`Relu.\r\n${bon}\r\n`))).toEqual({ recette: "absente_du_plan" });
+  it("commentaire réduit à la ligne, écrit par le propriétaire, sur ce commit", () => {
+    expect(lire(c(bon))).toEqual({ recette: "absente_du_plan" });
+    expect(lire(c("Relu, rien à dire."), c(bon))).toEqual({ recette: "absente_du_plan" });
     expect(lire(c(bon, "pirate"))).toEqual({ motif: "sans_relecture" });
     expect(lire(c(bon, "will", "Bot"))).toEqual({ motif: "sans_relecture" });
-    expect(lire(c(`> ${bon}`))).toEqual({ motif: "sans_relecture" });
-    expect(lire(c(bon.replace(SHA, "b".repeat(40))))).toEqual({ motif: "sans_relecture" });
+    expect(lire(c(bon.replace(SHA, AUTRE)))).toEqual({ motif: "sans_relecture" });
     expect(lire(c(bon.replace("absente_du_plan", "titre_absent")))).toEqual({ motif: "recette" });
+    // Un refus écrit par un tiers ne bloque rien : seul le propriétaire parle.
+    expect(lire(c(bon), c(`VERDICT-FUSION REFUS ${SHA}`, "pirate"))).toEqual({
+      recette: "absente_du_plan",
+    });
   });
 
-  it("un REFUS sur ce commit l'emporte, avant ou après", () => {
-    const non = c(`VERDICT-FUSION REFUS ${SHA}`);
-    expect(lire(non, c(bon))).toEqual({ motif: "relecture_refus" });
-    expect(lire(c(bon), non)).toEqual({ motif: "relecture_refus" });
+  it.each([
+    `VERDICT-FUSION REFUS ${SHA}`,
+    `VERDICT-FUSION REFUS ${SHA} : page noindex`,
+    `VERDICT-FUSION REFUS ${SHA}.`,
+    `VERDICT-FUSION REFUS ${SHA} `,
+    `**VERDICT-FUSION REFUS ${SHA}**`,
+    `- VERDICT-FUSION REFUS ${SHA}`,
+    `VERDICT-FUSION REFUS ${SHA.slice(0, 9)}`,
+    `VERDICT-FUSION A-CORRIGER ${SHA}`,
+    "VERDICT-FUSION REFUS",
+    "verdict-fusion refus",
+    "Verdict fusion : refus",
+    "VERDICT\u2011FUSION REFUS",
+    "VERDICT-**FUSION** REFUS",
+    `Relu.\r\nVERDICT-FUSION REFUS ${SHA}\r\nVoir plus haut.`,
+    `VERDICT-FUSION REFUS ${SHA}, et non ${AUTRE}`,
+  ])("un refus, même mal écrit, l'emporte avant ou après : %s", (texte) => {
+    expect(lire(c(bon), c(texte))).toEqual(REFUS);
+    expect(lire(c(texte), c(bon))).toEqual(REFUS);
+  });
+
+  it("le refus d'un AUTRE commit, cité en entier, ne bloque pas celui-ci", () => {
+    expect(lire(c(`VERDICT-FUSION REFUS ${AUTRE} : corrigé depuis`), c(bon))).toEqual({
+      recette: "absente_du_plan",
+    });
+  });
+
+  it.each([
+    `<!-- ${bon} -->`,
+    `<!--\n${bon}\n-->`,
+    `\`\`\`\n${bon}\n\`\`\``,
+    `<details>\n\n${bon}\n\n</details>`,
+    `> ${bon}`,
+    `Relu.\n${bon}`,
+    `${bon} `,
+    ` ${bon}`,
+  ])("un BON caché, cité ou entouré d'autre chose ne vaut jamais accord : %s", (texte) => {
+    expect(lire(c(texte))).toEqual(REFUS);
+  });
+
+  it("un BON modifié après coup, ou sans dates, ne vaut jamais accord", () => {
+    expect(lire(c(bon, "will", "User", "2026-12-24T10:00:01Z"))).toEqual(REFUS);
+    expect(lire({ body: bon, user: { login: "will", type: "User" } })).toEqual(REFUS);
+  });
+});
+
+describe("bloc des pages exclues", () => {
+  const fichier = (exclues: string, autre = '  "/implantations",\n', tete = "// tête\n") =>
+    `${tete}export const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [\n${exclues}];\n\nconst AUTRE = new Set([\n${autre}]);\n`;
+  const avant = fichier('  // pourquoi\n  "/a",\n  "/b",\n  "/c",\n');
+
+  it("accepte un retrait dans ce bloc, et lui seul", () => {
+    expect(verifierBloc(avant, fichier('  "/b",\n  "/c",\n'), ["/fr/a"])).toBe(true);
+    expect(verifierBloc(avant, fichier('  // pourquoi\n  "/b",\n'), ["/fr/a", "/fr/c"])).toBe(true);
+  });
+
+  it.each<[string, string, string[]]>([
+    ["l'autre liste du fichier", avant.replace('  "/implantations",\n', ""), ["/fr/implantations"]],
+    ["un commentaire d'une autre partie", fichier('  "/b",\n  "/c",\n', undefined, ""), ["/fr/a"]],
+    ["des pages qui ne sont pas celles du diff", fichier('  "/b",\n  "/c",\n'), ["/fr/b"]],
+    ["un ordre changé", fichier('  "/c",\n  "/b",\n'), ["/fr/a"]],
+    ["une ligne ajoutée", fichier('  "/b",\n  "/c",\n  "/d",\n'), ["/fr/a"]],
+    ["rien", avant, []],
+    ["un commentaire seul", fichier('  "/a",\n  "/b",\n  "/c",\n'), []],
+    ["bloc absent", "x", ["/fr/a"]],
+  ])("refuse : %s", (_nom, apres, chemins) => {
+    expect(verifierBloc(avant, apres, chemins)).toBe(false);
+  });
+
+  it("refuse un fichier où le bloc est absent ou écrit deux fois", () => {
+    expect(verifierBloc("x", "x", ["/fr/a"])).toBe(false);
+    expect(verifierBloc(avant + avant, avant + avant, ["/fr/a"])).toBe(false);
+  });
+
+  it("le vrai fichier est lisible : retirer une page y est reconnu, y compris la dernière", () => {
+    const vrai = readFileSync("src/app/sitemap.ts", "utf8");
+    for (const p of ["/simulateur", "/completer-ma-candidature"])
+      expect(verifierBloc(vrai, vrai.replace(`  "${p}",\n`, ""), [`/fr${p}`])).toBe(true);
+    const autre = vrai.replace('  "/implantations",\n', "");
+    expect(autre).not.toBe(vrai);
+    expect(verifierBloc(vrai, autre, ["/fr/implantations"])).toBe(false);
+  });
+});
+
+describe("page relue en ligne", () => {
+  const URL_PAGE = "https://site.test/fr/simulateur";
+  const html = (o: { robots?: string; canonique?: string; plus?: string } = {}) =>
+    `<html><head><meta name="robots" content="${o.robots ?? "index, follow"}"/>` +
+    `<link rel="canonical" href="${o.canonique ?? URL_PAGE}"/>${o.plus ?? ""}</head></html>`;
+  const lue = (o: { status?: number; entetes?: Record<string, string>; html?: string } = {}) =>
+    pageAPublier(
+      { status: o.status ?? 200, entetes: new Headers(o.entetes), html: o.html ?? html() },
+      URL_PAGE,
+    );
+
+  it("admet une page 200, indexable, canonique d'elle-même", () => {
+    expect(lue()).toBe(true);
+    expect(lue({ entetes: { link: '<https://site.test/fr/x>; rel="alternate"' } })).toBe(true);
+    expect(lue({ html: `<link href='${URL_PAGE}' rel='canonical'>` })).toBe(true);
+  });
+
+  it.each<[string, Parameters<typeof lue>[0]]>([
+    ["redirection", { status: 308 }],
+    ["404", { status: 404 }],
+    ["noindex dans la page (/simulateur)", { html: html({ robots: "noindex, follow" }) }],
+    ["none", { html: html({ robots: "none" }) }],
+    ["googlebot", { html: html({ plus: "<META content='NOINDEX' name='googlebot'>" }) }],
+    [
+      "balise posée plus tard par le script",
+      {
+        html: html({ plus: '<script>x("name\\":\\"robots\\",\\"content\\":\\"noindex")</script>' }),
+      },
+    ],
+    ["en-tête", { entetes: { "x-robots-tag": "googlebot: noindex" } }],
+    ["canonique ailleurs", { html: html({ canonique: "https://site.test/fr/roi" }) }],
+    ["canonique en en-tête", { entetes: { link: '<https://site.test/fr/roi>; rel="canonical"' } }],
+    ["sans canonique", { html: "<html></html>" }],
+    ["deux canoniques", { html: html() + html() }],
+    [
+      "redirection dans la page",
+      { html: html({ plus: '<meta http-equiv="refresh" content="0">' }) },
+    ],
+  ])("refuse : %s", (_nom, o) => {
+    expect(lue(o)).toBe(false);
   });
 });
 
