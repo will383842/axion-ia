@@ -73,6 +73,7 @@ export function ChassisV2027(
     famille,
     preview,
     title,
+    ouverture,
     children,
     cta,
     ctaSecret,
@@ -256,6 +257,11 @@ export function ChassisV2027(
                         >
                           {title}
                         </h1>
+                        {ouverture ? (
+                          <p data-bloc="ouverture" style={texte()}>
+                            {ouverture}
+                          </p>
+                        ) : null}
                         {habillage.avantCorps?.(ctx)}
                         <span data-bloc="debut-corps" data-skip-in-text="true" />
                         {children}

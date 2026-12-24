@@ -15,6 +15,7 @@
 import { Text } from "@react-email/components";
 
 import { EmailLayout, emailStyles } from "./_layout";
+import { ouvertureSaluee } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 export type EtapeDemandeAvisClient = "demande" | "relance";
@@ -52,10 +53,6 @@ export const COPY_DEMANDE_AVIS_CLIENT = {
   garanties:
     "Votre avis est libre : aucune contrepartie, aucune condition sur la note. Il est relu avant publication ; vous pouvez le faire retirer à tout moment. Vous pouvez aussi ignorer ce message.",
   cta: "Donner mon avis",
-  // Pas de « Bonjour » dans le corps : la règle du châssis exige que la salutation soit posée par
-  // l'ouverture, pas par le gabarit. Le prénom ouvre la première phrase.
-  tete: (n: string, phrase: string) =>
-    n ? n.concat(", ", phrase.charAt(0).toLowerCase(), phrase.slice(1)) : phrase,
 } as const;
 
 export const avisDemandeClientSubject = (
@@ -76,7 +73,6 @@ export function AvisDemandeClientEmail({
   const p = payload as Payload;
   const t = COPY_DEMANDE_AVIS_CLIENT;
   const etape = p.etape === "relance" ? t.relance : t.demande;
-  const prenom = typeof p.prenom === "string" ? p.prenom.trim() : "";
   const prestation = typeof p.prestation === "string" ? p.prestation.trim() : "";
   const lien = typeof p.lien === "string" && p.lien ? p.lien : null;
   return (
@@ -84,12 +80,12 @@ export function AvisDemandeClientEmail({
       famille="B"
       preview={etape.preview}
       title={etape.title}
+      ouverture={ouvertureSaluee({ prenom: p.prenom }, etape.intro(prestation))}
       locale={locale === "fr" ? "fr" : "en"}
       {...(lien ? { cta: { label: t.cta, href: lien }, ctaSecret: true } : {})}
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{t.tete(prenom, etape.intro(prestation))}</Text>
       <Text style={emailStyles.paragraphStyle}>{etape.corps}</Text>
       <Text
         style={{

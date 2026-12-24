@@ -20,6 +20,7 @@
 
 import { Link, Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -33,6 +34,10 @@ interface Payload {
   lienVisio?: string | null;
   /** La phrase d'information sur l'enregistrement est-elle due ? */
   phraseEnregistrement?: boolean;
+  /** Identité de la personne invitée, telle que saisie sur la fiche (jamais tirée du nom complet). */
+  civilite?: string;
+  prenom?: string;
+  nomFamille?: string;
 }
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -102,18 +107,19 @@ export function RencontreInvitationEmail({
       }
       title="Notre prochain échange en visio"
       locale={locale}
-    >
-      <Text style={emailStyles.paragraphStyle}>
-        {quand ? (
+      ouverture={
+        quand ? (
           <>
-            Notre rendez-vous est prévu le <strong>{quand}</strong>
+            {salutation(p, "fr")} notre rendez-vous est prévu le <strong>{quand}</strong>
             {duree ? ` (${duree} minutes)` : ""}, en {visio}.
           </>
         ) : (
-          <>Notre prochain rendez-vous se tiendra en {visio}.</>
-        )}
-      </Text>
-
+          <>
+            {salutation(p, "fr")} notre prochain rendez-vous se tiendra en {visio}.
+          </>
+        )
+      }
+    >
       {lien ? (
         <Text style={emailStyles.paragraphStyle}>
           Pour nous rejoindre :{" "}
