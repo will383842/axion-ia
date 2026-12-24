@@ -1402,7 +1402,7 @@ describe("evaluerAlertes — relance envoyée sans effet", () => {
           montantTvaCents: 20_000,
           montantTtcCents: 120_000,
           avoirs: [],
-          payments: [{ paidAt: ilYA(5) }],
+          payments: [{ paidAt: ilYA(5), amountCents: 40_000 }],
         },
       },
     ]);
@@ -1424,7 +1424,7 @@ describe("evaluerAlertes — relance envoyée sans effet", () => {
           montantTvaCents: 20_000,
           montantTtcCents: 120_000,
           avoirs: [],
-          payments: [{ paidAt: ilYA(40) }],
+          payments: [{ paidAt: ilYA(40), amountCents: 40_000 }],
         },
       },
     ]);

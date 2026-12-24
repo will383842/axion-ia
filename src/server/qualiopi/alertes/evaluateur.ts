@@ -123,9 +123,8 @@ import {
   DELAI_SESSION_NON_FACTUREE_JOURS,
 } from "@/server/qualiopi/financements/facture-auto-regles";
 import {
-  factureEteinteParAvoir,
+  resteReclamableCents,
   factureVivante,
-  ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
 import type { AlerteNiveau } from "../../../../prisma/generated/client";
 import { regleAdaptationReponseNonConsignee } from "./regle-adaptation-reponse";
@@ -2336,17 +2335,6 @@ const SELECT_AVOIRS_ACTIFS = {
   where: { statut: { not: "annulee" } },
   select: SELECT_MONTANTS,
 } as const;
-
-/** Reste à payer = TTC − paiements − avoirs ; 0 pour une facture éteinte par avoir. */
-function resteReclamableCents(
-  f: Parameters<typeof factureEteinteParAvoir>[0] & {
-    payments: ReadonlyArray<{ amountCents: number }>;
-  },
-): number {
-  if (factureEteinteParAvoir(f)) return 0;
-  const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
-  return f.avoirs.reduce((acc, a) => acc + ttcCents(a), ttcCents(f)) - encaisse;
-}
 
 /**
  * R15 bis — Facture émise SANS date d'échéance (filet de sécurité).
