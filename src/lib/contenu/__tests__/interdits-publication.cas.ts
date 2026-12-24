@@ -87,6 +87,10 @@ export const CAS_BLOQUANTS: ReadonlyArray<readonly [CodeInterdit, string]> = [
   ["tva-non-facturee", "TVA non applicable, article 293 B du CGI."],
   ["texte-admin", "Section indisponible pour le moment."],
   ["texte-admin", "Lorem ipsum dolor sit amet."],
+];
+
+/** Bloquées seulement avec `CONTENU_STAT_AXION_ELARGI=true` (ou déjà par le motif d'origine). */
+export const CAS_BLOQUANTS_ELARGI: ReadonlyArray<readonly [CodeInterdit, string]> = [
   [
     "stat-axion",
     "Le taux de satisfaction de nos formations est de 4,8/5, mesuré par questionnaire post-formation.",
@@ -167,8 +171,12 @@ export const CAS_BLOQUANTS: ReadonlyArray<readonly [CodeInterdit, string]> = [
   ],
   ["stat-axion", "Axion-IA constate une baisse de 40 % des non-conformités majeures par audit."],
   ["stat-axion", "Nos clients obtiennent un ROI de 3,5x en moyenne."],
-  ["stat-axion", "73 % des formations que nous animons débouchent sur un projet."],
-  ["stat-axion", "Chez nos clients, les pannes sont réduites de 35 à 55 %."],
+];
+
+/** Plus attrapées depuis que « nos clients » exige un verbe de résultat : limite connue. */
+export const CAS_NON_ATTRAPES: ReadonlyArray<string> = [
+  "73 % des formations que nous animons débouchent sur un projet.",
+  "Chez nos clients, les pannes sont réduites de 35 à 55 %.",
 ];
 
 /** Phrases saines qui doivent passer (liste minimale du plan, section 4.3 et plus). */
@@ -253,6 +261,24 @@ export const CAS_SAINS: ReadonlyArray<string> = [
   "Nos clients sont des TPE et PME de toute la France.",
   "Selon notre expérience, un atelier de 3 heures suffit pour démarrer.",
   "Désigner un référent IA dans l'équipe aide à garder les nouveaux réflexes après la formation.",
+  "Nos clients peuvent payer en 3 fois.",
+  "Nos clients paient 30 % à la commande.",
+  "Un taux de TVA de 20 % s'applique, nos clients le récupèrent.",
+  "La journée coûte 1 490 € HT (Axion-IA.com).",
+  "Selon Axion-IA.com, 3 étapes suffisent pour démarrer.",
+  "En 2026, l'IA change le travail des PME (Axion-IA.com).",
+  "Nos données sont chiffrées à 100 % et hébergées en France.",
+  "Nos mesures de sécurité couvrent 100 % des échanges.",
+  "Notre suivi comprend une visite de 2 heures.",
+  "Notre suivi se fait en 3 points : usage, qualité, sécurité.",
+  "Prévoyez 2 à 4 heures par semaine pour piloter le projet.",
+  "Nos clients nous demandent souvent pourquoi 68 % des PME hésitent selon France Num.",
+  "Nos chiffres viennent de l'Insee : 10 % des entreprises utilisent l'IA.",
+  "Selon Gartner, 80 % des données internes restent inexploitées.",
+  "Selon le BCG, 89 % des entreprises qui réussissent ont un référent IA.",
+  "Selon Microsoft, 68 % des équipes utilisent déjà l'IA générative au travail.",
+  "Selon Deloitte, les outils font gagner 2 à 4 heures par semaine aux salariés.",
+  "Selon l'Insee, le taux de satisfaction des salariés atteint 4,2 sur 5.",
 ];
 
 /** Retire les accents (comme le ferait un texte saisi sans accents). */
