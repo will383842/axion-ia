@@ -383,6 +383,12 @@ export const env = createEnv({
     // (c'est lui qui relève) ; l'app ne lit que ZOHO_MAIL_DC, pour le lien
     // « Ouvrir dans Zoho » de la fiche. Lues par `process.env` dans le worker,
     // qui ne charge pas ce module.
+    // O12 : boîte Zoho DÉDIÉE aux messages de la Search Console (autre compte, autre jeton que contact@),
+    // lue par le WORKER seulement. Portées de lecture seules. Facultatives : absentes = rien n'est lu.
+    GSC_BOITE_ZOHO_CLIENT_ID: z.string().optional(),
+    GSC_BOITE_ZOHO_CLIENT_SECRET: z.string().optional(),
+    GSC_BOITE_ZOHO_REFRESH_TOKEN: z.string().optional(),
+    GSC_BOITE_ZOHO_ACCOUNT_ID: z.string().optional(),
     ZOHO_MAIL_CLIENT_ID: z.string().optional(),
     ZOHO_MAIL_CLIENT_SECRET: z.string().optional(),
     ZOHO_MAIL_REFRESH_TOKEN: z.string().optional(),
@@ -1005,6 +1011,10 @@ export const env = createEnv({
     CALENDLY_WEBHOOK_SIGNING_KEY: process.env.CALENDLY_WEBHOOK_SIGNING_KEY,
     CALENDLY_APPORTEUR_URL: process.env.CALENDLY_APPORTEUR_URL,
     CALENDLY_FORMATEUR_URL: process.env.CALENDLY_FORMATEUR_URL,
+    GSC_BOITE_ZOHO_CLIENT_ID: process.env.GSC_BOITE_ZOHO_CLIENT_ID,
+    GSC_BOITE_ZOHO_CLIENT_SECRET: process.env.GSC_BOITE_ZOHO_CLIENT_SECRET,
+    GSC_BOITE_ZOHO_REFRESH_TOKEN: process.env.GSC_BOITE_ZOHO_REFRESH_TOKEN,
+    GSC_BOITE_ZOHO_ACCOUNT_ID: process.env.GSC_BOITE_ZOHO_ACCOUNT_ID,
     ZOHO_MAIL_CLIENT_ID: process.env.ZOHO_MAIL_CLIENT_ID,
     ZOHO_MAIL_CLIENT_SECRET: process.env.ZOHO_MAIL_CLIENT_SECRET,
     ZOHO_MAIL_REFRESH_TOKEN: process.env.ZOHO_MAIL_REFRESH_TOKEN,

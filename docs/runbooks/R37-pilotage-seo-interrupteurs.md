@@ -62,6 +62,7 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `SEO_JOURNAL_DEPLOIEMENTS_ENABLED`      | **site**   | Journal en base des mises en ligne : écrit par le site (route `deploy-notify`) ; le worker le relit sans interrupteur                                                                                                                                                                                                                            | Mesure                                                                  | Table du journal migrée                                                                                                                                                                     | À chaque mise en ligne                                         |
 | `GSC_HORAIRE_ENABLED`                   | worker     | Affichages et clics Search Console heure par heure (3 jours)                                                                                                                                                                                                                                                                                     | Mesure                                                                  | Code : `seo/p-gsc-4` ; accès Search Console                                                                                                                                                 | Toutes les 3 h, minute 13                                      |
 | `SEO_GSC_IA_GENERATIVE_ENABLED`         | worker     | Performances dans l'IA générative de Google (28 jours : par jour, page, requête), onglet « IA et Bing »                                                                                                                                                                                                                                          | Mesure                                                                  | Code : `seo/p-gsc-2-ia-generative` ; accès Search Console                                                                                                                                   | Tous les jours 07 h 42                                         |
+| `SEO_EMAILS_GSC_ENABLED`                | worker     | Boîte Zoho dédiée aux messages de la Search Console : action manuelle ou problème de sécurité = une alerte Telegram grave par message (sans `SEO_ALERTES_TELEGRAM_ENABLED`) ; rien n'est modifié ni corrigé                                                                                                                                      | Alerte (lecture seule)                                                  | Section « Boîte Search Console » plus bas : boîte, transfert, trois identifiants                                                                                                            | Toutes les heures, minute 33                                   |
 | `GSC_APPARENCES_ARCHIVE_ENABLED`        | les-deux   | Archive des résultats enrichis par jour et par type, et son bloc à l'écran                                                                                                                                                                                                                                                                       | Mesure                                                                  | Code : `seo/p-mesure-2` ; `GSC_APPARENCES_ENABLED` ; accès Search Console                                                                                                                   | Tous les jours 07 h 27                                         |
 | `GSC_APPARENCES_ALERTE_ENABLED`         | worker     | Alerte : baisse ou chute à zéro d'un type de résultat enrichi                                                                                                                                                                                                                                                                                    | Alerte                                                                  | Code : `seo/p-mesure-2` ; `GSC_APPARENCES_ARCHIVE_ENABLED` ; `CONTENT_PILOTAGE_ALERTES`                                                                                                     | Avec la tâche des alertes                                      |
 | `GSC_APPARENCES_ALERTE_FRAICHE_ENABLED` | worker     | L'alerte ci-dessus lit aussi les jours récents complets (chute vue en 24-48 h)                                                                                                                                                                                                                                                                   | Alerte                                                                  | `GSC_APPARENCES_ALERTE_ENABLED`                                                                                                                                                             | Avec la tâche des alertes                                      |
@@ -345,6 +346,31 @@ transaction. Même plafond (20 par jour, redirections comprises). Le bouton « F
 - **Avant d'éteindre `SEO_REDIRECTIONS_ENABLED`, annuler les fusions** : éteint, les anciennes adresses
   affichent « Ressource retirée ».
 
+## Boîte Search Console (`SEO_EMAILS_GSC_ENABLED`, worker)
+
+Google n'offre aucune API pour les actions manuelles et les problèmes de sécurité : il écrit un e-mail.
+
+1. Créer un **compte** Zoho Mail dédié (centre de données « eu »), pas un alias ni un dossier de contact@.
+2. Dans la messagerie du propriétaire de la Search Console, poser un transfert **automatique** des messages
+   de `sc-noreply@google.com` vers cette boîte. Un transfert à la main crée un nouveau message : refusé.
+3. Connecté à la boîte dédiée, créer un « Self Client » sur api-console.zoho.eu avec les seules portées
+   `ZohoMail.messages.READ,ZohoMail.folders.READ,ZohoMail.accounts.READ`.
+4. Poser dans Coolify, sur le **worker** : `GSC_BOITE_ZOHO_CLIENT_ID`, `GSC_BOITE_ZOHO_CLIENT_SECRET`,
+   `GSC_BOITE_ZOHO_REFRESH_TOKEN` (et `GSC_BOITE_ZOHO_ACCOUNT_ID`, facultatif). Ne jamais réutiliser les
+   valeurs de `ZOHO_MAIL_*` : même jeton ou même compte = « boite_non_dediee », rien n'est lu.
+5. Allumer, puis attendre un vrai message de la Search Console et lire le journal du worker
+   (`emails-gsc`) : « de Google vérifié(s) » doit passer à 1. **Avant ce premier message vérifié, ne pas
+   compter sur cette alerte** ; garder le contrôle mensuel dans le navigateur.
+
+**Ce qui est prouvé** : le serveur Zoho a vérifié la signature de `google.com` (DKIM ou DMARC). Elle tient
+après un transfert automatique qui ne modifie pas le message. **Ce qui ne l'est pas** : le site ne recalcule
+pas la signature, et un vrai message de Google peut concerner un autre site (l'alerte le dit alors).
+
+Avis techniques, sans gravité : expéditeur Google non vérifié (un par mois au plus) ; boîte illisible depuis
+plus de 24 h (un par panne). Motifs de saut : `eteint`, `identifiants_absents`, `boite_non_dediee`,
+`boite_refusee` (jeton révoqué), `boite_injoignable`, `reponse_trop_grosse`, `etat_illisible`,
+`ecriture_impossible`.
+
 ## Essai sur les articles explorés (`SEO_EXPLOREES_ENABLED`, site)
 
 Avant d'allumer : l'inspection quotidienne doit écrire des lignes dans `gsc_inspections` (sinon aucun
@@ -483,6 +509,7 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `SITEMAP_LASTMOD_REEL_ENABLED`          | `false` sur le site. Les plans reprennent les dates actuelles à la régénération (24 h au plus) ; la table des empreintes n'est pas touchée.                                                           |
 | `SEO_ENRICHIS_ARCHIVE_ENABLED`          | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
 | `SEO_GSC_IA_GENERATIVE_ENABLED`         | `false` sur le worker. La tâche saute au passage suivant ; le dernier relevé reste dans les réglages, sans effet sur le site.                                                                         |
+| `SEO_EMAILS_GSC_ENABLED`                | `false` sur le worker. Plus aucune lecture de la boîte ; les alertes déjà parties ne se rappellent pas.                                                                                               |
 | `SEO_RAPPORT_MENSUEL_ENABLED`           | `false` sur le worker. Plus aucun envoi ; les e-mails déjà partis ne se rappellent pas.                                                                                                               |
 | `BING_MEDECIN_ENABLED`                  | `false` sur le worker. Plus aucune demande à Bing ni constat ; les demandes déjà envoyées ne se rappellent pas.                                                                                       |
 | `SEO_SERIES_DATEES_ENABLED`             | `false` sur le worker. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                            |
