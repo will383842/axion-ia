@@ -184,9 +184,31 @@ async function annulerParDefaut(
   prisma: BaseMesure,
   modificationId: string,
 ): Promise<ResultatRetour> {
-  return prisma.$transaction((tx) =>
-    annulerModification(tx as unknown as TxAnnulation, modificationId, DECIDE_PAR_MESURE),
-  );
+  return prisma.$transaction(async (tx) => {
+    // Verrouille la ligne et la relit : fermée entre-temps par une fusion, son texte n'est pas rendu.
+    const ouverte = await tx.seoModification.updateMany({
+      where: { id: modificationId, verdict: null },
+      data: { groupe: "traite" },
+    });
+    if (ouverte.count !== 1) return { ok: false, motif: "deja_fermee" } as const;
+    return annulerModification(tx as unknown as TxAnnulation, modificationId, DECIDE_PAR_MESURE);
+  });
+}
+
+/**
+ * Écrit un relevé seulement si la mesure est encore ouverte (`verdict` vide). Une fusion d'article a pu la
+ * fermer depuis sa lecture : sa fermeture n'est jamais écrasée.
+ */
+async function ecrireReleve(
+  prisma: BaseMesure,
+  id: string,
+  data: Parameters<BaseMesure["seoModification"]["update"]>[0]["data"],
+): Promise<void> {
+  try {
+    await prisma.seoModification.update({ where: { id, verdict: null }, data });
+  } catch (e) {
+    if ((e as { code?: unknown } | null)?.code !== "P2025") throw e;
+  }
 }
 
 async function reexplorationParDefaut(
@@ -333,14 +355,11 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
             final: true,
             reexploreeLe: null,
           };
-          await prisma.seoModification.update({
-            where: { id: m.id },
-            data: {
-              mesureApres: stocke as never,
-              verdict: NON_REEXPLOREE,
-              indicateur: "clics",
-              pool: typePageDepuisChemin(chemin),
-            },
+          await ecrireReleve(prisma, m.id, {
+            mesureApres: stocke as never,
+            verdict: NON_REEXPLOREE,
+            indicateur: "clics",
+            pool: typePageDepuisChemin(chemin),
           });
         }
         continue;
@@ -473,14 +492,11 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
       ...(chiffre ? { verificateur: chiffre } : {}),
       ...(reexploreeLe ? { reexploreeLe: reexploreeLe.toISOString() } : {}),
     };
-    await prisma.seoModification.update({
-      where: { id: m.id },
-      data: {
-        mesureApres: stocke as never,
-        ...(nonAnnulable && retour === RAISON_A_REVENIR ? { raison: RAISON_A_REVENIR } : {}),
-        temoinGele: { chemins: stockeAvant.temoins.map((t) => t.chemin) },
-        ...(final ? { verdict: v, indicateur: "clics", pool: typePageDepuisChemin(chemin) } : {}),
-      },
+    await ecrireReleve(prisma, m.id, {
+      mesureApres: stocke as never,
+      ...(nonAnnulable && retour === RAISON_A_REVENIR ? { raison: RAISON_A_REVENIR } : {}),
+      temoinGele: { chemins: stockeAvant.temoins.map((t) => t.chemin) },
+      ...(final ? { verdict: v, indicateur: "clics", pool: typePageDepuisChemin(chemin) } : {}),
     });
   }
 

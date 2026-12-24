@@ -11,6 +11,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
 import { listerRedirectionsServies } from "@/server/seo-redirections/liste";
+import { tacheMesureEffets } from "@/server/seo-pilotage/actions/mesure-tache";
 import {
   annulerRedirection,
   fusionnerArticle,
@@ -179,6 +180,51 @@ describe.skipIf(!URL_BASE)("fusion d'article (Postgres)", () => {
     expect(await db.seoModification.findFirst({ where: { url: CIBLE } })).toMatchObject({
       recette: "fusion_article",
       indicateur: "clics",
+    });
+  });
+
+  it("mesure du worker à la seconde de la fusion : la fermeture n'est jamais écrasée", async () => {
+    const m = await db.seoModification.create({
+      data: {
+        cibleType: "article",
+        cibleId: id,
+        url: SOURCE,
+        champ: "metaTitle",
+        etat: "appliquee",
+        origine: "test",
+        appliqueeLe: new Date(T.getTime() - 40 * 864e5),
+      },
+    });
+    let relacher = (): void => {};
+    let prete = (): void => {};
+    const attente = new Promise<void>((r) => (relacher = r));
+    const fermee = new Promise<void>((r) => (prete = r));
+    // Le worker a déjà lu la ligne (ouverte) quand la fusion la ferme, sans avoir encore validé.
+    let fusion: Promise<unknown> = Promise.resolve();
+    const worker = tacheMesureEffets({
+      prisma: db,
+      maintenant: () => T,
+      cheminsRegistre: [],
+      env: {},
+      reexploration: async (_c, depuis) => {
+        fusion = db.$transaction(async (tx) => {
+          await tx.seoModification.update({
+            where: { id: m.id },
+            data: { verdict: "non_concluant", mesureApres: { final: true, fermee: "fusion" } },
+          });
+          prete();
+          await attente;
+        });
+        await fermee;
+        setTimeout(relacher, 500); // l'écriture du worker attend le verrou, puis relit la condition
+        return depuis;
+      },
+    });
+    expect((await worker).issue).toBe("fait");
+    await fusion;
+    expect(await db.seoModification.findUniqueOrThrow({ where: { id: m.id } })).toMatchObject({
+      verdict: "non_concluant",
+      mesureApres: { final: true, fermee: "fusion" },
     });
   });
 
