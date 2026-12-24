@@ -23,6 +23,9 @@ import { describe, expect, it } from "vitest";
 const RACINE = process.cwd();
 const WORKFLOW = readFileSync(join(RACINE, ".github", "workflows", "deploy-coolify.yml"), "utf8");
 
+const GROUPE_BUILD =
+  "build-${{ github.workflow }}-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' && inputs.relance != true) && '-manuel' || '' }}";
+
 // 2026-12-13 : la mise en ligne repart sur `push` (main), avec un filet `schedule` et le
 // lancement manuel — cf. `deploiement-a-heures-fixes.spec.ts`. Les fusions sont groupées par
 // `precheck` (un seul déploiement à la fois), donc une retouche de `extensions/**` ne coûte pas
@@ -44,17 +47,36 @@ describe("⛔ les chemins de l'extension ne déclenchent pas de mise en ligne", 
   });
 
   it("la concurrence scindée du déploiement est inchangée", () => {
-    // Build : annulable par groupe, mais `precheck` ne laisse jamais deux builds se chevaucher.
+    // Build : un seul à la fois par groupe, JAMAIS tué en cours (2026-12-22 : un push ne saute
+    // plus dans `precheck`, c'est donc le groupe qui protège le build en vol).
     // Deploy : sérialisé, jamais annulé (correctif P0-01). Inchangé.
     const blocs = [
       ...WORKFLOW.matchAll(
         /\n\s+concurrency:\s*\n\s+group:\s*([^\n]+)\n\s+cancel-in-progress:\s*(\w+)/g,
       ),
     ].map((m) => [m[1]?.trim(), m[2]]);
-    expect(blocs).toContainEqual(["build-${{ github.workflow }}-${{ github.ref }}", "true"]);
+    expect(blocs).toContainEqual([GROUPE_BUILD, "false"]);
+    expect(blocs.filter(([g, c]) => g?.startsWith("build-") && c === "true")).toEqual([]);
     expect(blocs).toContainEqual(["deploy-coolify", "false"]);
     // Aucun groupe `deploy-coolify` annulable nulle part.
     expect(blocs.filter(([g, c]) => g === "deploy-coolify" && c === "true")).toEqual([]);
+  });
+
+  it("un lancement manuel a son groupe de build : une fusion ne l'évince pas", () => {
+    // GitHub ne garde qu'UN job en attente par groupe : partagé avec les fusions, le manuel
+    // (le seul qui passe prod muette) serait annulé en silence par la fusion suivante.
+    const suffixe = /\$\{\{ \(([^}]+)\) && '-manuel' \|\| '' \}\}$/.exec(GROUPE_BUILD)?.[1] ?? "";
+    expect(suffixe).not.toBe("");
+    const manuel = new Function("github", "inputs", `return ${suffixe};`) as (
+      g: { event_name: string },
+      i: { relance?: boolean },
+    ) => boolean;
+    expect(manuel({ event_name: "workflow_dispatch" }, { relance: false })).toBe(true);
+    // La relance automatique reste dans la file des fusions.
+    expect(manuel({ event_name: "workflow_dispatch" }, { relance: true })).toBe(false);
+    expect(manuel({ event_name: "push" }, {})).toBe(false);
+    expect(manuel({ event_name: "schedule" }, {})).toBe(false);
+    expect(WORKFLOW).toContain(`group: ${GROUPE_BUILD}\n`);
   });
 
   it("l'image Docker n'embarque pas l'extension", () => {
