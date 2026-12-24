@@ -391,9 +391,9 @@ export function PanelIaBloc({ donnees }: { readonly donnees: PanelIaEcran | null
         <p className="admin-meta-block">
           Indicateur approché : les questions passent par l&apos;accès technique de chaque IA, pas
           par son application grand public. Sur les 90 derniers jours, pour la liste de questions en
-          cours. L&apos;intervalle est à 95 % ; la même question revient jusqu&apos;à trois fois par
-          mois, donc il est en réalité un peu plus large. Comparer d&apos;un trimestre à
-          l&apos;autre, pas d&apos;une semaine à l&apos;autre.
+          cours. La même question revient jusqu&apos;à trois fois par mois : l&apos;intervalle réel
+          est un peu plus large que celui affiché. Comparer d&apos;un trimestre à l&apos;autre, pas
+          d&apos;une semaine à l&apos;autre.
         </p>
         {donnees.etat === "vide" ? (
           <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
