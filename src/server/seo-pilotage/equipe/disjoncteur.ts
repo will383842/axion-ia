@@ -4,6 +4,7 @@
  *
  * Il se déclenche quand, depuis le dernier réarmement :
  *   - au moins 2 modifications « nuisibles » (dégradation confirmée à J+28) en 31 jours glissants ;
+ *     les pages du registre des recettes corrigées ensemble (même PR, même cause) en font UNE ;
  *   - OU 1 retour arrière automatique raté sur la même période ;
  *   - OU une dépense comptée STRICTEMENT au-delà d'un plafond (jour, semaine, mois) ;
  *   - OU un doute : état, journal ou registre de dépense illisible (échec FERMÉ).
@@ -22,6 +23,7 @@
  * plafond redéclenche aussitôt.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { TYPE_PAGE_CORRIGEE } from "../actions/types-mesures";
 import { estTableAbsente } from "../interrupteur";
 import { lireCumuls } from "./depense/cumuls";
 import { enDixMilliemes, type Cumuls } from "./depense/decider";
@@ -67,27 +69,49 @@ export function dateRearmement(
   return Number.isNaN(d.getTime()) || d.getTime() > maintenant.getTime() ? null : d;
 }
 
+export interface LigneNuisible {
+  readonly mesureApres: unknown;
+  readonly cibleType?: string;
+  readonly prNumero?: number | null;
+  readonly recette?: string | null;
+}
+
+/**
+ * Nombre de modifications ratées. Une correction du registre des recettes (PR + cause) écrit une ligne
+ * par page : elle compte une fois. Tout le reste compte ligne par ligne, correction inconnue comprise.
+ */
+function compterNuisibles(lignes: ReadonlyArray<LigneNuisible>): number {
+  const corrections = new Set<string>();
+  let seules = 0;
+  for (const l of lignes) {
+    if (l.cibleType === TYPE_PAGE_CORRIGEE && l.prNumero && l.recette)
+      corrections.add(`${l.prNumero}|${l.recette}`);
+    else seules += 1;
+  }
+  return seules + corrections.size;
+}
+
 /** Décision PURE sur les verdicts nuisibles (`mesure_apres`) et les dépenses. */
 export function evaluer(e: {
-  readonly nuisibles: ReadonlyArray<unknown>;
+  readonly nuisibles: ReadonlyArray<LigneNuisible>;
   readonly cumuls: Pick<Cumuls, "jour" | "semaine" | "mois">;
   readonly plafonds: PlafondsEquipe | null;
   readonly rearmeLe: Date | null;
   readonly maintenant: Date;
 }): RaisonRetenue | null {
   const debut = e.maintenant.getTime() - FENETRE_JOURS * MS_JOUR;
-  const retenus = e.nuisibles.filter((v) => {
+  const retenus = e.nuisibles.filter(({ mesureApres: v }) => {
     const t = Date.parse(String((v as { mesureeLe?: unknown } | null)?.mesureeLe ?? ""));
     // Verdict sans date (écrit avant ce module) : compté, sauf si le dirigeant a réarmé depuis.
     if (Number.isNaN(t)) return e.rearmeLe === null;
     return t >= debut && (e.rearmeLe === null || t > e.rearmeLe.getTime());
   });
-  const rate = retenus.some((v) => {
+  const rate = retenus.some(({ mesureApres: v }) => {
     const retour = (v as { retour?: unknown } | null)?.retour;
     return retour !== undefined && !RETOURS_SANS_ECHEC.includes(retour);
   });
   if (rate) return "retour_rate";
-  if (retenus.length >= SEUIL_NUISIBLES) return "nuisibles";
+  if (compterNuisibles(retenus) >= SEUIL_NUISIBLES) return "nuisibles";
   const p = e.plafonds;
   if (
     p &&
@@ -141,12 +165,12 @@ export async function lireDisjoncteur(d: DepsDisjoncteur): Promise<EtatDisjoncte
           { mesureApres: { path: ["verdict"], equals: "degradation_confirmee" } },
         ],
       },
-      select: { mesureApres: true },
+      select: { mesureApres: true, cibleType: true, prNumero: true, recette: true },
     });
     // Seuls jour, semaine et mois servent ici : le contexte de passage ne désigne aucune ligne.
     const cumuls = await lireCumuls(d.prisma, { semaine: "", mode: "", runId: null }, maintenant);
     raison = evaluer({
-      nuisibles: lignes.map((l) => l.mesureApres),
+      nuisibles: lignes,
       cumuls,
       plafonds: d.plafonds === undefined ? plafondsEquipe() : d.plafonds,
       rearmeLe,

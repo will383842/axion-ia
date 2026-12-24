@@ -55,6 +55,7 @@ interface Suivi {
   empreinteRefusee: string | null;
   refuseLe: Date | null;
   dernierEssaiLe: Date | null;
+  dernierCode: string | null;
 }
 
 const SELECT_SUIVI = {
@@ -65,6 +66,7 @@ const SELECT_SUIVI = {
   empreinteRefusee: true,
   refuseLe: true,
   dernierEssaiLe: true,
+  dernierCode: true,
 } as const;
 
 interface AEnvoyer {
@@ -403,8 +405,13 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
         bilan.acquittes += 1;
         continue;
       }
+      // Un « ignoré » déjà acquis survit à un échec passager : déclarations et démentis le lisent.
+      const ignoreAcquis =
+        item.suivi?.refuseLe != null &&
+        item.suivi.dernierCode === "200_ignore" &&
+        (issue.genre === "canal" || issue.genre === "conflit");
       await noter(item.id, {
-        dernierCode: issue.code.slice(0, 32),
+        ...(ignoreAcquis ? {} : { dernierCode: issue.code.slice(0, 32) }),
         // Refusée (422) ou ignorée : la même photo n'est retentée qu'après 24 h.
         ...(issue.genre === "refus" || issue.genre === "ignore"
           ? { empreinteRefusee: item.empreinte, refuseLe: new Date() }
