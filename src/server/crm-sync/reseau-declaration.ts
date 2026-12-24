@@ -8,9 +8,11 @@
  * `emis_le` est écrit AVANT le premier essai et réutilisé ensuite : même contenu, même corps,
  * même clé d'idempotence.
  *
- * Ne part qu'une prise de contact dont l'e-mail est réellement parti depuis une heure. Juste avant
- * chaque envoi : la ligne est relue avec les mêmes filtres, puis réservée dans le suivi (deux
- * passages simultanés n'envoient qu'une fois).
+ * Ne part qu'une prise de contact dont l'e-mail est parti (accepté par le relais) depuis une heure,
+ * vers une adresse sans rebond dur. Juste avant chaque envoi : la ligne est relue avec les mêmes
+ * filtres, puis réservée dans le suivi. Deux passages qui ont lu le même suivi n'envoient qu'une
+ * fois ; sinon, ou après un essai sans réponse, le même corps peut repartir avec la même clé, que
+ * le CRM dédoublonne.
  *
  * Passe APRÈS la photo et l'effacement (`reseau-apporteur.ts`). Ne lève JAMAIS. Journal et
  * alertes : compteurs et codes seulement, jamais une valeur, un identifiant ni le secret.
@@ -21,6 +23,8 @@
 import { adresseEnOpposition } from "@/features/apporteurs-reseau/opposition-adresse";
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import {
+  adresseEnRebondDur,
+  lireAdressesEnRebondDur,
   idsPriseDeContactPartie,
   idsPriseDeContactRebondie,
 } from "@/features/apporteurs-reseau/rebonds";
@@ -48,6 +52,7 @@ export const BUDGET_DECLARATIONS_MS = 60_000;
 /** Temps laissé au rebond pour revenir avant que la personne ne soit déclarée. */
 export const DELAI_APRES_PRISE_DE_CONTACT_MS = 60 * 60 * 1000;
 const PAGE = 500;
+const MARQUE_EFFACEMENT = "[erased-rgpd-art17]";
 const NOUVEL_ESSAI_REFUS_MS = 24 * 60 * 60 * 1000;
 
 /** Liste fermée des `resultat` d'une déclaration. */
@@ -70,6 +75,8 @@ export interface BilanDeclarations {
   acquittes: number;
   refus: number;
   conflits: number;
+  /** 422 `apporteur_inactif` : attend un changement de statut, réessayé, sans alerte. */
+  inactifs: number;
   anomalies: number;
   /** Retenues seulement parce que la prise de contact n'est pas partie (depuis une heure). */
   enAttente: number;
@@ -122,7 +129,7 @@ interface Pret {
 
 type Issue =
   | { genre: "acquitte"; resultat: string }
-  | { genre: "refus" }
+  | { genre: "refus"; inactif: boolean }
   | { genre: "conflit" }
   | { genre: "canal"; code: string };
 
@@ -200,9 +207,14 @@ async function candidats(
     if (ouvertes.length > 0) {
       const ids = ouvertes.map((l) => l.id);
       const apporteurs = [...new Set(ouvertes.map((l) => l.apporteurId))];
-      // La photo de l'apporteur doit être connue du CRM, et non refusée depuis.
+      // La photo de l'apporteur doit être connue du CRM, et non refusée depuis. « Ignorée » n'est
+      // pas un refus : le CRM garde la fiche qu'il a déjà.
       const photos = await prisma.crmReseauSynchro.findMany({
-        where: { apporteurId: { in: apporteurs }, acquitteLe: { not: null }, refuseLe: null },
+        where: {
+          apporteurId: { in: apporteurs },
+          acquitteLe: { not: null },
+          OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
+        },
         select: { apporteurId: true },
       });
       const connus = new Set(photos.map((p) => p.apporteurId));
@@ -228,11 +240,12 @@ async function candidats(
       });
       const coordParId = new Map(coordonnees.map((c) => [c.presentationId, c]));
       const siretParId = new Map(etablissements.map((e) => [e.presentationId, e.siret]));
+      const nonParties: Ligne[] = [];
       for (const ligne of ouvertes) {
         if (!connus.has(ligne.apporteurId) || ecartes.has(ligne.apporteurId)) continue;
         if (rebonds.has(ligne.id) || !horsEssai.has(ligne.apporteurId)) continue;
         if (!parties.has(ligne.id)) {
-          if (bilan) bilan.enAttente += 1;
+          nonParties.push(ligne);
           continue;
         }
         file.push({
@@ -242,6 +255,7 @@ async function candidats(
           siret: siretParId.get(ligne.id) ?? null,
         });
       }
+      if (bilan) bilan.enAttente += await compterEnAttente(nonParties);
     }
     if (lignes.length < PAGE) break;
     apres = lignes[lignes.length - 1]!.id;
@@ -290,6 +304,40 @@ async function estOpposee(contenu: ContenuDeclaration): Promise<boolean> {
   }
 }
 
+/** Lecture des rebonds en échec : rien ne doit partir de ce passage. */
+class RebondsIllisibles extends Error {}
+
+async function lireRebonds<T>(lecture: () => Promise<T>): Promise<T> {
+  try {
+    return await lecture();
+  } catch {
+    throw new RebondsIllisibles();
+  }
+}
+
+/**
+ * Parmi les lignes dont la prise de contact n'est pas partie, celles qui l'attendent encore : ni
+ * effacées, ni vers une adresse morte. Une adresse indéchiffrable reste comptée (on ne sait pas).
+ */
+async function compterEnAttente(lignes: Ligne[]): Promise<number> {
+  const adresses: (string | null)[] = [];
+  for (const ligne of lignes) {
+    let email: string | null = null;
+    try {
+      email = decryptPii(ligne.personneEmail);
+    } catch {
+      email = null;
+    }
+    if (email?.includes(MARQUE_EFFACEMENT)) continue;
+    adresses.push(email?.trim().toLowerCase() || null);
+  }
+  const lisibles = adresses.filter((a): a is string => a !== null);
+  const mortes = await lireRebonds(() => lireAdressesEnRebondDur(lisibles));
+  return adresses.filter((a) => a === null || !mortes.has(a)).length;
+}
+
+const estEnRebondDur = (email: string) => lireRebonds(() => adresseEnRebondDur(email));
+
 /**
  * Juste avant l'envoi, sans rien écrire : la présentation est-elle toujours à envoyer, avec le
  * même corps ? Sinon le passage suivant la reprendra. Une lecture en échec lève.
@@ -302,6 +350,7 @@ async function toujoursAEnvoyer(pret: Pret, depuis: Date, maintenant: Date): Pro
   if (!contenu || "anomalie" in contenu || contenu.corpsJson !== pret.contenu.corpsJson) {
     return false;
   }
+  if (await estEnRebondDur(contenu.corps.contact.email)) return false;
   return !(await estOpposee(contenu));
 }
 
@@ -357,15 +406,27 @@ async function preparer(
     const emisLe = c.suivi?.emisLe ?? maintenant;
     const contenu = entree && instantaneDeclaration(entree, emisLe);
     if (!contenu || "anomalie" in contenu) {
-      bilan.anomalies += 1;
+      // Un effacement est définitif : noté au suivi, sans alerte (elle reviendrait chaque jour).
+      if (contenu?.anomalie.motif !== "effacee") bilan.anomalies += 1;
       await noterAnomalie(c, contenu ? contenu.anomalie.motif : "illisible");
       continue;
     }
+    if (await estEnRebondDur(contenu.corps.contact.email)) continue;
     if (!(await estOpposee(contenu))) {
       prets.push({ id: c.ligne.id, emisLe, contenu, suivi: c.suivi });
     }
   }
   return prets;
+}
+
+/** Ce canal nomme son code d'erreur `erreur`. Illisible : un refus ordinaire. */
+async function apporteurInactif(reponse: Response): Promise<boolean> {
+  try {
+    const lu = JSON.parse((await lireBorne(reponse)) ?? "") as { erreur?: unknown } | null;
+    return lu?.erreur === "apporteur_inactif";
+  } catch {
+    return false;
+  }
 }
 
 async function envoyer(config: ConfigReseau, contenu: ContenuDeclaration): Promise<Issue> {
@@ -388,8 +449,9 @@ async function envoyer(config: ConfigReseau, contenu: ContenuDeclaration): Promi
       body: contenu.corpsJson,
     });
     if (reponse.status !== 200) {
+      if (reponse.status === 422)
+        return { genre: "refus", inactif: await apporteurInactif(reponse) };
       await reponse.body?.cancel().catch(() => undefined);
-      if (reponse.status === 422) return { genre: "refus" };
       if (reponse.status === 409) return { genre: "conflit" };
       const code = STATUTS_CONNUS.includes(reponse.status) ? String(reponse.status) : "http_autre";
       return { genre: "canal", code };
@@ -424,6 +486,7 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
     acquittes: 0,
     refus: 0,
     conflits: 0,
+    inactifs: 0,
     anomalies: 0,
     enAttente: 0,
     arret: null,
@@ -466,7 +529,8 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
         bilan.acquittes += 1;
       } else if (issue.genre === "refus") {
         await noter(pret.id, { refuseLe: new Date(), resultat: null, dernierCode: "422" });
-        bilan.refus += 1;
+        if (issue.inactif) bilan.inactifs += 1;
+        else bilan.refus += 1;
       } else if (issue.genre === "conflit") {
         await noter(pret.id, { refuseLe: new Date(), resultat: null, dernierCode: "409" });
         bilan.conflits += 1;
@@ -483,6 +547,12 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
       bilan.arret = "oppositions_illisibles";
       console.error(`[crm-reseau] déclarations interrompues : ${bilan.arret}`);
       await alerterCanal("oppositions", bilan.arret);
+      return bilan;
+    }
+    if (e instanceof RebondsIllisibles) {
+      bilan.arret = "rebonds_illisibles";
+      console.error(`[crm-reseau] déclarations interrompues : ${bilan.arret}`);
+      await alerterCanal("rebonds", bilan.arret);
       return bilan;
     }
     const code = (e as { code?: unknown } | null)?.code;

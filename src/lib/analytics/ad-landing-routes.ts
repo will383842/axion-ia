@@ -97,6 +97,22 @@ export function isFinDeParcoursAppel(pathname: string | null | undefined): boole
 }
 
 /**
+ * Le widget des offres d'emploi, affiché dans un cadre (iframe) sur le site d'un tiers.
+ *
+ * Recette du 2026-12-24 : le bandeau de cookies couvrait le bas du widget, chez l'hôte. Ce visiteur n'est pas sur
+ * notre site : ni outil de mesure tiers, ni demande de consentement chez quelqu'un d'autre. L'outil qui fabrique le
+ * widget (`/carrieres/widget-builder`) est une page du site : il n'est PAS concerné.
+ */
+const WIDGETS_EMBARQUES_SEGMENTS = ["/carrieres/widget", "/careers/widget"] as const;
+
+/**
+ * True si le chemin est un widget affiché chez un tiers.
+ */
+export function isWidgetEmbarque(pathname: string | null | undefined): boolean {
+  return correspond(pathname, WIDGETS_EMBARQUES_SEGMENTS);
+}
+
+/**
  * 🔑 LA question que posent `Clarity`, `LinkedInInsight` et `CookieConsent`.
  *
  * Les trois DOIVENT lire la même fonction : si la bannière disparaissait sur
@@ -106,7 +122,7 @@ export function isFinDeParcoursAppel(pathname: string | null | undefined): boole
  * consentement pour rien.
  */
 export function isRouteSansScriptsTiers(pathname: string | null | undefined): boolean {
-  return isAdLandingRoute(pathname) || isFinDeParcoursAppel(pathname);
+  return isAdLandingRoute(pathname) || isFinDeParcoursAppel(pathname) || isWidgetEmbarque(pathname);
 }
 
 /**

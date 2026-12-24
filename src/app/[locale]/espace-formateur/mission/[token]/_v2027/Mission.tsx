@@ -96,6 +96,7 @@ export function Mission2027({
   /** Action serveur du message après délai, celle de la page actuelle. */
   actionApresDelai: React.ComponentProps<typeof MissionMessageApresDelai>["action"];
 }) {
+  const lieu = mission?.session.lieu ?? chiffree?.lieu ?? null;
   return (
     <CadrePage2027 cle="espace-formateur">
       <FeuillePage2027 cle="espace-formateur-a" />
@@ -136,7 +137,7 @@ export function Mission2027({
                 erreur, connectez-vous à votre espace : vos propositions en attente y figurent.
               </p>
               <Link href={FORMATEUR_CONNEXION_PATH} className="p27-btn">
-                Me connecter à mon espace
+                Me connecter
               </Link>
             </div>
           ) : (
@@ -153,16 +154,27 @@ export function Mission2027({
                     <strong>{mission.session.titreSession}</strong>
                   </Ligne>
                   <Ligne picto="calendrier" nom="Dates">
-                    Du {dateFmt.format(mission.session.dateDebut)}
-                    <br />
-                    au {dateFmt.format(mission.session.dateFin)}
+                    {/* Proposition chiffrée : SES journées, une par ligne (en co-animation, pas toutes celles de la session). */}
+                    {chiffree !== null ? (
+                      <ul>
+                        {chiffree.lignesJours.map((j) => (
+                          <li key={j}>{j}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <>
+                        Du {dateFmt.format(mission.session.dateDebut)}
+                        <br />
+                        au {dateFmt.format(mission.session.dateFin)}
+                      </>
+                    )}
                   </Ligne>
                   <Ligne picto="ecran" nom="Modalité">
                     {MODALITE_LABELS[mission.session.modalite] ?? mission.session.modalite}
                   </Ligne>
-                  {mission.session.lieu !== null ? (
+                  {lieu !== null ? (
                     <Ligne picto="lieu" nom="Lieu">
-                      {mission.session.lieu}
+                      {lieu}
                     </Ligne>
                   ) : null}
                   <Ligne picto="groupe" nom="Effectif">
@@ -177,11 +189,11 @@ export function Mission2027({
                     <PropositionSixLignes
                       proposition={chiffree}
                       echeance={mission.echeanceReponseAt}
+                      sansRappel
                     />
-                    {/* Le formulaire de réponse dit déjà cette phrase (refus libre, proposition ouverte) : pas deux fois. */}
-                    {refusLibre &&
-                    mission.statut === "en_attente" &&
-                    !mission.delaiDepasse ? null : (
+                    {/* Délai dépassé : plus rien à accepter ni à refuser. Refus libre : le formulaire dit déjà cette phrase. */}
+                    {mission.delaiDepasse ||
+                    (refusLibre && mission.statut === "en_attente") ? null : (
                       <p className="fm-liberte">{PHRASE_LIBERTE}</p>
                     )}
                   </div>
@@ -219,7 +231,7 @@ export function Mission2027({
                           {mission.statut === "acceptee" || mission.statut === "refusee"
                             ? SUITE_APRES_REPONSE[mission.statut].suite
                             : mission.delaiDepasse
-                              ? "La session a été libérée pour être confiée à quelqu'un d'autre. Nous ne l'avons peut-être pas encore fait."
+                              ? "La session peut être confiée à quelqu'un d'autre."
                               : "Pour revoir vos missions, connectez-vous à votre espace."}
                         </p>
                       )}

@@ -12,9 +12,9 @@
  * n'est jamais « 0 ».
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { estEchangeHorsClients } from "../../calendly/appel-apporteur";
-import { estAdresseDeTest } from "../../visio/adresses-de-test";
-import { statutFige } from "../../visio/figer-avant-purge";
+import { estEchangeHorsClients } from "../adaptateur/axion-server-calendly-appel-apporteur";
+import { estAdresseDeTest } from "../adaptateur/axion-server-visio-adresses-de-test";
+import { statutFige } from "../adaptateur/axion-server-visio-figer-avant-purge";
 import { CLE_INSTANTANE_SOURCES_SITE } from "../sources-site/tache";
 import { pagesArriveeDeLInstantane } from "../sources-site/plausible";
 import type { ResultatPagesArrivee } from "../sources-site/types";

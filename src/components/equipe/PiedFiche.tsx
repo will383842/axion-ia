@@ -59,7 +59,7 @@ export function PiedFiche({
         <div className="w">
           <span>
             <span>
-              <span className="nw">Axion-IA.com</span>, start-up française.
+              <span className="nw">Axion-IA.com</span>, entreprise française.
             </span>
           </span>
           <Link href="/mentions-legales">Mentions légales</Link>

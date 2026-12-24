@@ -43,6 +43,8 @@ function ligne(e: EntreeMeta) {
     etat: "appliquee",
     origine: ORIGINE_SEO_META,
     raison: `PR #${e.pr}`,
+    prNumero: e.pr,
+    indicateur: "clics",
     proposeeLe: jour,
     appliqueeLe: jour,
   };

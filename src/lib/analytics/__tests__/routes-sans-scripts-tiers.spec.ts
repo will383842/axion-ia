@@ -24,6 +24,7 @@ import {
   isAdLandingRoute,
   isFinDeParcoursAppel,
   isRouteSansScriptsTiers,
+  isWidgetEmbarque,
 } from "../ad-landing-routes";
 
 describe("isFinDeParcoursAppel", () => {
@@ -59,6 +60,26 @@ describe("isRouteSansScriptsTiers réunit les deux familles", () => {
     expect(isRouteSansScriptsTiers("/fr/appel/annuler")).toBe(true);
     expect(isAdLandingRoute("/fr/appel/annuler")).toBe(false);
     expect(isRouteSansScriptsTiers("/fr/appel")).toBe(false);
+  });
+});
+
+describe("widget des offres d'emploi, affiché chez un tiers", () => {
+  it.each(["/fr/carrieres/widget", "/fr/carrieres/widget/", "/en/careers/widget"])(
+    "%s : ni script tiers ni bandeau",
+    (p) => {
+      expect(isWidgetEmbarque(p)).toBe(true);
+      expect(isRouteSansScriptsTiers(p)).toBe(true);
+    },
+  );
+
+  it.each([
+    "/fr/carrieres",
+    "/fr/carrieres/widget-builder",
+    "/fr/carrieres/widget-offre",
+    "/fr/carrieres/monteur-video",
+    null,
+  ])("%s reste une page du site : rien ne change", (p) => {
+    expect(isRouteSansScriptsTiers(p)).toBe(false);
   });
 });
 

@@ -233,11 +233,17 @@ export const env = createEnv({
     CRM_RESEAU_URL: z.string().optional(),
     CRM_RESEAU_KID: z.string().optional(),
     CRM_RESEAU_SECRET: z.string().optional(),
+    // Lien « Voir dans le CRM Pro » de la fiche apporteur : origine https seule, contrôlée à
+    // l'usage (`crm-sync/lien-crm.ts`). Vide : aucun lien.
+    CRM_RESEAU_LIEN_BASE_URL: z.string().optional(),
     // Déclarations d'entreprise vers le CRM : ÉTEINT par défaut (exige aussi les deux drapeaux
     // ci-dessus). La date est contrôlée à l'usage (`dateDeclarationsDepuis`).
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_RESEAU_DECLARATIONS_DEPUIS: z.string().optional(),
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: z.enum(["true", "false"]).optional(),
+    // Démentis de présentation vers le CRM : ÉTEINT par défaut (exige aussi les drapeaux maître,
+    // réseau et déclarations).
+    CRM_SYNC_RESEAU_DEMENTIS_ENABLED: z.enum(["true", "false"]).optional(),
     // Base unique du chatbot (V3-3) : ÉTEINT par défaut, seule la valeur exacte "true" l'allume.
     CHATBOT_KB_UNIFIED: z.enum(["true", "false"]).optional(),
     // Couche « Méthode » (ADR 0076) : ÉTEINTE par défaut, seule la valeur exacte "true"
@@ -978,9 +984,11 @@ export const env = createEnv({
     CRM_RESEAU_URL: process.env.CRM_RESEAU_URL,
     CRM_RESEAU_KID: process.env.CRM_RESEAU_KID,
     CRM_RESEAU_SECRET: process.env.CRM_RESEAU_SECRET,
+    CRM_RESEAU_LIEN_BASE_URL: process.env.CRM_RESEAU_LIEN_BASE_URL,
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED,
     CRM_RESEAU_DECLARATIONS_DEPUIS: process.env.CRM_RESEAU_DECLARATIONS_DEPUIS,
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,
+    CRM_SYNC_RESEAU_DEMENTIS_ENABLED: process.env.CRM_SYNC_RESEAU_DEMENTIS_ENABLED,
     CRM_SYNC_EXCLUSIONS_SHA256: process.env.CRM_SYNC_EXCLUSIONS_SHA256,
     CRM_SYNC_URL: process.env.CRM_SYNC_URL,
     SITE_SYNC_HMAC_SECRET: process.env.SITE_SYNC_HMAC_SECRET,

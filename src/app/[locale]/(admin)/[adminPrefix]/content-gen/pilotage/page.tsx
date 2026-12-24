@@ -10,6 +10,11 @@ import {
   articlesVilleActif,
   chargerArticlesVille,
 } from "@/server/seo-pilotage/articles-ville/releve";
+import { majArticlesActive } from "@/server/content-gen/quality/file-maj-articles";
+import { communesDuSite } from "@/server/seo-pilotage/explorees/communes";
+import { chargerEssai } from "@/server/seo-pilotage/explorees/lecture";
+import { chargerExplorees, exploreesActif } from "@/server/seo-pilotage/explorees/releve";
+import { redirectionsSeoActives } from "@/lib/seo/redirections-regles";
 import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
@@ -43,6 +48,7 @@ import {
   libelleMarque,
 } from "@/server/seo-pilotage/opportunites/marque-affichage";
 import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { lirePsiBureau, lireReleveSondes } from "@/server/seo-pilotage/lecture-unique/sondes";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import {
   CLE_CONFIG_SOUS_DOMAINES,
@@ -204,12 +210,23 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   if (ouvert === "google" && modele.etat === "actif" && articlesVilleActif()) {
     articlesVille = "a-calculer";
     if (sp.releve === "villes") {
-      const { VILLES_CORE } = await import("@/content/villes/core");
-      const communes = new Map(
-        VILLES_CORE.map((v) => [v.slug, { nom: v.nameFr, region: v.region }]),
-      );
-      articlesVille = (await chargerArticlesVille(prisma, process.env, communes)) ?? null;
+      articlesVille =
+        (await chargerArticlesVille(prisma, process.env, await communesDuSite())) ?? null;
     }
+  }
+  // O8 : `undefined` tant que `SEO_EXPLOREES_ENABLED` est éteint ; le relevé se calcule au clic seulement.
+  let explorees: React.ComponentProps<typeof PilotageV2>["explorees"];
+  if (ouvert === "equipe" && modele.etat === "actif" && exploreesActif()) {
+    const quand = new Date();
+    explorees = {
+      essai: (await chargerEssai(prisma, process.env, quand)) ?? null,
+      releve:
+        sp.releve === "explorees"
+          ? ((await chargerExplorees(prisma, process.env, await communesDuSite(), quand)) ?? null)
+          : "a-calculer",
+      redirectionsActives: redirectionsSeoActives(),
+      iaActive: majArticlesActive(),
+    };
   }
   // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
   const requeteProspect =
@@ -253,6 +270,9 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ? await lireControlesCi().catch(() => null)
       : undefined;
   const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
+  const releveSondes = ouvert === "exploration" ? await lireReleveSondes(prisma) : undefined;
+  const psiBureau =
+    ouvert === "sante" && modele.etat === "actif" ? await lirePsiBureau(prisma) : undefined;
   const plansDuSite = ouvert === "exploration" ? await lirePlansDuSite(prisma) : undefined;
   // R17 : sous-domaines, réservés aux administrateurs ; `null` = illisible ou jamais relevé.
   const sousDomaines =
@@ -327,12 +347,15 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sortiesPlan={sortiesPlan}
       controlesCi={controlesCi}
       horaire={horaire}
+      releveSondes={releveSondes}
+      psiBureau={psiBureau}
       plansDuSite={plansDuSite}
       imagesVideos={imagesVideos}
       sousDomaines={sousDomaines}
       voitLArgent={voitLArgent}
       alertesSeo={alertesSeo}
       articlesVille={articlesVille}
+      explorees={explorees}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}

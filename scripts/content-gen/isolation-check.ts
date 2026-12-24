@@ -537,8 +537,14 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // P-produit-4 : les relais `axion-*.ts` de l'adaptateur (`export *`) sont la frontière elle-même ;
   // leur nom porte celui du module relayé, donc qui les importe reste vu. Les autres fichiers du
   // dossier sont nommés un par un plus bas. Son test cite ces chemins pour prouver la règle.
-  /^src\/server\/seo-pilotage\/adaptateur\/axion-[a-z0-9-]+\.ts$/,
+  /^src\/server\/seo-pilotage\/adaptateur\/axion-[A-Za-z0-9-]+\.ts$/,
   /^src\/server\/seo-pilotage\/__tests__\/frontiere-adaptateur\.spec\.ts$/,
+  // Redirections 301 validées à l'écran (K10) : lit la rubrique d'un article (`resolveArticleRoute`)
+  // pour ne servir qu'une arrivée publiée sous /fr/blog. Consommateur, lecture seule.
+  /^src\/server\/seo-redirections\/liste\.ts$/,
+  // Fusion d'article (O8-2) : même lecture de la rubrique, pour n'archiver qu'un article servi sous
+  // /fr/blog. Consommateur, par le relais d'adaptateur ; aucune génération.
+  /^src\/server\/seo-pilotage\/redirections\/index\.ts$/,
   // Exceptions 2026-11-27 (pilotage SEO, P7 « opportunités »). CONSOMMATEURS LÉGITIMES
   // en lecture seule de deux fonctions pures de content-gen, pas du code content-gen :
   // - analyser.ts : `construireCarte` / `normaliserUrl`
@@ -867,6 +873,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Pilotage SEO : fonctions pures de rapprochement de textes (par l'adaptateur), table de réglages des retraits, test des apparences.
   "src/server/seo-pilotage/articles-ville/releve.ts",
   "src/server/seo-pilotage/corrections-auto/tache.ts",
+  // O8 (articles explorés) : doublon de sujet, suites de mots et rubrique d'un article, par l'adaptateur ; lecture seule.
+  "src/server/seo-pilotage/explorees/__tests__/sujet-proche.spec.ts",
+  "src/server/seo-pilotage/explorees/proposer.ts",
+  "src/server/seo-pilotage/explorees/releve.ts",
+  "src/server/seo-pilotage/explorees/sujet-proche.ts",
   // Multipropriété : `site.ts` réunit l'éligibilité à l'API Indexing et le client Search Console ; ses tests les simulent.
   "src/server/seo-pilotage/adaptateur/__tests__/multipropriete.spec.ts",
   "src/server/seo-pilotage/adaptateur/__tests__/propriete-actuelle-inchangee.spec.ts",

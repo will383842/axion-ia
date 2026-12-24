@@ -42,6 +42,9 @@ export const LIBELLES_ERREUR_REPONSE: Record<string, string> = {
   enqueue_failed: "File d'envoi indisponible — la réponse est enregistrée, réessayez.",
   champs_invalides: "Champs invalides.",
   deja_envoyee: "Cette réponse est déjà partie.",
+  not_retryable: "Cette réponse a changé d'état entre-temps : rechargez la page.",
+  verification_requise:
+    "Vérifiez d'abord dans ZeptoMail que cet e-mail n'est pas parti, puis cochez la case.",
   lien_complement_indisponible:
     "{lien_complement} impossible : l'offre de ce candidat ne pose aucune question.",
   modele_indisponible:

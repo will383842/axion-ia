@@ -64,7 +64,7 @@ export const VISUELS_JETON: Record<PublicJeton, ReactNode> = {
 };
 
 /** État d'une invitation : coche (avis enregistré) ou maillon coupé (lien qui ne sert plus). */
-export function VisuelEtatJeton({ merci }: { merci: boolean }) {
+export function VisuelEtatJeton({ recu }: { recu: boolean }) {
   return (
     <svg
       className="avj-etat-vis"
@@ -74,8 +74,8 @@ export function VisuelEtatJeton({ merci }: { merci: boolean }) {
       aria-hidden="true"
       focusable="false"
     >
-      <circle className={merci ? "avj-f-vert-doux" : "avj-f-peche"} cx="80" cy="80" r="76" />
-      {merci ? (
+      <circle className={recu ? "avj-f-vert-doux" : "avj-f-peche"} cx="80" cy="80" r="76" />
+      {recu ? (
         <>
           <circle className="avj-f-vert" cx="80" cy="80" r="46" />
           <path className="avj-t-coche avj-t-coche--gros" d="M58 80l16 16 28-32" />

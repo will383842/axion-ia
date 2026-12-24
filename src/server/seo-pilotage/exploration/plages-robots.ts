@@ -7,7 +7,7 @@
  * Listes reçues du réseau, donc contrôlées : adresses fixes sans redirection, taille bornée, et une
  * seule plage illisible ou trop large fait refuser la liste (« /0 » validerait tous les imitateurs).
  */
-import { dansLaPlage } from "../../../lib/client-ip-core";
+import { dansLaPlage } from "../adaptateur/axion-lib-client-ip-core";
 import type { RobotMoteur } from "./robots";
 
 export const URL_PLAGES: Readonly<Record<RobotMoteur, string>> = {

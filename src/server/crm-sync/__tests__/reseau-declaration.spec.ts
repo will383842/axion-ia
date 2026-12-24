@@ -18,6 +18,8 @@ const h = vi.hoisted(() => {
     panne: null as null | { table: string; erreur: unknown },
     /** Panne de la lecture d'UNE adresse au registre d'opposition. */
     panneOpposition: false,
+    /** Panne de la lecture du rebond dur d'une adresse. */
+    panneRebond: false,
   };
 
   function vrai(valeur: unknown, filtre: unknown): boolean {
@@ -76,7 +78,21 @@ const h = vi.hoisted(() => {
     apporteurReseau: table("apporteurs", "id"),
     apporteurChangementEmail: table("changements", "apporteurId"),
     crmReseauSynchro: table("photos", "apporteurId"),
-    emailLog: table("rebonds", "entityId"),
+    emailLog: {
+      findMany: vi.fn(async (a: Record<string, unknown>) => {
+        // Lecture par adresses : même panne que la lecture d'une seule adresse.
+        if (etat.panneRebond && "recipient" in (a["where"] as Ligne))
+          throw new Error("base indisponible");
+        return lire("rebonds", etat.rebonds, a, "entityId");
+      }),
+      // Lecture « rebond dur » d'une adresse (`lireRebondDur`).
+      findFirst: vi.fn(async (a: { where: Ligne }) => {
+        etat.lectures += 1;
+        if (etat.panneRebond) throw new Error("base indisponible");
+        const l = etat.rebonds.find((r) => correspond(r, a.where));
+        return l ? { bouncedAt: l["bouncedAt"] ?? null } : null;
+      }),
+    },
     emailOpposition: {
       ...table("oppositions", "emailHash"),
       findUnique: vi.fn(async (a: { where: { emailHash: string } }) => {
@@ -120,6 +136,8 @@ vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("../alerts", () => ({ alertCrmSync: h.alerte }));
 
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+/** Marque posée par l'effacement (constante non exportée de `instantane-declaration`). */
+const MARQUE_EFFACEMENT = "[erased-rgpd-art17]";
 
 import {
   CHEMIN_URL_RESEAU,
@@ -153,6 +171,7 @@ const adresse = (n: number) => `contact${n}@exemple.invalid`;
 function courriel(n: number, x: Record<string, unknown> = {}) {
   return {
     entityId: id(n),
+    recipient: adresse(n),
     template: "entreprise-prise-de-contact-apporteur",
     entityType: "PresentationEntreprise",
     status: "sent",
@@ -232,6 +251,7 @@ beforeEach(() => {
   h.etat.lectures = 0;
   h.etat.panne = null;
   h.etat.panneOpposition = false;
+  h.etat.panneRebond = false;
   h.alerte.mockClear();
   fetchMock.mockReset().mockImplementation(async () => cree());
   vi.stubGlobal("fetch", fetchMock);
@@ -406,6 +426,27 @@ describe("envoi", () => {
       count: 3,
       detail: "déclarations refusées (422) : 3",
     });
+  });
+
+  it("422 « apporteur_inactif » : réessai après 24 h à l'identique, sans alerte", async () => {
+    fetchMock.mockResolvedValueOnce(json(422, { erreur: "apporteur_inactif" }));
+    expect(await passage()).toMatchObject({ envoyes: 1, refus: 0, inactifs: 1, arret: null });
+    expect(suivi(1)).toMatchObject({ dernierCode: "422" });
+    expect(alertes()).toEqual([]);
+    expect(await passage(23 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(await passage(25 * HEURE)).toMatchObject({ acquittes: 1 });
+    expect(appel(1).corps).toBe(appel(0).corps);
+    expect(appel(1).entetes["Idempotency-Key"]).toBe(appel(0).entetes["Idempotency-Key"]);
+  });
+
+  it.each([
+    ["apporteur_inconnu", { erreur: "apporteur_inconnu" }],
+    ["champ « error »", { error: "apporteur_inactif" }],
+    ["sans code", {}],
+  ])("422 %s : toujours signalé", async (_nom, corps) => {
+    fetchMock.mockResolvedValueOnce(json(422, corps));
+    expect(await passage()).toMatchObject({ refus: 1, inactifs: 0 });
+    expect(alertes().map((a) => a.nature)).toEqual(["declaration_refus"]);
   });
 
   it("409 : figée, alerte, plus aucun essai même si la fiche change", async () => {
@@ -748,6 +789,160 @@ describe("dossiers d'essai", () => {
     vi.stubEnv("PII_ENCRYPTION_KEY", "a".repeat(64));
     h.etat.apporteurs = [apporteur({ nom: "enc:v1:abîmé" })];
     await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+/** Une ligne d'un AUTRE envoi (ou consignée sans entité) à la même adresse. */
+function autreEnvoi(n: number, x: Record<string, unknown> = {}) {
+  return {
+    recipient: adresse(n),
+    template: "autre-gabarit",
+    entityType: null,
+    entityId: null,
+    status: "bounced",
+    sentAt: null,
+    bounceType: "hard",
+    bouncedAt: CONTACT,
+    ...x,
+  };
+}
+
+describe("adresse en rebond dur, quel que soit l'envoi", () => {
+  it.each([
+    ["sur un autre gabarit", {}],
+    ["consigné sans entité", { template: "rebond-consigne" }],
+  ])("rebond %s : aucun envoi, rien d'écrit, pas « en attente »", async (_nom, x) => {
+    h.etat.rebonds = [courriel(1), autreEnvoi(1, x)];
+    expect(await passage()).toMatchObject({ envoyes: 0, enAttente: 0, arret: null });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.etat.suivis).toEqual([]);
+  });
+
+  it("prise de contact jamais partie vers une adresse morte : pas « en attente »", async () => {
+    h.etat.rebonds = [courriel(1, { status: "pending", sentAt: null }), autreEnvoi(1)];
+    expect(await passage()).toMatchObject({ envoyes: 0, enAttente: 0 });
+    expect(h.etat.suivis).toEqual([]);
+  });
+
+  it("rebond arrivé pendant le premier envoi : la deuxième ne part pas", async () => {
+    h.etat.presentations = [presentation(1), presentation(2)];
+    fetchMock.mockImplementationOnce(async () => {
+      h.etat.rebonds.push(autreEnvoi(2));
+      return cree();
+    });
+    expect(await passage()).toMatchObject({ envoyes: 1, arret: null });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(suivi(2)).toBeUndefined();
+  });
+
+  it.each([
+    ["partie", [courriel(1)]],
+    ["jamais partie", []],
+  ])(
+    "lecture du rebond en échec (prise de contact %s) : motif propre, aucun envoi",
+    async (_n, l) => {
+      h.etat.rebonds = l;
+      h.etat.panneRebond = true;
+      expect((await passage()).arret).toBe("rebonds_illisibles");
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(h.etat.suivis).toEqual([]);
+      expect(alertes()).toEqual([
+        { kind: "reseau_canal", nature: "declarations_rebonds", detail: "rebonds_illisibles" },
+      ]);
+    },
+  );
+
+  it("vingt adresses mortes rangées devant n'empêchent pas la suivante de partir", async () => {
+    const mortes = Array.from({ length: PLAFOND_DECLARATIONS }, (_, i) => i + 1);
+    const saine = PLAFOND_DECLARATIONS + 1;
+    h.etat.presentations = [...mortes, saine].map((n) => presentation(n));
+    // Rebond relevé sur un AUTRE envoi : seul le contrôle par adresse l'écarte.
+    h.etat.rebonds = [
+      ...[...mortes, saine].map((n) => courriel(n)),
+      ...mortes.map((n) => autreEnvoi(n)),
+    ];
+    expect(await passage()).toMatchObject({ envoyes: 1, acquittes: 1 });
+    expect(appel(0).corps).toContain(id(saine));
+  });
+
+  it("comptage « en attente » : une lecture des rebonds par page, pas une par ligne", async () => {
+    h.etat.presentations = Array.from({ length: 30 }, (_, i) => presentation(i + 1));
+    h.etat.rebonds = [autreEnvoi(2), autreEnvoi(3)];
+    h.prisma.emailLog.findFirst.mockClear();
+    h.prisma.emailLog.findMany.mockClear();
+    const bilan = await passage();
+    expect(bilan.enAttente).toBe(28);
+    expect(h.prisma.emailLog.findFirst).not.toHaveBeenCalled();
+    // Rebond de prise de contact, prise de contact partie, rebonds par adresse.
+    expect(h.prisma.emailLog.findMany).toHaveBeenCalledTimes(3);
+  });
+
+  it.each(["soft", "hard_leve"])("rebond « %s » : la déclaration part", async (bounceType) => {
+    h.etat.rebonds = [courriel(1), autreEnvoi(1, { bounceType })];
+    expect((await passage()).acquittes).toBe(1);
+  });
+});
+
+describe("présentation effacée", () => {
+  const effacer = () => (h.etat.presentations[0]!["personneNom"] = MARQUE_EFFACEMENT);
+
+  it("deux jours de suite : aucun envoi, aucune alerte, suivi marqué", async () => {
+    effacer();
+    expect(await passage()).toMatchObject({ envoyes: 0, anomalies: 0 });
+    expect(await passage(24 * HEURE)).toMatchObject({ envoyes: 0, anomalies: 0 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(alertes()).toEqual([]);
+    expect(suivi(1)).toMatchObject({ resultat: "anomalie", dernierCode: "anomalie_effacee" });
+  });
+
+  it("déjà tentée sans réponse puis effacée : `emis_le` et les essais sont gardés", async () => {
+    fetchMock.mockRejectedValueOnce(Object.assign(new Error("x"), { name: "TimeoutError" }));
+    await passage();
+    h.alerte.mockClear();
+    effacer();
+    expect(await passage(24 * HEURE)).toMatchObject({ envoyes: 0, anomalies: 0 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(alertes()).toEqual([]);
+    expect(suivi(1)).toMatchObject({ dernierCode: "anomalie_effacee", emisLe: T0, essais: 1 });
+  });
+
+  it("effacée et jamais partie : pas « en attente »", async () => {
+    h.etat.presentations[0]!["personneEmail"] = MARQUE_EFFACEMENT;
+    h.etat.rebonds = [];
+    expect(await passage()).toMatchObject({ envoyes: 0, enAttente: 0 });
+    expect(h.etat.suivis).toEqual([]);
+  });
+
+  it("une autre anomalie (« invalide ») alerte toujours", async () => {
+    h.etat.presentations[0]!["personneEmail"] = "pas une adresse";
+    expect((await passage()).anomalies).toBe(1);
+    expect(alertes().map((a) => a.nature)).toContain("declaration_anomalie");
+  });
+});
+
+describe("photo de l'apporteur « ignorée » par le CRM", () => {
+  const ignoree = (acquitteLe: Date | null) => {
+    h.etat.photos = [
+      { apporteurId: APPORTEUR, acquitteLe, refuseLe: CONTACT, dernierCode: "200_ignore" },
+    ];
+  };
+
+  it("déjà acquittée : le CRM connaît la fiche, la déclaration part", async () => {
+    ignoree(CONTACT);
+    expect((await passage()).acquittes).toBe(1);
+  });
+
+  it("jamais acquittée : rien ne part", async () => {
+    ignoree(null);
+    expect((await passage()).envoyes).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("acquittée puis refusée (422) : rien ne part", async () => {
+    ignoree(CONTACT);
+    h.etat.photos[0]!["dernierCode"] = "422";
+    expect((await passage()).envoyes).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

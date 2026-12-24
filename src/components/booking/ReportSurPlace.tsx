@@ -24,7 +24,10 @@ export function ReportSurPlace({ lienCalendly }: { lienCalendly: string | null |
         Déplacer votre rendez-vous
       </h1>
       <p className="text-fg-soft mt-2 text-[15px]">
-        Ce rendez-vous a lieu sur place : il ne se déplace pas depuis cette page.
+        Ce rendez-vous a lieu sur place :{" "}
+        {lien
+          ? "il se déplace depuis notre agenda en ligne."
+          : "il ne se déplace pas depuis cette page."}
       </p>
       {lien ? (
         <a
@@ -32,7 +35,7 @@ export function ReportSurPlace({ lienCalendly }: { lienCalendly: string | null |
           data-cta="appel_reporter_sur_place_calendly"
           className="bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta mt-6 flex h-12 w-full items-center justify-center rounded-lg text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
-          Choisir un autre créneau
+          Déplacer depuis notre agenda en ligne
         </a>
       ) : null}
       <p className="text-fg-soft mt-4 text-[15px]">

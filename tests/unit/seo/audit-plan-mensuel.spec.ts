@@ -129,9 +129,12 @@ describe("O11-r : ce qui manque au plan", () => {
     },
   );
 
-  it("R12 lance ce script chaque mois, et ses sorties restent privées", () => {
-    const t = readFileSync(".claude/agents/seo-auditeur.md", "utf8");
-    expect(t).toContain("scripts/seo-equipe/audit-plan.mjs");
-    expect(t).toContain("SEO_AUDIT_PLAN_ENABLED");
+  it("le chef (qui a Bash) lance ce script chaque mois ; R12 rend son jugement sans commande", () => {
+    const chef = readFileSync(".claude/agents/seo-chef.md", "utf8");
+    expect(chef).toContain("scripts/seo-equipe/audit-plan.mjs");
+    expect(chef).toContain("SEO_AUDIT_PLAN_ENABLED");
+    const auditeur = readFileSync(".claude/agents/seo-auditeur.md", "utf8");
+    expect(auditeur).not.toContain("node scripts/");
+    expect(auditeur).toMatch(/Jugement de l'auditeur/);
   });
 });

@@ -39,6 +39,7 @@ function prisma() {
     }),
     update: vi.fn(),
     groupBy: vi.fn(async () => []),
+    aggregate: vi.fn(async () => ({ _max: { verifieeLe: null } })),
     updateMany: vi.fn(async () => ({})),
   };
   return {

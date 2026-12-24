@@ -179,7 +179,7 @@
         "développer des fonctionnalités web et SaaS de qualité",
         "intégrer des outils et modèles d'IA dans les produits",
         "participer aux choix techniques et d'architecture",
-        "garantir la qualité (revues de code, tests, CI/CD)"
+        "assurer la qualité (revues de code, tests, CI/CD)"
       ],
       "profil": [
         "compétences en développement web (front et/ou back)",
@@ -213,7 +213,7 @@
       "missions": [
         "gérer et automatiser les déploiements (CI/CD)",
         "administrer et superviser l'infrastructure et l'hébergement",
-        "garantir sécurité, disponibilité et scalabilité",
+        "assurer sécurité, disponibilité et scalabilité",
         "accompagner les équipes de développement"
       ],
       "profil": [
@@ -240,7 +240,7 @@
       "sal_note": "salarié ou freelance (TJM 300–500 €)",
       "missions": [
         "concevoir les maquettes et parcours utilisateurs (web, SaaS)",
-        "garantir la cohérence et la qualité visuelle",
+        "assurer la cohérence et la qualité visuelle",
         "collaborer avec les développeurs et l'équipe produit"
       ],
       "profil": [
@@ -641,13 +641,7 @@
       "sal_max": 85000,
       "sal_note": "fixe + variable",
       "tech": false,
-      "skills": [
-        "stratégie commerciale",
-        "management",
-        "grands comptes",
-        "pricing",
-        "partenariats"
-      ],
+      "skills": ["stratégie commerciale", "management", "comptes clés", "pricing", "partenariats"],
       "group": "fixe",
       "workMode": "on_site",
       "multiCity": false,
@@ -782,7 +776,7 @@
       "bassin": "Romans-sur-Isère et Valence",
       "media": true,
       "missions": [
-        "imaginer et tourner des formats montrant la vie d'Axion-ia.com",
+        "imaginer et tourner des formats montrant la vie d'Axion-IA.com",
         "capter interviews, coulisses et événements",
         "proposer de nouvelles idées de contenus",
         "collaborer avec le Social Media Manager pour la publication"
@@ -857,7 +851,7 @@
     {
       "slug": "producteur-podcast",
       "num": 38,
-      "titre": "Producteur / Créateur — Podcast Axion-ia.com (création de A à Z)",
+      "titre": "Producteur / Créateur — Podcast Axion-IA.com (création de A à Z)",
       "categorie": "marketing",
       "emploi": "CONTRACTOR",
       "sal_min": 30000,
@@ -875,7 +869,7 @@
       "bassin": "Romans-sur-Isère et Valence",
       "media": true,
       "missions": [
-        "créer le podcast d'Axion-ia.com de A à Z : concept, nom, format, ligne éditoriale",
+        "créer le podcast d'Axion-IA.com de A à Z : concept, nom, format, ligne éditoriale",
         "mettre en place le studio d'enregistrement, y compris une structure mobile/nomade pour capter en déplacement, sur le terrain et chez les invités",
         "identifier et inviter les intervenants, préparer les épisodes",
         "enregistrer, monter et produire les épisodes",
@@ -971,7 +965,7 @@
       "missions": [
         "nouer et animer des partenariats",
         "organiser webinaires, salons et conférences",
-        "représenter Axion-ia.com lors des événements",
+        "représenter Axion-IA.com lors des événements",
         "générer de la visibilité et des opportunités"
       ],
       "group": "media",
@@ -1001,7 +995,7 @@
       "media": true,
       "missions": [
         "définir la stratégie de marque et la ligne éditoriale",
-        "garantir la cohérence sur tous les canaux",
+        "assurer la cohérence sur tous les canaux",
         "piloter le calendrier de contenu",
         "mesurer l'impact et ajuster"
       ],
@@ -1034,7 +1028,7 @@
         "réaliser photos et visuels de marque",
         "photographier portraits d'équipe et coulisses",
         "produire des supports pour les réseaux et le site",
-        "garantir la cohérence de l'identité visuelle"
+        "assurer la cohérence de l'identité visuelle"
       ],
       "group": "media",
       "workMode": "on_site",
@@ -1071,7 +1065,7 @@
       "sal_max": 0,
       "sal_note": "rémunération à la vidéo, définie lors d'un échange téléphonique — jamais affichée",
       "missions": [
-        "récupérer les rushes et les pistes son qu'on t'envoie",
+        "récupérer les rushes et les pistes son qu'on vous envoie",
         "dérusher, sélectionner les meilleures prises, nettoyer le son",
         "monter le format demandé (court ou long) et le livrer prêt à publier",
         "assurer un flux régulier de plusieurs vidéos par semaine"
@@ -1314,7 +1308,7 @@
     "l'École Polytechnique",
     "CentraleSupélec",
     "l'INSA Lyon",
-    "Grenoble INP (Ensimag)",
+    "l'Ensimag",
     "l'EPITA",
     "l'école 42",
     "l'ISAE-SUPAERO",

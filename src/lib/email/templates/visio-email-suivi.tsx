@@ -18,14 +18,19 @@ import { Text } from "@react-email/components";
 import type { ReactElement } from "react";
 
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 export const URL_POLITIQUE_SUIVI = `${SITE}/fr/politique-confidentialite`;
 
 interface Payload {
-  /** Nom tel que saisi dans la fiche : seul le premier mot est dit. */
+  /** Nom tel que saisi dans la fiche ; jamais découpé pour saluer. */
   contactName?: string;
+  /** Champs saisis à part sur la fiche, pour la salutation ; absents des charges anciennes. */
+  civilite?: string;
+  prenom?: string;
+  nomFamille?: string;
   /** Objet validé (vérifié : ni prix, ni lien). */
   objet?: string;
   /** Paragraphes, dans l'ordre, en texte brut. */
@@ -38,10 +43,6 @@ export const INFORMATION_ART14 =
   "Vous recevez ce message parce qu'un de vos collègues nous a transmis vos coordonnées lors d'un échange avec Axion-IA.com. Vous pouvez à tout moment nous demander de ne plus vous écrire, ou de supprimer vos données : notre politique de confidentialité explique comment.";
 
 const OBJET_PAR_DEFAUT = "Suite à notre échange";
-
-function prenomDe(p: Payload): string {
-  return (typeof p.contactName === "string" ? p.contactName : "").trim().split(/\s+/)[0] ?? "";
-}
 
 function paragraphesDe(p: Payload): string[] {
   return Array.isArray(p.paragraphes)
@@ -65,7 +66,6 @@ export function VisioEmailSuiviEmail({
   payload: Record<string, unknown>;
 }): ReactElement {
   const p = payload as Payload;
-  const prenom = prenomDe(p);
   return (
     <EmailLayout
       famille="B"
@@ -75,7 +75,7 @@ export function VisioEmailSuiviEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{prenom ? `Bonjour ${prenom},` : "Bonjour,"}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutation(p, "fr")}</Text>
       {paragraphesDe(p).map((texte, i) => (
         <Text key={i} style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>
           {texte}

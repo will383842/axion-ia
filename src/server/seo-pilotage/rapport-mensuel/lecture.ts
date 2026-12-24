@@ -3,6 +3,7 @@
  * lue à part : une panne la rend « pas encore mesurée » sans emporter les autres, jamais 0.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { CIBLES_HORS_PAGE } from "../actions/registre";
 import { lireDeploiementsEntre } from "../adaptateur/axion-server-deploiement-journal";
 import { CLE_ETATS_ALERTES, lireEtatsSur } from "../alertes/etat";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
@@ -118,6 +119,8 @@ async function lireCorrections(db: PrismaClient, mois: string) {
         gte: enDate(ajouterJours(b.debut, -1)),
         lt: enDate(ajouterJours(b.fin, 2)),
       },
+      // « Corrections de pages » : une PR (une ligne par gabarit) n'en est pas une.
+      cibleType: { notIn: [...CIBLES_HORS_PAGE] },
     },
     orderBy: { appliqueeLe: "desc" },
     select: { url: true, champ: true, appliqueeLe: true, etat: true },

@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/actions/content-gen/pilotage", () => ({}));
 
-import { ReleveBingBlocs, SourcesTraficBloc } from "../_v2/IaBing";
+import { ReleveBingBlocs, SourcesTraficBloc, SuiviDemandesBingBloc } from "../_v2/IaBing";
+import { resumerSuiviBing } from "@/server/seo-pilotage/bing/temoin";
 
 const releve = (dernier: Record<string, number>) => ({
   etat: "ok" as const,
@@ -40,6 +41,29 @@ describe("ReleveBingBlocs, sans aucun relevé", () => {
     expect(screen.getAllByText("Clé Bing refusée")).toHaveLength(3);
     rerender(<ReleveBingBlocs donnees={{ ...releve({ cle_refusee: 1 }), perime: true }} />);
     expect(screen.getAllByText("Clé Bing refusée")).toHaveLength(3);
+  });
+});
+
+describe("SuiviDemandesBingBloc", () => {
+  it("rien de constaté : « Pas encore mesuré », jamais « 0 sur 0 »", () => {
+    render(<SuiviDemandesBingBloc donnees={resumerSuiviBing(undefined)} />);
+    expect(screen.getAllByText("Pas encore mesuré").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/0 sur/)).toBeNull();
+  });
+  it("constats : demandées face au témoin", () => {
+    const suivi = (groupe: string, connue: boolean) => ({
+      url: "https://axion-ia.com/fr/x",
+      groupe,
+      jour: "2027-01-05",
+      releves: { "7": { connue, affichee: null } },
+    });
+    render(
+      <SuiviDemandesBingBloc
+        donnees={resumerSuiviBing({ suivis: [suivi("demandee", true), suivi("temoin", false)] })}
+      />,
+    );
+    expect(screen.getByText("1 sur 1")).toBeDefined();
+    expect(screen.getByText("0 sur 1")).toBeDefined();
   });
 });
 

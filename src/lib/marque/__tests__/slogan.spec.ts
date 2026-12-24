@@ -34,7 +34,7 @@ const normaliser = (texte: string): string => texte.replace(/[’‘]/g, "'").to
  * (le court suffit : le long finit par lui, une copie du long est donc prise aussi).
  *
  * « cabinet IA opérationnel » et « operational AI consultancy » sont balayés aussi (22/12/2026) : le
- * descriptif d'Axion-IA.com est « start-up française de l'IA en entreprise ». Hors générateurs de contenu,
+ * descriptif d'Axion-IA.com est « entreprise française de l'IA ». Hors générateurs de contenu,
  * cinq occurrences restent, chacune nommée et justifiée dans la liste blanche.
  */
 const INTERDITS: readonly string[] = [

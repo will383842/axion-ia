@@ -27,6 +27,11 @@ describe("partenaires.css", () => {
     for (const d of DEROGATIONS) expect(couleurs, d).toContain(d);
   });
 
+  it("bouton : plus fort que `[data-gabarit] a` et que son survol, sinon texte bleu sur brique", () => {
+    expect(css).toMatch(/\.p27 a\.pa-btn,\.p27 a\.pa-btn:hover[^{]*\{color:#fff\}/);
+    expect(css).toContain(".p27 a.pa-btn.contour,.p27 a.pa-btn.contour:hover{color:#8f1239}");
+  });
+
   it("aucun @import ni url( externe", () => {
     expect(css).not.toMatch(/@import/);
     expect(css).not.toMatch(/url\(/);

@@ -26,7 +26,7 @@ export const CAMILLE_V2: FicheV2Fixture = {
   jobTitle:
     "Ancienne cheffe d'agence dans le bâtiment, je fais connaître Axion-IA.com aux dirigeants du Rhône.",
   bioMd:
-    "J'ai passé quinze ans dans le négoce de matériaux, d'abord au comptoir puis comme cheffe d'agence. J'y ai vu des artisans et des dirigeants de PME perdre des soirées entières sur leurs devis et leurs relances. Depuis 2026, je leur fais connaître Axion-IA.com, une start-up française. J'aime les échanges simples, autour d'un café.",
+    "J'ai passé quinze ans dans le négoce de matériaux, d'abord au comptoir puis comme cheffe d'agence. J'y ai vu des artisans et des dirigeants de PME perdre des soirées entières sur leurs devis et leurs relances. Depuis 2026, je leur fais connaître Axion-IA.com, une entreprise française. J'aime les échanges simples, autour d'un café.",
   languages: [],
   questionnaireVersion: "v2",
   categoryAnswers: {

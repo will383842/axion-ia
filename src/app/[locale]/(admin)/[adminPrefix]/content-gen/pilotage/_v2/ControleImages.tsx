@@ -63,6 +63,45 @@ function Releve({
   );
 }
 
+/** P-images-5 : rapport seulement. Aucune suppression n'est proposée. */
+function Doublons({ releve }: { readonly releve: NonNullable<InstantaneImages["doublons"]> }) {
+  const titre = "Doublons et images orphelines";
+  const coupe = (montres: number, total: number): string =>
+    montres < total ? ` (${montres} affiché(s) sur ${total})` : "";
+  return (
+    <div className="space-y-2">
+      <p className="admin-meta-block">
+        {titre} : dernier contrôle le {dateFr(releve.calculeLe)}, {releve.fichiers} fichier(s)
+        comparé(s).
+      </p>
+      <AdminTable
+        columns={[
+          {
+            key: "t",
+            header: "Type",
+            cell: (g: { type: string; chemins: readonly string[] }) =>
+              g.type === "exact" ? "Fichiers identiques" : "Images très proches",
+          },
+          { key: "c", header: "Fichiers", cell: (g) => g.chemins.join(", ") },
+        ]}
+        rows={[...releve.groupes]}
+        getRowId={(g) => `${g.type}:${g.chemins[0]}`}
+        caption={`Groupes de doublons${coupe(releve.groupes.length, releve.totalGroupes)}`}
+        emptyState={<AdminEmptyState title="Aucun doublon" description="Rien à regrouper." />}
+      />
+      <AdminTable
+        columns={[{ key: "c", header: "Fichier", cell: (c: string) => c }]}
+        rows={[...releve.orphelines]}
+        getRowId={(c) => c}
+        caption={`Orphelines à vérifier à la main${coupe(releve.orphelines.length, releve.totalOrphelines)}`}
+        emptyState={
+          <AdminEmptyState title="Aucune orpheline" description="Toutes les images sont citées." />
+        }
+      />
+    </div>
+  );
+}
+
 export function ControleImages({
   pages,
   plans,
@@ -103,6 +142,7 @@ export function ControleImages({
             : null
         }
       />
+      {pages?.doublons ? <Doublons releve={pages.doublons} /> : null}
     </div>
   );
 }
