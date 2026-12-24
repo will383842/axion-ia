@@ -18,6 +18,27 @@
 }
 .p27 .p27-sec--brique .p27-h--1 {
   max-width: 22ch;
+  margin-top: var(--s-2);
+  overflow-wrap: break-word;
+}
+/* Fiche : le titre du passage est long ; même échelle que le titre d'un communiqué (`presse-communique.css`). */
+.p27 #t-fiche {
+  font-size: clamp(1.75rem, 1rem + 3vw, 3.75rem);
+}
+/* Bouton sur fond sombre : ivoire chaud, texte brique foncé (charte § 9) ; la brique sur mocha ne fait que 2,61:1. */
+.p27 .p27-sec--mocha .p27-btn,
+.p27 .ip-facade .p27-btn {
+  background: var(--color-mocha-fg);
+  color: var(--color-terracotta-deep);
+}
+.p27 .p27-sec--mocha .p27-btn:hover,
+.p27 .ip-facade:hover .p27-btn {
+  background: var(--color-pep-peche);
+}
+@media (max-width: 599px) {
+  .p27 .p27-sec--mocha .p27-btn {
+    width: 100%;
+  }
 }
 
 /* Visuel du premier écran : sous le chapeau au téléphone, à droite sur ordinateur. */
@@ -51,6 +72,9 @@
   }
   .p27 .p27-in > *:has(~ .ip-bulles) {
     max-width: calc(100% - 380px);
+  }
+  .p27 .p27-in > [data-en-bref]:has(~ .ip-bulles) {
+    max-width: min(62ch, 100% - 380px);
   }
   .p27 .ip-bulles {
     position: absolute;
@@ -89,14 +113,16 @@
   border-color: var(--color-terracotta);
 }
 .p27 .ip-filtres b {
+  font-weight: 800;
   color: var(--color-terracotta-deep);
   font-variant-numeric: tabular-nums;
 }
 
 /* Groupes et cartes */
 .p27 .ip-intro {
+  max-width: 62ch;
   margin: calc(var(--s-2) * -1) 0 var(--s-3);
-  color: var(--color-fg-muted);
+  color: var(--color-fg-soft);
 }
 .p27 .ip-grille {
   display: grid;
@@ -160,10 +186,9 @@
 .p27 .ip-ver {
   color: var(--color-fg-muted);
 }
-.p27 .ip-t {
+/* Titre de carte : h3 du socle (police, taille, graisse) ; interligne et approche de la charte § 7 pour plusieurs lignes. */
+.p27 .ip-card .p27-h--3 {
   margin: 0;
-  font-size: var(--fs-h3);
-  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
   text-wrap: pretty;
@@ -218,6 +243,7 @@
 
 /* Liens dans le texte : visibles, cible de 44 px sans changer l'interligne */
 .p27 .ip-liens {
+  max-width: 62ch;
   margin: 0;
 }
 .p27 .ip-liens a {
@@ -231,42 +257,18 @@
   color: var(--color-terracotta);
 }
 
-/* Questions et transcription : <details> natif */
+/* Questions et transcription : cartes repliables du socle (`p27-faq`) ; ici, seulement les largeurs de lecture. */
 .p27 .ip-faq {
   max-width: 78ch;
-  border-bottom: 1px solid var(--color-border);
 }
 .p27 .ip-faq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  min-height: 56px;
-  padding-block: var(--s-1);
   list-style: none;
-  cursor: pointer;
-  font-weight: 700;
 }
 .p27 .ip-faq summary::-webkit-details-marker {
   display: none;
 }
-.p27 .ip-faq summary::after {
-  content: "+";
-  content: "+" / "";
-  flex: none;
-  width: 1.5rem;
-  color: var(--color-terracotta);
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1;
-  text-align: center;
-}
-.p27 .ip-faq[open] summary::after {
-  content: "−";
-  content: "−" / "";
-}
-.p27 .ip-faq > p {
-  margin: 0 0 var(--s-2);
+.p27 .ip-faq .p27-rep {
+  max-width: 62ch;
 }
 
 /* Fiche */
