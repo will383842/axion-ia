@@ -46,10 +46,10 @@ async function charger(page: Page, url: string, policeBloquee: boolean) {
 
 const CAS = [
   {
-    // Accueil v2027 (groupe 1 allumé) : l'étiquette « Pour commencer · La Journée IA » collée sur le visuel, puis « Réserver un appel » (dans <main>, pas l'en-tête).
+    // Accueil v2027 (groupe 1 allumé) : l'étiquette « Notre offre phare · La Journée IA » collée sur le visuel, puis « Réserver un appel » (dans <main>, pas l'en-tête).
     nom: "accueil",
     url: "/fr",
-    boutons: ["Pour commencer.{0,4}La.Jou", "Réserver un appel"],
+    boutons: ["Notre offre phare.{0,4}La.Jou", "Réserver un appel"],
     racine: "main",
     pleineLargeur: false,
   },

@@ -18,6 +18,7 @@ const EMETTEUR = "src/server/crm-sync/reseau-apporteur.ts";
 const DECLARATION = "src/server/crm-sync/reseau-declaration.ts";
 const INDICATEURS = "src/server/crm-sync/reseau-indicateurs.ts";
 const DEMENTI = "src/server/crm-sync/reseau-dementi.ts";
+const ABSTENTION = "src/server/crm-sync/reseau-abstention.ts";
 const CORPS_DEMENTI = "src/server/crm-sync/corps-dementi.ts";
 const CONTENU = "src/server/crm-sync/instantane-declaration.ts";
 const CONFIG = "src/server/crm-sync/config.ts";
@@ -292,6 +293,17 @@ describe("seul l'apporteur contresigné part au CRM", () => {
         colonnesEcrites(faute).filter((c) => !SUIVI_DEMENTI.has(c)),
         faute,
       ).not.toEqual([]);
+  });
+
+  it("« ne pas démarcher » : aucune donnée de personne, aucune écriture en base", () => {
+    const code = sansCommentaires(lire(ABSTENTION));
+    expect(code).not.toMatch(JAMAIS_DANS_UNE_DECLARATION);
+    expect(code).not.toMatch(
+      /\.emailOpposition\b|emailHash|personne[A-Z]\w*|decryptPii|denomination/,
+    );
+    expect(code).not.toMatch(SQL_BRUT);
+    expect([...code.matchAll(ECRITURE)]).toEqual([]);
+    expect(code).not.toMatch(OUTBOX);
   });
 
   it("les oppositions ne sont lues que sous une forme exacte", () => {
