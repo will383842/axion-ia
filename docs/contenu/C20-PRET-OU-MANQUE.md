@@ -18,7 +18,7 @@ Le code sait produire 5 articles par jour. **Avec les valeurs par défaut, il n'
 | 5. Porte qualité                           | **PRÊT, éteinte par défaut** (effets décrits au § 5)                               |
 | 6. Un échec isolé ne bloque pas les autres | **PRÊT**, trou corrigé ici                                                         |
 | 7. Plafonds 3 $ / 30 $ / 300 $             | 3 $ par appel : **PRÊT** (vérification des faits : 5 $) ; 30 $, 300 $ : **MANQUE** |
-| 8. Vérification finale sur un job plafonné | **MANQUE** : refusée par le plafond de 3 $ du job (§ 8)                            |
+| 8. Vérification finale sur un job plafonné | **PRÊT, livré éteint** : `CONTENU_PLAFOND_VERIFICATION_V1` (§ 8)                   |
 
 ## 1. Drapeau d'allumage : PRÊT
 
@@ -150,9 +150,16 @@ Ces deux rôles apparaissent aussi dans le coût par rôle de la console et dans
 - Au pire, à 3 $ par article : 450 $. Les 300 $ s'arrêtent après 100 articles, soit 20 jours.
 - Les 30 $ par jour suffisent dans tous les cas : (30 − 2) / 3 = 9 articles.
 
-## 8. Vérification finale sur un job plafonné : MANQUE
+## 8. Vérification finale sur un job plafonné : PRÊT, livré éteint
 
-La réservation d'un job qui porte `plafondJobUsd` (3 $) est refusée si le cumul du job, réservation comprise, dépasse ce plafond (`providers/blog-claude-ledger.ts:268-279`). La vérification finale réserve jusqu'à 4,92 $ : avec 0 recherche déjà faite, elle est refusée même sur un job qui n'a rien dépensé. Ce contrôle existait avant cette branche ; il n'est **pas corrigé** ici.
+La réservation d'un job qui porte `plafondJobUsd` (3 $) est refusée si le cumul du job, réservation comprise, dépasse ce plafond (`providers/blog-claude-ledger.ts`, `reserverCout`). La vérification finale réserve jusqu'à 4,92 $ :
+
+- **sans recherche déjà faite** (chaîne éditoriale, textes déposés relus), elle est toujours refusée, même sur un job qui n'a rien dépensé ;
+- **après les 4 recherches du dossier de preuves**, elle réserve 2,05 $ et passe si le job a engagé 0,95 $ au plus.
+
+**Réglage `CONTENU_PLAFOND_VERIFICATION_V1`**, éteint par défaut (seule la valeur `true` l'allume), à poser sur le **worker**. Allumé, et pour la seule `verification_finale`, le plafond du job est comparé à ce qui est engagé **avant** la réservation : refus à partir de 3,00 $ engagés. Les autres rôles, les plafonds par appel, du jour, du mois et la réserve Qualiopi ne changent pas.
+
+**Pire cas par job, réglage allumé** : 2,9999 $ engagés + 5,00 $ (plafond par appel), soit **moins de 8,00 $** réservés (7,92 $ avec 25 phrases de longueur normale). L'affichage « 3 $ maximum par contenu » devient alors faux : à corriger avant d'allumer.
 
 Jobs concernés, si `CONTENT_EQUIPE_EDITORIALE` et la vérification par Claude sont allumés :
 
@@ -160,7 +167,7 @@ Jobs concernés, si `CONTENT_EQUIPE_EDITORIALE` et la vérification par Claude s
 - textes déposés relus par la chaîne (`chaine/branchement/relecture-depot-io.ts:150`, puis `:187`) ;
 - mises à jour d'articles (`quality/file-reecriture-cas-io.ts:99`, `equipe/mise-a-jour-reel.ts:88`).
 
-L'article part alors en relecture humaine, ou la mise à jour n'est pas écrite.
+Réglage éteint, l'article part alors en relecture humaine, ou la mise à jour n'est pas écrite.
 
 ## Avant d'allumer : décisions à prendre
 
@@ -171,4 +178,4 @@ L'article part alors en relecture humaine, ou la mise à jour n'est pas écrite.
 5. **Étalement** : allumer `CONTENT_PLAN_365_ETALEMENT` en même temps que le plan.
 6. **Sujets** : en ajouter avant fin février 2027.
 7. **Écart entre publications** : décider s'il en faut un.
-8. **Plafond du job** : décider comment la vérification finale y échappe (§ 8).
+8. **Plafond du job** : décider d'allumer `CONTENU_PLAFOND_VERIFICATION_V1` (jusqu'à 8 $ par job au pire, § 8).

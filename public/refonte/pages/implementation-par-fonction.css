@@ -97,6 +97,12 @@
 .p27 .pf-p8 {
   grid-area: h;
 }
+/* Téléphone : le plan touche presque les bords, le soleil reste dans sa largeur (il dépassait de l'écran). */
+@media (max-width: 899px) {
+  .p27 .pf-soleil {
+    left: 0;
+  }
+}
 /* portes : une encoche ivoire dans la cloison */
 .p27 .pf-p1::after,
 .p27 .pf-p5::after,

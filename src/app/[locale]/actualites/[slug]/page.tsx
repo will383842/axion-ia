@@ -333,7 +333,9 @@ export default async function NewsArticlePage({ params }: Props) {
       // Refonte 2027 : même message, mêmes signaux « noindex », habillage de la page 404.
       if (await pageNouvelle("actualite", locale)) {
         const { ActualiteRetiree2027 } = await import("./_v2027/Retiree");
-        return <ActualiteRetiree2027 titre={tombstone.title} raison={tombstone.reason} />;
+        return (
+          <ActualiteRetiree2027 titre={tombstone.title} raison={tombstone.reason} locale={locale} />
+        );
       }
       return (
         <Tombstone
