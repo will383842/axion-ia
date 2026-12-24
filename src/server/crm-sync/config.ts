@@ -153,6 +153,25 @@ export function configReseauIndicateurs(): ConfigReseau | null {
   return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_INDICATEURS) };
 }
 
+/**
+ * Neuvième verrou : l'envoi des DÉMENTIS de présentation (`reseau-dementi.ts`). FERMÉ par défaut.
+ * Soumis au drapeau MAÎTRE, à celui du réseau apporteurs et à celui des déclarations.
+ */
+export function isCrmSyncReseauDementisEnabled(): boolean {
+  return (
+    isCrmSyncReseauDeclarationsEnabled() && process.env.CRM_SYNC_RESEAU_DEMENTIS_ENABLED === "true"
+  );
+}
+
+/** Dernier segment du chemin des démentis. */
+const SEGMENT_DEMENTI = "reseau-apporteur-dementi";
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauDementi(): ConfigReseau | null {
+  const config = configReseau();
+  return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_DEMENTI) };
+}
+
 /** Aucun contact antérieur ne part, quelle que soit la date réglée. */
 export const PLANCHER_DECLARATIONS = new Date("2026-12-23T00:00:00+01:00");
 
