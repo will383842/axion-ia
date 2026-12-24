@@ -159,6 +159,8 @@ export interface DepsPointFinal {
     | undefined;
   /** Alerte (au plus une par jour, géré par l'appelé) quand le rejeu échoue aussi. */
   readonly alerterDoublonEnPanne?: (() => Promise<void>) | undefined;
+  /** Alerte (au plus une par jour) quand la comparaison par le sens est en panne et que le rejeu répond. */
+  readonly alerterComparaisonSensEnPanne?: (() => Promise<void>) | undefined;
 }
 
 const estTableAbsente = (e: unknown): boolean =>
@@ -335,6 +337,13 @@ export async function appliquerPointFinal(
             } catch {
               // L'alerte ne change jamais la décision.
             }
+          }
+        }
+        if (nonTournee && rejeu !== "echec") {
+          try {
+            await deps.alerterComparaisonSensEnPanne?.();
+          } catch {
+            // L'alerte ne change jamais la décision.
           }
         }
         if (rejeu === "echec") {

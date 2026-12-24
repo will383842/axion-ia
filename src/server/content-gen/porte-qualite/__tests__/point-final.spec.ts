@@ -433,11 +433,13 @@ describe("sans humain : doublon non contrôlé, rejeu puis alerte", () => {
   ) => {
     const rejouerDoublon = vi.fn(rejouer);
     const alerterDoublonEnPanne = vi.fn(async () => undefined);
+    const alerterComparaisonSensEnPanne = vi.fn(async () => undefined);
     const d = deps(
       {},
       {
         rejouerDoublon,
         alerterDoublonEnPanne,
+        alerterComparaisonSensEnPanne,
         enrichirContexte: async (base: ContextePorte): Promise<ContextePorte> => ({
           ...base,
           intention: contexteValide().intention,
@@ -448,7 +450,7 @@ describe("sans humain : doublon non contrôlé, rejeu puis alerte", () => {
         }),
       },
     );
-    return { d, rejouerDoublon, alerterDoublonEnPanne };
+    return { d, rejouerDoublon, alerterDoublonEnPanne, alerterComparaisonSensEnPanne };
   };
   const lancer = (d: ReturnType<typeof deps>, extra: Record<string, unknown> = {}) =>
     appliquerPointFinal({ ...entree, sortie: verifiee, ...extra }, d, ON);
@@ -457,7 +459,7 @@ describe("sans humain : doublon non contrôlé, rejeu puis alerte", () => {
     throw new Error("base coupée");
   };
 
-  it("le rejeu répond « aucun doublon » : publié, sans alerte", async () => {
+  it("le rejeu répond « aucun doublon » : publié, alerte « sens en panne » demandée une fois", async () => {
     const m = monter(aucun);
     expect((await lancer(m.d)).action).toBe("publier");
     expect(m.rejouerDoublon).toHaveBeenCalledTimes(1);
@@ -465,13 +467,33 @@ describe("sans humain : doublon non contrôlé, rejeu puis alerte", () => {
       expect.objectContaining({ jobId: "j1", titre: sortie.title }),
     );
     expect(m.alerterDoublonEnPanne).not.toHaveBeenCalled();
+    expect(m.alerterComparaisonSensEnPanne).toHaveBeenCalledTimes(1);
   });
-  it("le rejeu trouve un doublon : retenu avec le motif doublon, sans alerte", async () => {
+  it("le rejeu trouve un doublon : retenu avec le motif doublon, alerte « sens en panne »", async () => {
     const m = monter(async () => ({ detail: "titre proche de « X »" }));
     const r = await lancer(m.d);
     expect(r).toMatchObject({ action: "retenir", code: "porte_doublon_sujet" });
     if (r.action === "retenir") expect(r.raison).toContain("titre proche de « X »");
     expect(m.alerterDoublonEnPanne).not.toHaveBeenCalled();
+    expect(m.alerterComparaisonSensEnPanne).toHaveBeenCalledTimes(1);
+  });
+  it("l'alerte « sens en panne » qui échoue ne change pas la décision", async () => {
+    const libre = monter(aucun);
+    libre.alerterComparaisonSensEnPanne.mockRejectedValueOnce(new Error("redis"));
+    expect((await lancer(libre.d)).action).toBe("publier");
+    const doublon = monter(async () => ({ detail: "titre proche" }));
+    doublon.alerterComparaisonSensEnPanne.mockRejectedValueOnce(new Error("redis"));
+    expect(await lancer(doublon.d)).toMatchObject({ code: "porte_doublon_sujet" });
+  });
+  it("sans rejeu branché : retenu comme avant, aucune alerte", async () => {
+    const m = monter(aucun);
+    const d = { ...m.d, rejouerDoublon: undefined };
+    expect(await lancer(d)).toMatchObject({
+      action: "retenir",
+      code: "porte_doublon_non_controle",
+    });
+    expect(m.alerterDoublonEnPanne).not.toHaveBeenCalled();
+    expect(m.alerterComparaisonSensEnPanne).not.toHaveBeenCalled();
   });
   it("le rejeu échoue : retenu comme avant, alerte demandée ; alerte en panne sans effet", async () => {
     const m = monter(enPanne);
@@ -480,6 +502,7 @@ describe("sans humain : doublon non contrôlé, rejeu puis alerte", () => {
       code: "porte_doublon_non_controle",
     });
     expect(m.alerterDoublonEnPanne).toHaveBeenCalledTimes(1);
+    expect(m.alerterComparaisonSensEnPanne).not.toHaveBeenCalled();
     m.alerterDoublonEnPanne.mockRejectedValueOnce(new Error("redis"));
     expect(await lancer(m.d)).toMatchObject({
       action: "retenir",
@@ -508,6 +531,8 @@ describe("sans humain : doublon non contrôlé, rejeu puis alerte", () => {
     const ok = monter(aucun, {});
     expect((await lancer(ok.d)).action).toBe("publier");
     expect(ok.rejouerDoublon).not.toHaveBeenCalled();
+    expect(ok.alerterDoublonEnPanne).not.toHaveBeenCalled();
+    expect(ok.alerterComparaisonSensEnPanne).not.toHaveBeenCalled();
     const humain = monter(aucun);
     await lancer(humain.d, { validePar: "admin-1" });
     expect(humain.rejouerDoublon).not.toHaveBeenCalled();

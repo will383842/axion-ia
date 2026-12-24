@@ -9,7 +9,9 @@ import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { lirePlafondPublicationEnv } from "@/server/queue/workers/plafond-publication-env";
 import { enrichirContexteReel } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import {
+  alerterComparaisonSensEnPanne,
   alerterDoublonEnPanne,
+  rejeuDoublonActif,
   rejouerDoublonSujet,
 } from "@/server/content-gen/quality/rattrapage-doublon-io";
 import {
@@ -79,8 +81,10 @@ export async function appliquerPointFinalPorte(
         compterPublies: async () => Math.max(0, (await compterPubliesAujourdhuiBrut()) - 1),
       },
       enrichirContexte: enrichirContexteReel,
-      rejouerDoublon: rejouerDoublonSujet,
+      // Livré éteint (`CONTENU_REJEU_DOUBLON_V1`) : sans rejeu, aucune des deux alertes ne part.
+      rejouerDoublon: rejeuDoublonActif() ? rejouerDoublonSujet : undefined,
       alerterDoublonEnPanne: () => alerterDoublonEnPanne(),
+      alerterComparaisonSensEnPanne: () => alerterComparaisonSensEnPanne(),
       maintenant: () => new Date(),
       journal: (message, detail) => console.warn(JSON.stringify({ event: message, ...detail })),
     },
