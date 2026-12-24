@@ -117,7 +117,7 @@ const REGLES_RUBRIQUES: readonly Regle[] = [
   {
     prefixes: ["/journee-ia"],
     role: "service",
-    rubrique: "evenements",
+    rubrique: "conseil",
     titre: "Une journée IA pour démarrer",
     accent: "journée",
     motif: "soleil",
@@ -294,7 +294,7 @@ const REGLES_RUBRIQUES: readonly Regle[] = [
   {
     prefixes: ["/podcast"],
     role: "article",
-    rubrique: "evenements",
+    rubrique: "ressources",
     titre: "Le podcast Axion-IA.com",
     accent: "podcast",
     motif: "vagues",
@@ -353,7 +353,7 @@ const REGLES_RUBRIQUES: readonly Regle[] = [
   {
     prefixes: ["/secteurs/restauration_hotellerie"],
     role: "service",
-    rubrique: "evenements",
+    rubrique: "automatisation",
     titre: "L'IA pour restaurants et hôtels",
     accent: "hôtels",
     motif: "vagues",
@@ -499,7 +499,7 @@ const REGLES_RUBRIQUES: readonly Regle[] = [
   {
     prefixes: ["/appel"],
     role: "service",
-    rubrique: "evenements",
+    rubrique: "conseil",
     titre: "Réservez un échange avec l'équipe",
     accent: "échange",
     motif: "arches",
@@ -613,7 +613,7 @@ const REGLES_RUBRIQUES: readonly Regle[] = [
   {
     prefixes: ["/politique-deplacement"],
     role: "service",
-    rubrique: "evenements",
+    rubrique: "generale",
     titre: "Notre politique de déplacement",
     accent: "déplacement",
     motif: "vagues",
