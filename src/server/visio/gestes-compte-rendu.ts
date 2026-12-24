@@ -261,6 +261,10 @@ export async function ajouterPersonnePourVoix(
     readonly voix: string;
     readonly nom: string;
     readonly fonction: string | null;
+    /** Salutation des e-mails : facultatives, jamais déduites de `nom`. */
+    readonly civilite?: string;
+    readonly prenom?: string;
+    readonly nomFamille?: string;
     readonly parAdminId: string;
     readonly maintenant: Date;
   },
@@ -268,6 +272,9 @@ export async function ajouterPersonnePourVoix(
   const nom = a.nom.trim().replace(/\s+/g, " ");
   if (nom.length < 2 || nom.length > 200) throw new GesteRefuse("Écrivez le nom de la personne.");
   const fonction = a.fonction?.trim().slice(0, 150) || null;
+  const civilite = a.civilite === "madame" || a.civilite === "monsieur" ? a.civilite : null;
+  const prenom = a.prenom?.trim().slice(0, 80) || null;
+  const nomFamille = a.nomFamille?.trim().slice(0, 80) || null;
   await db.$transaction(async (tx) => {
     const r = await tx.rencontre.findUnique({
       where: { id: a.rencontreId },
@@ -282,6 +289,9 @@ export async function ajouterPersonnePourVoix(
               clientId: r.clientId,
               nom,
               fonction,
+              ...(civilite ? { civilite } : {}),
+              ...(prenom ? { prenom } : {}),
+              ...(nomFamille ? { nomFamille } : {}),
               origine: "saisie",
               creeParId: a.parAdminId,
             },

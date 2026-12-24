@@ -296,7 +296,7 @@ describe("seo-equipe-api.yml : une seule clé exposée à la CLI", () => {
     expect(YAML).toMatch(/Diagnostic d'échec/);
   });
 
-  it("tant que P-autonomie-3 n'est pas fusionné, le secours ne livre que le rapport", () => {
+  it("tant que SEO_EQUIPE_POUSSEE est éteinte, le secours ne livre que le rapport", () => {
     expect(YAML).not.toMatch(/Reprends les branches seo-equipe/);
     expect(YAML).toMatch(/NE LIVRE QUE|ne livre QUE le rapport/i);
     expect(YAML).toMatch(/P-AUTONOMIE-3/);
@@ -718,8 +718,15 @@ describe("P-autonomie-1 : le chef lit son dossier dans un fichier, l'agent ne ti
     expect(b).toContain("-u GH_TOKEN");
   });
 
-  it("le job est en lecture seule : plus aucun contents: write", () => {
-    expect(YAML).not.toMatch(/contents:\s*write/);
+  it("le job de l'agent est en lecture seule : contents: write n'existe que dans le job « pousser », sans agent", () => {
+    const sansCommentaires = YAML.replace(/^\s*#.*$/gm, "");
+    const pousser = sansCommentaires.slice(
+      sansCommentaires.indexOf("\n  pousser:\n"),
+      sansCommentaires.indexOf("\n  confinement:\n"),
+    );
+    expect(pousser.match(/contents:\s*write/g)).toHaveLength(1);
+    expect(pousser).not.toMatch(/claude|agent-confine|sudo|ANTHROPIC/i);
+    expect(sansCommentaires.replace(pousser, "")).not.toMatch(/:\s*write\b|write-all/);
     const job = YAML.slice(YAML.indexOf("  secours:"));
     expect(job).toMatch(/permissions:\n\s+contents: read/);
   });

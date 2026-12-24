@@ -16,25 +16,31 @@
  * texte d'article) ; les 3 clés vides ou toutes épuisées déclenchent une alerte (anti-doublon 6 h).
  * La fonction ne lève jamais : `null` = « aucune production », le proposeur n'écrit alors rien.
  */
-import { appelerMessagesApi, type AppelMessages } from "../../content-gen/clients/claude-search";
+import {
+  appelerMessagesApi,
+  type AppelMessages,
+} from "../adaptateur/axion-server-content-gen-clients-claude-search";
 import {
   alerterBlogClaude,
   type TypeAlerteBlogClaude,
-} from "../../content-gen/providers/anthropic-credit-alert";
+} from "../adaptateur/axion-server-content-gen-providers-anthropic-credit-alert";
 import {
   estRefusAuthentification,
   estRefusFacturation,
   listerCles,
   type EnvCles,
-} from "../../content-gen/providers/anthropic-keys";
-import { computeCost } from "../../content-gen/providers/anthropic";
-import { assertPlafondsClaude, MODELES } from "../../content-gen/providers/blog-claude";
+} from "../adaptateur/axion-server-content-gen-providers-anthropic-keys";
+import { computeCost } from "../adaptateur/axion-server-content-gen-providers-anthropic";
+import {
+  assertPlafondsClaude,
+  MODELES,
+} from "../adaptateur/axion-server-content-gen-providers-blog-claude";
 import {
   BlogClaudeRefusError,
   solderReservation,
-} from "../../content-gen/providers/blog-claude-ledger";
-import type { JobPorteur } from "../../content-gen/providers/job-porteur";
-import type { GenerationRequest } from "../../content-gen/providers/IProvider";
+} from "../adaptateur/axion-server-content-gen-providers-blog-claude-ledger";
+import type { JobPorteur } from "../adaptateur/axion-server-content-gen-providers-job-porteur";
+import type { GenerationRequest } from "../adaptateur/axion-server-content-gen-providers-IProvider";
 import { LONGUEUR_MAX, type DependancesProposer, type OpportuniteEntree } from "./proposer";
 
 export const MAX_TOKENS_PROPOSITION = 300;

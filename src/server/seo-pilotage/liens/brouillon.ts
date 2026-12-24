@@ -6,7 +6,7 @@
  * d'échange ou d'achat, nom de la ville du siège interdit, une seule URL (la page proposée).
  * Un test garde les deux contrôles d'accord. Rien n'est envoyé : ce module ne fait que juger un texte.
  */
-import { detecterTutoiement } from "../../content-gen/quality/vouvoiement";
+import { detecterTutoiement } from "../adaptateur/axion-server-content-gen-quality-vouvoiement";
 
 export const BROUILLON_MAX = 700;
 

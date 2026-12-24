@@ -157,6 +157,10 @@ export interface PersonneACreer {
   readonly email: string | null;
   readonly telephone: string | null;
   readonly fonction: string | null;
+  /** Salutation des e-mails : saisies à part, jamais déduites de `nom`. */
+  readonly civilite?: string | null;
+  readonly prenom?: string | null;
+  readonly nomFamille?: string | null;
   readonly origine: ContactOrigine;
   readonly estContactFacturation: boolean;
   readonly creeParId: string | null;
@@ -199,6 +203,9 @@ export async function creerOuRetrouverPersonne(
       nom: p.nom ?? NOM_A_COMPLETER,
       fonction: p.fonction,
       telephone: p.telephone,
+      ...(p.civilite ? { civilite: p.civilite } : {}),
+      ...(p.prenom ? { prenom: p.prenom } : {}),
+      ...(p.nomFamille ? { nomFamille: p.nomFamille } : {}),
       origine: p.origine,
       estContactFacturation: p.estContactFacturation,
       creeParId: p.creeParId,

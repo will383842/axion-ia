@@ -1,6 +1,39 @@
+import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+
+// P-produit-4 : règle locale de la frontière moteur / site pour les chemins relatifs.
+const RACINE_DEPOT = path.dirname(fileURLToPath(import.meta.url));
+const ADMIS_EN_RELATIF =
+  /^(src\/server\/seo-pilotage\/|src\/lib\/prisma$|src\/server\/queue(\/|$)|prisma\/generated\/)/;
+const regleFrontiereRelative = {
+  meta: { type: "problem", schema: [] },
+  create(context) {
+    const verifier = (noeud) => {
+      // `import(\`../x\`)` : la partie fixe du gabarit suffit à dire où il mène.
+      const spec = noeud?.type === "TemplateLiteral" ? noeud.quasis[0]?.value.raw : noeud?.value;
+      if (typeof spec !== "string" || !/^\.\.?(\/|$)/.test(spec)) return;
+      const cible = path
+        .relative(RACINE_DEPOT, path.resolve(path.dirname(context.filename), spec))
+        .replaceAll(path.sep, "/");
+      if (ADMIS_EN_RELATIF.test(cible)) return;
+      context.report({
+        node: noeud,
+        message:
+          "Frontière moteur / site (P-produit-4) : importer le site par src/server/seo-pilotage/adaptateur/, jamais par un chemin relatif.",
+      });
+    };
+    return {
+      ImportDeclaration: (n) => verifier(n.source),
+      ExportAllDeclaration: (n) => verifier(n.source),
+      ExportNamedDeclaration: (n) => verifier(n.source),
+      ImportExpression: (n) => verifier(n.source),
+      TSImportType: (n) => verifier(n.source),
+    };
+  },
+};
 
 // eslint-config-next already wires `eslint-plugin-jsx-a11y`. We sharpen 4
 // rules to "error" — this works because flat config inherits plugin namespaces
@@ -111,6 +144,15 @@ const eslintConfig = defineConfig([
         },
       ],
     },
+  },
+  {
+    // P-produit-4, suite — chemins RELATIFS : un motif ne sait pas où ils mènent (la profondeur
+    // dépend du fichier). Cette règle les résout : hors de `seo-pilotage/`, seuls `lib/prisma`,
+    // `server/queue` et le client généré `prisma/generated/` sont admis.
+    files: ["src/server/seo-pilotage/**/*.{ts,tsx}"],
+    ignores: ["src/server/seo-pilotage/adaptateur/**", "src/server/seo-pilotage/**/__tests__/**"],
+    plugins: { frontiere: { rules: { relatif: regleFrontiereRelative } } },
+    rules: { "frontiere/relatif": "error" },
   },
   {
     // CLI scripts, seed scripts, BullMQ workers : `console.log` est la

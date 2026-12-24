@@ -222,7 +222,7 @@ ${faqBlock}
 
 ${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionSituations}${sectionAvis}## Qui sommes-nous, contact
 
-Axion-IA.com est ${sansDateDeCreation() ? `dirigée par ${FOUNDER.fullName}` : `une start-up française fondée par ${FOUNDER.fullName}, son dirigeant`} ; ses collaborateurs interviennent dans les locaux des entreprises.
+Axion-IA.com est ${sansDateDeCreation() ? `dirigée par ${FOUNDER.fullName}` : `une entreprise française fondée par ${FOUNDER.fullName}, son dirigeant`} ; ses collaborateurs interviennent dans les locaux des entreprises.
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, sa fondation et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.

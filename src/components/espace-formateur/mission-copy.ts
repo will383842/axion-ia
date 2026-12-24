@@ -47,7 +47,7 @@ export const SUITE_APRES_REPONSE: Record<ReponseDonnee, { titre: string; suite: 
 export const REPONSE_ENREGISTREE = "Réponse enregistrée. Merci.";
 
 /** La question du refus libre, et ses quatre réponses possibles (toutes facultatives). */
-export const QUESTION_REFUS_LIBRE = "Voulez-vous nous dire pourquoi ?";
+export const QUESTION_REFUS_LIBRE = "Voulez-vous nous dire pourquoi\u00a0?";
 export const CHOIX_MOTIF_REFUS_LIBRE = [
   "Dates impossibles",
   "Trop loin",
@@ -104,8 +104,8 @@ export const TEXTE_STATUT_MISSION: Record<
 /** L11h (F-15) — le désistement, sans pénalité, motif facultatif. */
 export const DESISTEMENT = {
   bouton: "Je ne peux plus assurer cette mission",
-  question: "Voulez-vous nous dire pourquoi ?",
-  remplacant: "Un remplaçant à proposer ?",
+  question: "Voulez-vous nous dire pourquoi\u00a0?",
+  remplacant: "Un remplaçant à proposer\u00a0?",
   envoyer: "Envoyer",
   fait: "C'est noté, nous sommes prévenus. Rien d'autre à faire.",
 } as const;

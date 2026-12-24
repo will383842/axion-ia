@@ -48,19 +48,13 @@ export function FormulaireQuestionnaire({
     return (
       <>
         {titre}
-        <div role="status" className="border-border bg-paper mt-6 rounded-lg border p-6">
-          <p className="text-mocha font-serif text-lg font-semibold">
-            Merci, votre fiche sera relue avant sa mise en ligne.
-          </p>
+        <div role="status" className="eql-fin eql-succes">
+          <p className="eql-fin-t">Merci, votre fiche sera relue avant sa mise en ligne.</p>
           {etat.photo === "echec" && (
-            <p className="text-fg-soft mt-2 text-sm">
-              Votre photo n&apos;a pas pu être enregistrée ; l&apos;équipe vous recontactera.
-            </p>
+            <p>Votre photo n&apos;a pas pu être enregistrée ; l&apos;équipe vous recontactera.</p>
           )}
           {etat.photo === "non-appliquee" && (
-            <p className="text-fg-soft mt-2 text-sm">
-              Votre page est déjà en ligne : votre nouvelle photo sera examinée avec le reste.
-            </p>
+            <p>Votre page est déjà en ligne : votre nouvelle photo sera examinée avec le reste.</p>
           )}
         </div>
       </>
@@ -69,7 +63,7 @@ export function FormulaireQuestionnaire({
   if (lienMort !== null) {
     // Le nouveau rendu peut arriver avant la réponse de l'action : on ne dit pas « plus valable » entre-temps.
     return enCours ? (
-      <p role="status" className="text-fg text-sm">
+      <p role="status" className="eql-msg eql-att">
         Envoi…
       </p>
     ) : (
@@ -80,7 +74,7 @@ export function FormulaireQuestionnaire({
     return (
       <>
         {titre}
-        <p role="alert" className="text-fg mt-6 text-sm">
+        <p role="alert" className="eql-msg eql-att">
           {messageNeutre}
         </p>
       </>
@@ -99,12 +93,12 @@ export function FormulaireQuestionnaire({
           const donnees = new FormData(e.currentTarget);
           startTransition(() => soumettre(donnees));
         }}
-        className="flex flex-col gap-5"
+        className="eql-carte"
       >
         <input type="hidden" name="cf-turnstile-response" value={token} />
         {children}
         {etat.etat === "erreur" && (
-          <p role="alert" className="text-terracotta text-sm">
+          <p role="alert" className="eql-msg eql-err">
             {etat.message}
           </p>
         )}

@@ -10,6 +10,7 @@
  * liste d'exclusion). Aucune migration, aucune action sur la Search Console.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { exigerColonnesRegistre } from "../actions/registre";
 import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import { CLE_CONFIG_RETRAITS } from "../adaptateur/axion-lib-seo-plans-exclusions";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
@@ -147,7 +148,11 @@ async function mesurer(deps: DepsRetraits, etat: EtatRetraits, maintenant: Date)
     });
     await deps.prisma.seoModification.update({
       where: { id: l.id },
-      data: { mesureApres: { ...deja, [fenetre]: verdict } },
+      data: {
+        mesureApres: { ...deja, [fenetre]: verdict },
+        // Le verdict de la ligne est celui de la dernière fenêtre (J+28).
+        ...(fenetre === "j28" ? { verdict } : {}),
+      },
     });
   }
 }
@@ -156,6 +161,7 @@ export async function tacheRetraitsPlans(deps: DepsRetraits): Promise<IssueRetra
   const env = deps.env ?? process.env;
   if (!retraitsActifs(env)) return { issue: "saute", motif: "eteint" };
   if (buildStub(env)) return { issue: "saute", motif: "build_stub" };
+  await exigerColonnesRegistre(deps.prisma);
   const f = deps.fetchImpl ?? fetch;
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const base = (deps.base ?? SITE_URL).replace(/\/$/, "");
@@ -210,6 +216,8 @@ export async function tacheRetraitsPlans(deps: DepsRetraits): Promise<IssueRetra
         etat: "appliquee",
         origine: ORIGINE,
         raison: `retrait du plan : ${x.motif}, deux relevés à 24 h`,
+        recette: "retirer_du_plan",
+        indicateur: "indexation",
         appliqueeLe: maintenant,
       },
     });

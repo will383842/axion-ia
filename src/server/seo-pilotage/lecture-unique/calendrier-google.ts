@@ -9,6 +9,7 @@
  * les repères manquants et `incomplet` le dit.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { CIBLES_HORS_PAGE } from "../actions/registre";
 import { DERNIERE_VERIFICATION, MISES_A_JOUR_GOOGLE } from "../donnees/mises-a-jour-google";
 import {
   baissePossiblementProvisoire,
@@ -22,7 +23,7 @@ import {
   type EvenementVisibilite,
   type JourClics,
 } from "./baisse-expliquee";
-import { lireDeploiementsEntre } from "../../deploiement/journal";
+import { lireDeploiementsEntre } from "../adaptateur/axion-server-deploiement-journal";
 import { lireClicsGoogleParJour } from "./clics-google";
 import { lireIndexNowJours } from "./ia-bing";
 import { lireIncidentsStockes, type IncidentGoogle } from "../incidents-google";
@@ -160,7 +161,11 @@ export async function lireCalendrierGoogle(
   let incomplet = false;
   const misesEnLigne = await db.seoModification
     .findMany({
-      where: { appliqueeLe: { gte: new Date(debut), lt: new Date(fin + MS_JOUR) } },
+      where: {
+        appliqueeLe: { gte: new Date(debut), lt: new Date(fin + MS_JOUR) },
+        // Les PR ont déjà leur repère, lu dans le journal des mises en ligne (ci-dessous).
+        cibleType: { notIn: [...CIBLES_HORS_PAGE] },
+      },
       select: { appliqueeLe: true },
       orderBy: { appliqueeLe: "asc" },
       take: 5000,

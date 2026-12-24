@@ -53,6 +53,8 @@ import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sortie
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { SanteFeux } from "./SanteFeux";
+import { RedirectionsEtRendu } from "./ReleveSondes";
+import type { PsiBureau, ReleveSondesEcran } from "@/server/seo-pilotage/lecture-unique/sondes";
 import { ControlesCi } from "./ControlesCi";
 import type { LigneControle } from "@/server/seo-pilotage/ci-releve/lecture";
 import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
@@ -68,6 +70,7 @@ import {
   ReleveBingBlocs,
   RobotsIaBloc,
   SourcesTraficBloc,
+  SuiviDemandesBingBloc,
 } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
@@ -621,6 +624,10 @@ interface Props {
   readonly sortiesPlan?: VueSortiesPlan | null | undefined;
   /** R12, onglets « Exploration » et « Santé » : contrôles de la CI (`null` = illisible, absent = non chargé). */
   readonly controlesCi?: ReadonlyArray<LigneControle> | null | undefined;
+  /** Onglet « Exploration » : relevés des sondes (`null` = pas encore mesuré, absent = non chargé). */
+  readonly releveSondes?: ReleveSondesEcran | null | undefined;
+  /** Onglet « Santé » : PageSpeed bureau (`null` = pas encore mesuré, absent = non chargé). */
+  readonly psiBureau?: PsiBureau | null | undefined;
   /** Onglet « Exploration » : relevé horaire Cloudflare (`null` = illisible, absent = non chargé). */
   readonly horaire?: VueHoraire | null | undefined;
   /** Onglet « Exploration » : bloc « Plans du site » (`null` = illisible, absent = non chargé). */
@@ -704,6 +711,8 @@ export function PilotageV2({
   sortiesPlan,
   controlesCi,
   horaire,
+  releveSondes,
+  psiBureau,
   imagesVideos,
   plansDuSite,
   articlesVille,
@@ -782,6 +791,7 @@ export function PilotageV2({
                   inventaire={inventaire}
                   depensesEquipe={depensesEquipeSante}
                   controlesCi={controlesCi}
+                  psiBureau={psiBureau}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>
@@ -889,6 +899,7 @@ export function PilotageV2({
       {actif === "exploration" ? (
         <div className="space-y-6">
           <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+          {releveSondes !== undefined ? <RedirectionsEtRendu releve={releveSondes} /> : null}
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />
           {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
@@ -908,6 +919,9 @@ export function PilotageV2({
             <BingBloc donnees={iaBing?.bing ?? null} />
             {iaBing?.releveBing !== undefined ? (
               <ReleveBingBlocs donnees={iaBing.releveBing} />
+            ) : null}
+            {iaBing?.temoinBing !== undefined ? (
+              <SuiviDemandesBingBloc donnees={iaBing.temoinBing} />
             ) : null}
             {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
           </Section>

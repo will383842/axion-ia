@@ -109,3 +109,13 @@ describe("/presse/[slug] · PRESS_RELEASES fixtures anti-régression", () => {
     }
   });
 });
+
+describe("/presse/[slug] · adresse inconnue", () => {
+  it("métadonnées en noindex (jamais le « index, follow » hérité du site)", async () => {
+    const mod = await import("../page");
+    const meta = await mod.generateMetadata({
+      params: Promise.resolve({ locale: "fr", slug: "communique-inconnu" }),
+    });
+    expect(meta.robots).toEqual({ index: false, follow: false });
+  });
+});

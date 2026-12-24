@@ -6,6 +6,8 @@
  * migration : l'état vit dans `ContentGenConfig` (`seo:bing-medecin`). Chaque demande est marquée
  * AVANT l'appel (jamais de double envoi). Recette : la page doit répondre 200 sans noindex ; elle
  * vient du plan du site. Quota illisible ou épuisé : rien ne part. Aucune adresse dans un journal.
+ * Témoin (cf. `temoin.ts`) : une part stable des pages inconnues est mise de côté
+ * `RESERVE_TEMOIN_JOURS` jours, les jours où une demande part, puis demandée normalement.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import {
@@ -14,7 +16,9 @@ import {
   type QuotaDebut,
 } from "../adaptateur/axion-lib-seo-bing-wmt-quota";
 import { requeteBornee, texteBorne, type Fetcher } from "../sondes/http";
+import { tirerGroupe } from "../actions/mesure";
 import { SOURCE_RELEVE_JOUR } from "./releve";
+import { RESERVE_TEMOIN_JOURS, suivreDemandesBing, type DepsTemoin } from "./temoin";
 
 export const CLE_MEDECIN_BING = "seo:bing-medecin";
 export const PAGES_CONTROLEES_PAR_JOUR = 20;
@@ -46,12 +50,12 @@ export async function pageSaineHttp(fetcher: Fetcher, url: string): Promise<bool
 
 interface Etat {
   curseur: number;
-  pages: Record<string, { vueLe: string; demandeLe?: string }>;
+  pages: Record<string, { vueLe: string; demandeLe?: string; temoinLe?: string; libere?: boolean }>;
   plans: Record<string, string>;
 }
 
 export interface DepsMedecin {
-  readonly prisma: Pick<PrismaClient, "contentGenConfig" | "seoMotifJour">;
+  readonly prisma: Pick<PrismaClient, "seoMotifJour"> & DepsTemoin["prisma"];
   readonly plansDuSite: () => Promise<
     ReadonlyArray<{ readonly plan: string; readonly urls: ReadonlyArray<string> }>
   >;
@@ -71,6 +75,8 @@ export interface DepsMedecin {
   readonly soumettrePlan: (url: string) => Promise<IssueAppel>;
   readonly maintenant?: Date;
   readonly site?: string;
+  /** Tirage stable du témoin (par défaut : une adresse sur cinq). */
+  readonly estTemoin?: (url: string) => boolean;
 }
 
 const sansBarre = (u: string) => u.replace(/\/+$/, "").toLowerCase();
@@ -91,6 +97,10 @@ export async function tacheBingMedecin(deps: DepsMedecin): Promise<void> {
   const perime = new Date(t.getTime() - DELAI_REPRISE_JOURS * 86_400_000)
     .toISOString()
     .slice(0, 10);
+  const finReserve = new Date(t.getTime() - RESERVE_TEMOIN_JOURS * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const estTemoin = deps.estTemoin ?? ((u: string) => tirerGroupe(u) === "temoin");
   const site = (deps.site ?? process.env["NEXT_PUBLIC_SITE_URL"] ?? "https://axion-ia.com").replace(
     /\/+$/,
     "",
@@ -148,6 +158,11 @@ export async function tacheBingMedecin(deps: DepsMedecin): Promise<void> {
   let echecs = 0;
   for (const [u, p] of Object.entries(etat.pages)) {
     if (p.demandeLe || p.vueLe >= jour) continue;
+    if (p.temoinLe) {
+      if (p.temoinLe >= finReserve) continue;
+      delete p.temoinLe;
+      p.libere = true;
+    }
     if (aDemander.length >= resteDuJour || echecs >= ECHECS_MAX) break;
     const info = await deps.infoUrl(u);
     if (info === null) {
@@ -159,27 +174,38 @@ export async function tacheBingMedecin(deps: DepsMedecin): Promise<void> {
     else aDemander.push(u);
   }
 
-  let demandees = 0;
-  if (aDemander.length > 0) {
+  // Connue depuis plus longtemps que la réserve sans jour de demande : elle n'attend pas davantage.
+  const reservables = aDemander.filter((u) => {
+    const p = etat.pages[u]!;
+    return !p.libere && p.vueLe >= finReserve && estTemoin(u);
+  });
+  const aEnvoyer = aDemander.filter((u) => !reservables.includes(u));
+  const parties: string[] = [];
+  if (aEnvoyer.length > 0) {
     const q = await deps.quota();
     // Quota du jour non lu (réponse de forme inattendue) : rien ne part.
     if (q && q.dailyQuota !== null) {
       const plan = planifierEnvoiBing(
-        aDemander.length,
+        aEnvoyer.length,
         q,
         plafondDeclare(),
         await deps.debutQuota(q),
       );
-      for (const u of aDemander.slice(0, plan.envoyer)) {
+      for (const u of aEnvoyer.slice(0, plan.envoyer)) {
         const p = etat.pages[u]!;
         p.demandeLe = jour;
         await sauver();
         const r = await deps.fetchUrl(u);
         if (r === "refus") delete p.demandeLe;
-        if (r === "ok") demandees++;
+        if (r === "ok") parties.push(u);
       }
     }
   }
+
+  const demandees = parties.length;
+  // Sans demande partie ce jour, pas de témoin : il n'y aurait rien à comparer.
+  const temoins = demandees > 0 ? reservables : [];
+  for (const u of temoins) etat.pages[u]!.temoinLe = jour;
 
   // Détection du jour : une tranche tournante des adresses du plan.
   const urls = [...new Set(plans.flatMap((p) => p.urls))].sort();
@@ -208,6 +234,10 @@ export async function tacheBingMedecin(deps: DepsMedecin): Promise<void> {
   }
   Object.assign(etat, { jour });
   await sauver();
+  await suivreDemandesBing(deps, jour, [
+    ...parties.map((url) => ({ url, groupe: "demandee" as const })),
+    ...temoins.map((url) => ({ url, groupe: "temoin" as const })),
+  ]);
 
   const date = new Date(`${jour}T00:00:00Z`);
   const compteurs: Array<[string, number, boolean]> = [

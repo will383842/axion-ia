@@ -15,12 +15,14 @@ import * as Sentry from "@sentry/nextjs";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
+import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { enqueueEmail } from "@/server/queue/queues";
 import { peutOuvrirDossierCandidat } from "@/server/auth/habilitations";
 import { INBOX_COUNTS_TAG } from "@/features/admin-inbox/cache-tags";
 
 import { marquerReponseEnvoyeeALaMain } from "@/server/email/marquer-reponse-envoyee";
 import { ecrireEtEnfilerReponse } from "./envoyer-reponse";
+import { apercevoirReponseCandidat, type ApercuReponseCandidat } from "./rendu-reponse";
 import { remplirModele } from "@/content/recrutement/modeles-reponse";
 import { CHEMIN_COMPLEMENT, lienComplement } from "@/features/job-application/complement";
 import { DUREE_JETON_COMPLEMENT_MS } from "@/server/recrutement/jeton-complement";
@@ -86,20 +88,11 @@ export type EtatReponse =
    *  elle est alors rejouable, et l'écran doit le proposer. */
   | { ok: false; error: string; replyId?: string };
 
-export async function repondreAuCandidatAction(
-  input: z.input<typeof schemaReponse>,
-): Promise<EtatReponse> {
-  let acteur: { userId: string; nom: string };
-  try {
-    acteur = await requireEcritureCandidature();
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
-  }
-
-  const parsed = schemaReponse.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "champs_invalides" };
-  const data = parsed.data;
-
+/**
+ * Dossier chargé, modèle vérifié, `{lien_complement}` résolu : ce que l'envoi et l'aperçu
+ * partagent. Non exporté : un fichier `"use server"` n'exporte que des actions.
+ */
+async function preparerReponse(data: z.output<typeof schemaReponse>) {
   const candidature = await prisma.jobApplication.findUnique({
     where: { id: data.applicationId },
     select: {
@@ -122,7 +115,7 @@ export async function repondreAuCandidatAction(
       },
     },
   });
-  if (!candidature) return { ok: false, error: "candidature_introuvable" };
+  if (!candidature) return { ok: false as const, error: "candidature_introuvable" };
 
   // Lot L0c-2 — un modèle « formateur » n'est accepté que là où le composeur le
   // propose (candidature de formateur freelance, `formateurs.modeles_composeur`).
@@ -134,7 +127,7 @@ export async function repondreAuCandidatAction(
         offer: candidature.offer,
       });
     if (!modeleAutorise(data.modele, { modelesFormateur })) {
-      return { ok: false, error: "modele_indisponible" };
+      return { ok: false as const, error: "modele_indisponible" };
     }
   }
 
@@ -144,9 +137,31 @@ export async function repondreAuCandidatAction(
   let corps = data.bodyMarkdown;
   if (corps.includes("{lien_complement}")) {
     const lien = await lienComplement(candidature.id, candidature.offer);
-    if (!lien) return { ok: false, error: "lien_complement_indisponible" };
+    if (!lien) return { ok: false as const, error: "lien_complement_indisponible" };
     corps = remplirModele(corps, { lien_complement: lien });
   }
+
+  return { ok: true as const, candidature, corps };
+}
+
+export async function repondreAuCandidatAction(
+  input: z.input<typeof schemaReponse>,
+): Promise<EtatReponse> {
+  let acteur: { userId: string; nom: string };
+  try {
+    acteur = await requireEcritureCandidature();
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
+  }
+
+  const parsed = schemaReponse.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "champs_invalides" };
+  const data = parsed.data;
+
+  // Dossier, modèle et `{lien_complement}` : le MÊME chemin que l'aperçu.
+  const prepare = await preparerReponse(data);
+  if (!prepare.ok) return { ok: false, error: prepare.error };
+  const { candidature, corps } = prepare;
 
   // 🔴 GARDE CONTRE LE DOUBLE ENVOI, CÔTÉ SERVEUR — dans la transaction
   // d'écriture (`garderContreDoublon`), sous verrou consultatif : une recherche
@@ -186,6 +201,40 @@ export async function repondreAuCandidatAction(
   if (!issue.enfile) return { ok: false, error: issue.error, replyId: issue.replyId };
 
   return { ok: true, replyId: issue.replyId };
+}
+
+export type EtatApercuReponse =
+  ({ ok: true } & ApercuReponseCandidat) | { ok: false; error: string };
+
+/**
+ * Aperçu exact d'une réponse, avant tout envoi : même garde, même préparation et même rendu
+ * que l'envoi. N'écrit rien, ne met rien en file, ne journalise rien.
+ */
+export async function apercuReponseCandidatAction(
+  input: z.input<typeof schemaReponse>,
+): Promise<EtatApercuReponse> {
+  try {
+    await requireEcritureCandidature();
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "unauthorized" };
+  }
+  const parsed = schemaReponse.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "champs_invalides" };
+
+  const prepare = await preparerReponse(parsed.data);
+  if (!prepare.ok) return { ok: false, error: prepare.error };
+  if (!isDecryptedEmailUsable(decryptPii(prepare.candidature.email))) {
+    return { ok: false, error: "invalid_recipient" };
+  }
+  try {
+    const apercu = await apercevoirReponseCandidat(prepare.candidature, {
+      subject: parsed.data.subject,
+      bodyMarkdown: prepare.corps,
+    });
+    return { ok: true, ...apercu };
+  } catch {
+    return { ok: false, error: "render_failed" };
+  }
 }
 
 /** Remet en file une réponse dont l'envoi a échoué. */

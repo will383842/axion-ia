@@ -226,7 +226,10 @@ describe("exploration maison", () => {
 describe("tâche sondes", () => {
   const prismaFictif = () => {
     const upsert = vi.fn(async () => ({}));
-    return { upsert, prisma: { contentGenConfig: { upsert } } as never };
+    return {
+      upsert,
+      prisma: { contentGenConfig: { upsert, findUnique: async () => null } } as never,
+    };
   };
   it("éteinte par défaut : saute sans aucun appel réseau", async () => {
     const f = vi.fn();
