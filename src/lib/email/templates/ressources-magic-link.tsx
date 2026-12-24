@@ -34,10 +34,9 @@ export function RessourcesMagicLinkEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        Vos documents Axion-IA.com — supports, programmes, livrables — sont accessibles par le lien
-        ci-dessous, sans mot de passe.
+        {salutation(p, "fr")} vos documents Axion-IA.com — supports, programmes, livrables — sont
+        accessibles par le lien ci-dessous, sans mot de passe. Un clic suffit.
       </Text>
-      <Text style={emailStyles.paragraphStyle}>{salutation(p, "fr")} un clic suffit.</Text>
 
       <Text
         style={{
