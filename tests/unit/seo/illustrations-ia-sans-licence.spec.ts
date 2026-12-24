@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { GET } from "@/app/sitemap-images-services.xml/route";
 import { estFichierFaitParIa } from "@/content/galerie/images-ia";
-import { buildPageImageGraphJsonLd } from "@/lib/seo";
+import { buildImageGraphJsonLd, buildPageImageGraphJsonLd } from "@/lib/seo";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 
 // Les deux illustrations ne sont que sur la page certification : sans ce drapeau, le plan les tait.
@@ -53,5 +53,21 @@ describe("illustrations faites par IA", () => {
       }
     }
     expect(vues).toBeGreaterThan(0);
+  });
+
+  it("bandeau d'équipe des pages « sites web » : aucune licence non plus, hors du manifeste", () => {
+    const image = { name: "n", alt: "a", width: 1961, height: 802 };
+    const [bandeau, temoin] = buildImageGraphJsonLd({
+      locale: "fr",
+      images: [
+        { ...image, src: "/illustrations/home-bandeau-team.avif" },
+        { ...image, src: "/illustrations/une-autre-image.avif" },
+      ],
+    })["@graph"];
+    for (const cle of ["license", "acquireLicensePage", "copyrightHolder", "copyrightNotice"]) {
+      expect(bandeau).not.toHaveProperty(cle);
+      expect(temoin).toHaveProperty(cle);
+    }
+    expect(bandeau).toHaveProperty("creditText", "Axion-IA.com");
   });
 });

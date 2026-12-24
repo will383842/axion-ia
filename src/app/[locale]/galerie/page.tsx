@@ -65,6 +65,7 @@ import {
 } from "./hub-contenu";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
+import { SLUGS_IMAGES_IA } from "@/content/galerie/images-ia";
 import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
 import {
   LICENCE_DROITS_RESERVES_PRESSE,
@@ -576,7 +577,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
 
   // Trois requêtes en parallèle : les vitrines, les décomptes par rubrique, la mise en place
   // (slugs seuls, pour compter par tâche) ; plus les images de villes (L5).
-  const [vitrinesLues, parModule, miseEnPlace, villesLues, nbReservees] = await Promise.all([
+  const [vitrinesLues, parModule, miseEnPlace, villesLues, nbNonLibres] = await Promise.all([
     prisma.imageAsset.findMany({
       where: avec(base, {
         translations: { some: { languageCode: locale, slug: { in: slugsVitrines } } },
@@ -594,13 +595,15 @@ async function pageHubEnSections(locale: "fr" | "en") {
       where: { ...base, module: "ville" },
       include: avecTraduction,
     }),
-    // Images réservées hors logos (dont les photos du fondateur, quoi que dise la base).
+    // Images hors logos sans licence libre, quoi que dise la base : réservées (dont les photos du
+    // fondateur) ou faites par IA (aucune licence annoncée).
     prisma.imageAsset.count({
       where: avec(base, {
         module: { not: "logo" },
         OR: [
           { licenseType: { in: [LICENCE_TOUS_DROITS_RESERVES, LICENCE_DROITS_RESERVES_PRESSE] } },
-          { slug: { in: [...SLUGS_PHOTOS_FONDATEUR] } },
+          { slug: { in: [...SLUGS_PHOTOS_FONDATEUR, ...SLUGS_IMAGES_IA] } },
+          { translations: { some: { slug: { in: [...SLUGS_IMAGES_IA] } } } },
         ],
       }),
     }),
@@ -610,8 +613,8 @@ async function pageHubEnSections(locale: "fr" | "en") {
     (parModule ?? []).map((g) => [g.module ?? "", g._count._all] as const),
   );
   const total = [...nbParModule.values()].reduce((a, b) => a + b, 0);
-  // Ni les logos d'Axion IA ni les images réservées ne comptent parmi les images libres.
-  const totalLibres = total - (nbParModule.get("logo") ?? 0) - (nbReservees ?? 0);
+  // Ni les logos d'Axion IA, ni les images réservées, ni celles faites par IA ne sont comptées libres.
+  const totalLibres = total - (nbParModule.get("logo") ?? 0) - (nbNonLibres ?? 0);
   const nbParTheme = new Map<string, number>();
   for (const img of miseEnPlace ?? []) {
     const cle = THEME_DES_IMAGES[img.translations[0]?.slug ?? ""];

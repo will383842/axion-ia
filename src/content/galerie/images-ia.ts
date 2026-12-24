@@ -80,17 +80,21 @@ export function imageEstFaiteParIa(slug?: string | null): boolean {
   return [slug, RENOMMAGES_SLUG[slug], SLUG_HISTORIQUE[slug]].some((s) => !!s && SLUGS.has(s));
 }
 
-/**
- * Illustrations des pages (hors galerie) déclarées dans le plan d'images des services et dont le visuel est
- * un PNG étiqueté C2PA (`commit 5ef98de9b^`, comparé pixel à pixel) : mêmes règles que ci-dessus.
- */
-const ILLUSTRATIONS_IA: ReadonlySet<string> = new Set([
-  "salle-formation-ia-entreprise-sur-site",
-  "formateur-ia-claude-atelier-pme",
-]);
+/** Slugs de la liste, pour une requête en base. */
+export const SLUGS_IMAGES_IA: ReadonlyArray<string> = [...SLUGS];
 
-/** Vrai pour le fichier (`/illustrations/formations/<nom>.<ext>`) d'une de ces illustrations. */
+/**
+ * Illustrations des pages (hors galerie) dont le PNG d'origine portait l'étiquette C2PA (`detail` de la liste) :
+ * mêmes règles que ci-dessus. Chemins sans extension, « / » en tête.
+ */
+const ILLUSTRATIONS_IA: ReadonlySet<string> = new Set(
+  IMAGES_FAITES_PAR_IA.filter((i) => i.detail.startsWith("illustrations/")).map(
+    (i) => `/${i.detail.replace(/\.png$/, "")}`,
+  ),
+);
+
+/** Vrai pour le fichier (`/illustrations/…/<nom>.<ext>`) d'une de ces illustrations. */
 export function estFichierFaitParIa(src: string): boolean {
-  const nom = /^\/illustrations\/formations\/([a-z0-9-]+)\.(?:avif|webp|png)$/.exec(src)?.[1];
-  return !!nom && ILLUSTRATIONS_IA.has(nom);
+  const chemin = /^(\/illustrations\/.+)\.(?:avif|webp|png)$/.exec(src)?.[1];
+  return !!chemin && ILLUSTRATIONS_IA.has(chemin);
 }

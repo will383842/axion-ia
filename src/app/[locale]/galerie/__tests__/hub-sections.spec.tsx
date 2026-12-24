@@ -36,6 +36,7 @@ vi.mock("next/image", () => ({
 import { THEMES, VITRINES } from "@/content/galerie/classement";
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
 import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
+import { IMAGES_FAITES_PAR_IA } from "@/content/galerie/images-ia";
 import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
@@ -248,6 +249,25 @@ describe("hub nu en sections", () => {
     );
     const [arg] = bd.count.mock.calls[0] as [{ where: { AND: unknown[] } }];
     expect(JSON.stringify(arg.where)).toContain("axion-ia-williams-jullin-reunion-dirigeant");
+  });
+
+  it("les images faites par IA ne comptent pas parmi les images sous CC BY", async () => {
+    type Condition = {
+      slug?: { in: string[] };
+      translations?: { some: { slug: { in: string[] } } };
+    };
+    const slugs = IMAGES_FAITES_PAR_IA.map((i) => i.slug);
+    // Base en mémoire : autant de fiches que d'images faites par IA, toutes en CC BY en base.
+    bd.count.mockImplementation(async (arg: { where: { AND: Array<{ OR?: Condition[] }> } }) => {
+      const ou = arg.where.AND.flatMap((c) => c.OR ?? []);
+      return slugs.filter((s) => ou.some((c) => c.slug?.in.includes(s))).length;
+    });
+    expect(await rendre()).toContain(`>${147 - slugs.length} images · licence CC BY 4.0`);
+    // Le slug d'une image peut n'être que dans sa traduction : elle est écartée aussi.
+    const ou = bd.count.mock.calls[0]![0].where.AND.flatMap(
+      (c: { OR?: Condition[] }) => c.OR ?? [],
+    );
+    expect(ou).toContainEqual({ translations: { some: { slug: { in: slugs } } } });
   });
 
   it("JSON-LD du hub : une photo du fondateur, en cc-by-4.0 en base, n'a aucune licence", async () => {
