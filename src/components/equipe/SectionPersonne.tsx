@@ -53,7 +53,7 @@ export function SectionPersonne({
       id={id}
       aria-labelledby={`${id}-titre`}
       data-fond={DATA[fond]}
-      className={`s ${fond}${fond === "vif" ? "v2" : ""} arc${classe ? ` ${classe}` : ""}`}
+      className={`s ${fond}${fond === "vif" ? " v2" : ""} arc${classe ? ` ${classe}` : ""}`}
     >
       {grille ? (
         <div className={`w ${grille}`}>{children}</div>
