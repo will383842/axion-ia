@@ -58,6 +58,7 @@ function base(
     detecteur?: string;
     article?: Partial<Article> | null;
     renommages?: number;
+    mesures?: Array<Record<string, unknown>>;
   } = {},
 ) {
   const article: Article | null =
@@ -77,6 +78,8 @@ function base(
   const lignes = o.lignes ?? [];
   const publies = o.publies ?? ["nouveau"];
   const modifications: Array<Record<string, unknown>> = [];
+  /** Lignes du registre propres à l'article source (mesures ouvertes, propositions). */
+  const mesures = o.mesures ?? [];
   const opp = {
     id: "o1",
     etat: "ouverte",
@@ -126,11 +129,28 @@ function base(
     seoModification: {
       create: async (a: { data: Record<string, unknown> }) => void modifications.push(a.data),
       findFirst: async () => modifications[0] ?? null,
-      updateMany: async (a: { data: object }) => {
-        for (const m of modifications) Object.assign(m, a.data);
-        return { count: modifications.length };
+      updateMany: async (a: { where: { cibleType?: string; etat?: unknown }; data: object }) => {
+        const cibles =
+          a.where.cibleType === "article"
+            ? mesures.filter((m) => m["etat"] === a.where.etat)
+            : modifications;
+        for (const m of cibles) Object.assign(m, a.data);
+        return { count: cibles.length };
       },
-      findMany: async () => modifications,
+      update: async (a: { where: { id: string }; data: object }) =>
+        Object.assign(
+          mesures.find((m) => m["id"] === a.where.id)!,
+          a.data,
+        ),
+      findMany: async (a: {
+        where: { cibleType?: string; cibleId?: unknown; etat?: { in: string[] } };
+      }) =>
+        a.where.cibleType === "article"
+          ? mesures.filter(
+              (m) =>
+                m["cibleId"] === a.where.cibleId && a.where.etat!.in.includes(m["etat"] as string),
+            )
+          : modifications,
     },
     articleTranslation: {
       findMany: async (a: { where: { slug: { in: string[] } } }) =>
@@ -160,7 +180,7 @@ function base(
     $executeRaw: vi.fn(async () => 1),
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
   };
-  return { prisma: prisma as never, lignes, modifications, opp, article };
+  return { prisma: prisma as never, lignes, modifications, mesures, opp, article };
 }
 
 const page = (chemin: string, tete = "") =>
@@ -200,6 +220,8 @@ describe("validerRedirection", () => {
       etat: "appliquee",
       appliqueeLe: T,
       decidePar: "u1",
+      recette: "redirection_301",
+      indicateur: "clics",
     });
   });
 
@@ -304,7 +326,7 @@ describe("annulerRedirection", () => {
     const b = base();
     await valider(b);
     const id = b.lignes[0]!.id;
-    expect(await annulerRedirection(b.prisma, id, "u2", T)).toBe(A);
+    expect(await annulerRedirection(b.prisma, id, "u2", T)).toEqual({ source: A, article: null });
     expect(b.lignes[0]).toMatchObject({ etat: "annulee", annuleePar: "u2", annuleeLe: T });
     expect(b.modifications[0]).toMatchObject({ etat: "annulee", annulePar: "u2" });
     expect(await annulerRedirection(b.prisma, id, "u2", T)).toBeNull();
@@ -464,6 +486,69 @@ describe("fusionnerArticle", () => {
   });
 });
 
+describe("fusionner ferme la mesure ouverte de l'article source (constat 465)", () => {
+  const mesure = (id: string, o: Record<string, unknown> = {}) => ({
+    id,
+    cibleId: "a1",
+    etat: "appliquee",
+    mesureApres: null,
+    ...o,
+  });
+
+  it("mesure ouverte : finale et non concluante, relevés gardés", async () => {
+    const releves = [{ jour: 7 }];
+    const b = aFusionner({
+      mesures: [
+        mesure("m1"),
+        mesure("m2", {
+          etat: "mesuree",
+          mesureApres: { releves, verdict: "degradation_unique", final: false },
+        }),
+      ],
+    });
+    await fusionner(b);
+    expect(b.mesures[0]).toMatchObject({
+      verdict: "non_concluant",
+      mesureApres: { releves: [], verdict: "non_concluant", final: true, fermee: "fusion" },
+    });
+    expect(b.mesures[1]).toMatchObject({
+      verdict: "non_concluant",
+      mesureApres: { releves, verdict: "non_concluant", final: true },
+    });
+  });
+
+  it("mesure déjà finale, annulée ou d'un autre article : intacte", async () => {
+    const finale = { releves: [], verdict: "amelioration", final: true };
+    const mesures = [
+      mesure("m1", { etat: "mesuree", mesureApres: finale }),
+      mesure("m2", { etat: "annulee" }),
+      mesure("m3", { cibleId: "a2" }),
+    ];
+    const avant = structuredClone(mesures);
+    const b = aFusionner({ mesures });
+    await fusionner(b);
+    expect(b.mesures).toEqual(avant);
+  });
+
+  it("proposition en attente : expirée, sinon la valider rouvrirait une mesure", async () => {
+    const b = aFusionner({ mesures: [mesure("m1", { etat: "proposee" })] });
+    await fusionner(b);
+    expect(b.mesures[0]).toMatchObject({ etat: "expiree" });
+  });
+
+  it("fusion refusée : aucune mesure touchée", async () => {
+    const b = aFusionner({ mesures: [mesure("m1")], renommages: 1 });
+    await fusionner(b);
+    expect(b.mesures[0]).toMatchObject({ mesureApres: null });
+  });
+
+  it("recette et indicateur remplis", async () => {
+    const b = aFusionner();
+    await fusionner(b);
+    expect(b.modifications[0]).toMatchObject({ recette: "fusion_article", indicateur: "clics" });
+  });
+});
+
 describe("annuler une fusion", () => {
   const fusionnee = async () => {
     const b = aFusionner();
@@ -473,20 +558,31 @@ describe("annuler une fusion", () => {
 
   it("rend le statut, le palier et les dates d'origine", async () => {
     const { b, id } = await fusionnee();
-    expect(await annulerRedirection(b.prisma, id, "u2", T)).toBe(A);
+    expect(await annulerRedirection(b.prisma, id, "u2", T)).toEqual({
+      source: A,
+      article: "rendu",
+    });
     expect(b.article).toMatchObject(ORIGINE);
     expect(b.lignes[0]).toMatchObject({ etat: "annulee" });
     expect(await listerRedirectionsServies(b.prisma)).toEqual([]);
   });
 
-  it.each<[string, Partial<Article>]>([
-    ["remis en ligne", { status: "published", indexationTier: "tier_2_noindex_follow" }],
-    ["modifié en restant archivé", { updatedAt: new Date("2026-12-25T00:00:00Z") }],
-  ])("article %s entre-temps : intact", async (_n, geste) => {
+  it.each<[string, Partial<Article>, string]>([
+    [
+      "remis en ligne",
+      { status: "published", indexationTier: "tier_2_noindex_follow" },
+      "en_ligne",
+    ],
+    [
+      "modifié en restant archivé",
+      { updatedAt: new Date("2026-12-25T00:00:00Z") },
+      "reste_archive",
+    ],
+  ])("article %s entre-temps : intact, et c'est dit", async (_n, geste, article) => {
     const { b, id } = await fusionnee();
     Object.assign(b.article!, geste);
     const avant = { ...b.article };
-    expect(await annulerRedirection(b.prisma, id, "u2", T)).toBe(A);
+    expect(await annulerRedirection(b.prisma, id, "u2", T)).toEqual({ source: A, article });
     expect(b.article).toEqual(avant);
   });
 
@@ -494,7 +590,10 @@ describe("annuler une fusion", () => {
     const b = aFusionner({ article: { status: "archived" } });
     await valider(b);
     const avant = { ...b.article };
-    expect(await annulerRedirection(b.prisma, b.lignes[0]!.id, "u2", T)).toBe(A);
+    expect(await annulerRedirection(b.prisma, b.lignes[0]!.id, "u2", T)).toEqual({
+      source: A,
+      article: null,
+    });
     expect(b.article).toEqual(avant);
   });
 

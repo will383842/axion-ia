@@ -55,7 +55,7 @@ describe.skipIf(!URL_BASE)("fusion d'article (Postgres)", () => {
   const nettoyer = async () => {
     await db.$executeRawUnsafe(`DROP TRIGGER IF EXISTS panne ON seo_modifications`);
     await db.seoRedirection.deleteMany({ where: { source: { startsWith: `/fr/blog/${S}` } } });
-    await db.seoModification.deleteMany({ where: { url: CIBLE } });
+    await db.seoModification.deleteMany({ where: { url: { in: [SOURCE, CIBLE] } } });
     await db.article.deleteMany({ where: { translations: { some: { slug: { startsWith: S } } } } });
   };
   const lire = () =>
@@ -91,7 +91,10 @@ describe.skipIf(!URL_BASE)("fusion d'article (Postgres)", () => {
     expect(fusionne.translations[0]!.body).toBe(CORPS);
     expect(await listerRedirectionsServies(db)).toContainEqual({ source: SOURCE, cible: CIBLE });
 
-    expect(await annulerRedirection(db, await idRedirection(), "u2")).toBe(SOURCE);
+    expect(await annulerRedirection(db, await idRedirection(), "u2")).toEqual({
+      source: SOURCE,
+      article: "rendu",
+    });
     const rendu = await lire();
     expect(rendu).toMatchObject(ORIGINE);
     expect(rendu.translations[0]!.body).toBe(CORPS);
@@ -144,6 +147,49 @@ describe.skipIf(!URL_BASE)("fusion d'article (Postgres)", () => {
     const r = await Promise.all(Array.from({ length: 5 }, fusionner));
     expect(r.filter((x) => x.ok)).toHaveLength(1);
     expect(await db.seoModification.count({ where: { url: CIBLE } })).toBe(1);
+  });
+
+  it("la mesure ouverte de la source est fermée, la proposition en attente expire", async () => {
+    const ligne = (etat: string) =>
+      db.seoModification.create({
+        data: {
+          cibleType: "article",
+          cibleId: id,
+          url: SOURCE,
+          champ: `test_${etat}`,
+          etat,
+          origine: "test",
+          appliqueeLe: etat === "proposee" ? null : T,
+        },
+      });
+    // Index partiel : une seule ligne proposée ou appliquée par article, d'où « mesuree » ici.
+    const ouverte = await ligne("mesuree");
+    const proposee = await ligne("proposee");
+    await fusionner();
+    expect(await db.seoModification.findUniqueOrThrow({ where: { id: ouverte.id } })).toMatchObject(
+      {
+        etat: "mesuree",
+        verdict: "non_concluant",
+        mesureApres: { final: true, verdict: "non_concluant", fermee: "fusion" },
+      },
+    );
+    expect((await db.seoModification.findUniqueOrThrow({ where: { id: proposee.id } })).etat).toBe(
+      "expiree",
+    );
+    expect(await db.seoModification.findFirst({ where: { url: CIBLE } })).toMatchObject({
+      recette: "fusion_article",
+      indicateur: "clics",
+    });
+  });
+
+  it("article modifié en restant archivé : l'annulation le dit", async () => {
+    await fusionner();
+    await db.article.update({ where: { id }, data: { qualityScore: 50 } });
+    expect(await annulerRedirection(db, await idRedirection(), "u2")).toEqual({
+      source: SOURCE,
+      article: "reste_archive",
+    });
+    expect((await lire()).status).toBe("archived");
   });
 
   it("article remis en ligne entre-temps : intact après annulation", async () => {

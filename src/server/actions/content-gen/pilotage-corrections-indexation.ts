@@ -115,10 +115,13 @@ export async function annulerRedirectionIndexation(formData: FormData): Promise<
   let sortie = "redirection_introuvable";
   if (typeof id === "string" && id.length > 0 && id.length <= ID_MAX) {
     try {
-      const source = await annulerRedirection(prisma, id, auteur);
-      if (source) {
-        await revalidateAndPurge([source], revalidatePath);
-        sortie = "redirection_annulee";
+      const r = await annulerRedirection(prisma, id, auteur);
+      if (r) {
+        // Fusion : l'article revient aussi dans la liste du blog et dans son plan.
+        const listes = r.article ? ["/fr/blog", "/sitemap-blog.xml"] : [];
+        await revalidateAndPurge([r.source, ...listes], revalidatePath);
+        sortie =
+          r.article === "reste_archive" ? "fusion_annulee_article_archive" : "redirection_annulee";
       }
     } catch {
       sortie = "correction_indisponible";

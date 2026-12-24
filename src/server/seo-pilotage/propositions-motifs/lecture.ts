@@ -6,6 +6,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ACTIONS, type ActionProposee } from "./consignes";
 import { DETECTEUR_MOTIFS } from "./tache";
 import { redirectionsSeoActives } from "../adaptateur/axion-lib-seo-redirections-regles";
+import { exploreesActif } from "../explorees/releve";
 import { lireRedirectionsEcran, type RedirectionEcran } from "../redirections";
 import {
   CLE_PLAN_RETRAITS,
@@ -63,6 +64,13 @@ function lire(id: string, priorite: number, d: unknown): CorrectionLue | null {
   };
 }
 
+/**
+ * O8 allumé : le bloc « Articles que Google a lus sans les garder » propose déjà la même chose, avec un
+ * choix. Articles du blog seulement : les autres familles n'ont pas d'autre endroit où apparaître.
+ */
+const estCouverteParO8 = (c: CorrectionLue): boolean =>
+  c.action === "enrichir_ou_fusionner" && c.chemin.startsWith("/fr/blog/");
+
 export async function lireCorrections(
   prisma: Pick<PrismaClient, "seoOpportunite" | "seoUrlConnue"> &
     Partial<Pick<PrismaClient, "contentGenConfig" | "seoRedirection" | "seoModification">>,
@@ -75,6 +83,7 @@ export async function lireCorrections(
       select: { semaine: true },
     });
     const ouvertes: CorrectionLue[] = [];
+    const o8 = exploreesActif(env);
     if (derniere) {
       const l = await prisma.seoOpportunite.findMany({
         where: { detecteur: DETECTEUR_MOTIFS, etat: "ouverte", semaine: derniere.semaine },
@@ -84,7 +93,7 @@ export async function lireCorrections(
       });
       for (const x of l) {
         const c = lire(x.id, x.priorite, x.details);
-        if (c) ouvertes.push(c);
+        if (c && !(o8 && estCouverteParO8(c))) ouvertes.push(c);
       }
     }
     // K10-auto : les retraits se lisent dans leur liste, quel que soit l'état de la proposition.

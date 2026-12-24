@@ -26,7 +26,13 @@ interface Mod {
   groupe: string | null;
 }
 
-function faux(opts: { mods: Mod[]; taux: Taux; retourAuto?: unknown }) {
+function faux(opts: {
+  mods: Mod[];
+  taux: Taux;
+  retourAuto?: unknown;
+  /** Redirections 301 du registre, vers `url`. */
+  arrivees?: Array<{ url: string; appliqueeLe: Date }>;
+}) {
   const ecritures: Array<{ id: string; data: Record<string, unknown> }> = [];
   const prisma = {
     contentGenConfig: {
@@ -36,6 +42,10 @@ function faux(opts: { mods: Mod[]; taux: Taux; retourAuto?: unknown }) {
           : null,
     },
     seoModification: {
+      findFirst: async (a: { where: { url: string; appliqueeLe: { gte: Date } } }) =>
+        (opts.arrivees ?? []).find(
+          (r) => r.url === a.where.url && r.appliqueeLe >= a.where.appliqueeLe.gte,
+        ) ?? null,
       findMany: async (a: { where?: { etat?: unknown } }) =>
         a.where?.etat !== undefined
           ? opts.mods.filter((m) => ["appliquee", "mesuree"].includes(m.etat))
@@ -193,6 +203,33 @@ describe("tâche mesure-effets (P15 branché)", () => {
     expect(r.issue).toBe("fait");
     const apres = ecritures.at(-1)!.data["mesureApres"] as { retour: string };
     expect(apres.retour).toBe("conflit");
+  });
+
+  describe("page d'arrivée d'une redirection 301 (constat 465)", () => {
+    const juger = async (taux: Taux, arrivees: Array<{ url: string; appliqueeLe: Date }>) => {
+      const { prisma, ecritures } = faux({ mods: [mod("m8", 32)], taux, arrivees });
+      await tacheMesureEffets({ prisma, maintenant: () => MAINTENANT, annuler: vi.fn() });
+      const data = ecritures.at(-1)!.data;
+      expect(data["verdict"]).toBe((data["mesureApres"] as { verdict: string }).verdict);
+      return data["verdict"];
+    };
+
+    it("clics reçus pendant la mesure : non concluant, donc jamais une preuve du mode auto", async () => {
+      expect(await juger(stable, [])).toBe("neutre");
+      expect(await juger(stable, [{ url: PAGE, appliqueeLe: ilYa(10) }])).toBe("non_concluant");
+    });
+    it("redirection juste avant la modification : la fenêtre « avant » est faussée aussi", async () => {
+      expect(await juger(stable, [{ url: PAGE, appliqueeLe: ilYa(50) }])).toBe("non_concluant");
+    });
+    it("redirection ancienne ou vers une autre page : verdict gardé", async () => {
+      expect(await juger(stable, [{ url: PAGE, appliqueeLe: ilYa(70) }])).toBe("neutre");
+      expect(await juger(stable, [{ url: AUTRES[0]!, appliqueeLe: ilYa(10) }])).toBe("neutre");
+    });
+    it("une dégradation reste une dégradation : les clics reçus ne l'expliquent pas", async () => {
+      expect(await juger(chute, [{ url: PAGE, appliqueeLe: ilYa(10) }])).toBe(
+        "degradation_confirmee",
+      );
+    });
   });
 
   it("sans URL exploitable : ignorée", async () => {

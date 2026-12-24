@@ -873,6 +873,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Pilotage SEO : fonctions pures de rapprochement de textes (par l'adaptateur), table de réglages des retraits, test des apparences.
   "src/server/seo-pilotage/articles-ville/releve.ts",
   "src/server/seo-pilotage/corrections-auto/tache.ts",
+  // O8 (articles explorés) : doublon de sujet, suites de mots et rubrique d'un article, par l'adaptateur ; lecture seule.
+  "src/server/seo-pilotage/explorees/__tests__/sujet-proche.spec.ts",
+  "src/server/seo-pilotage/explorees/proposer.ts",
+  "src/server/seo-pilotage/explorees/releve.ts",
+  "src/server/seo-pilotage/explorees/sujet-proche.ts",
   // Multipropriété : `site.ts` réunit l'éligibilité à l'API Indexing et le client Search Console ; ses tests les simulent.
   "src/server/seo-pilotage/adaptateur/__tests__/multipropriete.spec.ts",
   "src/server/seo-pilotage/adaptateur/__tests__/propriete-actuelle-inchangee.spec.ts",

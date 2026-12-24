@@ -139,6 +139,8 @@ export interface MesureApresStockee {
   readonly reexploreeLe?: string | null;
   /** Page statique : l'alerte de perte est-elle partie ? */
   readonly alerte?: boolean;
+  /** Fermée avant l'heure : l'article a été fusionné vers un autre, ses clics ne disent plus rien. */
+  readonly fermee?: "fusion";
   /** O6 : verdict chiffré (calendrier J+7 / J+14 / J+28 seulement). */
   readonly verificateur?: VerdictChiffre;
 }
@@ -198,6 +200,27 @@ async function reexplorationParDefaut(
     select: { dernierPassageRobot: true },
   });
   return l?.dernierPassageRobot ?? null;
+}
+
+/**
+ * La page a-t-elle reçu une redirection 301 qui touche ses fenêtres de mesure ? Ses clics comptent
+ * alors ceux de l'ancienne adresse. Une redirection annulée depuis compte aussi : elle en a apporté.
+ */
+async function aRecuUneRedirection(
+  prisma: BaseMesure,
+  chemin: string,
+  debut: string,
+  fin: string,
+): Promise<boolean> {
+  const r = await prisma.seoModification.findFirst({
+    where: {
+      cibleType: "redirection_301",
+      url: chemin,
+      appliqueeLe: { gte: enDate(debut), lt: enDate(ajouterJours(fin, 1)) },
+    },
+    select: { id: true },
+  });
+  return r !== null;
 }
 
 /**
@@ -400,6 +423,18 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
       // Perturbé ou porté par les témoins : jamais compté comme succès ni échec, jamais annulé.
       if (chiffre.etat === "perturbe" || (final && chiffre.etat === "indetermine"))
         v = "non_concluant";
+    }
+
+    // Page d'arrivée d'une 301 : une hausse (ou une stabilité) peut venir de l'ancienne adresse. Elle
+    // n'est donc jamais une preuve du mode automatique. Une baisse, elle, reste une baisse.
+    if (
+      final &&
+      (v === "neutre" || v === "amelioration") &&
+      m.cibleType === "article" &&
+      (await aRecuUneRedirection(prisma, chemin, debutAvant, fin(calendrier.at(-1)!)))
+    ) {
+      v = "non_concluant";
+      if (chiffre) chiffre = { ...chiffre, etat: "indetermine" };
     }
 
     let retour: string | undefined;

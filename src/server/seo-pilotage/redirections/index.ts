@@ -9,6 +9,7 @@
  *
  * Fusion (O8) : l'article source est archivé dans la même transaction que la 301, jamais supprimé.
  * `SeoModification.avant.article` garde ses valeurs d'origine : annuler la redirection le remet en ligne.
+ * Sa propre mesure en cours est fermée : la baisse de ses clics viendrait de la fusion.
  */
 import { createHash } from "node:crypto";
 
@@ -21,6 +22,8 @@ import {
   type RedirectionServie,
 } from "../adaptateur/axion-lib-seo-redirections-regles";
 import { resolveArticleRoute } from "../adaptateur/axion-server-content-gen-resolve-article-route";
+import { TYPE_CIBLE_ARTICLE } from "../actions/journal";
+import type { MesureApresStockee } from "../actions/mesure-tache";
 import { classer } from "../coherence-plan/analyser";
 import { obtenir } from "../coherence-plan/tache";
 
@@ -91,6 +94,7 @@ async function creerRedirection<M extends MotifRefusFusion>(
       | { readonly refus: M }
       | {
           readonly motif: string;
+          readonly recette: string;
           readonly avant: Prisma.InputJsonObject;
           readonly apres: Prisma.InputJsonObject;
         }
@@ -120,7 +124,7 @@ async function creerRedirection<M extends MotifRefusFusion>(
 
     const prise = await propre.prendre(tx);
     if ("refus" in prise) return refus(prise.refus);
-    const { motif, avant, apres } = prise;
+    const { motif, recette, avant, apres } = prise;
     await tx.seoRedirection.create({
       data: { source, cible, motif, auteur, etat: "active", creeLe: maintenant },
     });
@@ -135,6 +139,8 @@ async function creerRedirection<M extends MotifRefusFusion>(
         etat: "appliquee",
         origine: "redirection_301",
         raison: motif,
+        recette,
+        indicateur: "clics",
         appliqueeLe: maintenant,
         decidePar: auteur,
       },
@@ -185,6 +191,7 @@ export async function validerRedirection(
         if (prise.count !== 1) return { refus: "introuvable" };
         return {
           motif: texte(d["motif"]).slice(0, 300) || "introuvable_404",
+          recette: CIBLE_TYPE_REDIRECTION,
           avant: { source, cible: null },
           apres: { source, cible },
         };
@@ -211,6 +218,39 @@ async function articleSource(tx: Pick<Base, "article">, id: string) {
   if (!a || !slug) return null;
   const publie = a.status === "published" && resolveArticleRoute({ ...a, slug }) === "blog";
   return { ...a, chemin: `/fr/blog/${slug}`, publie };
+}
+
+/**
+ * Ferme ce que le registre suit encore sur l'article fusionné. Laissée ouverte, sa mesure conclurait
+ * « dégradation confirmée » (annulation automatique, disjoncteur) à cause de la fusion. Une
+ * proposition en attente expire : la valider rouvrirait une mesure. Reste fermé si la fusion s'annule.
+ */
+async function fermerMesures(tx: Tx, articleId: string, maintenant: Date): Promise<void> {
+  const cible = { cibleType: TYPE_CIBLE_ARTICLE, cibleId: articleId };
+  await tx.seoModification.updateMany({
+    where: { ...cible, etat: "proposee" },
+    data: { etat: "expiree" },
+  });
+  const suivies = await tx.seoModification.findMany({
+    where: { ...cible, etat: { in: ["appliquee", "mesuree"] } },
+    select: { id: true, mesureApres: true },
+  });
+  for (const m of suivies) {
+    const deja = m.mesureApres as Partial<MesureApresStockee> | null;
+    if (deja?.final === true) continue;
+    const fermee: MesureApresStockee = {
+      ...deja,
+      releves: deja?.releves ?? [],
+      verdict: "non_concluant",
+      final: true,
+      fermee: "fusion",
+      mesureeLe: maintenant.toISOString(),
+    };
+    await tx.seoModification.update({
+      where: { id: m.id },
+      data: { mesureApres: fermee as never, verdict: fermee.verdict },
+    });
+  }
 }
 
 /**
@@ -256,6 +296,7 @@ export async function fusionnerArticle(
           },
         });
         if (prise.count !== 1) return { refus: "source_absente" };
+        await fermerMesures(tx, articleId, maintenant);
         const article: ArticleAvant = {
           id: a.id,
           status: a.status,
@@ -265,6 +306,7 @@ export async function fusionnerArticle(
         };
         return {
           motif: "fusion_article",
+          recette: "fusion_article",
           avant: { source, cible: null, article: { ...article } },
           apres: { source, cible, article: { updatedAt: maintenant.toISOString() } },
         };
@@ -284,9 +326,9 @@ const articleDe = <T>(v: unknown): T | undefined => (v as { article?: T } | null
 
 /**
  * Rend à un article fusionné ses quatre valeurs d'origine. La condition porte sur l'état laissé par la
- * fusion : un article remis en ligne ou modifié depuis n'est pas touché.
+ * fusion : un article remis en ligne ou modifié depuis n'est pas touché. `null` : pas une fusion.
  */
-async function restaurerArticle(tx: Tx, source: string): Promise<void> {
+async function restaurerArticle(tx: Tx, source: string): Promise<ArticleApresAnnulation | null> {
   const journal = await tx.seoModification.findFirst({
     where: { cibleType: CIBLE_TYPE_REDIRECTION, cibleId: idCible(source) },
     orderBy: { appliqueeLe: "desc" },
@@ -294,8 +336,8 @@ async function restaurerArticle(tx: Tx, source: string): Promise<void> {
   });
   const avant = articleDe<ArticleAvant>(journal?.avant);
   const apres = articleDe<{ readonly updatedAt: string }>(journal?.apres);
-  if (!avant || !apres) return;
-  await tx.article.updateMany({
+  if (!avant || !apres) return null;
+  const rendu = await tx.article.updateMany({
     where: { id: avant.id, status: "archived", updatedAt: new Date(apres.updatedAt) },
     data: {
       status: avant.status,
@@ -304,18 +346,30 @@ async function restaurerArticle(tx: Tx, source: string): Promise<void> {
       updatedAt: new Date(avant.updatedAt),
     },
   });
+  if (rendu.count === 1) return "rendu";
+  const actuel = await tx.article.findUnique({ where: { id: avant.id }, select: { status: true } });
+  return actuel?.status === "published" ? "en_ligne" : "reste_archive";
+}
+
+/** `reste_archive` : modifié depuis la fusion, donc pas remis en ligne. À DIRE à l'écran. */
+export type ArticleApresAnnulation = "rendu" | "en_ligne" | "reste_archive";
+export interface Annulation {
+  /** Adresse à purger. */
+  readonly source: string;
+  /** `null` : redirection simple, aucun article en jeu. */
+  readonly article: ArticleApresAnnulation | null;
 }
 
 /**
  * Annule une 301 : l'adresse répond de nouveau comme avant, et l'article d'une fusion revient en ligne.
- * Rend sa source (à purger), `null` si déjà annulée.
+ * `null` si déjà annulée.
  */
 export async function annulerRedirection(
   prisma: Base,
   id: string,
   auteur: string,
   maintenant: Date = new Date(),
-): Promise<string | null> {
+): Promise<Annulation | null> {
   return prisma.$transaction(async (transaction) => {
     const tx = transaction as unknown as Tx;
     const prise = await tx.seoRedirection.updateMany({
@@ -325,7 +379,7 @@ export async function annulerRedirection(
     if (prise.count !== 1) return null;
     const ligne = await tx.seoRedirection.findUnique({ where: { id }, select: { source: true } });
     if (!ligne) return null;
-    await restaurerArticle(tx, ligne.source);
+    const article = await restaurerArticle(tx, ligne.source);
     await tx.seoModification.updateMany({
       where: {
         cibleType: CIBLE_TYPE_REDIRECTION,
@@ -334,7 +388,7 @@ export async function annulerRedirection(
       },
       data: { etat: "annulee", annuleeLe: maintenant, annulePar: auteur },
     });
-    return ligne.source;
+    return { source: ligne.source, article };
   });
 }
 

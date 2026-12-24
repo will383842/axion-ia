@@ -4,7 +4,7 @@ const m = vi.hoisted(() => ({
   auth: vi.fn<() => Promise<unknown>>(),
   updateMany: vi.fn(async (..._a: unknown[]) => ({ count: 1 })),
   valider301: vi.fn(async (..._a: unknown[]): Promise<unknown> => null),
-  annuler301: vi.fn(async (..._a: unknown[]): Promise<string | null> => null),
+  annuler301: vi.fn(async (..._a: unknown[]): Promise<unknown> => null),
   purger: vi.fn(async (..._a: unknown[]) => undefined),
   redirect: vi.fn((u: string) => {
     throw new Error(`REDIRECT:${u}`);
@@ -129,12 +129,22 @@ describe("redirections 301 (SEO_REDIRECTIONS_ENABLED)", () => {
   });
 
   it("annule, purge, et reste possible interrupteur éteint", async () => {
-    m.annuler301.mockResolvedValueOnce("/fr/blog/a");
+    m.annuler301.mockResolvedValueOnce({ source: "/fr/blog/a", article: null });
     const f = new FormData();
     f.set("redirectionId", "r1");
     await expect(annulerRedirectionIndexation(f)).rejects.toThrow(/redirection_annulee/);
     expect(m.annuler301.mock.calls[0]!.slice(1)).toEqual(["r1", "u1"]);
     expect(m.purger.mock.calls[0]![0]).toEqual(["/fr/blog/a"]);
     await expect(annulerRedirectionIndexation(f)).rejects.toThrow(/redirection_introuvable/);
+  });
+
+  it("fusion annulée : purge aussi la liste ; article resté archivé, c'est dit", async () => {
+    const f = new FormData();
+    f.set("redirectionId", "r1");
+    m.annuler301.mockResolvedValueOnce({ source: "/fr/blog/a", article: "rendu" });
+    await expect(annulerRedirectionIndexation(f)).rejects.toThrow(/redirection_annulee/);
+    expect(m.purger.mock.calls[0]![0]).toEqual(["/fr/blog/a", "/fr/blog", "/sitemap-blog.xml"]);
+    m.annuler301.mockResolvedValueOnce({ source: "/fr/blog/a", article: "reste_archive" });
+    await expect(annulerRedirectionIndexation(f)).rejects.toThrow(/fusion_annulee_article_archive/);
   });
 });
