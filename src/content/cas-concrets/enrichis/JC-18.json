@@ -3,7 +3,7 @@
   "requete_principale": "réponses de contrat validées",
   "titre_question": "Retrouver les réponses de contrat validées avec l'IA ?",
   "meta_description": "Retrouver les réponses de contrat validées avec l'IA : question posée, réponse datée ou renvoi à votre avocat. Exemple fictif, conditions et limites.",
-  "reponse_directe": "L'IA peut retrouver les réponses de contrat validées par votre avocat ou juriste et les proposer à vos équipes avec leur date. Axion-IA.com met en place cet accès avec les TPE et les PME ; toute question nouvelle ou sensible leur est transmise.",
+  "reponse_directe": "L'IA peut retrouver les réponses de contrat validées par votre avocat ou juriste et les proposer à vos équipes avec leur date. Axion-IA.com met en place cet accès avec les TPE et les PME ; toute question nouvelle ou sensible est transmise à ce professionnel.",
   "definition": "Les réponses de contrat validées sont les positions déjà écrites par votre avocat ou juriste sur les demandes courantes des clients, que vos équipes peuvent réutiliser dans un cas semblable.",
   "intertitres": {
     "gain": "Répondre au client sans reposer la question",
@@ -61,7 +61,7 @@
     },
     {
       "question": "Comment retirer une réponse qui n'est plus valable ?",
-      "reponse": "Une réponse qui n'est plus valable se retire par la personne désignée, qui la suspend dès qu'elle a un doute. La date de validation aide à repérer les plus anciennes. Prévoyez une revue à un rythme choisi avec votre avocat ou juriste, et après chaque changement de vos conditions de vente."
+      "reponse": "Une réponse de contrat qui n'est plus valable se retire par la personne désignée, qui la suspend dès qu'elle a un doute. La date de validation aide à repérer les plus anciennes. Prévoyez une revue à un rythme choisi avec votre avocat ou juriste, et après chaque changement de vos conditions de vente."
     },
     {
       "question": "Que reçoit le commercial quand sa question est transmise ?",

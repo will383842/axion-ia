@@ -51,15 +51,15 @@
   "questions_longues": [
     {
       "question": "Par quoi commencer quand les tickets sont en vrac ?",
-      "reponse": "Commencer par les tickets en vrac revient à les photographier et à noter le véhicule sur chacun. Prenez un seul mois pour démarrer. Les montants et les dates sont lus, puis vous vérifiez un échantillon. Une carte carburant par véhicule simplifie ensuite beaucoup le rattachement."
+      "reponse": "Quand les tickets sont en vrac, commencez par les photographier et par noter le véhicule sur chacun. Prenez un seul mois pour démarrer. Les montants et les dates sont lus, puis vous vérifiez un échantillon. Une carte carburant par véhicule simplifie ensuite beaucoup le rattachement."
     },
     {
       "question": "Le suivi vaut-il la peine avec quelques camionnettes ?",
       "reponse": "Le suivi vaut la peine avec quelques camionnettes si vous ne savez pas aujourd'hui ce que chacune coûte. Une fiche simple peut suffire. Si les dépenses sont rares et déjà notées proprement, un tableur fait l'affaire et l'IA n'ajoute que la lecture des pièces."
     },
     {
-      "question": "L'outil décide-t-il de faire un entretien ?",
-      "reponse": "Non, l'outil ne décide d'aucun entretien. Il rappelle les dates que vous avez saisies et affiche les dépenses passées. Le responsable regarde l'état du véhicule, son usage à venir et le carnet du garagiste, puis fixe lui-même le rendez-vous ou le reporte."
+      "question": "L'IA décide-t-elle de faire un entretien ?",
+      "reponse": "Non, l'IA ne décide d'aucun entretien. Elle rappelle les dates que vous avez saisies et affiche les dépenses passées. Le responsable regarde l'état du véhicule, son usage à venir et le carnet du garagiste, puis fixe lui-même le rendez-vous ou le reporte."
     },
     {
       "question": "Comment comparer une voiture et un utilitaire ?",

@@ -55,19 +55,19 @@
   "questions_longues": [
     {
       "question": "Une piste de la liste est-elle acquise ?",
-      "reponse": "Non, une piste de la liste n'est jamais acquise. Elle signale qu'un dispositif paraît proche de votre projet. L'organisme concerné examine ensuite le dossier et décide. Avant d'y passer du temps, ouvrez la page officielle et appelez le contact indiqué."
+      "reponse": "Non, une piste d'aide de la liste n'est jamais acquise. Elle signale qu'un dispositif paraît proche de votre projet. L'organisme concerné examine ensuite le dossier et décide. Avant d'y passer du temps, ouvrez la page officielle et appelez le contact indiqué."
     },
     {
       "question": "Que faut-il décrire pour lancer la recherche ?",
-      "reponse": "Pour lancer la recherche, décrivez le projet en quelques lignes : ce que vous voulez acheter ou développer, où, avec combien de personnes et à quel moment. Un devis ou un plan aide à préciser. Évitez les formules vagues, qui ramènent trop de résultats."
+      "reponse": "Pour lancer la recherche d'aides, décrivez le projet en quelques lignes : ce que vous voulez acheter ou développer, où, avec combien de personnes et à quel moment. Un devis ou un plan aide à préciser. Évitez les formules vagues, qui ramènent trop de résultats."
     },
     {
       "question": "La recherche peut-elle être relancée plus tard ?",
-      "reponse": "Oui, la recherche peut être relancée à la fréquence que vous choisissez, car les pages publiées changent. La nouvelle liste signale ce qui est apparu ou disparu depuis le passage précédent. Gardez la date de chaque vérification en face de la ligne."
+      "reponse": "Oui, la recherche d'aides peut être relancée à la fréquence que vous choisissez, car les pages publiées changent. La nouvelle liste signale ce qui est apparu ou disparu depuis le passage précédent. Gardez la date de chaque vérification en face de la ligne."
     },
     {
       "question": "Qui prépare et dépose le dossier ?",
-      "reponse": "Vous préparez et déposez le dossier vous-même, avec l'aide de votre conseil habituel si besoin. La liste vous donne pour chaque piste le lien officiel et les pièces repérées sur la page. L'organisme peut en demander d'autres après un premier échange."
+      "reponse": "Vous préparez et déposez vous-même le dossier d'aide, avec l'appui de votre conseil habituel si besoin. La liste vous donne pour chaque piste le lien officiel et les pièces repérées sur la page. L'organisme peut en demander d'autres après un premier échange."
     },
     {
       "question": "Pourquoi une page est-elle écartée de la liste ?",

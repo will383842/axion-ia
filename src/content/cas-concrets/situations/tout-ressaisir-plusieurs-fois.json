@@ -142,7 +142,7 @@
   "questions": [
     {
       "question": "Faut-il changer ses logiciels pour ne plus ressaisir ?",
-      "reponse": "Changer tous vos logiciels n'est généralement pas le point de départ. Regardez d'abord si vos outils actuels savent échanger des données ou exporter un fichier. Listez ensuite ceux qui restent isolés. Vous déciderez alors, pour chacun, entre une liaison, une étape manuelle claire ou un remplacement."
+      "reponse": "Changer tous vos logiciels n'est généralement pas le point de départ pour ne plus ressaisir. Regardez d'abord si vos outils actuels savent échanger des données ou exporter un fichier. Listez ensuite ceux qui restent isolés. Vous déciderez alors, pour chacun, entre une liaison, une étape manuelle claire ou un remplacement."
     },
     {
       "question": "Que se passe-t-il si une erreur est saisie au début ?",
@@ -154,7 +154,7 @@
     },
     {
       "question": "Comment faire accepter la saisie unique à votre assistante ?",
-      "reponse": "Associez votre assistante dès le départ, car elle connaît les pièges de chaque client. Demandez-lui d'apporter des commandes difficiles pour les essais. Expliquez ce qu'elle gardera : la validation, les écarts et le contact avec les clients. Dites clairement ce qui change dans ses journées."
+      "reponse": "Pour faire accepter la saisie unique, associez votre assistante dès le départ, car elle connaît les pièges de chaque client. Demandez-lui d'apporter des commandes difficiles pour les essais. Expliquez ce qu'elle gardera : la validation, les écarts et le contact avec les clients. Dites clairement ce qui change dans ses journées."
     },
     {
       "question": "Par où commencer quand les fichiers se contredisent ?",
@@ -162,7 +162,7 @@
     },
     {
       "question": "Que faire si la liaison entre deux outils tombe ?",
-      "reponse": "Prévoyez la panne avant qu'elle arrive : une alerte, une personne qui prend la main et une courte procédure de saisie manuelle. À la reprise, comparez les commandes reçues et celles enregistrées. Vous évitez ainsi un oubli, ou une même commande préparée et facturée deux fois."
+      "reponse": "Prévoyez la panne d'une liaison entre deux outils avant qu'elle arrive : une alerte, une personne qui prend la main et une courte procédure de saisie manuelle. À la reprise, comparez les commandes reçues et celles enregistrées. Vous évitez ainsi un oubli, ou une même commande préparée et facturée deux fois."
     }
   ],
   "image": {

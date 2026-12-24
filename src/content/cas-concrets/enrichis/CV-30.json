@@ -55,8 +55,8 @@
       "reponse": "Le texte d'une demande d'avis peut tenir en quelques lignes : un remerciement, le rappel du travail réalisé, le lien et une invitation à dire ce que le client en pense. Il ne contient aucune offre. Vous le relisez et le mettez à votre ton avant le premier envoi."
     },
     {
-      "question": "Tous les clients reçoivent-ils exactement la même demande ?",
-      "reponse": "Tous les clients reçoivent la même demande, sans cadeau : c'est le choix retenu pour ce suivi. La liste part des prestations terminées et non d'une impression sur l'humeur du client. Vous n'avez donc pas à décider, chantier après chantier, à qui écrire."
+      "question": "Tous les clients reçoivent-ils exactement la même demande d'avis ?",
+      "reponse": "Tous les clients reçoivent la même demande d'avis, sans cadeau : c'est le choix retenu. La liste part des prestations terminées et non d'une impression sur l'humeur du client. Vous n'avez donc pas à décider, chantier après chantier, à qui écrire."
     },
     {
       "question": "À quel moment envoyer le message après la prestation ?",

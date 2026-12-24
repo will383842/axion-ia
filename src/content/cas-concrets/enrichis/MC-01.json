@@ -3,7 +3,7 @@
   "requete_principale": "pièces en retard au garage",
   "titre_question": "Suivre les pièces en retard au garage avec l'IA ?",
   "meta_description": "Suivre les pièces en retard au garage avec l'IA : véhicules, commandes et réceptions sur un tableau. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut signaler les pièces en retard au garage, véhicule par véhicule, et préparer les commandes à partir des ordres de réparation. Axion-IA.com met en place ce tableau avec les TPE et les PME ; le chef d'atelier valide chaque commande.",
+  "reponse_directe": "L'IA peut signaler les pièces en retard au garage, véhicule par véhicule, et préparer les commandes à partir des ordres de réparation. Axion-IA.com met en place un tableau des pièces avec les TPE et les PME ; le chef d'atelier valide chaque commande.",
   "definition": "Les pièces en retard au garage sont des pièces commandées pour un véhicule, attendues à une date prévue et toujours non reçues quand l'atelier en a besoin.",
   "intertitres": {
     "gain": "Savoir quel véhicule attend quoi",
@@ -57,7 +57,7 @@
     },
     {
       "question": "Les mécaniciens doivent-ils saisir beaucoup d'informations ?",
-      "reponse": "Les mécaniciens saisissent peu d'informations : l'étape du véhicule et, au besoin, la pièce reçue, en quelques touches. Le reste vient de l'ordre de réparation. Désignez qui pointe les colis à l'arrivée, sinon chacun pense qu'un autre s'en est chargé et la ligne reste ouverte."
+      "reponse": "Les mécaniciens saisissent peu d'informations pour le suivi des pièces : l'étape du véhicule et, au besoin, la pièce reçue, en quelques touches. Le reste vient de l'ordre de réparation. Désignez qui pointe les colis à l'arrivée, sinon chacun pense qu'un autre s'en est chargé et la ligne reste ouverte."
     },
     {
       "question": "Que dire au client quand sa voiture attend une pièce ?",

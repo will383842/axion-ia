@@ -180,3 +180,20 @@ describe("chercherDoublonSujet — surPanne « lever » (rejeu à la publication
     await expect(chercherDoublonSujet({ ...args, surPanne: "lever" })).rejects.toThrow("faq");
   });
 });
+
+describe("chercherDoublonSujet — exclureArticleId (rejeu d'un rafraîchissement)", () => {
+  const args = { titre: "Budget IA : le dossier", jobId: "j1", jobCreeLe: AVANT } as const;
+
+  it("avec exclureArticleId : l'article rafraîchi est écarté de la lecture", async () => {
+    await chercherDoublonSujet({ ...args, exclureArticleId: "art-1" });
+    expect(articlesFind.mock.calls[0]![0].where.articleId).toEqual({ not: "art-1" });
+  });
+
+  it("sans lui : le where est exactement celui d'avant", async () => {
+    await chercherDoublonSujet(args);
+    expect(articlesFind.mock.calls[0]![0].where).toStrictEqual({
+      locale: "fr",
+      article: { status: "published" },
+    });
+  });
+});

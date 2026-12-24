@@ -122,7 +122,7 @@
   ],
   "exemple": {
     "intertitre": "Calculer l'argent avancé sur quatre travaux",
-    "entree": "Une métallerie fictive note, pour quatre travaux, l'argent déjà payé moins l'argent reçu du client. Escalier : 4 200 € moins 1 000 €. Verrière : 3 600 € moins 1 200 €. Garde-corps : 1 900 € moins 500 €. Portail : 800 €, rien reçu.",
+    "entree": "Une métallerie fictive note, pour quatre travaux, l'argent déjà payé moins l'argent reçu du client. Escalier, fini, non facturé : 4 200 € moins 1 000 €. Verrière, étape finie : 3 600 € moins 1 200 €. Garde-corps, facture échue : 1 900 € moins 500 €. Portail, au départ : 800 €, rien reçu.",
     "tableau": {
       "titre": "Exemple fictif : l'argent avancé sur quatre travaux de métallerie",
       "colonnes": ["Travail", "Argent avancé", "Moment", "Action de lundi"],
@@ -140,7 +140,7 @@
     "L'IA ne fait pas payer un client : elle prépare la facture ou le message, et le règlement dépend toujours de lui.",
     "L'IA ne devine pas un travail terminé que personne ne signale, ni un supplément jamais noté.",
     "L'IA ne tranche pas un litige et ne dit pas vos droits : voyez votre expert-comptable ou votre avocat.",
-    "Une personne relit et valide chaque facture, chaque relance et chaque calcul avant qu'il parte chez un client."
+    "Une personne relit et valide chaque facture, chaque relance et chaque calcul avant tout envoi à un client."
   ],
   "chiffres_publics": [],
   "questions": [

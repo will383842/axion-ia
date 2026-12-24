@@ -7,6 +7,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { enDate, enJour, ajouterJours } from "../ingestion/dates";
+import { enregistrerPoint, resumerSourcesSite } from "../series/ecrire";
 import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { signalerModificationsIndexNow, type IssueIndexNow } from "./indexnow";
 import { lireObjectifs28j, lirePagesArrivee28j, lirePlausible } from "./plausible";
@@ -85,6 +86,8 @@ export async function tacheSourcesSite(deps: {
       description: "Visites par origine (moteurs, IA) et erreurs par page (lot 31)",
     },
   });
+
+  await enregistrerPoint(deps.prisma, "sources-site", resumerSourcesSite(valeur), maintenant);
 
   let indexnow: IssueIndexNow;
   try {

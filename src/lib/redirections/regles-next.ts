@@ -5,6 +5,7 @@
  */
 import { etendreRedirections, type RegleRedirection } from "./etendre";
 import { redirectionsAnciensVisuels } from "./anciens-visuels";
+import { redirectionsVillesRetirees } from "./villes-retirees";
 import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "../../content/preuves-sociales";
 import { redirectionsAnciensCasConcrets } from "./anciens-cas-concrets";
@@ -15,6 +16,8 @@ export function reglesDeRedirection(racinesApp: readonly string[]): RegleRedirec
     [
       // Anciennes images de partage → cartes `/api/og` (301, fichiers conservés).
       ...redirectionsAnciensVisuels(),
+      // Roanne et Montrouge retirées (décision du 21/12) : avant les règles génériques `:ville`.
+      ...redirectionsVillesRetirees(),
       // Ancienne fiche PDF d'apporteur retirée du dépôt public (PR #2399) : les e-mails déjà
       // envoyés pointaient dessus. 302 (temporaire, pas mis en mémoire) vers la page publique
       // des apporteurs, plutôt qu'un 404 sec ; la fiche actuelle s'ouvre par le lien personnel.

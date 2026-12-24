@@ -23,6 +23,8 @@ const GARDES = 30;
 const texte = z.string().max(300);
 const compte = z.number().int().min(0).max(1_000_000);
 const sha = z.string().regex(/^[0-9a-zA-Z]{1,40}$/);
+// Octets : plus grand qu'un compte de pages.
+const octets = z.number().int().min(0).max(100_000_000).nullable();
 const Corps = z.object({
   sha,
   shaPrecedent: sha.nullable(),
@@ -47,6 +49,33 @@ const Corps = z.object({
     ecarts: z.array(texte).max(30),
     changee: z.boolean(),
   }),
+  // R3, facultatifs : un relevé sans poids reste accepté.
+  poids: z
+    .record(
+      z.string().max(120),
+      z.object({
+        mesurees: compte,
+        nonMesurees: compte,
+        htmlMax: octets,
+        teteMax: octets,
+        sansCompression: compte,
+        sansVary: compte,
+        mauvaisType: compte,
+      }),
+    )
+    .optional(),
+  constats: z
+    .array(
+      z.object({
+        gabarit: z.string().max(120),
+        mesure: z.enum(["html", "head", "compression", "vary", "content-type", "non_mesure"]),
+        niveau: z.enum(["info", "alerte", "depasse"]),
+        valeur: z.number().int().min(0).max(100_000_000),
+        plafond: z.number().int().min(0).max(100_000_000),
+      }),
+    )
+    .max(600)
+    .optional(),
 });
 
 const empreinte = (v: string) => crypto.createHash("sha256").update(v, "utf8").digest();

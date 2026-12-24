@@ -37,7 +37,7 @@
         ["Remise", "150 €", "100 € au plus", "+50 €", "Accord requis"]
       ]
     },
-    "lecture": "Avant tout envoi, trois alertes restent à traiter : peinture à 20 € HT au lieu de 22 €, protection des sols oubliée et remise supérieure de 50 € HT à la limite."
+    "lecture": "Avant tout envoi, trois alertes restent à traiter : peinture à 20 € HT le m² au lieu de 22 €, protection des sols oubliée et remise supérieure de 50 € HT à la limite."
   },
   "prerequis": [
     "Une grille de tarifs unique, datée et tenue à jour.",

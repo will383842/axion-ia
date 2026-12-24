@@ -55,7 +55,7 @@
     },
     {
       "question": "Que devient un prospect qui ne répond pas au questionnaire ?",
-      "reponse": "Un prospect sans réponse reste dans la liste avec l'état « sans réponse », au lieu de disparaître. Le commercial peut le rappeler et remplir le questionnaire avec lui au téléphone. Réglez à l'avance le moment de la relance, et le moment où la demande est mise de côté."
+      "reponse": "Un prospect sans réponse au questionnaire solaire reste dans la liste avec l'état « sans réponse », au lieu de disparaître. Le commercial peut le rappeler et remplir le questionnaire avec lui au téléphone. Réglez à l'avance le moment de la relance, et le moment où la demande est mise de côté."
     },
     {
       "question": "Que vaut le premier devis préparé avant la visite ?",
@@ -66,8 +66,8 @@
       "reponse": "Les questions sur la toiture portent sur l'orientation, les ombres, la surface disponible et la couverture ; celles sur la consommation reprennent un relevé annuel. Une photo du toit et une facture d'énergie aident à répondre. Gardez le questionnaire court, et demandez les détails pendant la visite."
     },
     {
-      "question": "Le même tri convient-il aux demandes de pompe à chaleur ?",
-      "reponse": "Le même tri peut servir aux demandes de pompe à chaleur avec un questionnaire différent. Surface chauffée, émetteurs et chauffage actuel remplacent alors une partie des questions sur le toit. Votre technicien définit les points à signaler pour chaque type de projet, avant toute mise en route."
+      "question": "Le tri des demandes solaires convient-il aux pompes à chaleur ?",
+      "reponse": "Le tri des demandes solaires peut aussi servir aux demandes de pompe à chaleur avec un questionnaire différent. Surface chauffée, émetteurs et chauffage actuel remplacent alors une partie des questions sur le toit. Votre technicien définit les points à signaler pour chaque type de projet, avant toute mise en route."
     }
   ],
   "chiffre_public": null,

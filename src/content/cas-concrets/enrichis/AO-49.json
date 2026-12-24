@@ -58,7 +58,7 @@
     },
     {
       "question": "La surveillance fonctionne-t-elle sur toutes les plateformes ?",
-      "reponse": "Non, la surveillance ne fonctionne pas de la même façon sur toutes les plateformes, et certaines ne permettent pas la lecture automatique. On le vérifie au départ pour chacune de celles que vous utilisez. Quand la lecture est impossible, les messages reçus de la plateforme servent de point d'entrée."
+      "reponse": "Non, la surveillance des pièces d'un marché ne fonctionne pas de la même façon sur toutes les plateformes, et certaines ne permettent pas la lecture automatique. On le vérifie au départ pour chacune de celles que vous utilisez. Quand la lecture est impossible, les messages reçus de la plateforme servent de point d'entrée."
     },
     {
       "question": "Comment voir ce qui a changé dans un long document ?",

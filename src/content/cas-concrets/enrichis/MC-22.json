@@ -57,8 +57,8 @@
       "reponse": "Une carte qui approche de sa date de fin fait apparaître une alerte, avec le délai de prévenance que vous avez choisi. La responsable relance l'agent et note où en est sa démarche. L'agent reste signalé sur le planning tant que la nouvelle date n'est pas saisie."
     },
     {
-      "question": "L'outil peut-il affecter un agent sans accord ?",
-      "reponse": "Non, l'outil propose des agents et la responsable choisit. Aucune affectation n'est diffusée sans sa validation. Elle tient compte de ce que les fiches ne disent pas, comme la connaissance du site, une demande du client ou une difficulté signalée par téléphone."
+      "question": "L'IA peut-elle affecter un agent sans accord ?",
+      "reponse": "Non, l'IA propose des agents et la responsable choisit. Aucune affectation n'est diffusée sans sa validation. Elle tient compte de ce que les fiches ne disent pas, comme la connaissance du site, une demande du client ou une difficulté signalée par téléphone."
     },
     {
       "question": "Comment remplacer un agent absent au dernier moment ?",
@@ -66,7 +66,7 @@
     },
     {
       "question": "Pourquoi un agent est-il marqué « à vérifier » ?",
-      "reponse": "Un agent est marqué « à vérifier » quand sa fiche ne permet pas de trancher : une autre vacation le même jour, comme Nadia dans l'exemple, ou une date manquante. La raison s'affiche à côté du nom. La responsable appelle l'agent si besoin, puis le retient ou choisit quelqu'un d'autre."
+      "reponse": "Un agent est marqué « à vérifier » quand sa fiche ne permet pas de trancher : une autre vacation prévue pour lui le même jour, ou une date manquante. La raison s'affiche à côté du nom. La responsable appelle l'agent si besoin, puis le retient ou choisit quelqu'un d'autre."
     },
     {
       "question": "Qui met à jour les dates des cartes ?",

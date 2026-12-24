@@ -67,11 +67,18 @@ export async function lireContenusEnFile(args: {
   });
 }
 
-export async function lireArticlesPublies(): Promise<
-  ReadonlyArray<{ titre: string; slug: string }>
-> {
+export async function lireArticlesPublies(
+  args: {
+    /** L'article que l'on rafraîchit : jamais comparé à lui-même. */
+    readonly exclureArticleId?: string;
+  } = {},
+): Promise<ReadonlyArray<{ titre: string; slug: string }>> {
   const lignes = await prisma.articleTranslation.findMany({
-    where: { locale: "fr", article: { status: "published" } },
+    where: {
+      locale: "fr",
+      article: { status: "published" },
+      ...(args.exclureArticleId ? { articleId: { not: args.exclureArticleId } } : {}),
+    },
     select: { title: true, slug: true },
   });
   return lignes.map((l) => ({ titre: l.title, slug: l.slug }));
@@ -131,10 +138,12 @@ export async function chercherDoublonSujet(args: {
   readonly horsBlog?: "refuser" | "signaler";
   /** `"lever"` : toute lecture en panne (FAQ comprise) remonte à l'appelant. Défaut : échec ouvert. */
   readonly surPanne?: "lever";
+  /** Article rafraîchi par ce job : retiré des articles publiés comparés. */
+  readonly exclureArticleId?: string;
 }): Promise<DoublonDetecte | null> {
   try {
     const [publies, enFile, autres] = await Promise.all([
-      lireArticlesPublies(),
+      lireArticlesPublies(args.exclureArticleId ? { exclureArticleId: args.exclureArticleId } : {}),
       lireContenusEnFile({ exclureJobId: args.jobId, creesAvant: args.jobCreeLe }),
       // FAQ illisible : on garde le contrôle des articles et de la file (échec ouvert, journalisé).
       args.horsBlog === "signaler"

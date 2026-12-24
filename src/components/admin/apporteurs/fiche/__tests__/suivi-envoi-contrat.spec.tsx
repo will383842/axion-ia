@@ -8,7 +8,7 @@
  * relecture de la fiche (qui est demandée quand même : le journal des e-mails fait foi).
  */
 
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -76,6 +76,18 @@ const EMAIL_APERCU = {
   apercu: { html: "<p>Bonjour Camille</p>", objet: "Votre contrat d'apporteur, en ligne" },
   texteDefaut: "Bonjour Camille, voici votre contrat.",
 };
+
+/**
+ * Le bouton, une fois l'action précédente VRAIMENT finie. L'aperçu peut s'afficher un instant avant la fin
+ * de la transition : le bouton est alors encore désactivé (« Envoi… »), et un clic se perd.
+ */
+function boutonPret(name: string) {
+  return waitFor(() => {
+    const bouton = screen.getByRole("button", { name });
+    expect(bouton).toBeEnabled();
+    return bouton;
+  });
+}
 
 beforeEach(() => {
   // jsdom n'implémente pas <dialog>.showModal / close (AdminConfirmDialog).
@@ -209,7 +221,7 @@ describe("le bloc « Contrat et documents »", () => {
     expect(h.apercu).toHaveBeenCalledWith({ apporteurId: ID, mot: "" });
     expect(h.envoyer).not.toHaveBeenCalled();
 
-    await u.click(screen.getByRole("button", { name: BOUTON_CONTRAT }));
+    await u.click(await boutonPret(BOUTON_CONTRAT));
     const suivi = /^Lien du dossier et du contrat envoyé le \d{2}\/\d{2}\/\d{4} à \d{2}:\d{2}/;
     expect(await screen.findByText(suivi)).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Contrat et documents envoyés.");
@@ -232,7 +244,7 @@ describe("le bloc « Contrat et documents »", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Contrat et documents déjà envoyés le 6 octobre.",
     );
-    await u.click(screen.getByRole("button", { name: "Renvoyer quand même" }));
+    await u.click(await boutonPret("Renvoyer quand même"));
     expect(h.envoyer).toHaveBeenCalledWith(
       expect.objectContaining({ apporteurId: ID, confirmerRenvoi: true }),
     );
@@ -242,8 +254,7 @@ describe("le bloc « Contrat et documents »", () => {
     const u = userEvent.setup();
     render(<EnvoiLienDossier apporteurId={ID} />);
     await u.click(screen.getByRole("button", { name: BOUTON_CONTRAT }));
-    await screen.findByRole("button", { name: "Annuler" });
-    await u.click(screen.getByRole("button", { name: "Annuler" }));
+    await u.click(await boutonPret("Annuler"));
     expect(screen.queryByRole("button", { name: "Annuler" })).toBeNull();
     expect(h.envoyer).not.toHaveBeenCalled();
   });
@@ -277,7 +288,7 @@ describe("le bloc « Contrat et documents »", () => {
     expect(await screen.findByText("Ce qui part avec cet e-mail")).toBeInTheDocument();
     expect(screen.getByText("absente du stockage : ne partira pas")).toBeInTheDocument();
     expect(h.renvoyer).not.toHaveBeenCalled();
-    await u.click(screen.getByRole("button", { name: "Confirmer le renvoi du contrat signé" }));
+    await u.click(await boutonPret("Confirmer le renvoi du contrat signé"));
     expect(await screen.findByText("Contrat signé renvoyé.")).toBeInTheDocument();
     expect(h.renvoyer).toHaveBeenCalledWith({ apporteurId: ID });
   });

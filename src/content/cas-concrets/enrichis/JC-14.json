@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "Une déclaration manuscrite est-elle lue correctement ?",
-      "reponse": "Une déclaration manuscrite peut être mal lue, surtout si l'écriture est serrée ou la copie pâle. Tout document ambigu passe en lecture humaine complète. Un collaborateur reprend la pièce, saisit les montants et indique ce qui reste incertain avant que la ligne soit rapprochée."
+      "reponse": "Une déclaration de créance manuscrite peut être mal lue, surtout si l'écriture est serrée ou la copie pâle. Tout document ambigu passe en lecture humaine complète. Un collaborateur reprend la pièce, saisit les montants et indique ce qui reste incertain avant que la ligne soit rapprochée."
     },
     {
       "question": "Comment vérifier un montant relevé par l'IA ?",

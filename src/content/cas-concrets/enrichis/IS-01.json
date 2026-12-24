@@ -53,11 +53,11 @@
   "questions_longues": [
     {
       "question": "À quel rythme faire un essai de remise en route ?",
-      "reponse": "Un essai de remise en route se fait à un rythme que vous fixez selon l'importance des dossiers, et après tout changement d'ordinateur ou d'outil. Le contrôle quotidien, lui, ne lit que le rapport de copie. Inscrivez la prochaine date d'essai dans l'agenda du responsable."
+      "reponse": "Un essai de remise en route de la copie de secours se fait à un rythme que vous fixez selon l'importance des dossiers, et après tout changement d'ordinateur ou d'outil. Le contrôle quotidien, lui, ne lit que le rapport de copie. Inscrivez la prochaine date d'essai dans l'agenda du responsable."
     },
     {
       "question": "Un disque branché au bureau suffit-il comme copie ?",
-      "reponse": "Un disque branché au bureau ne suffit pas à lui seul : il peut cesser d'enregistrer sans message visible, être volé ou brûler avec l'ordinateur. Gardez une seconde copie hors de vos locaux, et essayez l'une puis l'autre pour vérifier qu'elles donnent bien vos fichiers."
+      "reponse": "Un disque branché au bureau ne suffit pas à lui seul comme copie de secours : il peut cesser d'enregistrer sans message visible, être volé ou brûler avec l'ordinateur. Gardez une seconde copie hors de vos locaux, et essayez l'une puis l'autre pour vérifier qu'elles donnent bien vos fichiers."
     },
     {
       "question": "Que doit contenir l'alerte envoyée au responsable ?",

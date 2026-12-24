@@ -49,11 +49,11 @@
   "questions_longues": [
     {
       "question": "Un véhicule qui roule en montagne sera-t-il signalé ?",
-      "reponse": "Un véhicule qui roule en montagne est comparé à ses propres mois précédents, pas aux véhicules de plaine. Il ressort seulement si son niveau change. Quand ses trajets changent d'un mois à l'autre, notez-le à côté du tableau pour que l'atelier le prenne en compte."
+      "reponse": "La consommation d'un véhicule qui roule en montagne est comparée à ses propres mois précédents, pas à celle des véhicules de plaine. Le véhicule ressort seulement si ce niveau change. Quand ses trajets changent d'un mois à l'autre, notez-le à côté du tableau pour que l'atelier le prenne en compte."
     },
     {
       "question": "Que vérifie l'atelier quand un écart apparaît ?",
-      "reponse": "L'atelier vérifie d'abord la pression et l'état des pneus, puis cherche une fuite. Il regarde aussi la charge transportée et le type de trajet du mois. Si rien n'explique la hausse, contrôlez les saisies de litres et de kilomètres avant d'aller plus loin."
+      "reponse": "Quand la consommation d'un véhicule monte, l'atelier vérifie d'abord la pression et l'état des pneus, puis cherche une fuite. Il regarde aussi la charge transportée et le type de trajet du mois. Si rien n'explique la hausse, contrôlez les saisies de litres et de kilomètres avant d'aller plus loin."
     },
     {
       "question": "Comment traiter un plein sans kilométrage noté ?",
@@ -61,7 +61,7 @@
     },
     {
       "question": "La comparaison vaut-elle pour un véhicule neuf ?",
-      "reponse": "Non, la comparaison ne vaut pas encore pour un véhicule neuf, faute de mois précédents. Ses premiers relevés construisent son repère. Vous pouvez regarder à titre indicatif un véhicule de même modèle sur des trajets proches, sans en tirer de conclusion ferme."
+      "reponse": "Non, la comparaison de consommation ne vaut pas encore pour un véhicule neuf, faute de mois précédents. Ses premiers relevés construisent son repère. Vous pouvez regarder à titre indicatif un véhicule de même modèle sur des trajets proches, sans en tirer de conclusion ferme."
     },
     {
       "question": "Peut-on partir des factures de cuve de l'entreprise ?",

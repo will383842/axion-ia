@@ -108,13 +108,13 @@
         ["Cèdre", "1", "1 300 €", "16 mars", "Vérifier le 17 mars"]
       ]
     },
-    "lecture": "Le total échu est de 6 000 €. Prise une par une, aucune facture d'Alba n'est la plus grosse ; réunies, elles font 2 700 € et placent Alba en tête. Berto n'a pas tenu sa date. Cèdre attend jusqu'au 17 mars."
+    "lecture": "Le total échu est de 6 000 €. Prise une par une, aucune facture d'Alba n'est la plus grosse ; réunies, elles font 2 700 € et placent Alba en tête. Berto n'a pas tenu sa date. Pour Cèdre, la vérification attendra le 17 mars."
   },
   "premier_pas": "Lundi, sortez toutes les factures non réglées dont la date est passée. Écrivez une ligne par client, avec le total qu'il vous doit et la dernière réponse reçue.\n\nClassez du plus gros total au plus petit. Avant chaque appel, vérifiez sur votre compte que rien n'est arrivé. Appelez les trois premiers et notez la date promise. Pour toute facture contestée, réglez d'abord le désaccord.",
   "limites": [
     "L'IA ne peut pas obliger un client à payer, ni réparer ses difficultés financières.",
     "L'IA ne décide pas d'arrêter les livraisons, d'accorder un délai ou d'engager une démarche : ces choix sont les vôtres, avec vos conseils.",
-    "Des règlements saisis tard ou des factures mal datées faussent la liste, et une personne doit la vérifier avant tout message délicat."
+    "Des règlements saisis tard ou des factures mal datées faussent la liste des factures échues, et une personne doit la vérifier avant tout message délicat."
   ],
   "chiffres_publics": [
     {

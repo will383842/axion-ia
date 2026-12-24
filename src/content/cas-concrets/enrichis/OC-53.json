@@ -47,7 +47,7 @@
   ],
   "limites": [
     "Un local déplacé ou une porte condamnée non signalés rendent le message faux dès son envoi.",
-    "Le message ne prépare ni les pièces détachées ni la disponibilité de la machine à réparer.",
+    "Le message au prestataire ne prépare ni les pièces détachées ni la disponibilité de la machine à réparer.",
     "Une visite prise au téléphone et jamais notée ne donne lieu à aucun message."
   ],
   "questions_longues": [

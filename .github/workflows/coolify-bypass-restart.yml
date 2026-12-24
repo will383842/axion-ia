@@ -23,9 +23,9 @@ on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: 'SHA git court attendu après restart (7 chars, e.g. 569d1b0). Smoke échoue si mismatch.'
+        description: "SHA git court attendu après restart (7 chars, e.g. 569d1b0). Smoke échoue si mismatch."
         required: true
-        default: ''
+        default: ""
         type: string
 
 permissions:

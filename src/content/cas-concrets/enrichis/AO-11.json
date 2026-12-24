@@ -64,8 +64,8 @@
       "reponse": "Le catalogue reste à jour si la fin d'un chantier entraîne une courte tâche : remplir la fiche, joindre les photos, demander l'attestation. Un rappel peut signaler les fiches incomplètes. Sans ce geste régulier, des chantiers récents et utiles manqueront à la recherche."
     },
     {
-      "question": "Les mêmes références servent-elles dans un devis privé ?",
-      "reponse": "Oui, les mêmes références de chantier peuvent servir dans un devis ou une présentation à un client privé. Vous relancez la recherche avec ses besoins à lui. Adaptez ensuite la description, car un particulier ne lit pas comme un acheteur d'entreprise."
+      "question": "Les références de chantier servent-elles aussi dans un devis privé ?",
+      "reponse": "Oui, les références de chantier peuvent aussi servir dans un devis ou une présentation à un client privé. Vous relancez la recherche avec ses besoins à lui. Adaptez ensuite la description, car un particulier ne lit pas comme un acheteur d'entreprise."
     },
     {
       "question": "Peut-on filtrer sur le montant ou l'année demandée ?",

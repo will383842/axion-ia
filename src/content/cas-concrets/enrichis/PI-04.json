@@ -55,8 +55,8 @@
       "reponse": "La liste de passation d'un client dit où en est le dossier, ce qui a été promis, pour quand, qui contacter et quoi faire ensuite. Ajoutez un détail utile sur la manière de travailler avec ce client. Restez bref : une ligne claire sert mieux qu'un long récit."
     },
     {
-      "question": "Et si le départ est soudain ?",
-      "reponse": "Un départ soudain oblige à reconstituer la liste à partir des devis, des commandes et de l'agenda de l'entreprise. Le responsable répartit les clients et les appelle en premier quand une date approche. Ensuite, demandez à chacun de tenir ses dossiers à jour au fil de l'eau."
+      "question": "Comment transmettre les dossiers clients après un départ soudain ?",
+      "reponse": "Un départ soudain oblige à reconstituer la liste de passation des clients à partir des devis, des commandes et de l'agenda de l'entreprise. Le responsable répartit les clients et les appelle en premier quand une date approche. Ensuite, demandez à chacun de tenir ses dossiers à jour au fil de l'eau."
     },
     {
       "question": "Comment présenter le remplaçant aux clients ?",

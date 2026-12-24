@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "Que faire si un chantier reste négatif plusieurs mois ?",
-      "reponse": "Cherchez d'abord la cause : facturation en retard, client qui paie mal ou dépenses plus fortes que prévu au devis. Chaque cause appelle une action différente. Le tableau aide à les distinguer, chantier par chantier, et votre expert-comptable peut vous aider à juger si le chantier perd de l'argent."
+      "reponse": "Pour un chantier qui reste négatif plusieurs mois, cherchez d'abord la cause : facturation en retard, client qui paie mal ou dépenses plus fortes que prévu au devis. Chaque cause appelle une action différente. Le tableau aide à les distinguer, chantier par chantier, et votre expert-comptable peut vous aider à juger si le chantier perd de l'argent."
     },
     {
       "question": "Quand faut-il chiffrer un travail supplémentaire ?",
@@ -66,12 +66,12 @@
       "reponse": "Non, les conducteurs de travaux notent surtout l'avancement à date fixe et les travaux supplémentaires, sur leurs propres chantiers. La saisie doit tenir en quelques champs, sur le téléphone de préférence. Si elle devient lourde, elle sera oubliée, les factures partiront en retard et le tableau perdra sa valeur."
     },
     {
-      "question": "Que montrer à la banque avec ce suivi ?",
-      "reponse": "Montrez l'écart par chantier, les travaux à facturer et la prévision des prochaines semaines, avec vos hypothèses. La banque reste seule juge de sa décision. Préparez la discussion avec votre expert-comptable, et dites clairement ce qui reste incertain ou peut encore changer."
+      "question": "Que montrer à la banque avec le suivi de trésorerie de chantier ?",
+      "reponse": "Montrez à votre banque l'écart par chantier, les travaux à facturer et la prévision des prochaines semaines, avec vos hypothèses. La banque reste seule juge de sa décision. Préparez la discussion avec votre expert-comptable, et dites clairement ce qui reste incertain ou peut encore changer."
     }
   ],
   "chiffre_public": {
-    "phrase": "Dans le bâtiment, les délais atteignaient 74 jours de production pour les clients et 61 pour les fournisseurs en 2024, selon le rapport de l’Observatoire des délais de paiement.",
+    "phrase": "Dans le bâtiment, les délais de paiement atteignaient 74 jours de production pour les clients et 61 pour les fournisseurs en 2024, selon le rapport de l’Observatoire des délais de paiement.",
     "valeur": "74 et 61 jours",
     "periode": "2024",
     "source": "Banque de France, Observatoire des délais de paiement (données FFB et BTP Banque)",

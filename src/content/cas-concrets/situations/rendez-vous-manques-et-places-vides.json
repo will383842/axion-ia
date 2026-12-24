@@ -131,7 +131,7 @@
         ["Jeudi", "24", "2", "100 €", "Rappel simple"],
         ["Vendredi", "30", "3", "150 €", "Rappel avec lien"],
         ["Samedi", "36", "6", "300 €", "Rappel avec lien et liste d'attente"],
-        ["Total", "110", "12", "600 €", "À revoir"]
+        ["Total", "110", "12", "600 €", "Sans objet"]
       ]
     },
     "lecture": "Le samedi compte six absences et 300 € non facturés, soit la moitié du total. Le salon commence par ce jour : rappel avec lien et liste d'attente. Il recompte ensuite sur plusieurs semaines avant de conclure."
@@ -146,15 +146,15 @@
   "questions": [
     {
       "question": "Comment rappeler un rendez-vous sans agacer le client ?",
-      "reponse": "Envoyez un seul message, court et poli, avec la date, l'heure et la façon d'annuler. Choisissez un moment qui laisse le temps de réagir. Évitez les détails privés, surtout en santé. Si la personne préfère un appel ou aucun rappel, notez-le dans sa fiche et respectez ce choix."
+      "reponse": "Pour rappeler un rendez-vous, envoyez un seul message, court et poli, avec la date, l'heure et la façon d'annuler. Choisissez un moment qui laisse le temps de réagir. Évitez les détails privés, surtout en santé. Si la personne préfère un appel ou aucun rappel, notez-le dans sa fiche et respectez ce choix."
     },
     {
       "question": "Que faire avec un client qui manque souvent ses rendez-vous ?",
-      "reponse": "Appelez ce client pour comprendre ce qui l'empêche de venir, sans reproche. Proposez-lui une autre heure, un rappel de vive voix ou une place de dernière minute. Notez ses absences dans l'agenda pour garder les faits. Avant de demander un acompte ou des frais, faites vérifier vos conditions par votre avocat."
+      "reponse": "Quand un client manque souvent ses rendez-vous, appelez-le pour comprendre ce qui l'empêche de venir, sans reproche. Proposez-lui une autre heure, un rappel de vive voix ou une place de dernière minute. Notez ses absences dans l'agenda pour garder les faits. Avant de demander un acompte ou des frais, faites vérifier vos conditions par votre avocat."
     },
     {
       "question": "Que faire quand un client annule au dernier moment ?",
-      "reponse": "Proposez aussitôt la place aux personnes qui ont demandé à venir plus tôt et qui peuvent se libérer vite. Contactez-les dans l'ordre que vous avez fixé. Si personne ne répond, utilisez ce temps pour une tâche en attente. Notez l'annulation pour repérer les habitudes."
+      "reponse": "Quand un client annule au dernier moment, proposez aussitôt sa place aux personnes qui ont demandé à venir plus tôt et qui peuvent se libérer vite. Contactez-les dans l'ordre que vous avez fixé. Si personne ne répond, utilisez ce temps pour une tâche en attente. Notez l'annulation pour repérer les habitudes."
     },
     {
       "question": "Un rappel par l'IA remplace-t-il mon accueil ?",

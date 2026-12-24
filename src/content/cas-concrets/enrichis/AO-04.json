@@ -57,11 +57,11 @@
     },
     {
       "question": "Combien de temps à l'avance placer les rappels ?",
-      "reponse": "Les rappels se placent selon le temps nécessaire pour obtenir la nouvelle pièce et la relire. L'exemple retient 30 jours, sans en faire une règle. Vous pouvez choisir un délai différent par document, puis le rallonger pour ceux que vous avez du mal à obtenir ou pendant les congés."
+      "reponse": "Les rappels se placent selon le temps nécessaire pour obtenir la nouvelle pièce et la relire. Un délai de 30 jours est un exemple, pas une règle. Vous pouvez choisir un délai différent par document, puis le rallonger pour ceux que vous avez du mal à obtenir ou pendant les congés."
     },
     {
       "question": "Les nouvelles attestations arrivent-elles automatiquement dans l'espace ?",
-      "reponse": "Les nouvelles attestations n'arrivent pas automatiquement dans l'espace décrit ici. Une personne habilitée les demande ou les télécharge, puis les dépose. La date est proposée après lecture, et la personne responsable confirme la version. L'ancienne reste distinguée pour éviter de la joindre par erreur à une candidature."
+      "reponse": "Les nouvelles attestations n'arrivent pas automatiquement dans l'espace des pièces administratives. Une personne habilitée les demande ou les télécharge, puis les dépose. La date est proposée après lecture, et la personne responsable confirme la version. L'ancienne reste distinguée pour éviter de la joindre par erreur à une candidature."
     },
     {
       "question": "Comment préparer le dossier d'une candidature ?",

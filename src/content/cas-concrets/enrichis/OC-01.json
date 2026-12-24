@@ -57,7 +57,7 @@
       "reponse": "Un message urgent peut être classé à ignorer par erreur, surtout au début ou quand un client écrit de façon inhabituelle. Rien n'est supprimé : la catégorie reste consultable. Jetez-y un œil chaque jour, déplacez le message concerné, puis précisez la consigne pour les suivants."
     },
     {
-      "question": "Comment dire à l'outil ce qui est urgent chez vous ?",
+      "question": "Comment dire à l'IA ce qui est urgent chez vous ?",
       "reponse": "Décrivez l'urgence avec vos situations réelles : un client sans eau chaude, un chantier arrêté, une banque qui attend une réponse. Citez aussi les personnes dont les messages passent toujours en haut. Partez de quelques anciens messages classés par vous, puis ajustez après les premiers jours."
     },
     {
@@ -65,8 +65,8 @@
       "reponse": "Le tri ne répond à personne à votre place : il range les messages et écrit pourquoi. Vous rédigez et envoyez vos réponses depuis votre messagerie habituelle. Préparer des brouillons de réponse serait un autre réglage, à décider séparément, avec votre relecture avant tout envoi."
     },
     {
-      "question": "Qui peut lire les messages du dirigeant avec ce tri ?",
-      "reponse": "Les messages du dirigeant ne demandent aucun lecteur humain pour être triés, mais un outil y accède. Fixez avant la mise en place quel service les traite, où les données sont conservées et qui voit le classement. Écartez du tri les dossiers personnels ou sensibles."
+      "question": "Qui peut lire les messages du dirigeant avec le tri par urgence ?",
+      "reponse": "Aucune personne n'a besoin de lire les messages du dirigeant pour les trier, mais un outil y accède. Fixez avant la mise en place quel service les traite, où les données sont conservées et qui voit le classement. Écartez du tri les dossiers personnels ou sensibles."
     },
     {
       "question": "Peut-on transmettre certains messages à un membre de l'équipe ?",

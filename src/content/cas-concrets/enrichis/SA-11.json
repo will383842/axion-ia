@@ -67,7 +67,7 @@
     },
     {
       "question": "Qui peut voir les informations des patients ?",
-      "reponse": "Les informations des patients sont visibles des seules personnes à qui vous ouvrez l'agenda, ici vous-même. Limitez l'agenda au nom, au contact et à l'horaire, sans note de santé. Demandez où les données sont conservées et comment les effacer, avant de choisir les outils."
+      "reponse": "Les informations des patients doivent rester visibles des seules personnes à qui vous ouvrez l'agenda. Limitez l'agenda au nom, au contact et à l'horaire, sans note de santé. Demandez où les données sont conservées et comment les effacer, avant de choisir les outils."
     }
   ],
   "chiffre_public": null,

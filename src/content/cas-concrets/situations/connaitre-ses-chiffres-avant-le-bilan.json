@@ -89,7 +89,7 @@
     },
     {
       "intertitre": "Partager le constat avec ceux qui agissent",
-      "texte": "Le résultat ne change pas parce que vous êtes seul à le lire. Montrez à chaque responsable les chiffres sur lesquels il peut agir, et notez les décisions prises.\n\nÀ la réunion suivante, commencez par ces décisions. Sont-elles faites, en cours ou abandonnées ?",
+      "texte": "Le résultat ne change pas tant que vous êtes seul à le lire. Montrez à chaque responsable les chiffres sur lesquels il peut agir, et notez les décisions prises.\n\nÀ la réunion suivante, commencez par ces décisions. Sont-elles faites, en cours ou abandonnées ?",
       "cas": [
         {
           "id": "PI-10",
@@ -162,8 +162,8 @@
       "reponse": "Regardez les ventes, l'argent encaissé, les commandes signées et le solde disponible. Ces repères existent souvent déjà dans votre caisse, votre facturation et votre banque. Gardez une liste courte, lue le même jour à la même heure. Ajoutez un chiffre seulement s'il peut vous faire changer une décision."
     },
     {
-      "question": "Faut-il un logiciel de gestion pour faire ce suivi ?",
-      "reponse": "Un logiciel de gestion n'est pas indispensable pour commencer ce suivi. Une feuille de calcul, vos relevés et vos factures permettent un premier résultat provisoire. Observez pendant quelques mois ce qui manque ou prend le plus d'effort. Vous saurez alors quelles sources méritent d'être reliées entre elles."
+      "question": "Faut-il un logiciel de gestion pour connaître ses chiffres ?",
+      "reponse": "Un logiciel de gestion n'est pas indispensable pour commencer à suivre ses chiffres. Une feuille de calcul, vos relevés et vos factures permettent un premier résultat provisoire. Observez pendant quelques mois ce qui manque ou prend le plus d'effort. Vous saurez alors quelles sources méritent d'être reliées entre elles."
     },
     {
       "question": "Que peut faire l'IA dans le suivi des chiffres ?",

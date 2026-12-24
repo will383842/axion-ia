@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 const presFindMany = vi.fn();
 const appFindUnique = vi.fn();
 const coordFindMany = vi.fn();
+const dementiFindMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -20,6 +21,7 @@ vi.mock("@/lib/prisma", () => ({
     },
     presentationCoordonnees: { findMany: (...a: unknown[]) => coordFindMany(...a) },
     presentationEntreprise: { findMany: (...a: unknown[]) => presFindMany(...a) },
+    crmReseauDementi: { findMany: (...a: unknown[]) => dementiFindMany(...a) },
     pieceApporteur: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
@@ -36,6 +38,7 @@ describe("RGPD — export de la personne présentée par formulaire", () => {
     vi.clearAllMocks();
     appFindUnique.mockResolvedValue(null);
     coordFindMany.mockResolvedValue([]);
+    dementiFindMany.mockResolvedValue([]);
   });
 
   it("restitue la fonction et la date du contact déclarées", async () => {
@@ -121,5 +124,64 @@ describe("RGPD — export de la personne présentée par formulaire", () => {
     coordFindMany.mockRejectedValue({ code: "P2021" });
     const r = await exporterReseauApporteurPour("claire@exemple.fr");
     expect(r.presenteePar[0]).toMatchObject({ nom: "A B", prenom: null, adresse: null });
+  });
+});
+
+describe("RGPD — export du démenti d'une présentation", () => {
+  const presentation = (id: string) => ({
+    id,
+    denomination: "Entreprise fictive",
+    personneNom: "enc:Personne Fictive",
+    personneFonction: null,
+    personneTelephone: null,
+    dateEchange: null,
+    recueAt: new Date("2026-12-20T10:00:00Z"),
+  });
+  const noteLe = new Date("2026-12-22T09:00:00Z");
+  const confirmeLe = new Date("2026-12-22T09:00:01Z");
+  const exporter = () => exporterReseauApporteurPour("personne@exemple.invalid");
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    appFindUnique.mockResolvedValue(null);
+    coordFindMany.mockResolvedValue([]);
+    dementiFindMany.mockResolvedValue([]);
+    presFindMany.mockResolvedValue([presentation("p1"), presentation("p2")]);
+  });
+
+  it("rend le démenti confirmé, sur la seule présentation qui en a un", async () => {
+    dementiFindMany.mockResolvedValue([
+      { presentationId: "p1", dementiPar: "personne", saisiLe: noteLe, confirmeLe },
+    ]);
+    const r = await exporter();
+    expect(r.presenteePar[0]!.dementi).toEqual({ par: "personne", noteLe, confirmeLe });
+    expect(r.presenteePar[1]).not.toHaveProperty("dementi");
+    expect(dementiFindMany).toHaveBeenCalledWith({
+      // Une saisie dont le démenti a été refusé reste non confirmée : elle n'est jamais rendue.
+      where: { presentationId: { in: ["p1", "p2"] }, confirmeLe: { not: null } },
+      select: { presentationId: true, dementiPar: true, saisiLe: true, confirmeLe: true },
+    });
+  });
+
+  it("sans démenti : aucun champ", async () => {
+    const r = await exporter();
+    for (const p of r.presenteePar) expect(p).not.toHaveProperty("dementi");
+  });
+
+  it.each(["P2021", "P2022"])("table ou colonne absente (%s) : export inchangé", async (code) => {
+    const attendu = await exporter();
+    dementiFindMany.mockRejectedValue(Object.assign(new Error("absent"), { code }));
+    expect(await exporter()).toEqual(attendu);
+  });
+
+  it("toute autre erreur remonte", async () => {
+    dementiFindMany.mockRejectedValue(Object.assign(new Error("panne"), { code: "P1001" }));
+    await expect(exporter()).rejects.toThrow("panne");
+  });
+
+  it("aucune présentation : aucune lecture", async () => {
+    presFindMany.mockResolvedValue([]);
+    await exporter();
+    expect(dementiFindMany).not.toHaveBeenCalled();
   });
 });

@@ -47,7 +47,7 @@
   "limites": [
     "Une date mal reprise au départ produit des rappels réguliers mais faux, sans alerte particulière.",
     "Un changement signalé par courrier et non saisi laisse le portefeuille en retard sur le dossier.",
-    "Le suivi ne donne aucun avis sur le droit du client ni sur la démarche à mener."
+    "Le suivi des échéances ne donne aucun avis sur le droit du client ni sur la démarche à mener."
   ],
   "questions_longues": [
     {
@@ -64,11 +64,11 @@
     },
     {
       "question": "Comment noter qu'un client abandonne un titre ?",
-      "reponse": "Un titre que le client souhaite abandonner est noté comme tel, avec la date de sa réponse et la pièce correspondante. Les messages de proposition cessent après la relecture du conseil. Gardez la ligne consultable : un client peut reposer la question plus tard."
+      "reponse": "Une marque ou un brevet que le client souhaite abandonner est noté comme tel, avec la date de sa réponse et la pièce correspondante. Les messages de proposition cessent après la relecture du conseil. Gardez la ligne consultable : un client peut reposer la question plus tard."
     },
     {
-      "question": "Qu'apporte ce suivi par rapport à un agenda partagé ?",
-      "reponse": "Un agenda partagé affiche des dates, tandis que ce suivi relie chaque date à un titre, un client, un état et un message préparé. La liste montre aussi les réponses attendues. Pour un petit portefeuille tenu par une personne, l'agenda peut suffire."
+      "question": "Qu'apporte le suivi des marques par rapport à un agenda partagé ?",
+      "reponse": "Un agenda partagé affiche des dates, tandis que le suivi des marques et brevets relie chaque date à un titre, un client, un état et un message préparé. La liste montre aussi les réponses attendues. Pour un petit portefeuille tenu par une personne, l'agenda peut suffire."
     }
   ],
   "chiffre_public": null,

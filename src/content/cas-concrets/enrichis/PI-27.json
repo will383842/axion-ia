@@ -60,8 +60,8 @@
       "reponse": "L'avance d'alerte se choisit selon le temps qu'il vous faut pour écouler un produit dans vos menus. Des bocaux demandent souvent une autre durée que des sauces. Fixez une première valeur, regardez ce qui reste encore en fin de mois, puis ajustez par famille."
     },
     {
-      "question": "L'outil dit-il si un produit peut être consommé ?",
-      "reponse": "Non, l'outil ne juge jamais si un produit est consommable. Il affiche la date que vous avez saisie et classe les lots. Le responsable regarde le produit, choisit de l'inscrire ou non aux prochains menus, puis note sa décision en face du lot."
+      "question": "L'IA dit-elle si un produit peut être consommé ?",
+      "reponse": "Non, l'IA ne juge jamais si un produit est consommable. Elle affiche la date que vous avez saisie et classe les lots. Le responsable regarde le produit, choisit de l'inscrire ou non aux prochains menus, puis note sa décision en face du lot."
     },
     {
       "question": "Comment éviter de commander un produit déjà en réserve ?",

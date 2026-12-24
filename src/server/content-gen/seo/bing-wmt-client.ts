@@ -569,3 +569,33 @@ export async function bingWmtGetPageRequete(
   if (r === null || r === "refusee") return null;
   return Array.isArray(r.d) ? r.d : null;
 }
+
+/**
+ * P-bing-6 : appels qui ÉCRIVENT chez Bing (`FetchUrl`, `SubmitFeed`). `refus` = réponse non 2xx
+ * (rien n'a été pris) ; `inconnu` = réseau coupé ou délai (peut avoir été pris : ne pas renvoyer).
+ */
+async function ecrireBing(
+  methode: "FetchUrl" | "SubmitFeed",
+  champs: Readonly<Record<string, string>>,
+): Promise<"ok" | "refus" | "inconnu"> {
+  const apiKey = process.env["BING_WMT_API_KEY"];
+  if (!apiKey) return "refus";
+  const siteUrl = process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL;
+  try {
+    const res = await fetch(`${BING_WMT_API}/${methode}?apikey=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ siteUrl, ...champs }),
+      signal: AbortSignal.timeout(DELAI_MS),
+    });
+    if (res.ok) return "ok";
+    console.error(`[bing-wmt-client] ${methode} ${res.status}`);
+    return "refus";
+  } catch (err) {
+    console.error(`[bing-wmt-client] ${methode} error: ${errName(err)}`);
+    return "inconnu";
+  }
+}
+
+export const bingWmtFetchUrl = (url: string) => ecrireBing("FetchUrl", { url });
+export const bingWmtSubmitFeed = (feedUrl: string) => ecrireBing("SubmitFeed", { feedUrl });

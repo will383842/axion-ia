@@ -54,7 +54,7 @@
   "questions_longues": [
     {
       "question": "La page commune remplace-t-elle les comptes établis par le cabinet ?",
-      "reponse": "Non, la page commune ne remplace pas les comptes établis par votre cabinet : c'est une vue pour décider. Elle présente les chiffres de chaque société de la même façon et liste les échanges entre elles. Pour tout document officiel, adressez-vous à votre expert-comptable."
+      "reponse": "Non, la page commune à vos sociétés ne remplace pas les comptes établis par votre cabinet : c'est une vue pour décider. Elle présente les chiffres de chaque société de la même façon et liste les échanges entre elles. Pour tout document officiel, adressez-vous à votre expert-comptable."
     },
     {
       "question": "Comment faire si les sociétés utilisent des logiciels différents ?",
@@ -66,7 +66,7 @@
     },
     {
       "question": "Peut-on voir ce que chaque société gagne ou perd ?",
-      "reponse": "Oui, le résultat de chaque société peut figurer sur la même page, à partir de ses propres comptes. Lisez-le à côté des échanges entre elles : un loyer ou une prestation facturée en interne déplace un montant d'une société à l'autre et change la lecture."
+      "reponse": "Oui, le résultat de chaque société peut figurer sur la page commune à vos sociétés, à partir de ses propres comptes. Lisez-le à côté des échanges entre elles : un loyer ou une prestation facturée en interne déplace un montant d'une société à l'autre et change la lecture."
     },
     {
       "question": "À quel rythme rapprocher les échanges entre sociétés ?",
@@ -80,7 +80,7 @@
     "article": null
   },
   "image": {
-    "alt": "Trois écarts fictifs entre sociétés : celui de l'avance, mis en couleur, celui des loyers et celui de la prestation.",
+    "alt": "Comparaison fictive entre sociétés : écart d'avance mis en couleur, loyers concordants et prestation absente.",
     "legende": "Données fictives : l'avance n'a pas le même montant partout.",
     "lignes": [
       ["Écart avance", "3 000 €"],

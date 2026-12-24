@@ -56,7 +56,7 @@
     },
     {
       "question": "Les appels téléphoniques peuvent-ils entrer dans le dossier ?",
-      "reponse": "Les appels téléphoniques entrent dans le dossier si quelqu'un les a notés. Écrivez après chaque appel la date, la personne jointe et ce qui a été dit. La note rejoint alors la liste à sa date, à côté des messages et des factures."
+      "reponse": "Les appels téléphoniques entrent dans le dossier d'impayé si quelqu'un les a notés. Écrivez après chaque appel la date, la personne jointe et ce qui a été dit. La note rejoint alors la liste à sa date, à côté des messages et des factures."
     },
     {
       "question": "Faut-il attendre un impayé pour ranger les pièces ?",
@@ -64,7 +64,7 @@
     },
     {
       "question": "Peut-on préparer le dossier de plusieurs clients ?",
-      "reponse": "Oui, le dossier de plusieurs clients peut être préparé, un par un, avec la même liste de pièces. Commencez par la société dont la somme vous préoccupe le plus. Chaque dossier montre ses propres manques, ce qui aide à répartir les recherches."
+      "reponse": "Oui, le dossier d'impayé de chaque client peut être préparé, un par un, avec la même liste de pièces. Commencez par la société dont la somme vous préoccupe le plus. Chaque dossier montre ses propres manques, ce qui aide à répartir les recherches."
     },
     {
       "question": "À qui envoyer le dossier une fois rangé ?",

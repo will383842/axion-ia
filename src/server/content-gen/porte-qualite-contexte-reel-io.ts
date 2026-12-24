@@ -386,6 +386,10 @@ async function rendreIntentions(jobIds: ReadonlyArray<string>): Promise<void> {
  * sujets réservés redeviennent libres. Ne lève jamais ; ne touche pas une intention couverte.
  * Un job qui a un article rattaché garde son sujet, quel que soit son statut : la vérification des
  * faits peut passer en quarantaine le job d'un article déjà en ligne.
+ * « Rattaché » se lit dans les deux sens : `Article.generatedByJobId`, et aussi
+ * `ContentGenJob.outputBlogPostId` vers un article existant, car un rafraîchissement remplace
+ * `generatedByJobId` par son propre job alors que le premier job reste celui d'un article en ligne.
+ * Une lecture en panne ne rend rien.
  */
 export async function libererIntentionsDeJobsEcartes(jobIds: ReadonlyArray<string>): Promise<void> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return;
@@ -396,6 +400,21 @@ export async function libererIntentionsDeJobsEcartes(jobIds: ReadonlyArray<strin
       select: { generatedByJobId: true },
     });
     const avecArticle = new Set(articles.map((a) => a.generatedByJobId));
+    const jobs = await prisma.contentGenJob.findMany({
+      where: { id: { in: [...jobIds] } },
+      select: { id: true, outputBlogPostId: true },
+    });
+    const sorties = jobs.flatMap((j) => (j.outputBlogPostId ? [j.outputBlogPostId] : []));
+    if (sorties.length > 0) {
+      const existants = await prisma.article.findMany({
+        where: { id: { in: sorties } },
+        select: { id: true },
+      });
+      const ids = new Set(existants.map((a) => a.id));
+      for (const j of jobs) {
+        if (j.outputBlogPostId && ids.has(j.outputBlogPostId)) avecArticle.add(j.id);
+      }
+    }
     await rendreIntentions(jobIds.filter((id) => !avecArticle.has(id)));
   } catch (e) {
     console.warn(

@@ -705,6 +705,606 @@
     "statusCode": 301
   },
   {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne",
+    "destination": "/fr/implantations/auvergne-rhone-alpes/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/audits",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/interventions",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/implementations",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/auvergne-rhone-alpes/roanne/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/audit/par-ville/roanne",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/audit/par-ville/roanne",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/audit/par-ville/roanne",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/audit/by-city/roanne",
+    "destination": "/fr/audit/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implementation/par-ville/roanne",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implementation/par-ville/roanne",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/implementation/par-ville/roanne",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implementation/by-city/roanne",
+    "destination": "/fr/implementation/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/un-a-un/par-ville/roanne",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/un-a-un/par-ville/roanne",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/un-a-un/par-ville/roanne",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/one-to-one/by-city/roanne",
+    "destination": "/fr/un-a-un/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/sites-web-augmentes/par-ville/roanne",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/sites-web-augmentes/par-ville/roanne",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/sites-web-augmentes/par-ville/roanne",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/sites-web-augmentes/by-city/roanne",
+    "destination": "/fr/sites-web-augmentes/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/formations/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/formations/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/formations/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/formations/by-city/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/interventions/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/interventions/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/interventions/par-ville/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/interventions/by-city/roanne",
+    "destination": "/fr/formations/par-ville/lyon",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge",
+    "destination": "/fr/implantations/ile-de-france/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/audits",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/interventions",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/implementations",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/un-a-un",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implantations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implantations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implantations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/locations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/locations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/locations/ile-de-france/montrouge/sites-web-ia",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/audit/par-ville/montrouge",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/audit/par-ville/montrouge",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/audit/par-ville/montrouge",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/audit/by-city/montrouge",
+    "destination": "/fr/audit/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/implementation/par-ville/montrouge",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implementation/par-ville/montrouge",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/implementation/par-ville/montrouge",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/implementation/by-city/montrouge",
+    "destination": "/fr/implementation/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/un-a-un/par-ville/montrouge",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/un-a-un/par-ville/montrouge",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/un-a-un/par-ville/montrouge",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/one-to-one/by-city/montrouge",
+    "destination": "/fr/un-a-un/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/sites-web-augmentes/par-ville/montrouge",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/sites-web-augmentes/par-ville/montrouge",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/sites-web-augmentes/par-ville/montrouge",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/sites-web-augmentes/by-city/montrouge",
+    "destination": "/fr/sites-web-augmentes/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/formations/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/formations/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/formations/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/formations/by-city/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/fr/interventions/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/interventions/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/interventions/par-ville/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
+    "source": "/en/interventions/by-city/montrouge",
+    "destination": "/fr/formations/par-ville/paris",
+    "statusCode": 301
+  },
+  {
     "source": "/documents/apporteurs/comment-ca-marche.pdf",
     "destination": "/fr/apporteur-affaires",
     "statusCode": 302

@@ -16,7 +16,7 @@
   "parties": [
     {
       "intertitre": "Ranger chaque dépense sur la bonne ligne",
-      "texte": "Des charges mal classées cachent la hausse. Si la même dépense change de ligne d'un mois à l'autre, aucune comparaison n'est fiable.\n\nFixez avec votre comptable quelques lignes claires. Puis faites valider les cas nouveaux. Vous lisez ensuite des totaux que vous pouvez comparer d'une année sur l'autre.",
+      "texte": "Des charges mal classées cachent la hausse des dépenses. Si la même dépense change de ligne d'un mois à l'autre, aucune comparaison n'est fiable.\n\nFixez avec votre comptable quelques lignes claires. Puis faites valider les cas nouveaux. Vous lisez ensuite des totaux que vous pouvez comparer d'une année sur l'autre.",
       "cas": [
         {
           "id": "AA-04",
@@ -140,7 +140,7 @@
     },
     {
       "question": "Comment retrouver toutes les dépenses qui reviennent ?",
-      "reponse": "Croisez les relevés bancaires, les relevés de cartes, les factures reçues par courriel et les notes de frais. Un service pris par un salarié avec sa propre carte n'apparaît souvent que dans ces notes. Demandez enfin à chacun les outils utilisés, puis comparez avec ce que vous payez."
+      "reponse": "Pour retrouver les dépenses qui reviennent, croisez les relevés bancaires, les relevés de cartes, les factures reçues par courriel et les notes de frais. Un service pris par un salarié avec sa propre carte n'apparaît souvent que dans ces notes. Demandez enfin à chacun les outils utilisés, puis comparez avec ce que vous payez."
     },
     {
       "question": "Que peut faire l'IA avec mes factures ?",
@@ -152,7 +152,7 @@
     },
     {
       "question": "À quelle fréquence revoir les frais généraux ?",
-      "reponse": "Une courte revue chaque mois suffit pour suivre les hausses et les nouvelles lignes. Gardez une revue plus complète une fois par an, contrat par contrat, avec votre comptable. Entre les deux, les alertes de reconduction vous ramènent aux contrats au moment où une décision reste possible."
+      "reponse": "Une courte revue des frais généraux chaque mois suffit pour suivre les hausses et les nouvelles lignes. Gardez une revue plus complète une fois par an, contrat par contrat, avec votre comptable. Entre les deux, les alertes de reconduction vous ramènent aux contrats au moment où une décision reste possible."
     },
     {
       "question": "Comment réduire une dépense sans braquer l'équipe ?",
