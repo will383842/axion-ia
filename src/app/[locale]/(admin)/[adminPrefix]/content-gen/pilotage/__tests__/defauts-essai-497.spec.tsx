@@ -35,6 +35,7 @@ describe("nom du champ modifié", () => {
     ["retrait_du_plan", "Retrait du plan du site"],
     ["exclusion_plan", "Retrait du plan du site"],
     ["correction", "Correction"],
+    ["redirection_301", "Redirection"],
   ])("%s s'écrit en français", (champ, attendu) => {
     expect(libelleChampModifie(champ)).toBe(attendu);
     const h = renderToStaticMarkup(<EnMesure lignes={[ligne(champ)]} />);
@@ -75,5 +76,17 @@ describe("cartes de plafond de l'équipe", () => {
     const src = lire("../_v2/Depenses.tsx");
     expect(src).not.toContain("calcul console = variables serveur");
     expect(src).toContain("console calcule avec les réglages du serveur");
+  });
+});
+
+describe("vouvoiement (relecture 510)", () => {
+  it("les consignes de dépôt ne tutoient pas", () => {
+    const src = [
+      lire("../_v2/ImportGsc.tsx"),
+      lire("../_v2/Familles404.tsx"),
+      readFileSync(path.join(process.cwd(), "src/server/seo-pilotage/import-gsc/zip.ts"), "utf8"),
+    ].join("\n");
+    expect(src).not.toMatch(/\bdépose (ici|le|un)\b|\bouvre ce\b/i);
+    expect(src).toContain("déposez ici");
   });
 });

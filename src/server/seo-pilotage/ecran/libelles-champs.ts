@@ -13,6 +13,7 @@ const LIBELLES: Readonly<Record<string, string>> = {
   retrait_du_plan: "Retrait du plan du site",
   exclusion_plan: "Retrait du plan du site",
   correction: "Correction",
+  redirection_301: "Redirection",
 };
 
 export const libelleChampModifie = (champ: string): string => LIBELLES[champ] ?? champ;
