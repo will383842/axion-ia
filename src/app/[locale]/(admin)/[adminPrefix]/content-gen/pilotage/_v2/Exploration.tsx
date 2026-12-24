@@ -123,6 +123,34 @@ function SortiesDuPlan({ sorties }: { readonly sorties: VueSortiesPlan | null | 
 }
 type LigneSortieAffichee = VueSortiesPlan["lignes"][number];
 
+type EcartAffiche = NonNullable<VueInventaire["ecartPlan"]>;
+
+/** Pages d'entrée en noindex à remettre au plan ; les pages non lues sont dites, jamais un zéro seul. */
+export function HubsARemettre({
+  liste,
+  nonLus,
+}: {
+  readonly liste: EcartAffiche["aRemettre"];
+  readonly nonLus: EcartAffiche["hubsNonLus"];
+}) {
+  if (!liste) return <p className="text-sm">À remettre au plan : pas encore mesuré.</p>;
+  return (
+    <div>
+      <p className="text-sm font-semibold">
+        À remettre au plan : {nombre(liste.total)}
+        {nonLus ? ` (${nombre(nonLus)} page(s) non lue(s))` : ""}
+      </p>
+      {liste.chemins.length > 0 ? (
+        <ul className="list-disc pl-5 text-sm">
+          {liste.chemins.slice(0, 20).map((c) => (
+            <li key={c}>{c}</li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 function EcartPlanBaseBloc({ ecart }: { readonly ecart: NonNullable<VueInventaire["ecartPlan"]> }) {
   const listes = [
     { titre: "Hors plan", l: ecart.horsPlan },
@@ -148,6 +176,7 @@ function EcartPlanBaseBloc({ ecart }: { readonly ecart: NonNullable<VueInventair
           ) : null}
         </div>
       ))}
+      <HubsARemettre liste={ecart.aRemettre} nonLus={ecart.hubsNonLus} />
     </section>
   );
 }
