@@ -1,7 +1,7 @@
 /**
  * Overrides du retrait du financement pour le lot de 26 articles : rejoue, sans base ni réseau, ce que
  * fait le script (propositions, puis `integrerOverrides`) à partir des valeurs d'origine des champs
- * surchargés (45 clés ; les 2 clés de dammarie sont couvertes par `overrides-dammarie.spec.ts`).
+ * surchargés (42 clés ; les 2 clés de dammarie sont couvertes par `overrides-dammarie.spec.ts`).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -62,13 +62,13 @@ function proposer(cle: string): Proposition | null {
 }
 
 describe("overrides du lot de 26 articles", () => {
-  it("couvre exactement les champs d'origine (45 clés, hors dammarie)", () => {
+  it("couvre exactement les champs d'origine (42 clés, hors dammarie)", () => {
     const champs = (x: Record<string, object>) =>
       Object.entries(x)
         .flatMap(([cle, v]) => Object.keys(v).map((c) => `${cle}.${c}`))
         .sort();
     const lot = Object.fromEntries(Object.entries(overrides).filter(([cle]) => !(cle in dammarie)));
-    expect(cles).toHaveLength(45);
+    expect(cles).toHaveLength(42);
     expect(champs(lot)).toEqual(champs(origines));
   });
 
