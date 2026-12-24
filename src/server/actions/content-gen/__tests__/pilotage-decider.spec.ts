@@ -6,6 +6,7 @@ const refuser = vi.fn();
 const annuler = vi.fn();
 const revalidatePath = vi.fn();
 const killSwitch = vi.fn();
+const ligneModification = vi.fn();
 const tx = { __tx: true };
 
 vi.mock("@/auth", () => ({ auth: () => auth() }));
@@ -15,6 +16,7 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentGenConfig: { findUnique: (...a: unknown[]) => killSwitch(...a) },
+    seoModification: { findUnique: (...a: unknown[]) => ligneModification(...a) },
     $transaction: (f: (t: unknown) => unknown) => f(tx),
   },
 }));
@@ -197,4 +199,43 @@ describe("pilotage-decider : décisions", () => {
       expect(annuler).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("pilotage-decider : double clic (essai 497)", () => {
+  beforeEach(() => {
+    for (const m of [auth, appliquer, refuser, annuler, revalidatePath, killSwitch]) m.mockReset();
+    ligneModification.mockReset();
+    killSwitch.mockResolvedValue(null);
+    appliquer.mockResolvedValue({ ok: false, motif: "deja_traitee" });
+    refuser.mockResolvedValue({ ok: false });
+    annuler.mockResolvedValue({ ok: false, motif: "deja_traitee" });
+    vi.stubEnv("CONTENT_PILOTAGE_SEO", "true");
+    admin();
+  });
+  const cas = [
+    ["Valider", validerPropositionSeo, "appliquee", "decidePar", "valide"],
+    ["Refuser", refuserPropositionSeo, "refusee", "decidePar", "refuse"],
+    ["Annuler", annulerEnMesureSeo, "annulee", "annulePar", "annule"],
+  ] as const;
+
+  it.each(cas)(
+    "%s deux fois : le second envoi annonce le même résultat",
+    async (_n, action, etat, par, attendu) => {
+      ligneModification.mockResolvedValue({ etat, decidePar: null, annulePar: null, [par]: "u1" });
+      expect(await aller(() => action(form()))).toContain(`resultat=${attendu}`);
+    },
+  );
+
+  it.each(cas)(
+    "%s déjà fait par une autre personne : « déjà traitée »",
+    async (_n, action, etat, par) => {
+      ligneModification.mockResolvedValue({ etat, decidePar: null, annulePar: null, [par]: "u2" });
+      expect(await aller(() => action(form()))).toContain("resultat=deja_traitee");
+    },
+  );
+
+  it("lecture impossible : on reste sur « déjà traitée »", async () => {
+    ligneModification.mockRejectedValue(new Error("base"));
+    expect(await aller(() => refuserPropositionSeo(form()))).toContain("resultat=deja_traitee");
+  });
 });

@@ -53,6 +53,27 @@ async function arretUrgenceActif(): Promise<boolean> {
 const conforme = async (texte: string): Promise<boolean> =>
   detecterInterdits(texte, { actualite: false, financementPublicAutorise: false }).length === 0;
 
+/**
+ * Double clic : le second envoi trouve la ligne déjà traitée PAR LA MÊME PERSONNE. L'écran redit
+ * alors le résultat du premier au lieu de « déjà traitée ». Lecture impossible = « déjà traitée ».
+ */
+async function dejaFaitParMoi(
+  id: string,
+  qui: "decidePar" | "annulePar",
+  etats: ReadonlyArray<string>,
+  moi: string,
+): Promise<boolean> {
+  try {
+    const l = await prisma.seoModification.findUnique({
+      where: { id },
+      select: { etat: true, decidePar: true, annulePar: true },
+    });
+    return !!l && etats.includes(l.etat) && l[qui] === moi;
+  } catch {
+    return false;
+  }
+}
+
 /** Les mêmes chemins pour Valider et Annuler : la page publique (ISR 1 h) ne garde pas l'ancien texte. */
 function revaliderChemins(chemins: ReadonlyArray<string>): void {
   for (const chemin of chemins) {
@@ -79,7 +100,12 @@ export async function validerPropositionSeo(formData: FormData): Promise<void> {
       revaliderChemins(r.cheminsARevalider);
       resultat = "valide";
     } else {
-      resultat = r.motif;
+      const moi = session.userId.slice(0, 80);
+      resultat =
+        r.motif === "deja_traitee" &&
+        (await dejaFaitParMoi(id, "decidePar", ["appliquee", "mesuree"], moi))
+          ? "valide"
+          : r.motif;
     }
   } catch (e) {
     if (!(e instanceof SlugModifieError)) throw e;
@@ -99,16 +125,22 @@ export async function refuserPropositionSeo(formData: FormData): Promise<void> {
       session.userId.slice(0, 80),
     ),
   );
-  return retour("propositions", r.ok ? "refuse" : "deja_traitee");
+  const refusee =
+    r.ok || (await dejaFaitParMoi(id, "decidePar", ["refusee"], session.userId.slice(0, 80)));
+  return retour("propositions", refusee ? "refuse" : "deja_traitee");
 }
 
 export async function annulerEnMesureSeo(formData: FormData): Promise<void> {
-  await requireAdminWriteRateLimited("seo-decider");
+  const session = await requireAdminWriteRateLimited("seo-decider");
   const id = lireId(formData);
   if (!id) return retour("en_mesure", "introuvable");
   // Comme Valider : pilotage éteint = aucune écriture sur le site, même pour un retour arrière.
   if (!pilotageSeoActif()) return retour("en_mesure", "eteint");
   const r = await annulerModificationSeo(id);
   if (r.ok) revaliderChemins(r.cheminsARevalider);
-  return retour("en_mesure", r.ok ? "annule" : r.motif);
+  if (r.ok) return retour("en_mesure", "annule");
+  const moi = session.userId.slice(0, 80);
+  const parMoi =
+    r.motif === "deja_traitee" && (await dejaFaitParMoi(id, "annulePar", ["annulee"], moi));
+  return retour("en_mesure", parMoi ? "annule" : r.motif);
 }
