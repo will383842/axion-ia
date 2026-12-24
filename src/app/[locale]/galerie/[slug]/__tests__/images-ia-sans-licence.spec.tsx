@@ -62,6 +62,15 @@ vi.mock("@/lib/galerie/filet-slug-g9-3", () => ({
   }),
 }));
 
+/** Octets servis à la place du fichier du dépôt, quand un test le demande. */
+let fichierForce: Buffer | null = null;
+vi.mock("node:fs/promises", async (original) => {
+  const reel = await original<typeof import("node:fs/promises")>();
+  const readFile = async (...a: Parameters<typeof reel.readFile>) =>
+    fichierForce ?? reel.readFile(...a);
+  return { ...reel, default: { ...reel, readFile }, readFile };
+});
+
 import ImageDetailPublicPage from "../page";
 import { GET } from "../telecharger/route";
 import { GrilleImages2027 } from "../../_v2027/commun";
@@ -295,6 +304,22 @@ describe("fichier remis", () => {
     await telecharger("");
     expect(filigrane.mock.calls[0]![1]?.text).toBe("Axion-IA.com");
     filigrane.mockRestore();
+  });
+
+  it("un WebP source avec « © » en EXIF : le fichier remis ne le porte plus", async () => {
+    fichierForce = await sharp({
+      create: { width: 8, height: 8, channels: 3, background: "red" },
+    })
+      .withExif({ IFD0: { Copyright: "© 2026 X" } })
+      .webp()
+      .toBuffer();
+    try {
+      lignePour(IA);
+      const { meta } = await telecharger("?format=webp");
+      expect(meta.exif).toBeUndefined();
+    } finally {
+      fichierForce = null;
+    }
   });
 
   it("un ancien WebP dont l'EXIF porte « © » perd ce bloc, sans changer un pixel", async () => {
