@@ -265,6 +265,27 @@ describe("allumé sans identifiants valides : erreur claire, alerte, jamais le j
     },
   );
 
+  it.each([429, 503])(
+    "Google indisponible (%i) puis vrai refus le même jour : deux causes, deux alertes",
+    async (statut) => {
+      const panne = reseau({
+        jeton: () => new Response(`SENTINELLE ${EMAIL}`, { status: statut }),
+      });
+      const a = await gscSearchAnalytics({ ...PERIODE }, { fetchImpl: panne });
+      expect(a.etat).toBe("erreur");
+      expect(a.message).not.toContain("refusé");
+      const refus = reseau({
+        jeton: () => Response.json({ error: "invalid_grant" }, { status: 400 }),
+      });
+      const b = await gscSearchAnalytics({ ...PERIODE }, { fetchImpl: refus });
+      expect(b.etat).toBe("refus");
+      await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
+      expect(JSON.stringify(notify.mock.calls[1])).toContain("invalid_grant");
+      expect(api()).toEqual([]);
+      sansSecret(a.message, b.message);
+    },
+  );
+
   it("alerte non partie : retentée à la panne suivante", async () => {
     vi.stubEnv("GSC_SA_JSON", "");
     notify.mockResolvedValueOnce({ channels: { telegram: "failed" } });

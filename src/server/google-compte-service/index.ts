@@ -142,6 +142,14 @@ async function demanderJeton(
   }
   const corps = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (!res.ok) {
+    // Panne passagère : une cause à part, sinon elle ferait taire l'alerte d'un vrai refus ce jour-là.
+    if (res.status === 429 || res.status >= 500) {
+      throw new CompteServiceError(
+        "jeton_indisponible",
+        `Google indisponible pour obtenir un jeton (${res.status}).`,
+        res.status,
+      );
+    }
     const code = codeSur(corps?.["error"]);
     throw new CompteServiceError(
       "jeton_refuse",
