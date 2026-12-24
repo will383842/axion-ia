@@ -174,7 +174,7 @@ export const FAQ: ReadonlyArray<QuestionApporteur> = [
   },
   {
     q: "Que se passe-t-il après ma demande ?",
-    r: "Vous réservez un échange de 15 minutes en visio, sans CV, directement en ligne. Vous recevez un e-mail de confirmation, puis, si nous poursuivons ensemble, un contrat à lire avant de signer.",
+    r: "Vous réservez un premier échange en visio, sans CV, directement en ligne. Vous recevez un e-mail de confirmation, puis, si nous poursuivons ensemble, un contrat à lire avant de signer.",
   },
   {
     q: "Puis-je en parler sur mes réseaux ?",
