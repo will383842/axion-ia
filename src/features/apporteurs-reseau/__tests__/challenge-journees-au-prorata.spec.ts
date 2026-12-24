@@ -97,3 +97,110 @@ describe("le constat compte les Journées au prorata", () => {
     expect([h.e.factures.length, h.e.commissions.length, h.e.devis.length]).toEqual(avant);
   });
 });
+
+describe("le prorata ne compte pas un solde non payé annulé par avoir", () => {
+  const PIECE = {
+    devisId: null as string | null,
+    avoirDeId: null as string | null,
+    gesteCommercial: false,
+    emiseAt: new Date("2026-12-12T10:00:00Z"),
+    paidAt: new Date("2026-12-20T10:00:00Z"),
+  };
+  /** Acompte de 600 payé, puis d'autres pièces sous le même devis. */
+  const acompte = (journees: number): { id: string; devisId: string } => {
+    const id = commande(h.e, { apporteurId: A1, journees, montantHtCents: 60_000 });
+    const devisId = h.e.factures.find((f) => f["id"] === id)!["devisId"] as string;
+    return { id, devisId };
+  };
+  const piece = (o: Record<string, unknown>) =>
+    h.e.factures.push({ ...PIECE, numero: o["id"], ...o });
+
+  it("acompte payé, solde annulé par avoir, solde refait payé : 2 Journées restent 2", async () => {
+    const { devisId } = acompte(2);
+    piece({ id: "solde", devisId, statut: "emise", montantHtCents: 140_000 });
+    piece({ id: "avoir-solde", avoirDeId: "solde", statut: "emise", montantHtCents: -140_000 });
+    piece({ id: "solde-refait", devisId, statut: "payee", montantHtCents: 140_000 });
+    await constaterChallenges(APRES);
+    expect(h.e.primes[0]?.["nbJournees"]).toBe(2);
+  });
+
+  it("facture payée puis remboursée en partie : prorata inchangé", async () => {
+    const { devisId } = acompte(4);
+    piece({ id: "solde", devisId, statut: "payee", montantHtCents: 140_000 });
+    piece({ id: "avoir-solde", avoirDeId: "solde", statut: "payee", montantHtCents: -70_000 });
+    await constaterChallenges(APRES);
+    expect(h.e.primes[0]?.["nbJournees"]).toBe(3); // 4 × 1300 / 2000
+  });
+});
+
+describe("la date et la preuve viennent d'une facture qui compte", () => {
+  const ORIGINE = "2026-11-30T10:00:00Z";
+  const REFAITE = "2026-12-05T10:00:00Z";
+  const preuve = () =>
+    (h.e.primes[0]?.["preuves"] as Array<Record<string, unknown>> | undefined)?.[0];
+  /** Ajoute sous le devis de `id` une autre pièce (facture ou avoir). */
+  const ajouter = (id: string, o: Record<string, unknown>) =>
+    h.e.factures.push({
+      devisId: h.e.factures.find((f) => f["id"] === id)!["devisId"],
+      avoirDeId: null,
+      numero: o["id"],
+      paidAt: null,
+      ...o,
+    });
+  const avoir = (cible: string, montantHtCents: number) =>
+    h.e.factures.push({
+      id: `avoir-${cible}`,
+      devisId: null,
+      numero: `avoir-${cible}`,
+      statut: "emise",
+      avoirDeId: cible,
+      gesteCommercial: false,
+      montantHtCents: -montantHtCents,
+      emiseAt: new Date(REFAITE),
+      paidAt: null,
+    });
+
+  it("facture annulée en entier sans paiement puis refaite et payée : la facture refaite", async () => {
+    const id = commande(h.e, { apporteurId: A1, journees: 1, emiseAt: REFAITE });
+    ajouter(id, {
+      id: "origine",
+      statut: "emise",
+      montantHtCents: PRIX,
+      emiseAt: new Date(ORIGINE),
+    });
+    avoir("origine", PRIX);
+    await constaterChallenges(APRES);
+    expect(preuve()).toMatchObject({
+      factureId: id,
+      numero: h.e.factures[0]!["numero"],
+      jourFacture: "2026-12-05",
+    });
+  });
+
+  it("facture normale : inchangée", async () => {
+    const id = commande(h.e, { apporteurId: A1, journees: 1 });
+    await constaterChallenges(APRES);
+    expect(preuve()).toMatchObject({ factureId: id, jourFacture: "2026-12-10" });
+  });
+
+  it("avoir partiel sur la facture d'origine non payée : sa date reste", async () => {
+    const id = commande(h.e, { apporteurId: A1, journees: 2, emiseAt: REFAITE });
+    ajouter(id, {
+      id: "origine",
+      statut: "emise",
+      montantHtCents: PRIX,
+      emiseAt: new Date("2026-12-02T10:00:00Z"),
+    });
+    avoir("origine", 15_000);
+    await constaterChallenges(APRES);
+    expect(preuve()).toMatchObject({ numero: "origine", jourFacture: "2026-12-02" });
+  });
+
+  it("aucune facture qui compte : aucune ligne, aucune erreur", async () => {
+    const id = commande(h.e, { apporteurId: A1, journees: 1 });
+    h.e.factures.find((f) => f["id"] === id)!["statut"] = "emise";
+    avoir(id, PRIX);
+    await expect(constaterChallenges(APRES)).resolves.toBeDefined();
+    expect(h.e.primes).toHaveLength(0);
+  });
+});

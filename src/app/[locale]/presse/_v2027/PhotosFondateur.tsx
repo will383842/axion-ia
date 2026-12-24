@@ -57,15 +57,17 @@ export function FichesGalerie2027() {
             <Link href={l.href} prefetch={false}>
               {/* Vignette seulement si le fichier est dans le dépôt (la banque d'images n'existe pas en CI). */}
               {l.vignette.startsWith("/images/") ? (
-                // eslint-disable-next-line @next/next/no-img-element -- vignette statique, dimensions réelles fournies
-                <img
-                  src={l.vignette}
-                  width={l.largeur}
-                  height={l.hauteur}
-                  alt={l.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
+                <span className="pr-vig">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- vignette statique, dimensions réelles fournies */}
+                  <img
+                    src={l.vignette}
+                    width={l.largeur}
+                    height={l.hauteur}
+                    alt={l.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
               ) : null}
               <span>{typo(l.libelle)}</span>
             </Link>

@@ -60,6 +60,53 @@ export const STATUTS_FACTURE_OUVERTE = [
 const estFactureOuverte = (statut: string): boolean =>
   (STATUTS_FACTURE_OUVERTE as readonly string[]).includes(statut);
 
+type MontantsPiece = {
+  montantHtCents: number;
+  montantTvaCents?: number | null;
+  montantTtcCents?: number | null;
+};
+type FactureSante = MontantsPiece & {
+  statut: string;
+  avoirDeId: string | null;
+  echeanceAt: Date | null;
+  avoirs: ReadonlyArray<MontantsPiece & { statut?: string }>;
+  payments: ReadonlyArray<{ amountCents: number }>;
+};
+
+const ttcCents = (p: MontantsPiece): number =>
+  p.montantTtcCents ?? p.montantHtCents + (p.montantTvaCents ?? 0);
+
+/**
+ * Éteinte par avoir : miroir de `factureEteinteParAvoir`
+ * (`qualiopi/financements/facture-vivante.ts`), recopié pour la même raison que
+ * les statuts ci-dessus. Les montants ne servent qu'à ce calcul : aucun ne part.
+ */
+export function factureEteinteParAvoir(
+  f: MontantsPiece & { avoirs: FactureSante["avoirs"] },
+): boolean {
+  const avoirs = f.avoirs.filter((a) => a.statut !== "annulee");
+  if (avoirs.length === 0) return false;
+  const ttcNet = avoirs.reduce((somme, a) => somme + ttcCents(a), ttcCents(f));
+  const htNet = avoirs.reduce((somme, a) => somme + a.montantHtCents, f.montantHtCents);
+  return ttcNet <= 0 || htNet <= 0;
+}
+
+/**
+ * Reste à réclamer : miroir de `resteReclamableCents` (même fichier que ci-dessus).
+ * Les encaissements lus sont les seuls réussis (filtre du `select`).
+ */
+export function resteReclamableCents(
+  f: MontantsPiece & Pick<FactureSante, "avoirs" | "payments">,
+): number {
+  if (factureEteinteParAvoir(f)) return 0;
+  const encaisse = f.payments.reduce((somme, p) => somme + p.amountCents, 0);
+  return (
+    f.avoirs
+      .filter((a) => a.statut !== "annulee")
+      .reduce((somme, a) => somme + ttcCents(a), ttcCents(f)) - encaisse
+  );
+}
+
 const ETAPE_DU_STATUT: Readonly<Record<string, EtapeCrm | undefined>> = {
   prospect: "prospect",
   devis_envoye: "devis_envoye",
@@ -114,9 +161,7 @@ async function lireFicheComplete(
   ids: readonly string[],
   statutClient: string,
   maintenant: Date,
-  facturesFormation:
-    | ReadonlyArray<{ statut: string; avoirDeId: string | null; echeanceAt: Date | null }>
-    | undefined,
+  facturesFormation: ReadonlyArray<FactureSante> | undefined,
   rendezVousTenus: Date | null | undefined,
 ): Promise<FicheCompletePourCrm> {
   const aujourdhui = aujourdhuiParis(maintenant);
@@ -234,6 +279,7 @@ async function lireFicheComplete(
       (f) =>
         f.avoirDeId === null &&
         estFactureOuverte(f.statut) &&
+        resteReclamableCents(f) > 0 &&
         (f.statut === "en_retard" ||
           (f.echeanceAt !== null &&
             aujourdhuiParis(f.echeanceAt).getTime() < aujourdhui.getTime())),
@@ -366,7 +412,20 @@ export async function lireEntreeDossier(
     proteger(() =>
       prisma.factureFormation.findMany({
         where: { clientId: { in: ids } },
-        select: { statut: true, avoirDeId: true, echeanceAt: true },
+        select: {
+          statut: true,
+          avoirDeId: true,
+          echeanceAt: true,
+          montantHtCents: true,
+          montantTvaCents: true,
+          montantTtcCents: true,
+          // Sert au seul reste à réclamer : aucun montant ne part.
+          payments: { where: { status: "succeeded" }, select: { amountCents: true } },
+          avoirs: {
+            where: { statut: { not: "annulee" } },
+            select: { montantHtCents: true, montantTvaCents: true, montantTtcCents: true },
+          },
+        },
       }),
     ),
     proteger(async () => {

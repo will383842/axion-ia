@@ -59,7 +59,7 @@ export const PRESTATIONS = [
 const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   {
     q: "Par où commencer avec l’IA dans une entreprise\u202f?",
-    r: "Pour commencer avec l’IA, partez de vos tâches, pas d’un outil. Axion-IA.com examine votre organisation service par service, retient vos priorités et les chiffre en heures et en euros. Premier pas\u202f: un échange, en visio ou par téléphone, gratuit et sans engagement, avant la Journée IA.",
+    r: "Pour commencer avec l’IA, partez de vos tâches, pas d’un outil. Axion-IA.com examine votre organisation service par service, retient vos priorités et les chiffre en heures et en euros. Premier pas\u202f: un échange, en visio ou par téléphone, gratuit et sans engagement.",
   },
   {
     q: "Que fait Axion-IA.com, au-delà de la Journée IA\u202f?",

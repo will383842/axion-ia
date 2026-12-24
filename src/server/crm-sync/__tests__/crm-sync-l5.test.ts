@@ -331,6 +331,35 @@ describe("anti-bruit des alertes de synchro", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("parMois : la clé porte le mois UTC, le rappel revient le mois suivant", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.useFakeTimers();
+    const alerte = () =>
+      alertCrmSync({ kind: "reseau_refus", nature: "bloque_2", count: 2, parMois: true });
+
+    vi.setSystemTime(new Date("2027-01-01T00:00:00.000Z"));
+    await alerte();
+    vi.setSystemTime(new Date("2027-01-31T23:59:59.000Z"));
+    await alerte();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(new Date("2027-02-01T00:00:01.000Z"));
+    await alerte();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("parMois : clé YYYYMM ; sans l'option, clé inchangée", () => {
+    const now = new Date("2027-01-31T23:00:00.000Z");
+    expect(crmSyncAlertDedupKey("reseau_refus", now, "bloque_2", true)).toBe(
+      "crm-sync-alert-reseau_refus-202701-bloque_2",
+    );
+    expect(crmSyncAlertDedupKey("reseau_refus", now, "bloque_2")).toBe(
+      "crm-sync-alert-reseau_refus-20270131-bloque_2",
+    );
+    expect(crmSyncAlertDedupKey("backlog", now)).toBe("crm-sync-alert-backlog-2027013123");
+  });
+
   it("deux types différents dans la même heure ne se dédupliquent PAS l'un l'autre", () => {
     const now = new Date("2026-08-14T09:30:00.000Z");
     expect(crmSyncAlertDedupKey("backlog", now)).not.toBe(crmSyncAlertDedupKey("gave_up", now));

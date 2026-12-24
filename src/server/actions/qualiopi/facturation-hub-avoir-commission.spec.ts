@@ -193,6 +193,24 @@ describe("genererAvoirAction — facture commissionnée", () => {
     });
   });
 
+  it("un autre avoir émis entre-temps : le message est rendu à l'écran, sans exception ni journal", async () => {
+    const message =
+      "Un autre avoir vient d'être émis sur cette facture : recharger la page et recommencer.";
+    mockGenererAvoir.mockRejectedValueOnce(new Error(message));
+    expect(await genererAvoirAction(base)).toEqual({ error: message });
+    expect(mockLogActivity).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])("le journal note soldeeParAvoir = %s", async (soldeeParAvoir) => {
+    mockGenererAvoir.mockResolvedValueOnce({
+      avoirId: "av-1",
+      numero: "AXI-AVO-2026-001",
+      soldeeParAvoir,
+    });
+    await genererAvoirAction(base);
+    expect(mockLogActivity.mock.calls[0]?.[0]).toMatchObject({ changes: { soldeeParAvoir } });
+  });
+
   it("facture sans devis : aucune lecture des factures sœurs", async () => {
     mockFactureFindUnique.mockResolvedValue({
       id: FACTURE_ID,

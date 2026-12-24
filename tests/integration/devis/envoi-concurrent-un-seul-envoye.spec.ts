@@ -26,6 +26,10 @@ const h = vi.hoisted(() => ({
 // « validation » et les deux premiers scénarios ne passeraient plus par le chemin « auto »).
 vi.mock("@/server/email/outbox-service", () => ({ resoudreMode: async () => h.mode }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// B3-S1 : la garde d'accès aux échanges lit la session (rôle habilité ici).
+vi.mock("@/auth", () => ({
+  auth: async () => ({ user: { id: "u-1", role: "super_admin" } }),
+}));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: vi.fn(async () => ({
     userId: "00000000-0000-4000-8000-0000000000aa",
