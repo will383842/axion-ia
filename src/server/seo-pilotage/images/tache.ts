@@ -13,6 +13,7 @@
  *
  * Journaux : des NOMBRES seulement, jamais une requête ni une URL.
  */
+import { enregistrerPoint, resumerImages } from "../series/ecrire";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { HOTE_SITE, TAILLE_HTML_MAX } from "../citabilite/score";
@@ -245,6 +246,13 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
         "Contrôle des métadonnées des images (lot 30, relevé hebdomadaire, lecture seule)",
     },
   });
+  await enregistrerPoint(
+    prisma,
+    "images",
+    resumerImages(valeur),
+    maintenant,
+    deps.env ?? process.env,
+  );
   return {
     issue: "fait",
     pages: nouveaux.size,
