@@ -14,7 +14,7 @@ export const BIARRITZ_COPY: VilleCopy = {
     "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Biarritz et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — hôtels et palaces, centres de thalasso, restaurants, agences événementielles, boutiques et écoles de surf. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "tourisme premium, thalasso & surf",
   ecosystemFr:
-    "Biarritz concentre une économie de services tournée vers le tourisme premium : hôtellerie de luxe, thalassothérapie, restauration, événementiel et commerces, complétée par l'écosystème surf. Le tissu est dominé par les TPE et PME saisonnières, avec quelques ETI hôtelières.",
+    "Biarritz concentre une économie de services tournée vers le tourisme premium : hôtellerie de luxe, thalassothérapie, restauration, événementiel et commerces, complétée par l'écosystème surf. Le tissu est dominé par les TPE et PME saisonnières.",
   ecosystemEn:
     "Biarritz concentre une économie de services tournée vers le tourisme premium : hôtellerie de luxe, thalassothérapie, restauration, événementiel et commerces, complétée par l'écosystème surf. Le tissu est dominé par les TPE et PME saisonnières, avec quelques ETI hôtelières.",
   distancesFr:

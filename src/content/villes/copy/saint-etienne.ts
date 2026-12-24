@@ -75,7 +75,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
     "Gare de Saint-Étienne-Châteaucreux (direct TGV Paris-Gare-de-Lyon ~2h45, Lyon-Perrache ~45 min). Lyon-Saint-Exupéry airport (LYS) ~75 km. STAS network: tram + bus to all business districts (Châteaucreux, Cité du Design, Technopôle, Molina-La-Chazotte).",
 
   ecosystemFr:
-    "6 140 établissements actifs (INSEE 2024) dont des PME/ETI industrielles (mécanique, aciers spéciaux, textile médical), le siège de Casino Guichard-Perrachon et Thuasne. French Tech One Lyon Saint-Étienne (Capitale reconduite 2026-2028). Mines Saint-Étienne, ESADSE et le Labo Hubert Curien (CNRS, optique/IA) constituent un pôle recherche rare. Seule ville française UNESCO Creative Cities en design (depuis 2010).",
+    "6 140 établissements actifs (INSEE 2024) dont des entreprises industrielles (mécanique, aciers spéciaux, textile médical), le siège de Casino Guichard-Perrachon et Thuasne. French Tech One Lyon Saint-Étienne (Capitale reconduite 2026-2028). Mines Saint-Étienne, ESADSE et le Labo Hubert Curien (CNRS, optique/IA) constituent un pôle recherche rare. Seule ville française UNESCO Creative Cities en design (depuis 2010).",
   ecosystemEn:
     "6,140 active businesses (INSEE 2024) including industrial SMEs and mid-caps (mechanics, specialty steels, medical textiles), Casino Guichard-Perrachon and Thuasne HQs. French Tech One Lyon Saint-Étienne (Capital renewed 2026-2028). Mines Saint-Étienne, ESADSE and Laboratoire Hubert Curien (CNRS, optics/AI) form a rare research hub. Only French city in the UNESCO Creative Cities network for design (since 2010).",
 

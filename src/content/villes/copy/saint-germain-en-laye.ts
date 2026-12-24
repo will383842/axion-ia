@@ -56,7 +56,7 @@ export const SAINT_GERMAIN_EN_LAYE_COPY: VilleCopy = {
         whyHere: [
           "La présence du siège EXAIL et de l'écosystème iXcampus (8 500 m², ouvert en 2016) fait de Saint-Germain-en-Laye une rare ville T3 où des projets web et SaaS doivent dialoguer avec des contraintes deep-tech réelles : documentation technique navigation/photonique, portails partenaires, interfaces de visualisation de données de drones.",
           "Le quartier campus CY Tech / Sciences Po Saint-Germain / Lycée international génère une demande spécifique de plateformes éducatives, intranets étudiants, sites multilingues (sections internationales) et outils data — exactement le terrain de nos plateformes IA-native avec recherche sémantique.",
-          "La zone des Coteaux du Bel Air concentre PME et ETI tech (WEBDYN, E-THEMIS, NGS IT, EUROTECH INTERNATIONAL) et services aux entreprises ; nous y déployons sites vitrines performants, portails clients et e-commerce B2B multi-CMS, avec un kick-off sur site.",
+          "La zone des Coteaux du Bel Air concentre des entreprises tech (WEBDYN, E-THEMIS, NGS IT, EUROTECH INTERNATIONAL) et des services aux entreprises ; nous y déployons sites vitrines performants, portails clients et e-commerce B2B multi-CMS, avec un kick-off sur site.",
           "Le pôle touristique du Château royal et du Musée d'Archéologie nationale (29 000 objets, jardins Le Nôtre) appelle des sites de réservation, des contenus multilingues et des chatbots d'accueil — autant de cas où nous ancrons l'IA dans l'expérience visiteur plutôt que dans des slides.",
         ],
         methodology: [
