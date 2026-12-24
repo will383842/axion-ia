@@ -3,7 +3,7 @@
 //
 // Aucune liste en dur : les rubriques sont celles que le plan du site des images annonce
 // (`cheminsVuesIndexables`), les libellés ceux de la taxonomie, et « visible » suit la règle du
-// hub `/fr/galerie` (publiée, active, ni retirée, ni masquée, ni fiche de Grenoble).
+// hub `/fr/galerie` (publiée, active, ni retirée, ni masquée).
 //
 // Stub-aware (ADR 0026) : au build, `DATABASE_URL=stub.invalid` → section absente. Une base muette
 // ne met jamais `llms.txt` en erreur.
@@ -13,7 +13,6 @@ import { prisma } from "@/lib/prisma";
 import { cheminsVuesIndexables } from "@/lib/galerie/vues-indexables";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
-import { exclureGrenobleDuHub } from "@/lib/galerie/sans-grenoble";
 import { MODULE_LABELS_FR, isValidModule, type Module } from "@/server/image-bank/taxonomy";
 
 export interface RubriqueGalerie {
@@ -46,7 +45,7 @@ export async function rubriquesGaleriePourLlms(): Promise<ReadonlyArray<Rubrique
         isActive: true,
         publishedAt: { not: null },
         translations: { some: { languageCode: "fr", isPublished: true } },
-        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES, ...exclureGrenobleDuHub()],
+        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
       },
       _count: { _all: true },
     });

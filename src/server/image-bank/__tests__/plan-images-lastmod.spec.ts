@@ -81,7 +81,7 @@ describe("plan d'images · lastmod du hub et des vues", () => {
 });
 
 describe("vuesIndexablesDatees", () => {
-  it("une tâche ne prend que ses images, Grenoble est écartée", () => {
+  it("une tâche ne prend que ses images, Grenoble date sa rubrique et sa région", () => {
     const [slug, cle] = Object.entries(THEME_DES_IMAGES)[0] as [string, string];
     const vues = vuesIndexablesDatees([
       {
@@ -100,6 +100,10 @@ describe("vuesIndexablesDatees", () => {
       },
     ]);
     expect(vues.map((v) => v.chemin)).toContain(`?module=implementations&theme=${cle}`);
-    expect(vues.some((v) => v.chemin.includes("region="))).toBe(false);
+    const lastmod = new Date("2026-12-01T00:00:00.000Z");
+    expect(vues).toContainEqual({ chemin: "?module=ville", lastmod });
+    expect(vues.filter((v) => v.chemin.includes("region="))).toEqual([
+      { chemin: "?module=ville&region=auvergne-rhone-alpes", lastmod },
+    ]);
   });
 });

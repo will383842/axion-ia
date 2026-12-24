@@ -30,8 +30,8 @@ export function imageDePartageDesMetadonnees(meta: Metadata): ImageDePartage | n
   };
 }
 
-// Chemin seul : l'adresse peut porter une version (`?v=2`) ; la base sert aux adresses relatives.
-const estJpeg = (url: string) => new URL(url, "https://axion-ia.com").pathname.endsWith(".jpg");
+// Sans version ni ancre (`?v=2`). Pas de `new URL` : une adresse mal saisie ferait échouer la page.
+const estJpeg = (url: string) => /^[^?#]+\.jpg(?:[?#]|$)/.test(url);
 
 /** Nœud `ImageObject` d'une image de partage (sans `@context` : à placer dans un `@graph`). */
 export function noeudImageDePartage(image: ImageDePartage) {

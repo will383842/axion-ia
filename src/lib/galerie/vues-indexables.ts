@@ -5,7 +5,7 @@
  * en `noindex,follow` et n'y figurent pas.
  */
 import { THEMES, THEME_DES_IMAGES } from "@/content/galerie/classement";
-import { REGIONS_AVEC_VILLES, estGrenoble, regionDeImage } from "@/lib/galerie/villes-par-region";
+import { REGIONS_AVEC_VILLES, regionDeImage } from "@/lib/galerie/villes-par-region";
 
 export function cheminsVuesIndexables(): string[] {
   const modules = [...new Set(THEMES.map((t) => t.module))];
@@ -41,17 +41,16 @@ export function dateLaPlusRecente(images: ReadonlyArray<Pick<ImageDeVue, "date">
 /**
  * Vues indexables qui contiennent au moins une image, chacune avec la date de son image la plus
  * récente. Une vue vide (tâche ou région sans image, base absente au build) n'est pas annoncée.
- * Mêmes appartenances que la page (`THEME_DES_IMAGES`, `regionDeImage`) ; Grenoble n'y figure jamais.
+ * Mêmes appartenances que la page (`THEME_DES_IMAGES`, `regionDeImage`), Grenoble comprise.
  */
 export function vuesIndexablesDatees(images: ReadonlyArray<ImageDeVue>): VueDatee[] {
-  const visibles = images.filter((i) => !estGrenoble(i));
   const vues: VueDatee[] = [];
   for (const chemin of cheminsVuesIndexables()) {
     const p = new URLSearchParams(chemin);
     const rubrique = p.get("module");
     const theme = p.get("theme");
     const region = p.get("region");
-    const dedans = visibles.filter((i) => {
+    const dedans = images.filter((i) => {
       if (i.module !== rubrique) return false;
       if (theme) return THEME_DES_IMAGES[i.slug] === theme;
       if (region) return regionDeImage({ ...i }) === region;

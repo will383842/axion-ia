@@ -28,6 +28,11 @@ describe("illustrations faites par IA", () => {
     expect([...new Set(reconnues)].sort()).toEqual([...IA].sort());
   });
 
+  it("reconnaît aussi l'adresse avec sa version", () => {
+    for (const src of IA) expect(estFichierFaitParIa(`${src}?v=2`)).toBe(true);
+    expect(estFichierFaitParIa("/illustrations/une-autre-image.avif?v=2")).toBe(false);
+  });
+
   it("plan d'images des services : déclarées, sans image:license", async () => {
     const xml = await GET().text();
     const blocs = xml.split("<image:image>").slice(1);
