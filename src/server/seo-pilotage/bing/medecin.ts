@@ -174,7 +174,11 @@ export async function tacheBingMedecin(deps: DepsMedecin): Promise<void> {
     else aDemander.push(u);
   }
 
-  const reservables = aDemander.filter((u) => !etat.pages[u]!.libere && estTemoin(u));
+  // Connue depuis plus longtemps que la réserve sans jour de demande : elle n'attend pas davantage.
+  const reservables = aDemander.filter((u) => {
+    const p = etat.pages[u]!;
+    return !p.libere && p.vueLe >= finReserve && estTemoin(u);
+  });
   const aEnvoyer = aDemander.filter((u) => !reservables.includes(u));
   const parties: string[] = [];
   if (aEnvoyer.length > 0) {

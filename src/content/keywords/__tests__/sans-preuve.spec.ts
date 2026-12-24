@@ -41,7 +41,7 @@ const INTERDITS: ReadonlyArray<readonly [string, RegExp]> = [
   ],
   [
     "références ou notoriété non prouvées",
-    /intervient (?:en|dans les) grandes écoles|(?:cabinet|agence|expert|acteur)s?[^.]{0,20}(?<!-)\breconnue?s?\b|\breconnue?s? comme|reconnus? pour|(?<!LLM )de référence/iu,
+    /intervient (?:en|dans les) grandes écoles|ayant accueilli Axion|noue des partenariats|(?:cabinet|agence|expert|acteur)s?[^.]{0,20}(?<!-)\breconnue?s?\b|\breconnue?s? comme|reconnus? pour|(?<!LLM )de référence/iu,
   ],
   ["vocabulaire interdit", /diagnostic IA|abonnement|250 personnes/iu],
 ];

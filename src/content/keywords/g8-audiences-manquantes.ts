@@ -92,7 +92,7 @@ const KW_UNIVERSITE: KeywordSeed[] = [
       h2Variants: [
         "Profil de l'expert IA Axion-IA.com pour les grandes écoles",
         "Disponibilités et tarifs conférencier IA grande école",
-        "Retours des grandes écoles ayant accueilli Axion-IA.com",
+        "Ce qu'une grande école peut attendre d'une conférence IA",
       ],
     },
     urlCible: "/fr/interventions-formations/universite-grande-ecole",
@@ -162,7 +162,7 @@ const KW_UNIVERSITE: KeywordSeed[] = [
       h1: "Partenariat académique avec un spécialiste IA B2B : co-construction de modules et recherche appliquée",
       metaTitle: "Partenariat académique spécialiste IA France — Axion-IA.com",
       metaDescription:
-        "Axion-IA.com noue des partenariats académiques avec les grandes écoles : co-design de modules IA, chaires, projets de recherche appliquée.",
+        "Axion-IA.com propose des partenariats académiques aux grandes écoles : co-design de modules IA, chaires, projets de recherche appliquée.",
       h2Variants: [
         "Formes de partenariat académique avec Axion-IA.com",
         "Chaire IA : co-animation et visibilité pour votre école",

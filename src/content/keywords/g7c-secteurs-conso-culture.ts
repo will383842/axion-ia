@@ -1587,7 +1587,7 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
         "Axion-IA.com accompagne grandes écoles, universités et laboratoires R&D dans leur transformation IA. Audit, formation, implémentation sur mesure.",
       h2Variants: [
         "Pourquoi un spécialiste IA de l'enseignement supérieur ?",
-        "Nos interventions dans les grandes écoles et universités",
+        "Les interventions IA possibles en grande école et à l'université",
         "Services IA pour institutions académiques et centres R&D",
       ],
     },

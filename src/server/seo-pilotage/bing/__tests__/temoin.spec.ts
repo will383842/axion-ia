@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tacheBingMedecin, type DepsMedecin } from "../medecin";
-import { CLE_TEMOIN_BING, resumerSuiviBing } from "../temoin";
+import {
+  APPELS_TEMOIN_PAR_JOUR,
+  CLE_TEMOIN_BING,
+  resumerSuiviBing,
+  suivreDemandesBing,
+} from "../temoin";
 
 const S = "https://axion-ia.com";
 
@@ -111,5 +116,55 @@ describe("témoin Bing (P-bing-6)", () => {
     await passer(m, "2027-01-20");
     expect(ligne(m, 7, "demandee").connues).toBeNull();
     expect(ligne(m, 14, "demandee").connues).toEqual({ oui: 1, mesurees: 1 });
+  });
+
+  it("page tirée au témoin sans jour de demande : demandée quand même après 35 jours", async () => {
+    const m = monde();
+    m.connues.add(`${S}/fr/x`); // la seule page inconnue est tirée au témoin
+    await passer(m, "2027-01-04");
+    await passer(m, "2027-01-05");
+    expect(m.deps.fetchUrl).not.toHaveBeenCalled();
+    await passer(m, "2027-02-09");
+    expect(m.deps.fetchUrl.mock.calls).toEqual([[`${S}/fr/t`]]);
+    expect(resume(m)).toMatchObject({ demandees: 1, temoins: 0 });
+  });
+
+  it("plafond d'appels par JOUR : un relevé rejoué ne le dépasse pas", async () => {
+    const m = monde();
+    const suivis = Array.from({ length: 100 }, (_, i) => ({
+      url: `${S}/fr/s${i}`,
+      groupe: "demandee",
+      jour: "2027-01-05",
+      releves: {},
+    }));
+    m.config.set(CLE_TEMOIN_BING, { suivis });
+    const deps = m.deps as unknown as DepsMedecin;
+    await suivreDemandesBing(deps, "2027-01-12", []);
+    expect(m.deps.infoUrl).toHaveBeenCalledTimes(APPELS_TEMOIN_PAR_JOUR);
+    await suivreDemandesBing(deps, "2027-01-12", []);
+    expect(m.deps.infoUrl).toHaveBeenCalledTimes(APPELS_TEMOIN_PAR_JOUR);
+    await suivreDemandesBing(deps, "2027-01-13", []);
+    expect(m.deps.infoUrl).toHaveBeenCalledTimes(2 * APPELS_TEMOIN_PAR_JOUR);
+  });
+
+  it("adresse déjà demandée : jamais comptée ensuite comme témoin", async () => {
+    const m = monde();
+    const deps = m.deps as unknown as DepsMedecin;
+    await suivreDemandesBing(deps, "2027-01-05", [{ url: `${S}/fr/t`, groupe: "demandee" }]);
+    await suivreDemandesBing(deps, "2027-02-10", [{ url: `${S}/fr/t`, groupe: "temoin" }]);
+    expect(resume(m)).toMatchObject({ demandees: 1, temoins: 0 });
+  });
+
+  it("plafond par jour : les lectures en échec comptent aussi", async () => {
+    const m = monde();
+    m.config.set(CLE_TEMOIN_BING, {
+      suivis: [{ url: `${S}/fr/x`, groupe: "demandee", jour: "2027-01-05", releves: {} }],
+      appels: { jour: "2027-01-12", nombre: APPELS_TEMOIN_PAR_JOUR - 1 },
+    });
+    m.deps.infoUrl.mockResolvedValue(null as never);
+    const deps = m.deps as unknown as DepsMedecin;
+    await suivreDemandesBing(deps, "2027-01-12", []);
+    await suivreDemandesBing(deps, "2027-01-12", []);
+    expect(m.deps.infoUrl).toHaveBeenCalledTimes(1);
   });
 });

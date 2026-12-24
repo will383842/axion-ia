@@ -43,6 +43,12 @@ export interface DepsTemoin {
   readonly infoUrl: (url: string) => Promise<{ readonly explored: boolean } | null>;
 }
 
+/** Appels déjà faits ce jour : le plafond tient même si le relevé est rejoué. */
+function appelsDuJour(brut: unknown, jour: string): number {
+  const a = (brut as { appels?: { jour?: string; nombre?: number } } | null | undefined)?.appels;
+  return a?.jour === jour ? (a.nombre ?? 0) : 0;
+}
+
 function lireSuivis(brut: unknown): Suivi[] {
   const v = (brut as { suivis?: unknown } | null | undefined)?.suivis;
   return Array.isArray(v) ? (v as Suivi[]) : [];
@@ -70,8 +76,14 @@ export async function suivreDemandesBing(
   const tous = lireSuivis(ligne?.value);
   const suivis = tous.filter((s) => age(s, jour) <= CONSERVATION_JOURS);
   let change = suivis.length !== tous.length || nouveaux.length > 0;
-  for (const n of nouveaux) suivis.push({ url: n.url, groupe: n.groupe, jour, releves: {} });
+  // Une adresse déjà demandée n'est plus un témoin : elle fausserait la comparaison.
+  const demandees = new Set(tous.filter((s) => s.groupe === "demandee").map((s) => s.url));
+  for (const n of nouveaux) {
+    if (n.groupe === "temoin" && demandees.has(n.url)) continue;
+    suivis.push({ url: n.url, groupe: n.groupe, jour, releves: {} });
+  }
 
+  let appels = appelsDuJour(ligne?.value, jour);
   const dus = suivis.flatMap((s) => {
     const a = age(s, jour);
     const k = ECHEANCES.find((e) => a >= e && a < FIN_FENETRE[e]);
@@ -84,7 +96,6 @@ export async function suivreDemandesBing(
       where: { semaine: { gte: enDate(depuis), lte: enDate(jour) } },
       select: { page: true, semaine: true, impressions: true },
     });
-    let appels = 0;
     let echecs = 0;
     for (const { s, k } of dus) {
       const depuisLa = semaines.filter((l) => l.semaine >= enDate(s.jour));
@@ -101,6 +112,7 @@ export async function suivreDemandesBing(
       } else {
         if (appels >= APPELS_TEMOIN_PAR_JOUR || echecs >= ECHECS_MAX) continue;
         appels++;
+        change = true;
         const info = await deps.infoUrl(s.url);
         if (info === null) {
           echecs++;
@@ -113,7 +125,7 @@ export async function suivreDemandesBing(
     }
   }
   if (!change) return;
-  const value = JSON.parse(JSON.stringify({ suivis })) as never;
+  const value = JSON.parse(JSON.stringify({ suivis, appels: { jour, nombre: appels } })) as never;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_TEMOIN_BING },
     update: { value },
