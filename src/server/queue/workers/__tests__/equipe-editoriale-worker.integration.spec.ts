@@ -286,6 +286,7 @@ import { decisionFactCheckClaude } from "@/server/content-gen/fact-check/fact-ch
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import { decider } from "@/server/content-gen/equipe/gardien";
 import { chargerCarteRequetes } from "@/server/content-gen/strategie/carte-requetes-source";
+import { enChefSortie } from "@/server/content-gen/equipe/circuit-article";
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
 import { verifierPlafondJob } from "@/server/content-gen/providers/plafond-job";
 
@@ -773,6 +774,25 @@ describe("worker content-gen : équipe et vérification web (AUD-L5b-6)", () => 
     process.env["CONTENU_VERIFICATION_WEB_ELARGIE"] = "true";
     h.state.generateur = "ok";
   });
+  const sortieFinale = () =>
+    miseAJours().find((m) => m.data["outputJsonRaw"] && m.data["qualityScore"])!.data;
+
+  it("le plafond de l'équipe lit le cumul hors vérification : 2,40 $ + 0,90 $ ne l'arrêtent pas", async () => {
+    h.state.cout = 2.4;
+    h.state.coutVerification = 0.9;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("generateur");
+    expect(h.ordre).toContain("redacteur-en-chef");
+  });
+
+  it("`costUsd` final : le registre total, vérification comprise", async () => {
+    h.state.cout = 2;
+    h.state.coutProchaineVerification = 0.9;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("verification-web");
+    expect(sortieFinale()["costUsd"]).toBeCloseTo(2.9);
+  });
+
   it("reprise arrêtée après paiement : la vérification compte dans le mois de la boucle qualité", async () => {
     await jobEnReprise();
     h.state.coutParEcriture = 0.5;
@@ -783,5 +803,24 @@ describe("worker content-gen : équipe et vérification web (AUD-L5b-6)", () => 
     expect(h.ordre).not.toContain("redacteur-en-chef");
     expect(h.state.depensesBoucle).toHaveLength(1);
     expect(h.state.depensesBoucle[0]).toBeCloseTo(1.4);
+  });
+
+  it("renvoi : le texte régénéré garde la note payée, signalée « réécrit », sans second appel", async () => {
+    vi.mocked(enChefSortie).mockImplementationOnce(async () => {
+      h.ordre.push("redacteur-en-chef");
+      return {
+        decision: {
+          type: "renvoi",
+          renvois: [{ role: "redacteur", suite: [], criteres: ["Q1"], passages: ["p"] }],
+        },
+        coutJugeUsd: 0.1,
+      } as never;
+    });
+    await lancer("guide_pilier");
+    expect(h.ordre.filter((r) => r === "generateur")).toHaveLength(2);
+    expect(h.ordre.filter((r) => r === "verification-web")).toHaveLength(1);
+    expect(sortieFinale()["outputJsonRaw"]).toMatchObject({
+      verificationWeb: { statut: "complete", texteReecrit: true },
+    });
   });
 });

@@ -334,17 +334,6 @@ describe("worker — vérification web élargie (AUD-L5b-4)", () => {
   });
 });
 
-describe("worker — équipe éditoriale (AUD-L5b-6)", () => {
-  it("source : `SuiviEquipe` et `debutRegistreEquipe` lisent `cumulEquipe`, `renvoyer` reporte la note", () => {
-    const source = readFileSync(join(__dirname, "..", "content-gen-worker.ts"), "utf8");
-    expect(source).toContain("new SuiviEquipe(() => cumulEquipe(contentGenJobId))");
-    expect(source).toContain("debutRegistreEquipe = await cumulEquipe(contentGenJobId)");
-    expect(source).toContain(
-      "output: verificationWebActive(contentType) ? reporterNote(o, nouveau) : nouveau,",
-    );
-  });
-});
-
 describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
   /** 20 affirmations : deux lots. */
   const AVEC_FAITS = {
@@ -439,6 +428,8 @@ describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
     expect(h.generate).not.toHaveBeenCalled();
     expect(h.appeler).not.toHaveBeenCalled();
     expect(derniereSortie()).toMatchObject({ verificationWeb: { statut: "impossible" } });
+    // Le coût payé puis perdu (registre : 2 lots à 0,50 $) reste compté dans le contenu.
+    expect(derniereSortie()?.["totalCostUsd"]).toBeCloseTo(0.2 + 1);
     expect(h.photo).toHaveBeenCalled();
   });
 

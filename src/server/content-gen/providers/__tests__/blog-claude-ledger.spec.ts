@@ -20,7 +20,7 @@ interface Etat {
   sqls: string[];
   options: unknown[];
   /** Lignes lues hors transaction (cumul d'un job). */
-  registre: Array<{ costUsd: number; role: string | null }>;
+  registre: Array<{ costUsd: number; role: string | null; jobId?: string }>;
   /** Lectures « déjà payé » faites dans la transaction. */
   lecturesRegistre: number;
 }
@@ -45,6 +45,7 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     $executeRaw: vi.fn(async () => {
       etat.verrous += 1;
+      etat.ordre.push("verrou");
       return 1;
     }),
     $queryRaw: vi.fn(async (q: { sql: string; values: unknown[] }) => {
@@ -61,16 +62,22 @@ vi.mock("@/lib/prisma", () => {
       return [{ total: etat.totaux.shift() ?? 0 }];
     }),
     costLedger: {
-      aggregate: vi.fn(async ({ where }: { where: { role: string; costUsd: { gt: number } } }) => {
-        etat.lecturesRegistre += 1;
-        const lues = etat.registre.filter(
-          (l) => l.role === where.role && l.costUsd > where.costUsd.gt,
-        );
-        return {
-          _count: { _all: lues.length },
-          _sum: { costUsd: lues.reduce((t, l) => t + l.costUsd, 0) },
-        };
-      }),
+      aggregate: vi.fn(
+        async ({ where }: { where: { jobId: string; role: string; costUsd: { gt: number } } }) => {
+          etat.lecturesRegistre += 1;
+          etat.ordre.push("lecture");
+          const lues = etat.registre.filter(
+            (l) =>
+              (where.jobId === undefined || (l.jobId ?? "job1") === where.jobId) &&
+              l.role === where.role &&
+              l.costUsd > where.costUsd.gt,
+          );
+          return {
+            _count: { _all: lues.length },
+            _sum: { costUsd: lues.reduce((t, l) => t + l.costUsd, 0) },
+          };
+        },
+      ),
       create: vi.fn(async ({ data }: { data: { costUsd: number } }) => {
         etat.ordre.push("insertion");
         const id = `L${etat.lignes.length + 1}`;
@@ -246,7 +253,7 @@ describe("reserverCout", () => {
       expect(q).toContain("provider::text = 'anthropic'");
       expect(q).toContain('"contentType"::text IN');
     }
-    expect(etat.ordre).toEqual(["job", "insertion", "cumul", "cumul"]);
+    expect(etat.ordre).toEqual(["verrou", "job", "insertion", "cumul", "cumul"]);
   });
   it("la réservation est arrondie au centime supérieur", async () => {
     expect(auCentimeSuperieur(0.0412)).toBe(0.05);
@@ -353,6 +360,20 @@ describe("vérification web payée une seule fois (AUD-L5b-6)", () => {
       { costUsd: 1, role: "court" },
     ];
     await expect(reserverCout(avecLot(0))).resolves.toBeDefined();
+  });
+
+  it("un autre job a payé : admis", async () => {
+    etat.registre = [{ ...payee, jobId: "job2" }];
+    await expect(reserverCout(avecLot(0))).resolves.toMatchObject({ id: "L1" });
+  });
+
+  it("verrou, puis lecture « déjà payé », puis insertion", async () => {
+    await reserverCout(avecLot(0));
+    expect(etat.ordre.filter((e) => ["verrou", "lecture", "insertion"].includes(e))).toEqual([
+      "verrou",
+      "lecture",
+      "insertion",
+    ]);
   });
 
   it("le refus porte la dépense déjà faite", async () => {
