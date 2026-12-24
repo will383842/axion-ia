@@ -2,7 +2,8 @@
  * `/fr/presse/[slug]` v2027 : un communiqué de presse. Composant SERVEUR, aucun JavaScript client (le bouton « Copier le
  * texte » de la maquette n'est pas repris : le texte est sélectionnable d'un geste). Rendu seulement si
  * `pageNouvelle("presse-communique", locale)`. Le texte du communiqué (titre, chapô, corps, date) est celui de la
- * source de données, jamais réécrit ; un communiqué PDF garde son lecteur intégré et son téléchargement.
+ * source de données, jamais réécrit ; un communiqué PDF se télécharge depuis
+ * une carte courte (pas de lecteur intégré : la règle de sécurité `object-src 'none'` le bloque).
  * Idée visuelle (22/12) : le communiqué qui part. Au premier écran, la feuille à en-tête penchée, le porte-voix et le
  * tampon rond de la date ; dessous, la fiche à gauche et la feuille complète à droite.
  * Aucun « autres communiqués » : un seul communiqué est conservé (décision du 16/12). Feuille : `presse-communique.css`.
@@ -151,7 +152,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
                 </div>
               </dl>
               <p className="cm-bref" data-en-bref>
-                {enBref(date)}
+                {enBref(date, Boolean(release.pdfUrl))}
               </p>
             </aside>
 
@@ -179,14 +180,13 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
               </div>
               {release.pdfUrl ? (
                 <div className="cm-pdf" id="pdf-communique">
-                  <object
-                    data={`${release.pdfUrl}#view=FitH&toolbar=1`}
-                    type="application/pdf"
-                    aria-label={PDF.libelleObjet(release.title)}
-                  >
-                    <div className="cm-a4" aria-hidden="true" />
-                    <p className="st">{PDF.titre}</p>
-                  </object>
+                  <span className="pic">
+                    <FileText aria-hidden="true" focusable="false" />
+                  </span>
+                  <p className="st">
+                    <b>{PDF.titre}</b>
+                    {PDF.detail}
+                  </p>
                   <a
                     className="p27-btn btn-p cm-btn"
                     href={release.pdfUrl}

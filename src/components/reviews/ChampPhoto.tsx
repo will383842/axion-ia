@@ -3,6 +3,8 @@
 // (`sr-only`) dans un `<label>` stylé qui sert de bouton ; le focus clavier s'affiche sur le label.
 // Photo publiée seulement après relecture ; stockage privé d'ici là.
 
+import { Camera } from "lucide-react";
+
 const LABEL = "text-fg mb-1.5 block text-sm font-medium";
 const SECTION = "font-serif text-xl font-semibold border-l-4 border-terracotta pl-3 leading-tight";
 const CHAMP =
@@ -12,12 +14,19 @@ interface Props {
   desactive?: boolean;
   /** Clients : portrait ou logo. Collaborateurs : portrait seulement (pas de choix). */
   avecType?: boolean;
+  /** Type déjà choisi, rendu après un refus du serveur. */
+  type?: string | undefined;
 }
 
-export function ChampPhoto({ desactive = false, avecType = false }: Props) {
+export function ChampPhoto({ desactive = false, avecType = false, type }: Props) {
   return (
     <fieldset className="min-w-0 space-y-4">
-      <legend className={SECTION}>📷 Photo (facultative)</legend>
+      <legend className={SECTION}>
+        <span className="flex items-center gap-2">
+          <Camera aria-hidden="true" strokeWidth={2} className="text-terracotta size-5 shrink-0" />
+          Photo (facultative)
+        </span>
+      </legend>
       <div className={avecType ? "grid gap-4 md:grid-cols-2" : ""}>
         <div>
           <span className={LABEL}>
@@ -47,7 +56,13 @@ export function ChampPhoto({ desactive = false, avecType = false }: Props) {
             <label htmlFor="photoKind" className={LABEL}>
               Type de photo
             </label>
-            <select id="photoKind" name="photoKind" className={CHAMP} disabled={desactive}>
+            <select
+              id="photoKind"
+              name="photoKind"
+              defaultValue={type ?? "portrait"}
+              className={CHAMP}
+              disabled={desactive}
+            >
               <option value="portrait">Portrait</option>
               <option value="logo">Logo d&apos;entreprise</option>
             </select>

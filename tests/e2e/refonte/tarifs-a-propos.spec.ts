@@ -31,7 +31,7 @@ const PAGES = [
   {
     cle: "a-propos",
     url: "/fr/a-propos",
-    h1: "start-up française de l’IA",
+    h1: "entreprise française de l’IA",
     feuille: "a-propos.css",
     allumee: pageAllumee("a-propos"),
   },

@@ -94,7 +94,11 @@ export function CarteAvisFamille({ r, grande = false }: { r: PublicReview; grand
   );
 }
 
-/** Grille « bento » : le premier avis (le plus récent) prend deux colonnes à l'ordinateur si `une` est vrai. */
+/**
+ * Grille « bento » : le premier avis (le plus récent) prend deux colonnes à l'ordinateur si `une` est vrai, et la
+ * dernière ligne de trois colonnes est toujours pleine : le dernier avis s'élargit (4, 7, 10…) ; avec 3, 6, 9… avis,
+ * les cartes gardent toutes la même taille.
+ */
 export function GrilleAvisFamille({
   avis,
   une = false,
@@ -102,34 +106,56 @@ export function GrilleAvisFamille({
   avis: ReadonlyArray<PublicReview>;
   une?: boolean;
 }) {
+  const reste = avis.length % 3;
+  const vedette = une && reste !== 0;
+  const classes = [
+    "avm-grille",
+    vedette ? "avm-grille--une" : "",
+    vedette && reste === 1 && avis.length > 1 ? "avm-grille--pleine" : "",
+  ];
   return (
-    <ul className={une ? "avm-grille avm-grille--une" : "avm-grille"}>
+    <ul className={classes.filter(Boolean).join(" ")}>
       {avis.map((r, i) => (
         <li key={r.id}>
-          <CarteAvisFamille r={r} grande={une && i === 0} />
+          <CarteAvisFamille r={r} grande={vedette && i === 0} />
         </li>
       ))}
     </ul>
   );
 }
 
-/** Trois règles de contrôle, en pictogrammes : le texte complet reste sur la page « charte ». */
-export function ReglesAvis() {
-  const regles: ReadonlyArray<{ t: string; d: string; trait: string }> = [
-    { t: "Relu à la main", d: "avant toute publication", trait: "M4 12.5l5 5L20 6.5" },
-    {
-      t: "Négatifs publiés",
-      d: "une note basse n’est jamais écartée",
-      trait: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z",
-    },
-    {
-      t: "Du plus récent au plus ancien",
-      d: "aucun tri par note",
-      trait: "M6 5v14m0 0l-3-3m3 3l3-3M13 7h8M13 12h6M13 17h4",
-    },
-  ];
+export interface RegleAvis {
+  t: string;
+  d: string;
+  /** Tracé du pictogramme, grille de 24 × 24. */
+  trait: string;
+}
+
+export const TRAITS_REGLES = {
+  coche: "M4 12.5l5 5L20 6.5",
+  etoile: "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z",
+  ordre: "M6 5v14m0 0l-3-3m3 3l3-3M13 7h8M13 12h6M13 17h4",
+  sansCadeau: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-4-2.5-4S12 7 12 7s0-4 2.5-4S17 7 12 7",
+} as const;
+
+const REGLES_COURTES: ReadonlyArray<RegleAvis> = [
+  { t: "Relu à la main", d: "avant toute publication", trait: TRAITS_REGLES.coche },
+  {
+    t: "Négatifs publiés",
+    d: "une note basse n’est jamais écartée",
+    trait: TRAITS_REGLES.etoile,
+  },
+  { t: "Du plus récent au plus ancien", d: "aucun tri par note", trait: TRAITS_REGLES.ordre },
+];
+
+/** Règles de contrôle, en pictogrammes : trois en bref (facettes) ou les quatre du hub. Le texte complet reste sur la page « charte ». */
+export function ReglesAvis({
+  regles = REGLES_COURTES,
+}: {
+  regles?: ReadonlyArray<RegleAvis>;
+} = {}) {
   return (
-    <ul className="avm-regles">
+    <ul className={regles.length === 4 ? "avm-regles avm-regles--4" : "avm-regles"}>
       {regles.map((x) => (
         <li key={x.t}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

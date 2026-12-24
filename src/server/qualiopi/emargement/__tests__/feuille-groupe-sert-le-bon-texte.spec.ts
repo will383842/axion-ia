@@ -146,3 +146,36 @@ describe("l'écran de groupe sert à chaque signataire son texte", () => {
     ).not.toBe(dj?.mentionsContresignature.join(" "));
   });
 });
+
+describe("l'ordre des demi-journées", () => {
+  it("par date, puis matin, après-midi, journée", async () => {
+    const session = sessionMockee();
+    const jour = (d: string) => new Date(`${d}T00:00:00Z`);
+    session.jours = ["2026-06-10", "2026-06-11"].map((d) => ({
+      ...session.jours[0]!,
+      date: jour(d),
+    }));
+    session.enrollments[0]!.presences = [
+      ["2026-06-11", "journee"],
+      ["2026-06-11", "apres_midi"],
+      ["2026-06-10", "apres_midi"],
+      ["2026-06-11", "matin"],
+      ["2026-06-10", "matin"],
+    ].map(([d, demiJournee], i) => ({
+      id: `c-${i}`,
+      date: jour(d!),
+      demiJournee: demiJournee!,
+      emargementSignatures: [],
+    }));
+    mockFindFirst.mockResolvedValue(session);
+
+    const feuille = await lireFeuilleGroupe(SESSION, MAINTENANT, "Axion-IA", FORMATEUR);
+    expect(feuille?.map((g) => g.cle)).toEqual([
+      "2026-06-10|matin",
+      "2026-06-10|apres_midi",
+      "2026-06-11|matin",
+      "2026-06-11|apres_midi",
+      "2026-06-11|journee",
+    ]);
+  });
+});

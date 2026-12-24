@@ -11,7 +11,7 @@ describe("marqueInsecable : « Axion-IA.com » ne se coupe pas dans un titre", (
   });
 
   it("ne change pas un caractère du texte indexé", () => {
-    for (const t of ["Axion-IA.com, start-up française ", "Les avis · Axion-IA.com", "Sans marque"]) {
+    for (const t of ["Axion-IA.com, entreprise française ", "Les avis · Axion-IA.com", "Sans marque"]) {
       expect(texteDe(renderToStaticMarkup(<h2>{marqueInsecable(t)}</h2>))).toBe(t);
     }
   });

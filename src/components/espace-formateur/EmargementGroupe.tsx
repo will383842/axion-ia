@@ -19,7 +19,7 @@
  * un repli qui doit marcher, sinon la salle sort sans feuille.
  */
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { SignaturePad } from "@/components/portail/SignaturePad";
 // 🔴 Les deux phrases d'attestation viennent du module VERSIONNÉ, plus du JSX :
@@ -99,6 +99,18 @@ export interface EmargementGroupeProps {
   contresignaturePapierPossible?: boolean;
 }
 
+/**
+ * Les horaires transmis sont ceux de la JOURNÉE entière, même pour une demi-journée :
+ * on le dit, au format français (« horaires du jour : 9 h 00–17 h 00 »).
+ */
+function horairesLisibles(d: DemiJourneeAffichee): string {
+  const heures = d.horaires.replace(
+    /\b(\d{1,2}):(\d{2})\b/g,
+    (_, h: string, m: string) => `${Number(h)}\u00a0h\u00a0${m}`,
+  );
+  return d.demiJournee === "journee" ? heures : `horaires du jour : ${heures}`;
+}
+
 export function EmargementGroupe({
   sessionId,
   demiJournees,
@@ -125,6 +137,16 @@ export function EmargementGroupe({
   const [nom, setNom] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const titreSignature = useRef<HTMLParagraphElement>(null);
+
+  // Le cadre de signature s'ouvre sous toutes les demi-journées, donc hors de
+  // l'écran sur un téléphone : on y mène la personne, lecteur d'écran compris.
+  const creneauOuvert = signataire?.creneauId ?? null;
+  useEffect(() => {
+    if (creneauOuvert === null) return;
+    titreSignature.current?.focus({ preventScroll: true });
+    titreSignature.current?.scrollIntoView?.({ block: "start" });
+  }, [creneauOuvert]);
 
   function fermer() {
     setSignataire(null);
@@ -225,7 +247,7 @@ export function EmargementGroupe({
                   {d.jourLisible} — {d.demiJourneeLisible}
                 </span>
                 <span className="efb-t ml-2 text-sm text-neutral-600">
-                  {d.horaires}
+                  {horairesLisibles(d)}
                   {d.formateurNom !== "" && ` · ${d.formateurNom}`}
                 </span>
               </span>
@@ -308,7 +330,11 @@ export function EmargementGroupe({
           aria-label={`Signature de ${signataire.stagiaireNom}`}
           className="efb-carte rounded-lg border border-neutral-900 bg-white p-4"
         >
-          <p className="mb-3 font-medium text-neutral-900">
+          <p
+            ref={titreSignature}
+            tabIndex={-1}
+            className="mb-3 scroll-mt-40 font-medium text-neutral-900"
+          >
             Passez l&apos;appareil à {signataire.stagiaireNom}
           </p>
 
@@ -559,8 +585,10 @@ function ContresignatureControl({
         {demiJournee.demiJourneeLisible.toLowerCase()}
       </p>
 
+      {/* 🔴 Le texte du FORMATEUR, celui dont le serveur enregistre la version (`cs-…`) :
+          jamais `mentions`, qui est celui du stagiaire. */}
       <div className="efb-tp mb-4 flex flex-col gap-2 text-xs text-neutral-700">
-        {demiJournee.mentions.map((m) => (
+        {demiJournee.mentionsContresignature.map((m) => (
           <p key={m.slice(0, 40)}>{m}</p>
         ))}
       </div>

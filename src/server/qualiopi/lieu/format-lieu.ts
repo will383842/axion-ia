@@ -137,9 +137,11 @@ export function formatLieu(l: LieuFields): string | null {
     .filter(Boolean)
     .join(" — ");
 
-  const salle = clean(l.lieuSalle);
-  const avecSalle =
-    salle !== null ? (base.length > 0 ? `${base} · Salle ${salle}` : `Salle ${salle}`) : base;
+  const nomSalle = clean(l.lieuSalle);
+  // « Salle de réunion » porte déjà le mot : ne pas écrire « Salle Salle de réunion ».
+  const salle =
+    nomSalle === null || /^salle(?![\p{L}\p{N}])/iu.test(nomSalle) ? nomSalle : `Salle ${nomSalle}`;
+  const avecSalle = salle !== null ? (base.length > 0 ? `${base} · ${salle}` : salle) : base;
 
   // Hybride : la salle ET le lien. `visioHost` rend `null` sur une URL illisible,
   // ce qui laisse la ligne inchangée plutôt que d'y coller une chaîne douteuse.
