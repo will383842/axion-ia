@@ -550,7 +550,11 @@ describe("paiement unique (AUD-L5b-6)", () => {
     vi.doUnmock("../../providers/blog-claude");
   });
 
-  const note = { statut: "complete" as const, verdicts: [], sources: [] };
+  const note = {
+    statut: "complete" as const,
+    verdicts: [{ affirmation: "a", statut: "verifiee" as const, note: "", sources: [] }],
+    sources: [],
+  };
 
   it("reporterNote : note gardée et marquée, texte et coût intacts", () => {
     const neuve = sortie();
@@ -569,6 +573,12 @@ describe("paiement unique (AUD-L5b-6)", () => {
     expect(reporterNote({ verificationWeb: "x" as never }, neuve)).toBe(neuve);
     const notee = { ...neuve, verificationWeb: note };
     expect(reporterNote({ verificationWebAbandonnee: "réseau" }, notee)).toBe(notee);
+  });
+
+  it("reporterNote : une note sans verdict n'est pas reportée", () => {
+    const neuve = sortie();
+    const impossible = { statut: "impossible" as const, verdicts: [], sources: [] };
+    expect(reporterNote({ verificationWeb: impossible }, neuve)).toBe(neuve);
   });
 
   it("cumulRedaction : éteint = cumul total", () => {

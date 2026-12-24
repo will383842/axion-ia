@@ -152,8 +152,8 @@ export function cumulRedaction<T>(
 }
 
 /**
- * Texte réécrit : la note déjà payée est gardée et signalée « texte réécrit depuis », sans nouvel
- * appel. Ne touche ni au texte ni au coût.
+ * Texte réécrit : la note déjà payée (avec au moins un verdict) est gardée et signalée « texte
+ * réécrit depuis », sans nouvel appel. Ne touche ni au texte ni au coût.
  */
 export function reporterNote(
   ancienne:
@@ -164,7 +164,9 @@ export function reporterNote(
     return nouvelle;
   }
   const note = ancienne?.verificationWeb;
-  if (note && typeof note === "object") {
+  // Une note sans aucun verdict n'est pas reportée : la vérification pourra avoir lieu (le registre
+  // empêche déjà tout double paiement).
+  if (note && typeof note === "object" && note.verdicts?.length) {
     return { ...nouvelle, verificationWeb: { ...note, texteReecrit: true } };
   }
   const marqueur = ancienne?.verificationWebAbandonnee;

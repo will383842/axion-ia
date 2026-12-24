@@ -185,7 +185,11 @@ const SORTIE = {
   faq: [],
   totalCostUsd: 0.2,
 };
-const NOTE = { statut: "complete", verdicts: [], sources: [] };
+const NOTE = {
+  statut: "complete",
+  verdicts: [{ affirmation: "a", statut: "verifiee", note: "", sources: [] }],
+  sources: [],
+};
 
 function lancer(outputJsonRaw: Record<string, unknown> | null = null) {
   const inputPayload = { primaryKeyword: "sujet neuf" };
@@ -465,6 +469,17 @@ describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
     expect(h.assertPlafonds).not.toHaveBeenCalled();
     expect(h.appeler).not.toHaveBeenCalled();
     expect(derniereSortie()).toMatchObject({ verificationWeb: { ...NOTE, texteReecrit: true } });
+  });
+
+  it("note impossible jamais payée puis réécriture : la vérification a lieu", async () => {
+    const impossible = {
+      statut: "impossible",
+      raison: "Plafond du jour",
+      verdicts: [],
+      sources: [],
+    };
+    await lancer({ ...SORTIE, judgeIssues: "à reprendre", verificationWeb: impossible });
+    expect(h.appeler).toHaveBeenCalledTimes(2);
   });
 
   it("réécriture rejouée après paiement : aucun second appel", async () => {
