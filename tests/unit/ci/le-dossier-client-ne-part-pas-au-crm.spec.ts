@@ -239,6 +239,48 @@ function horsExceptionDementis(texte: string): string[] {
 }
 
 /**
+ * SEPTIÈME EXCEPTION : la liste « ne pas démarcher » (éteinte par défaut). Elle n'envoie qu'un
+ * SIREN ou un SIRET et une date. UN fichier, trois lectures des présentations sous leur forme
+ * ENTIÈRE, avec la seule liste fermée ci-dessous : ni nom, ni coordonnée, ni besoin, ni note.
+ */
+const FICHIER_DES_ABSTENTIONS = "src/server/crm-sync/reseau-abstention.ts";
+const COLONNES_DES_ABSTENTIONS = `const SELECT_PRESENTATION = {
+  id: true,
+  apporteurId: true,
+  siren: true,
+  statut: true,
+  recueAt: true,
+  confirmeeAt: true,
+  protegeeJusquAt: true,
+} as const;`;
+const LECTURES_DES_ABSTENTIONS = [
+  `.presentationEntreprise.findMany({
+    where: { id: { in: [...reservations.keys()] }, statut: "terminee" },
+    select: SELECT_PRESENTATION,
+  })`,
+  `.presentationEntreprise.findMany({
+    where: { statut: "hors_champ", recueAt: { gte: depuis } },
+    select: SELECT_PRESENTATION,
+  })`,
+  `.presentationEntreprise.findMany({
+    where: { siren: { in: [...new Set(refus.map((p) => p.siren))] }, statut: { in: [...OCCUPANTS] } },
+    select: SELECT_PRESENTATION,
+  })`,
+];
+
+/** Ce qui sort de la septième exception (vide = conforme). */
+function horsExceptionAbstentions(texte: string): string[] {
+  const code = compacter(texte);
+  const source = LECTURES_DES_ABSTENTIONS.reduce(
+    (s, forme) => s.replace(compacter(forme), ";"),
+    code,
+  );
+  const fautes = [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]);
+  if (code.split(compacter(COLONNES_DES_ABSTENTIONS)).length !== 2) fautes.push("colonnes");
+  return fautes;
+}
+
+/**
  * La liste fermée doit être CELLE d'`instantane-apporteur` : importée, jamais redéclarée ni
  * remplacée sur place par une liste plus large du même nom.
  */
@@ -324,7 +366,8 @@ describe("le dossier client ne part pas au CRM", () => {
           f !== FICHIER_DES_VENTES &&
           f !== FICHIER_DES_INDICATEURS &&
           f !== FICHIER_DU_RETOUR_RESEAU &&
-          f !== FICHIER_DES_DEMENTIS,
+          f !== FICHIER_DES_DEMENTIS &&
+          f !== FICHIER_DES_ABSTENTIONS,
       )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
@@ -398,6 +441,20 @@ describe("le dossier client ne part pas au CRM", () => {
     const sqlBrut = /\$(?:queryRaw|executeRaw)/;
     expect(sqlBrut.test(source)).toBe(false);
     expect(sqlBrut.test("await prisma.$queryRaw`SELECT 1`")).toBe(true);
+  });
+
+  it("l'exception « ne pas démarcher » : trois lectures, liste de colonnes fermée", () => {
+    const source = sansCommentaires(lire(FICHIER_DES_ABSTENTIONS));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionAbstentions(source)).toEqual([]);
+    for (const faute of [
+      source.replace("protegeeJusquAt: true,", "protegeeJusquAt: true, personneNom: true,"),
+      source.replace('statut: "hors_champ", ', ""),
+      `${source}\nawait prisma.presentationEntreprise.findMany({ select: SELECT_PRESENTATION });`,
+      `${source}\nawait prisma.presentationCoordonnees.findMany({});`,
+    ])
+      expect(horsExceptionAbstentions(faute), faute.slice(-200)).not.toEqual([]);
+    expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
   });
 
   it("l'exception du retour réseau : l'identifiant seul, sous une forme exacte", () => {
