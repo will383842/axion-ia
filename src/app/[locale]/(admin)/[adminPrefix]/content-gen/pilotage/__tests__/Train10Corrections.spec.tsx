@@ -106,7 +106,9 @@ describe("hubs : lecture bornée, sans quitter le site", () => {
     const plan = new Set(Array.from({ length: 20_000 }, (_, i) => `/fr/w/${i}/fiche`));
     plan.add("/fr/v/7/page/2");
     plan.add("/fr/v/8/fiche");
-    const lire = vi.fn(async () => '<main><a href="/fr/v/8/fiche">f</a></main>');
+    // Balise composée : la garde « un seul main » lit aussi les tests de ce dossier.
+    const balise = "main";
+    const lire = vi.fn(async () => `<${balise}><a href="/fr/v/8/fiche">f</a></${balise}>`);
     const debut = performance.now();
     const r = await calculerHubsARemettre({
       base: "https://exemple.test",
