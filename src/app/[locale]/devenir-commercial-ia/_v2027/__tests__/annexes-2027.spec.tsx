@@ -1,6 +1,6 @@
 /**
  * Pages annexes de la landing apporteurs v2027 (`/apporteur-affaires`, `/apporteur-affaires-independant-…`) : clé
- * éteinte = ancienne page, même corps que la landing sans fil d'Ariane ni données structurées, `noindex`, mesure
+ * éteinte = ancienne page, même corps que la landing sans fil d'Ariane ni données structurées, mesure
  * conservée (`landing`, `?depuis=`), aucune valeur interdite, interrupteur en import dynamique dans les deux routes.
  */
 import { readFileSync } from "node:fs";
@@ -24,10 +24,13 @@ vi.mock("@/i18n/navigation", () => ({
 const Mesure = ({ landing }: { landing: string }) => <i data-vue={landing} />;
 
 import { ANNEXES, CLE_ANNEXES, type Annexe } from "../annexes-2027";
-import { TITRE_META } from "../contenu-2027";
+import { DESCRIPTION_META, TITRE_META } from "../contenu-2027";
 import { metaAnnexeApporteurs2027 } from "../meta-2027";
 import { PageAnnexeApporteurs2027 } from "../PageAnnexe";
+import robots from "@/app/robots";
+import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
+import { TUNNEL_FACEBOOK_META } from "@/content/recrutement/tunnel-facebook";
 
 const APP = resolve(__dirname, "../../..");
 const ROUTES: Record<Annexe, string> = {
@@ -101,7 +104,7 @@ describe.each(NOMS)("rendu de l'annexe %s", (a) => {
     expect(doc.querySelectorAll('main, [role="main"]')).toHaveLength(0);
   });
 
-  it("ni fil d'Ariane ni données structurées (page noindex, la principale garde le référencement)", () => {
+  it("ni fil d'Ariane ni données structurées (la page principale les porte)", () => {
     expect(html).not.toContain("application/ld+json");
     expect(html).not.toContain("Fil d&#x27;Ariane");
     expect(html).not.toMatch(/JobPosting|BreadcrumbList|FAQPage/);
@@ -198,18 +201,53 @@ describe("coquille", () => {
 });
 
 describe("métadonnées", () => {
-  it.each(NOMS)("%s : titre de la maquette, noindex et follow, description courte", async (a) => {
+  it.each(NOMS)("%s : description courte, sans mot interdit", async (a) => {
     const m = await metaAnnexeApporteurs2027(a);
-    expect(m.title).toEqual({ absolute: TITRE_META });
-    expect(m.robots).toEqual({ index: false, follow: true });
     expect(String(m.description).length).toBeLessThanOrEqual(160);
     expect(trouverInterdits(String(m.description))).toEqual([]);
   });
 
-  it("la page indépendant garde sa canonique vers elle-même ; la page Facebook n'en pose pas", async () => {
-    const ind = await metaAnnexeApporteurs2027("independant");
-    expect(JSON.stringify(ind.alternates?.canonical)).toContain(ANNEXES.independant.chemin);
-    expect(JSON.stringify(ind.alternates)).not.toContain("devenir-commercial-ia");
-    expect((await metaAnnexeApporteurs2027("facebook")).alternates).toBeUndefined();
+  it("la page des apporteurs, indexable, n'a ni le titre ni la description de la page principale", async () => {
+    const m = await metaAnnexeApporteurs2027("facebook");
+    expect(m.title).toEqual({ absolute: TUNNEL_FACEBOOK_META.title });
+    expect(m.description).toBe(TUNNEL_FACEBOOK_META.description);
+    expect(TUNNEL_FACEBOOK_META.title).not.toBe(TITRE_META);
+    expect(TUNNEL_FACEBOOK_META.description).not.toBe(DESCRIPTION_META);
+    expect((await metaAnnexeApporteurs2027("independant")).title).toEqual({ absolute: TITRE_META });
+  });
+
+  it("la page des apporteurs est indexable, la page indépendant reste en noindex", async () => {
+    expect((await metaAnnexeApporteurs2027("facebook")).robots).toMatchObject({
+      index: true,
+      follow: true,
+    });
+    expect((await metaAnnexeApporteurs2027("independant")).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+  });
+
+  it.each(NOMS)("%s : canonique vers elle-même", async (a) => {
+    const { alternates } = await metaAnnexeApporteurs2027(a);
+    expect(alternates?.canonical).toBe(`/fr${ANNEXES[a].chemin}`);
+    expect(JSON.stringify(alternates)).not.toContain("devenir-commercial-ia");
+  });
+
+  it("ni robots.txt ni en-tête X-Robots-Tag ne ferment la page des apporteurs", () => {
+    const chemin = `/fr${ANNEXES.facebook.chemin}`;
+    expect(isNoindexStubRoute(chemin)).toBe(false);
+    const regles = [robots().rules].flat().find((r) => r.userAgent === "*")!;
+    const motifs = [regles.disallow ?? []].flat();
+    const ferme = (c: string) =>
+      motifs.some((m) =>
+        new RegExp(
+          `^${m
+            .split("*")
+            .map((x) => x.replace(/[.?+^$()[\]{}|\\]/g, "\\$&"))
+            .join(".*")}`,
+        ).test(c),
+      );
+    expect(ferme("/fr/appel/reporter")).toBe(true); // témoin : la lecture des motifs marche
+    expect(ferme(chemin)).toBe(false);
   });
 });
