@@ -19,10 +19,40 @@ export const CAPTURES: {
   espaceTel: CaptureEcran | null;
   espaceBureau: CaptureEcran | null;
 } = {
-  pageTel: null,
-  pageBureau: null,
-  primesTel: null,
-  primesBureau: null,
-  espaceTel: null,
-  espaceBureau: null,
+  pageTel: {
+    src: "/refonte/pages/landing-apporteurs/page-tel.webp",
+    largeur: 780,
+    hauteur: 1688,
+    alt: "Exemple sur téléphone : la page web d’une apporteuse fictive, Julie, à Lyon, avec son initiale à la place d’une photo.",
+  },
+  pageBureau: {
+    src: "/refonte/pages/landing-apporteurs/page-bureau.webp",
+    largeur: 2880,
+    hauteur: 1800,
+    alt: "Exemple sur ordinateur : la page web d’une apporteuse fictive, Julie, à Lyon, avec sa présentation et la carte de son département.",
+  },
+  primesTel: {
+    src: "/refonte/pages/landing-apporteurs/primes-tel.webp",
+    largeur: 780,
+    hauteur: 1688,
+    alt: "Exemple sur téléphone : l’écran d’un challenge à venir dans l’espace apporteur, avec sa prime et sa condition.",
+  },
+  primesBureau: {
+    src: "/refonte/pages/landing-apporteurs/primes-bureau.webp",
+    largeur: 2880,
+    hauteur: 1800,
+    alt: "Exemple sur ordinateur : l’écran d’un challenge à venir dans l’espace apporteur, avec sa prime, sa condition et son calendrier.",
+  },
+  espaceTel: {
+    src: "/refonte/pages/landing-apporteurs/espace-tel.webp",
+    largeur: 780,
+    hauteur: 1688,
+    alt: "Exemple sur téléphone : l’accueil de l’espace apporteur, avec le bouton pour déclarer une entreprise et le suivi des virements.",
+  },
+  espaceBureau: {
+    src: "/refonte/pages/landing-apporteurs/espace-bureau.webp",
+    largeur: 2880,
+    hauteur: 1800,
+    alt: "Exemple sur ordinateur : l’accueil de l’espace apporteur, avec le suivi des virements et des entreprises fictives présentées.",
+  },
 };
