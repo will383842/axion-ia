@@ -249,6 +249,14 @@ describe("validerRedirection", () => {
       undefined,
       "source_vivante",
     ],
+    [
+      "le site ne répond pas : dit « injoignable », pas « l'adresse existe »",
+      () => {
+        throw new Error("réseau");
+      },
+      undefined,
+      "injoignable",
+    ],
     ["source en erreur 500", () => new Response("", { status: 500 }), undefined, "source_vivante"],
     [
       "source retirée exprès (410)",

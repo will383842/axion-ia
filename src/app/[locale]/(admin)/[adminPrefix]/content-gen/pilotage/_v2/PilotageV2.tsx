@@ -549,6 +549,8 @@ const RESULTATS: Readonly<Record<string, string>> = {
     "Redirection refusée : seules les adresses d'articles du blog peuvent être redirigées ici.",
   redirection_source_vivante:
     "Redirection refusée : l'ancienne adresse ne répond plus « introuvable ».",
+  redirection_injoignable:
+    "Redirection non créée : le site n'a pas répondu à la vérification, réessayer plus tard.",
   redirection_cible_invalide:
     "Redirection refusée : la page d'arrivée ne répond pas, est redirigée ou n'est pas indexable.",
   redirection_deja_faite: "Cette redirection est déjà en place.",

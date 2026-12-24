@@ -54,6 +54,7 @@ export type MotifRefus =
   | "autre_action"
   | "non_permise"
   | "source_vivante"
+  | "injoignable"
   | "cible_invalide"
   | "deja_faite"
   | "deja_annulee"
@@ -177,6 +178,8 @@ export async function validerRedirection(
     obtenir(f, `${site}${source}`, "GET"),
     arriveeValide(f, cible),
   ]);
+  // Pas de réponse du tout : on ne sait rien de l'adresse, on ne prétend pas qu'elle existe.
+  if (avant.statut === null) return refus("injoignable");
   if (avant.statut !== 404) return refus("source_vivante");
   if (!arriveeOk) return refus("cible_invalide");
 
