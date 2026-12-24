@@ -13,6 +13,8 @@ import type { TexteImage } from "@/server/image-bank/texte-image";
 import { SCRIPT_CHOIX_ATTENDU } from "@/lib/galerie/choix-cookies-attendu";
 import { insecables, motAccent, texteFini } from "@/lib/galerie/typographie";
 import { SITE_URL } from "@/lib/seo";
+import { DEFAULT_CREDIT_TEXT } from "@/server/image-bank/constants";
+import { CREDIT_ORGANISATION } from "@/server/image-bank/services/image-seo.service";
 import { dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
 import { FIN_FICHE_2027 } from "./contenu-2027";
 import { CadreImage2027, Voisines2027, type ImageGalerie } from "./commun";
@@ -46,6 +48,8 @@ export interface PropsFicheGalerie2027 {
   /** Mention complète à copier (licence, source) ou mention de droits réservés. */
   attribution: string;
   licence: string;
+  /** Aucune licence annoncée (image faite par IA) : ni licence, ni « © », le crédit seul. */
+  sansLicence?: boolean;
   /** Image réservée hors logo : ce qui est permis, avant la mention à recopier. */
   consigneDroits?: string;
   /** Adresse du texte de la licence (CC BY) : lien conservé comme sur l'ancienne fiche ; absente pour logo et droits réservés. */
@@ -319,11 +323,20 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                     <dd>{texteFini(d.valeur)}</dd>
                   </div>
                 ))}
-                <div>
-                  <dt>Utilisation</dt>
-                  <dd>{p.licence}</dd>
-                </div>
-                {cles.some((d) => d.valeur === p.auteur.nom) ? null : (
+                {p.sansLicence ? null : (
+                  <div>
+                    <dt>Utilisation</dt>
+                    <dd>{p.licence}</dd>
+                  </div>
+                )}
+                {cles.some(
+                  (d) =>
+                    d.valeur === p.auteur.nom ||
+                    // « Axion-IA.com » (crédit) et « Axion IA SAS » (auteur) : la même société.
+                    (d.nom === "Crédit" &&
+                      d.valeur === DEFAULT_CREDIT_TEXT &&
+                      p.auteur.nom === CREDIT_ORGANISATION),
+                ) ? null : (
                   <div>
                     <dt>Auteur</dt>
                     <dd>{p.auteur.nom}</dd>
@@ -380,7 +393,7 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
               id="licence"
               icone="balance"
               classe="gf-bloc--nuit"
-              avant={reserve ? "Droits et " : "Licence et "}
+              avant={reserve ? "Droits et " : p.sansLicence ? "Le " : "Licence et "}
               accent="crédit"
             >
               {/* Cible du lien « Droits de l'image » : dans le contenu replié, le navigateur ouvre alors le bloc. */}
@@ -390,7 +403,9 @@ export function CorpsFicheGalerie2027(p: PropsFicheGalerie2027) {
                 ) : (
                   <>
                     <p>
-                      {p.reservee ? (
+                      {p.sansLicence ? (
+                        "Pour citer cette image\u00a0:"
+                      ) : p.reservee ? (
                         (p.consigneDroits?.replace(/ :$/, "\u00a0:") ??
                         "Cette image n’est pas réutilisable sans autorisation écrite. Mention de droits\u00a0:")
                       ) : (

@@ -132,3 +132,44 @@ describe("nom du fondateur en fin de titre ou de slug", () => {
     expect(exif.toString("latin1")).not.toContain("CC BY");
   });
 });
+
+// IMAGES-152 — image faite par IA : aucune licence écrite par les deux chemins de dépôt.
+describe("image faite par IA au dépôt", () => {
+  const IA = "axion-ia-home-bandeau-team";
+
+  it("console : crédit seul dans le fichier, aucune adresse de licence", async () => {
+    faux.importImage.mockClear();
+    const f = new FormData();
+    f.set("file", new File(["x"], "photo.jpg", { type: "image/jpeg" }));
+    f.set("title", "Axion-IA home bandeau team");
+    expect((await uploadImageAction(f)).success).toBe(true);
+    const appel = faux.importImage.mock.calls[0] as unknown as [{ xmp: string }];
+    expect(appel[0].xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(appel[0].xmp).not.toMatch(/creativecommons|CC BY|©/);
+  });
+
+  it("conversion : ni « © » ni « CC BY » dans l'EXIF", async () => {
+    const dossier = await mkdtemp(join(tmpdir(), "conversion-ia-"));
+    dossiers.push(dossier);
+    const source = join(dossier, "source.jpg");
+    await writeFile(
+      source,
+      await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#888888" } })
+        .jpeg()
+        .toBuffer(),
+    );
+    const ici = vi.spyOn(process, "cwd").mockReturnValue(dossier);
+    try {
+      startImageBankAutoConvertWorker();
+      await faux.processeur.courant!({
+        data: { sourcePath: source, targetSlug: IA, category: "x", imageType: "photo" },
+      });
+    } finally {
+      ici.mockRestore();
+    }
+    const exif = (
+      await sharp(await readFile(join(dossier, "public", "images", `${IA}.webp`))).metadata()
+    ).exif!;
+    expect(exif.toString("utf8")).not.toMatch(/CC BY|©|\(C\)/);
+  });
+});

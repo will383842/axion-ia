@@ -35,6 +35,7 @@ import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/
 import { imageEstFaiteParIa, SOURCE_NUMERIQUE_IA } from "@/content/galerie/images-ia";
 import {
   estPhotoFondateur,
+  estSansLicenceAnnoncee,
   estSousDroitsReserves,
   licenceAffichee,
   mentionDroitsReserves,
@@ -126,6 +127,20 @@ export function proprietesLicence(args: {
   // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
   const licence = licenceAffichee(image);
   const reservee = estSousDroitsReserves({ licenseType: licence });
+  // Image faite par IA : aucune licence annoncée, donc ni titulaire ni mention « © ».
+  const sansLicence = estSansLicenceAnnoncee({ licenseType: licence });
+  const droits = {
+    copyrightHolder: {
+      "@type": "Organization",
+      name: creditHolder,
+    },
+    copyrightYear: referenceDate.getFullYear(),
+    copyrightNotice: logo
+      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
+      : reservee
+        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale, licence)
+        : buildCopyrightNotice(image, referenceDate, args.locale),
+  };
   return {
     // Créateur : la Person « Williams Jullin » seulement si l'image porte son
     // portrait ; sinon l'Organization (même @id que le graphe).
@@ -141,18 +156,9 @@ export function proprietesLicence(args: {
           "@id": args.organizationId,
           name: CREDIT_ORGANISATION,
         },
-    copyrightHolder: {
-      "@type": "Organization",
-      name: creditHolder,
-    },
-    copyrightYear: referenceDate.getFullYear(),
-    copyrightNotice: logo
-      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
-      : reservee
-        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale, licence)
-        : buildCopyrightNotice(image, referenceDate, args.locale),
+    ...(sansLicence ? {} : droits),
     creditText,
-    ...(logo || reservee
+    ...(logo || reservee || sansLicence
       ? {}
       : {
           license: image.licenseUrl || DEFAULT_LICENSE_URL,
