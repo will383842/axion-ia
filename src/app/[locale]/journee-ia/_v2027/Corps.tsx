@@ -283,6 +283,7 @@ export async function CorpsJourneeIA2027() {
                 <p>
                   <b>
                     <SansCoupure texte={l.fort} />
+                    {"liaison" in l ? <span className="liaison">{l.liaison}</span> : null}
                   </b>
                   {l.detail ? (
                     <>

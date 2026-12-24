@@ -125,7 +125,11 @@ describe("hub", () => {
 
 describe("textes lisibles au téléphone (23/12)", () => {
   it("les quatre règles gardent leur phrase d'explication à toutes les largeurs", () => {
-    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)])
+    for (const html of [
+      hub(),
+      renderToStaticMarkup(<CorpsHubVide2027 />),
+      renderToStaticMarkup(<CorpsCharte2027 />),
+    ])
       for (const r of REGLES) expect(html).toContain(`<b>${r.t}</b><span>${r.d}</span>`);
   });
   it("la règle d'ordre dit « mis en avant pour sa note », jamais « aucun avis mis en avant » tout court", () => {
@@ -356,6 +360,13 @@ describe("hub : lieux et règles en images", () => {
       expect(bloc.slice(0, bloc.indexOf("</ul>")).match(/<svg /g)).toHaveLength(4);
       expect(html).not.toMatch(/fondateur/i);
     }
+  });
+  it("la charte montre les quatre règles comme le hub, avec la feuille qui les met en forme", () => {
+    const html = renderToStaticMarkup(<CorpsCharte2027 />);
+    const bloc = html.slice(html.indexOf('class="avm-regles avm-regles--4"'));
+    expect(bloc.slice(0, bloc.indexOf("</ul>")).match(/<svg /g)).toHaveLength(4);
+    expect(html).toContain("/refonte/pages/avis-famille.css");
+    expect(html).not.toContain("av-tuiles");
   });
   it("le badge « Expérience vérifiée » a les mêmes couleurs partout", () => {
     const couleurs = (f: string, c: string) => {
