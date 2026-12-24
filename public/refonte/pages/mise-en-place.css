@@ -463,7 +463,8 @@
 .p27 .mp-fn .c{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;padding:0!important}
 .p27 .mp-voisines.tel-c>*{flex:0 0 auto!important;white-space:nowrap}
 .p27 .mp-cond a,.p27 .mp-maj a{display:inline-block!important;padding-block:11px;margin-block:-11px;min-height:0}
-.p27 a.btn-p,.p27 a.btn-s,.p27 .btn-p,.p27 .btn-s{min-height:48px}
+.p27 a.btn-p,.p27 .btn-p{min-height:var(--btn-min-h)}
+.p27 a.btn-s,.p27 .btn-s{min-height:48px}
 .p27 summary{min-height:48px}
 .p27 .mp-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 .p27 .mp-card{padding:14px 14px 14px!important;gap:8px!important;border-radius:20px!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;grid-column:auto!important;min-height:112px}

@@ -346,7 +346,10 @@ export function CalendlySlotPicker({
             le calendrier visible pendant qu'on parcourt les horaires. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:grid md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:overflow-hidden">
         {/* ── Le calendrier ──────────────────────────────────────────── */}
-        <div className="border-border shrink-0 px-4 py-4 md:min-h-0 md:overflow-y-auto md:border-r">
+        {/* Au téléphone : jours de 44 px. Sept cases font 308 px ; la boîte en fait 320 au
+            moins, d'où la marge de 4 px sous `sm`. À partir de `md`, la colonne (17rem) est
+            trop étroite pour des cases de 44 px : elles restent à 40. */}
+        <div className="border-border shrink-0 px-1 py-4 sm:px-4 md:min-h-0 md:overflow-y-auto md:border-r">
           {months.map((month) => (
             <div key={`${month.y}-${month.m}`} className="mb-5 last:mb-0">
               <p className="text-fg mb-3 text-center text-lg font-semibold first-letter:uppercase">
@@ -369,7 +372,7 @@ export function CalendlySlotPicker({
                     return (
                       <div
                         key={cell.key}
-                        className="text-fg-muted flex h-10 items-center justify-center text-sm"
+                        className="text-fg-muted flex h-11 items-center justify-center text-sm md:h-10"
                       >
                         {cell.d}
                       </div>
@@ -392,7 +395,7 @@ export function CalendlySlotPicker({
                             ? `${libelle} — ${day.slots.length} créneaux disponibles`
                             : `${libelle} — ${day.slots.length} slots available`
                         }
-                        className="bg-terracotta/10 text-terracotta hover:bg-terracotta hover:text-mocha-fg focus-visible:ring-terracotta flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
+                        className="bg-terracotta/10 text-terracotta hover:bg-terracotta hover:text-mocha-fg focus-visible:ring-terracotta flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none md:h-10 md:w-10"
                       >
                         {cell.d}
                       </a>

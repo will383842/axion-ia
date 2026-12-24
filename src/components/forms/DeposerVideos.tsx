@@ -162,7 +162,7 @@ export function DeposerVideos({ jeton }: { jeton: string }) {
                 <button
                   type="button"
                   onClick={() => void retirer(v.id)}
-                  className="text-fg-soft shrink-0 underline"
+                  className="text-fg-soft -my-2.5 -mr-2 inline-flex min-h-11 shrink-0 items-center px-2 underline"
                   aria-label={`Retirer ${v.nomOriginal}`}
                 >
                   Retirer

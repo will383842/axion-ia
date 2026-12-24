@@ -320,8 +320,8 @@ describe("le haut des pages ne change pas : toutes ses questions y restent, avec
     expect(
       dansLeRepli(renderToStaticMarkup(await CorpsFormations2027()), "Plus de questions"),
     ).toBe(7 - 3);
-    expect(renderToStaticMarkup(await CorpsHub2027())).toContain(
-      "<summary>Autres questions</summary>",
+    expect(renderToStaticMarkup(await CorpsHub2027())).toMatch(
+      /<summary[^>]*>Autres questions<\/summary>/,
     );
   });
 

@@ -581,7 +581,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: var(--btn-min-h);
   padding: 0 26px;
   border-radius: var(--radius-pill);
   background: var(--color-pep-safran);
