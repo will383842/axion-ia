@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
@@ -8,6 +8,7 @@ import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
 import { EmailAutomationSettings } from "@/components/admin/qualiopi/EmailAutomationSettings";
 
 const ok = async () => ({ data: { id: "x", envoye: true } });
+const apercuOk = async () => ({ data: { html: "<p>Aperçu</p>" } });
 
 function item() {
   return render(
@@ -25,6 +26,7 @@ function item() {
       nbPiecesJointes={2}
       accepteMessagePersonnalise
       approuverAction={ok}
+      apercuAction={apercuOk}
       refuserAction={async () => ({ data: { id: "e1" } })}
     />,
   );
@@ -42,9 +44,15 @@ describe("EmailOutboxItem — refonte visuelle", () => {
     expect(container.querySelector("dl")).not.toBeNull();
   });
 
-  it("« Approuver et envoyer » reste désactivé tant que la case n'est pas cochée", () => {
+  it("« Approuver et envoyer » reste désactivé tant que la case n'est pas cochée", async () => {
     item();
     const bouton = screen.getByRole("button", { name: "Approuver et envoyer" });
+    expect((bouton as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Voir l.e-mail/ }));
+    await waitFor(() =>
+      expect((screen.getByRole("checkbox") as HTMLInputElement).disabled).toBe(false),
+    );
+    // L'aperçu seul ne suffit pas : la case reste à cocher.
     expect((bouton as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("checkbox"));
     expect((bouton as HTMLButtonElement).disabled).toBe(false);
@@ -183,6 +191,7 @@ describe("correctifs après relecture", () => {
         nbPiecesJointes={1}
         accepteMessagePersonnalise={false}
         approuverAction={ok}
+        apercuAction={apercuOk}
         refuserAction={async () => ({ data: { id: "e2" } })}
       />,
     );

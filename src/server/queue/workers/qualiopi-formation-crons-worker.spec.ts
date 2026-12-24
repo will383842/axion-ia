@@ -2224,3 +2224,46 @@ describe("formation-crons.demandes-contresignature — la demande part seule", (
     expect(bloc).toContain('pattern: "25 * * * *"');
   });
 });
+
+describe("handleFacturesRetard — facture éteinte par avoir", () => {
+  const JOUR_MS = 24 * 60 * 60 * 1000;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    delete process.env["DATABASE_URL"];
+    mockPrisma.factureFormation.updateMany.mockResolvedValue({ count: 1 });
+    mockPrisma.relanceProposee.findFirst.mockResolvedValue(null);
+    mockPrisma.relanceProposee.create.mockResolvedValue({ id: "relance-1" });
+  });
+
+  // HT entièrement annulé par l'avoir, 1 centime de TVA d'arrondi restant.
+  it("ni passage en retard ni proposition", async () => {
+    mockPrisma.factureFormation.findMany.mockResolvedValue([
+      {
+        id: "fac-1",
+        numero: "AXI-FACT-TEST-1",
+        statut: "emise",
+        echeanceAt: new Date(Date.now() - 45 * JOUR_MS),
+        emiseAt: new Date(Date.now() - 90 * JOUR_MS),
+        createdAt: new Date(Date.now() - 90 * JOUR_MS),
+        montantHtCents: 1_000,
+        montantTvaCents: 201,
+        montantTtcCents: 1_201,
+        client: { delaiPaiementJours: null },
+        payments: [],
+        avoirs: [{ montantHtCents: -1_000, montantTvaCents: -200, montantTtcCents: -1_200 }],
+      },
+    ]);
+
+    await formationCronsHandler({
+      type: "formation-crons.factures-retard",
+      tick: "2026-08-02T06:30:00Z",
+    });
+
+    expect(mockPrisma.factureFormation.updateMany).not.toHaveBeenCalled();
+    expect(mockPrisma.relanceProposee.create).not.toHaveBeenCalled();
+    const select = mockPrisma.factureFormation.findMany.mock.calls[0]![0].select;
+    expect(select.montantTvaCents).toBe(true);
+    expect(select.avoirs.select.montantTvaCents).toBe(true);
+  });
+});

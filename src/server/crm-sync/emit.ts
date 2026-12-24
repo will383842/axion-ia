@@ -10,8 +10,10 @@ import {
   EVENEMENT_HISTORIQUE,
   isCrmSyncEnabled,
   isCrmSyncReseauHistoriqueEnabled,
+  MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE,
   nextAttemptDelayMs,
 } from "./config";
+import { alertCrmSync } from "./alerts";
 import { ENVOI_COUPE, estEnvoiCoupe } from "./coupure-recrutement";
 import {
   BLOQUEE_PAR_OPPOSITION,
@@ -260,8 +262,19 @@ async function retenirHistorique(outboxId: string, payload: unknown): Promise<Em
   try {
     const { idsApporteursHorsEssai } =
       await import("@/features/apporteurs-reseau/dossiers-essai-lecture");
-    if (!(await idsApporteursHorsEssai([id])).has(id))
-      return solder("bloquée : dossier d'essai", "dossier d'essai");
+    const illisibles = new Set<string>();
+    const admis = await idsApporteursHorsEssai([id], illisibles);
+    // Illisible n'est pas « essai » : la solder perdrait l'événement sous un faux motif.
+    if (illisibles.has(id)) {
+      const report = await reporter(MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE);
+      await alertCrmSync({
+        kind: "reseau_canal",
+        nature: "historique_illisible",
+        detail: "dossier_illisible",
+      });
+      return report;
+    }
+    if (!admis.has(id)) return solder("bloquée : dossier d'essai", "dossier d'essai");
   } catch {
     return reporter("caractère d'essai illisible");
   }

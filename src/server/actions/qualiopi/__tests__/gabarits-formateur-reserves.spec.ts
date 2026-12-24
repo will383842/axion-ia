@@ -65,6 +65,10 @@ const h = vi.hoisted(() => ({
   regle: vi.fn(),
   supprimer: vi.fn(),
 }));
+// B3-S1 : la garde d'accès aux échanges lit la session (rôle habilité ici).
+vi.mock("@/auth", () => ({
+  auth: async () => ({ user: { id: "u-1", role: "super_admin" } }),
+}));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: async () => h.session,
   logQualiopiActivity: vi.fn(),
