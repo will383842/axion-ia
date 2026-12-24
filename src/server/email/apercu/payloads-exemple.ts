@@ -374,10 +374,15 @@ export const VARIANTES_EXEMPLE: Readonly<
     "lettre-non-signee": { etape: 2 },
     // Lot C (M11) — mission acceptée sans lettre (étape 3), validée à part.
     "sans-lettre": { etape: 3 },
+    // Lot L8-5 — annulation à moins de 72 heures (étapes 4 et 5).
+    "indemnite-lettre-non-signee": { etape: 4 },
+    "indemnite-sans-lettre": { etape: 5 },
   },
   "formateur-formation-annulee": {
     "lettre-non-signee": { etape: 2 },
     "sans-lettre": { etape: 3 },
+    "indemnite-lettre-non-signee": { etape: 4 },
+    "indemnite-sans-lettre": { etape: 5 },
   },
   // Annonces de l'avoir client (art. 4.5) : sans pièce jointe, montants en chaînes formatées.
   // Exemples en centimes passés par euros() : aucun montant écrit en dur.
