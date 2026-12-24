@@ -18,9 +18,11 @@
  * Anti-doublon : on envoie D'ABORD, puis on écrit la trace — la trace (`RelanceJournal`) EST la
  * garde. Un envoi non parti (`enqueued:false` : essai bloqué, garé en validation, file absente)
  * n'écrit rien et se retente au passage suivant. Le `jobId` stable
- * (`presence-<étape>-<inscription>`, et pour l'entreprise
- * `presence-entreprise-<session>-<client>-<empreinte des inscriptions>`) double la garde côté
- * file.
+ * `presence-<étape>-<inscription>` double la garde côté file. Pour l'entreprise,
+ * `presence-entreprise-<session>-<client>-<empreinte des inscriptions>` ne la double QU'À GROUPE
+ * IDENTIQUE : si les traces manquent et qu'un stagiaire entre ou sort du groupe, un second e-mail
+ * part. D'où la transaction des traces rejouée ; restent le worker arrêté entre l'envoi et la
+ * trace, et une base coupée plus longtemps.
  *
  * ⚠️ Atteint par le WORKER : aucun import Next ni Server Action, et `enqueueEmail` (qui tire
  * `queues.ts`) est importé à la demande.
@@ -128,6 +130,10 @@ interface GroupeEntreprise {
   readonly inscriptions: Array<{ id: string; stagiaire: string }>;
 }
 
+/** Traces d'un e-mail déjà parti : essais au total, et pause entre deux. */
+const ESSAIS_TRACES = 2;
+const PAUSE_TRACES_MS = 500;
+
 /** « A », « A et B », « A, B et C ». */
 function enumerer(noms: readonly string[]): string {
   if (noms.length < 2) return noms.join("");
@@ -167,32 +173,44 @@ async function informerEntreprise(
     },
   );
   if (!envoi.enqueued) return false;
-  await prisma.$transaction(
-    ids.flatMap((enrollmentId) => [
-      prisma.remiseRetour.create({
-        data: {
-          sessionId: s.id,
-          enrollmentId,
-          nature: "remise",
-          destinataire: "entreprise",
-          canal: "email",
-          objet: OBJET_PRESENCE_INFO_ENTREPRISE,
-          libelle: "Information de l'entreprise : présence non confirmée à ce jour.",
-        },
-      }),
-      prisma.relanceJournal.create({
-        data: {
-          sessionId: s.id,
-          enrollmentId,
-          objet: OBJET_PRESENCE_INFO_ENTREPRISE,
-          destinataire: "entreprise",
-          canal: "email",
-          rang: RANG_INFO_ENTREPRISE,
-          automatique: true,
-        },
-      }),
-    ]),
-  );
+  // L'e-mail est parti : la transaction, atomique, se rejoue avant de laisser remonter l'erreur.
+  // Les créations sont refaites à chaque essai.
+  const tracer = () =>
+    prisma.$transaction(
+      ids.flatMap((enrollmentId) => [
+        prisma.remiseRetour.create({
+          data: {
+            sessionId: s.id,
+            enrollmentId,
+            nature: "remise",
+            destinataire: "entreprise",
+            canal: "email",
+            objet: OBJET_PRESENCE_INFO_ENTREPRISE,
+            libelle: "Information de l'entreprise : présence non confirmée à ce jour.",
+          },
+        }),
+        prisma.relanceJournal.create({
+          data: {
+            sessionId: s.id,
+            enrollmentId,
+            objet: OBJET_PRESENCE_INFO_ENTREPRISE,
+            destinataire: "entreprise",
+            canal: "email",
+            rang: RANG_INFO_ENTREPRISE,
+            automatique: true,
+          },
+        }),
+      ]),
+    );
+  for (let essai = 1; ; essai++) {
+    try {
+      await tracer();
+      break;
+    } catch (err) {
+      if (essai >= ESSAIS_TRACES) throw err;
+      await new Promise((resolve) => setTimeout(resolve, PAUSE_TRACES_MS));
+    }
+  }
   return true;
 }
 

@@ -58,6 +58,7 @@ const db = prisma as unknown as {
   trainingSession: { findMany: ReturnType<typeof vi.fn> };
   remiseRetour: { create: ReturnType<typeof vi.fn> };
   relanceJournal: { create: ReturnType<typeof vi.fn> };
+  $transaction: ReturnType<typeof vi.fn>;
 };
 
 /** J = lundi 26/10/2026. J-3 = vendredi 23/10 (heure d'été), J-1 = dimanche 25/10 (heure d'hiver). */
@@ -539,6 +540,25 @@ describe("L5f : un seul e-mail par entreprise", () => {
     await envoyerConfirmationsPresence(J1_12H);
     expect(informations()[0]?.[3]["stagiaires"]).toEqual(["Camille Dupont"]);
     expect(tracesEntreprise(db.relanceJournal.create)).toEqual(["enr-1"]);
+  });
+
+  it("traces en échec une fois, puis « oui » d'un stagiaire : un seul e-mail en tout", async () => {
+    // La pause entre deux essais doit s'écouler pour de vrai : seule la date est simulée.
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    demandees(["enr-1", "enr-2", "enr-3"]);
+    h.sessions = [session({}, TROIS)];
+    // Au premier essai, rien ne s'écrit : le faux `$transaction` reçoit des créations déjà
+    // exécutées, il faut donc aussi neutraliser celles du journal.
+    for (const _ of TROIS) db.relanceJournal.create.mockImplementationOnce(async () => null);
+    db.$transaction.mockRejectedValueOnce(new Error("base coupée"));
+    const bilan = await envoyerConfirmationsPresence(J1_12H);
+    h.reponses = [{ enrollmentId: "enr-2", objet: "presence_confirmation:oui", survenuLe: J2_10H }];
+    await envoyerConfirmationsPresence(new Date(J1_12H.getTime() + 3_600_000));
+    expect(informations()).toHaveLength(1);
+    expect(db.$transaction).toHaveBeenCalledTimes(2);
+    expect(bilan.informations).toBe(1);
+    expect(bilan.echecs).toEqual([]);
   });
 
   it("inter-entreprises : un stagiaire sans employeur n'est rattaché à personne", async () => {
