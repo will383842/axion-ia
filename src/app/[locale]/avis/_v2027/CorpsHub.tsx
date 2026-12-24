@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { Map as MapIcone, MapPin, Store } from "lucide-react";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -11,16 +13,9 @@ import { getOffre } from "@/lib/reviews/offres";
 import { slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { orgAggregateJsonLd } from "@/server/reviews/jsonld";
 import type { AggregateRatingData, PublicReview } from "@/server/reviews/queries";
-import {
-  AppelFinalAvis,
-  Bouton,
-  CadreAvis,
-  GrilleAvis,
-  HeroAvis,
-  LienDiscret,
-  VoirAussi,
-} from "./commun";
-import { ETAPES, FAQ_HUB, REGLES } from "./contenu-2027";
+import { AppelFinalAvis, Bouton, CadreAvis, GrilleAvis, HeroAvis, LienDiscret } from "./commun";
+import { ETAPES, FAQ_HUB, LIENS_HUB, REGLES } from "./contenu-2027";
+import { ReglesAvis, VoirAussiFamille } from "./famille";
 
 type Facette = { key: string; count: number };
 
@@ -56,6 +51,36 @@ function lienPage(filtres: PropsHub["filtres"], p: number): string {
 }
 
 const noteFr = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1 });
+
+const PICTO = { "aria-hidden": true, width: 32, height: 32, strokeWidth: 2 } as const;
+
+/** Une façon de parcourir les avis (ville, département ou secteur) : une carte à pictogramme. Rien si la liste est vide. */
+function Lieux({
+  titre,
+  picto,
+  liens,
+}: {
+  titre: string;
+  picto: ReactNode;
+  liens: ReadonlyArray<{ href: string; nom: string; n: number }>;
+}) {
+  if (!liens.length) return null;
+  return (
+    <div className="av-lieu">
+      <span className="av-lieu-p">{picto}</span>
+      <h3 className="av-h3">{titre}</h3>
+      <ul className="av-puces">
+        {liens.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} prefetch={false}>
+              {l.nom} <span>{l.n}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** Hub v2027. Serveur seulement. Seuls les avis publiés sont rendus ; aucune note si moins de 5 avis. */
 export function CorpsHub2027(p: PropsHub) {
@@ -167,14 +192,7 @@ export function CorpsHub2027(p: PropsHub) {
           id="av-regles"
         />
         <p className="av-tel-non">Quatre règles, écrites noir sur blanc dans la charte des avis.</p>
-        <ul className="av-tuiles">
-          {REGLES.map((r) => (
-            <li key={r.t}>
-              <b>{r.t}</b>
-              <span>{r.d}</span>
-            </li>
-          ))}
-        </ul>
+        <ReglesAvis regles={REGLES} />
       </Section>
 
       {p.villes.length || p.departements.length || p.secteurs.length ? (
@@ -186,48 +204,35 @@ export function CorpsHub2027(p: PropsHub) {
           />
           <details className="av-plie" open>
             <summary>Ville, département, secteur</summary>
-            {p.villes.length ? (
-              <>
-                <h3 className="av-h3">Par ville</h3>
-                <ul className="av-puces">
-                  {p.villes.map((f) => (
-                    <li key={f.key}>
-                      <Link href={`/fr/avis/ville/${f.key}`} prefetch={false}>
-                        {nomVille(f.key)} <span>{f.count}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-            {p.departements.length ? (
-              <>
-                <h3 className="av-h3">Par département</h3>
-                <ul className="av-puces">
-                  {p.departements.map((f) => (
-                    <li key={f.key}>
-                      <Link href={`/fr/avis/departement/${f.key}`} prefetch={false}>
-                        Dép. {f.key} <span>{f.count}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-            {p.secteurs.length ? (
-              <>
-                <h3 className="av-h3">Par secteur d’activité</h3>
-                <ul className="av-puces">
-                  {p.secteurs.map((f) => (
-                    <li key={f.key}>
-                      <Link href={`/fr/avis/secteur/${f.key}`} prefetch={false}>
-                        {clientSectorLabel(f.key)} <span>{f.count}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
+            <div className="av-lieux">
+              <Lieux
+                titre="Par ville"
+                picto={<MapPin {...PICTO} />}
+                liens={p.villes.map((f) => ({
+                  href: `/fr/avis/ville/${f.key}`,
+                  nom: nomVille(f.key),
+                  n: f.count,
+                }))}
+              />
+              <Lieux
+                titre="Par département"
+                picto={<MapIcone {...PICTO} />}
+                liens={p.departements.map((f) => ({
+                  href: `/fr/avis/departement/${f.key}`,
+                  nom: `Dép. ${f.key}`,
+                  n: f.count,
+                }))}
+              />
+              <Lieux
+                titre="Par secteur d’activité"
+                picto={<Store {...PICTO} />}
+                liens={p.secteurs.map((f) => ({
+                  href: `/fr/avis/secteur/${f.key}`,
+                  nom: clientSectorLabel(f.key),
+                  n: f.count,
+                }))}
+              />
+            </div>
           </details>
         </Section>
       ) : null}
@@ -247,7 +252,7 @@ export function CorpsHub2027(p: PropsHub) {
         </ol>
       </Section>
 
-      <Section fond="sable" etiquette="av-faq">
+      <Section etiquette="av-faq">
         <Titre
           niveau={2}
           texte={{ avant: "Vos questions sur les ", accent: "avis clients" }}
@@ -256,15 +261,7 @@ export function CorpsHub2027(p: PropsHub) {
         <Faq id="faq-avis" questions={FAQ_HUB} />
       </Section>
 
-      <VoirAussi
-        fond="ivoire"
-        liens={[
-          { href: "/fr/avis/charte", nom: "Comment nous contrôlons les avis" },
-          { href: "/fr/avis/deposer", nom: "Déposer un avis" },
-          { href: "/fr/journee-ia", nom: "La Journée IA" },
-          { href: "/fr/contact", nom: "Contact" },
-        ]}
-      />
+      <VoirAussiFamille liens={LIENS_HUB} />
       <AppelFinalAvis />
     </CadreAvis>
   );

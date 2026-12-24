@@ -16,9 +16,11 @@ export const metadata: Metadata = {
 };
 
 // `.axion-offers-embed-shell` : classe racine de la page widget. Sélecteurs
-// `:has()` → masque header/footer publics + fond transparent + #main pleine
+// `:has()` → masque header/footer publics + fond transparent (`html` ET `body`, tous deux
+// ivoire dans globals.css) + #main pleine
 // hauteur. `display: contents` sur #main retire son flux sans casser les enfants.
 const hideShellCss = `
+  html:has(.axion-offers-embed-shell),
   body:has(.axion-offers-embed-shell) {
     background: transparent !important;
   }

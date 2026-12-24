@@ -109,7 +109,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loc = locale as Locale;
   if (SLUGS_RETIRES.has(slug)) return {}; // la page redirige (jamais de 404)
   const release = await getPressReleaseBySlug(loc, slug);
-  if (!release) return {};
+  // Adresse inconnue (404) : sans cela, la page hérite du « index, follow » du site, contraire au « noindex » de la 404.
+  if (!release) return { robots: { index: false, follow: false } };
   if (communiqueRetire(release)) return {}; // idem : redirection vers la salle de presse
   // Refonte 2027 : mêmes URL et hreflang ; titre, description et robots de la fiche SEO.
   if (await pageNouvelle("presse-communique", locale)) {
