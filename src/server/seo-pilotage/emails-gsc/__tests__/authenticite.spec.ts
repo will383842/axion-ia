@@ -22,7 +22,7 @@ describe("O12 : authenticité", () => {
     }
   });
 
-  it("accepte la forme relevée dans des messages publics reçus par Zoho", () => {
+  it("accepte DKIM sans domaine si DMARC prouve google.com (forme décrite publiquement, non lue en vrai)", () => {
     expect(
       verdict([
         "mx.zohomail.eu;\r\n\tdkim=pass;\r\n\tspf=pass (zohomail.eu: domain of x@scoutcamp.bounces.google.com designates 192.0.2.1 as permitted sender)  smtp.mailfrom=x@scoutcamp.bounces.google.com;\r\n\tdmarc=pass(p=reject dis=none)  header.from=&lt;sc-noreply@google.com&gt;",
