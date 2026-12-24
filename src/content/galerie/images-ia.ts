@@ -95,6 +95,6 @@ const ILLUSTRATIONS_IA: ReadonlySet<string> = new Set(
 
 /** Vrai pour le fichier (`/illustrations/…/<nom>.<ext>`) d'une de ces illustrations. */
 export function estFichierFaitParIa(src: string): boolean {
-  const chemin = /^(\/illustrations\/.+)\.(?:avif|webp|png)$/.exec(src)?.[1];
+  const chemin = /^(\/illustrations\/.+)\.(?:avif|webp|png)(?:\?.*)?$/.exec(src)?.[1];
   return !!chemin && ILLUSTRATIONS_IA.has(chemin);
 }
