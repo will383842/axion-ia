@@ -45,7 +45,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "entreprise-demande-page-relance": "transactionnel",
   "avis-refuse": "transactionnel",
   "avis-publie": "transactionnel",
-  // rendez-vous : 13 noms
+  // rendez-vous : 14 noms
   "rappel-confirme": "rendez-vous",
   "appel-confirme": "rendez-vous",
   "appel-rappel-j1": "rendez-vous",
@@ -55,6 +55,8 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "rdv-salon-rappel-j1": "rendez-vous",
   "rencontre-invitation": "rendez-vous",
   "visio-email-suivi": "rendez-vous",
+  // Adressé aux clients, au sujet de leurs visioconférences.
+  "preavis-sous-traitants": "rendez-vous",
   "questionnaire-avant-audit": "rendez-vous",
   "questionnaire-relance-equipe": "rendez-vous",
   // formation : 17 noms
@@ -173,7 +175,6 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "formateur-contresignature": "equipe",
   "formateur-contrat-travail": "equipe",
   "vivier-information": "equipe",
-  "preavis-sous-traitants": "equipe",
   // alertes : 7 noms
   "qualiopi-alerte-interne": "alertes",
   "candidature-commercial-recap": "alertes",

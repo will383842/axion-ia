@@ -63,6 +63,7 @@ function deps(refute = false) {
     reserver: vi.fn(async () => ({
       model: "claude-sonnet-5-5",
       reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+      coutReserveUsd: 0,
     })),
     solder: vi.fn(async () => undefined),
     journaliser: vi.fn(async () => undefined),
@@ -71,7 +72,15 @@ function deps(refute = false) {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
+
+const espionnerWarn = () => vi.spyOn(console, "warn").mockImplementation(() => undefined);
+const abandons = (warn: ReturnType<typeof espionnerWarn>): Array<Record<string, unknown>> =>
+  warn.mock.calls
+    .map((c) => String(c[0]))
+    .filter((t) => t.includes("verification_web.abandon"))
+    .map((t) => JSON.parse(t) as Record<string, unknown>);
 
 describe("réglage et types", () => {
   it("constantes et noms de types réels", () => {
@@ -92,6 +101,11 @@ describe("réglage et types", () => {
     expect(
       verificationWebActive("guide_pilier", { ...ALLUME, CONTENU_VERIFICATION_WEB_ELARGIE: "1" }),
     ).toBe(false);
+  });
+
+  it.each(["TRUE", "True", "1", "yes", ""])("réglage « %s » : ÉTEINT (AUD-L5b-5)", (valeur) => {
+    const env = { ...ALLUME, CONTENU_VERIFICATION_WEB_ELARGIE: valeur };
+    expect(verificationWebActive("guide_pilier", env)).toBe(false);
   });
 
   it("type hors liste : faux", () => {
@@ -122,24 +136,93 @@ describe("getGenerator", () => {
 });
 
 describe("temps restant du job (AUD-L5b-4)", () => {
-  it("insuffisant : aucune réservation, impossible « délai insuffisant »", async () => {
+  it("insuffisant (moins de 12 min) : aucune réservation, aucune note, console.warn", async () => {
     const d = deps();
-    const out = await verifierSortie(sortie(), CTX, { ...d, tempsRestantMs: () => 419_999 });
+    const warn = espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, { ...d, tempsRestantMs: () => 719_999 });
     expect(d.reserver).not.toHaveBeenCalled();
     expect(d.appeler).not.toHaveBeenCalled();
-    expect(out.verificationWeb?.statut).toBe("impossible");
-    expect(out.verificationWeb?.raison).toContain("délai insuffisant");
+    expect(out).not.toHaveProperty("verificationWeb");
     expect(out.totalCostUsd).toBe(0.2);
+    expect(abandons(warn)).toEqual([
+      { event: "verification_web.abandon", jobId: "job1", raison: "délai insuffisant" },
+    ]);
+  });
+
+  it("12 minutes pile : le lot est lancé", async () => {
+    const d = deps();
+    await verifierSortie(sortie(), CTX, { ...d, tempsRestantMs: () => 720_000 });
+    expect(d.appeler).toHaveBeenCalledTimes(1);
   });
 
   it("insuffisant avant le lot 2 : partielle, une seule réservation", async () => {
     const d = deps();
-    const tempsRestantMs = vi.fn().mockReturnValueOnce(420_000).mockReturnValue(100_000);
+    const tempsRestantMs = vi.fn().mockReturnValueOnce(720_000).mockReturnValue(100_000);
     const out = await verifierSortie(sortie(20), CTX, { ...d, tempsRestantMs });
     expect(d.reserver).toHaveBeenCalledTimes(1);
     expect(out.verificationWeb?.statut).toBe("partielle");
     expect(out.verificationWeb?.raison).toContain("délai insuffisant");
     expect(out.verificationWeb?.verdicts).toHaveLength(12);
+  });
+});
+
+describe("annulation entre les lots (AUD-L5b-5)", () => {
+  it("annulé après le premier lot : un seul appel, le lot 1 est gardé", async () => {
+    const d = deps();
+    const estAnnule = vi.fn(async () => d.appeler.mock.calls.length >= 1);
+    const out = await verifierSortie(sortie(20), CTX, { ...d, estAnnule });
+    expect(d.appeler).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.raison).toBe("job annulé");
+    expect(out.verificationWeb?.verdicts).toHaveLength(12);
+  });
+
+  it("non annulé, ou contrôle en panne : les deux lots partent", async () => {
+    for (const estAnnule of [async () => false, async () => Promise.reject(new Error("base"))]) {
+      const d = deps();
+      await verifierSortie(sortie(20), CTX, { ...d, estAnnule });
+      expect(d.appeler).toHaveBeenCalledTimes(2);
+    }
+  });
+});
+
+describe("coût affiché quand un lot échoue après réservation (AUD-L5b-5)", () => {
+  const accord = {
+    model: "claude-sonnet-5-5",
+    reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+    coutReserveUsd: 0.75,
+  };
+
+  it.each([
+    ["expiration", new Error("The operation was aborted due to timeout")],
+    ["erreur", new Error("HTTP 529")],
+  ])("%s au lot 1 : le montant réservé est compté", async (_nom, erreur) => {
+    const d = deps();
+    d.reserver.mockResolvedValue(accord);
+    d.appeler.mockRejectedValue(erreur);
+    espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.totalCostUsd).toBeCloseTo(0.95, 10);
+    expect(out.verificationWebAbandonnee).toBeDefined();
+  });
+
+  it("échec au lot 2 : coût réel du lot 1 plus réservation du lot 2", async () => {
+    const d = deps();
+    d.reserver.mockResolvedValue(accord);
+    d.appeler.mockResolvedValueOnce(reponse()).mockRejectedValueOnce(new Error("réseau"));
+    espionnerWarn();
+    const seul = await verifierSortie(sortie(), CTX, deps());
+    const out = await verifierSortie(sortie(20), CTX, d);
+    expect(out.totalCostUsd).toBeCloseTo(seul.totalCostUsd + 0.75, 10);
+  });
+
+  it("usage absent : la réservation entière, pas seulement les frais fixes", async () => {
+    const d = deps();
+    d.reserver.mockResolvedValue({ ...accord, coutReserveUsd: 2.5 });
+    d.appeler.mockResolvedValue({ content: [], stop_reason: "end_turn" });
+    espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.totalCostUsd).toBeCloseTo(2.7, 10);
   });
 });
 
@@ -188,13 +271,27 @@ describe("verifierSortie", () => {
     expect(out.verificationWeb?.statut).toBe("partielle");
   });
 
-  it("panne au premier lot : sortie rendue, statut impossible, coût inchangé", async () => {
+  it("panne au premier lot : sortie rendue sans note, console.warn avec la raison", async () => {
     const d = deps();
     d.appeler.mockRejectedValue(new Error("réseau"));
+    const warn = espionnerWarn();
     const out = await verifierSortie(sortie(), CTX, d);
+    expect(out).not.toHaveProperty("verificationWeb");
+    expect(out.bodyHtml).toBe(sortie().bodyHtml);
+    expect(abandons(warn)[0]?.["raison"]).toContain("réseau");
+  });
+
+  it("plafond d'argent au premier lot : note « impossible » gardée, comme avant", async () => {
+    const d = deps();
+    d.reserver.mockRejectedValue(
+      Object.assign(new Error("Plafond du job atteint"), { code: "plafond_job" }),
+    );
+    const warn = espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(d.appeler).not.toHaveBeenCalled();
     expect(out.verificationWeb?.statut).toBe("impossible");
-    expect(out.verificationWeb?.raison).toContain("réseau");
-    expect(out.totalCostUsd).toBe(0.2);
+    expect(out.verificationWeb?.raison).toContain("Plafond du job atteint");
+    expect(abandons(warn)).toEqual([]);
   });
 
   it("plafond atteint avant le lot 2 : résultats partiels gardés", async () => {
@@ -212,7 +309,8 @@ describe("verifierSortie", () => {
     const d = deps();
     d.appeler.mockResolvedValue({ ...reponse(), stop_reason: "max_tokens" });
     const out = await verifierSortie(sortie(), CTX, d);
-    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out).not.toHaveProperty("verificationWeb");
+    expect(out.verificationWebAbandonnee).toContain("max_tokens");
     expect(out.totalCostUsd).toBeGreaterThan(0.2);
   });
 
@@ -222,7 +320,7 @@ describe("verifierSortie", () => {
     await expect(verifierSortie(sortie(), CTX, d)).resolves.toBeDefined();
     const cassee = { totalCostUsd: 0 } as unknown as GeneratorOutput;
     const out = await verifierSortie(cassee, CTX, deps());
-    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out).not.toHaveProperty("verificationWeb");
   });
 });
 
@@ -352,6 +450,29 @@ describe("liste des affirmations à vérifier (AUD-L5b-4)", () => {
     const bodyHtml =
       '<p>Texte.</p><section id="sources-axion"><h2>Sources</h2><ul><li><a href="https://a.fr" target="_blank" rel="noopener noreferrer">Insee (consulté le 01/02/2026)</a></li></ul></section>';
     expect(await envoyees(vide({ bodyHtml }))).toEqual([]);
+  });
+
+  const champsDeTete = {
+    title: "Titre : 91 % d'entreprises",
+    metaDescription: "Description : 92 % d'entreprises.",
+    directAnswer: "Réponse : 93 % d'entreprises.",
+  };
+
+  it("plus de 24 affirmations dans le corps : que des affirmations du corps (AUD-L5b-5)", async () => {
+    const liste = await envoyees({ ...sortie(30), ...champsDeTete });
+    expect(liste).toHaveLength(24);
+    for (const phrase of liste) expect(phrase).toMatch(/^Le secteur \d+ compte/);
+  });
+
+  it("article court : titre, meta et réponse directe après le corps (AUD-L5b-5)", async () => {
+    const liste = await envoyees({ ...sortie(2), faq: [], ...champsDeTete });
+    expect(liste).toEqual([
+      "Le secteur 1 compte 11 % d'entreprises équipées.",
+      "Le secteur 2 compte 12 % d'entreprises équipées.",
+      champsDeTete.title,
+      champsDeTete.metaDescription,
+      champsDeTete.directAnswer,
+    ]);
   });
 
   it("25 affirmations : partielle", async () => {

@@ -59,15 +59,15 @@
     },
     {
       "question": "Les petites marques vont-elles refuser le forfait ?",
-      "reponse": "Certaines petites marques peuvent refuser le forfait, d'autres accepteront une règle expliquée clairement. Regardez d'abord les commandes dont le reste est faible ou négatif. Vous pouvez essayer la règle sur les nouveaux devis, proposer un minimum de commande, ou garder une exception pour un client que vous souhaitez développer."
+      "reponse": "Certaines petites marques peuvent refuser le forfait de lancement, d'autres accepteront une règle expliquée clairement. Regardez d'abord les commandes dont le reste est faible ou négatif. Vous pouvez essayer la règle sur les nouveaux devis, proposer un minimum de commande, ou garder une exception pour un client que vous souhaitez développer."
     },
     {
       "question": "L'IA peut-elle modifier seule les prix des devis ?",
       "reponse": "L'IA ne modifie pas seule les prix dans ce fonctionnement : elle présente le temps relevé et ce qui reste par client. Vous fixez vous-même les règles : minimum, forfait ou prix selon la quantité. La trame de devis les reprend ensuite, et chaque offre reste à relire avant envoi."
     },
     {
-      "question": "Ce calcul convient-il aussi à un traiteur ou une imprimerie ?",
-      "reponse": "Ce calcul peut convenir à un traiteur ou une imprimerie quand chaque commande demande une préparation avant la production. Remplacez le gabarit ou le prototype par vos propres étapes, comme un essai de recette ou un réglage de presse. La formule reste lisible : ventes, matière et heures réellement relevées."
+      "question": "Le calcul du temps de lancement convient-il à un traiteur ?",
+      "reponse": "Le calcul du temps de lancement peut convenir à un traiteur ou une imprimerie quand chaque commande demande une préparation avant la production. Remplacez le gabarit ou le prototype par vos propres étapes, comme un essai de recette ou un réglage de presse. La formule reste lisible : ventes, matière et heures réellement relevées."
     }
   ],
   "chiffre_public": null,

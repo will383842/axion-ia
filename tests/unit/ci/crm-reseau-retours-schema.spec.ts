@@ -1,7 +1,8 @@
 /**
  * Les tables `apporteur_reseau_opposition` et `crm_reseau_dementi` : colonnes et types exacts, CHECK,
  * aucune clé étrangère, ni coordonnées ni argent, migration additive. Elles sont liées à une personne :
- * `rgpd: dossier-client`, avec des exclusions motivées.
+ * `rgpd: dossier-client`. Opposition : exportée avec le dossier d'apporteur. Démenti : écrit par la console,
+ * rendu à part dans `reseauApporteurs`. Les deux sont conservés à l'effacement, motifs à l'appui.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -137,9 +138,15 @@ describe("retours du réseau : deux tables liées à une personne", () => {
     expect(motif(EXCEPTIONS_EFFACEMENT_DOSSIER, m)).toMatch(/preuve/);
   });
 
-  it("démenti : absence d'export et d'effacement déclarée avec son motif", () => {
-    const m = "CrmReseauDementi";
-    expect(motif(EXCLUSIONS_EXPORT_DOSSIER, m)).toMatch(/aucun code ne la lit ni ne l'écrit/);
-    expect(motif(EXCEPTIONS_EFFACEMENT_DOSSIER, m)).toMatch(/aucun code ne la lit ni ne l'écrit/);
+  it("démenti : rendu à part à l'export, conservé à l'effacement, plus de « table encore vide »", () => {
+    const exporte = motif(EXCLUSIONS_EXPORT_DOSSIER, "CrmReseauDementi");
+    const efface = motif(EXCEPTIONS_EFFACEMENT_DOSSIER, "CrmReseauDementi");
+    expect(exporte).toContain("« reseauApporteurs »");
+    expect(exporte).toContain("`presenteePar`, champ `dementi`");
+    expect(efface).toContain("aucune coordonnée, seulement la référence de la présentation");
+    expect(efface).toContain("remplace le nom et l'e-mail par un marqueur");
+    for (const m of [exporte, efface]) {
+      expect(m).not.toMatch(/table encore vide|aucun code ne la lit/);
+    }
   });
 });

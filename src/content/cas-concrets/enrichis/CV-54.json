@@ -70,7 +70,7 @@
     },
     {
       "question": "Les messages écrits comptent-ils comme des appels ?",
-      "reponse": "Non, les messages écrits sont comptés à part des appels, sur la même page. Un message peut attendre un peu, alors qu'un appel non décroché peut faire partir le client. Vous choisissez à partir de quand un message est considéré comme resté sans réponse."
+      "reponse": "Non, les messages écrits sont comptés à part des appels, sur la page du lundi. Un message peut attendre un peu, alors qu'un appel non décroché peut faire partir le client. Vous choisissez à partir de quand un message est considéré comme resté sans réponse."
     }
   ],
   "chiffre_public": null,

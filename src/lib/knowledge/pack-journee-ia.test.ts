@@ -651,6 +651,10 @@ describe("porte de doctrine alignée sur le site (pack du 25/11/2026)", () => {
   });
   it("refuse Grenoble et « Aucun gain garanti »", () => {
     expect(accepte("Notre agence de Grenoble.")).toBe(false);
+    expect(accepte("Siège à Grenoble, nous intervenons partout en France.")).toBe(true);
+    expect(accepte("Siège à Grenoble.")).toBe(false);
+    expect(accepte("Notre agence à Grenoble, partout en France.")).toBe(false);
+    expect(accepte("Siège à Lyon, nous intervenons partout en France.")).toBe(false);
     expect(accepte("Aucun gain garanti.")).toBe(false);
   });
   it("accepte « dans vos locaux, partout en France »", () => {

@@ -66,8 +66,8 @@
       "reponse": "Les titres peu vendus peuvent ressortir en comparant les quantités livrées et rendues sur plusieurs semaines. La liste montre ceux qui repartent presque entièrement. Vous gardez ce repère pour en parler avec votre distributeur, sans qu'une quantité soit modifiée sans vous."
     },
     {
-      "question": "La librairie et la papeterie entrent-elles dans ce suivi ?",
-      "reponse": "La librairie et la papeterie peuvent suivre la même logique si vos retours y sont aussi décrits sur des documents. Commencez par la presse, où les retours sont réguliers. Vous ajoutez ensuite d'autres rayons, une fois la lecture des bordereaux bien rodée."
+      "question": "La librairie et la papeterie entrent-elles dans le suivi des invendus ?",
+      "reponse": "La librairie et la papeterie peuvent suivre la même logique que la presse si vos retours y sont aussi décrits sur des documents. Commencez par la presse, où les retours sont réguliers. Vous ajoutez ensuite d'autres rayons, une fois la lecture des bordereaux bien rodée."
     }
   ],
   "chiffre_public": null,

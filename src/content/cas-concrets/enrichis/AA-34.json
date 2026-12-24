@@ -51,7 +51,7 @@
   ],
   "questions_longues": [
     {
-      "question": "Une caisse ancienne est-elle utilisable pour ce rapprochement ?",
+      "question": "Une caisse ancienne est-elle utilisable pour le rapprochement avec la banque ?",
       "reponse": "Une caisse ancienne est utilisable si elle permet d'exporter ses ventes avec la date, le montant et le moyen de paiement. Ce point se vérifie avant tout le reste. Sans export, il faudrait ressaisir les totaux à la main, avec un détail bien plus pauvre et des erreurs possibles."
     },
     {

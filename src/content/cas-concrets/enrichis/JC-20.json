@@ -55,7 +55,7 @@
     },
     {
       "question": "Faut-il s'attendre à des pages de textes chaque semaine ?",
-      "reponse": "La note vise une page, avec seulement les sujets retenus pour votre métier et votre taille. Chaque ligne renvoie au texte source pour lire le détail. Si la note s'allonge, resserrez les critères, en gardant un œil sur les sujets écartés les premières semaines."
+      "reponse": "La note de veille réglementaire vise une page, avec seulement les sujets retenus pour votre métier et votre taille. Chaque ligne renvoie au texte source pour lire le détail. Si la note s'allonge, resserrez les critères, en gardant un œil sur les sujets écartés les premières semaines."
     },
     {
       "question": "Comment savoir qu'un point de veille a été traité ?",
@@ -63,11 +63,11 @@
     },
     {
       "question": "Que faire quand vous doutez qu'un texte vous concerne ?",
-      "reponse": "Quand un doute existe, laissez le sujet ouvert avec la mention à vérifier plutôt que de l'écarter. Lisez le texte source, puis interrogez votre fédération ou votre conseil habituel avec la référence exacte. Notez la réponse, pour reconnaître plus vite un sujet semblable."
+      "reponse": "Quand vous doutez qu'un texte vous concerne, laissez le sujet ouvert avec la mention à vérifier plutôt que de l'écarter. Lisez le texte source, puis interrogez votre fédération ou votre conseil habituel avec la référence exacte. Notez la réponse, pour reconnaître plus vite un sujet semblable."
     },
     {
       "question": "Les lettres de la fédération peuvent-elles être suivies ?",
-      "reponse": "Les lettres de votre fédération peuvent être ajoutées aux sources si vous les recevez dans un format lisible, par e-mail ou en fichier. Un envoi à une adresse commune facilite le tri. Les pages lointaines sont lues comme la première, et chaque sujet retenu renvoie à la lettre d'où il vient."
+      "reponse": "Les lettres de votre fédération peuvent être ajoutées aux sources si vous les recevez dans un format lisible, par e-mail ou en fichier. Un envoi à une adresse commune facilite le tri. Les dernières pages sont lues comme la première, et chaque sujet retenu renvoie à la lettre d'où il vient."
     }
   ],
   "chiffre_public": null,

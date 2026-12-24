@@ -36,7 +36,7 @@
         ["4", "27 février", "Hors période", "Voir le comptable"]
       ]
     },
-    "lecture": "Trois écritures sur quatre demandent une reprise. L'outil ne choisit aucun taux et n'envoie rien : vous cherchez le reçu et précisez l'achat, puis transmettez la liste au comptable."
+    "lecture": "Trois écritures sur quatre demandent une reprise. L'outil ne corrige rien et n'envoie rien : vous cherchez le reçu et précisez l'achat, puis transmettez la liste au comptable."
   },
   "prerequis": [
     "Des écritures accessibles par export de votre logiciel.",
@@ -50,8 +50,8 @@
   ],
   "questions_longues": [
     {
-      "question": "L'outil modifie-t-il mes écritures ?",
-      "reponse": "Non, l'outil ne modifie aucune écriture et n'envoie rien. Il lit, compare et dresse une liste avec la raison de chaque signalement. Vous retrouvez les pièces et précisez les libellés ; votre comptable corrige ensuite les écritures concernées dans votre logiciel de comptabilité."
+      "question": "L'outil de repérage modifie-t-il mes écritures ?",
+      "reponse": "Non, l'outil de repérage ne modifie aucune écriture et n'envoie rien. Il lit, compare et dresse une liste avec la raison de chaque signalement. Vous retrouvez les pièces et précisez les libellés ; votre comptable corrige ensuite les écritures concernées dans votre logiciel de comptabilité."
     },
     {
       "question": "Quand lancer le repérage des pièces absentes ?",
@@ -62,8 +62,8 @@
       "reponse": "La personne qui a fait la dépense retrouve en général son reçu le plus vite. La liste peut donc indiquer un nom en face de chaque ligne, si vos écritures le permettent. Une relance unique, avec toutes les lignes, évite les messages en série."
     },
     {
-      "question": "Mon cabinet relit déjà ces écritures, est-ce utile ?",
-      "reponse": "Si votre cabinet relit déjà ces écritures, parlez-lui avant toute mise en place. Le repérage chez vous peut servir à lui transmettre un dossier plus complet. Convenez de la liste des points regardés, pour ne pas faire deux fois le même travail."
+      "question": "Le repérage est-il utile si mon cabinet relit déjà mes écritures ?",
+      "reponse": "Si votre cabinet relit déjà les écritures du mois, parlez-lui avant toute mise en place. Le repérage chez vous peut servir à lui transmettre un dossier plus complet. Convenez de la liste des points regardés, pour ne pas faire deux fois le même travail."
     },
     {
       "question": "Que se passe-t-il pour une date hors période ?",
@@ -95,14 +95,14 @@
     "ce_que_ca_change": "Les trous du dossier se voient pendant qu'il reste du temps pour chercher. Votre comptable reçoit des questions groupées, avec les lignes concernées.",
     "ligne_des_comptes": "Charges externes",
     "situation_depart": "La veille d'envoyer le dossier au cabinet, vous découvrez une dépense de carburant sans reçu, un libellé resté vide et une facture datée du mois précédent. Il faut fouiller les boîtes mail et les voitures en pleine journée de travail.",
-    "moyen": "Les écritures du mois sont comparées aux pièces rangées. Chaque absence, champ vide ou date hors période rejoint une liste avec la raison du signalement. Aucune écriture n'est modifiée, aucun taux n'est choisi et rien n'est envoyé au cabinet.",
+    "moyen": "Les écritures du mois sont comparées aux pièces rangées. Chaque absence, champ vide ou date hors période rejoint une liste avec la raison du signalement. Aucune écriture n'est modifiée et rien n'est envoyé au cabinet.",
     "etapes": [
       "Vous choisissez les points regardés",
       "Le repérage est réglé avec vous",
       "Vous réunissez les pièces absentes",
       "Le comptable corrige les écritures"
     ],
-    "validation_humaine": "Votre comptable corrige, prépare et valide la déclaration. L'outil se limite à la liste des points à reprendre.",
+    "validation_humaine": "Votre comptable corrige et valide les écritures. L'outil se limite à la liste des points à reprendre.",
     "formation_associee": "Votre équipe apprend à lire la liste et à compléter le dossier.",
     "secteurs": ["commerce", "industrie", "négoce", "agence", "hôtellerie-restauration"]
   },

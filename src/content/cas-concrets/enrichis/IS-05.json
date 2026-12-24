@@ -57,7 +57,7 @@
     },
     {
       "question": "Faudra-t-il taper un code à chaque connexion ?",
-      "reponse": "Un code n'est généralement pas redemandé à chaque connexion sur un appareil reconnu, mais cela dépend de l'outil et du réglage. Nous le choisissons avec vous. Sur un ordinateur partagé ou emprunté, mieux vaut ne jamais cocher la case qui mémorise l'appareil."
+      "reponse": "Le code de la seconde vérification n'est généralement pas redemandé à chaque connexion sur un appareil reconnu, mais cela dépend de l'outil et du réglage. Nous le choisissons avec vous. Sur un ordinateur partagé ou emprunté, mieux vaut ne jamais cocher la case qui mémorise l'appareil."
     },
     {
       "question": "Comment faire sans téléphone professionnel ?",

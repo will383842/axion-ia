@@ -21,7 +21,8 @@
       "Le 8 juin, note dictée chez la société Lilas : « Deux établis, une pose. »",
       "Tarifs HT en vigueur : établi 450 €, pose 200 € le forfait.",
       "Autre note : « Le client demande 150 € HT de remise. »",
-      "Règle : remise libre jusqu'à 100 € HT ; au-delà, accord du responsable."
+      "Règle : remise libre jusqu'à 100 € HT ; au-delà, accord du responsable.",
+      "Le 8 juin, la commerciale relit les quantités du devis."
     ],
     "traitement": [
       "Total : quantités × tarifs en vigueur, avant remise.",
@@ -69,7 +70,7 @@
     },
     {
       "question": "Faut-il que le client attende pendant la préparation ?",
-      "reponse": "Le client n'est pas obligé d'attendre : la commerciale peut annoncer un envoi dans la journée et relire au calme. Préparer sur place sert surtout à lever les questions tout de suite, sur les quantités, les options ou la date souhaitée, tant que chacun est là."
+      "reponse": "Le client n'est pas obligé d'attendre le devis : la commerciale peut annoncer un envoi dans la journée et relire au calme. Préparer sur place sert surtout à lever les questions tout de suite, sur les quantités, les options ou la date souhaitée, tant que chacun est là."
     }
   ],
   "chiffre_public": null,

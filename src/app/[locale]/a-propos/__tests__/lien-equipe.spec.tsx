@@ -30,6 +30,9 @@ vi.mock("@/lib/refonte/choix", () => ({
   avecApercu: (_id: string, meta: unknown) => meta,
 }));
 
+// Entité complète : lue en base (et par `@/auth`), vérifiée par `organisation-forme-reference.spec.ts`.
+vi.mock("@/components/seo/EntiteComplete", () => ({ EntiteComplete: () => null }));
+
 import Page from "../page";
 
 describe("a-propos — lien vers l'équipe", () => {

@@ -55,16 +55,16 @@
       "reponse": "Les pièces d'une séance se rangent sous chaque point de l'ordre du jour : devis, plan, courrier, note. Un nom de fichier avec le sujet et la date aide beaucoup. Ce qui n'entre dans aucun point est mis à part, et la secrétaire décide où le placer."
     },
     {
-      "question": "Les élus peuvent-ils consulter le même dossier ?",
-      "reponse": "Les élus peuvent consulter le même dossier si vous leur ouvrez un accès en lecture ou si vous leur envoyez les pièces. Choisissez le mode qui correspond à leurs habitudes. Gardez une seule version de référence, pour que chacun lise les mêmes documents."
+      "question": "Les élus peuvent-ils consulter le dossier de séance ?",
+      "reponse": "Les élus peuvent consulter le dossier de séance si vous leur ouvrez un accès en lecture ou si vous leur envoyez les pièces. Choisissez le mode qui correspond à leurs habitudes. Gardez une seule version de référence, pour que chacun lise les mêmes documents."
     },
     {
       "question": "D'où viennent les dates de la liste d'actions ?",
       "reponse": "Les dates de la liste d'actions viennent de la secrétaire de mairie, qui fournit chaque tâche avec son échéance. Aucune date n'est déduite ni ajoutée d'office. Quand une séance se déplace, elle corrige les lignes concernées et la liste se reclasse."
     },
     {
-      "question": "Une très petite commune a-t-elle intérêt à le faire ?",
-      "reponse": "Une très petite commune y trouve un intérêt si une seule personne cherche les pièces à chaque séance entre deux passages au guichet. Regardez la dernière préparation : combien d'endroits avez-vous fouillés ? S'il n'y en a qu'un, votre rangement actuel suffit peut-être."
+      "question": "Une très petite commune a-t-elle intérêt à réunir les pièces du conseil ?",
+      "reponse": "Une très petite commune a intérêt à réunir les pièces du conseil si une seule personne les cherche à chaque séance entre deux passages au guichet. Regardez la dernière préparation : combien d'endroits avez-vous fouillés ? S'il n'y en a qu'un, votre rangement actuel suffit peut-être."
     },
     {
       "question": "Que faire d'une annexe arrivée à la dernière minute ?",

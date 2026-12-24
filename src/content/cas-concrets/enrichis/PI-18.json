@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "Comment comparer deux mois qui n'ont pas autant de jours ouverts ?",
-      "reponse": "Deux mois aux jours ouverts différents se comparent d'abord par jour d'ouverture, en plus du total. Dans l'exemple, décembre 2026 compte trois jours de moins. Signalez aussi la place des week-ends et des fêtes, car tous les jours ne pèsent pas pareil dans une boutique."
+      "reponse": "Deux mois aux jours ouverts différents se comparent d'abord par jour d'ouverture, en plus du total. Dans l'exemple fictif, décembre 2026 compte trois jours d'ouverture de moins que décembre 2025. Signalez aussi la place des week-ends et des fêtes, car tous les jours ne pèsent pas pareil dans une boutique."
     },
     {
       "question": "Que faire si les colonnes ont changé de nom ?",
@@ -65,11 +65,11 @@
     },
     {
       "question": "Combien d'années de ventes faut-il reprendre ?",
-      "reponse": "Reprenez les années dont vous comprenez encore les colonnes et dont les totaux peuvent être vérifiés. Deux périodes équivalentes bien définies sont plus utiles que de longues séries douteuses. Vous pouvez ajouter les années plus anciennes ensuite, si elles servent réellement à préparer vos commandes."
+      "reponse": "Reprenez les années de ventes dont vous comprenez encore les colonnes et dont les totaux peuvent être vérifiés. Deux périodes équivalentes bien définies sont plus utiles que de longues séries douteuses. Vous pouvez ajouter les années plus anciennes ensuite, si elles servent réellement à préparer vos commandes."
     },
     {
-      "question": "Cette comparaison suffit-elle pour préparer la prochaine commande ?",
-      "reponse": "Cette comparaison donne une base pour la prochaine commande, mais elle ne suffit pas seule. Ajoutez le stock restant, les nouveautés, les délais de vos fournisseurs et ce que vous observez en boutique. La quantité finale reste votre choix, surtout pour les articles sans historique."
+      "question": "La comparaison de deux saisons suffit-elle pour préparer la prochaine commande ?",
+      "reponse": "La comparaison de deux saisons de ventes donne une base pour la prochaine commande, mais elle ne suffit pas seule. Ajoutez le stock restant, les nouveautés, les délais de vos fournisseurs et ce que vous observez en boutique. La quantité finale reste votre choix, surtout pour les articles sans historique."
     }
   ],
   "chiffre_public": null,

@@ -49,7 +49,7 @@
   ],
   "questions_longues": [
     {
-      "question": "Cette préparation remplace-t-elle votre assistante de bureau ?",
+      "question": "La préparation des documents par l'IA remplace-t-elle votre assistante de bureau ?",
       "reponse": "La préparation des documents ne remplace pas votre assistante : c'est votre assistante qui relit, corrige et envoie chaque pièce. Elle connaît les clients, repère une remise convenue ou un travail en plus. L'IA recopie les chiffres du chantier dans le brouillon ; votre assistante garde ces vérifications et le contact avec le client."
     },
     {

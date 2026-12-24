@@ -45,3 +45,21 @@ export async function lireQuotaGoogle(now: Date = new Date()): Promise<number | 
     return null;
   }
 }
+
+/** Retraits d'offres déjà mis en file (clé gardée 3 jours, au-delà de la fenêtre de 48 h). */
+export const registreRetraitsGoogle = {
+  async deja(cle: string): Promise<boolean> {
+    try {
+      return (await redis.get(`google-indexing:retrait:${cle}`)) != null;
+    } catch {
+      return false; // doute : on renvoie (un retrait en double ne coûte qu'une unité de quota)
+    }
+  },
+  async poser(cle: string): Promise<void> {
+    try {
+      await redis.set(`google-indexing:retrait:${cle}`, "1", "EX", TTL_SECONDES);
+    } catch {
+      // Redis illisible : le retrait repartira au passage suivant.
+    }
+  },
+};

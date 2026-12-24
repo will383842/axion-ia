@@ -28,7 +28,6 @@ export const COPY_EQUIPE = {
     validiteSansDate:
       "Ce lien est personnel et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.",
     merci: "Merci d'avance, et à très vite.",
-    signature: "L'équipe Axion-IA.com",
   },
   enLigne: {
     subject: "Votre page web sur Axion-IA.com est en ligne",
@@ -40,7 +39,6 @@ export const COPY_EQUIPE = {
     sansLienRetrait:
       "Pour la retirer, ou pour toute question, répondez à cet e-mail ou écrivez-nous depuis le site.",
     bouton: "Retirer ma page web ou une partie",
-    signature: "L'équipe Axion-IA.com",
   },
 } as const;
 
@@ -107,7 +105,6 @@ export function EquipeQuestionnaireInvitationEmail({ locale, payload }: Props) {
       ) : null}
       <Text style={para}>{date ? c.validite(date) : c.validiteSansDate}</Text>
       <Text style={para}>{c.merci}</Text>
-      <Text style={para}>{c.signature}</Text>
     </EmailLayout>
   );
 }
@@ -131,7 +128,6 @@ export function EquipePageEnLigneEmail({ locale, payload }: Props) {
       <Text style={para}>{salutation({ prenom }, locale)}</Text>
       <Text style={para}>{lien ? c.avecLien : c.sansLien}</Text>
       {lien ? null : <Text style={para}>{c.sansLienRetrait}</Text>}
-      <Text style={para}>{c.signature}</Text>
     </EmailLayout>
   );
 }

@@ -58,15 +58,15 @@
     },
     {
       "question": "Faut-il suivre aussi les très petites sommes ?",
-      "reponse": "Oui, les petites sommes méritent une ligne, car les noter demande peu d'effort. Vous pouvez ensuite choisir un montant en dessous duquel vous en parlez au prochain échange avec le fournisseur, sans relance écrite. Cette règle vous appartient, et elle se change quand vous le souhaitez."
+      "reponse": "Oui, les petites sommes promises méritent une ligne, car les noter demande peu d'effort. Vous pouvez ensuite choisir un montant en dessous duquel vous en parlez au prochain échange avec le fournisseur, sans relance écrite. Cette règle vous appartient, et elle se change quand vous le souhaitez."
     },
     {
       "question": "Comment calculer une remise de fin d'année prévue au contrat ?",
-      "reponse": "Partez de la règle écrite au contrat et du total réel de vos achats sur la période concernée. Dans l'exemple, dix-huit tranches de 1 000 € à 30 € donnent 540 €. Vérifiez avec le fournisseur les produits exclus et les retours avant de réclamer."
+      "reponse": "Pour calculer une remise de fin d'année, partez de la règle écrite au contrat et du total réel de vos achats sur la période concernée. Dans l'exemple fictif, dix-huit tranches de 1 000 € à 30 € donnent 540 €. Vérifiez avec le fournisseur les produits exclus et les retours avant de réclamer."
     },
     {
       "question": "Peut-on retrouver les avoirs promis avant la mise en place ?",
-      "reponse": "Oui, en partie, à condition que la trace existe quelque part : courriels, bons de retour, notes de litige. L'IA peut les parcourir et proposer des lignes à vérifier. Une promesse faite seulement de vive voix, jamais notée, ne sera pas retrouvée."
+      "reponse": "Oui, les anciens avoirs promis se retrouvent en partie, si leur trace existe quelque part : courriels, bons de retour, notes de litige. L'IA peut les parcourir et proposer des lignes à vérifier. Une promesse faite seulement de vive voix, jamais notée, ne sera pas retrouvée."
     },
     {
       "question": "Comment savoir qu'un avoir reçu a bien été déduit ?",

@@ -48,7 +48,7 @@
         {
           "id": "CV-12",
           "slug": "signez-vos-devis-avant-leur-expiration",
-          "phrase": "Vous voyez quelles offres ont été consultées ou signées, ce dont le client est informé, et vous êtes prévenu quelques jours avant leur expiration."
+          "phrase": "Vous voyez quelles offres ont été consultées ou signées, le client étant informé de ce suivi, et vous êtes prévenu quelques jours avant leur expiration."
         }
       ]
     },
@@ -111,7 +111,7 @@
     },
     {
       "question": "Que dire au téléphone sans donner l'impression d'insister ?",
-      "reponse": "Parlez du projet du client plutôt que de votre vente. Demandez s'il a pu lire l'offre, si un point reste flou et ce qui lui manque pour décider. Proposez ensuite une date pour reprendre contact. Si la réponse est négative, remerciez et demandez la raison simplement."
+      "reponse": "Au téléphone, parlez du projet du client plutôt que de votre devis. Demandez s'il a pu lire l'offre, si un point reste flou et ce qui lui manque pour décider. Proposez ensuite une date pour reprendre contact. Si la réponse est négative, remerciez et demandez la raison simplement."
     },
     {
       "question": "Combien de fois relancer un devis avant de le classer ?",

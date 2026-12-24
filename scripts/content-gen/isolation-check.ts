@@ -537,7 +537,7 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // P-produit-4 : les relais `axion-*.ts` de l'adaptateur (`export *`) sont la frontière elle-même ;
   // leur nom porte celui du module relayé, donc qui les importe reste vu. Les autres fichiers du
   // dossier sont nommés un par un plus bas. Son test cite ces chemins pour prouver la règle.
-  /^src\/server\/seo-pilotage\/adaptateur\/axion-[a-z0-9-]+\.ts$/,
+  /^src\/server\/seo-pilotage\/adaptateur\/axion-[A-Za-z0-9-]+\.ts$/,
   /^src\/server\/seo-pilotage\/__tests__\/frontiere-adaptateur\.spec\.ts$/,
   // Redirections 301 validées à l'écran (K10) : lit la rubrique d'un article (`resolveArticleRoute`)
   // pour ne servir qu'une arrivée publiée sous /fr/blog. Consommateur, lecture seule.

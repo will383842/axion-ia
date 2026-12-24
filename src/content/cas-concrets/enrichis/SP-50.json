@@ -46,7 +46,7 @@
   "limites": [
     "Une durée estimée trop courte donne une semaine qui paraît tenable sans l'être vraiment.",
     "Deux personnes au même métier ne sont pas toujours interchangeables : vérifiez avant de déplacer une tâche.",
-    "Les urgences acceptées au téléphone et non saisies restent invisibles dans le plan."
+    "Les urgences acceptées au téléphone et non saisies restent invisibles dans le plan de charge."
   ],
   "questions_longues": [
     {
@@ -54,8 +54,8 @@
       "reponse": "Les réunions et les imprévus se comptent en retirant une part fixe du temps disponible de chacun, avant d'y placer les projets. Partez de vos propres habitudes, observées sur quelques semaines, puis ajustez. Un plan rempli jusqu'au dernier jour ne laisse aucune marge."
     },
     {
-      "question": "Les indépendants peuvent-ils figurer dans le même tableau ?",
-      "reponse": "Les indépendants peuvent figurer dans le même tableau, avec seulement les jours qu'ils vous ont annoncés comme disponibles. Vous pouvez leur montrer leurs propres affectations et garder le reste pour l'équipe. Confirmez avec eux tout ajout de jours avant de compter dessus."
+      "question": "Les indépendants peuvent-ils figurer dans le plan de charge ?",
+      "reponse": "Les indépendants peuvent figurer dans le plan de charge, avec seulement les jours qu'ils vous ont annoncés comme disponibles. Vous pouvez leur montrer leurs propres affectations et garder le reste pour l'équipe. Confirmez avec eux tout ajout de jours avant de compter dessus."
     },
     {
       "question": "Que faire des estimations souvent fausses ?",

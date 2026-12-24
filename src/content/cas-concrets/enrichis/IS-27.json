@@ -45,7 +45,7 @@
     "Le nom des prestataires de la caisse et du paiement."
   ],
   "limites": [
-    "La séparation n'écarte pas tous les risques : ici, la caméra partage encore le réseau de l'ordinateur.",
+    "Isoler la caisse du Wi-Fi n'écarte pas tous les risques : une caméra peut encore partager le réseau de l'ordinateur.",
     "Certaines box ne proposent qu'un réseau invité et demandent alors un équipement complémentaire.",
     "Un appareil de caisse ancien peut perdre sa liaison avec l'imprimante après un changement de réseau."
   ],
@@ -64,7 +64,7 @@
     },
     {
       "question": "Comment vérifier que les clients ne voient pas la caisse ?",
-      "reponse": "La vérification se fait avec un téléphone connecté au réseau clients, comme le ferait un visiteur. On essaie alors d'atteindre la caisse, l'ordinateur et la caméra : ces accès doivent échouer. Si l'un d'eux s'ouvre, un réglage est à reprendre. Recommencez après tout changement de box ou d'appareil."
+      "reponse": "La vérification de la séparation des réseaux se fait avec un téléphone connecté au réseau clients, comme le ferait un visiteur. On essaie alors d'atteindre la caisse, l'ordinateur et la caméra : ces accès doivent échouer. Si l'un d'eux s'ouvre, un réglage est à reprendre. Recommencez après tout changement de box ou d'appareil."
     },
     {
       "question": "Que dire à l'équipe quand un client demande le code ?",

@@ -2,6 +2,7 @@
  * Analyse des lots de situations concrètes (fichiers `lot-N.md`) et validation.
  * Pur, sans I/O. Serveur seulement.
  */
+import { GRENOBLE_SANS_FRANCE } from "@/lib/grenoble-siege";
 import type { ErreurRealisation, RealisationConcrete } from "./types";
 
 export type { ErreurRealisation, RealisationConcrete } from "./types";
@@ -78,7 +79,7 @@ const INTERDITS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\d[\d\s.,]*\s*(€|euros?\b|%)/i, "chiffre suivi de €, euro(s) ou %"],
   [/témoign/i, "témoignage"],
   [/un de nos clients/i, "« un de nos clients »"],
-  [/Grenoble/i, "Grenoble"],
+  [GRENOBLE_SANS_FRANCE, "Grenoble sans « partout en France »"],
   [/suppression de poste/i, "suppression de poste"],
   [/supprimer des postes/i, "supprimer des postes"],
   [/licenci/i, "licenciement"],

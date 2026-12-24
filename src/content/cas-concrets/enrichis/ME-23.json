@@ -46,7 +46,7 @@
   "limites": [
     "Les pertes à l'épluchage ou à la cuisson, non indiquées, font paraître le plat moins cher.",
     "Un tarif fournisseur oublié laisse l'ancien coût affiché, sans signe visible qu'il est périmé.",
-    "Ce calcul porte sur les ingrédients seuls, pas sur le temps de cuisine ni les autres frais."
+    "Le coût recalculé porte sur les ingrédients seuls, pas sur le temps de cuisine ni les autres frais."
   ],
   "questions_longues": [
     {
@@ -62,8 +62,8 @@
       "reponse": "Les pertes à la préparation se notent sur la fiche recette, ingrédient par ingrédient. Indiquez la quantité achetée pour obtenir la portion servie, plutôt que la quantité visible dans l'assiette. Pesez quelques préparations en cuisine pour partir de valeurs réalistes, puis ajustez-les quand la recette change."
     },
     {
-      "question": "Un traiteur peut-il utiliser ce calcul pour ses menus sur devis ?",
-      "reponse": "Oui, un traiteur peut utiliser ce calcul pour ses menus sur devis, à condition d'avoir une fiche par préparation. Le coût des ingrédients est ensuite repris pour le nombre de convives. Il reste à ajouter la main-d'œuvre, le transport et le matériel, qui ne figurent pas dans ce calcul."
+      "question": "Un traiteur peut-il recalculer le coût de ses menus sur devis ?",
+      "reponse": "Oui, un traiteur peut recalculer le coût de ses menus sur devis, à condition d'avoir une fiche par préparation. Le coût des ingrédients est ensuite repris pour le nombre de convives. Il reste à ajouter la main-d'œuvre, le transport et le matériel, qui ne figurent pas dans ce calcul."
     },
     {
       "question": "Par quels plats commencer pour créer les fiches ?",

@@ -35,6 +35,7 @@ function monde(explorees: ReadonlySet<string> = new Set()) {
     debutQuota: vi.fn(async () => null),
     fetchUrl: vi.fn(async () => "ok" as const),
     soumettrePlan: vi.fn(async () => "ok" as const),
+    estTemoin: () => false,
   };
   return { deps, config };
 }

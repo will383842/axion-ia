@@ -34,10 +34,10 @@
         ["Livraison Benali", "Marc", "12 octobre", "En retard"],
         ["Devis Roy", "Nora", "13 octobre", "Aujourd'hui"],
         ["Candidature", "Léa", "16 octobre", "En attente"],
-        ["Lettre d'information", "Personne", "Aucune", "À classer"]
+        ["Lettre d'information", "Non attribué", "Aucune", "À classer"]
       ]
     },
-    "lecture": "Marc reçoit un rappel pour la livraison de M. Benali, attendue la veille. Le responsable voit ce retard et peut confier le message à un autre collègue."
+    "lecture": "Marc reçoit un rappel : la réponse à M. Benali, sur sa livraison, était due la veille. Le responsable voit ce retard et peut confier le message à un autre collègue."
   },
   "prerequis": [
     "Une adresse commune à laquelle l'outil peut accéder.",

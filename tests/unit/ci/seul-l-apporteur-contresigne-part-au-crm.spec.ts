@@ -5,8 +5,9 @@
 //
 // Ce que la garde tient : une liste FERMÉE d'émetteurs (la photo, `crm-sync/reseau-apporteur.ts` ;
 // les déclarations d'entreprise, `crm-sync/reseau-declaration.ts` ; les indicateurs,
-// `crm-sync/reseau-indicateurs.ts`). La photo n'est importée que par le premier, la signature par les
-// trois ; chacun ne lit que les contresignés, et rien d'autre du
+// `crm-sync/reseau-indicateurs.ts` ; les démentis, `crm-sync/reseau-dementi.ts`). La photo n'est
+// importée que par le premier, la signature par les quatre ; chacun ne lit que les contresignés, et
+// rien d'autre du
 // tunnel apporteur ne s'y branche. La garde B2 (`le-dossier-apporteur-ne-part-pas-au-crm`) reste entière.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -16,6 +17,8 @@ const RACINE = process.cwd();
 const EMETTEUR = "src/server/crm-sync/reseau-apporteur.ts";
 const DECLARATION = "src/server/crm-sync/reseau-declaration.ts";
 const INDICATEURS = "src/server/crm-sync/reseau-indicateurs.ts";
+const DEMENTI = "src/server/crm-sync/reseau-dementi.ts";
+const CORPS_DEMENTI = "src/server/crm-sync/corps-dementi.ts";
 const CONTENU = "src/server/crm-sync/instantane-declaration.ts";
 const CONFIG = "src/server/crm-sync/config.ts";
 const PHOTO = "src/server/crm-sync/instantane-apporteur.ts";
@@ -31,6 +34,47 @@ const DEUX_MODULES = importe("(?:instantane-apporteur|reseau-signature)(?:\\.[jt
 const CHEMIN = /reseau-apporteur-synchro/;
 const CHEMIN_DECLARATION = /reseau-apporteur-declaration/;
 const CHEMIN_INDICATEURS = /reseau-apporteur-indicateurs/;
+const CHEMIN_DEMENTI = /reseau-apporteur-dementi/;
+/** Les colonnes de suivi d'un démenti que l'émetteur peut écrire ; jamais celles de la saisie. */
+const SUIVI_DEMENTI = new Set([
+  "emisLe",
+  "dernierEssaiLe",
+  "essais",
+  "dernierCode",
+  "resultat",
+  "acquitteLe",
+  "refuseLe",
+]);
+/** Corps des objets littéraux ouverts par `ouverture`, accolades appariées. */
+function blocs(code: string, ouverture: RegExp): string[] {
+  return [...code.matchAll(ouverture)].map((m) => {
+    const debut = m.index + m[0].length;
+    let fin = debut;
+    for (let profondeur = 1; profondeur > 0 && fin < code.length; fin += 1) {
+      if (code[fin] === "{") profondeur += 1;
+      else if (code[fin] === "}") profondeur -= 1;
+    }
+    return code.slice(debut, fin - 1);
+  });
+}
+/**
+ * Clés écrites par l'émetteur des démentis : les `data` de ses `updateMany`, ce qu'il passe à
+ * `noter`, et les objets étalés dedans. Un étalement de variable rend `...` : illisible, donc refusé.
+ */
+function colonnesEcrites(code: string): string[] {
+  const corps = [
+    ...blocs(code, /\bdata\s*:\s*\{/g),
+    ...blocs(code, /\bnoter\(\s*[\w.]+\s*,\s*\{/g),
+  ];
+  // Clés : `nom:` ou nom abrégé, en tête d'objet ou après une virgule.
+  return corps.flatMap((c) => [
+    ...[...`{${c}}`.matchAll(/[{,]\s*["']?(\w+)["']?\s*(?=[:,}])/g)]
+      .map((m) => m[1]!)
+      .filter((cle) => cle !== "increment"),
+    ...(/\.\.\.\s*[A-Za-z_]/.test(c) ? ["..."] : []),
+  ]);
+}
+const DEMENTI_IMPORTE = importe("corps-dementi(?:\\.[jt]s)?");
 const PHOTO_IMPORTEE = importe("instantane-apporteur(?:\\.[jt]s)?");
 const CONTENU_IMPORTE = importe("instantane-declaration(?:\\.[jt]s)?");
 /** Ce qu'un envoi de déclaration ne lit jamais. */
@@ -117,8 +161,10 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect(tous.filter((f) => DEUX_MODULES.test(lire(f))).sort()).toEqual([
       EMETTEUR,
       DECLARATION,
+      DEMENTI,
       INDICATEURS,
     ]);
+    expect(tous.filter((f) => DEMENTI_IMPORTE.test(lire(f)))).toEqual([DEMENTI]);
     expect(tous.filter((f) => PHOTO_IMPORTEE.test(lire(f)))).toEqual([EMETTEUR]);
     expect(tous.filter((f) => CONTENU_IMPORTE.test(lire(f)))).toEqual([DECLARATION]);
   });
@@ -130,6 +176,9 @@ describe("seul l'apporteur contresigné part au CRM", () => {
       [CONFIG, SIGNATURE].sort(),
     );
     expect(tous.filter((f) => CHEMIN_INDICATEURS.test(lire(f))).sort()).toEqual(
+      [CONFIG, SIGNATURE].sort(),
+    );
+    expect(tous.filter((f) => CHEMIN_DEMENTI.test(lire(f))).sort()).toEqual(
       [CONFIG, SIGNATURE].sort(),
     );
   });
@@ -208,6 +257,41 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect(code.replace(/\s+/g, "")).toContain(
       "crmReseauSynchro.updateMany({where:{apporteurId:id,empreinteIndicateurs:attendue},data:{empreinteIndicateurs:valeur},});",
     );
+  });
+
+  it("les démentis : contresignés seuls, une seule table mise à jour, aucune coordonnée", () => {
+    const code = sansCommentaires(lire(DEMENTI));
+    expect(code).toMatch(SIGNE_NON_NUL);
+    expect(code).toMatch(CLE_NON_NULLE);
+    expect(code).not.toMatch(CLE_LUE);
+    for (const motif of [...INTERDITS, OUTBOX]) expect(code).not.toMatch(motif);
+    for (const f of [DEMENTI, CORPS_DEMENTI])
+      expect(sansCommentaires(lire(f)), f).not.toMatch(JAMAIS_DANS_UNE_DECLARATION);
+    expect(code).not.toMatch(/\.emailOpposition\b|emailHash|personne[A-Z]\w*|decryptPii/);
+    expect(code).not.toMatch(SQL_BRUT);
+    expect(code).not.toMatch(/\.\s*delete(?:Many)?\s*\(/);
+    // Des mises à jour de son suivi, et rien d'autre : ni création, ni autre table.
+    const ecritures = [...code.matchAll(ECRITURE)].map((m) => m[0].replace(/\s+/g, ""));
+    expect(ecritures.length).toBeGreaterThan(0);
+    expect([...new Set(ecritures)]).toEqual([".crmReseauDementi.updateMany("]);
+    // Et seulement les colonnes de suivi : jamais celles de la saisie.
+    const colonnes = new Set(colonnesEcrites(code));
+    expect([...colonnes].sort()).toEqual([...SUIVI_DEMENTI].sort());
+    // Toute écriture passe par un objet littéral (`data` de `noter` compris, une seule fois).
+    expect(code.match(/\bdata\b(?!\s*:\s*\{)/g)).toHaveLength(2);
+    expect(code.match(/\bnoter\((?!\s*[\w.]+\s*,\s*\{)/g)).toHaveLength(1);
+    // Témoins.
+    for (const faute of [
+      "prisma.x.updateMany({ where: {}, data: { confirmeLe: maintenant } })",
+      'noter(pret.id, { resultat: "x", dementiPar: auteur })',
+      "noter(id, { ...(expire ? { saisiLe } : {}) })",
+      'noter(id, { "confirmeLe": null })',
+      "noter(id, { ...saisie })",
+    ])
+      expect(
+        colonnesEcrites(faute).filter((c) => !SUIVI_DEMENTI.has(c)),
+        faute,
+      ).not.toEqual([]);
   });
 
   it("les oppositions ne sont lues que sous une forme exacte", () => {

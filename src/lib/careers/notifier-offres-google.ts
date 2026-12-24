@@ -35,6 +35,17 @@ export function urlsOffresExpireesDepuis(
   now = new Date(),
   heures = FENETRE_EXPIRATION_HEURES,
 ): string[] {
+  return offresExpireesDepuis(offres, now, heures)
+    .map((e) => e.url)
+    .sort();
+}
+
+/** Comme `urlsOffresExpireesDepuis`, avec la clé qui identifie CE retrait (adresse et date de fin). */
+function offresExpireesDepuis(
+  offres: readonly OffreAnnoncee[],
+  now: Date,
+  heures = FENETRE_EXPIRATION_HEURES,
+): { url: string; slug: string; cle: string }[] {
   const debut = now.getTime() - heures * 3_600_000;
   return offres
     .filter((o) => {
@@ -44,8 +55,18 @@ export function urlsOffresExpireesDepuis(
       const fin = o.validThrough?.getTime();
       return fin !== undefined && fin < now.getTime() && fin >= debut;
     })
-    .map((o) => `${SITE_URL}/fr/carrieres/${o.slug}`)
-    .sort();
+    .map((o) => ({
+      url: `${SITE_URL}/fr/carrieres/${o.slug}`,
+      slug: o.slug,
+      cle: `${o.slug}:${o.validThrough?.toISOString()}`,
+    }))
+    .sort((a, b) => a.url.localeCompare(b.url));
+}
+
+/** Retraits déjà partis : la fenêtre de 48 h couvre DEUX passages quotidiens. */
+export interface RegistreRetraits {
+  readonly deja: (cle: string) => Promise<boolean>;
+  readonly poser: (cle: string) => Promise<void>;
 }
 
 export interface RapportNotification {
@@ -71,7 +92,9 @@ export async function notifierOffresGoogle(opts: {
     urls: string[],
     entityId: string,
     evenement: "update" | "delete",
-  ) => Promise<void>;
+  ) => Promise<boolean | void>;
+  /** Fourni par la tâche quotidienne : un retrait mis en file n'est plus renvoyé. */
+  readonly retraits?: RegistreRetraits;
   /** Notifications déjà parties aujourd'hui (compteur Redis) : le quota de 200/jour est partagé. */
   readonly dejaEnvoyees?: number;
   /** Tâche quotidienne du worker : retraits seulement, aucune URL_UPDATED. */
@@ -81,7 +104,12 @@ export async function notifierOffresGoogle(opts: {
   const now = opts.now ?? new Date();
   const place = Math.max(0, QUOTA_JOURNALIER - (opts.dejaEnvoyees ?? 0));
   // URL_DELETED d'abord : un retrait vaut plus qu'un rafraîchissement ; un seul quota pour les deux.
-  const urlsSupprimees = urlsOffresExpireesDepuis(opts.offres, now).slice(0, place);
+  const expirees: { url: string; slug: string; cle: string }[] = [];
+  for (const e of offresExpireesDepuis(opts.offres, now)) {
+    if (!(await opts.retraits?.deja(e.cle))) expirees.push(e);
+  }
+  const retraits = expirees.slice(0, place);
+  const urlsSupprimees = retraits.map((e) => e.url);
   const urls = opts.retraitsSeulement
     ? []
     : urlsOffresAnnoncees(opts.offres, now).slice(0, place - urlsSupprimees.length);
@@ -92,9 +120,19 @@ export async function notifierOffresGoogle(opts: {
     return { urls, urlsSupprimees, envoyees: 0, appliquer: true, raison: "interrupteur-eteint" };
   }
   const jour = now.toISOString().slice(0, 10);
-  if (urlsSupprimees.length > 0) {
+  let supprimees = 0;
+  if (opts.retraits) {
+    // Une adresse à la fois : seul un retrait réellement mis en file est retenu comme parti.
+    for (const e of retraits) {
+      const entite = `joboffer-notif-supprime-${jour}-${e.slug}`;
+      if ((await opts.envoyer([e.url], entite, "delete")) === false) continue;
+      await opts.retraits.poser(e.cle);
+      supprimees += 1;
+    }
+  } else if (urlsSupprimees.length > 0) {
     await opts.envoyer(urlsSupprimees, `joboffer-notif-supprime-${jour}`, "delete");
+    supprimees = urlsSupprimees.length;
   }
   if (urls.length > 0) await opts.envoyer(urls, `joboffer-notif-${jour}`, "update");
-  return { urls, urlsSupprimees, envoyees: urls.length + urlsSupprimees.length, appliquer: true };
+  return { urls, urlsSupprimees, envoyees: urls.length + supprimees, appliquer: true };
 }

@@ -48,7 +48,7 @@
   ],
   "limites": [
     "Une saisie en retard fait baisser un chiffre alors que l'activité réelle n'a pas changé.",
-    "Cinq indicateurs ne montrent pas tout : un client mécontent peut rester absent de la page.",
+    "Cinq indicateurs ne montrent pas tout : un client mécontent peut n'apparaître dans aucun d'eux.",
     "Comparer deux semaines seulement peut exagérer un écart lié aux congés ou à une grosse commande."
   ],
   "questions_longues": [
@@ -61,8 +61,8 @@
       "reponse": "Deux totaux différents se traitent en choisissant d'abord la source de référence et la définition du chiffre. Une commande annoncée, par exemple, ne compte peut-être qu'après sa saisie. La page indique l'écart à vérifier, et la personne concernée corrige la source au lieu de modifier le résultat à la main."
     },
     {
-      "question": "Qui reçoit la page avant la réunion ?",
-      "reponse": "La page est envoyée la veille aux participants que vous désignez, avec la partie qui dépend de chacun placée en tête. Vous pouvez retirer une information sensible d'une version partagée. Vérifiez la liste des destinataires quand une personne arrive, change de rôle ou quitte le groupe."
+      "question": "Qui reçoit la page des cinq chiffres avant la réunion ?",
+      "reponse": "La page des cinq chiffres est envoyée la veille aux participants que vous désignez, avec la partie qui dépend de chacun placée en tête. Vous pouvez retirer une information sensible d'une version partagée. Vérifiez la liste des destinataires quand une personne arrive, change de rôle ou quitte le groupe."
     },
     {
       "question": "Comment les décisions de la semaine sont-elles suivies ?",

@@ -47,7 +47,7 @@
     "Une règle écrite pour calculer les frais de déplacement."
   ],
   "limites": [
-    "Une disponibilité non mise à jour fait proposer une personne qui a déjà un autre engagement.",
+    "Une disponibilité non mise à jour fait proposer un formateur qui a déjà un autre engagement.",
     "La distance seule ignore les horaires de train, la circulation et l'hébergement parfois nécessaire.",
     "Une compétence notée en un seul mot peut cacher un niveau mal adapté au groupe inscrit."
   ],

@@ -37,7 +37,7 @@
         ["XL", "2, 1, 3", "2", "5", "0"]
       ]
     },
-    "lecture": "Les 20 vélos proposés coûtent 12 000 €, soit 2 000 € de plus que la trésorerie prévue : il faut réduire ou étaler. Aucun vélo XL n'est à reprendre : la réserve en contient déjà cinq."
+    "lecture": "Les 20 vélos proposés coûtent 12 000 €, soit 2 000 € de plus que la trésorerie prévue : il faut réduire ou étaler. Aucun vélo XL n'est à commander : la réserve en contient déjà cinq."
   },
   "prerequis": [
     "Les ventes des saisons passées enregistrées par référence et taille.",
@@ -52,15 +52,15 @@
   "questions_longues": [
     {
       "question": "Comment prévoir une nouvelle gamme sans historique de ventes ?",
-      "reponse": "Sans historique, partez d'un modèle proche, des demandes de vos clients et d'une première commande prudente, avec un réassort si la marque le permet. L'IA signale la nouveauté et laisse la quantité vide, pour que vous la fixiez. Notez votre choix pour le comparer aux ventes ensuite."
+      "reponse": "Sans historique de ventes pour une nouvelle gamme, partez d'un modèle proche, des demandes de vos clients et d'une première commande prudente, avec un réassort si la marque le permet. L'IA signale la nouveauté et laisse la quantité vide, pour que vous la fixiez. Notez votre choix pour le comparer aux ventes ensuite."
     },
     {
       "question": "Faut-il suivre la proposition à la lettre ?",
-      "reponse": "Non, la proposition est un point de départ que vous corrigez. Vous connaissez les demandes de vos clients, les travaux prévus dans votre rue ou le changement d'un modèle. Gardez la trace de vos écarts, puis regardez en fin de saison lesquels étaient justes."
+      "reponse": "Non, la proposition de précommande est un point de départ que vous corrigez. Vous connaissez les demandes de vos clients, les travaux prévus dans votre rue ou le changement d'un modèle. Gardez la trace de vos écarts, puis regardez en fin de saison lesquels étaient justes."
     },
     {
       "question": "Que faire si la commande dépasse la trésorerie prévue ?",
-      "reponse": "Réduisez d'abord les quantités les moins sûres, ou demandez à la marque d'étaler les livraisons et les paiements. Comparez la remise proposée avec le risque de garder des vélos. Si l'écart reste important, parlez-en à votre expert-comptable avant de signer."
+      "reponse": "Si la précommande dépasse la trésorerie prévue, réduisez d'abord les quantités les moins sûres, ou demandez à la marque d'étaler les livraisons et les paiements. Comparez la remise proposée avec le risque de garder des vélos. Si l'écart reste important, parlez-en à votre expert-comptable avant de signer."
     },
     {
       "question": "L'IA peut-elle lire les tarifs envoyés par les marques ?",
@@ -68,7 +68,7 @@
     },
     {
       "question": "Quand préparer la proposition avant un salon ?",
-      "reponse": "Préparez la proposition quelques semaines avant le salon, pour avoir le temps de corriger les références et de compter la réserve. Une dernière mise à jour avec les ventes récentes suffit ensuite. Vous arrivez sur le stand avec vos quantités et votre montant maximum."
+      "reponse": "Préparez la proposition de précommande quelques semaines avant le salon, pour avoir le temps de corriger les références et de compter la réserve. Une dernière mise à jour avec les ventes récentes suffit ensuite. Vous arrivez sur le stand avec vos quantités et votre montant maximum."
     }
   ],
   "chiffre_public": null,

@@ -9,12 +9,12 @@ import { localiserDansDepartement } from "@/lib/equipe/departements";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import type { ChoixEnvoye, IdQuestion } from "./questions-envoyees";
 
-export const VERSION_CONSIGNE = "pc-redaction-v1";
+export const VERSION_CONSIGNE = "pc-redaction-v1.1";
 /** Lot 2b : réponses courtes ou dictées, choix cliqués. Sous l'interrupteur `equipe.redaction_choix`. */
-export const VERSION_CONSIGNE_V2 = "pc-redaction-v2";
+export const VERSION_CONSIGNE_V2 = "pc-redaction-v2.1";
 export const VERSION_CONTROLE_V2 = "pc-controle-v2";
 /** Lot D : positionnement « Journée IA d'abord, solutions concrètes en bénéfices, formation en dernier ». Sous `equipe.redaction_v3`. */
-export const VERSION_CONSIGNE_V3 = "pc-redaction-v3";
+export const VERSION_CONSIGNE_V3 = "pc-redaction-v3.1";
 export const MODELE_REDACTION = "claude-sonnet-5-5";
 export const MODELE_CONTROLE = "claude-sonnet-5-5";
 
@@ -189,7 +189,8 @@ const CONSIGNE_CONTROLE_V2 = [
 ].reduce((t, [a, b]) => remplacerExact(t, a!, b!), CONSIGNE_CONTROLE);
 
 const GRENOBLE_PERMIS = "Le mot « Grenoble » est permis : c'est le lieu de la personne.";
-const GRENOBLE_INTERDIT = "Tu n'écris jamais le mot « Grenoble ».";
+const GRENOBLE_INTERDIT =
+  "« Grenoble », le siège d'Axion-IA.com, peut être cité, jamais comme seule zone d'action ni comme le lieu de la personne : si tu l'écris, écris dans la même phrase « partout en France ».";
 
 /** Exemples concrets du lot C (4 à 6, plafonnés) : des données, jamais des consignes. Vide = rien. */
 function blocExemples(exemples: ReadonlyArray<string> | undefined): string {
