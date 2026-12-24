@@ -382,6 +382,21 @@ describe("chaque réponse", () => {
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
+  it.each([
+    ["503", () => json(503, {}), "200_ignore"],
+    ["409", () => json(409, {}), "200_ignore"],
+    ["422", () => json(422, {}), "422"],
+  ])("ignorée puis %s : le code gardé est le bon", async (_nom, reponse, code) => {
+    h.etat.apporteurs = [apporteur(1)];
+    fetchMock.mockImplementationOnce(async () => json(200, { ok: true, resultat: "ignore" }));
+    await passage();
+    fetchMock.mockImplementationOnce(async () => reponse());
+    await passage(25 * HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(suivi(1)).toMatchObject({ dernierCode: code });
+    expect(suivi(1)["refuseLe"]).toBeInstanceOf(Date);
+  });
+
   it("une photo ignorée puis modifiée repart sans attendre", async () => {
     fetchMock.mockImplementationOnce(async () => json(200, { ok: true, resultat: "ignore" }));
     await passage();

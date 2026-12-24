@@ -257,6 +257,10 @@ on:
           - "BING_RELEVE_ELARGI_ENABLED"
           - "ACTUALITES_PART_PROPRE_ENABLED"
           - "SEO_VALIDER_CORRECTION_ENABLED"
+          # K10 : 301 validées à l'écran, lues par le proxy du SITE : cible « site ». ÉTEINT par défaut.
+          - "SEO_REDIRECTIONS_ENABLED"
+          # O8 : essai « articles explorés, non indexés », lu par la console du SITE. ÉTEINT par défaut.
+          - "SEO_EXPLOREES_ENABLED"
           - "SEO_FICHE_EQUIPE4_ENABLED"
           - "SEO_PLANS_DECOUPAGE_ENABLED"
           - "OG_ARTICLE_CARTE_ENABLED"
@@ -345,6 +349,8 @@ on:
           # Valeurs : true | false. ÉTEINTS par défaut. Certains changent le site public : lire R37 avant.
           - "SEO_CORRECTEUR_ENABLED"
           - "SEO_VERIFICATEUR_ENABLED"
+          # Registre des recettes éprouvées (R37) : cible « worker ». true | false. ÉTEINT par défaut.
+          - "SEO_REGISTRE_RECETTES_ENABLED"
           - "INDEXATION_STAGNANT_ALERT_ENABLED"
           - "SEO_ECRAN_IMAGES_ENABLED"
           - "IDENTITE_SANS_DATE_CREATION_ENABLED"
@@ -537,6 +543,12 @@ jobs:
           if [ "$CLE" = "SEO_VALIDER_CORRECTION_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
+          if [ "$CLE" = "SEO_REDIRECTIONS_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SEO_EXPLOREES_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
           if [ "$CLE" = "SEO_FICHE_EQUIPE4_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
@@ -607,7 +619,7 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # G2-6, lot 2 : cible imposée par l'application qui lit l'interrupteur.
-          if [[ "$CLE" =~ ^(SEO_VERIFICATEUR_ENABLED|INDEXATION_STAGNANT_ALERT_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+          if [[ "$CLE" =~ ^(SEO_VERIFICATEUR_ENABLED|SEO_REGISTRE_RECETTES_ENABLED|INDEXATION_STAGNANT_ALERT_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [[ "$CLE" =~ ^(SEO_CORRECTEUR_ENABLED|SEO_ECRAN_IMAGES_ENABLED|SEO_ARTICLES_VILLE_ENABLED|SITEMAP_LASTMOD_REEL_ENABLED)$ ]] && [ "$CIBLE" != "site" ]; then

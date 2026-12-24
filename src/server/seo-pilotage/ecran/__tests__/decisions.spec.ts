@@ -106,6 +106,8 @@ describe("lireDecisions : journal K10-auto", () => {
     const appliquees = l.seoModification.findMany.mock.calls[1]![0] as {
       where: Record<string, unknown>;
     };
-    expect(appliquees.where["cibleType"]).toEqual({ not: "plan_du_site" });
+    expect(appliquees.where["cibleType"]).toEqual({
+      notIn: ["plan_du_site", "redirection_301"],
+    });
   });
 });

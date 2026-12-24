@@ -23,6 +23,14 @@ vi.mock("@/server/actions/content-gen/pilotage-corrections-indexation", () => ({
   validerCorrectionIndexation: vi.fn(),
   ecarterCorrectionIndexation: vi.fn(),
 }));
+vi.mock("@/server/actions/content-gen/pilotage-explorees", () => ({
+  arreterEssaiExplorees: vi.fn(),
+  demarrerEssaiExplorees: vi.fn(),
+  ecarterExploree: vi.fn(),
+  fusionnerExploree: vi.fn(),
+  marquerExploreeEnrichie: vi.fn(),
+  reecrireExploree: vi.fn(),
+}));
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},

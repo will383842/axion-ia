@@ -89,6 +89,8 @@ describe("déclenchement", () => {
     const m = monter();
     await lireDisjoncteur(m.deps);
     expect(m.prisma.seoModification.findMany.mock.calls[0]![0]).toMatchObject({
+      // Sans ces colonnes, le regroupement par correction ne se ferait jamais en base réelle.
+      select: { mesureApres: true, cibleType: true, prNumero: true, recette: true },
       where: {
         AND: [
           { mesureApres: { path: ["final"], equals: true } },
@@ -108,6 +110,40 @@ describe("déclenchement", () => {
       expect((await lireDisjoncteur(monter({ nuisibles: [nuisible(1, r)] }).deps)).declenche).toBe(
         false,
       );
+  });
+
+  it("registre des recettes : une correction ratée compte UNE fois, deux corrections arrêtent", async () => {
+    const page = (prNumero: number | null, recette: string | null, retour = "a_revenir") => ({
+      ...nuisible(1, retour),
+      cibleType: "page_corrigee",
+      prNumero,
+      recette,
+    });
+    const lire = async (nuisibles: unknown[]) => lireDisjoncteur(monter({ nuisibles }).deps);
+    const A = page(5001, "absente_du_plan");
+    expect(await lire([A, A, A])).toEqual({ declenche: false });
+    const arret = { declenche: true, raison: "nuisibles" };
+    // Autre PR, autre cause, autre type : une seconde perte, donc l'arrêt.
+    expect(await lire([A, page(5002, "absente_du_plan")])).toEqual(arret);
+    expect(await lire([A, page(5001, "page_orpheline")])).toEqual(arret);
+    expect(await lire([A, A, nuisible(1)])).toEqual(arret);
+    // Correction inconnue : chaque ligne compte.
+    expect(await lire([page(null, "absente_du_plan"), page(null, "absente_du_plan")])).toEqual(
+      arret,
+    );
+    expect(await lire([page(5001, null), page(5001, null)])).toEqual(arret);
+    // Un retour raté arrête toujours, même au sein d'une seule correction.
+    expect(await lire([A, page(5001, "absente_du_plan", "erreur")])).toEqual({
+      declenche: true,
+      raison: "retour_rate",
+    });
+  });
+
+  it("les autres types ne sont jamais regroupés, même avec la même PR et la même recette", async () => {
+    for (const cibleType of ["article", "page_statique", "redirection_301", "pr", undefined]) {
+      const l = { ...nuisible(1), cibleType, prNumero: 5001, recette: "absente_du_plan" };
+      expect((await lireDisjoncteur(monter({ nuisibles: [l, l] }).deps)).declenche).toBe(true);
+    }
   });
 
   it("dépense au plafond : rien ; au-delà, sur le jour, la semaine ou le mois : arrêt", async () => {
