@@ -104,7 +104,15 @@ async function lireJson(
     return { ok: false, motif: "le service n'a pas répondu" };
   }
   if (r.status === 404) return { ok: false, motif: "source introuvable" };
-  if (r.status === 403 || r.status === 429) return { ok: false, motif: "quota de lecture épuisé" };
+  // GitHub rend 403 pour un quota épuisé COMME pour un droit manquant : ses en-têtes les séparent.
+  const quota =
+    r.status === 429 ||
+    (r.status === 403 &&
+      (r.headers.get("x-ratelimit-remaining") === "0" || r.headers.has("retry-after")));
+  if (quota) return { ok: false, motif: "quota de lecture épuisé" };
+  if (r.status === 401 || r.status === 403) {
+    return { ok: false, motif: "accès refusé par le service (jeton ou droits à vérifier)" };
+  }
   if (!r.ok) return { ok: false, motif: `réponse HTTP ${String(r.status)}` };
   try {
     return { ok: true, corps: (await r.json()) as unknown };
