@@ -53,6 +53,10 @@ export const CONFORME_RECENT_JOURS = 60;
 export const PART_MAX_CONFORME = 0.1;
 /** « Vue récemment » dans Search Analytics. */
 export const VU_RECENT_JOURS = 28;
+/** Une adresse en échec passe en fin de liste pendant ce nombre de jours, puis reprend son rang. */
+export const ECHEC_RECENT_JOURS = 30;
+/** Redis : adresse → date (ms) de son dernier échec d'inspection. */
+export const CLE_ECHECS_HORS_LISTE = "gsc:inspection:hors-liste:echecs";
 
 export function inspectionHorsListeActive(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -94,11 +98,12 @@ function tourniquet(liste: readonly CandidatHorsListe[]): CandidatHorsListe[] {
   return sortie;
 }
 
-/** Choisit au plus `taille` adresses, dans l'ordre d'inspection. PUR. */
+/** Choisit au plus `taille` adresses, dans l'ordre d'inspection. `echecs` : adresse → dernier échec (ms). PUR. */
 export function choisirHorsListe(
   candidats: readonly CandidatHorsListe[],
   maintenant: Date,
   taille: number,
+  echecs: ReadonlyMap<string, number> = new Map(),
 ): CandidatHorsListe[] {
   const limite = Math.floor(taille);
   if (!(limite > 0)) return [];
@@ -107,12 +112,17 @@ export function choisirHorsListe(
   const palier1: CandidatHorsListe[] = [];
   const palier2: CandidatHorsListe[] = [];
   const palier3: CandidatHorsListe[] = [];
+  // Sans ce palier, cinq adresses toujours refusées reviendraient en tête chaque jour et arrêteraient
+  // la tâche (« erreurs_de_suite ») pour toujours. Même règle que la rotation (`marquerVue`).
+  const enEchec: CandidatHorsListe[] = [];
+  const depuisEchec = maintenant.getTime() - ECHEC_RECENT_JOURS * JOUR_MS;
   for (const c of nonSuivies) {
-    if (c.etatAttendu === "a_classer" && c.inspecteLe === null) palier1.push(c);
+    if ((echecs.get(c.adresse) ?? -Infinity) >= depuisEchec) enEchec.push(c);
+    else if (c.etatAttendu === "a_classer" && c.inspecteLe === null) palier1.push(c);
     else if (c.vuGscPerfLe !== null && c.vuGscPerfLe.getTime() >= depuisVu) palier2.push(c);
     else palier3.push(c);
   }
-  const ordre = [palier1, palier2, palier3].flatMap((p) =>
+  const ordre = [palier1, palier2, palier3, enEchec].flatMap((p) =>
     tourniquet([...p].sort(plusAncienneDabord)),
   );
   const plafondConforme = Math.max(1, Math.floor(limite * PART_MAX_CONFORME));
@@ -139,9 +149,31 @@ export function choisirHorsListe(
   return sortie;
 }
 
+/** Mémoire des échecs. Best-effort : une panne ici ne casse jamais le passage. */
+export interface MemoireEchecs {
+  lire(): Promise<ReadonlyMap<string, number>>;
+  noter(adresse: string, quand: Date): Promise<void>;
+}
+
+export function memoireEchecsRedis(redis: {
+  hgetall(cle: string): Promise<Record<string, string>>;
+  hset(cle: string, champ: string, valeur: string): Promise<unknown>;
+}): MemoireEchecs {
+  return {
+    lire: async () =>
+      new Map(
+        Object.entries(await redis.hgetall(CLE_ECHECS_HORS_LISTE)).map(([a, t]) => [a, Number(t)]),
+      ),
+    noter: async (adresse, quand) => {
+      await redis.hset(CLE_ECHECS_HORS_LISTE, adresse, String(quand.getTime()));
+    },
+  };
+}
+
 export interface DepsHorsListe {
   readonly prisma: Pick<PrismaClient, "seoUrlConnue" | "gscInspection"> & PrismaEnrichis;
   readonly magasinQuota: MagasinQuota;
+  readonly echecs?: MemoireEchecs;
   readonly inspecter: (url: string) => Promise<ResultatInspection>;
   readonly attendre: (ms: number) => Promise<void>;
   readonly maintenant?: () => Date;
@@ -205,7 +237,8 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
     ]);
     const cheminsSuivis = new Set(suivies.map((s) => s.chemin));
     const candidats = lues.filter((c) => !cheminsSuivis.has(c.chemin));
-    const choisies = choisirHorsListe(candidats, maintenant(), QUOTA_PAR_USAGE.hors_liste);
+    const echecs = await deps.echecs?.lire().catch(() => undefined);
+    const choisies = choisirHorsListe(candidats, maintenant(), QUOTA_PAR_USAGE.hors_liste, echecs);
 
     let deSuite = 0;
     let premier = true;
@@ -224,6 +257,7 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
         if (r.etat === "quota") return fin("quota_google");
         if (r.etat === "identifiants_absents") return fin("identifiants_absents");
         bilan.echecs++;
+        await deps.echecs?.noter(c.adresse, maintenant()).catch(() => undefined);
         if (++deSuite >= ERREURS_DE_SUITE_MAX) return fin("erreurs_de_suite");
         continue;
       }

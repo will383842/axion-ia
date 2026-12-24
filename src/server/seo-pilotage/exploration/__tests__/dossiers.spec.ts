@@ -221,6 +221,24 @@ describe("tâche", () => {
     expect(ecrit).toContain("(console-admin)");
   });
 
+  it.each([
+    ["tronquées (plafond de lignes)", 10_000, "tronquées"],
+    ["vides", 0, "aucun passage"],
+  ])("réponses %s sur 7 jours : saut anormal, relevé et suivi gardés", async (_nom, n, motif) => {
+    const { upsert, prisma } = prismaMock();
+    const g = groupe("66.249.66.1", "/fr/blog/a", 200, 1);
+    const r = await tacheExplorationDossiers({
+      prisma,
+      env: { ...ENV_OK, EXPLORATION_DOSSIERS_ENABLED: "true" },
+      fetchFn: (async () => rep(Array.from({ length: n }, () => g))) as never,
+      maintenant: NOW,
+      dns: dnsVrai,
+    });
+    expect(r).toMatchObject({ issue: "saute", anormal: true });
+    expect(JSON.stringify(r)).toContain(motif);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
   it("n'écrit jamais dans robots.ts", () => {
     const dir = join(process.cwd(), "src/server/seo-pilotage/exploration");
     for (const f of [
