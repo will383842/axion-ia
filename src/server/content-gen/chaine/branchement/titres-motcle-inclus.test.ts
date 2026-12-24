@@ -14,27 +14,8 @@ import { motsSignificatifs } from "../roles/structure-hn";
  */
 const EXCEPTIONS: ReadonlyArray<{ couple: readonly [string, string]; motif: string }> = [
   {
-    couple: ["N06", "C345"],
-    motif: "compte rendu de réunion en général / de réunion de chantier (secteur BTP)",
-  },
-  {
-    couple: ["N06", "C003"],
-    motif: "N06 traite les erreurs à éviter (angle erreurs) ; C003 la rédaction avec l'IA",
-  },
-  {
-    couple: ["N19", "C322"],
-    motif:
-      "N19 : erreurs de déclaration de TVA avant envoi ; C322 : déclarations URSSAF assistées par l'IA",
-  },
-  { couple: ["N54", "C448"], motif: "N54 répond à un appel à projets ; C448 en fait la veille" },
-  {
     couple: ["N85", "C017"],
     motif: "N85 : réagir à une fuite de données ; C017 : fuite via ChatGPT",
-  },
-  {
-    couple: ["N94", "C428"],
-    motif:
-      "N94 : pièces d'une déclaration de sinistre ; C428 : sinistres d'une flotte de véhicules",
   },
   {
     couple: ["N99", "C209"],
