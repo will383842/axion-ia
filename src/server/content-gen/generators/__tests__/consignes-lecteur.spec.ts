@@ -1,5 +1,6 @@
 /**
- * AUD-L16 : les consignes des anciens générateurs d'articles servent d'abord le lecteur.
+ * AUD-L16 et L16b : les consignes des anciens générateurs d'articles et de la phase 8 servent
+ * d'abord le lecteur.
  * On lit les prompts RÉELLEMENT envoyés (fournisseur et base de connaissances simulés).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -12,6 +13,8 @@ import { blogFromKeywordsGenerator } from "../blog-from-keywords";
 import { blogFromTitleGenerator } from "../blog-from-title";
 import { comparisonGenerator } from "../comparison";
 import { guidePilierGenerator } from "../guide-pilier";
+import { CONFIGS_PHASE8_POUR_TEST, V7_PHASE8_CONTENT_TYPE_SLUGS } from "../v7-phase8-generators";
+import { runV7Phase8Pipeline } from "../v7-phase8-shared";
 import {
   CONSIGNE_IA_PAS_TOUJOURS,
   CONSIGNE_LECTEUR_DABORD,
@@ -94,4 +97,36 @@ describe.each([
       }
     }
   });
+});
+
+describe("phase 8 (AUD-L16b)", () => {
+  it("couvre les 12 générateurs", () => {
+    expect(V7_PHASE8_CONTENT_TYPE_SLUGS).toHaveLength(12);
+  });
+
+  it.each(V7_PHASE8_CONTENT_TYPE_SLUGS)(
+    "%s : la consigne envoyée porte les trois phrases et plus les anciennes formules",
+    async (contentType) => {
+      await runV7Phase8Pipeline(
+        {
+          jobId: "job-test",
+          contentType,
+          targetSearchIntent: "informational",
+          targetAudienceSize: "PME",
+          primaryKeyword: "automatisation comptable",
+        } as unknown as GeneratorBaseInput,
+        CONFIGS_PHASE8_POUR_TEST[contentType]!,
+      ).catch(() => undefined);
+      const requetes = routerGenerate.mock.calls.map(
+        ([r]) => r as { systemPrompt: string; userPrompt: string },
+      );
+      expect(requetes.length).toBeGreaterThanOrEqual(1);
+      for (const r of requetes) {
+        for (const phrase of COMMUNES) expect(r.systemPrompt.split(phrase)).toHaveLength(2);
+        const envoye = `${r.systemPrompt}\n${r.userPrompt}`;
+        expect(envoye).not.toMatch(/centric/i);
+        expect(envoye).not.toMatch(/position 1\b(?!\/)/i);
+      }
+    },
+  );
 });

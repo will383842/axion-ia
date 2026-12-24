@@ -115,7 +115,8 @@ interface FormulaireReservationProps {
   readonly debutIso: string;
   /** Libellé lisible du créneau, déjà formaté par la page. */
   readonly creneauLisible: string;
-  readonly dureeMinutes: number;
+  /** Absente : rien n'est écrit (appel public, jamais de durée). */
+  readonly dureeMinutes?: number | undefined;
   readonly questions: readonly QuestionEventType[];
   /** Erreurs de la tentative précédente, vides au premier affichage. */
   readonly erreurs?: Erreurs;
@@ -446,7 +447,7 @@ export function FormulaireReservation({
         </p>
         <p className="text-fg-soft mt-1.5 flex items-center gap-1.5 text-sm font-medium">
           <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {dureeMinutes} minutes · heure de Paris
+          {dureeMinutes ? `${dureeMinutes} minutes · ` : ""}heure de Paris
         </p>
       </div>
 

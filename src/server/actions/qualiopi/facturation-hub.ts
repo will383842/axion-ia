@@ -62,6 +62,7 @@ import { resoudreDestinataireRelance } from "@/server/qualiopi/financements/rela
 import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import { enqueueEmail } from "@/server/queue/queues";
 import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
+import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
@@ -515,7 +516,9 @@ export async function genererAvoirAction(
 const EnregistrerPaiementSchema = z.object({
   factureId: z.string().uuid(),
   montantCents: z.number().int().positive(),
-  paidAt: z.coerce.date(),
+  // `z.coerce` change `null` en 1970 : le plancher le refuse, comme une date vide. Le plafond
+  // écarte les années à 5 chiffres, que la comparaison de jours (des chaînes) laisserait passer.
+  paidAt: z.coerce.date().min(new Date("2020-01-01")).max(new Date("9999-12-31T00:00:00Z")),
   mode: z.enum(["manual_wire", "manual_check", "manual_cash"]),
   reference: z.string().max(120).optional(),
   notes: z.string().max(2000).optional(),
@@ -540,6 +543,11 @@ export async function enregistrerPaiementFactureAction(
   const parsed = EnregistrerPaiementSchema.safeParse(rawInput);
   if (!parsed.success) return { error: "Entrée invalide." };
   const input = parsed.data;
+  // Comparaison en JOURS de Paris : un paiement d'aujourd'hui reste accepté quelle que soit
+  // l'heure portée par la saisie (et le jour UTC peut encore être la veille).
+  if (dayKeyInParis(input.paidAt) > dayKeyInParis(new Date())) {
+    return { error: "La date de paiement ne peut pas être dans le futur." };
+  }
 
   try {
     const result = await enregistrerPaiementFacture({
@@ -1209,7 +1217,10 @@ export async function envoyerRelanceAction(
   const contactFiche = facture.client?.contactEmail?.trim().toLowerCase();
   const salueContact =
     debiteur.qualite === "entreprise" && !!contactFiche && to.toLowerCase() === contactFiche;
-  const nomSurFacture = facture.destinataireNom?.trim();
+  // Un repli (« À compléter »…) n'est pas un nom : la relance ne le redit pas.
+  const nomImprime = facture.destinataireNom?.trim();
+  const nomSurFacture =
+    nomImprime && !estNomDeFactureProvisoire(nomImprime) ? nomImprime : undefined;
 
   const { enqueued, garePourValidation = false } = await enqueueEmail(
     "qualiopi-relance-impayee",

@@ -14,7 +14,12 @@ import { selectExternalLinks } from "@/data/external-links/helpers";
 import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
 import { sujetPorteSurFormation } from "@/data/external-links/hors-sujet-formation";
 import type { ExternalLink, ExternalLinkAuthority } from "@/data/external-links/types";
-import { extraitDe, hydraterSiPerime, sourcesAvecExtraitActif } from "./extraits-sources";
+import {
+  avertirSiAucuneSourceLue,
+  extraitDe,
+  hydraterSiPerime,
+  sourcesAvecExtraitActif,
+} from "./extraits-sources";
 
 // Réglage allumé : le cache des extraits se remplit dès le chargement du module.
 if (sourcesAvecExtraitActif(process.env)) hydraterSiPerime();
@@ -126,13 +131,13 @@ export function injectExternalLinks(
   const subject = sujetDepuisEntree(input);
   // Réglage allumé : les liens sans extrait valide sont exclus, la sélection prend des sources lues.
   const avecExtrait = sourcesAvecExtraitActif(process.env);
-  if (avecExtrait) hydraterSiPerime();
-  const excludeIds = avecExtrait
-    ? [
-        ...(opts.excludeIds ?? []),
-        ...ALL_EXTERNAL_LINKS.filter((l) => !extraitDe(l.id)).map((l) => l.id),
-      ]
-    : opts.excludeIds;
+  let excludeIds = opts.excludeIds;
+  if (avecExtrait) {
+    hydraterSiPerime();
+    const nonLues = ALL_EXTERNAL_LINKS.filter((l) => !extraitDe(l.id)).map((l) => l.id);
+    avertirSiAucuneSourceLue(ALL_EXTERNAL_LINKS.length - nonLues.length);
+    excludeIds = [...(opts.excludeIds ?? []), ...nonLues];
+  }
   const links = selectExternalLinks({
     count: opts.count ?? 4,
     minAuthority: opts.minAuthority ?? 4,

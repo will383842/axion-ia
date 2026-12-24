@@ -59,7 +59,7 @@ describe("public/ sans certification ni financement", () => {
   });
 
   it("les anciennes adresses redirigent au lieu de répondre 404", () => {
-    const config = readFileSync(path.join(RACINE, "next.config.ts"), "utf8");
+    const config = readFileSync(path.join(RACINE, "src/lib/redirections/regles-next.ts"), "utf8");
     expect(config).toMatch(/source: "\/catalogue\/index\.html",\s*destination: "\/fr\/formations"/);
     expect(config).toMatch(
       /source: "\/imprimes\/devenir-apporteur-d-affaires-axion-ia\.pdf",\s*destination: "\/fr\/apporteur-affaires"/,

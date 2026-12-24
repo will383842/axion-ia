@@ -20,7 +20,11 @@ export async function lireApparencesBrutes(
       orderBy: { jour: "asc" },
     });
     return lignes.map((l) => ({ ...l, jour: enJour(l.jour) }));
-  } catch {
+  } catch (err) {
+    // Jamais un silence sans trace : l'alerte et l'écran s'en remettent à ce `null`.
+    console.warn(
+      `[apparences-gsc] archive illisible : ${err instanceof Error ? err.name : "erreur"}`,
+    );
     return null;
   }
 }

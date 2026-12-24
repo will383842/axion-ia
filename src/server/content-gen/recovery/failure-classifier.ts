@@ -83,6 +83,8 @@ const TRANSIENT_PATTERNS: ReadonlyArray<RegExp> = [
 const PERMANENT_PATTERNS: ReadonlyArray<RegExp> = [
   // R1 — `DelaiJobDepasseError` : son message cite `CONTENT_GEN_JOB_TIMEOUT_MS`
   // (donc « timeout »). Relancer un job qui a épuisé son délai repaie tout.
+  // C20 — coût d'un seul appel au-delà de sa limite : le même appel serait refusé à l'identique.
+  /plafond_appel/,
   /d[ée]lai maximal/i,
   /CONTENT_GEN_JOB_TIMEOUT_MS/,
   /aucun output valide/i,

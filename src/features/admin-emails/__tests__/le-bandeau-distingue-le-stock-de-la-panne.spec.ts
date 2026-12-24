@@ -21,6 +21,7 @@
  * garde faible.
  */
 
+import { GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL as ENDORMIS } from "@/server/qualiopi/financements/sommeil";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const d = vi.hoisted(() => ({
@@ -39,7 +40,9 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { resumerEchecsRenvoyables } from "../query";
+import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import { peutEtreReprise, resumerEchecsRenvoyables } from "../query";
+import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 
 const T = new Date("2026-09-17T08:40:00.000Z");
 
@@ -129,5 +132,67 @@ describe("resumerEchecsRenvoyables — le stock et la panne ne sont pas la même
 
     expect(r.sansJob).toBe(4);
     expect(r.total).toBe(0);
+  });
+});
+
+describe("le nombre annoncé ne compte que ce qui repart", () => {
+  it("les gabarits en sommeil sont écartés de la lecture du stock", async () => {
+    vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "false");
+    d.findMany.mockResolvedValue([]);
+    d.findFirst.mockResolvedValue(null);
+
+    await resumerEchecsRenvoyables(T);
+
+    const where = (d.findMany.mock.calls[0]?.[0] as { where: { template?: unknown } }).where;
+    expect(where.template).toEqual({
+      notIn: [...ENDORMIS],
+    });
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("peutEtreReprise — le bouton « Reprendre l'envoi »", () => {
+  const ligne = {
+    status: "pending",
+    jobId: "j",
+    error: "535",
+    attempts: 1,
+    dueAt: new Date(T.getTime() - 16 * 60_000),
+  };
+
+  it("seulement une ligne « en attente » après un échec, depuis plus de 15 minutes", () => {
+    expect(peutEtreReprise(ligne, T.getTime())).toBe(true);
+    for (const autre of [
+      { status: "failed" },
+      { jobId: null },
+      { attempts: 0 },
+      { dueAt: null },
+      { dueAt: new Date(T.getTime() - 60_000) },
+    ]) {
+      expect(peutEtreReprise({ ...ligne, ...autre }, T.getTime())).toBe(false);
+    }
+  });
+
+  it("ligne réservée puis coupée, motif vide : le bouton reste", () => {
+    expect(peutEtreReprise({ ...ligne, error: null }, T.getTime())).toBe(true);
+  });
+
+  it("issue inconnue : pas de bouton", () => {
+    const error = `${PREFIXE_ISSUE_INCONNUE}Envoi interrompu`;
+    expect(peutEtreReprise({ ...ligne, error }, T.getTime())).toBe(false);
+  });
+
+  it.each([
+    "Timeout",
+    "Connection closed unexpectedly",
+    "Envoi trop long : durée maximale dépassée | renvoi : Job purgé de la file.",
+  ])("ancien motif douteux « %s » : pas de bouton", (error) => {
+    expect(peutEtreReprise({ ...ligne, error }, T.getTime())).toBe(false);
+  });
+
+  it("lien de signature refusé : pas de bouton", () => {
+    expect(peutEtreReprise({ ...ligne, error: MOTIF_LIEN_REFUSE_AU_RENDU }, T.getTime())).toBe(
+      false,
+    );
   });
 });

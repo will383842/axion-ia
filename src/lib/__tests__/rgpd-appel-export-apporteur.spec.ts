@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({ journal: vi.fn(), fiche: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseauSiret: { findUnique: async () => null },
+    crmReseauSynchro: { findUnique: async () => null },
     apporteurReseau: { findUnique: h.fiche },
     apporteurBlocageDeclaration: { findMany: async () => [] },
     apporteurIndisponibilite: { findMany: async () => [] },

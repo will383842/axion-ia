@@ -297,14 +297,20 @@ code serveur, 29 fichiers, aucune route nouvelle.
 
 **Pourquoi** : GitHub ne déclenche presque plus les `schedule` du dépôt (4 passages planifiés constatés sur ~490 attendus en une journée) ; le cron seul ne mettait plus rien en ligne. Le déclencheur `push` sur `main` est donc le déclencheur principal ; le cron reste un filet.
 
-**Durée** : code en ligne ≈ 23 min après la fusion ; ~45 min pour le workflow entier (Lighthouse, préchauffage et IndexNow suivent, sans rien bloquer depuis le commit 01eb748).
+**Durée** : code en ligne ≈ 23 min après la fusion (Lighthouse, préchauffage et IndexNow suivent sans rien bloquer). Depuis le 2026-12-22, le build du lot suivant tourne pendant la mise en ligne du lot en cours.
 
-**Règles de Will, tenues par le job `precheck`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts`) :
+**Règles de Will, tenues par `precheck` puis par l'étape `garde` du job `deploy`** (verrouillées par `tests/unit/ci/deploiement-a-heures-fixes.spec.ts` et `garde-avant-mise-en-ligne.spec.ts`) :
 
-- **Pas une mise en ligne par fusion** : un seul déploiement à la fois. Si un run PLUS ANCIEN est en cours ou en file (hors run dont le job `deploy` du site est terminé), le run de la fusion est SAUTÉ en quelques secondes. Un build en cours n'est **jamais tué** (le groupe `build-*` annule, mais `precheck` empêche tout chevauchement ; pas de `concurrency` au niveau du workflow, qui tiendrait le groupe pendant Lighthouse).
-- **Aucune fusion perdue** : le job `relance` (dès que le job `deploy` du site est terminé ; le worker n'est plus attendu depuis le 2026-12-16 : la construction du passage N+1 chevauche le worker N, et les jobs `deploy` et `deploy_worker` partagent le groupe `deploy-coolify` avec `queue: max`, jamais deux POST en même temps) relance un passage (`gh workflow run`, `relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé. Un seul passage en attente, toujours le plus récent : `main` est linéaire, il emporte tout le lot.
+- **Un seul POST Coolify à la fois** : `deploy` et `deploy_worker` partagent le groupe `deploy-coolify` (`queue: max`, jamais annulé). Un passage planifié ou une relance est SAUTÉ si un run plus ancien est en cours (hors run dont le job `deploy` du site est terminé). Une fusion (`push`) passe : son build tourne pendant la mise en ligne en cours, son job `deploy` attend.
+- **Un build en cours n'est jamais tué** : groupe `build-*` avec `cancel-in-progress: false`, sans `queue: max` (seul le dernier build ARRIVÉ en attente dans le groupe est gardé). Le lancement manuel a son groupe (suffixe `-manuel`) : une fusion ne l'évince pas.
+- **`latest` n'est posé qu'à l'étape `garde`**, jamais au build. Cette étape, en série, lit la prod, saute le lot si elle sert déjà ce commit ou un plus récent, contrôle les migrations, puis retague `latest` sur `sha-<7 car>`. Lot sauté : pas de POST, de purge, de `warm`, d'`indexnow` ni de worker. `content-gen-seed.yml` part quand même (il lit la conclusion du job `deploy`) : sans effet nuisible, les seeds sont rejouables.
+- **Aucune fusion perdue** : le job `relance` relance un passage (`relance=true`, mêmes contrôles) si `main` a avancé depuis le commit déployé (pas après un retour arrière forcé).
+- **Version en ligne illisible** (`/fr` puis `/api/healthz`, 3 tours) : `push` et `relance` ÉCHOUENT au lieu de sauter la garde « une seule migration » ; le passage planifié est sauté ; sauf une fusion arrivée pendant un autre run : le build part et `garde` tranche. Ce refus ne condamne pas le commit : le passage planifié suivant le rejoue dès que le site répond ; 3 reprises au plus par commit. Déblocage immédiat (site vraiment en panne) : lancement manuel (sur demande de Will).
 - Sauté aussi si la prod sert déjà `main`, ou si un passage (planifié ou à la fusion) a déjà échoué sur ce SHA.
-- **Une seule migration par mise en ligne** : si plus d'un dossier `prisma/migrations/*` est nouveau entre la prod et le commit, `precheck` ÉCHOUE avec un message (run rouge, build sauté, alerte Telegram). Choix : échec net plutôt que « déployer jusqu'à la première migration », qui exigerait de construire un commit intermédiaire. Une migration par lot. Déblocage : fusionner par lots d'une migration, ou lancement manuel `gh workflow run deploy-coolify.yml` (sur demande de Will ; il ne passe par aucun contrôle).
+- **Une seule migration par mise en ligne** : au-delà d'un dossier `prisma/migrations/*` nouveau entre la prod et le commit, échec avec alerte Telegram (à `precheck`, ou à `garde` si un run était en cours). Déblocage : fusionner par lots d'une migration, ou lancement manuel.
+- **Lancement manuel** (`gh workflow run deploy-coolify.yml`, sur demande de Will) : passe `precheck` et la garde des migrations. Site en panne (en-tête `x-axion-build-sha` absent) ou comparaison GitHub illisible : il part quand même, et le résumé du run dit que les migrations ne sont pas contrôlées (les lancements automatiques, eux, échouent). Sur le commit déjà servi, il redéploie. Sur un commit plus ancien que la prod, il est sauté, sauf `-f forcer=true`.
+- **Retour arrière forcé** (`forcer`) : le site seul. Le schéma ne recule pas, le worker est reconstruit depuis la tête de `main`, et le prochain passage automatique remet `main` en ligne : corriger ou annuler le commit sur `main` sans attendre. Deux procédures : par le workflow (`docs/runbooks/R10-coolify-deploy-fail.md`, « Rollback ») ou par le script, sans reconstruction (`docs/runbooks/retour-arriere-mise-en-ligne.md`).
+- **Worker** : si un lot plus récent est déjà en ligne, le worker de l'ancien lot n'est pas redéployé (le message Telegram le dit) ; un contrat app↔worker doit tolérer deux versions sur deux lots.
 
 Conséquences : fusionner à toute heure ; la mise en ligne part dès que la précédente est finie. Tout ce qui précède sur la famine et les créneaux fixes décrit les anciens régimes ; la durée du build (47-56 min en septembre, 17-24 min le 2026-10-17) et la fenêtre app/worker restent vraies à partir du lancement.
 
@@ -314,8 +320,9 @@ Conséquences : fusionner à toute heure ; la mise en ligne part dès que la pr�
 2. **Job `build`** (⚠️ **17-24 min mesurés le 2026-10-17** ; 47-56 min en septembre — voir ci-dessus) :
    - Free disk space agressif (~75 GB free)
    - `docker build axionia/Dockerfile` avec build-args stubs
-   - `docker push ghcr.io/will383842/axion-ia:{latest,sha-XXXXXXX,main}`
+   - `docker push ghcr.io/will383842/axion-ia:{sha-XXXXXXX,main}` (jamais `latest`)
 3. **Job `deploy`** (~30s à 28 min selon layers diff) :
+   - étape `garde` (prod, migrations), puis `latest` retagué sur l'image du commit
    - POST Coolify `/api/v1/deploy`
    - Coolify build `Dockerfile.coolify-pull` (`FROM ghcr.io/...:latest`)
    - `docker pull` layers manquantes
@@ -427,6 +434,11 @@ La charge d'un nouveau nom de gabarit doit aussi satisfaire le gabarit de repli 
 n'est faite, et un repli qui reçoit une charge incompatible rend des champs vides ou échoue après
 5 tentatives. Un job reporté apparaît « bloqué en file » dans l'alarme de santé des e-mails pendant
 la fenêtre de mise en ligne : c'est attendu.
+
+### Retour arrière du site, sur demande (R15)
+
+`scripts/ops/retour-arriere.sh <SHA>` (essai à blanc ; `--appliquer` pour agir), procédure :
+`docs/runbooks/retour-arriere-mise-en-ligne.md`. Refuse si une migration sépare les deux versions.
 
 ### ⛔ Worker d'e-mails : jamais de retour arrière sous la PR #2057 (réponses écrites à la main)
 

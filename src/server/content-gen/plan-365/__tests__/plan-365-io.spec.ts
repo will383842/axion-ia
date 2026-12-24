@@ -18,6 +18,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { creerPortsPlan365, prendreVerrouJourPlan365 } from "../plan-365-io";
+import { ErreurSujetIsole } from "../erreur-sujet";
 import type { SujetPlan365 } from "../types";
 
 const S: SujetPlan365 = {
@@ -73,6 +74,20 @@ describe("plan365 io", () => {
   it("une autre erreur Prisma remonte", async () => {
     createMock.mockRejectedValue(new Error("db"));
     await expect(creerPortsPlan365({ add: vi.fn() } as never).enfiler(S)).rejects.toThrow("db");
+  });
+
+  it("C20 : création en échec = erreur du seul sujet ; panne de la file = erreur du tick", async () => {
+    createMock.mockRejectedValueOnce(new Error("db"));
+    await expect(creerPortsPlan365({ add: vi.fn() } as never).enfiler(S)).rejects.toBeInstanceOf(
+      ErreurSujetIsole,
+    );
+    createMock.mockResolvedValueOnce({ id: "job43" });
+    const add = vi.fn().mockRejectedValue(new Error("redis"));
+    const err = await creerPortsPlan365({ add } as never)
+      .enfiler(S)
+      .catch((e: unknown) => e);
+    expect((err as Error).message).toBe("redis");
+    expect(err).not.toBeInstanceOf(ErreurSujetIsole);
   });
 
   it("file indisponible → lève, aucune ligne écrite", async () => {

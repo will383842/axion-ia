@@ -159,7 +159,7 @@ export async function marquerRemisEnMainPropreAction(input: {
         // Un courriel de ce devis attend déjà dans la corbeille : le remettre en main propre
         // le laisserait partir ensuite. Validez-le ou refusez-le d'abord.
         // « À valider » ET « approuvé » (en cours d'envoi) : dans les deux cas l'e-mail peut partir.
-        const dejaGare = await emailDevisEnAttente(tx, devisId);
+        const dejaGare = await emailDevisEnAttente(tx, devisId, { envoiSeul: true });
         if (dejaGare) {
           throw new RemiseRefusee(
             "Un e-mail de ce devis attend dans « E-mails à valider » ou est en cours d'envoi. S'il est encore à valider, approuvez-le ou refusez-le ; s'il est en cours d'envoi, patientez quelques minutes puis rechargez la page ; si rien ne change au bout d'une heure, voyez la page « E-mails envoyés » de la console. Le devis n'a pas été marqué remis en main propre.",

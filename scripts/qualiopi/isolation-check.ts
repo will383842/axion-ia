@@ -146,6 +146,10 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Ventes du réseau vers le CRM (23/12/2026) — les factures d'essai ne doivent jamais partir : le filtre
+  // `FACTURE_HORS_ESSAI` est la règle unique du domaine, la recopier ici la ferait diverger.
+  // N'importe que ce module (`essai/perimetre`). Nommé seul.
+  "src/server/crm-sync/ventes-reseau.ts",
   // Refonte 2027, lot P0 (17/12/2026) : route admin de SPÉCIMENS des PDF charte v2 (filigrane SPÉCIMEN,
   // données fictives, jamais émis). Elle rend les gabarits du domaine pour les montrer à Williams ; même
   // rôle que l'aperçu admin des devis. N'importe que ce module. Nommée seule.
@@ -901,6 +905,21 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    fiche message ci-dessus ; le recopier hors domaine créerait une seconde vérité sur « cette personne
   //    est-elle déjà client ? ». N'importe que ce module du domaine. Nommé seul.
   "src/app/[locale]/(admin)/[adminPrefix]/contacts/personne/[empreinte]/page.tsx",
+  // Relance de devis (B3) : ce test d'intégration appelle la VRAIE `approuverEmailAction` contre un vrai
+  // Postgres, car le verrou de ligne est une propriété de la vraie base (comme ses voisins
+  // `envoi-concurrent-un-seul-envoye`, `versions-concurrentes`, `signature-version-remplacee`). Nommé seul.
+  "tests/integration/devis/relance-version-remplacee.spec.ts",
+  // E-mails en sommeil côté console (#4642) : liste, renvoi et état des gabarits lisent la seule
+  // liste de `financements/sommeil` pour ne pas annoncer « actif » ni renvoyer un e-mail coupé ;
+  // la recopier créerait une seconde vérité. Leurs tests font de même. Nommés seuls.
+  "src/features/admin-emails/query.ts",
+  "src/server/email/apercu/catalogue.ts",
+  "src/server/email/apercu/catalogue.spec.ts",
+  "src/server/email/apercu/__tests__/etat-des-gabarits.spec.ts",
+  "src/lib/email/templates/aucun-gabarit-orphelin.spec.ts",
+  "src/features/admin-emails/__tests__/le-bandeau-distingue-le-stock-de-la-panne.spec.ts",
+  "src/features/admin-emails/__tests__/renvoyer-les-echecs-en-lot.spec.ts",
+  "src/features/admin-emails/__tests__/renvoyer-un-echec.spec.ts",
 ]);
 
 /**

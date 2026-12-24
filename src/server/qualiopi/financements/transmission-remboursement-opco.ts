@@ -20,6 +20,7 @@
  * Service PUR de toute garde ou journal : appelé par l'encaissement.
  */
 
+import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import { prisma } from "@/lib/prisma";
 import { documentPdfKey } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -92,6 +93,10 @@ export async function preparerTransmissionRemboursementOpco(
     "fr",
     {
       clientNom: f.client?.contactNom ?? f.client?.raisonSociale ?? f.destinataireNom,
+      // Le gabarit salue d'après cette clé, jamais d'après `clientNom`.
+      ...(f.client !== null
+        ? cleSalutation({ ...f.client, clientNom: f.client.raisonSociale ?? "" })
+        : {}),
       numero: f.numero,
       montantLabel: `${eur(f.montantTtcCents ?? f.montantHtCents)} TTC`,
       ...(f.paidAt !== null ? { payeeLe: dateFr(f.paidAt) } : {}),

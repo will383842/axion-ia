@@ -36,6 +36,7 @@ import {
 } from "@/server/equipe/publier";
 import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
+import { preparerRefusNouveau } from "@/server/equipe/examen/refus";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
 import { informationDemandesDe } from "@/features/apporteurs-reseau/avenant-page/information";
@@ -451,6 +452,9 @@ export async function creerCollaborateur(
   }
 }
 
+/** Levée dans la transaction d'enregistrement pour l'annuler. */
+class EnregistrementRefuse extends Error {}
+
 export async function modifierCollaborateur(
   id: unknown,
   entree: unknown,
@@ -601,6 +605,9 @@ export async function modifierCollaborateur(
       ];
       for (const [nom, avant, apres] of compare) if (avant !== apres) touches.push(nom);
 
+      // Page en ligne : l'état des protections AVANT l'écriture, pour ne refuser que ce qu'elle ajoute.
+      const refusNouveau =
+        actuel.status === "publie" ? await preparerRefusNouveau(actuel.id, tx) : null;
       const ecrit = await tx.teamMember.updateMany({
         where: { id: actuel.id, status: actuel.status, updatedAt: actuel.updatedAt },
         data: {
@@ -624,6 +631,12 @@ export async function modifierCollaborateur(
       });
       if (ecrit.count !== 1) {
         return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
+      }
+      // Page en ligne : mêmes protections qu'à la mise en ligne, jugées sur la fiche telle qu'elle serait
+      // enregistrée. Un refus annule la transaction entière.
+      if (refusNouveau) {
+        const refus = await refusNouveau();
+        if (refus) throw new EnregistrementRefuse(refus);
       }
       // Adresse d'une page provisoire changée à la main : si l'ancienne a été en ligne, elle garde son renvoi 307
       // vers le contact (jamais une redirection permanente vers la nouvelle adresse, jamais de 404).
@@ -702,6 +715,12 @@ export async function modifierCollaborateur(
     }
     return res;
   } catch (e) {
+    if (e instanceof EnregistrementRefuse) {
+      return {
+        ok: false,
+        erreur: `Rien n'a été enregistré. ${e.message.replace("puis validez", "puis enregistrez")}`,
+      };
+    }
     if (estConflitUnique(e))
       return { ok: false, erreur: "Ce slug est déjà pris.", champs: { slug: "Déjà pris" } };
     throw e;

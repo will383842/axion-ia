@@ -134,7 +134,7 @@ describe("construireAujourdhui", () => {
         },
         { cle: "hote", dernier: { quand: "2026-12-01T05:00:00.000Z", issue: "fait", motif: null } },
         {
-          cle: "sondes",
+          cle: "exploration-dossiers",
           dernier: { quand: "2026-11-24T05:00:00.000Z", issue: "fait", motif: null },
         },
         {
@@ -159,8 +159,8 @@ describe("construireAujourdhui", () => {
       phrase: "Éteinte : elle ne tourne pas.",
     });
     expect(par("exploration")).toMatchObject({ etat: "fait" });
-    // Sondes hebdomadaires : un vieux passage n'est pas un arrêt.
-    expect(par("sondes")).toMatchObject({ etat: "fait" });
+    // Tâche hebdomadaire : un vieux passage n'est pas un arrêt.
+    expect(par("exploration-dossiers")).toMatchObject({ etat: "fait" });
     // Sans trace : « inconnu », jamais « éteinte ».
     expect(par("purge")).toMatchObject({ etat: "inconnu" });
   });
@@ -225,5 +225,31 @@ describe("passagesDepuisTravaux", () => {
     expect(r.find((x) => x.cle === "recalcul")?.dernier?.issue).toBe("echec");
     expect(r.find((x) => x.cle === "x")).toBeUndefined();
     expect(r.find((x) => x.cle === "sondes")).toBeUndefined();
+  });
+});
+
+describe("P-mesure-2 : cadence des apparences affichée", () => {
+  const ligne = (e: EntreeAujourdhui) => {
+    const v = construireAujourdhui(e);
+    if (v.taches.etat !== "ok") throw new Error("tâches attendues");
+    return v.taches.lignes.find((l) => l.cle === "apparences-gsc")!;
+  };
+  it("chaque mardi sans l'archive, chaque jour avec", () => {
+    expect(ligne(sain).cadence).toBe("chaque mardi");
+    expect(ligne({ ...sain, apparencesQuotidiennes: true }).cadence).toBe("chaque jour");
+  });
+  it("avec l'archive, un arrêt de plusieurs jours est signalé", () => {
+    const e: EntreeAujourdhui = {
+      ...sain,
+      taches: [
+        {
+          cle: "apparences-gsc",
+          dernier: { quand: "2026-11-28T07:27:00.000Z", issue: "fait", motif: null },
+        },
+      ],
+    };
+    const ids = (x: EntreeAujourdhui) => construireAujourdhui(x).problemes.map((p) => p.id);
+    expect(ids(e)).not.toContain("arret-apparences-gsc");
+    expect(ids({ ...e, apparencesQuotidiennes: true })).toContain("arret-apparences-gsc");
   });
 });

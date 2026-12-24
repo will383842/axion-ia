@@ -299,3 +299,94 @@ export async function lireIndexNowJours(
     return null;
   }
 }
+
+/* ───────────────────────── Relevé Bing quotidien (P-bing-5) ───────────────────────── */
+
+export interface LigneMotifLue {
+  readonly date: Date;
+  readonly motif: string;
+  readonly nombre: number;
+}
+
+export interface ReleveBingEcran {
+  readonly etat: "ok" | "vide";
+  readonly dernierReleve: string | null;
+  readonly perime: boolean;
+  /** Valeurs du dernier relevé ; une clé absente = non lue (jamais 0). */
+  readonly dernier: Readonly<Record<string, number>>;
+  /** Liens entrants : jours relevés, du plus ancien au plus récent. */
+  readonly liens: ReadonlyArray<{ readonly jour: string; readonly nombre: number }>;
+  /** Dernier relevé des liens trop ancien (relevé élargi arrêté). */
+  readonly liensPerimes?: boolean;
+  /** Plus grand quota restant du jour relevé sur 14 jours ; `null` = aucun. */
+  readonly quotaVuMax?: number | null;
+}
+
+export const JOURS_RELEVE_BING = 90;
+
+export function construireReleveBing(
+  lignes: ReadonlyArray<LigneMotifLue>,
+  maintenant: Date,
+): ReleveBingEcran {
+  // `cle_refusee` n'est pas une lecture : elle ne date rien et ne rend rien frais.
+  const jours = lignes
+    .filter((l) => l.motif !== "cle_refusee")
+    .map((l) => jourIso(l.date.getTime()))
+    .sort();
+  const dernierReleve = jours[jours.length - 1] ?? null;
+  const dernier: Record<string, number> = {};
+  for (const l of lignes) {
+    if (jourIso(l.date.getTime()) === dernierReleve) dernier[l.motif] = l.nombre;
+  }
+  // L'état de la clé vaut s'il est récent et pas plus vieux que la dernière lecture.
+  const ancien = (j: string) =>
+    debutJour(jourIso(maintenant.getTime())) - debutJour(j) > PEREMPTION_ROBOTS_JOURS * MS_JOUR;
+  delete dernier["cle_refusee"];
+  const cle = lignes
+    .filter((l) => l.motif === "cle_refusee")
+    .sort((a, b) => b.date.getTime() - a.date.getTime())[0];
+  if (cle) {
+    const j = jourIso(cle.date.getTime());
+    if (!ancien(j) && (dernierReleve === null || j >= dernierReleve)) {
+      dernier["cle_refusee"] = cle.nombre;
+    }
+  }
+  const liens = lignes
+    .filter((l) => l.motif === "liens_entrants")
+    .map((l) => ({ jour: jourIso(l.date.getTime()), nombre: l.nombre }))
+    .sort((a, b) => a.jour.localeCompare(b.jour));
+  const depuisQuota = jourIso(maintenant.getTime() - 14 * MS_JOUR);
+  const quotas = lignes
+    .filter((l) => l.motif === "quota_soumission_jour" && jourIso(l.date.getTime()) > depuisQuota)
+    .map((l) => l.nombre);
+  const dernierLien = liens[liens.length - 1]?.jour;
+  return {
+    etat: dernierReleve === null ? "vide" : "ok",
+    dernierReleve,
+    perime: dernierReleve === null || ancien(dernierReleve),
+    dernier,
+    liens,
+    liensPerimes: dernierLien !== undefined && ancien(dernierLien),
+    quotaVuMax: quotas.length > 0 ? Math.max(...quotas) : null,
+  };
+}
+
+export async function lireReleveBing(
+  prisma: { readonly seoMotifJour: { findMany(a: never): Promise<unknown[]> } },
+  maintenant: Date,
+): Promise<ReleveBingEcran | null> {
+  try {
+    const lignes = (await prisma.seoMotifJour.findMany({
+      where: {
+        source: "bing_releve",
+        date: { gte: new Date(maintenant.getTime() - JOURS_RELEVE_BING * MS_JOUR) },
+      },
+      select: { date: true, motif: true, nombre: true },
+      orderBy: { date: "desc" },
+      take: LIMITE_LIGNES,
+    } as never)) as LigneMotifLue[];
+    return construireReleveBing(lignes, maintenant);
+  } catch {
+    return null;
+  }
+}

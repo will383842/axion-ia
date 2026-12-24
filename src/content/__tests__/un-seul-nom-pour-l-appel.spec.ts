@@ -1,4 +1,5 @@
-// Garde « un seul nom pour l'appel » (lot V1-19, chantier GEO) : « Diagnostic IA, 45 min ».
+// Garde « un seul nom pour l'appel » (lot V1-19, chantier GEO).
+// Décision du 21/12/2026 (LIBELLE-DIAG) : le public lit « un échange », sans durée ; « Diagnostic IA » reste interne.
 //
 // Le rendez-vous gratuit qui ouvre toute relation s'appelle « Diagnostic IA » PARTOUT où le
 // public le lit : boutons, FAQ, JSON-LD, e-mails de réservation, chatbot. « Score » reste réservé
@@ -92,7 +93,7 @@ describe("V1-19 — un seul nom pour l'appel : « Diagnostic IA, 45 min »", () 
 
   it("la source unique et la réservation portent le nom", () => {
     expect(OFFRE_JOURNEE_IA.rendezVous.nom).toBe(NOM);
-    expect(TYPES_RESERVABLES.diagnostic.nom).toBe(NOM);
+    expect(TYPES_RESERVABLES.diagnostic.nom).toBe("Premier échange");
     expect(MICRO_TEXTE_RDV).not.toMatch(/Diagnostic IA/);
     expect(DUREE_RDV_COURTE).toBe("45 min");
   });

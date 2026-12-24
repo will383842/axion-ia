@@ -521,7 +521,7 @@ export async function sendDevisAction(
         }
         // (e) Un courriel de ce devis attend déjà dans la corbeille : pas de doublon.
         // « À valider » ET « approuvé » (en cours d'envoi) : dans les deux cas un e-mail attend.
-        const dejaGare = await emailDevisEnAttente(tx, devisId);
+        const dejaGare = await emailDevisEnAttente(tx, devisId, { envoiSeul: true });
         if (dejaGare) throw new EnvoiRefuse(MSG_DEJA_GARE, "deja_gare");
 
         // Objet et message du fondateur relus ICI, avant tout effet externe (PDF, jeton, courriel).
@@ -1193,7 +1193,7 @@ export async function declineDevisAction(id: string): Promise<ActionResult<{ id:
   });
   if (!lu) return { error: "Devis introuvable" };
   // Un e-mail d'envoi de ce devis attend : même consigne que pour la modification.
-  if (await emailDevisEnAttente(prisma, idParsed.data)) {
+  if (await emailDevisEnAttente(prisma, idParsed.data, { envoiSeul: true })) {
     return { error: MSG_EMAIL_EN_ATTENTE_MODIF };
   }
   if (signatureClientDuDevis(lu).clientASigne) {

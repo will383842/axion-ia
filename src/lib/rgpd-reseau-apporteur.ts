@@ -31,6 +31,27 @@ export interface PreuveSignatureExport {
   readonly declarations: readonly string[];
 }
 
+export interface FicheCrmProExport {
+  /**
+   * « recue » : le CRM a la fiche (accusé de réception, ou envoi ignoré parce qu'il l'a déjà ; `recueLe`
+   * reste alors nul sans accusé). « envoi_tente » : aucune réponse favorable, il a pu recevoir quand même.
+   */
+  readonly etat: "recue" | "envoi_tente";
+  readonly recueLe: Date | null;
+  readonly dernierEnvoiLe: Date | null;
+  /** Les informations transmises (les six clés de `crm-sync/instantane-apporteur.ts`). */
+  readonly donnees: readonly string[];
+}
+
+const DONNEES_TRANSMISES_AU_CRM: readonly string[] = [
+  "référence",
+  "type (particulier ou société)",
+  "statut du contrat (actif ou terminé)",
+  "date de signature du contrat",
+  "date de fin du contrat",
+  "date d'émission de l'envoi",
+];
+
 export interface ExportReseauApporteur {
   readonly apporteur: null | {
     readonly prenom: string;
@@ -52,6 +73,8 @@ export interface ExportReseauApporteur {
     readonly rappelAvantFinOffre: boolean;
     readonly signeLe: Date | null;
     readonly contresigneLe: Date | null;
+    /** Sa fiche dans le CRM ; absent tant qu'aucun envoi n'a été tenté. */
+    readonly ficheCrmPro?: FicheCrmProExport;
     readonly pieces: ReadonlyArray<{
       readonly type: string;
       readonly statut: string;
@@ -193,6 +216,30 @@ export interface ExportReseauApporteur {
     /** Date du contact déclarée par l'apporteur (formulaire de déclaration). */
     readonly contactLe: Date | null;
   }>;
+}
+
+/**
+ * La ligne de suivi est écrite AVANT l'appel au CRM : sa seule présence vaut envoi tenté. L'interrupteur
+ * d'envoi n'est pas regardé : éteint après usage, le CRM garde la fiche.
+ */
+async function ficheCrmProDe(apporteurId: string): Promise<FicheCrmProExport | null> {
+  const ligne = await Promise.resolve(
+    prisma.crmReseauSynchro.findUnique({
+      where: { apporteurId },
+      select: { acquitteLe: true, emisLe: true, dernierEssaiLe: true, dernierCode: true },
+    }),
+  ).catch((e: unknown) => {
+    if (estTableAbsente(e)) return null; // table pas encore migrée (fenêtre app/worker)
+    throw e;
+  });
+  if (!ligne) return null;
+  return {
+    // « 200_ignore » : le CRM a répondu qu'il gardait sa fiche, sans appliquer cet envoi.
+    etat: ligne.acquitteLe || ligne.dernierCode === "200_ignore" ? "recue" : "envoi_tente",
+    recueLe: ligne.acquitteLe,
+    dernierEnvoiLe: ligne.dernierEssaiLe ?? ligne.emisLe,
+    donnees: DONNEES_TRANSMISES_AU_CRM,
+  };
 }
 
 /** La preuve de signature, SANS le texte du contrat ni les valeurs d'identité qu'il contient. */
@@ -516,6 +563,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : null;
+  const ficheCrmPro = a ? await ficheCrmProDe(a.id) : null;
   return {
     pageBrouillon: brouillon
       ? {
@@ -594,6 +642,7 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
           rappelAvantFinOffre: await rappelGardeActif(a.id),
           signeLe: a.signeParApporteurAt,
           contresigneLe: a.signeParSocieteAt,
+          ...(ficheCrmPro ? { ficheCrmPro } : {}),
           pieces: pieces.map((p) => ({ type: p.type, statut: p.statut, deposeeLe: p.deposeeAt })),
           messagesRecus: messages.map((m) => ({
             recuLe: m.receivedAt,

@@ -644,3 +644,19 @@ export async function alertReportsMax(
     // best-effort
   }
 }
+
+/**
+ * G2-4 : une actualité reprend trop de sa source. Elle part en relecture, rien n'est publié.
+ */
+export async function alertActualiteRecopiee(jobId: string, libelle: string): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⚠️ ACTUALITÉ RECOPIÉE]* ${libelle}. Retenue en relecture.\n` +
+        `→ ${adminUrl(`/jobs/${jobId}`)}`,
+    });
+  } catch {
+    // best-effort
+  }
+}

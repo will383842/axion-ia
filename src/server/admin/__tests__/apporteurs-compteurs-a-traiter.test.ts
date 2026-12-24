@@ -10,9 +10,13 @@ const etat = vi.hoisted(() => ({
 /** Évalue un `where` simple (égalités) sur une liste : sert de « liste filtrée ». */
 function correspond(ligne: Record<string, unknown>, where: Record<string, unknown>): boolean {
   return Object.entries(where).every(([k, v]) =>
-    v !== null && typeof v === "object"
-      ? correspond(ligne[k] as Record<string, unknown>, v as Record<string, unknown>)
-      : ligne[k] === v,
+    k === "OR"
+      ? (v as Array<Record<string, unknown>>).some((w) => correspond(ligne, w))
+      : v !== null && typeof v === "object" && "not" in v
+        ? ligne[k] !== v.not
+        : v !== null && typeof v === "object"
+          ? correspond(ligne[k] as Record<string, unknown>, v as Record<string, unknown>)
+          : ligne[k] === v,
   );
 }
 function filtrer<T extends Record<string, unknown>>(lignes: T[], where: Record<string, unknown>) {
@@ -93,6 +97,18 @@ describe("compteursATraiter : chaque compte égale sa liste filtrée", () => {
     expect(c["pages-web-a-valider"].compte).toBe(1);
     expect(c["photos-a-valider"].compte).toBe(1);
     expect(c["demandes-non-rappelees"].compte).toBe(3);
+  });
+
+  it("AU27 A4 : une photo « à refaire » reste dans la file (brouillon compris), pas une fiche retirée", async () => {
+    etat.membres = [
+      { status: "brouillon", photoEtat: "a_refaire", erasureRequestedAt: null },
+      { status: "retire", photoEtat: "a_refaire", erasureRequestedAt: null },
+      { status: "brouillon", photoEtat: "a_refaire", erasureRequestedAt: new Date() },
+      { status: "brouillon", photoEtat: "validee", erasureRequestedAt: null },
+    ];
+    const c = await compteursATraiter(MAINTENANT);
+    expect(c["photos-a-valider"].compte).toBe(1);
+    expect(filtrer(etat.membres, WHERE_PHOTOS_A_VALIDER)).toEqual([etat.membres[0]]);
   });
 
   it("un apporteur effacé n'est compté dans aucune file de commissions", async () => {

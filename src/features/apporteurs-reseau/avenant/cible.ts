@@ -6,7 +6,9 @@
  *   · en vigueur antérieure à 2.8 → avenant n° 1 (version 2.8), comme aujourd'hui ;
  *   · en vigueur 2.8 ou 2.9 (y compris signé 2.6 puis passé en 2.8 par l'avenant n° 1), interrupteur
  *     `APPORTEURS_CONTRAT_2_11` allumé → avenant n° 2 (version 2.11) ;
- *   · sinon (2.10, 2.11 ou plus, ou interrupteur éteint pour une 2.8/2.9) → rien.
+ *   · en vigueur 2.11 (signée, ou par l'avenant n° 2), interrupteur `APPORTEURS_CONTRAT_2_12` allumé → avenant
+ *     n° 3 (version 2.12) ;
+ *   · sinon (2.10, 2.12 ou plus, ou interrupteur éteint) → rien.
  *
  * `VERSION_AVENANT_CIBLE` (« 2.8 ») n'est pas modifié : c'est la cible de l'avenant n° 1. La `versionDepart` écrite
  * sur la ligne est la version EN VIGUEUR rendue ici.
@@ -17,17 +19,25 @@
 import { avenantEnVigueur, versionNormalisee } from "../regle-attribution";
 import { VERSION_AVENANT_CIBLE } from "./console-texte";
 import { VERSION_AVENANT_CIBLE_2_11, VERSIONS_SIGNEES_AVENANT_2_11 } from "./texte-avenant-2-11";
+import { VERSION_AVENANT_CIBLE_2_12, VERSIONS_SIGNEES_AVENANT_2_12 } from "./texte-avenant-2-12";
 
 export type AvenantAProposer =
-  { numero: 1; versionCible: "2.8" } | { numero: 2; versionCible: "2.11" };
+  | { numero: 1; versionCible: "2.8" }
+  | { numero: 2; versionCible: "2.11" }
+  | { numero: 3; versionCible: "2.12" };
 
 export const AVENANT_N1: AvenantAProposer = { numero: 1, versionCible: "2.8" };
 export const AVENANT_N2: AvenantAProposer = { numero: 2, versionCible: "2.11" };
+export const AVENANT_N3: AvenantAProposer = { numero: 3, versionCible: "2.12" };
 
-/** Le numéro d'avenant (1 ou 2) d'une version cible lue en base ; `null` pour toute autre valeur. */
-export function numeroAvenantDe(versionCible: unknown): 1 | 2 | null {
+/**
+ * Le numéro d'avenant de la série de la Société (1, 2 ou 3) d'une version cible lue en base ; `null` pour toute autre
+ * valeur. ⚠️ Le titre se déduit de `versionCible`, jamais de `ApporteurAvenant.numero` (rang par personne).
+ */
+export function numeroAvenantDe(versionCible: unknown): 1 | 2 | 3 | null {
   if (versionCible === VERSION_AVENANT_CIBLE) return 1;
   if (versionCible === VERSION_AVENANT_CIBLE_2_11) return 2;
+  if (versionCible === VERSION_AVENANT_CIBLE_2_12) return 3;
   return null;
 }
 
@@ -62,9 +72,11 @@ export function versionEnVigueur(
 export function avenantPourVersion(
   enVigueur: string | null,
   contrat2_11Allume: boolean,
+  contrat2_12Allume = false,
 ): AvenantAProposer | null {
   if (enVigueur === null) return null;
   if (plusRecente(VERSION_AVENANT_CIBLE, enVigueur)) return AVENANT_N1;
   if (contrat2_11Allume && VERSIONS_SIGNEES_AVENANT_2_11.includes(enVigueur)) return AVENANT_N2;
+  if (contrat2_12Allume && VERSIONS_SIGNEES_AVENANT_2_12.includes(enVigueur)) return AVENANT_N3;
   return null;
 }

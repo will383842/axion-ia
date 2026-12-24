@@ -24,7 +24,18 @@ import {
 import { leverBlocageAdresse } from "@/server/email/rebond-dur";
 import { emailsQueue } from "@/server/queue/queues";
 import { verdictAvantEnvoi, type MotifRetenue } from "@/server/email/suppression";
-import { PLAFOND_RENVOI_LOT, FENETRE_RENVOI_JOURS } from "./query";
+import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
+import {
+  PLAFOND_RENVOI_LOT,
+  FENETRE_RENVOI_JOURS,
+  DELAI_REPRISE_MS,
+  horsSommeil,
+  horsLienRefuse,
+  estLienRefuse,
+  peutEtreReprise,
+} from "./query";
+import { codeDuMotif } from "./motif-trace";
+import { estMotifIssueDouteuse, horsIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 
 /** Dire POURQUOI un message n'est pas reparti, en français, à l'écran. */
 const LIBELLE_RETENUE: Readonly<Record<MotifRetenue, string>> = {
@@ -38,23 +49,53 @@ const LIBELLE_RETENUE: Readonly<Record<MotifRetenue, string>> = {
   ecarte_effacement: "écarté de tout envoi (demande d'effacement)",
 };
 
+const MESSAGE_LIEN_REFUSE =
+  "Cet e-mail ne se renvoie pas d'ici : son lien de signature serait mort. Renvoyez le devis depuis sa fiche.";
+
+const MESSAGE_ISSUE_INCONNUE =
+  "Issue inconnue : ce message est peut-être déjà arrivé, il n'est pas renvoyé. Vérifiez auprès du destinataire.";
+
 const schema = z.object({ id: z.string().uuid() });
 
 export type ResultatRenvoi = { ok: true; jobId: string } | { ok: false; error: string };
 
 export async function renvoyerEmailAction(input: { id: string }): Promise<ResultatRenvoi> {
-  await requireAdminWrite();
+  const session = await requireAdminWrite();
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Identifiant invalide." };
 
   const ligne = await prisma.emailLog.findUnique({
     where: { id: parsed.data.id },
-    select: { id: true, status: true, jobId: true, template: true, recipient: true },
+    select: {
+      id: true,
+      status: true,
+      jobId: true,
+      template: true,
+      dueAt: true,
+      createdAt: true,
+      error: true,
+      attempts: true,
+    },
   });
   if (!ligne) return { ok: false, error: "Ligne introuvable." };
-  if (ligne.status !== "failed") {
+  // Une ligne restée « en attente » (coupure entre la réservation et la reprise du job) se
+  // reprend aussi, passé le délai ; l'état réel du job est vérifié plus bas.
+  const reprise = ligne.status === "pending";
+  if (ligne.status !== "failed" && !reprise) {
     return { ok: false, error: "Seul un envoi en échec se rejoue." };
   }
+  const echeance = ligne.dueAt ?? ligne.createdAt;
+  if (reprise && !(Date.now() - echeance.getTime() > DELAI_REPRISE_MS)) {
+    return {
+      ok: false,
+      error: "Cet envoi est en attente depuis moins de 15 minutes : rien n'a été renvoyé.",
+    };
+  }
+  // Un gabarit en sommeil ne repart pas : ni écriture, ni appel à la file.
+  if (gabaritEnSommeil(ligne.template)) return { ok: false, error: MESSAGE_EMAIL_EN_SOMMEIL };
+  if (estLienRefuse(ligne.error)) return { ok: false, error: MESSAGE_LIEN_REFUSE };
+  // Le relais a pu accepter le message : jamais de renvoi, à l'unité comme en lot.
+  if (estMotifIssueDouteuse(ligne.error)) return { ok: false, error: MESSAGE_ISSUE_INCONNUE };
   if (!ligne.jobId) {
     return {
       ok: false,
@@ -77,19 +118,61 @@ export async function renvoyerEmailAction(input: { id: string }): Promise<Result
   if (etat !== "failed") {
     return { ok: false, error: `Le job est « ${etat} », pas en échec : rien à rejouer.` };
   }
+  // 🔴 JAMAIS DE DOUBLE ENVOI. Une ligne « en attente » n'est reprise que si son job n'a PAS
+  // tourné depuis la réservation : il s'est terminé AVANT l'échéance posée alors. Sinon il a
+  // tenté l'envoi et a laissé la ligne ouverte : issue inconnue, l'e-mail a pu partir.
+  if (reprise && !(ligne.dueAt && job.finishedOn && job.finishedOn < ligne.dueAt.getTime())) {
+    return {
+      ok: false,
+      error:
+        "Issue inconnue : cet e-mail est peut-être déjà parti, rien n'a été renvoyé. Vérifiez chez le relais avant tout nouvel envoi.",
+    };
+  }
 
-  await job.retry();
-  // La ligne repasse « en attente » : le worker la clôturera (« envoyé » ou,
-  // après ses nouveaux essais, « échec ») par `jobId`, sans en créer une autre.
-  // W1-S6 — l'ancien motif est effacé et l'échéance remise à maintenant : sinon la sonde lirait
-  // l'incident précédent, ou tiendrait la ligne pour trop ancienne.
-  await prisma.emailLog.update({
-    where: { id: ligne.id },
+  // L'action refuse ce que l'écran ne propose pas.
+  if (reprise && !peutEtreReprise(ligne)) {
+    return { ok: false, error: "Cet envoi ne peut pas être repris : rien n'a été renvoyé." };
+  }
+
+  // La réservation efface le motif : sa trace (codes seuls) est écrite AVANT, au mieux (un échec
+  // d'écriture du journal est avalé par `logQualiopiActivity` et n'arrête pas le renvoi).
+  if (ligne.error) {
+    await logQualiopiActivity({
+      session,
+      action: "emails.renvoi_motif_precedent",
+      targetType: "qualiopi.email_log",
+      targetId: ligne.id,
+      changes: { motif: codeDuMotif(ligne.error) },
+    });
+  }
+
+  // La ligne est REVENDIQUÉE avant de reprendre le job : un double clic ne
+  // trouve plus de ligne « en échec », et le worker ne peut pas clore la ligne
+  // avant que « en attente » soit écrit (il l'écraserait, à vie).
+  // `dueAt` remis à maintenant : la sonde ne la compte pas comme bloquée, et c'est le repère
+  // d'une éventuelle reprise. Pour une reprise, l'ancienne échéance sert de verrou.
+  // W1-S6 — l'ancien motif est effacé : sinon la sonde lirait l'incident précédent sur une
+  // ligne « en attente ». Une reprise impossible le restaure (plus bas), depuis la lecture.
+  const revendication = await prisma.emailLog.updateMany({
+    where: reprise
+      ? { id: ligne.id, status: "pending", dueAt: ligne.dueAt }
+      : { id: ligne.id, status: "failed" },
     data: { status: "pending", failedAt: null, error: null, dueAt: new Date() },
   });
-  console.warn(
-    `[admin-emails] renvoi demandé : ${ligne.template} → ${ligne.recipient} (job ${ligne.jobId})`,
-  );
+  if (revendication.count === 0) {
+    return { ok: false, error: "Un renvoi est déjà en cours pour cet envoi." };
+  }
+  try {
+    await job.retry();
+  } catch {
+    await prisma.emailLog.updateMany({
+      where: { id: ligne.id, status: "pending" },
+      data: { status: "failed", failedAt: new Date(), error: ligne.error },
+    });
+    return { ok: false, error: "Le renvoi n'a pas pu être lancé : réessayez." };
+  }
+  // Jamais l'adresse du destinataire dans un journal de conteneur.
+  console.warn(`[admin-emails] renvoi demandé : ${ligne.template} (job ${ligne.jobId})`);
   revalidatePath("/fr/[adminPrefix]/emails-envoyes", "page");
   return { ok: true, jobId: ligne.jobId };
 }
@@ -232,6 +315,11 @@ export async function renvoyerEchecsEnLotAction(input: {
         status: "failed",
         jobId: { not: null },
         failedAt: { gte: depuis, lte: parsed.data.jusquA },
+        // Un gabarit en sommeil ne repart pas, et n'est pas compté.
+        ...horsSommeil(),
+        // Ni un lien de signature refusé, ni une issue inconnue.
+        ...horsLienRefuse(),
+        AND: [horsIssueDouteuse()],
       },
       orderBy: { failedAt: "desc" },
       take: parsed.data.attendus,
@@ -248,25 +336,43 @@ export async function renvoyerEchecsEnLotAction(input: {
         failedAt: true,
       },
     });
-    if (candidates.length === 0) return [];
-
-    await tx.emailLog.updateMany({
-      where: { id: { in: candidates.map((c) => c.id) } },
-      data: {
-        status: "pending",
-        // 🔑 `dueAt` remis à MAINTENANT — défaut trouvé en relecture. Sans cela,
-        // dix-huit lignes vieilles de deux jours repassent « en attente » avec
-        // une échéance largement dépassée, et la sonde lève aussitôt
-        // `emails_bloques_en_file` : « la file n'est pas consommée, AUCUN e-mail
-        // ne part ». Le geste de réparation aurait fabriqué sa propre fausse
-        // alerte critique, sur l'écran qu'on venait de nettoyer.
-        dueAt: new Date(),
-        // W1-S6 — l'ancien motif est effacé : sur une ligne « en attente », la sonde le lirait
-        // comme l'état présent. Une reprise impossible le restaure (plus bas), depuis la lecture.
-        error: null,
-      },
-    });
-    return candidates;
+    // La réservation efface les motifs : une seule entrée en garde la trace (codes seuls), écrite
+    // hors transaction AVANT le commit, pour survivre à un arrêt du conteneur. Au mieux : si cette
+    // écriture échoue, `logQualiopiActivity` avale l'erreur et le renvoi continue.
+    const motifs = candidates.flatMap((c) =>
+      c.error ? [{ ligne: c.id, motif: codeDuMotif(c.error) }] : [],
+    );
+    if (motifs.length > 0) {
+      await logQualiopiActivity({
+        session,
+        action: "emails.renvoi_motif_precedent",
+        targetType: "qualiopi.email_log",
+        changes: { motifs },
+      });
+    }
+    // Réservation ligne par ligne : seules les lignes encore « en échec » sont obtenues (un
+    // « Renvoyer » à l'unité a pu en prendre une depuis la lecture).
+    const obtenues: typeof candidates = [];
+    for (const candidate of candidates) {
+      const { count } = await tx.emailLog.updateMany({
+        where: { id: candidate.id, status: "failed" },
+        data: {
+          status: "pending",
+          // 🔑 `dueAt` remis à MAINTENANT — défaut trouvé en relecture. Sans cela,
+          // dix-huit lignes vieilles de deux jours repassent « en attente » avec
+          // une échéance largement dépassée, et la sonde lève aussitôt
+          // `emails_bloques_en_file` : « la file n'est pas consommée, AUCUN e-mail
+          // ne part ». Le geste de réparation aurait fabriqué sa propre fausse
+          // alerte critique, sur l'écran qu'on venait de nettoyer.
+          dueAt: new Date(),
+          // W1-S6 — l'ancien motif est effacé : sur une ligne « en attente », la sonde le lirait
+          // comme l'état présent. Une reprise impossible le restaure (plus bas), depuis la lecture.
+          error: null,
+        },
+      });
+      if (count === 1) obtenues.push(candidate);
+    }
+    return obtenues;
   });
 
   if (revendiquees === null) {
@@ -338,9 +444,11 @@ export async function renvoyerEchecsEnLotAction(input: {
     const motifCumule = origine?.error
       ? `${origine.error} | renvoi : ${ko.motif}`
       : `renvoi : ${ko.motif}`;
+    // Seulement si la ligne est toujours « en attente » : une ligne passée entre-temps en
+    // « envoyé » ne redevient jamais un échec (elle serait renvoyée une seconde fois).
     await prisma.emailLog
-      .update({
-        where: { id: ko.id },
+      .updateMany({
+        where: { id: ko.id, status: "pending" },
         data: {
           status: "failed",
           failedAt: origine?.failedAt ?? new Date(),
