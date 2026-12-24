@@ -90,6 +90,9 @@ export async function seedKeywords(prisma: PrismaClient): Promise<SeedKeywordsRe
         isLocal,
         cityIds,
         clusterId,
+        urlCible: seed.urlCible,
+        priorite: seed.priorite,
+        cible: seed.cible,
       },
       create: {
         term: seed.keyword,
@@ -100,6 +103,9 @@ export async function seedKeywords(prisma: PrismaClient): Promise<SeedKeywordsRe
         isLocal,
         cityIds,
         clusterId,
+        urlCible: seed.urlCible,
+        priorite: seed.priorite,
+        cible: seed.cible,
       },
     });
     upserted += 1;

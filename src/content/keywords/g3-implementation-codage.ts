@@ -36,10 +36,10 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Implémenter l'IA dans votre PME — accompagnement sur mesure Axion-IA",
-      metaTitle: "Implémentation IA PME — Cabinet Axion-IA",
+      h1: "Implémenter l'IA dans votre PME — accompagnement sur mesure Axion-IA.com",
+      metaTitle: "Implémentation IA PME — Axion-IA.com",
       metaDescription:
-        "Déployez l'IA dans votre PME avec un cabinet spécialisé. Diagnostic gratuit, roadmap sur 8 semaines, ROI mesurable dès le 1er trimestre.",
+        "Déployez l'IA dans votre PME avec un spécialiste. Premier échange gratuit, feuille de route écrite, mesure du ROI.",
       h2Variants: [
         "Pourquoi l'implémentation IA PME demande un accompagnement dédié",
         "Notre méthode en 4 étapes pour déployer l'IA dans votre PME",
@@ -61,7 +61,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Déploiement IA sur mesure pour PME — sans off-the-shelf",
-      metaTitle: "Déployer IA sur mesure PME | Axion-IA cabinet",
+      metaTitle: "Déployer IA sur mesure PME | Axion-IA.com",
       metaDescription:
         "Pas de solution standard : nous concevons un déploiement IA calqué sur vos process PME. Pilote en 3 semaines, généralisation en 8 semaines.",
     },
@@ -79,9 +79,9 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Une solution IA personnalisée pour votre petite entreprise — sans budget grand compte",
-      metaTitle: "Solution IA personnalisée PME | Axion-IA",
+      metaTitle: "Solution IA personnalisée PME | Axion-IA.com",
       metaDescription:
-        "Budget PME, résultats grand compte. Axion-IA conçoit votre solution IA de A à Z : audit, développement, formation, maintenance.",
+        "Budget PME, résultats grand compte. Axion-IA.com conçoit votre solution IA de A à Z : audit, développement, formation, maintenance.",
     },
     variables: { chiffre: "8", unite: "semaines", delai: "dès la semaine 9" },
     urlCible: "/fr/implementation/pme",
@@ -97,10 +97,10 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Cabinet IA : votre partenaire implémentation pour PME ambitieuse",
-      metaTitle: "Cabinet IA implémentation PME | Axion-IA",
+      h1: "Spécialiste IA : votre partenaire implémentation pour PME ambitieuse",
+      metaTitle: "Spécialiste IA implémentation PME | Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les PME de l'audit IA à la mise en production. Résultats chiffrés, engagement contractuel, SLA mensuel.",
+        "Axion-IA.com accompagne les PME de l'audit IA à la mise en production. Résultats chiffrés, engagement contractuel, SLA mensuel.",
     },
     urlCible: "/fr/implementation/pme",
     canonicalParent: "/fr/implementation",
@@ -152,7 +152,12 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       metaDescription:
         "Classement automatique, réponses pré-rédigées, relances intelligentes. 70 % du temps de gestion emails économisé pour vos équipes PME.",
     },
-    variables: { process: "gestion emails", chiffre: "70", unite: "%", delai: "dès J+15" },
+    variables: {
+      process: "gestion emails",
+      chiffre: "70",
+      unite: "%",
+      delai: "après la formation",
+    },
     urlCible: "/fr/blog/gain-temps-ia-pme-emails",
     canonicalParent: "/fr/implementation/pme",
     source: "manuel",
@@ -168,7 +173,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "100 % de vos comptes-rendus réunion générés automatiquement par l'IA",
-      metaTitle: "Comptes-rendus IA automatiques PME | Axion-IA",
+      metaTitle: "Comptes-rendus IA automatiques PME | Axion-IA.com",
       metaDescription:
         "Fini les CR manuels : notre solution IA transcrit, résume et distribue chaque réunion en 2 min. Compatible Teams, Google Meet, Zoom.",
     },
@@ -192,7 +197,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Réduire les coûts opérationnels de votre PME grâce à l'IA — chiffres réels",
-      metaTitle: "Réduire coûts IA PME — ROI chiffré | Axion-IA",
+      metaTitle: "Réduire coûts IA PME — ROI chiffré | Axion-IA.com",
       metaDescription:
         "Nos clients PME réduisent en moyenne 22 % de leurs coûts opérationnels après 3 mois d'implémentation IA. Calculez votre ROI en 5 minutes.",
     },
@@ -238,9 +243,9 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Les 5 étapes clés pour déployer l'IA dans une petite entreprise",
-      metaTitle: "Étapes déploiement IA PME — 5 phases | Axion-IA",
+      metaTitle: "Étapes déploiement IA PME — 5 phases | Axion-IA.com",
       metaDescription:
-        "De l'audit initial à la mise en production, découvrez les 5 étapes structurées par Axion-IA pour déployer l'IA sans risque dans votre PME.",
+        "De l'audit initial à la mise en production, découvrez les 5 étapes structurées par Axion-IA.com pour déployer l'IA sans risque dans votre PME.",
     },
     urlCible: "/fr/blog/etapes-deploiement-ia-petite-entreprise",
     canonicalParent: "/fr/implementation/pme",
@@ -258,7 +263,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       h1: "Budget implémentation IA PME — fourchettes réelles et ROI attendu",
       metaTitle: "Budget implémentation IA PME — coûts réels 2026",
       metaDescription:
-        "De 5 000 € à 50 000 € selon le scope : découvrez les fourchettes réelles de budget IA PME, les postes de coût et le ROI moyen observé par Axion-IA.",
+        "De 5 000 € à 50 000 € selon le scope : découvrez les fourchettes réelles de budget IA PME, les postes de coût et le ROI moyen observé par Axion-IA.com.",
     },
     urlCible: "/fr/blog/budget-implementation-ia-pme",
     canonicalParent: "/fr/implementation/pme",
@@ -314,7 +319,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quelle IA choisir pour votre PME en 2026 ? Comparatif honnête",
-      metaTitle: "Quelle IA pour une PME en 2026 ? Comparatif Axion-IA",
+      metaTitle: "Quelle IA pour une PME en 2026 ? Comparatif Axion-IA.com",
       metaDescription:
         "ChatGPT, Claude, Gemini, solutions sur mesure : notre comparatif objectif pour PME avec critères coût, RGPD, intégration ERP et courbe d'apprentissage.",
     },
@@ -352,9 +357,9 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Déployer l'IA dans votre ETI industrielle — gouvernance, intégration, ROI",
-      metaTitle: "Déploiement IA ETI industrielle | Axion-IA cabinet",
+      metaTitle: "Déploiement IA ETI industrielle | Axion-IA.com",
       metaDescription:
-        "Complexité DSI, intégration ERP/MES, enjeux RGPD : Axion-IA maîtrise les contraintes IA en ETI industrielle. Programme sur 16 semaines.",
+        "Complexité DSI, intégration ERP/MES, enjeux RGPD : Axion-IA.com maîtrise les contraintes IA en ETI industrielle. Programme sur 16 semaines.",
     },
     urlCible: "/fr/implementation/eti",
     canonicalParent: "/fr/implementation",
@@ -369,7 +374,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Implémentation IA & transformation digitale ETI — accélérateur Axion-IA",
+      h1: "Implémentation IA & transformation digitale ETI — accélérateur Axion-IA.com",
       metaTitle: "Implémentation IA ETI — transformation digitale 2026",
       metaDescription:
         "L'IA comme levier de transformation digitale pour ETI : automatisation des fonctions support, supply chain prédictive, customer service IA.",
@@ -387,10 +392,10 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Cabinet IA pour ETI — accompagnement opérationnel de l'audit au run",
-      metaTitle: "Cabinet IA ETI accompagnement opérationnel | Axion-IA",
+      h1: "Spécialiste IA pour ETI — accompagnement opérationnel de l'audit au run",
+      metaTitle: "Spécialiste IA ETI accompagnement opérationnel",
       metaDescription:
-        "Axion-IA intervient en ETI comme partenaire IA opérationnel : squad dédié, ticketing interne, monthly QBR. Au-delà du consulting.",
+        "Axion-IA.com intervient en ETI comme partenaire IA opérationnel : squad dédié, ticketing interne, monthly QBR. Au-delà du consulting.",
     },
     urlCible: "/fr/implementation/eti",
     canonicalParent: "/fr/implementation",
@@ -483,7 +488,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrer l'IA à votre ERP SAP en ETI — guide technique et méthodologique",
-      metaTitle: "Intégration IA ERP SAP ETI — guide 2026 | Axion-IA",
+      metaTitle: "Intégration IA ERP SAP ETI — guide 2026 | Axion-IA.com",
       metaDescription:
         "Connecteurs SAP, gestion des droits données, tests de régression : notre guide pour intégrer des briques IA dans un ERP SAP d'ETI sans migration.",
     },
@@ -522,7 +527,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "En combien de temps une ETI récupère son investissement IA ?",
-      metaTitle: "Délai ROI IA ETI — chiffres réels | Axion-IA",
+      metaTitle: "Délai ROI IA ETI — chiffres réels | Axion-IA.com",
       metaDescription:
         "Nos clients ETI atteignent en moyenne le ROI positif à 9 mois. Décryptage par use case : automatisation RH, supply chain, customer service.",
     },
@@ -543,9 +548,9 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Implémenter l'IA dans votre startup SaaS B2B — de la feature à l'infra",
-      metaTitle: "Implémentation IA startup SaaS B2B | Axion-IA",
+      metaTitle: "Implémentation IA startup SaaS B2B | Axion-IA.com",
       metaDescription:
-        "LLM intégré au produit, AI-powered onboarding, support chatbot : Axion-IA accompagne les startups SaaS B2B dans l'implémentation IA produit.",
+        "LLM intégré au produit, AI-powered onboarding, support chatbot : Axion-IA.com accompagne les startups SaaS B2B dans l'implémentation IA produit.",
     },
     urlCible: "/fr/implementation/startup",
     canonicalParent: "/fr/implementation",
@@ -561,9 +566,9 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Agence IA pour startup & scaleup — accélérer la croissance par l'IA",
-      metaTitle: "Agence IA startup scaleup | Axion-IA cabinet",
+      metaTitle: "Agence IA startup scaleup | Axion-IA.com",
       metaDescription:
-        "Itérations rapides, product-led IA, levée de fonds IA-ready : Axion-IA est l'agence IA des startups qui veulent scaler vite et bien.",
+        "Itérations rapides, product-led IA, levée de fonds IA-ready : Axion-IA.com est l'agence IA des startups qui veulent scaler vite et bien.",
     },
     urlCible: "/fr/implementation/startup",
     canonicalParent: "/fr/implementation",
@@ -579,7 +584,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Déploiement IA startup sans dette technique — notre approche ingénierie",
-      metaTitle: "Déployer IA startup sans dette technique | Axion-IA",
+      metaTitle: "Déployer IA startup sans dette technique | Axion-IA.com",
       metaDescription:
         "Architecture event-driven, LLMOps, tests automatisés : nous déployons votre IA startup avec les standards ingénierie qui tiennent la mise à l'échelle.",
     },
@@ -603,7 +608,12 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       metaDescription:
         "Parcours adaptatif, tooltips IA, activation guidée : nos clients SaaS divisent par 3 leur time-to-value après automatisation IA de l'onboarding.",
     },
-    variables: { process: "onboarding client SaaS", chiffre: "3", unite: "x", delai: "dès J+30" },
+    variables: {
+      process: "onboarding client SaaS",
+      chiffre: "3",
+      unite: "x",
+      delai: "après la mise en place",
+    },
     urlCible: "/fr/blog/automatiser-onboarding-client-ia-startup-saas",
     canonicalParent: "/fr/implementation/startup",
     source: "manuel",
@@ -631,7 +641,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
       process: "tri CV recrutement",
       chiffre: "5",
       unite: "x plus rapide",
-      delai: "dès J+7",
+      delai: "après la mise en place",
     },
     urlCible: "/fr/blog/ia-tri-cv-recrutement-startup",
     canonicalParent: "/fr/implementation/startup",
@@ -648,7 +658,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire le churn SaaS avec l'IA prédictive — signaux d'alerte détectés avant",
-      metaTitle: "Réduire churn SaaS IA prédictive | Axion-IA",
+      metaTitle: "Réduire churn SaaS IA prédictive | Axion-IA.com",
       metaDescription:
         "Modèle de churn prédictif sur vos données produit, alertes Account Manager automatiques, playbooks de rétention IA : réduisez votre churn de 25 %.",
     },
@@ -669,7 +679,7 @@ export const KW_IMPLEMENTATION_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA & Product-Led Growth : intégrer l'IA au cœur de votre produit startup",
-      metaTitle: "IA Product-Led Growth startup — guide 2026 | Axion-IA",
+      metaTitle: "IA Product-Led Growth startup — guide 2026 | Axion-IA.com",
       metaDescription:
         "Personnalisation IA in-app, nudges comportementaux, upgrade triggers prédictifs : comment l'IA transforme la croissance PLG en 2026.",
     },
@@ -734,9 +744,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Développement IA sur mesure pour PME — votre solution unique, livrée en 6 semaines",
-      metaTitle: "Développement IA sur mesure PME | Axion-IA cabinet",
+      metaTitle: "Développement IA sur mesure PME | Axion-IA.com",
       metaDescription:
-        "Axion-IA code votre solution IA de A à Z : agent IA, automatisation workflow, API LLM intégrée à vos outils. Livraison 6 semaines, prix PME.",
+        "Axion-IA.com code votre solution IA de A à Z : agent IA, automatisation workflow, API LLM intégrée à vos outils. Livraison 6 semaines, prix PME.",
       h2Variants: [
         "Pourquoi une solution IA sur mesure est plus rentable qu'un SaaS en PME",
         "Notre stack de développement IA (Claude API, LangChain, Next.js, Python)",
@@ -758,9 +768,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Solution IA custom entreprise — développée et hébergée en France",
-      metaTitle: "Solution IA custom entreprise France | Axion-IA",
+      metaTitle: "Solution IA custom entreprise France | Axion-IA.com",
       metaDescription:
-        "Souveraineté des données, hébergement OVH/Scaleway, conformité RGPD native : Axion-IA développe votre solution IA custom en France.",
+        "Souveraineté des données, hébergement OVH/Scaleway, conformité RGPD native : Axion-IA.com développe votre solution IA custom en France.",
     },
     urlCible: "/fr/codage-developpement/",
     canonicalParent: "/fr/codage-developpement",
@@ -776,9 +786,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Agence développement IA sur mesure B2B — code, intégration, maintenance",
-      metaTitle: "Agence développement IA sur mesure B2B | Axion-IA",
+      metaTitle: "Agence développement IA sur mesure B2B | Axion-IA.com",
       metaDescription:
-        "Axion-IA : agence IA et cabinet conseil réunis. Nous codons votre solution IA B2B et assurons son évolution. Pas de dépendance vendor.",
+        "Axion-IA.com : agence IA et conseil réunis. Nous codons votre solution IA B2B et la faisons évoluer. Pas de dépendance vendor.",
     },
     urlCible: "/fr/codage-developpement/",
     canonicalParent: "/fr/codage-developpement",
@@ -794,9 +804,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Développer un agent IA pour votre PME — du cahier des charges à la mise en production",
-      metaTitle: "Développer agent IA PME automatisation | Axion-IA",
+      metaTitle: "Développer agent IA PME automatisation | Axion-IA.com",
       metaDescription:
-        "Agents IA capables d'agir : scraping, génération de docs, relances CRM, reporting automatique. Axion-IA code votre agent IA PME clé en main.",
+        "Agents IA capables d'agir : scraping, génération de docs, relances CRM, reporting automatique. Axion-IA.com code votre agent IA PME clé en main.",
     },
     urlCible: "/fr/codage-developpement/pme",
     canonicalParent: "/fr/codage-developpement",
@@ -812,9 +822,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intégration API IA dans votre SI — PME et ETI accompagnées pas à pas",
-      metaTitle: "Intégration API IA entreprise PME ETI | Axion-IA",
+      metaTitle: "Intégration API IA entreprise PME ETI | Axion-IA.com",
       metaDescription:
-        "Connecter Claude API, OpenAI, Mistral ou Gemini à votre SI existant (ERP, CRM, outils métier) : Axion-IA gère l'intégration API IA de bout en bout.",
+        "Connecter Claude API, OpenAI, Mistral ou Gemini à votre SI existant (ERP, CRM, outils métier) : Axion-IA.com gère l'intégration API IA de bout en bout.",
     },
     urlCible: "/fr/codage-developpement/",
     canonicalParent: "/fr/codage-developpement",
@@ -834,7 +844,7 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
       h1: "Automatiser vos workflows PME par le code IA — résultats concrets",
       metaTitle: "Automatisation workflow IA code PME — résultats réels",
       metaDescription:
-        "Scripts IA, webhooks intelligents, orchestration n8n+LLM : Axion-IA code les automatisations workflow qui font gagner du temps à votre équipe PME.",
+        "Scripts IA, webhooks intelligents, orchestration n8n+LLM : Axion-IA.com code les automatisations workflow qui font gagner du temps à votre équipe PME.",
     },
     variables: {
       process: "workflows opérationnels",
@@ -856,7 +866,7 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Chatbot IA sur mesure pour votre PME — service client disponible 24h/7j",
-      metaTitle: "Chatbot IA sur mesure PME service client | Axion-IA",
+      metaTitle: "Chatbot IA sur mesure PME service client | Axion-IA.com",
       metaDescription:
         "Formé sur votre base de connaissance, intégré à votre site ou WhatsApp : notre chatbot IA sur mesure PME répond à 80 % des questions sans intervention",
     },
@@ -864,7 +874,7 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
       process: "support client",
       chiffre: "80",
       unite: "% requêtes traitées automatiquement",
-      delai: "dès J+21",
+      delai: "après la mise en place",
     },
     urlCible: "/fr/blog/chatbot-ia-sur-mesure-pme-service-client",
     canonicalParent: "/fr/codage-developpement/pme",
@@ -882,9 +892,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Développement LLM sur mesure pour ETI industrielle — précision métier, souveraineté données",
-      metaTitle: "Développement LLM sur mesure ETI industrie | Axion-IA",
+      metaTitle: "Développement LLM sur mesure ETI industrie | Axion-IA.com",
       metaDescription:
-        "Fine-tuning, RAG sur vos données internes, LLMOps production : Axion-IA développe votre LLM sur mesure ETI avec gouvernance et traçabilité complètes.",
+        "Fine-tuning, RAG sur vos données internes, LLMOps production : Axion-IA.com développe votre LLM sur mesure ETI avec gouvernance et traçabilité complètes.",
     },
     urlCible: "/fr/codage-developpement/",
     canonicalParent: "/fr/codage-developpement",
@@ -900,9 +910,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intégrer Claude API dans vos applications métier — développement sur mesure",
-      metaTitle: "Intégration Claude API sur mesure entreprise | Axion-IA",
+      metaTitle: "Intégration Claude API sur mesure entreprise | Axion-IA.com",
       metaDescription:
-        "Partenaire développement Claude API : Axion-IA code vos intégrations Anthropic Claude, gère le prompt engineering avancé et le déploiement en production.",
+        "Développement Claude API : Axion-IA.com code vos intégrations Anthropic Claude, gère le prompt engineering avancé et la mise en production.",
     },
     urlCible: "/fr/codage-developpement/",
     canonicalParent: "/fr/codage-developpement",
@@ -919,9 +929,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "RAG sur vos données internes — l'IA qui connaît vraiment votre entreprise",
-      metaTitle: "RAG données internes entreprise | Développement Axion-IA",
+      metaTitle: "RAG données internes entreprise | Développement Axion-IA.com",
       metaDescription:
-        "Architecture RAG sur vos bases documentaires, wikis, tickets support : Axion-IA code votre moteur RAG pour que votre IA réponde avec précision métier.",
+        "Architecture RAG sur vos bases documentaires, wikis, tickets support : Axion-IA.com code votre moteur RAG pour que votre IA réponde avec précision métier.",
     },
     urlCible: "/fr/blog/rag-donnees-internes-entreprise",
     canonicalParent: "/fr/codage-developpement",
@@ -939,9 +949,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Développer un agent IA autonome pour votre startup B2B — architecture et code",
-      metaTitle: "Développer agent IA autonome startup B2B | Axion-IA",
+      metaTitle: "Développer agent IA autonome startup B2B | Axion-IA.com",
       metaDescription:
-        "Agents IA multi-step avec mémoire, outils et auto-correction : Axion-IA code vos agents IA autonomes startup sur Claude API, LangGraph ou AutoGen.",
+        "Agents IA multi-step avec mémoire, outils et auto-correction : Axion-IA.com code vos agents IA autonomes startup sur Claude API, LangGraph ou AutoGen.",
     },
     urlCible: "/fr/codage-developpement/",
     canonicalParent: "/fr/codage-developpement",
@@ -957,9 +967,9 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrer OpenAI, Anthropic ou Mistral dans votre produit startup — guide développeur",
-      metaTitle: "Intégration LLM OpenAI Anthropic Mistral startup | Axion-IA",
+      metaTitle: "Intégration LLM OpenAI Anthropic Mistral startup",
       metaDescription:
-        "Benchmarks coût/performance, prompt engineering, streaming SSE, cache sémantique : Axion-IA développe vos intégrations LLM startup avec les meilleures",
+        "Benchmarks coût/performance, prompt engineering, streaming SSE, cache sémantique : Axion-IA.com développe vos intégrations LLM startup avec les meilleures",
     },
     urlCible: "/fr/blog/integration-api-llm-openai-anthropic-mistral-startup",
     canonicalParent: "/fr/codage-developpement",
@@ -1040,7 +1050,7 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
       h1: "Peut-on intégrer l'IA dans un ERP existant sans le refondre ?",
       metaTitle: "Intégrer IA dans ERP existant sans refonte — réponse 2026",
       metaDescription:
-        "Oui, dans 90 % des cas. Via API middleware, connecteurs spécialisés ou RPA+IA : Axion-IA détaille les 3 approches pour ajouter de l'IA à votre ERP sans migration.",
+        "Oui, le plus souvent. Via API middleware, connecteurs ou RPA+IA : Axion-IA.com détaille les 3 approches pour ajouter l'IA à votre ERP sans migration.",
     },
     urlCible: "/fr/blog/integrer-ia-erp-existant-sans-refonte",
     canonicalParent: "/fr/codage-developpement",
@@ -1055,10 +1065,10 @@ export const KW_CODAGE_G3: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Développeur IA freelance vs cabinet IA spécialisé — quelle différence ?",
-      metaTitle: "Développeur IA vs cabinet IA — différences clés 2026",
+      h1: "Développeur IA freelance vs spécialiste IA : quelle différence ?",
+      metaTitle: "Développeur IA vs spécialiste IA — différences clés 2026",
       metaDescription:
-        "Couverture stratégie + code + formation + maintenance vs expertise technique seule : les 5 critères pour choisir entre freelance IA et cabinet comme Axion-IA.",
+        "Stratégie, code, formation, maintenance ou technique seule : 5 critères pour choisir entre un freelance IA et un spécialiste comme Axion-IA.com.",
     },
     urlCible: "/fr/blog/difference-developpeur-ia-cabinet-ia",
     canonicalParent: "/fr/codage-developpement",
@@ -1115,7 +1125,7 @@ export const BENEFITS_G3: Array<{
     unite: "%",
     condition:
       "Équipe rédigeant >5 documents/semaine (emails, propositions, comptes-rendus, rapports)",
-    delai: "dès J+15 après formation",
+    delai: "après la formation",
     source: "Étude Nielsen Norman Group 2024 — productivité rédactionnelle avec LLM",
     module: "implementation",
     cible: "pme",
@@ -1151,7 +1161,7 @@ export const BENEFITS_G3: Array<{
     chiffre: "5",
     unite: "x plus rapide",
     condition: "Volume >30 candidatures/semaine, fiche de poste structurée fournie à l'IA",
-    delai: "dès J+7 après intégration ATS",
+    delai: "après intégration ATS",
     source: "Rapport Eightfold AI 2024 — efficacité screening IA vs manuel",
     module: "implementation",
     cible: "startup-scaleup",
@@ -1224,7 +1234,7 @@ export const BENEFITS_G3: Array<{
     chiffre: "80",
     unite: "%",
     condition: "Base de connaissance >200 FAQ bien structurées, volume >50 tickets/semaine",
-    delai: "dès J+21 après mise en production",
+    delai: "après mise en production",
     source: "Intercom AI Report 2025 — résolution tickets IA chatbot PME",
     module: "codage-developpement",
     cible: "pme",
@@ -1242,7 +1252,7 @@ export const BENEFITS_G3: Array<{
     chiffre: "3",
     unite: "x",
     condition: "SaaS B2B avec parcours onboarding manuel actuel et >50 nouveaux clients/mois",
-    delai: "dès J+30 post-déploiement feature IA onboarding",
+    delai: "après déploiement de la feature IA onboarding",
     source: "Amplitude Product Benchmarks 2025 — impact IA sur activation SaaS",
     module: "implementation",
     cible: "startup-scaleup",

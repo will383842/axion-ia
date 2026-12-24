@@ -106,6 +106,7 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   // --- Ops ---
   DEPLOY_SUCCESS: { channels: ["telegram"], severity: "info" },
   DEPLOY_FAILED: { channels: ["telegram", "sentry"], severity: "error" },
+  CONTROLE_MISE_EN_LIGNE: { channels: ["telegram", "sentry"], severity: "error" },
   BACKUP_SUCCESS: { channels: ["telegram"], severity: "info" },
   BACKUP_FAILED: { channels: ["telegram", "sentry"], severity: "critical" },
   INCIDENT_DETECTED: { channels: ["telegram", "sentry"], severity: "error" },
@@ -380,6 +381,7 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
   ADMIN_REPLIED_TO_SUBMISSION: "system",
   DEPLOY_SUCCESS: "system",
   DEPLOY_FAILED: "system",
+  CONTROLE_MISE_EN_LIGNE: "system",
   BACKUP_SUCCESS: "system",
   BACKUP_FAILED: "system",
   INCIDENT_DETECTED: "system",

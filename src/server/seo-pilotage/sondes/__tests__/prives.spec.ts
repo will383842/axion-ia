@@ -312,6 +312,17 @@ describe("sonde « espaces privés » (R1)", () => {
     expect((await sonder(f)).statut).toBe("ok");
   });
 
+  it("max-image-preview:none ne vaut pas noindex : la page privée reste signalée", async () => {
+    const f = conformes({
+      "/document/": () =>
+        rep('<head><meta name="robots" content="max-image-preview:none"></head>', {
+          status: 200,
+          headers: { ...PRIVE, "x-robots-tag": "max-video-preview: none" },
+        }),
+    });
+    expect((await sonder(f)).statut).toBe("grave");
+  });
+
   it("gabarit privé servi 200 sans noindex : motif GRAVE", async () => {
     const f = conformes({
       "/apporteur/": () => rep("<html>dossier</html>", { status: 200, headers: PRIVE }),

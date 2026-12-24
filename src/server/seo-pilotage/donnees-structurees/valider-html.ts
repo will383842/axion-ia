@@ -7,7 +7,7 @@
  * absence d'un type attendu = erreur, sauf si le registre des absences voulues la couvre.
  */
 import { typeGoogle } from "./types-google";
-import { TYPE_JOB_POSTING } from "@/lib/seo/job-posting";
+import { TYPE_JOB_POSTING } from "../adaptateur/axion-lib-seo-job-posting";
 
 export type Gravite = "erreur" | "avertissement";
 export interface Constat {

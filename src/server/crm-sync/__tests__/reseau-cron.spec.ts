@@ -9,6 +9,8 @@ const d = vi.hoisted(() => ({
   ajouts: [] as Array<{ file: string; nom: string; data: unknown; opts: Record<string, unknown> }>,
   processeur: null as null | ((job: { data: unknown }) => Promise<void>),
   reseau: vi.fn(),
+  declarations: vi.fn(async () => ({ envoyes: 0, anomalies: 0, enAttente: 0, arret: null })),
+  indicateurs: vi.fn(async () => ({ envoyes: 0, anomalies: 0, arret: null })),
   dossiers: vi.fn(),
   outbox: vi.fn(),
 }));
@@ -49,6 +51,12 @@ vi.mock("@/server/queue/connection", () => ({
 vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: { crmSyncOutbox: { findMany: d.outbox } } }));
 vi.mock("@/server/crm-sync/reseau-apporteur", () => ({ balayerReseauApporteurs: d.reseau }));
+vi.mock("@/server/crm-sync/reseau-declaration", () => ({
+  balayerDeclarationsReseau: d.declarations,
+}));
+vi.mock("@/server/crm-sync/reseau-indicateurs", () => ({
+  balayerIndicateursReseau: d.indicateurs,
+}));
 vi.mock("@/server/crm-sync/dossier-client", () => ({ balayerDossiersClients: d.dossiers }));
 
 import { bootRepeatableJobs } from "@/server/queue/queues";
@@ -76,7 +84,27 @@ describe("tâche « reseau » de la file crm-sync", () => {
     await d.processeur!({ data: { type: "reseau" } });
     expect(d.reseau).toHaveBeenCalledTimes(1);
     expect(d.reseau).toHaveBeenCalledWith(expect.any(Date));
+    // Les déclarations passent APRÈS la photo et les suspensions.
+    expect(d.declarations).toHaveBeenCalledTimes(1);
+    expect(d.declarations.mock.invocationCallOrder[0]!).toBeGreaterThan(
+      d.reseau.mock.invocationCallOrder[0]!,
+    );
+    // Les indicateurs passent en dernier.
+    expect(d.indicateurs).toHaveBeenCalledTimes(1);
+    expect(d.indicateurs.mock.invocationCallOrder[0]!).toBeGreaterThan(
+      d.declarations.mock.invocationCallOrder[0]!,
+    );
     expect(d.outbox).not.toHaveBeenCalled();
     expect(d.dossiers).not.toHaveBeenCalled();
+  });
+
+  it("le journal des déclarations s'écrit aussi quand tout est en attente", async () => {
+    d.reseau.mockResolvedValue({ envoyes: 0, anomalies: 0, arret: null });
+    d.declarations.mockResolvedValueOnce({ envoyes: 0, anomalies: 0, enAttente: 3, arret: null });
+    const journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    startCrmSyncWorker();
+    await d.processeur!({ data: { type: "reseau" } });
+    expect(journal).toHaveBeenCalledWith(expect.stringContaining("3 en attente"));
+    journal.mockRestore();
   });
 });

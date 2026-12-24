@@ -71,3 +71,17 @@ export function decisionPied(e: EntreePied): DecisionPied {
  * propose pas de suivre l'entreprise à quelqu'un qui vient de postuler.
  */
 const NOMS_SANS_RESEAU: ReadonlySet<string> = new Set(["candidature-recue"]);
+
+/**
+ * Le corps RENDU porte-t-il un lien d'opposition ou de désabonnement ? Seule décision de l'en-tête
+ * `List-Unsubscribe` posé par le worker, quel que soit le châssis :
+ *   - un lien vers la page d'opposition ou de désabonnement, dans le pied ou dans le corps ;
+ *   - ou la marque `data-desabonnement="oui"` : pied du châssis 2027, et lien d'arrêt à libellé
+ *     propre de l'ancien châssis (rappels du questionnaire).
+ */
+export function corpsPorteLienDeDesabonnement(html: string): boolean {
+  return (
+    html.includes('data-desabonnement="oui"') ||
+    /href="[^"]*\/(?:api\/unsubscribe|desabonnement)\?token=/.test(html)
+  );
+}

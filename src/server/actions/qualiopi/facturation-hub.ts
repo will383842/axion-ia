@@ -551,6 +551,7 @@ export async function genererAvoirAction(
         montantPartielHtCents: parsed.data.montantPartielHtCents ?? null,
         confirmerReprise: parsed.data.confirmerReprise === true,
         gesteCommercial: parsed.data.gesteCommercial === true,
+        soldeeParAvoir: result.soldeeParAvoir,
       },
       session,
     });

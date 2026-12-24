@@ -9,7 +9,7 @@
  * aucune clé personnelle n'est lue ni rendue (ni nom, ni e-mail, ni identifiant).
  * `indisponible` n'est jamais un zéro.
  */
-import { arriveeActive, cheminArriveeEstPublic } from "@/lib/arrivee";
+import { arriveeActive, cheminArriveeEstPublic } from "../adaptateur/axion-lib-arrivee";
 import { periodesDepenses } from "../lecture-unique/periodes-paris";
 import {
   lireDemandesParType,

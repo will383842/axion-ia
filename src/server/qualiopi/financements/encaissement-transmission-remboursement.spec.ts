@@ -37,7 +37,7 @@ vi.mock("@/lib/prisma", () => {
           avoirDeId: null,
         };
       }),
-      aggregate: vi.fn(async () => ({ _sum: { montantTtcCents: m.avoirs } })),
+      findMany: vi.fn(async () => (m.avoirs ? [{ montantTtcCents: m.avoirs }] : [])),
       update: (args: unknown) => m.update(args),
     },
     payment: {

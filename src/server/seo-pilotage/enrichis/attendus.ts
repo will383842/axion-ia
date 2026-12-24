@@ -11,8 +11,8 @@
  * Une adresse dont l'état attendu est inconnu (absente de l'inventaire) n'a AUCUN attendu : on ne dit
  * jamais « absent alors qu'attendu » sans le savoir.
  */
-import { SLUGS_OFFRES_OUVERTES } from "@/lib/careers/offre-ouverte";
-import { annonceAttendue } from "@/server/seo-pilotage/controle-publication/attendus";
+import { SLUGS_OFFRES_OUVERTES } from "../adaptateur/axion-lib-careers-offre-ouverte";
+import { annonceAttendue } from "../controle-publication/attendus";
 
 export const TYPES_SUIVIS = ["fil", "offre"] as const;
 export type TypeSuivi = (typeof TYPES_SUIVIS)[number];

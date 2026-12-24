@@ -11,7 +11,7 @@
  * Idempotente : identifiants de tâche déterministes par jour. Des nombres seulement dans les journaux.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { notifierOffresGoogle } from "@/lib/careers/notifier-offres-google";
+import { notifierOffresGoogle } from "../adaptateur/axion-lib-careers-notifier-offres-google";
 import { buildStub, estTableAbsente } from "../interrupteur";
 
 export function offresGoogleActif(

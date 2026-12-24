@@ -15,7 +15,10 @@
  * vient du SSOT d'identité légale.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { IDENTITE_LEGALE, WIKIDATA_QNUMBER_AXIONIA_DEFAUT } from "@/lib/identite-legale-ssot";
+import {
+  IDENTITE_LEGALE,
+  WIKIDATA_QNUMBER_AXIONIA_DEFAUT,
+} from "../adaptateur/axion-lib-identite-legale-ssot";
 import type { Alerte } from "../alertes/detecteurs";
 import { requeteBornee, texteBorne, type Fetcher } from "../sondes/http";
 
