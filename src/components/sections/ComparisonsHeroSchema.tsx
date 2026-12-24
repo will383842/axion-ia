@@ -22,12 +22,12 @@ export function ComparisonsHeroSchema({
 }: ComparisonsHeroSchemaProps): ReactNode {
   const center = isFr
     ? {
-        eyebrow: "Start-up française de l’IA",
+        eyebrow: "Entreprise française de l’IA",
         title: "Axion-IA.com",
         detail: "Diagnostic, plan chiffré, implémentation pilotée. Hébergement UE.",
       }
     : {
-        eyebrow: "French AI start-up",
+        eyebrow: "French AI company",
         title: "Axion-IA.com",
         detail: "Diagnostic, costed plan, piloted implementation. EU hosting.",
       };

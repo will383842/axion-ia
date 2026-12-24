@@ -29,7 +29,7 @@ export const mailto = (objet: string): string =>
 
 // ── Le pitch : la phrase citable, reprise à l'identique partout (page, texte à copier, JSON-LD) ─────────────────────
 
-export const PITCH = `Axion-IA.com est une start-up française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. Sa première prestation, la Journée IA : un spécialiste de l’équipe se rend dans les locaux de l’organisation, partout en France, pour auditer les tâches le matin et former les équipes l’après-midi. Prix : ${PRIX_HT}.`;
+export const PITCH = `Axion-IA.com est une entreprise française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. Sa première prestation, la Journée IA : un spécialiste de l’équipe se rend dans les locaux de l’organisation, partout en France, pour auditer les tâches le matin et former les équipes l’après-midi. Prix : ${PRIX_HT}.`;
 export const NB_MOTS_PITCH = PITCH.split(/\s+/).length;
 
 // ── Salle de presse /fr/presse ──────────────────────────────────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@ export const SURTITRE = "Journalistes · rédactions · podcasts";
 
 /** « En bref » citable (norme N10 : 40 mots au plus). */
 export const EN_BREF =
-  "Axion-IA.com, start-up française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
+  "Axion-IA.com, entreprise française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
 
 export const TITRE_PITCH = { avant: `Axion-IA.com en ${NB_MOTS_PITCH} `, accent: "mots" } as const;
 export const NOTE_PITCH_AVANT =
@@ -343,10 +343,10 @@ export const TITRE_TEXTES = {
   apres: " sur Axion-IA.com",
 } as const;
 const PHRASE =
-  "Axion-IA.com est une start-up française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations.";
-const BIO_COURTE = `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, start-up française. Après plus de trente ans de direction d’entreprises, il se consacre à l’intelligence artificielle appliquée à l’entreprise.`;
+  "Axion-IA.com est une entreprise française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations.";
+const BIO_COURTE = `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, entreprise française. Après plus de trente ans de direction d’entreprises, il se consacre à l’intelligence artificielle appliquée à l’entreprise.`;
 const BIO_LONGUE = [
-  `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, start-up française qui met l’intelligence artificielle au travail dans les entreprises, associations, collectivités et organisations.`,
+  `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, entreprise française qui met l’intelligence artificielle au travail dans les entreprises, associations, collectivités et organisations.`,
   "Il dirige des entreprises depuis plus de trente ans, en France et à l’international. Il connaît de l’intérieur les contraintes d’un dirigeant : la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer.",
   "Il se consacre à l’intelligence artificielle appliquée à l’entreprise : des assistants qui prennent une tâche en charge du début à la fin, et l’IA branchée sur les outils existants. Axion-IA.com est une entreprise avec ses équipes : ses spécialistes interviennent dans les entreprises, dans leurs locaux.",
 ] as const;

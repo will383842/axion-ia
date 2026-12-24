@@ -19,12 +19,12 @@ const PASTILLE = "Fondateur · Axion-IA.com";
 const ROLE = "Fondateur et CEO";
 const ROLE_COMPLET = "Fondateur et CEO d’Axion-IA.com";
 const PRESENTATION = [
-  "Williams Jullin a fondé Axion-IA.com, une start-up française.",
+  "Williams Jullin a fondé Axion-IA.com, une entreprise française.",
   "Fondateur et CEO, il dirige collaborateurs et spécialistes. Il fixe le cap.",
   "Nous prenons vos tâches en charge et nous installons l’IA dans vos outils : nous vous rendons du temps.",
 ].join("\n\n");
 const REPONSE_COURTE =
-  "Williams Jullin, fondateur et CEO, dirige l’équipe d’Axion-IA.com, une start-up française. Nous prenons des tâches en charge et installons l’IA dans vos outils.";
+  "Williams Jullin, fondateur et CEO, dirige l’équipe d’Axion-IA.com, une entreprise française. Nous prenons des tâches en charge et installons l’IA dans vos outils.";
 const ZONE =
   "Nous intervenons partout en France. Les données sont hébergées dans l’Union européenne.";
 

@@ -165,11 +165,11 @@ describe("contacts d'Axion-IA.com masqués sur la page d'un collaborateur", () =
 });
 
 describe("une pastille, ruban sans article, chapeau des avis", () => {
-  it("une seule pastille « Axion-IA.com, start-up française dirigée par … »", () => {
+  it("une seule pastille « Axion-IA.com, entreprise française dirigée par … »", () => {
     const { doc } = rendre();
     const pastilles = Array.from(doc.querySelectorAll("section.preuves ul.pr > li"));
     expect(pastilles).toHaveLength(1);
-    expect(pastilles[0]?.textContent).toMatch(/^Axion-IA\.com, start-up française dirigée par /);
+    expect(pastilles[0]?.textContent).toMatch(/^Axion-IA\.com, entreprise française dirigée par /);
     expect(doc.body.textContent).not.toContain("Avis clients relus avant publication");
   });
   it("« {Prénom} en bref » au lieu de « en chiffres »", () => {

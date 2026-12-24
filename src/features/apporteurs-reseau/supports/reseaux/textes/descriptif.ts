@@ -11,7 +11,7 @@ import { mentionApporteur } from "../../mention";
 import type { DescriptifPersonne, PersonneKit } from "../types";
 
 /** Une société, un réseau national : jamais « nos services » (c'est Axion-IA.com qui réalise). */
-export const PHRASE_SERVICES = "Une start-up française, des collaborateurs dans toute la France.";
+export const PHRASE_SERVICES = "Une entreprise française, des collaborateurs dans toute la France.";
 export const PHRASE_OFFRE = "Formation et intégration de l'IA.";
 export const FIN_TITRE = "Formation et intégration de l'IA en entreprise";
 export const PHRASE_ROLE =

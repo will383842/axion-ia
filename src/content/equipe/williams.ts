@@ -22,8 +22,8 @@
  * 🔴 RÈGLES DE LANGUE
  *  - Axion-IA.com est une équipe : « nous », « l'équipe d'Axion-IA.com ». Williams en
  *    est le dirigeant, jamais un indépendant.
- *  - « start-up » est le mot principal pour Axion-IA.com (`NATURE_AXION_IA`),
- *    « entreprise » en alternance ; jamais « agence ».
+ *  - « entreprise française » pour Axion-IA.com (`NATURE_AXION_IA`), décision de
+ *    Williams du 24/12/2026 ; jamais « start-up » ni « agence ».
  *  - « aide à », jamais « garantit ». La seule garantie citée est celle de la
  *    Journée IA, injectée depuis `journee-ia-commun.ts`, jamais retapée.
  *  - Aucun prix, aucun gain chiffré promis, aucune ville, aucun mot de succès.
@@ -53,7 +53,7 @@ import { CIBLE_PUBLIQUE, CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/j
 export const WILLIAMS_REVISION_DATE = "2026-11-28T00:00:00.000Z";
 
 /** Mot principal pour désigner Axion-IA.com (une seule source pour les trois endroits clés). */
-export const NATURE_AXION_IA = "start-up";
+export const NATURE_AXION_IA = "entreprise";
 
 /** Fonction affichée sous le H1 et dans la figcaption : exactement `Person.jobTitle` (JSON-LD). */
 export const WILLIAMS_FONCTION = FOUNDER.jobTitleFr;
@@ -75,13 +75,13 @@ export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur e
  * périmètre, puis la porte d'entrée. Aucune référence à « cette page » : une
  * citation extraite du contexte doit rester vraie.
  */
-export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA.com, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
+export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA.com, l’${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Description de l'entité Person (JSON-LD) : même sens que la réponse de tête, mais à la 3e
  * personne et sans « nous », pour rester vraie hors contexte.
  */
-export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.com, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA.com chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
+export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.com, l’${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA.com chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Doctrine en une phrase — reprise en `abstract` du `ProfilePage`.
