@@ -74,6 +74,14 @@ describe("GET /api/og/galerie/<slug>.jpg", () => {
     expect(await xmpDe(r)).not.toMatch(/creativecommons|CC BY/i);
   });
 
+  it("image faite par IA : crédit dans le fichier, ni licence ni ©", async () => {
+    const ia = "axion-ia-home-bandeau-team";
+    bd.findFirst.mockResolvedValue(ligne(ia));
+    const xmp = await xmpDe(await appeler(`${ia}.jpg`));
+    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(xmp).not.toMatch(/creativecommons|CC BY|©|CopyrightOwner|UsageTerms/);
+  });
+
   it("adresse déclarée par la page : cache d'un an", async () => {
     bd.findFirst.mockResolvedValue(ligne(CARRE));
     expect((await appeler(`${CARRE}.jpg`)).headers.get("cache-control")).toContain("immutable");

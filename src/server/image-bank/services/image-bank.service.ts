@@ -33,7 +33,12 @@ import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { groupeDeProximite } from "@/content/galerie/classement";
 import { sansJumelles } from "@/content/galerie/images-jumelles";
-import { estSousDroitsReserves, genrePhotoFondateur, licenceAffichee } from "../droits-reserves";
+import {
+  estSansLicenceAnnoncee,
+  estSousDroitsReserves,
+  genrePhotoFondateur,
+  licenceAffichee,
+} from "../droits-reserves";
 import { lirePrincipaleJumelle } from "../principale-jumelle";
 
 export interface CreateImageInput {
@@ -115,16 +120,20 @@ export class ImageBankService {
     initialTranslation: Omit<CreateTranslationInput, "imageId">,
   ): Promise<ImageAsset & { translations: ImageAssetTranslation[] }> {
     // Un logo n'entre jamais en CC BY, quel que soit le choix fait à l'import.
-    const licenseType = licenceAffichee(image) ?? DEFAULT_LICENSE_TYPE;
+    const affichee = licenceAffichee(image);
+    // Image faite par IA : la colonne garde sa valeur, aucune adresse de licence n'est écrite.
+    const sansLicence = estSansLicenceAnnoncee({ licenseType: affichee });
+    const licenseType = (sansLicence ? image.licenseType : affichee) ?? DEFAULT_LICENSE_TYPE;
     const result = await prisma.$transaction(async (tx) => {
       const created = await tx.imageAsset.create({
         data: {
           ...image,
           licenseType,
           // Image sous « tous droits réservés » : aucune URL de licence (jamais celle de CC BY).
-          licenseUrl: estSousDroitsReserves({ licenseType })
-            ? null
-            : (image.licenseUrl ?? DEFAULT_LICENSE_URL),
+          licenseUrl:
+            sansLicence || estSousDroitsReserves({ licenseType })
+              ? null
+              : (image.licenseUrl ?? DEFAULT_LICENSE_URL),
           copyrightHolder: image.copyrightHolder ?? DEFAULT_COPYRIGHT_HOLDER,
           sourceType: image.sourceType ?? "local",
           targetLanguages: image.targetLanguages ?? [initialTranslation.languageCode],
@@ -286,7 +295,8 @@ export class ImageBankService {
    * même thème de la galerie (`groupeDeProximite`), (2) mots-clés communs, (3) même rubrique
    * (`module`). Égalité départagée par le slug : même liste à chaque lecture, quel que soit
    * l'ordre renvoyé par la base. Exclut l'image courante, les images retirées ET les images
-   * cachées (`images-masquees.ts`) : une image `noindex` n'est jamais liée depuis une autre.
+   * cachées (`images-masquees.ts`) et toute page que `isGalleryPageIndexable` refuse (ville non indexée,
+   * texte trop court) : une image `noindex` n'est jamais liée depuis une autre.
    * Page du fondateur : seulement des images du même genre (`genrePhotoFondateur`), jamais une bannière commerciale.
    * Une seule image par groupe de jumelles (`images-jumelles.ts`), aucune jumelle de l'image courante.
    */
@@ -336,6 +346,9 @@ export class ImageBankService {
 
     const classes = pool
       .filter((c) => !SLUGS_IMAGES_MASQUEES.includes(c.translations[0]?.slug ?? ""))
+      // Même règle que la page elle-même. « fr » : hors français, toute page est `noindex` ; on juge
+      // ici le texte et la ville, pas la langue.
+      .filter((c) => isGalleryPageIndexable("fr", c.translations[0] ?? {}, c))
       .filter((c) => !genre || genrePhotoFondateur(c.translations[0]?.slug ?? c.slug) === genre)
       .map((c) => {
         const slugC = c.translations[0]?.slug ?? c.slug;

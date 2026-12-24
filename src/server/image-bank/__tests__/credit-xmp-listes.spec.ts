@@ -10,11 +10,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { imageEstUnLogo } from "@/content/galerie/classement";
+import { imageEstFaiteParIa } from "@/content/galerie/images-ia";
 import { imageEstMasquee, IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
 import { estNomDePhotoDuFondateur, estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { cibleSlugGalerie } from "@/lib/galerie/redirections-g9-3";
 import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
-import { lireXmpWebp } from "../xmp-webp";
+import { xmpBanque } from "../xmp-banque";
+import { ajouterXmpWebp, lireXmpWebp } from "../xmp-webp";
 
 const RACINE = process.cwd();
 const IMAGES = join(RACINE, "public", "images");
@@ -70,6 +72,25 @@ const estTiers = (fichier: string) =>
   estImageUnsplash(`/images/${fichier}`) ||
   slugsDe(fichier).some((slug) => (TITULAIRES.get(slug) ?? "Axion IA SAS") !== "Axion IA SAS");
 
+const estIa = (fichier: string) => imageEstFaiteParIa(slugDe(fichier));
+
+/** Défauts du crédit et des droits écrits DANS un fichier (XMP, et EXIF lu en texte). */
+function defautsDuFichier(fichier: string, octets: Buffer): string[] {
+  const vus: string[] = [];
+  if (/<photoshop:Credit>Axion IA SAS</.test(lireXmpWebp(octets) ?? "")) {
+    vus.push(`crédit « Axion IA SAS » au lieu de « Axion-IA.com » : ${fichier}`);
+  }
+  const exif = octets.includes("Exif\0\0") || octets.includes("EXIF");
+  if (
+    estIa(fichier) &&
+    (/creativecommons|©|CopyrightOwner/.test(lireXmpWebp(octets) ?? "") ||
+      (exif && /\(C\) 20\d\d|© 20\d\d/.test(octets.toString("utf8"))))
+  ) {
+    vus.push(`licence ou « © » dans une image faite par IA : ${fichier}`);
+  }
+  return vus;
+}
+
 /** Tous les défauts des deux listes. `[]` quand tout est juste. */
 function defauts(
   fichiers: readonly string[],
@@ -98,6 +119,7 @@ function defauts(
     if (estLogo(f)) vus.push(`logo au manifeste : ${f}`);
     if (estFondateur(f)) vus.push(`photo de Williams Jullin au manifeste : ${f}`);
     if (tiers(f)) vus.push(`photo de tiers au manifeste : ${f}`);
+    if (estIa(f)) vus.push(`image faite par IA au manifeste : ${f}`);
   }
   return vus;
 }
@@ -120,7 +142,30 @@ describe("listes du crédit XMP de la banque d'images", () => {
     expect(reserves.filter((f) => xmp(f).includes(CC_BY))).toEqual([]);
   }, 60_000);
 
+  it("aucun fichier ne crédite « Axion IA SAS » ; aucune image IA ne porte de licence ni de ©", () => {
+    expect(FICHIERS.filter(estIa).length).toBeGreaterThan(30);
+    expect(FICHIERS.flatMap((f) => defautsDuFichier(f, readFileSync(join(IMAGES, f))))).toEqual([]);
+  }, 60_000);
+
   describe("le contrôle rougit", () => {
+    it("crédit à la raison sociale, ou CC BY dans une image IA", () => {
+      const ia = "axion-ia-home-bandeau-team.webp";
+      const base = readFileSync(join(IMAGES, ia));
+      const fautif = ajouterXmpWebp(
+        base,
+        xmpBanque({
+          creditText: "Axion IA SAS",
+          copyrightNotice: "© 2026 Axion IA SAS — Licence CC BY 4.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          ficheUrl: "https://axion-ia.com/fr/galerie/x",
+        }),
+      );
+      const vus = defautsDuFichier(ia, fautif).join("\n");
+      expect(vus).toContain("au lieu de « Axion-IA.com »");
+      expect(vus).toContain("faite par IA : " + ia);
+      expect(defauts([], { [ia]: "x" }, {}).join("\n")).toContain("faite par IA au manifeste");
+    });
+
     const juste = Object.keys(MANIFESTE)[0] as string;
     const logo = "axion-ia-logo-horizontal-fond-blanc.webp";
     const fondateur = "williams-jullin-portrait-a-son-bureau-thumb.webp";

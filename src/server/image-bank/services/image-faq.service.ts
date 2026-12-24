@@ -85,6 +85,8 @@ export function buildImageFaqItems(args: {
   droitsReserves?: string | null;
   /** Objet de la question de refus : « logo » (défaut) ou « image » (image réservée, hors logo). */
   objetReserve?: "logo" | "image";
+  /** Aucune licence annoncée (image faite par IA) : la réponse ne promet aucun droit. */
+  sansLicence?: boolean;
 }): ImageFaqItem[] {
   const { attribution, licenseLabel, locale, faqFiche, droitsReserves } = args;
 
@@ -112,6 +114,28 @@ export function buildImageFaqItems(args: {
       .filter((q) => normaliser(q.question) !== normaliser(refus.question))
       .map((q) => ({ question: q.question, answer: q.reponse }));
     return sansDoublons([...base, refus]);
+  }
+
+  if (args.sansLicence) {
+    const reponse =
+      locale === "en"
+        ? {
+            question: "Can I reuse this image?",
+            answer: `No reuse licence is announced for this image. Please write to us from the Contact page before using it. ${attribution}`,
+          }
+        : {
+            question: "Puis-je réutiliser cette image ?",
+            answer: `Aucune licence de réutilisation n'est annoncée pour cette image. Avant de la reprendre, écrivez-nous depuis la page Contact. ${attribution}`,
+          };
+    const base = (faqFiche ?? [])
+      .filter((q) => !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
+      .filter((q) => normaliser(q.question) !== normaliser(reponse.question))
+      .map((q) => ({ question: q.question, answer: q.reponse }));
+    const citer =
+      locale === "en"
+        ? { question: "How should I credit this image?", answer: attribution }
+        : { question: "Comment citer cette image ?", answer: attribution };
+    return sansDoublons(base.length > 0 ? [...base, reponse] : [reponse, citer]);
   }
 
   if (faqFiche && faqFiche.length > 0) {

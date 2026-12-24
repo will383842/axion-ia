@@ -30,10 +30,11 @@ import {
   resolveCreditLine,
 } from "@/server/image-bank/services/image-seo.service";
 import { pageUrlFor } from "@/server/image-bank/utils/paths";
-import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
+import { copyrightNoticeBanque, xmpBanque, xmpSansLicence } from "@/server/image-bank/xmp-banque";
 import {
   champsLicenceImport,
   LICENCE_TOUS_DROITS_RESERVES,
+  estSansLicenceAnnoncee,
   estSousDroitsReserves,
   libelleDroitsReserves,
   licenceAffichee,
@@ -141,18 +142,25 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
       buffer,
       mimetype: file.type,
       originalFilename: file.name,
-      xmp: xmpBanque({
-        creditText: resolveCreditLine(meta.copyrightHolder),
-        titulaire,
-        copyrightNotice: droitsReserves
-          ? mentionDroitsReserves(titulaire, new Date().getFullYear(), "fr", licence)
-          : copyrightNoticeBanque(titulaire, new Date().getFullYear()),
-        ...(droitsReserves
-          ? { droitsReserves: true, conditions: libelleDroitsReserves(licence, "fr") }
-          : { licenseUrl: DEFAULT_LICENSE_URL }),
-        ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
-        createur: meta.photographerName ?? titulaire,
-      }),
+      // Image faite par IA : aucune licence dans le fichier.
+      xmp: estSansLicenceAnnoncee({ licenseType: licence })
+        ? xmpSansLicence({
+            creditText: resolveCreditLine(meta.copyrightHolder),
+            ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
+            createur: meta.photographerName ?? titulaire,
+          })
+        : xmpBanque({
+            creditText: resolveCreditLine(meta.copyrightHolder),
+            titulaire,
+            copyrightNotice: droitsReserves
+              ? mentionDroitsReserves(titulaire, new Date().getFullYear(), "fr", licence)
+              : copyrightNoticeBanque(titulaire, new Date().getFullYear()),
+            ...(droitsReserves
+              ? { droitsReserves: true, conditions: libelleDroitsReserves(licence, "fr") }
+              : { licenseUrl: DEFAULT_LICENSE_URL }),
+            ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
+            createur: meta.photographerName ?? titulaire,
+          }),
     });
 
     // 4) Dedup check via fileHash

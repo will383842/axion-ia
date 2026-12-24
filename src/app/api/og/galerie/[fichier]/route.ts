@@ -17,15 +17,19 @@ import { enTetesCache } from "@/lib/images/cache";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
 import {
+  estSansLicenceAnnoncee,
   estSousDroitsReserves,
   licenceAffichee,
   mentionDroitsReserves,
   montreLeFondateur,
 } from "@/server/image-bank/droits-reserves";
 import { rendreCartePartage } from "@/server/image-bank/services/carte-partage.service";
-import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import {
+  resolveCreditHolder,
+  resolveCreditLine,
+} from "@/server/image-bank/services/image-seo.service";
 import { getStorageBasePath, imageVersionFor } from "@/server/image-bank/utils/paths";
-import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
+import { copyrightNoticeBanque, xmpBanque, xmpSansLicence } from "@/server/image-bank/xmp-banque";
 
 export const runtime = "nodejs";
 
@@ -98,21 +102,28 @@ export async function GET(
     licenseType: image.licenseType,
   });
   const reservee = estSousDroitsReserves({ licenseType: licence });
-  const xmp = reservee
-    ? xmpBanque({
-        creditText: titulaire,
-        copyrightNotice: mentionDroitsReserves(titulaire, annee, "fr", licence),
-        droitsReserves: true,
+  const xmp = estSansLicenceAnnoncee({ licenseType: licence })
+    ? // Image faite par IA : crédit et source seulement.
+      xmpSansLicence({
+        creditText: resolveCreditLine(image.copyrightHolder),
+        createur: titulaire,
         ficheUrl: `https://axion-ia.com/fr/galerie/${slug}`,
       })
-    : montreLeFondateur({ slug: image.slug ?? slug })
-      ? null
-      : xmpBanque({
+    : reservee
+      ? xmpBanque({
           creditText: titulaire,
-          copyrightNotice: copyrightNoticeBanque(titulaire, annee),
-          licenseUrl: DEFAULT_LICENSE_URL,
+          copyrightNotice: mentionDroitsReserves(titulaire, annee, "fr", licence),
+          droitsReserves: true,
           ficheUrl: `https://axion-ia.com/fr/galerie/${slug}`,
-        });
+        })
+      : montreLeFondateur({ slug: image.slug ?? slug })
+        ? null
+        : xmpBanque({
+            creditText: titulaire,
+            copyrightNotice: copyrightNoticeBanque(titulaire, annee),
+            licenseUrl: DEFAULT_LICENSE_URL,
+            ficheUrl: `https://axion-ia.com/fr/galerie/${slug}`,
+          });
 
   // Fichier illisible : même repli qu'un fichier absent.
   const carte = await rendreCartePartage(source, xmp).catch((err: unknown) => {

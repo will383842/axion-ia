@@ -18,6 +18,7 @@ import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/
 import { imageEstFaiteParIa, MENTION_IMAGE_IA } from "@/content/galerie/images-ia";
 import {
   consigneDroitsReserves,
+  estSansLicenceAnnoncee,
   estSousDroitsReserves,
   libelleDroitsReserves,
   licenceAffichee,
@@ -429,6 +430,8 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     licenseType: image.licenseType,
   });
   const reservee = estSousDroitsReserves({ licenseType: licence });
+  // Image faite par IA : aucune licence ni « © » ; le crédit seul.
+  const sansLicence = estSansLicenceAnnoncee({ licenseType: licence });
   const langueDroits = isFr ? "fr" : "en";
   // Phrase de droits, unique : page, FAQ visible et JSON-LD la reprennent. `null` = licence libre.
   const mentionDroits = logo
@@ -436,16 +439,19 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     : reservee
       ? mentionDroitsReserves(creditHolder, copyrightYear, langueDroits, licence)
       : null;
-  const attribution =
-    mentionDroits ??
-    `${ligneCredit} — « ${pageTitle} ». © ${copyrightYear} ${creditHolder}. Licence CC BY 4.0. Source : ${pageUrl}`;
+  const attribution = sansLicence
+    ? `${isFr ? "Crédit :" : "Credit:"} ${ligneCredit} — « ${pageTitle} ». Source : ${pageUrl}`
+    : (mentionDroits ??
+      `${ligneCredit} — « ${pageTitle} ». © ${copyrightYear} ${creditHolder}. Licence CC BY 4.0. Source : ${pageUrl}`);
   // Crédit court sous l'image : la ligne de crédit (`creditText` du JSON-LD), puis les droits.
   const creditCourt = logo
     ? MENTION_LOGO_DROITS_RESERVES
-    : `${isFr ? "Crédit :" : "Credit:"} ${ligneCredit} · ${
-        mentionDroits ??
-        `© ${copyrightYear} ${creditHolder} · ${isFr ? "Licence CC BY 4.0" : "CC BY 4.0 license"}`
-      }`;
+    : sansLicence
+      ? `${isFr ? "Crédit :" : "Credit:"} ${ligneCredit}`
+      : `${isFr ? "Crédit :" : "Credit:"} ${ligneCredit} · ${
+          mentionDroits ??
+          `© ${copyrightYear} ${creditHolder} · ${isFr ? "Licence CC BY 4.0" : "CC BY 4.0 license"}`
+        }`;
 
   // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
@@ -463,6 +469,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     faqFiche: portrait ? faqFicheFondateur(tr.slug) : lireFaqFiche(tr.faq),
     droitsReserves: mentionDroits,
     objetReserve: logo ? "logo" : "image",
+    sansLicence,
   }).map((item) =>
     gabarit2027
       ? {
@@ -503,7 +510,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
       { nom: "Orientation", valeur: orientation },
       { nom: "Format", valeur: image.fileFormat?.toUpperCase() ?? "WebP" },
       { nom: "Ratio", valeur: ratioStr },
-      { nom: "Crédit", valeur: creditHolder },
+      { nom: "Crédit", valeur: ligneCredit },
       ...(image.photographerName ? [{ nom: "Photographe", valeur: image.photographerName }] : []),
       ...(image.geoPlacename ? [{ nom: "Lieu", valeur: image.geoPlacename }] : []),
       ...(faiteParIa ? [{ nom: "Origine", valeur: MENTION_IMAGE_IA.fr }] : []),
@@ -537,9 +544,14 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         reservee={reservee}
         credit={creditCourt}
         attribution={attribution}
+        sansLicence={sansLicence}
         licence={reservee ? libelleDroitsReserves(licence, "fr") : `${licenseLabel}, avec crédit`}
         consigneDroits={consigneDroitsReserves(licence, "fr")}
-        licenceHref={logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"}
+        licenceHref={
+          logo || reservee || sansLicence
+            ? undefined
+            : "https://creativecommons.org/licenses/by/4.0/"
+        }
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
         details={details}
@@ -733,7 +745,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 />
               </picture>
               {/* Badge CC BY 4.0 (jamais sur un logo ni une image à droits réservés) */}
-              {!logo && !reservee && (
+              {!logo && !reservee && !sansLicence && (
                 <span className="bg-mocha text-mocha-fg absolute right-3 bottom-3 rounded px-2 py-1 text-base font-semibold sm:right-6 sm:bottom-6">
                   CC BY 4.0
                 </span>
@@ -818,9 +830,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                   ? isFr
                     ? "Droits et crédit"
                     : "Rights and credit"
-                  : isFr
-                    ? "Licence et citation"
-                    : "License and credit"}
+                  : sansLicence
+                    ? isFr
+                      ? "Crédit"
+                      : "Credit"
+                    : isFr
+                      ? "Licence et citation"
+                      : "License and credit"}
               </a>
             )}
           </div>
@@ -941,9 +957,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               ? isFr
                 ? "Droits et téléchargement"
                 : "Rights and download"
-              : isFr
-                ? "Licence et téléchargement"
-                : "License and download"}
+              : sansLicence
+                ? isFr
+                  ? "Crédit et téléchargement"
+                  : "Credit and download"
+                : isFr
+                  ? "Licence et téléchargement"
+                  : "License and download"}
           </h2>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_1fr] lg:gap-14">
             {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}
@@ -960,9 +980,13 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               ) : (
                 <>
                   <p className="mb-3">
-                    {isFr
-                      ? "Réutilisez cette image librement en créditant :"
-                      : "Reuse this image freely with credit:"}
+                    {sansLicence
+                      ? isFr
+                        ? "Pour citer cette image :"
+                        : "To credit this image:"
+                      : isFr
+                        ? "Réutilisez cette image librement en créditant :"
+                        : "Reuse this image freely with credit:"}
                   </p>
                   <code className="bg-sand border-fg-muted block rounded-lg border border-dashed p-3 font-mono text-base leading-relaxed [overflow-wrap:anywhere] select-all">
                     {attribution}
@@ -988,7 +1012,10 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 {reservee && !logo && (
                   <DetailRow label={isFr ? "Licence" : "License"} value={licenseLabel} />
                 )}
-                {!logo && !reservee && (
+                {sansLicence && (
+                  <DetailRow label={isFr ? "Crédit" : "Credit"} value={ligneCredit} />
+                )}
+                {!logo && !reservee && !sansLicence && (
                   <DetailRow
                     label={isFr ? "Licence" : "License"}
                     value={
@@ -1003,7 +1030,9 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                     }
                   />
                 )}
-                {image.copyrightHolder && <DetailRow label="© Copyright" value={creditHolder} />}
+                {image.copyrightHolder && !sansLicence && (
+                  <DetailRow label="© Copyright" value={creditHolder} />
+                )}
                 {image.photographerName && (
                   <DetailRow
                     label={isFr ? "Photographe" : "Photographer"}

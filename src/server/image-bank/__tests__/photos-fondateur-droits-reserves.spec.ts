@@ -4,6 +4,7 @@
  * réservés », sans autorisation de presse ni de citation (mentions légales) ; les autres restent en CC BY.
  * La liste est explicite : ce test rougit si une donnée du dépôt au nom du fondateur y manque.
  */
+import { imageEstFaiteParIa } from "@/content/galerie/images-ia";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -135,7 +136,10 @@ describe("licence affichée", () => {
   });
 
   it("les autres fiches du dépôt restent en CC BY 4.0", () => {
-    const autres = fiches.filter((f) => !estPhotoDuFondateur(f) && f.module !== "logo");
+    // Les images faites par IA ont leur propre règle : `images-ia-sans-licence.spec.tsx`.
+    const autres = fiches.filter(
+      (f) => !estPhotoDuFondateur(f) && f.module !== "logo" && !imageEstFaiteParIa(f.slug),
+    );
     expect(autres.length).toBeGreaterThan(50);
     for (const { slug } of autres) {
       expect(licenceAffichee(ligne(slug, "cc-by-4.0")), slug).toBe("cc-by-4.0");

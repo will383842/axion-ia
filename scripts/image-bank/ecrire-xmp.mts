@@ -18,11 +18,20 @@
  * temporaire voisin puis renommage), pour ne pas doubler l'espace disque (règles disque d'AGENTS.md).
  *
  * Un logo et une photo du fondateur sont « réservés » : jamais écrits ici, ce script pose CC BY.
+ * Une image faite par IA (liste `images-ia`) n'annonce aucune licence : jamais de CC BY non plus.
+ *
+ * `--retouche` (essai à blanc par défaut aussi) ne crédite rien de neuf, il corrige l'existant :
+ *   1. `photoshop:Credit` « Axion IA SAS » devient « Axion-IA.com » ; l'année, la phrase « © » et le
+ *      reste du XMP ne changent pas. Un crédit au nom d'une personne ou d'un tiers est laissé.
+ *   2. Image faite par IA : licence et « © » retirés (XMP remplacé par crédit et source ; bloc EXIF
+ *      qui porte « © » retiré).
+ * Chaque fichier est décodé avant et après : au moindre écart de pixels, il n'est pas remplacé.
  *
  * ⚠️ Réécrire un fichier change SON contenu donc, à terme, son `fileHash` et le `?v=` de toutes ses
  * URLs. Ce script ne touche pas la base : le recalcul des empreintes est une étape à part, à faire
  * UNE SEULE FOIS, en un seul lot, avec l'accord de Will.
  */
+import { createHash } from "node:crypto";
 import {
   chmodSync,
   closeSync,
@@ -35,12 +44,18 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, relative } from "node:path";
+import sharp from "sharp";
 import { imageEstUnLogo } from "../../src/content/galerie/classement";
+import { imageEstFaiteParIa } from "../../src/content/galerie/images-ia";
 import { estPhotoDuFondateur } from "../../src/content/galerie/photos-fondateur";
 import { cibleSlugGalerie } from "../../src/lib/galerie/redirections-g9-3";
 import { PREFIXE_SLUG_PHOTO_FONDATEUR } from "../../src/server/image-bank/droits-reserves";
-import { copyrightNoticeBanque, xmpBanque } from "../../src/server/image-bank/xmp-banque";
-import { ajouterXmpWebp } from "../../src/server/image-bank/xmp-webp";
+import {
+  copyrightNoticeBanque,
+  xmpBanque,
+  xmpSansLicence,
+} from "../../src/server/image-bank/xmp-banque";
+import { ajouterXmpWebp, lireXmpWebp, retirerExifWebp } from "../../src/server/image-bank/xmp-webp";
 
 const SITE = "https://axion-ia.com";
 const LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/";
@@ -54,6 +69,7 @@ const args = new Map(
   }),
 );
 const appliquer = args.get("appliquer") === "true";
+const retouche = args.get("retouche") === "true";
 const dir = args.get("dir");
 const manifestePath = args.get("manifeste");
 const annee = Number(args.get("annee"));
@@ -62,7 +78,8 @@ if (!dir) {
   console.error("Usage : --dir=<dossier> [--manifeste=<json>] [--appliquer --annee=<AAAA>]");
   process.exit(2);
 }
-if (appliquer && !(Number.isInteger(annee) && annee >= 2024 && annee <= 2100)) {
+// La retouche garde l'année écrite dans chaque fichier : elle n'en demande aucune.
+if (appliquer && !retouche && !(Number.isInteger(annee) && annee >= 2024 && annee <= 2100)) {
   console.error("--appliquer exige --annee=<AAAA> (année de publication, voir l'en-tête).");
   process.exit(2);
 }
@@ -86,7 +103,67 @@ function* parcourir(d: string): Generator<string> {
   }
 }
 
-const bilan = { aEcrire: 0, ecrits: 0, avif: 0, sansSlug: 0, erreurs: 0, ignores: 0, reserves: 0 };
+/** Écriture en place : fichier temporaire voisin, droits conservés, puis renommage. */
+function remplacer(chemin: string, sortie: Buffer): void {
+  const tmp = `${chemin}.xmp-tmp`;
+  const modeOrigine = statSync(chemin).mode & 0o7777;
+  writeFileSync(tmp, sortie);
+  chmodSync(tmp, modeOrigine); // droits du fichier remplacé conservés explicitement
+  const fd = openSync(tmp, "r+");
+  try {
+    fsyncSync(fd); // contenu sur disque avant que le renommage ne remplace l'original
+  } finally {
+    closeSync(fd);
+  }
+  renameSync(tmp, chemin);
+}
+
+async function pixels(fichier: Buffer): Promise<string> {
+  const { data, info } = await sharp(fichier)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return `${info.width}x${info.height}:${createHash("sha256").update(data).digest("hex")}`;
+}
+
+/** Le fichier corrigé, ou `null` s'il n'y a rien à corriger. */
+async function retoucher(fichier: Buffer, slug: string): Promise<Buffer | null> {
+  const xmp = lireXmpWebp(fichier);
+  if (imageEstFaiteParIa(slug)) {
+    const { exif } = await sharp(fichier).metadata();
+    const exifAvecDroits = /©|\(C\)/.test(exif?.toString("utf8") ?? "");
+    if (!exifAvecDroits && !/creativecommons|©|CopyrightOwner/.test(xmp ?? "")) return null;
+    const lu = (motif: RegExp) => motif.exec(xmp ?? "")?.[1];
+    const credit = lu(/<photoshop:Credit>([^<]*)</);
+    return ajouterXmpWebp(
+      retirerExifWebp(fichier),
+      xmpSansLicence({
+        creditText: !credit || credit === TITULAIRE ? CREDIT : credit,
+        createur: lu(/<dc:creator><rdf:Seq><rdf:li>([^<]*)</) ?? TITULAIRE,
+        ficheUrl:
+          lu(/<plus:LicensorURL>([^<]*)</) ??
+          `${SITE}/fr/galerie/${cibleSlugGalerie(slug) ?? slug}`,
+      }),
+    );
+  }
+  const avant = `<photoshop:Credit>${TITULAIRE}</photoshop:Credit>`;
+  if (!xmp?.includes(avant)) return null;
+  return ajouterXmpWebp(
+    fichier,
+    xmp.replace(avant, `<photoshop:Credit>${CREDIT}</photoshop:Credit>`),
+  );
+}
+
+const bilan = {
+  sansLicence: 0,
+  aEcrire: 0,
+  ecrits: 0,
+  avif: 0,
+  sansSlug: 0,
+  erreurs: 0,
+  ignores: 0,
+  reserves: 0,
+};
 for (const chemin of parcourir(dir)) {
   const rel = relative(dir, chemin).split("\\").join("/");
   if (/\.avif$/i.test(rel)) {
@@ -104,6 +181,24 @@ for (const chemin of parcourir(dir)) {
     bilan.sansSlug++;
     continue;
   }
+  if (retouche) {
+    try {
+      const source = readFileSync(chemin);
+      const sortie = await retoucher(source, slugBrut);
+      if (!sortie) continue;
+      bilan.aEcrire++;
+      if (!appliquer) continue;
+      if ((await pixels(source)) !== (await pixels(sortie))) {
+        throw new Error("pixels ou dimensions différents : non remplacé");
+      }
+      remplacer(chemin, sortie);
+      bilan.ecrits++;
+    } catch (e) {
+      bilan.erreurs++;
+      console.error(`ÉCHEC ${rel} : ${e instanceof Error ? e.message : String(e)}`);
+    }
+    continue;
+  }
   // Un ancien slug redirigé en 301 pointe vers la fiche juste : le lien du crédit suit la cible.
   const slug = cibleSlugGalerie(slugBrut) ?? slugBrut;
   if (
@@ -113,6 +208,10 @@ for (const chemin of parcourir(dir)) {
     slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR)
   ) {
     bilan.reserves++;
+    continue;
+  }
+  if (imageEstFaiteParIa(slugBrut) || imageEstFaiteParIa(slug)) {
+    bilan.sansLicence++;
     continue;
   }
   const fiche = ficheDe.get(slug);
@@ -127,18 +226,7 @@ for (const chemin of parcourir(dir)) {
   bilan.aEcrire++;
   if (!appliquer) continue;
   try {
-    const sortie = ajouterXmpWebp(readFileSync(chemin), xmp);
-    const tmp = `${chemin}.xmp-tmp`;
-    const modeOrigine = statSync(chemin).mode & 0o7777;
-    writeFileSync(tmp, sortie);
-    chmodSync(tmp, modeOrigine); // droits du fichier remplacé conservés explicitement
-    const fd = openSync(tmp, "r+");
-    try {
-      fsyncSync(fd); // contenu sur disque avant que le renommage ne remplace l'original
-    } finally {
-      closeSync(fd);
-    }
-    renameSync(tmp, chemin);
+    remplacer(chemin, ajouterXmpWebp(readFileSync(chemin), xmp));
     bilan.ecrits++;
   } catch (e) {
     bilan.erreurs++;
@@ -149,7 +237,7 @@ for (const chemin of parcourir(dir)) {
 console.log(
   `${appliquer ? "APPLIQUÉ" : "ESSAI (rien n'est écrit)"} : ${bilan.aEcrire} WebP à écrire` +
     `${appliquer ? `, ${bilan.ecrits} écrits` : ""}, ${bilan.avif} AVIF ignorés (non gérés),` +
-    ` ${bilan.reserves} réservés non touchés, ${bilan.sansSlug} sans slug, ${bilan.ignores} autres fichiers, ${bilan.erreurs} échecs.`,
+    ` ${bilan.reserves} réservés non touchés, ${bilan.sansLicence} faites par IA non créditées en CC BY, ${bilan.sansSlug} sans slug, ${bilan.ignores} autres fichiers, ${bilan.erreurs} échecs.`,
 );
 if (!appliquer) {
   console.log(
