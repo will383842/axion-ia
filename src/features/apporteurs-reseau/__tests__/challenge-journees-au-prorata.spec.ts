@@ -97,3 +97,38 @@ describe("le constat compte les Journées au prorata", () => {
     expect([h.e.factures.length, h.e.commissions.length, h.e.devis.length]).toEqual(avant);
   });
 });
+
+describe("le prorata ne compte pas un solde non payé annulé par avoir", () => {
+  const PIECE = {
+    devisId: null as string | null,
+    avoirDeId: null as string | null,
+    gesteCommercial: false,
+    emiseAt: new Date("2026-12-12T10:00:00Z"),
+    paidAt: new Date("2026-12-20T10:00:00Z"),
+  };
+  /** Acompte de 600 payé, puis d'autres pièces sous le même devis. */
+  const acompte = (journees: number): { id: string; devisId: string } => {
+    const id = commande(h.e, { apporteurId: A1, journees, montantHtCents: 60_000 });
+    const devisId = h.e.factures.find((f) => f["id"] === id)!["devisId"] as string;
+    return { id, devisId };
+  };
+  const piece = (o: Record<string, unknown>) =>
+    h.e.factures.push({ ...PIECE, numero: o["id"], ...o });
+
+  it("acompte payé, solde annulé par avoir, solde refait payé : 2 Journées restent 2", async () => {
+    const { devisId } = acompte(2);
+    piece({ id: "solde", devisId, statut: "emise", montantHtCents: 140_000 });
+    piece({ id: "avoir-solde", avoirDeId: "solde", statut: "emise", montantHtCents: -140_000 });
+    piece({ id: "solde-refait", devisId, statut: "payee", montantHtCents: 140_000 });
+    await constaterChallenges(APRES);
+    expect(h.e.primes[0]?.["nbJournees"]).toBe(2);
+  });
+
+  it("facture payée puis remboursée en partie : prorata inchangé", async () => {
+    const { devisId } = acompte(4);
+    piece({ id: "solde", devisId, statut: "payee", montantHtCents: 140_000 });
+    piece({ id: "avoir-solde", avoirDeId: "solde", statut: "payee", montantHtCents: -70_000 });
+    await constaterChallenges(APRES);
+    expect(h.e.primes[0]?.["nbJournees"]).toBe(3); // 4 × 1300 / 2000
+  });
+});

@@ -102,6 +102,19 @@ function attendUnPaiement(
 }
 
 /**
+ * Cette facture compte-t-elle dans la commande ? Payée, ou attendant encore un paiement. Sortent
+ * donc les factures non payées annulées par leurs avoirs actifs, et aussi une facture non payée à
+ * 0 HT (rien à encaisser). Une facture payée reste, même remboursée en entier. Les brouillons et
+ * annulées sont à écarter par l'appelant. Lue par `commandesSoldees` et le constat des challenges.
+ */
+export function compteDansLaCommande(
+  facture: FactureDeCommande,
+  avoirs: readonly FactureDeCommande[],
+): boolean {
+  return facture.statut === "payee" || attendUnPaiement(facture, avoirs);
+}
+
+/**
  * Les commandes intégralement payées parmi `factures` (factures ET avoirs, tous statuts).
  * Une commande dont le total net est nul ou négatif (tout remboursé) n'est pas rendue.
  */
@@ -126,8 +139,8 @@ export function commandesSoldees(
 
   const out: CommandeSoldee[] = [];
   for (const [, groupe] of groupes) {
-    // Une facture non payée annulée par ses avoirs (solde refait) sort de la commande.
-    const membres = groupe.filter((f) => f.statut === "payee" || attendUnPaiement(f, avoirs));
+    // Une facture non payée annulée par ses avoirs (solde refait), ou à 0 HT, sort de la commande.
+    const membres = groupe.filter((f) => compteDansLaCommande(f, avoirs));
     if (membres.length === 0 || membres.some((f) => f.statut !== "payee")) continue;
     const devisId = membres[0]!.devisId;
     const totalDevis = devisId ? totauxDevis?.get(devisId) : undefined;

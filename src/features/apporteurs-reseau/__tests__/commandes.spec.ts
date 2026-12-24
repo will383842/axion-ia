@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { commandesSoldees, type FactureDeCommande } from "../commandes";
+import { commandesSoldees, etatDeLaCommande, type FactureDeCommande } from "../commandes";
 
 const f = (o: Partial<FactureDeCommande> & { id: string }): FactureDeCommande => ({
   devisId: "D1",
@@ -200,5 +200,35 @@ describe("commande soldée : solde annulé par avoir puis refait", () => {
 
   it("facture sans devis entièrement annulée : aucune commande", () => {
     expect(commandesSoldees([{ ...solde, devisId: null }, avoir()])).toEqual([]);
+  });
+
+  it.each(["brouillon", "annulee"])("avoir %s sur une facture impayée : en attente", (statut) => {
+    const e = etatDeLaCommande([acompte, solde], [avoir({ statut })], 200_000);
+    expect(e.enAttente).toBe(true);
+  });
+
+  it("facture payée avec avoir total, à côté d'une autre payée : reste dans la commande", () => {
+    const r = commandesSoldees([acompte, { ...solde, statut: "payee" }, avoir(), refait], totaux);
+    expect(r).toHaveLength(1);
+    expect(r[0]!.factureIds).toEqual(["A", "S", "S2"]);
+  });
+
+  it("solde annulé par deux avoirs partiels : exclu", () => {
+    const r = commandesSoldees(
+      [
+        acompte,
+        solde,
+        avoir({ montantHtCents: -40_000 }),
+        avoir({ id: "AV2", montantHtCents: -100_000 }),
+        refait,
+      ],
+      totaux,
+    );
+    expect(r.map((c) => c.factureIds)).toEqual([["A", "S2"]]);
+  });
+
+  it.each(["partiellement_payee", "en_retard"])("solde %s avec avoir total : exclu", (statut) => {
+    const r = commandesSoldees([acompte, { ...solde, statut }, avoir(), refait], totaux);
+    expect(r.map((c) => c.factureIds)).toEqual([["A", "S2"]]);
   });
 });

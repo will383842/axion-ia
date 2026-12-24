@@ -28,7 +28,7 @@ import {
   PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   seuilAtteint,
 } from "./challenge-regles";
-import { netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
+import { compteDansLaCommande, netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { horsGesteCommercial } from "./geste-commercial";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
@@ -225,8 +225,11 @@ async function lireJournees(): Promise<{
       .filter((m) => m.emiseAt)
       .sort((a, b) => a.emiseAt!.getTime() - b.emiseAt!.getTime() || a.id.localeCompare(b.id))[0];
     if (!premiere?.emiseAt) continue;
+    // Le brut du prorata ne prend que les factures qui comptent (règle commune) : un solde non payé
+    // annulé par avoir puis refait ne doit pas être facturé deux fois. Les avoirs restent entiers.
+    const comptees = duDevis.filter((m) => compteDansLaCommande(m as never, avoirsLus as never));
     const { netCents, brutCents } = netDeLaCommande(
-      duDevis.map((m) => ({ ...m, emiseAt: m.emiseAt, devisId })) as never,
+      comptees.map((m) => ({ ...m, emiseAt: m.emiseAt, devisId })) as never,
       [...duDevis, ...avoirsLus] as never,
     );
     const journeesDevis = analyserLignesJourneeIa(lignesDuDevis.get(devisId)).journees;
