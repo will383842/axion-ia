@@ -135,6 +135,9 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   SITE_SYNC_HMAC_SECRET: { exempt: "Secret partagé site ↔ CRM interne. Aucun tiers." },
   CRM_RESEAU_URL: { exempt: "Axion CRM Pro — plateforme d'Axion-IA, pas un tiers." },
   CRM_RESEAU_SECRET: { exempt: "Secret partagé site ↔ CRM interne. Aucun tiers." },
+  CRM_RESEAU_LIEN_BASE_URL: {
+    exempt: "Axion CRM Pro — plateforme d'Axion-IA, pas un tiers.",
+  },
   KB_INGEST_SECRET: { exempt: "Secret d'une route interne d'ingestion. Aucun tiers." },
   BACKUP_INGEST_SECRET: { exempt: "Secret d'une route interne de sauvegarde. Aucun tiers." },
 
