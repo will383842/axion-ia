@@ -157,17 +157,22 @@ describe("contre-témoin : une fraude ou un appel non retenu n'écrit rien dans 
   const contenant = (motif: RegExp) =>
     sources.filter((f) => motif.test(readFileSync(join(process.cwd(), "src", f), "utf8")));
 
-  it("seuls `dementi-saisie.ts` et l'export RGPD nomment la table dans `src`", () => {
+  it("seuls la saisie, l'export RGPD et l'envoi au CRM nomment la table dans `src`", () => {
     expect(contenant(/crmReseauDementi|crm_reseau_dementi/).sort()).toEqual([
       "features/apporteurs-reseau/dementi-saisie.ts",
       "lib/rgpd-reseau-apporteur.ts",
+      "server/crm-sync/reseau-dementi.ts",
     ]);
   });
 
-  it("seul `dementi-saisie.ts` écrit dans la table", () => {
+  it("seuls la saisie et l'envoi au CRM écrivent dans la table, sans jamais supprimer", () => {
     const ecriture =
       /crmReseauDementi\s*\.\s*(create|createMany|update|updateMany|upsert|delete|deleteMany)\b/;
-    expect(contenant(ecriture)).toEqual(["features/apporteurs-reseau/dementi-saisie.ts"]);
+    expect(contenant(ecriture).sort()).toEqual([
+      "features/apporteurs-reseau/dementi-saisie.ts",
+      "server/crm-sync/reseau-dementi.ts",
+    ]);
+    expect(contenant(/crmReseauDementi\s*\.\s*delete(Many)?\b/)).toEqual([]);
   });
 
   it("seule l'action de la console appelle ce module", () => {
