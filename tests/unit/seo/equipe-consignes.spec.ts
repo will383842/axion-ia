@@ -207,6 +207,46 @@ describe("équipe SEO/GEO : contenu non fiable (P-autonomie-4)", () => {
   });
 });
 
+describe("équipe SEO/GEO : correcteur et auditeur branchés (O5-r, O11-r)", () => {
+  /** Une commande entre accents graves, ou « par `Bash` » : impossible sans l'outil Bash. */
+  const DEMANDE_UNE_COMMANDE = /`(?:node|pnpm|npx|npm|git|gh|curl|bash|sh|tsx) [^`]*`|par `Bash`/;
+
+  it("aucun rôle sans Bash n'a une consigne qui demande une commande", () => {
+    for (const f of fichiersAgentsSeo()) {
+      const texte = lire(f);
+      const outils = (enTete(texte).tools ?? "").split(",").map((o) => o.trim());
+      if (outils.includes("Bash")) continue;
+      expect(texte, f).not.toMatch(DEMANDE_UNE_COMMANDE);
+    }
+  });
+
+  it("l'auditeur garde Read, Grep, Glob, et aucun rôle ne gagne un outil", () => {
+    expect(enTete(lire(".claude/agents/seo-auditeur.md")).tools).toBe("Read, Grep, Glob");
+    expect(enTete(lire(".claude/agents/seo-chef.md")).tools).toBe("Read, Grep, Glob, Bash, Agent");
+    expect(enTete(lire(".claude/agents/seo-indexation.md")).tools).toBe(
+      "Read, Grep, Glob, Bash, Edit, Write",
+    );
+  });
+
+  it("le chef lance l'auditeur du plan et transmet le texte à R12", () => {
+    const t = lire(".claude/agents/seo-chef.md");
+    expect(t).toContain("node scripts/seo-equipe/audit-plan.mjs --prive");
+    expect(t).toContain("SEO_AUDIT_PLAN_ENABLED");
+    expect(t).toMatch(/Jugement de l'auditeur/);
+    expect(t).toMatch(/dépôt \*\*privé\*\*/);
+  });
+
+  it("le chef ne confie que les corrections de `correcteur.pr` et cite la recette", () => {
+    const t = lire(".claude/agents/seo-chef.md");
+    expect(t).toContain("correcteur.pr");
+    expect(t).toContain("recette:<cause>");
+    expect(t).toContain("scripts/ci/seo-correcteur-chemins.ts");
+    expect(lire(".claude/agents/seo-indexation.md")).toContain(
+      "scripts/ci/seo-correcteur-chemins.ts",
+    );
+  });
+});
+
 describe("équipe SEO/GEO : consignes communes", () => {
   it("CONSIGNE.md et GARDE-FOUS.md existent", () => {
     expect(existsSync(join(racine, CONSIGNE))).toBe(true);

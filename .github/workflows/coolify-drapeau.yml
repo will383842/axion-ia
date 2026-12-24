@@ -351,6 +351,7 @@ on:
           - "GSC_SITEMAP_SUBMIT_ENABLED"
           - "VIDEOS_SITE_ENABLED"
           - "SEO_ARTICLES_VILLE_ENABLED"
+          - "SITEMAP_LASTMOD_REEL_ENABLED"
           # Page cible, priorité et taille visée des mots-clés : à allumer APRÈS la migration 20261224120000.
           # Au démarrage du worker, remplit les champs vides (borné, rejouable), puis tire la priorité 1 d'abord.
           - "SUJETS_CIBLES_ENABLED"
@@ -605,10 +606,10 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # G2-6, lot 2 : cible imposée par l'application qui lit l'interrupteur.
-          if [[ "$CLE" =~ ^(SEO_CORRECTEUR_ENABLED|SEO_VERIFICATEUR_ENABLED|INDEXATION_STAGNANT_ALERT_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+          if [[ "$CLE" =~ ^(SEO_VERIFICATEUR_ENABLED|INDEXATION_STAGNANT_ALERT_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
-          if [[ "$CLE" =~ ^(SEO_ECRAN_IMAGES_ENABLED|SEO_ARTICLES_VILLE_ENABLED)$ ]] && [ "$CIBLE" != "site" ]; then
+          if [[ "$CLE" =~ ^(SEO_CORRECTEUR_ENABLED|SEO_ECRAN_IMAGES_ENABLED|SEO_ARTICLES_VILLE_ENABLED|SITEMAP_LASTMOD_REEL_ENABLED)$ ]] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [[ "$CLE" =~ ^(IDENTITE_SANS_DATE_CREATION_ENABLED|SEO_DEPLOIEMENTS_RELEVE_ENABLED|GSC_SITEMAP_SUBMIT_ENABLED|VIDEOS_SITE_ENABLED)$ ]] && [ "$CIBLE" != "les-deux" ]; then
