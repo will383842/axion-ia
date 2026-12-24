@@ -18,6 +18,15 @@ const MOTIFS: Readonly<Record<string, string>> = {
   pages_illisibles_en_masse: "trop de pages sans réponse, nouvel essai au prochain passage",
 };
 
+/** Clés : `GENRES_ECART` de `pages-temoins/types`. */
+const GENRES: Readonly<Record<string, string>> = {
+  statut: "la page ne répond plus normalement",
+  robots: "indexation interdite depuis la mise en ligne",
+  canonique: "adresse de référence changée",
+  jsonld: "données structurées disparues",
+  titre_vide: "titre vide",
+};
+
 export function PagesTemoins({ vue }: { readonly vue: VuePagesTemoins | null }) {
   if (vue === null) {
     return (
@@ -46,7 +55,7 @@ export function PagesTemoins({ vue }: { readonly vue: VuePagesTemoins | null }) 
           <ul className="list-disc pl-5">
             {vue.exemples.map((e) => (
               <li key={`${e.chemin}-${e.genre}`} className="break-all">
-                {e.chemin} : {e.genre}
+                {e.chemin} : {GENRES[e.genre] ?? e.genre}
               </li>
             ))}
           </ul>
