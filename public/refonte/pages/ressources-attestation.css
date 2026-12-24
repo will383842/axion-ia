@@ -5,3 +5,6 @@
 .esp .logo-img{display:block;width:88px;height:37px;flex:none}
 .esp .sh .mn:focus{outline:none}
 .esp .quit{background:none;border:0;cursor:pointer;font-family:inherit}
+/* Vérification d'un document : l'en-tête du site porte déjà le logo, et « Une question ? Nous écrire. » le contact. */
+.p27[data-page="verifier-attestation"] .hd .logo-img,.p27[data-page="verifier-attestation"] .ft-l a[href$="/contact"]{display:none}
+.p27[data-page="verifier-attestation"] .hd-lbl{padding-left:0;border-left:0}
