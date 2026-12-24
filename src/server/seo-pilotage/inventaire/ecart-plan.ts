@@ -32,6 +32,9 @@ export interface EcartPlan {
   readonly jour: string;
   readonly horsPlan: Liste;
   readonly retireesAuPlan: Liste;
+  /** Hubs en `noindex`, avec du contenu, absents du plan. Absent = pas encore mesuré. */
+  readonly aRemettre?: Liste;
+  readonly hubsNonLus?: number;
 }
 
 export interface PrismaEcartPlan {
@@ -106,6 +109,59 @@ export async function calculerEcartPlan(
   return { horsPlan: liste(horsPlan), retireesAuPlan: liste(retireesAuPlan) };
 }
 
+export const HUBS_LUS_MAX = 40;
+
+/** Liens du contenu (`<main>` s'il existe : le menu et le pied de page ne comptent pas). */
+function cheminsLies(html: string, base: string): Set<string> {
+  const corps = /<main\b[\s\S]*<\/main>/i.exec(html)?.[0] ?? html;
+  const hote = new URL(base).hostname;
+  const out = new Set<string>();
+  for (const m of corps.matchAll(/<a\b[^>]*?\shref\s*=\s*["']([^"']*)["']/gi)) {
+    try {
+      const u = new URL(m[1] ?? "", base);
+      if (u.hostname === hote) out.add(u.pathname.replace(/\/+$/, "") || "/");
+    } catch {
+      /* lien mal formé */
+    }
+  }
+  return out;
+}
+
+/**
+ * « Hub vide devenu plein » : page publique non indexable, hors plan, qui a des pages filles au plan.
+ * Elle est relue : si son contenu lie au moins une de ces pages, elle est à remettre au plan. Lecture
+ * seule ; une page illisible est comptée « non lue », jamais signalée.
+ */
+export async function calculerHubsARemettre(e: {
+  readonly base: string;
+  readonly routesVivantes: ReadonlySet<string>;
+  readonly routesIndexables: ReadonlySet<string>;
+  readonly cheminsDuPlan: ReadonlySet<string>;
+  readonly lire: (url: string) => Promise<string | null>;
+}): Promise<{ readonly liste: Liste; readonly nonLus: number }> {
+  const plan = [...e.cheminsDuPlan];
+  const candidats = [...e.routesVivantes]
+    .filter((c) => c.startsWith("/fr/") && !e.routesIndexables.has(c) && !e.cheminsDuPlan.has(c))
+    .map((hub) => ({
+      hub,
+      filles: plan.filter((c) => c.startsWith(`${hub}/`) && !c.startsWith(`${hub}/page/`)),
+    }))
+    .filter((x) => x.filles.length > 0)
+    .sort((a, b) => a.hub.localeCompare(b.hub));
+  const aRemettre: string[] = [];
+  let nonLus = Math.max(0, candidats.length - HUBS_LUS_MAX);
+  for (const { hub, filles } of candidats.slice(0, HUBS_LUS_MAX)) {
+    const html = await e.lire(`${e.base}${hub}`);
+    if (html === null) {
+      nonLus += 1;
+      continue;
+    }
+    const lies = cheminsLies(html, e.base);
+    if (filles.some((f) => lies.has(f))) aRemettre.push(hub);
+  }
+  return { liste: liste(aRemettre), nonLus };
+}
+
 export async function majEcartPlan(
   prisma: PrismaEcartPlan,
   e: {
@@ -114,6 +170,9 @@ export async function majEcartPlan(
     readonly routesVivantes: ReadonlySet<string>;
     readonly jour: string;
     readonly env?: Readonly<Record<string, string | undefined>>;
+    /** Relecture des hubs en `noindex` ; absents = liste « à remettre au plan » non mesurée. */
+    readonly base?: string;
+    readonly lire?: (url: string) => Promise<string | null>;
   },
 ): Promise<void> {
   if (!ecartPlanActif(e.env)) return;
@@ -124,7 +183,23 @@ export async function majEcartPlan(
   }
   if (cheminsDuPlan.size === 0) return;
   const calcul = await calculerEcartPlan(prisma, { ...e, cheminsDuPlan });
-  const value = JSON.parse(JSON.stringify({ jour: e.jour, ...calcul })) as object;
+  const hubs =
+    e.base && e.lire
+      ? await calculerHubsARemettre({
+          base: e.base,
+          lire: e.lire,
+          cheminsDuPlan,
+          routesVivantes: e.routesVivantes,
+          routesIndexables: e.routesIndexables,
+        })
+      : null;
+  const value = JSON.parse(
+    JSON.stringify({
+      jour: e.jour,
+      ...calcul,
+      ...(hubs ? { aRemettre: hubs.liste, hubsNonLus: hubs.nonLus } : {}),
+    }),
+  ) as object;
   await prisma.contentGenConfig.upsert({
     where: { key: CLE_ECART_PLAN },
     create: {

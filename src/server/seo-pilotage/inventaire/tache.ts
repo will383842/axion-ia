@@ -286,6 +286,8 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
             routesVivantes,
             jour: jour.toISOString().slice(0, 10),
             env,
+            base,
+            lire: (url) => lireTexte(f, url),
           },
         );
       } catch (e) {

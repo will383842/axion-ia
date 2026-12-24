@@ -13,9 +13,12 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import {
+  declarationsDisparues,
+  declarationsGalerie,
   declarationsLegacy,
   declarationsNext,
   declarationsRetraits,
+  declarationsVisibilite,
   fusionner,
   sondeRedirectionsDeclarees,
   type Declarations,
@@ -24,7 +27,7 @@ import { sondeCrux, sondeCruxHistorique } from "./crux";
 import { sondeExploration, type DefautConfirme } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, surNotreHote, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
-import { sondeRendu } from "./rendu";
+import { gabaritsDeLaSemaine, sondeRendu, type ReleveGabarit } from "./rendu";
 import { sondePrives } from "./prives";
 import { sondeSentinelle } from "./sentinelle";
 import { sondeSafeBrowsing } from "./safe-browsing";
@@ -415,21 +418,53 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
 
-  const redirectionsDeclarees = await hebdo(complet, precedent?.["redirectionsDeclarees"], () =>
+  const avantRedirections = precedent?.["redirectionsDeclarees"] as
+    { connus?: unknown } | undefined;
+  const connus = Array.isArray(avantRedirections?.connus)
+    ? (avantRedirections.connus as string[])
+    : [];
+  const releveRedirections = await hebdo(complet, avantRedirections, () =>
     sondeRedirectionsDeclarees({
       fetcher,
       hote,
       declarations:
         deps.declarations ??
-        fusionner(declarationsLegacy(), declarationsRetraits(), declarationsNext()),
+        fusionner(
+          declarationsLegacy(),
+          declarationsRetraits(),
+          declarationsNext(),
+          declarationsGalerie(),
+          declarationsVisibilite(env["ADMIN_URL_PREFIX"]),
+          declarationsDisparues(),
+        ),
+      dejaConnus: connus,
       ...(deps.pause ? { pause: deps.pause } : {}),
     }),
   );
+  // Passage en panne : les écarts déjà connus sont gardés, sinon ils réalerteraient la semaine d'après.
+  const redirectionsDeclarees =
+    "connus" in releveRedirections || connus.length === 0
+      ? releveRedirections
+      : { ...releveRedirections, connus };
 
-  // R13 : ce que voient les robots, sur un petit échantillon de pages stratégiques.
-  const rendu = await hebdo(complet, precedent?.["rendu"], () =>
-    sondeRendu({ fetcher, hote, chemins: PAGES_STRATEGIQUES }),
-  );
+  // R13 : ce que voient les robots, six gabarits par semaine ; le dernier relevé de chacun est gardé.
+  const avantRendu = precedent?.["rendu"] as
+    { parGabarit?: Record<string, ReleveGabarit> } | undefined;
+  const rendu = await hebdo(complet, avantRendu, async () => {
+    const pages = gabaritsDeLaSemaine(maintenant, plan);
+    const r = await sondeRendu({ fetcher, hote, chemins: pages.map((p) => p.chemin) });
+    const parGabarit: Record<string, ReleveGabarit> = { ...avantRendu?.parGabarit };
+    if (r.statut !== "indisponible") {
+      for (const p of pages) {
+        parGabarit[p.gabarit] = {
+          chemin: p.chemin,
+          releveLe: maintenant.toISOString(),
+          motifs: r.defauts.find((d) => d.chemin === p.chemin)?.motifs ?? [],
+        };
+      }
+    }
+    return { ...r, parGabarit };
+  });
 
   const valeur = {
     releveLe: maintenant.toISOString(),
