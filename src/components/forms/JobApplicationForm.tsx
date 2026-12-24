@@ -688,7 +688,7 @@ export function JobApplicationForm({
                       if (cvRef.current) cvRef.current.value = "";
                       setCvName("");
                     }}
-                    className="text-fg-muted hover:text-terracotta ml-auto inline-flex shrink-0 items-center gap-0.5"
+                    className="text-fg-muted hover:text-terracotta -my-2 -mr-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-0.5 px-2"
                     aria-label={isFr ? "Retirer le CV" : "Remove CV"}
                   >
                     <X aria-hidden="true" className="h-3.5 w-3.5" /> {isFr ? "retirer" : "remove"}
@@ -751,7 +751,7 @@ export function JobApplicationForm({
                       if (photoRef.current) photoRef.current.value = "";
                       setPhotoName("");
                     }}
-                    className="text-fg-muted hover:text-terracotta ml-auto inline-flex shrink-0 items-center gap-0.5"
+                    className="text-fg-muted hover:text-terracotta -my-2 -mr-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-0.5 px-2"
                     aria-label={isFr ? "Retirer la photo" : "Remove photo"}
                   >
                     <X aria-hidden="true" className="h-3.5 w-3.5" /> {isFr ? "retirer" : "remove"}
