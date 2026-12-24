@@ -765,6 +765,13 @@ export async function enregistrerPaiementFacture(
       _sum: { montantTtcCents: true },
     });
     const avoirsTtcCents = avoirs._sum.montantTtcCents ?? 0; // négatif ou 0
+    // Montant dû = TTC net des avoirs (repli HT pour les anciennes factures).
+    const montantDu = (facture.montantTtcCents ?? facture.montantHtCents) + avoirsTtcCents;
+    if (avoirsTtcCents < 0 && montantDu <= 0) {
+      throw new Error(
+        "Cette facture est entièrement annulée par un avoir : aucun encaissement ne peut y être enregistré. Saisissez-le sur la facture qui la remplace.",
+      );
+    }
 
     const payment = await tx.payment.create({
       data: {
@@ -790,8 +797,6 @@ export async function enregistrerPaiementFacture(
       select: { amountCents: true, paidAt: true },
     });
     const totalEncaisse = paiements.reduce((somme, p) => somme + p.amountCents, 0);
-    // Montant dû = TTC net des avoirs (repli HT pour les anciennes factures).
-    const montantDu = (facture.montantTtcCents ?? facture.montantHtCents) + avoirsTtcCents;
     const statut = calculerStatutEncaissement(montantDu, totalEncaisse);
     if (statut === "emise") {
       // Défensif : impossible ici (montant > 0 vient d'être encaissé).
