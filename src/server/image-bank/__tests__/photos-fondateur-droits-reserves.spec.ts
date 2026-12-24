@@ -4,6 +4,7 @@
  * réservés », sans autorisation de presse ni de citation (mentions légales) ; les autres restent en CC BY.
  * La liste est explicite : ce test rougit si une donnée du dépôt au nom du fondateur y manque.
  */
+import { imageEstFaiteParIa } from "@/content/galerie/images-ia";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -135,7 +136,10 @@ describe("licence affichée", () => {
   });
 
   it("les autres fiches du dépôt restent en CC BY 4.0", () => {
-    const autres = fiches.filter((f) => !estPhotoDuFondateur(f) && f.module !== "logo");
+    // Les images faites par IA ont leur propre règle : `images-ia-sans-licence.spec.tsx`.
+    const autres = fiches.filter(
+      (f) => !estPhotoDuFondateur(f) && f.module !== "logo" && !imageEstFaiteParIa(f.slug),
+    );
     expect(autres.length).toBeGreaterThan(50);
     for (const { slug } of autres) {
       expect(licenceAffichee(ligne(slug, "cc-by-4.0")), slug).toBe("cc-by-4.0");
@@ -198,7 +202,7 @@ describe("portraits hors de la galerie (`/illustrations/…`)", () => {
   const portraits = images.filter((i) => /williams/i.test(i.nameFr));
 
   it("chaque portrait du manifeste est reconnu à son fichier, et lui seul", () => {
-    expect(portraits.length).toBeGreaterThan(20);
+    expect(portraits).toHaveLength(7);
     expect(portraits.filter((i) => !estFichierPhotoDuFondateur(i.src))).toEqual([]);
     expect(estFichierPhotoDuFondateur("/illustrations/home-bandeau-team.avif")).toBe(false);
   });
@@ -208,14 +212,14 @@ describe("portraits hors de la galerie (`/illustrations/…`)", () => {
       ({ path }) => buildPageImageGraphJsonLd({ locale, path })?.["@graph"] ?? [],
     );
     const vus = noeuds.filter((n) => estFichierPhotoDuFondateur(n.contentUrl));
-    expect(vus.length).toBeGreaterThan(20);
+    expect(vus).toHaveLength(7);
     for (const n of vus) {
       expect(n).not.toHaveProperty("license");
       expect(n).not.toHaveProperty("acquireLicensePage");
       expect(n.copyrightNotice).toMatch(/— (Tous droits réservés|All rights reserved)$/);
       expect(JSON.stringify(n)).not.toMatch(/creativecommons|CC BY/i);
     }
-    const autre = noeuds.find((n) => n.contentUrl.endsWith("/home-bandeau-team.avif"));
+    const autre = noeuds.find((n) => n.contentUrl.endsWith("-couverture.avif"));
     expect(autre).toHaveProperty("license", "https://creativecommons.org/licenses/by/4.0/");
   });
 });

@@ -8,6 +8,7 @@
  */
 
 import { imageEstUnLogo } from "@/content/galerie/classement";
+import { imageEstFaiteParIa } from "@/content/galerie/images-ia";
 import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 
 /** Valeur de `ImageAsset.licenseType` pour une image sous tous droits réservés. */
@@ -29,6 +30,17 @@ export const PREFIXE_SLUG_PHOTO_FONDATEUR = "williams-jullin-";
 
 export type LangueMention = "fr" | "en";
 
+/**
+ * Troisième état : AUCUNE licence annoncée (images faites par IA, liste fermée `images-ia`). Les droits
+ * ne sont pas prouvés : ni CC BY, ni « tous droits réservés », ni « © ». Le crédit reste donné.
+ * Valeur d'affichage seulement : la colonne `licenseType` n'est pas réécrite.
+ */
+export const LICENCE_NON_ANNONCEE = "no-license-announced";
+
+export function estSansLicenceAnnoncee(image: { licenseType?: string | null }): boolean {
+  return image.licenseType === LICENCE_NON_ANNONCEE;
+}
+
 export function estSousDroitsReserves(image: { licenseType?: string | null }): boolean {
   return (
     image.licenseType === LICENCE_TOUS_DROITS_RESERVES ||
@@ -40,8 +52,8 @@ export function estSousDroitsReserves(image: { licenseType?: string | null }): b
  * Licence qui fait foi à l'affichage, même si la ligne en base dit encore `cc-by-4.0` : règle
  * d'affichage, sans écriture en base. Une photo du fondateur est « tous droits réservés », sans
  * autorisation de presse ni de citation (mentions légales, « Licence des images ») ; un logo d'Axion IA
- * est « tous droits réservés, usage de presse et de citation autorisé ». Toute autre image garde la
- * valeur de sa colonne. `slugCanonique` : slug de l'image, quand `slug` est celui d'une traduction.
+ * est « tous droits réservés, usage de presse et de citation autorisé ». Une image faite par IA n'annonce
+ * aucune licence. Toute autre image garde la valeur de sa colonne. `slugCanonique` : slug de l'image, quand `slug` est celui d'une traduction.
  */
 export function licenceAffichee(image: {
   slug?: string | null;
@@ -50,12 +62,17 @@ export function licenceAffichee(image: {
   licenseType?: string | null;
 }): string | null {
   if (estPhotoDuFondateur(image)) return LICENCE_TOUS_DROITS_RESERVES;
-  return imageEstUnLogo(image) ? LICENCE_DROITS_RESERVES_PRESSE : (image.licenseType ?? null);
+  if (imageEstUnLogo(image)) return LICENCE_DROITS_RESERVES_PRESSE;
+  if (imageEstFaiteParIa(image.slug) || imageEstFaiteParIa(image.slugCanonique)) {
+    return LICENCE_NON_ANNONCEE;
+  }
+  return image.licenseType ?? null;
 }
 
-/** Le badge « CC BY » n'est permis que là : jamais sur un logo ni sur une image réservée. */
+/** Le badge « CC BY » n'est permis que là : jamais sur un logo, une image réservée ou faite par IA. */
 export function estSousLicenceLibre(image: Parameters<typeof licenceAffichee>[0]): boolean {
-  return !estSousDroitsReserves({ licenseType: licenceAffichee(image) });
+  const licence = { licenseType: licenceAffichee(image) };
+  return !estSousDroitsReserves(licence) && !estSansLicenceAnnoncee(licence);
 }
 
 /**

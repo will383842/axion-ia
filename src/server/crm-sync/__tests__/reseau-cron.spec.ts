@@ -13,6 +13,7 @@ const d = vi.hoisted(() => ({
   indicateurs: vi.fn(async () => ({ envoyes: 0, anomalies: 0, arret: null })),
   dementis: vi.fn(async () => ({ envoyes: 0, expires: 0, anomalies: 0, arret: null })),
   abstentions: vi.fn(async () => ({ envoyes: 0, ecartees: 0, arret: null })),
+  historique: vi.fn(async () => ({ ecrites: 0, arret: null })),
   dossiers: vi.fn(),
   outbox: vi.fn(),
 }));
@@ -63,6 +64,9 @@ vi.mock("@/server/crm-sync/reseau-dementi", () => ({ balayerDementisReseau: d.de
 vi.mock("@/server/crm-sync/reseau-abstention", () => ({
   balayerAbstentionsReseau: d.abstentions,
 }));
+vi.mock("@/server/crm-sync/reseau-historique", () => ({
+  balayerHistoriqueReseau: d.historique,
+}));
 vi.mock("@/server/crm-sync/dossier-client", () => ({ balayerDossiersClients: d.dossiers }));
 
 import { bootRepeatableJobs } from "@/server/queue/queues";
@@ -105,10 +109,15 @@ describe("tâche « reseau » de la file crm-sync", () => {
     expect(d.dementis.mock.invocationCallOrder[0]!).toBeGreaterThan(
       d.indicateurs.mock.invocationCallOrder[0]!,
     );
-    // La liste « ne pas démarcher » passe en dernier.
+    // Puis la liste « ne pas démarcher ».
     expect(d.abstentions).toHaveBeenCalledTimes(1);
     expect(d.abstentions.mock.invocationCallOrder[0]!).toBeGreaterThan(
       d.dementis.mock.invocationCallOrder[0]!,
+    );
+    // L'historique passe en dernier.
+    expect(d.historique).toHaveBeenCalledTimes(1);
+    expect(d.historique.mock.invocationCallOrder[0]!).toBeGreaterThan(
+      d.abstentions.mock.invocationCallOrder[0]!,
     );
     expect(d.outbox).not.toHaveBeenCalled();
     expect(d.dossiers).not.toHaveBeenCalled();

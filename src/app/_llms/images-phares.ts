@@ -37,7 +37,7 @@ export const IMAGES_PHARES: ReadonlyArray<ImagePhare> = [
   },
   {
     theme: "Audit",
-    slug: "axion-ia-audit-ia-cartographie-outils-existants-systeme-information-banniere",
+    slug: "axion-ia-audit-ia-transformer-defis-opportunites-leviers-valeur-banniere",
     titre: "Audit IA : des défis aux opportunités",
   },
   {

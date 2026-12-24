@@ -100,13 +100,8 @@ describe("FAQPage : la FAQ affichée est reconnue", () => {
 });
 
 describe("sitemap images : pages cibles présentes", () => {
-  const CIBLES = [
-    "/a-propos",
-    "/equipe/williams",
-    "/journee-ia",
-    "/sites-web-augmentes",
-    "/formations/secteurs",
-  ];
+  // Les autres pages de l'audit 2026-12 ne montrent que des dessins SVG (IMAGES-145).
+  const CIBLES = ["/a-propos", "/equipe/williams"];
   it("le manifeste les déclare avec au moins une image", () => {
     for (const c of CIBLES) {
       expect(PAGE_IMAGES_MANIFEST.find((p) => p.path === c)?.images.length, c).toBeGreaterThan(0);

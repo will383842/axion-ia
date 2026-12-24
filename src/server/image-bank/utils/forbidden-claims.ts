@@ -1,7 +1,7 @@
 /**
  * Promesses interdites dans les textes publics de la galerie (règles de fer de Will) :
  * pas de prix ni de montant d'offre, pas de « garanti », pas de superlatif,
- * pas de nombre de consultants (Axion-IA est une start-up avec des collaborateurs),
+ * pas de nombre de consultants (Axion-IA est une entreprise avec des collaborateurs),
  * pas de frais de déplacement, pas de « OÜ » ni d'Estonie (Axion IA SAS est française),
  * pas de chiffres promis, Grenoble seulement sur sa propre fiche.
  */

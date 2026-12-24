@@ -121,6 +121,11 @@ export interface OptionsEcriture {
   fenetreEnvoyeMs?: number;
   /** Retient aussi une réponse `failed` en « issue inconnue » : elle a pu partir. */
   retenirIssueInconnue?: boolean;
+  /**
+   * Retient aussi une réponse `sent` partie (`sentAt`) dans la fenêtre, même écrite avant :
+   * rejouée par « Réessayer », elle part bien après son écriture.
+   */
+  retenirDepartRecent?: boolean;
 }
 
 type ClientTx = Pick<typeof prisma, "$executeRaw" | "jobApplicationReply" | "jobApplicationEvent">;
@@ -139,6 +144,7 @@ async function trouverDoublon(
   options: OptionsEcriture,
 ): Promise<string | null> {
   const fenetreMs = options.fenetreEnvoyeMs ?? FENETRE_DOUBLON_REPONSE_MS;
+  const depuis = new Date(Date.now() - fenetreMs);
   const recentes = await tx.jobApplicationReply.findMany({
     where: {
       applicationId: candidatureId,
@@ -151,8 +157,11 @@ async function trouverDoublon(
         { deliveryStatus: "pending" },
         {
           deliveryStatus: "sent",
-          repliedAt: { gte: new Date(Date.now() - fenetreMs) },
+          repliedAt: { gte: depuis },
         },
+        ...(options.retenirDepartRecent
+          ? [{ deliveryStatus: "sent" as const, sentAt: { gte: depuis } }]
+          : []),
         ...(options.retenirIssueInconnue
           ? [
               {

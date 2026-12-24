@@ -1,3 +1,4 @@
+import { MENTION_SANS_LICENCE_IA } from "../hub-contenu";
 import Link from "next/link";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq, type QuestionFaq } from "@/components/pages-2027/socle/Faq";
@@ -104,7 +105,7 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
         <Titre niveau={2} texte={{ avant: "Les ", accent: "images" }} id="t-images" />
         <p className="ac-chapo">
           {p.mention ??
-            `${p.nbImages} image${p.nbImages > 1 ? "s" : ""}. Licence CC BY 4.0, hors logos et images réservées.`}
+            `${p.nbImages} image${p.nbImages > 1 ? "s" : ""}. Licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`}
         </p>
         <nav aria-label="Filtrer par rubrique">
           <ul className="gg-chips">
