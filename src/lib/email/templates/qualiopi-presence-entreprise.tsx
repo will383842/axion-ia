@@ -4,7 +4,7 @@
 // stagiaire n'a pas confirmé sa présence (décision de Will, 19/10).
 //
 // 🔴 CONTENU LIMITÉ, ET C'EST VOLONTAIRE : le nom du contact, la raison sociale,
-// le prénom et le nom du stagiaire, le titre de la formation, la date, et UNE
+// le prénom et le nom du ou des stagiaires (un e-mail par entreprise, lot L5f), le titre de la formation, la date, et UNE
 // phrase. Jamais de motif, jamais de donnée de santé, jamais d'aménagement :
 // l'entreprise n'a pas à connaître la raison d'une absence ou d'un silence.
 // Le payload ne porte d'ailleurs aucun champ qui permettrait de l'y glisser.
@@ -23,6 +23,8 @@ interface Payload {
   nomFamille?: string;
   raisonSociale?: string;
   stagiairePrenomNom?: string;
+  /** Lot L5f : les stagiaires d'une même entreprise. Absent (anciennes charges) ou un seul : singulier. */
+  stagiaires?: string[];
   titreFormation?: string;
   /** Date de J, déjà formatée en toutes lettres. */
   dateDebutFormation?: string;
@@ -44,11 +46,16 @@ export function QualiopiPresenceEntrepriseEmail({
   payload: Record<string, unknown>;
 }) {
   const p = payload as Payload;
+  const pluriel = (p.stagiaires?.length ?? 0) > 1;
   return (
     <EmailLayout
       famille="B"
-      preview="Un participant n'a pas encore confirmé sa présence."
-      title="Une présence reste à confirmer"
+      preview={
+        pluriel
+          ? "Des participants n'ont pas encore confirmé leur présence."
+          : "Un participant n'a pas encore confirmé sa présence."
+      }
+      title={pluriel ? "Des présences restent à confirmer" : "Une présence reste à confirmer"}
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
@@ -57,10 +64,18 @@ export function QualiopiPresenceEntrepriseEmail({
         {p.raisonSociale ? ` pour ${p.raisonSociale}` : ""} débute le {p.dateDebutFormation}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        {p.stagiairePrenomNom ?? "Le participant"} n&apos;a pas confirmé sa présence à ce jour.
+        {pluriel ? (
+          <>{p.stagiairePrenomNom} n&apos;ont pas confirmé leur présence à ce jour.</>
+        ) : (
+          <>
+            {p.stagiairePrenomNom ?? "Le participant"} n&apos;a pas confirmé sa présence à ce jour.
+          </>
+        )}
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Si vous le pouvez, un mot à votre collaborateur nous aidera à préparer la session.
+        {pluriel
+          ? "Si vous le pouvez, un mot à vos collaborateurs nous aidera à préparer la session."
+          : "Si vous le pouvez, un mot à votre collaborateur nous aidera à préparer la session."}
       </Text>
     </EmailLayout>
   );

@@ -70,7 +70,8 @@ function inscription(over: Record<string, unknown> = {}) {
   return {
     id: "enr-1",
     trainee: { email: "camille@exemple.fr", prenom: "Camille", nom: "Dupont" },
-    client: null,
+    client: null as null | Record<string, unknown>,
+    estTestInterne: false,
     ...over,
   };
 }
@@ -83,7 +84,9 @@ function session(over: Record<string, unknown> = {}, enrollments = [inscription(
     dateDebut: J_DATE,
     estTestInterne: false,
     jours: [{ date: J_DATE, heureDebut: "09:00", heureFin: "17:00" }],
+    interEntreprises: false,
     client: {
+      id: "cli-lumen",
       raisonSociale: "Atelier Lumen",
       contactNom: "Alex Martin",
       contactEmail: "alex@lumen.fr",
@@ -303,7 +306,7 @@ describe("B4 : l'information de l'entreprise", () => {
     ];
   };
 
-  it("part seule à J-1 à 12 h : gabarit entreprise, entityType Enrollment, trace entreprise", async () => {
+  it("part seule à J-1 à 12 h : gabarit entreprise, entityType TrainingSession, trace entreprise", async () => {
     faits();
     const bilan = await envoyerConfirmationsPresence(J1_12H);
     expect(bilan.informations).toBe(1);
@@ -317,9 +320,9 @@ describe("B4 : l'information de l'entreprise", () => {
     expect(gabarit).toBe("qualiopi-presence-entreprise");
     expect(to).toBe("alex@lumen.fr");
     expect(options).toMatchObject({
-      jobId: "presence-information_entreprise-enr-1",
-      entityType: "Enrollment",
-      entityId: "enr-1",
+      jobId: expect.stringMatching(/^presence-entreprise-ses-1-cli-lumen-[0-9a-f]{12}$/),
+      entityType: "TrainingSession",
+      entityId: "ses-1",
     });
     expect(db.remiseRetour.create.mock.calls[0]?.[0].data).toMatchObject({
       nature: "remise",
@@ -345,6 +348,7 @@ describe("B4 : l'information de l'entreprise", () => {
         "dateDebutFormation",
         "raisonSociale",
         "stagiairePrenomNom",
+        "stagiaires",
         "titreFormation",
       ].sort(),
     );
@@ -445,5 +449,114 @@ describe("S7 : l'entreprise est saluée d'après la fiche client", () => {
     await envoyerConfirmationsPresence(J1_12H);
     const appel = enqueueEmail.mock.calls.find((c) => c[0] === "qualiopi-presence-entreprise");
     expect(appel?.[3]).toMatchObject({ civilite: "madame", prenom: "Alex", nomFamille: "Martin" });
+  });
+});
+
+describe("L5f : un seul e-mail par entreprise", () => {
+  const TROIS = [
+    inscription(),
+    inscription({ id: "enr-2", trainee: { email: "b@x.fr", prenom: "Bao", nom: "Nguyen" } }),
+    inscription({ id: "enr-3", trainee: { email: "c@x.fr", prenom: "Dana", nom: "Roux" } }),
+  ];
+  const demandees = (ids: string[]) => {
+    vi.setSystemTime(J1_12H);
+    h.journal = ids.flatMap((id) => [
+      { enrollmentId: id, objet: "presence_confirmation", rang: 1, creeLe: J3_10H },
+      { enrollmentId: id, objet: "presence_confirmation", rang: 2, creeLe: J2_10H },
+    ]);
+  };
+  const informations = () =>
+    enqueueEmail.mock.calls.filter((c) => c[0] === "qualiopi-presence-entreprise") as Array<
+      [string, string, string, Record<string, unknown>, Record<string, unknown>]
+    >;
+  const tracesEntreprise = (mock: ReturnType<typeof vi.fn>) =>
+    mock.mock.calls
+      .map((c) => c[0].data)
+      .filter((d) => d.objet === "presence_info_entreprise")
+      .map((d) => d.enrollmentId);
+
+  it("trois stagiaires : un e-mail, trois noms, trois traces", async () => {
+    demandees(["enr-1", "enr-2", "enr-3"]);
+    h.sessions = [session({}, TROIS)];
+    const bilan = await envoyerConfirmationsPresence(J1_12H);
+    expect(bilan.informations).toBe(1);
+    expect(informations()).toHaveLength(1);
+    const payload = informations()[0]?.[3];
+    expect(payload?.["stagiaires"]).toEqual(["Bao Nguyen", "Camille Dupont", "Dana Roux"]);
+    expect(payload?.["stagiairePrenomNom"]).toBe("Bao Nguyen, Camille Dupont et Dana Roux");
+    expect(tracesEntreprise(db.remiseRetour.create)).toEqual(["enr-1", "enr-2", "enr-3"]);
+    expect(tracesEntreprise(db.relanceJournal.create)).toEqual(["enr-1", "enr-2", "enr-3"]);
+  });
+
+  it("le jobId ne dépend pas de l'ordre de lecture des inscriptions", async () => {
+    demandees(["enr-1", "enr-2", "enr-3"]);
+    h.sessions = [session({}, TROIS)];
+    enqueueEmail.mockResolvedValue({ enqueued: false });
+    await envoyerConfirmationsPresence(J1_12H);
+    h.sessions = [session({}, [...TROIS].reverse())];
+    await envoyerConfirmationsPresence(J1_12H);
+    const [a, b] = informations();
+    expect(a?.[4]["jobId"]).toBe(b?.[4]["jobId"]);
+  });
+
+  it("deux employeurs : deux e-mails, aucun nom croisé, une erreur n'arrête pas l'autre", async () => {
+    demandees(["enr-1", "enr-2"]);
+    const autre = {
+      id: "cli-autre",
+      raisonSociale: "Payeur SA",
+      contactNom: "Pat",
+      contactEmail: "pat@payeur.fr",
+    };
+    h.sessions = [session({}, [TROIS[0]!, { ...TROIS[1]!, client: autre }])];
+    enqueueEmail.mockRejectedValueOnce(new Error("redis"));
+    const bilan = await envoyerConfirmationsPresence(J1_12H);
+    expect(bilan.echecs).toHaveLength(1);
+    expect(bilan.informations).toBe(1);
+    const appels = informations();
+    expect(appels.map((c) => [c[1], c[3]["stagiaires"]])).toEqual([
+      ["alex@lumen.fr", ["Camille Dupont"]],
+      ["pat@payeur.fr", ["Bao Nguyen"]],
+    ]);
+  });
+
+  it("envoi refusé : aucune trace, repris au passage suivant avec le même jobId", async () => {
+    demandees(["enr-1", "enr-2"]);
+    h.sessions = [session({}, TROIS.slice(0, 2))];
+    enqueueEmail.mockResolvedValueOnce({ enqueued: false });
+    await envoyerConfirmationsPresence(J1_12H);
+    expect(db.remiseRetour.create).not.toHaveBeenCalled();
+    expect(db.relanceJournal.create).not.toHaveBeenCalled();
+    await envoyerConfirmationsPresence(new Date(J1_12H.getTime() + 3_600_000));
+    const [a, b] = informations();
+    expect(b?.[4]["jobId"]).toBe(a?.[4]["jobId"]);
+    expect(tracesEntreprise(db.relanceJournal.create)).toEqual(["enr-1", "enr-2"]);
+  });
+
+  it("un stagiaire qui a confirmé « oui » n'est pas nommé", async () => {
+    demandees(["enr-1", "enr-2"]);
+    h.sessions = [session({}, TROIS.slice(0, 2))];
+    h.reponses = [{ enrollmentId: "enr-2", objet: "presence_confirmation:oui", survenuLe: J2_10H }];
+    await envoyerConfirmationsPresence(J1_12H);
+    expect(informations()[0]?.[3]["stagiaires"]).toEqual(["Camille Dupont"]);
+    expect(tracesEntreprise(db.relanceJournal.create)).toEqual(["enr-1"]);
+  });
+
+  it("inter-entreprises : un stagiaire sans employeur n'est rattaché à personne", async () => {
+    demandees(["enr-1"]);
+    h.sessions = [session({ interEntreprises: true })];
+    await envoyerConfirmationsPresence(J1_12H);
+    expect(enqueueEmail).not.toHaveBeenCalled();
+  });
+
+  it("une inscription d'essai d'une session réelle part à part, sous sa propre entité", async () => {
+    demandees(["enr-1", "enr-2"]);
+    h.sessions = [session({}, [TROIS[0]!, { ...TROIS[1]!, estTestInterne: true }])];
+    await envoyerConfirmationsPresence(J1_12H);
+    expect(
+      informations().map((c) => [c[3]["stagiaires"], c[4]["entityType"], c[4]["entityId"]]),
+    ).toEqual([
+      [["Camille Dupont"], "TrainingSession", "ses-1"],
+      [["Bao Nguyen"], "Enrollment", "enr-2"],
+    ]);
   });
 });
