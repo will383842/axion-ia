@@ -42,6 +42,40 @@ describe("journal des mises en ligne (onglet Santé)", () => {
     expect(html).toContain("Aucun écart");
   });
 
+  it("poids ou en-têtes en alerte (R3) : jamais « En règle » ; une simple information le reste", () => {
+    const calme = { ...releve, ecarts: [], favicon: { ecarts: [], changee: false } };
+    const constat = { gabarit: "/fr/blog/*", plafond: 2_000_000 };
+    const html = renderToStaticMarkup(
+      <JournalMisesEnLigne
+        journal={[
+          {
+            ...calme,
+            constats: [
+              { ...constat, mesure: "html", niveau: "depasse", valeur: 2_100_000 },
+              { ...constat, mesure: "vary", niveau: "alerte", valeur: 3, plafond: 0 },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(html).not.toContain("En règle");
+    expect(html).not.toContain("Aucun écart");
+    expect(html).toContain("2100 Ko");
+    expect(html).toContain("3 page(s)");
+    expect(
+      renderToStaticMarkup(
+        <JournalMisesEnLigne
+          journal={[
+            {
+              ...calme,
+              constats: [{ ...constat, mesure: "html", niveau: "info", valeur: 1_300_000 }],
+            },
+          ]}
+        />,
+      ),
+    ).toContain("En règle");
+  });
+
   it("composant serveur, sans JavaScript, et branché sur l'onglet Santé", () => {
     const dossier = join(__dirname, "..");
     expect(readFileSync(join(dossier, "_v2/JournalMisesEnLigne.tsx"), "utf8")).not.toMatch(

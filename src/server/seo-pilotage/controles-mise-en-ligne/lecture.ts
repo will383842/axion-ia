@@ -23,6 +23,18 @@ const Releve = z.object({
     }),
   ),
   favicon: z.object({ ecarts: z.array(z.string()), changee: z.boolean() }),
+  // Poids et en-têtes (R3) ; absents des relevés plus anciens.
+  constats: z
+    .array(
+      z.object({
+        gabarit: z.string(),
+        mesure: z.enum(["html", "head", "compression", "vary", "content-type", "non_mesure"]),
+        niveau: z.enum(["info", "alerte", "depasse"]),
+        valeur: z.number(),
+        plafond: z.number(),
+      }),
+    )
+    .optional(),
 });
 
 export type ReleveControle = z.infer<typeof Releve>;

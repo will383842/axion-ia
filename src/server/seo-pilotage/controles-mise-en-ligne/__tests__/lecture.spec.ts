@@ -37,6 +37,14 @@ describe("lecture du journal des contrôles après mise en ligne", () => {
     expect(await lireJournalControles(base(v) as never)).toBeNull();
   });
 
+  it("rend les constats de poids (R3) quand le relevé en porte", async () => {
+    const constats = [
+      { gabarit: "/fr", mesure: "head", niveau: "alerte", valeur: 250_000, plafond: 300_000 },
+    ];
+    const lu = await lireJournalControles(base({ entrees: [{ ...entree(0), constats }] }) as never);
+    expect(lu![0]!.constats).toEqual(constats);
+  });
+
   it("base en panne : `null`, jamais un journal vide", async () => {
     const db = { setting: { findUnique: vi.fn(async () => Promise.reject(new Error("panne"))) } };
     expect(await lireJournalControles(db as never)).toBeNull();

@@ -7,9 +7,22 @@ import { dateParis } from "./SanteFeux";
 
 const MESURES = { non200: "réponses en erreur", noindex: "pages en noindex" } as const;
 
+const MESURES_POIDS = {
+  html: "poids du HTML",
+  head: "poids de l'en-tête",
+  compression: "sans compression",
+  vary: "sans Vary",
+  "content-type": "Content-Type inattendu",
+  non_mesure: "non mesurée",
+} as const;
+
+/** Constats de poids à voir : une information (60 % d'un plafond) n'est pas un écart. */
+const poidsEnAlerte = (r: ReleveControle) => (r.constats ?? []).filter((c) => c.niveau !== "info");
+
 function Constats({ releve }: { readonly releve: ReleveControle }) {
   const { ecarts, favicon } = releve;
-  if (ecarts.length === 0 && favicon.ecarts.length === 0) {
+  const poids = poidsEnAlerte(releve);
+  if (ecarts.length + favicon.ecarts.length + poids.length === 0) {
     return <p className="text-sm">Aucun écart</p>;
   }
   return (
@@ -19,6 +32,14 @@ function Constats({ releve }: { readonly releve: ReleveControle }) {
           <code>{e.gabarit}</code>
           {e.nouveau ? " (nouveau)" : ""} : {MESURES[e.mesure]} {e.avant} → {e.apres} % de {e.total}{" "}
           pages
+        </li>
+      ))}
+      {poids.map((c) => (
+        <li key={`${c.gabarit}-${c.mesure}`}>
+          <code>{c.gabarit}</code> : {MESURES_POIDS[c.mesure]},{" "}
+          {c.plafond > 0
+            ? `${Math.round(c.valeur / 1000)} Ko pour un plafond de ${Math.round(c.plafond / 1000)} Ko`
+            : `${c.valeur} page(s)`}
         </li>
       ))}
       {favicon.ecarts.map((d) => (
@@ -48,7 +69,8 @@ export function JournalMisesEnLigne({
         ) : (
           <ul className="space-y-3">
             {journal.map((r) => {
-              const enEcart = r.ecarts.length + r.favicon.ecarts.length > 0;
+              const enEcart =
+                r.ecarts.length + r.favicon.ecarts.length + poidsEnAlerte(r).length > 0;
               return (
                 <li key={r.sha} className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
