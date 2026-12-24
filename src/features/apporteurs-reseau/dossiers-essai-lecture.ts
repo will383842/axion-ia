@@ -12,8 +12,14 @@ function clair(valeur: string): string {
   return lu;
 }
 
-/** Parmi `ids`, les apporteurs LISIBLES qui ne sont pas des dossiers d'essai. */
-export async function idsApporteursHorsEssai(ids: readonly string[]): Promise<Set<string>> {
+/**
+ * Parmi `ids`, les apporteurs LISIBLES qui ne sont pas des dossiers d'essai. Les illisibles sont
+ * ajoutés à `illisibles`, s'il est fourni.
+ */
+export async function idsApporteursHorsEssai(
+  ids: readonly string[],
+  illisibles?: Set<string>,
+): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
   const dossiers = await prisma.apporteurReseau.findMany({
     where: { id: { in: [...ids] } },
@@ -31,6 +37,7 @@ export async function idsApporteursHorsEssai(ids: readonly string[]): Promise<Se
       if (!essai) admis.add(d.id);
     } catch {
       // Illisible : on ne sait pas qui c'est, rien ne part.
+      illisibles?.add(d.id);
     }
   }
   return admis;
