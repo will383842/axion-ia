@@ -34,6 +34,7 @@ import {
   type DependancesProposer,
   type OpportuniteEntree,
 } from "./proposer";
+import { exigerColonnesRegistre } from "./registre";
 import { creerProduireTexte, PLAFOND_PASSE_PROPOSITIONS_USD } from "./proposer-reel";
 
 /** Candidats par passage : borne le coût d'une passe (un texte refusé est repayé au passage suivant). */
@@ -144,6 +145,8 @@ export async function tachePropositions(d: DepsTachePropositions): Promise<Issue
   const disjoncte =
     d.disjoncte ?? (async () => (await lireDisjoncteur({ prisma, maintenant })).declenche);
   if (await disjoncte()) return { issue: "saute", motif: "disjoncteur" };
+
+  await exigerColonnesRegistre(prisma);
 
   // Modes `proposition` et `auto_borne` : on propose (metaDescription seulement en `auto_borne`).
   const issue = await proposer(d, config, maintenant);

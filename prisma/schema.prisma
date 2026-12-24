@@ -20041,6 +20041,17 @@ model SeoModification {
   mesureApres Json?     @map("mesure_apres")
   /// traite | temoin
   groupe      String?   @db.VarChar(20)
+  /// Registre unique (P-autonomie-8). Vide = inconnu (lignes antérieures comprises).
+  recette     String?   @db.VarChar(60)
+  /// clics | indexation
+  indicateur  String?   @db.VarChar(20)
+  /// Gabarit ou type de page : l'ensemble sur lequel les verdicts se regroupent.
+  pool        String?   @db.VarChar(80)
+  prNumero    Int?      @map("pr_numero")
+  shaDeploye  String?   @map("sha_deploye") @db.VarChar(40)
+  /// Témoins figés au premier relevé : `{ chemins }`.
+  temoinGele  Json?     @map("temoin_gele")
+  verdict     String?   @db.VarChar(30)
 
   @@index([cibleType, cibleId, appliqueeLe], map: "seo_modifications_cible_appliquee_idx")
   @@index([etat, proposeeLe], map: "seo_modifications_etat_proposee_idx")
