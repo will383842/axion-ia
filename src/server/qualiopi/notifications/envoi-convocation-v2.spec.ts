@@ -330,91 +330,15 @@ describe("essai : exclu des chiffres réels", () => {
   });
 });
 
-describe("copie à l'entreprise : automatique avec la v2", () => {
-  beforeEach(() => {
+// L5f (b) — la copie à l'entreprise ne part plus d'ici : elle est préparée, groupée,
+// après la boucle du cron (`copies-convocation-entreprise.spec.ts`).
+describe("envoyerConvocation : le stagiaire seul", () => {
+  it("v2 active : un seul courriel, sans lecture du client", async () => {
     etat.mockResolvedValue("actif");
-    clientFindUnique.mockResolvedValue({ contactEmail: "rh@entreprise.fr" });
-  });
-
-  it("v2 éteinte : un seul courriel, au stagiaire, sans lecture du client", async () => {
-    etat.mockResolvedValue("eteint");
     await envoyerConvocation("e1");
-    expect(enqueueEmail).toHaveBeenCalledTimes(1);
-    expect(clientFindUnique).not.toHaveBeenCalled();
-  });
-
-  it("essai : copie pour une inscription du banc d'essai, pas pour les autres", async () => {
-    etat.mockResolvedValue("essai");
-    await envoyerConvocation("e1");
-    expect(enqueueEmail).toHaveBeenCalledTimes(1);
-    enqueueEmail.mockClear();
-    enrollmentFindUnique.mockResolvedValue(inscription({ essai: true }));
-    await envoyerConvocation("e1");
-    expect(enqueueEmail).toHaveBeenCalledTimes(2);
-  });
-
-  it("v2 active : copie automatique SANS lien personnel ni donnée de santé, passée en validation", async () => {
-    await envoyerConvocation("e1");
-
-    expect(enqueueEmail).toHaveBeenCalledTimes(2);
-    const [template, to, , payload, options] = enqueueEmail.mock.calls[1] as [
-      string,
-      string,
-      string,
-      Record<string, unknown>,
-      { exigerValidation: boolean; attachments: { filename: string }[] },
-    ];
-    expect(template).toBe("qualiopi-convocation");
-    expect(to).toBe("rh@entreprise.fr");
-    expect(payload["copieEntreprise"]).toBe(true);
-    for (const cle of [
-      "lienPortail",
-      "numeroAcces",
-      "amenagements",
-      "lienVisio",
-      "adaptations",
-      "consignes",
-    ]) {
-      expect(payload).not.toHaveProperty(cle);
-    }
-    expect(options.exigerValidation).toBe(true);
-    expect(options.attachments).toHaveLength(2);
-  });
-
-  it("l'échec de la copie ne défait pas l'envoi au stagiaire", async () => {
-    enqueueEmail
-      .mockResolvedValueOnce({ enqueued: true })
-      .mockRejectedValueOnce(new Error("file en panne"));
-    expect(await envoyerConvocation("e1")).toBe(true);
-  });
-});
-
-describe("copie à l'entreprise : jamais au client d'une session inter pour un participant sans employeur", () => {
-  beforeEach(() => {
-    etat.mockResolvedValue("actif");
-    clientFindUnique.mockResolvedValue({ contactEmail: "rh@autre-entreprise.fr" });
-  });
-
-  it("inter, sans employeur : un seul courriel (au stagiaire), aucune lecture du client", async () => {
-    enrollmentFindUnique.mockResolvedValue(inscription({ inter: true, clientInscription: null }));
-    expect(await envoyerConvocation("e1")).toBe(true);
     expect(enqueueEmail).toHaveBeenCalledTimes(1);
     expect(enqueueEmail.mock.calls[0]![1]).toBe("stagiaire@exemple.fr");
     expect(clientFindUnique).not.toHaveBeenCalled();
-  });
-
-  it("inter, avec employeur B : copie à B seulement", async () => {
-    enrollmentFindUnique.mockResolvedValue(inscription({ inter: true, clientInscription: "c-b" }));
-    await envoyerConvocation("e1");
-    expect(clientFindUnique.mock.calls[0]![0]).toMatchObject({ where: { id: "c-b" } });
-    expect(enqueueEmail).toHaveBeenCalledTimes(2);
-  });
-
-  it("intra, sans client sur l'inscription : repli sur le client de la session", async () => {
-    enrollmentFindUnique.mockResolvedValue(inscription({ inter: false, clientInscription: null }));
-    await envoyerConvocation("e1");
-    expect(clientFindUnique.mock.calls[0]![0]).toMatchObject({ where: { id: "c1" } });
-    expect(enqueueEmail).toHaveBeenCalledTimes(2);
   });
 });
 
