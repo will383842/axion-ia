@@ -42,12 +42,12 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Cabinet IA ou freelance IA : ce qui change vraiment pour une PME",
-      metaTitle: "Cabinet IA vs freelance IA France — Comparatif 2026",
+      h1: "Spécialiste IA ou freelance IA : ce qui change vraiment pour une PME",
+      metaTitle: "Spécialiste IA vs freelance IA France — Comparatif 2026",
       metaDescription:
-        "Suivi, responsabilité, montée en charge : découvrez pourquoi les PME choisissent un cabinet IA plutôt qu'un consultant indépendant.",
+        "Suivi, responsabilité, montée en charge : découvrez pourquoi les PME choisissent un spécialiste IA plutôt qu'un consultant indépendant.",
       h2Variants: [
-        "Continuité de mission : cabinet vs indépendant",
+        "Continuité de mission : prestataire vs indépendant",
         "Responsabilité contractuelle et assurance RC Pro",
         "Ce que le freelance ne peut pas garantir",
       ],
@@ -92,14 +92,14 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Cabinet IA ou formation en ligne : ce que les MOOC ne peuvent pas faire pour vous",
-      metaTitle: "Cabinet IA vs formation IA en ligne — Comparatif honnête",
+      h1: "Spécialiste IA ou formation en ligne : ce que les MOOC ne peuvent pas faire pour vous",
+      metaTitle: "Spécialiste IA vs formation IA en ligne — Comparatif honnête",
       metaDescription:
         "Les formations en ligne ne transforment pas vos processus. Découvrez pourquoi accompagner vs former change tout.",
       h2Variants: [
         "Ce que la formation en ligne ne couvre pas : le contexte métier",
         "ROI comparé : MOOC vs mission terrain",
-        "Quand la formation suffit, quand le cabinet est indispensable",
+        "Quand la formation suffit, quand le spécialiste est indispensable",
       ],
     },
     urlCible: "/fr/comparaisons/cabinet-ia-vs-formation-en-ligne",
@@ -117,8 +117,8 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Recruter un développeur IA ou faire appel à un cabinet : le vrai calcul pour une PME",
-      metaTitle: "Cabinet IA vs recruter développeur IA — Coût & délai réels",
+      h1: "Recruter un développeur IA ou faire appel à un spécialiste : le vrai calcul pour une PME",
+      metaTitle: "Spécialiste IA ou développeur à recruter — coûts comparés",
       metaDescription:
         "Salaire chargé, time-to-market, risque de recrutement raté : comparez les deux options en chiffres avant de décider.",
       h2Variants: [
@@ -130,7 +130,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     variables: {
       chiffre: "6",
       unite: "mois de recrutement en moyenne",
-      delai: "vs 3 semaines pour une mission cabinet",
+      delai: "vs 3 semaines pour une mission de conseil",
     },
     urlCible: "/fr/comparaisons/cabinet-ia-vs-recrutement-developpeur-ia",
     canonicalParent: "/fr/comparaisons",
@@ -154,7 +154,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
       h2Variants: [
         "Les 4 critères qui font basculer vers l'externalisation",
         "Le moment où recruter devient rentable",
-        "Modèle hybride : cabinet pilote, recrutement ensuite",
+        "Modèle hybride : prestataire pilote, recrutement ensuite",
       ],
     },
     urlCible: "/fr/comparaisons/externaliser-ia-ou-recruter-developpeur",
@@ -173,7 +173,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Logiciel IA standard ou accompagnement sur-mesure : ce que les éditeurs ne disent pas",
-      metaTitle: "Cabinet IA vs logiciel IA clé en main — Comparatif PME/TPE",
+      metaTitle: "Spécialiste IA ou logiciel clé en main — Comparatif PME/TPE",
       metaDescription:
         "Les outils no-code IA sont puissants mais génériques. Découvrez ce que l'accompagnement sur-mesure apporte en plus.",
       h2Variants: [
@@ -204,7 +204,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
       h2Variants: [
         "Maturité IA : évaluez votre point de départ",
         "Formation interne : investissement, délai, risque d'abandon",
-        "Le modèle hybride recommandé par les cabinets IA performants",
+        "Le modèle hybride recommandé par les spécialistes IA performants",
       ],
     },
     urlCible: "/fr/comparaisons/prestataire-ia-vs-formation-interne",
@@ -249,7 +249,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "ChatGPT ou Microsoft Copilot pour votre PME : le comparatif qui évite les pièges",
-      metaTitle: "ChatGPT vs Copilot Microsoft PME | Axion-IA",
+      metaTitle: "ChatGPT vs Copilot Microsoft PME | Axion-IA.com",
       metaDescription:
         "Intégration Office 365, coût par siège, cas d'usage réels : comparez ChatGPT Enterprise et Microsoft Copilot 365 pour PME.",
       h2Variants: [
@@ -330,7 +330,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA ou POC IA : par lequel commencer selon votre maturité ?",
-      metaTitle: "Audit IA vs POC IA — différences & guide | Axion-IA",
+      metaTitle: "Audit IA vs POC IA — différences & guide | Axion-IA.com",
       metaDescription:
         "L'audit cartographie vos opportunités IA. Le POC valide une solution. Découvrez lequel lancer en premier selon votre contexte.",
       h2Variants: [
@@ -409,7 +409,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA 1 jour ou 2 jours : ce qui change vraiment dans les résultats",
-      metaTitle: "Formation IA 1 jour vs 2 jours | Axion-IA",
+      metaTitle: "Formation IA 1 jour vs 2 jours | Axion-IA.com",
       metaDescription:
         "Immersion et pratique : comparez les formats 1 et 2 jours pour choisir selon vos objectifs et contraintes agenda.",
       h2Variants: [
@@ -434,13 +434,13 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Axion-IA vs Mister-IA : deux approches du conseil IA, deux positionnements",
-      metaTitle: "Axion-IA vs Mister-IA — Comparatif honnête 2026",
+      h1: "Axion-IA.com vs Mister-IA : deux approches du conseil IA, deux positionnements",
+      metaTitle: "Axion-IA.com vs Mister-IA — Comparatif honnête 2026",
       metaDescription:
-        "Positionnement, tarifs, formats, résultats : comparez Axion-IA et Mister-IA avant de choisir votre partenaire IA.",
+        "Positionnement, tarifs, formats, résultats : comparez Axion-IA.com et Mister-IA avant de choisir votre partenaire IA.",
       h2Variants: [
         "Volume vs sur-mesure : deux philosophies d'intervention",
-        "Ce que Mister-IA fait bien, ce qu'Axion-IA fait différemment",
+        "Ce que Mister-IA fait bien, ce qu'Axion-IA.com fait différemment",
         "Pour quel profil d'entreprise chacun est le meilleur choix",
       ],
     },
@@ -459,14 +459,14 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Cabinet IA ou organisme de formation : deux approches, deux garanties",
-      metaTitle: "Cabinet IA vs organisme formation IA — Comparatif 2026",
+      h1: "Spécialiste IA ou organisme de formation : deux approches",
+      metaTitle: "Spécialiste IA vs organisme formation IA — Comparatif 2026",
       metaDescription:
         "Résultats terrain, suivi opérationnel et responsabilité : ce que les organismes de formation ne peuvent pas promettre.",
       h2Variants: [
         "Certification de formation : le label qui rassure, pas celui qui garantit les résultats",
         "Ce que le financement de formation implique (et ce qu'il ne couvre pas)",
-        "Cabinet de conseil IA : responsabilité sur les résultats, pas seulement le contenu",
+        "Société de conseil IA : responsabilité sur les résultats, pas seulement le contenu",
       ],
     },
     urlCible: "/fr/comparaisons/cabinet-ia-vs-organisme-formation",
@@ -484,10 +484,10 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 1,
     injection: {
-      h1: "Meilleurs cabinets IA France 2026 : notre comparatif complet et objectif",
-      metaTitle: "Meilleur cabinet IA France 2026 — Comparatif & classement",
+      h1: "Meilleurs spécialistes IA France 2026 : notre comparatif complet et objectif",
+      metaTitle: "Meilleur spécialiste IA France 2026 — Comparatif",
       metaDescription:
-        "Mister-IA, Eleven Labs, Drakkar, Axion-IA, Palmer : comparatif des principaux cabinets IA France selon 8 critères objectifs.",
+        "Mister-IA, Eleven Labs, Drakkar, Axion-IA.com, Palmer : comparatif des principaux spécialistes IA France selon 8 critères objectifs.",
       h2Variants: [
         "Notre grille de comparaison : 8 critères clés",
         "Tableau comparatif des 5 acteurs principaux",
@@ -537,7 +537,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Coaching IA individuel ou formation collective : quel format accélère vraiment ?",
-      metaTitle: "Accompagnement IA individuel vs collectif | Axion-IA",
+      metaTitle: "Accompagnement IA individuel vs collectif | Axion-IA.com",
       metaDescription:
         "Progression personnalisée vs économie d'échelle : comparez les deux formats pour choisir ce qui correspond à vos enjeux RH.",
       h2Variants: [
@@ -561,13 +561,13 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Implémenter l'IA en interne ou avec un cabinet : le comparatif de coût réel",
-      metaTitle: "Coût IA interne vs cabinet — chiffres réels | Axion-IA",
+      h1: "Implémenter l'IA en interne ou avec un spécialiste : le comparatif de coût réel",
+      metaTitle: "Coût IA interne vs prestataire — chiffres réels",
       metaDescription:
-        "Développement interne, temps perdu, erreurs d'architecture : découvrez pourquoi l'accompagnement cabinet est souvent moins cher.",
+        "Développement interne, temps perdu, erreurs d'architecture : découvrez pourquoi l'accompagnement d'un spécialiste est souvent moins cher.",
       h2Variants: [
         "Coûts cachés du DIY : architecture, bugs, formation continue",
-        "Ce que le cabinet apporte en plus du code : méthodologie et suivi",
+        "Ce que le spécialiste apporte en plus du code : méthodologie et suivi",
         "Calculez votre ROI sur 12 mois des deux scénarios",
       ],
     },
@@ -615,7 +615,7 @@ export const KW_COMPARATIFS_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA on-premise ou cloud : l'arbitrage stratégique pour les ETI sensibles aux données",
-      metaTitle: "IA on-premise vs cloud entreprise | Axion-IA",
+      metaTitle: "IA on-premise vs cloud entreprise | Axion-IA.com",
       metaDescription:
         "Souveraineté des données, latence, coûts d'infrastructure : notre comparatif on-premise vs cloud IA pour ETI sous contrainte RGPD.",
       h2Variants: [
@@ -653,10 +653,10 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 3,
     niveau: 2,
     injection: {
-      h1: "Missions développeur IA en France : rejoignez le réseau Axion-IA",
-      metaTitle: "Mission développeur IA France — Sous-traitance Axion-IA",
+      h1: "Missions développeur IA en France : rejoignez le réseau Axion-IA.com",
+      metaTitle: "Mission développeur IA France — Sous-traitance Axion-IA.com",
       metaDescription:
-        "Missions régulières LLM, agents IA, automatisation : rejoignez Axion-IA en tant que développeur sous-traitant senior.",
+        "Missions régulières LLM, agents IA, automatisation : rejoignez Axion-IA.com en tant que développeur sous-traitant senior.",
       h2Variants: [
         "Profils recherchés : Claude API, LangChain, n8n, RAG",
         "Nos missions types et leur durée moyenne",
@@ -677,8 +677,8 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 3,
     niveau: 2,
     injection: {
-      h1: "Développement d'agents IA en sous-traitance : missions avec Axion-IA",
-      metaTitle: "Sous-traitance agent IA — Missions développeurs Axion-IA",
+      h1: "Développement d'agents IA en sous-traitance : missions avec Axion-IA.com",
+      metaTitle: "Sous-traitance agent IA — Missions développeurs Axion-IA.com",
       metaDescription:
         "Sous-traitance développement agents IA autonomes : missions LangGraph, CrewAI, Claude API pour développeurs expérimentés.",
       h2Variants: [
@@ -701,12 +701,12 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 3,
     niveau: 3,
     injection: {
-      h1: "Développeur Claude API : collaborez avec Axion-IA sur des missions clients réels",
-      metaTitle: "Rejoindre Axion-IA — Développeur Claude API",
+      h1: "Développeur Claude API : collaborez avec Axion-IA.com sur des missions clients réels",
+      metaTitle: "Rejoindre Axion-IA.com — Développeur Claude API",
       metaDescription:
-        "Vous maîtrisez l'API Claude d'Anthropic ? Axion-IA recherche des développeurs IA pour des missions sous-traitance régulières.",
+        "Vous maîtrisez l'API Claude d'Anthropic ? Axion-IA.com recherche des développeurs IA pour des missions sous-traitance régulières.",
       h2Variants: [
-        "Pourquoi Axion-IA recrute des experts Claude API",
+        "Pourquoi Axion-IA.com recrute des experts Claude API",
         "Nos projets types : de l'audit technique au déploiement LLM",
         "Comment postuler et ce qu'on attend de vous",
       ],
@@ -728,10 +728,10 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 3,
     niveau: 2,
     injection: {
-      h1: "Sous-traitance développement IA : des missions récurrentes avec un cabinet en croissance",
-      metaTitle: "Développeur IA sous-traitance missions régulières — Axion-IA",
+      h1: "Sous-traitance développement IA : des missions récurrentes avec un partenaire en croissance",
+      metaTitle: "Développeur IA sous-traitance missions régulières",
       metaDescription:
-        "Pas de one-shot : Axion-IA propose des collaborations régulières à des développeurs IA séniors pour accompagner sa croissance.",
+        "Pas de one-shot : Axion-IA.com propose des collaborations régulières à des développeurs IA séniors pour accompagner sa croissance.",
       h2Variants: [
         "Volume de missions actuel et prévisions 12 mois",
         "Fonctionnement de la collaboration : brief, délai, livrable",
@@ -752,8 +752,8 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 3,
     niveau: 3,
     injection: {
-      h1: "Prestataire technique LLM pour PME : sous-traitez avec Axion-IA",
-      metaTitle: "Sous-traitance implémentation LLM PME — Axion-IA",
+      h1: "Prestataire technique LLM pour PME : sous-traitez avec Axion-IA.com",
+      metaTitle: "Sous-traitance implémentation LLM PME — Axion-IA.com",
       metaDescription:
         "Intégration LLM dans les SI PME : nous cherchons des prestataires techniques spécialisés pour des missions clients encadrées.",
       h2Variants: [
@@ -776,9 +776,9 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Missions RAG (Retrieval-Augmented Generation) pour entreprises françaises",
-      metaTitle: "Mission RAG entreprise France — Sous-traitance Axion-IA",
+      metaTitle: "Mission RAG entreprise France — Sous-traitance Axion-IA.com",
       metaDescription:
-        "Spécialiste RAG, vectorisation, embeddings ? Axion-IA recherche des développeurs pour des projets RAG client en France.",
+        "Spécialiste RAG, vectorisation, embeddings ? Axion-IA.com recherche des développeurs pour des projets RAG client en France.",
       h2Variants: [
         "Nos projets RAG types : base de connaissance, support client IA",
         "Stack recommandée : LangChain, pgvector, Qdrant, Claude",
@@ -801,12 +801,12 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Devenir partenaire revendeur d'Axion-IA : rejoignez notre réseau commercial",
-      metaTitle: "Devenir partenaire cabinet IA France — Programme Axion-IA",
+      h1: "Devenir partenaire revendeur d'Axion-IA.com : rejoignez notre réseau commercial",
+      metaTitle: "Devenir partenaire spécialiste IA France — Axion-IA.com",
       metaDescription:
-        "Revendez ou recommandez les services Axion-IA à vos clients entreprises : programme partenaires avec commission attractive.",
+        "Revendez ou recommandez les services Axion-IA.com à vos clients entreprises : programme partenaires avec commission attractive.",
       h2Variants: [
-        "Ce que vous proposez à vos clients : les 6 services Axion-IA",
+        "Ce que vous proposez à vos clients : les 6 services Axion-IA.com",
         "Modalités de commission et de co-vente",
         "Comment rejoindre le programme partenaires",
       ],
@@ -826,8 +826,8 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Programme partenaires Axion-IA : co-vendez l'IA auprès de vos clients B2B",
-      metaTitle: "Programme partenaires IA B2B | Axion-IA",
+      h1: "Programme partenaires Axion-IA.com : co-vendez l'IA auprès de vos clients B2B",
+      metaTitle: "Programme partenaires IA B2B | Axion-IA.com",
       metaDescription:
         "Apporteurs, revendeurs, intégrateurs : notre programme partenaires B2B avec commission sur chaque mission signée.",
       h2Variants: [
@@ -851,7 +851,7 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Co-vendre la formation IA auprès des entreprises : notre partenariat commercial",
-      metaTitle: "Co-vente formation IA entreprises — Partenariat Axion-IA",
+      metaTitle: "Co-vente formation IA entreprises — Partenariat Axion-IA.com",
       metaDescription:
         "Vous avez accès aux DG et DRH des PME ? Co-vendez nos formations IA opérationnelles avec une commission sur chaque contrat signé.",
       h2Variants: [
@@ -874,14 +874,14 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Apporteurs d'affaires IA : recommandez Axion-IA et soyez rémunérés",
-      metaTitle: "Apporteur d'affaires cabinet IA France — Programme Axion-IA",
+      h1: "Apporteurs d'affaires IA : recommandez Axion-IA.com et soyez rémunérés",
+      metaTitle: "Apporteur d'affaires spécialiste IA France — Axion-IA.com",
       metaDescription:
         "Recommandez nos services IA à vos contacts dirigeants et recevez une commission sur chaque mission signée grâce à vous.",
       h2Variants: [
-        "Comment fonctionne l'apport d'affaires chez Axion-IA",
+        "Comment fonctionne l'apport d'affaires chez Axion-IA.com",
         "Commission et traçabilité : processus transparent",
-        "Devenir apporteur d'affaires : démarrer en 48 heures",
+        "Devenir apporteur d'affaires : comment démarrer",
       ],
     },
     urlCible: "/fr/partenaires",
@@ -898,12 +898,12 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Être rémunéré pour recommander Axion-IA : notre programme de recommandation",
-      metaTitle: "Recommander un cabinet IA et être rémunéré — Axion-IA",
+      h1: "Être rémunéré pour recommander Axion-IA.com : notre programme de recommandation",
+      metaTitle: "Recommander un spécialiste IA et être rémunéré",
       metaDescription:
-        "Vous recommandez Axion-IA à un dirigeant, il signe une mission : vous percevez une commission. Simple, transparent, sans engagement.",
+        "Vous recommandez Axion-IA.com à un dirigeant, il signe une mission : vous percevez une commission. Simple, transparent, sans engagement.",
       h2Variants: [
-        "Qui peut recommander Axion-IA ?",
+        "Qui peut recommander Axion-IA.com ?",
         "Processus de suivi et de paiement de la commission",
         "Rejoindre le programme de recommandation",
       ],
@@ -926,12 +926,12 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Expert-comptable : comment recommander l'IA à vos clients PME et en être reconnu",
-      metaTitle: "Expert-comptable & IA — Recommandez Axion-IA à vos clients",
+      metaTitle: "Expert-comptable et IA — Recommandez Axion-IA.com",
       metaDescription:
-        "Vos clients PME vous demandent comment démarrer avec l'IA ? Devenez prescripteur Axion-IA et accompagnez-les avec un cabinet de confiance.",
+        "Vos clients PME vous demandent comment démarrer avec l'IA ? Devenez prescripteur Axion-IA.com et accompagnez-les avec un partenaire de confiance.",
       h2Variants: [
-        "Pourquoi vos clients PME ont besoin d'un cabinet IA maintenant",
-        "Ce que vous gagnez en prescrivant Axion-IA : commission + valeur ajoutée client",
+        "Pourquoi vos clients PME ont besoin d'un spécialiste IA maintenant",
+        "Ce que vous gagnez en prescrivant Axion-IA.com : commission + valeur ajoutée client",
         "Processus de recommandation : simple, tracé, rémunéré",
       ],
     },
@@ -951,9 +951,9 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "CCI & formation IA : un partenariat pour accélérer la transformation de vos adhérents",
-      metaTitle: "Partenariat CCI formation IA adhérents — Axion-IA",
+      metaTitle: "Partenariat CCI formation IA adhérents — Axion-IA.com",
       metaDescription:
-        "CCI et chambres des métiers : proposez des formations IA opérationnelles à vos adhérents PME avec un cabinet spécialisé.",
+        "CCI et chambres des métiers : proposez des formations IA opérationnelles à vos adhérents PME avec un spécialiste.",
       h2Variants: [
         "Ce que nous proposons aux CCI : formats adaptés à vos adhérents",
         "Modalités de partenariat : co-branding ou white-label",
@@ -976,7 +976,7 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Chambre des Métiers & IA : former les artisans aux outils intelligents",
-      metaTitle: "Chambre des métiers formation IA artisans — Axion-IA",
+      metaTitle: "Chambre des métiers formation IA artisans — Axion-IA.com",
       metaDescription:
         "Artisans et TPE de l'artisanat : des formations IA courtes et pratiques pour optimiser devis, gestion, communication client.",
       h2Variants: [
@@ -999,12 +999,12 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Prescripteur IA : recommandez Axion-IA et recevez une commission sur chaque affaire",
-      metaTitle: "Prescripteur IA commission — Programme Axion-IA",
+      h1: "Prescripteur IA : recommandez Axion-IA.com et recevez une commission sur chaque affaire",
+      metaTitle: "Prescripteur IA commission — Programme Axion-IA.com",
       metaDescription:
-        "Experts-comptables, avocats, CCI : devenez prescripteur officiel Axion-IA avec commission transparente sur chaque mission signée.",
+        "Experts-comptables, avocats, CCI : devenez prescripteur officiel Axion-IA.com avec commission transparente sur chaque mission signée.",
       h2Variants: [
-        "Qui peut devenir prescripteur Axion-IA ?",
+        "Qui peut devenir prescripteur Axion-IA.com ?",
         "Mécanisme de commission : taux, délai de paiement, traçabilité",
         "Rejoindre le réseau prescripteurs : processus en 3 étapes",
       ],
@@ -1024,12 +1024,12 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Avocats : recommandez la transformation IA à vos clients dirigeants",
-      metaTitle: "Avocat prescripteur IA — Recommandez Axion-IA à vos clients",
+      metaTitle: "Avocat prescripteur IA — Recommandez Axion-IA.com",
       metaDescription:
-        "Vous accompagnez des dirigeants d'entreprises ? Prescrivez Axion-IA pour leur transformation IA et soyez reconnu pour cette valeur ajoutée.",
+        "Vous accompagnez des dirigeants d'entreprises ? Prescrivez Axion-IA.com pour leur transformation IA et soyez reconnu pour cette valeur ajoutée.",
       h2Variants: [
         "Pourquoi les avocats d'affaires prescrivent l'IA à leurs clients",
-        "Ce que vos clients gagnent avec Axion-IA",
+        "Ce que vos clients gagnent avec Axion-IA.com",
         "Devenir prescripteur : simple, transparent, rémunéré",
       ],
     },
@@ -1049,9 +1049,9 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Syndicats patronaux : proposez la formation IA comme avantage différenciant à vos adhérents",
-      metaTitle: "Formation IA syndicats patronaux | Axion-IA",
+      metaTitle: "Formation IA syndicats patronaux | Axion-IA.com",
       metaDescription:
-        "MEDEF, CPME, U2P et fédérations sectorielles : construisez une offre de formation IA pour vos adhérents avec Axion-IA.",
+        "MEDEF, CPME, U2P et fédérations sectorielles : construisez une offre de formation IA pour vos adhérents avec Axion-IA.com.",
       h2Variants: [
         "Nos programmes IA pour fédérations et syndicats patronaux",
         "Modalités : co-branding, catalogue partagé, tarifs membres",
@@ -1074,9 +1074,9 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Associations professionnelles : formez vos membres à l'IA opérationnelle",
-      metaTitle: "Association professionnelle formation IA membres — Axion-IA",
+      metaTitle: "Association professionnelle formation IA membres",
       metaDescription:
-        "Proposez à vos membres des formations IA concrètes via un partenariat Axion-IA : contenu sur-mesure, tarif négocié membres.",
+        "Proposez à vos membres des formations IA concrètes via un partenariat Axion-IA.com : contenu sur-mesure, tarif négocié membres.",
       h2Variants: [
         "Programmes adaptés aux associations professionnelles",
         "Tarification membres : accès préférentiel négocié",
@@ -1097,12 +1097,12 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Rejoindre le réseau prescripteurs IA d'Axion-IA : experts, institutionnels, partenaires",
-      metaTitle: "Réseau prescripteurs IA France — Axion-IA",
+      h1: "Rejoindre le réseau prescripteurs IA d'Axion-IA.com : experts, institutionnels, partenaires",
+      metaTitle: "Réseau prescripteurs IA France — Axion-IA.com",
       metaDescription:
-        "Experts-comptables, avocats, CCI, syndicats : rejoignez le réseau de prescripteurs Axion-IA et recommandez l'IA à vos clients.",
+        "Experts-comptables, avocats, CCI, syndicats : rejoignez le réseau de prescripteurs Axion-IA.com et recommandez l'IA à vos clients.",
       h2Variants: [
-        "Qui fait partie du réseau prescripteurs Axion-IA",
+        "Qui fait partie du réseau prescripteurs Axion-IA.com",
         "Les avantages du réseau : formation, commission, outillage commercial",
         "Candidater au réseau",
       ],
@@ -1133,10 +1133,10 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "Développement Claude API France : Axion-IA, cabinet expert des LLM Anthropic",
-      metaTitle: "Agence Claude API France — Développement LLM Axion-IA",
+      h1: "Développement Claude API France : Axion-IA.com, expert des LLM Anthropic",
+      metaTitle: "Agence Claude API France — Développement LLM Axion-IA.com",
       metaDescription:
-        "Intégrez Claude d'Anthropic dans vos produits et processus : Axion-IA développe vos applications LLM sur l'API Claude.",
+        "Intégrez Claude d'Anthropic dans vos produits et processus : Axion-IA.com développe vos applications LLM sur l'API Claude.",
       h2Variants: [
         "Nos usages Claude API : agents, RAG, extraction, génération",
         "Workflow type d'une mission Claude API chez nos clients",
@@ -1159,13 +1159,13 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Partenaires implémenteurs IA Anthropic en France : expertise Claude pour vos projets",
-      metaTitle: "Implémenteur IA Anthropic France — Axion-IA",
+      metaTitle: "Implémenteur IA Anthropic France — Axion-IA.com",
       metaDescription:
-        "Vous cherchez un cabinet français spécialisé dans l'implémentation de Claude et des APIs Anthropic ? Axion-IA est votre partenaire terrain.",
+        "Vous cherchez un spécialiste français de l'implémentation de Claude et des APIs Anthropic ? Axion-IA.com est votre partenaire terrain.",
       h2Variants: [
         "Notre expertise Anthropic : API Claude 3.5/Opus dans des contextes B2B",
         "Projets de référence : de l'intégration simple à l'agent complexe",
-        "Travailler avec Axion-IA sur votre projet Anthropic",
+        "Travailler avec Axion-IA.com sur votre projet Anthropic",
       ],
     },
     urlCible: "/fr/partenaires",
@@ -1182,14 +1182,14 @@ export const KW_PARTENAIRES_G5: KeywordSeed[] = [
     priorite: 3,
     niveau: 3,
     injection: {
-      h1: "Partenariat Axion-IA × cabinets de conseil : offre IA complémentaire pour vos clients",
-      metaTitle: "Partenariat cabinet conseil IA — Co-offre Axion-IA",
+      h1: "Partenariat Axion-IA.com × cabinets de conseil : offre IA complémentaire pour vos clients",
+      metaTitle: "Partenariat cabinet conseil IA — Co-offre Axion-IA.com",
       metaDescription:
-        "Cabinet de conseil en stratégie ou transformation ? Proposez l'IA opérationnelle à vos clients grâce à un partenariat Axion-IA.",
+        "Cabinet de conseil en stratégie ou transformation ? Proposez l'IA opérationnelle à vos clients grâce à un partenariat Axion-IA.com.",
       h2Variants: [
-        "Ce que vous apportez, ce qu'Axion-IA apporte",
+        "Ce que vous apportez, ce qu'Axion-IA.com apporte",
         "Modèles de co-vente et de white-label",
-        "Démarrer un partenariat cabinet-à-cabinet",
+        "Démarrer un partenariat entre sociétés de conseil",
       ],
     },
     urlCible: "/fr/partenaires",

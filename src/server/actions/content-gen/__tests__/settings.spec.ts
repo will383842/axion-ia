@@ -141,6 +141,14 @@ describe("listContentGenConfig", () => {
     expect(result[1]!.description).toBeNull();
   });
 
+  it("ne lit jamais le relevé des sous-domaines (R17, H7)", async () => {
+    configFindManyMock.mockResolvedValue([]);
+    await listContentGenConfig();
+    expect(configFindManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { key: { not: "seo:hote:sous-domaines" } } }),
+    );
+  });
+
   it("throw unauthorized si pas de session", async () => {
     authMock.mockResolvedValue(null);
     await expect(listContentGenConfig()).rejects.toThrow("unauthorized");

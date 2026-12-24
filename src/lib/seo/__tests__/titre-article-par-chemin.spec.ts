@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SCHEMAS } from "@/lib/images/regles";
 import {
@@ -50,5 +50,21 @@ describe("titre de la carte d'un article", () => {
     const r = await titreArticleDuChemin(["cas-concrets", cas.slug]);
     expect(r.article).toBe(true);
     expect(cas.fr.title).toContain((r.titre ?? "").split(" ")[0]);
+  });
+});
+
+describe("carte des actualités : seulement avec OG_ARTICLE_CARTE_ENABLED", () => {
+  it("éteint : aucune lecture, la carte de la rubrique reste servie telle quelle", async () => {
+    vi.stubEnv("OG_ARTICLE_CARTE_ENABLED", "");
+    expect(await titreArticleDuChemin(["actualites", "une-actualite"])).toEqual({ article: false });
+    vi.unstubAllEnvs();
+  });
+
+  it("allumé : l'actualité est un article à carte propre", async () => {
+    vi.stubEnv("OG_ARTICLE_CARTE_ENABLED", "true");
+    expect(await titreArticleDuChemin(["actualites", "une-actualite"])).toMatchObject({
+      article: true,
+    });
+    vi.unstubAllEnvs();
   });
 });

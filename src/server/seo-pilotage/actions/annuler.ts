@@ -5,7 +5,7 @@
  */
 import { Prisma } from "../../../../prisma/generated/client";
 import { estAnnulable } from "./types-mesures";
-import { CLE_CONFIG_RETRAITS } from "@/lib/seo/plans-exclusions";
+import { CLE_CONFIG_RETRAITS } from "../adaptateur/axion-lib-seo-plans-exclusions";
 import { lireEtatRetraits } from "../plans-du-site/retraits";
 import { CHAMP_CORPS, ConflitEcritureError, hashTexte, type AvantCorps } from "./journal";
 

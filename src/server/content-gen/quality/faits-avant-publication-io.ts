@@ -6,6 +6,12 @@
 
 import { prisma } from "@/lib/prisma";
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
+import {
+  chiffreDansExtraitActif,
+  controlerChiffresDansExtrait,
+  type ControleChiffres,
+} from "../fact-check/chiffres-dans-extrait";
+import { attendreExtraits, extraitDe } from "../links/extraits-sources";
 import { controlerFaitsAvantPublication, texteNuDuCorps } from "./faits-avant-publication";
 
 /**
@@ -13,14 +19,16 @@ import { controlerFaitsAvantPublication, texteNuDuCorps } from "./faits-avant-pu
  * par le corps sans les phrases chiffrées non sourcées. N'agit pas sur un article déjà inséré
  * ni sur une approbation humaine (`reviewedBy`), qui reste un feu vert délibéré.
  */
-export async function appliquerFaitsAvantPublication(args: {
+interface ArgsFaits {
   readonly cgJobId: string;
   readonly reviewQueueId: string;
   readonly contentType: string;
   readonly output: Record<string, unknown>;
   readonly inputPayload: unknown;
   readonly reviewNotes: string | null;
-}): Promise<boolean> {
+}
+
+export async function appliquerFaitsAvantPublication(args: ArgsFaits): Promise<boolean> {
   const decision = controlerFaitsAvantPublication({
     contentType: args.contentType,
     output: args.output,
@@ -42,21 +50,68 @@ export async function appliquerFaitsAvantPublication(args: {
         { retirees: decision.phrasesRetirees.slice(0, 10) },
       );
     }
+    if (chiffreDansExtraitActif()) {
+      const controle = await controlerChiffres(args);
+      const premier = controle?.absents[0];
+      if (controle && premier) {
+        const motif =
+          `chiffre ${premier.nombre} absent de l'extrait de sa source : « ${premier.phrase} »`.slice(
+            0,
+            300,
+          );
+        return retenir(args, "chiffre-absent-extrait", motif, {
+          absents: controle.absents.slice(0, 10),
+        });
+      }
+    }
     return false;
   }
-  await logStepError(args.cgJobId, "validation", `Publication refusée : ${decision.motif}`, {
-    code: decision.code,
-    ...decision.detail,
+  return retenir(args, decision.code, decision.motif, decision.detail);
+}
+
+/** AUD-L5b-1. `null` si le contrôle est impossible : une vérification impossible ne retient jamais. */
+async function controlerChiffres(args: ArgsFaits): Promise<ControleChiffres | null> {
+  try {
+    await attendreExtraits();
+    const html = args.output["bodyHtml"];
+    const controle = controlerChiffresDansExtrait(typeof html === "string" ? html : "", extraitDe);
+    if (controle.absents.length === 0 && controle.nonVerifiables.length > 0) {
+      await logStep(
+        args.cgJobId,
+        "validation",
+        `${controle.nonVerifiables.length} chiffre(s) non vérifiable(s) contre les extraits`,
+        { nonVerifiables: controle.nonVerifiables.slice(0, 10) },
+      );
+    }
+    return controle;
+  } catch (err) {
+    console.warn(
+      "[faits-avant-publication] contrôle chiffre/extrait impossible :",
+      err instanceof Error ? err.message : String(err),
+    );
+    return null;
+  }
+}
+
+async function retenir(
+  args: ArgsFaits,
+  code: string,
+  motif: string,
+  detail: Readonly<Record<string, unknown>>,
+): Promise<true> {
+  await logStepError(args.cgJobId, "validation", `Publication refusée : ${motif}`, {
+    code,
+    ...detail,
   });
   await prisma.contentGenJob.update({
     where: { id: args.cgJobId },
-    data: { status: "needs_review", errorMessage: `faits_${decision.code}`.slice(0, 500) },
+    data: { status: "needs_review", errorMessage: `faits_${code}`.slice(0, 500) },
   });
   await prisma.reviewQueue.update({
     where: { id: args.reviewQueueId },
     data: {
       status: "pending",
-      reviewNotes: [args.reviewNotes?.slice(0, 500), `[faits avant publication] ${decision.motif}`]
+      reviewNotes: [args.reviewNotes?.slice(0, 500), `[faits avant publication] ${motif}`]
         .filter(Boolean)
         .join("\n")
         .slice(0, 1000),

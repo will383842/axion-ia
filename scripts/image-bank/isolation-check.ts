@@ -244,6 +244,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-23 (carte de partage 1200 × 630) : la route rend la carte d'une image de la banque. Elle
+  // reprend du module le rendu, le dossier de stockage, l'empreinte et les règles de crédit (jamais de
+  // CC BY sur un logo ou une photo réservée). Lecture seule ; son test lit la même empreinte.
+  "src/app/api/og/galerie/[fichier]/route.ts",
+  "src/app/api/og/galerie/[fichier]/route.spec.ts",
   // 2026-12-23 (cache des fichiers de `public/images`) : ce test compare l'empreinte `?v=` calculée
   // par le module à la règle de cache de `next.config.ts`. Lecture seule.
   "tests/unit/ci/cache-images-a-empreinte.spec.ts",

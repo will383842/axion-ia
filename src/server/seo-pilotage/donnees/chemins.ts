@@ -4,7 +4,7 @@
  * Résultat : chemin FR en minuscules, sans hôte, sans slash final, sans query ni fragment.
  * `null` = URL isolée (hôte étranger ou valeur illisible) : l'appelant la compte à part.
  */
-import { mapEnToFr } from "@/lib/i18n/en-to-fr-redirect";
+import { mapEnToFr } from "../adaptateur/axion-lib-i18n-en-to-fr-redirect";
 
 const HOTES_SITE: ReadonlySet<string> = new Set(["axion-ia.com", "www.axion-ia.com"]);
 

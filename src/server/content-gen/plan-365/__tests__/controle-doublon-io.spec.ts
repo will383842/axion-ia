@@ -165,3 +165,18 @@ describe("branchement : le contrôle est posé aux bons endroits, dans le bon or
     );
   });
 });
+
+describe("chercherDoublonSujet — surPanne « lever » (rejeu à la publication)", () => {
+  const args = { titre: "Budget IA : le dossier", jobId: "j1", jobCreeLe: AVANT } as const;
+
+  it("lecture en panne : lève, au lieu de répondre « aucun doublon »", async () => {
+    articlesFind.mockRejectedValue(new Error("base"));
+    await expect(chercherDoublonSujet({ ...args, surPanne: "lever" })).rejects.toThrow("base");
+    await expect(chercherDoublonSujet(args)).resolves.toBeNull();
+  });
+
+  it("FAQ illisible en mode « refuser » : lève aussi", async () => {
+    faqFind.mockRejectedValue(new Error("faq"));
+    await expect(chercherDoublonSujet({ ...args, surPanne: "lever" })).rejects.toThrow("faq");
+  });
+});

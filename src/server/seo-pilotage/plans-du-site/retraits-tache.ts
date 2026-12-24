@@ -10,8 +10,8 @@
  * liste d'exclusion). Aucune migration, aucune action sur la Search Console.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { SITE_URL } from "@/lib/seo";
-import { CLE_CONFIG_RETRAITS } from "@/lib/seo/plans-exclusions";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
+import { CLE_CONFIG_RETRAITS } from "../adaptateur/axion-lib-seo-plans-exclusions";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { normaliserChemin } from "../donnees/chemins";
 import { buildStub, pilotageSeoActif } from "../interrupteur";

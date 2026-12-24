@@ -261,7 +261,7 @@ export async function alerteParDefaut(
   defauts: ReadonlyArray<DefautConfirme>,
   abandonnes = 0,
 ): Promise<void> {
-  const { notify } = await import("@/server/notifications");
+  const { notify } = await import("../adaptateur/axion-server-notifications");
   const jour = new Date().toISOString().slice(0, 10);
   await notify({
     category: "MONITORING_ALERT",
