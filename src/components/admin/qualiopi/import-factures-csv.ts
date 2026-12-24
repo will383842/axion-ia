@@ -18,7 +18,7 @@ export interface FactureImport {
 
 const ACTIVITES = ["formation", "un_a_un", "audit", "implementation", "site_web"] as const;
 
-/** Valeurs acceptées dans la colonne `regime_tva` (après trim et minuscules). */
+/** Valeurs acceptées dans la colonne `regime_tva` (après trim, sans accents, en minuscules). */
 const REGIMES_SAISIS = new Map<string, RegimeTva>([
   ["assujetti", "assujetti"],
   ["exoneration_261", "exoneration_261"],
@@ -112,7 +112,8 @@ export function parseCsv(text: string): { factures: FactureImport[]; erreurs: st
   const headerLine = lines[0] ?? "";
   const delimiter =
     (headerLine.match(/;/g)?.length ?? 0) >= (headerLine.match(/,/g)?.length ?? 0) ? ";" : ",";
-  const headers = splitCsvLine(headerLine, delimiter).map(normalizeHeader);
+  const titres = splitCsvLine(headerLine, delimiter);
+  const headers = titres.map(normalizeHeader);
   const col = (names: string[]): number => headers.findIndex((h) => names.includes(h));
 
   const iNumero = col(["numero", "num", "facture"]);
@@ -122,7 +123,7 @@ export function parseCsv(text: string): { factures: FactureImport[]; erreurs: st
   const iTtc = col(["montantttc", "ttc", "montantttceur"]);
   const iStatut = col(["statut", "status", "etat"]);
   const iActivite = col(["activite", "activity"]);
-  const iRegime = col(["regimetva", "regime"]);
+  const iRegime = col(["regimetva", "regimedetva"]);
 
   const missing: string[] = [];
   if (iNumero < 0) missing.push("numero");
@@ -132,6 +133,20 @@ export function parseCsv(text: string): { factures: FactureImport[]; erreurs: st
   if (iStatut < 0) missing.push("statut");
   if (missing.length > 0) {
     return { factures: [], erreurs: [`Colonnes manquantes : ${missing.join(", ")}.`] };
+  }
+
+  // « Régime » seul, ou « R?gime » d'un fichier non UTF-8 : l'ignorer ferait
+  // partir la facture comme assujettie, sans rattrapage possible ensuite.
+  if (iRegime < 0) {
+    const iProche = headers.findIndex((h) => h.includes("gime"));
+    if (iProche >= 0) {
+      return {
+        factures: [],
+        erreurs: [
+          `Colonne « ${titres[iProche]} » non reconnue : renommez-la « regime_tva » s'il s'agit du régime de TVA, sinon retirez-la.`,
+        ],
+      };
+    }
   }
 
   const factures: FactureImport[] = [];
@@ -172,8 +187,14 @@ export function parseCsv(text: string): { factures: FactureImport[]; erreurs: st
       statut: statutRaw,
     };
     if (iTtc >= 0) {
-      const ttc = euroToCents(cells[iTtc] ?? "");
-      if (ttc !== null) facture.montantTtcCents = ttc;
+      const ttcRaw = cells[iTtc] ?? "";
+      const ttc = euroToCents(ttcRaw);
+      if (ttc !== null) {
+        facture.montantTtcCents = ttc;
+      } else if (ttcRaw !== "") {
+        erreurs.push(`Ligne ${r + 1} : montant TTC « ${ttcRaw} » invalide.`);
+        continue;
+      }
     }
     if (iActivite >= 0) {
       const act = (cells[iActivite] ?? "").trim().toLowerCase();
@@ -183,10 +204,14 @@ export function parseCsv(text: string): { factures: FactureImport[]; erreurs: st
     }
     const regimeRaw = iRegime >= 0 ? (cells[iRegime] ?? "").trim() : "";
     if (regimeRaw !== "") {
-      const regime = REGIMES_SAISIS.get(regimeRaw.toLowerCase());
+      const cle = regimeRaw
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase();
+      const regime = REGIMES_SAISIS.get(cle);
       if (regime === undefined) {
         erreurs.push(
-          `Ligne ${r + 1} : régime de TVA « ${regimeRaw} » inconnu (assujetti, exoneration_261, franchise_293b).`,
+          `Ligne ${r + 1} : régime de TVA « ${regimeRaw} » inconnu (assujetti, exoneration, franchise).`,
         );
         continue;
       }

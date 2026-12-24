@@ -32,13 +32,16 @@ describe("parseCsv — regime_tva", () => {
     ["  Franchise_293B ", "franchise_293b"],
     ["EXONERATION", "exoneration_261"],
     ["franchise", "franchise_293b"],
+    ["Franchise", "franchise_293b"],
+    ["Exonération", "exoneration_261"],
+    ["EXONÉRATION", "exoneration_261"],
   ])("accepte la valeur « %s »", (saisie, attendu) => {
     const r = parseCsv(csv(`${ENTETE};regime_tva`, ligne("H-001", "100", "100", saisie)));
     expect(r.erreurs).toEqual([]);
     expect(r.factures[0]?.regimeTva).toBe(attendu);
   });
 
-  it.each(["Régime TVA", "Régime", "REGIME_TVA"])("reconnaît l'en-tête « %s »", (titre) => {
+  it.each(["Régime TVA", "Régime de TVA", "REGIME_TVA"])("reconnaît l'en-tête « %s »", (titre) => {
     const r = parseCsv(csv(`${ENTETE};${titre}`, ligne("H-001", "100", "100", "franchise")));
     expect(r.factures[0]?.regimeTva).toBe("franchise_293b");
   });
@@ -90,5 +93,46 @@ describe("parseCsv — regime_tva", () => {
     const r = parseCsv(csv(`${ENTETE};regime_tva`, ligne("H-001", "100", "100", "assujetti")));
     expect(r.erreurs).toEqual([]);
     expect(r.factures[0]?.regimeTva).toBe("assujetti");
+  });
+
+  it("le message de régime inconnu cite les valeurs annoncées par l'écran", () => {
+    const r = parseCsv(csv(`${ENTETE};regime_tva`, ligne("H-001", "100", "100", "exempte")));
+    expect(r.erreurs).toEqual([
+      "Ligne 2 : régime de TVA « exempte » inconnu (assujetti, exoneration, franchise).",
+    ]);
+  });
+
+  it.each(["Régime", "R\uFFFDgime TVA", "Régime fiscal"])(
+    "colonne ressemblante « %s » non reconnue : rien n'est importé",
+    (titre) => {
+      const r = parseCsv(csv(`${ENTETE};${titre}`, ligne("H-001", "100", "100", "franchise")));
+      expect(r.factures).toEqual([]);
+      expect(r.erreurs).toEqual([
+        `Colonne « ${titre} » non reconnue : renommez-la « regime_tva » s'il s'agit du régime de TVA, sinon retirez-la.`,
+      ]);
+    },
+  );
+
+  it("colonne reconnue à côté d'une colonne ressemblante : la reconnue est utilisée", () => {
+    const r = parseCsv(
+      csv(`${ENTETE};Régime;regime_tva`, ligne("H-001", "100", "100", "micro;franchise")),
+    );
+    expect(r.erreurs).toEqual([]);
+    expect(r.factures[0]?.regimeTva).toBe("franchise_293b");
+  });
+});
+
+describe("parseCsv — montant TTC illisible", () => {
+  it("cellule non vide illisible : ligne de côté, avec une erreur de ligne", () => {
+    const r = parseCsv(csv(ENTETE, ligne("H-001", "100", "n.c."), ligne("H-002", "100", "120")));
+    expect(r.factures.map((f) => f.numero)).toEqual(["H-002"]);
+    expect(r.erreurs).toEqual(["Ligne 2 : montant TTC « n.c. » invalide."]);
+  });
+
+  it("cellule vide : TTC absent, facture gardée", () => {
+    const r = parseCsv(csv(ENTETE, ligne("H-001", "100", "  ")));
+    expect(r.erreurs).toEqual([]);
+    expect(r.factures).toHaveLength(1);
+    expect(r.factures[0]).not.toHaveProperty("montantTtcCents");
   });
 });
