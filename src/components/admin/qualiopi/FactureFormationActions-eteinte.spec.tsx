@@ -41,3 +41,17 @@ describe("FactureFormationActions — facture éteinte par avoir", () => {
     expect(bouton(/Émettre un avoir/)).not.toBeNull();
   });
 });
+
+describe("FactureFormationActions — plus rien à réclamer", () => {
+  it("« Marquer payé » masqué, avoir et envoi conservés", () => {
+    render(<FactureFormationActions {...props} statut="en_retard" rienAReclamer />);
+    expect(bouton(/Marquer payé/)).toBeNull();
+    expect(bouton(/Envoyer par email/)).not.toBeNull();
+    expect(bouton(/Émettre un avoir/)).not.toBeNull();
+  });
+
+  it("brouillon : « Émettre la facture » conservé", () => {
+    render(<FactureFormationActions {...props} statut="brouillon" rienAReclamer />);
+    expect(bouton(/Émettre la facture/)).not.toBeNull();
+  });
+});
