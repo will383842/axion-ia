@@ -16,6 +16,7 @@ vi.mock("@/features/admin-job-applications/reply-actions", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 import { ComposerReponse } from "../ComposerReponse";
+import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -176,5 +177,22 @@ describe("ComposerReponse — worker lent et rouverture", () => {
     expect((screen.getByRole("button", { name: "Envoyer" }) as HTMLButtonElement).disabled).toBe(
       false,
     );
+  });
+});
+
+describe("ComposerReponse — issue inconnue", () => {
+  it("le « Réessayer » du composeur demande la même confirmation que la fiche", async () => {
+    repondre.mockResolvedValue({ ok: true, replyId: "r1" });
+    etat.mockResolvedValue({ statut: "failed", erreur: MOTIF_ISSUE_INCONNUE });
+    fireEvent.click(ouvrirEtRemplir());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3_000);
+    });
+    expect(screen.getByRole("checkbox")).toBeTruthy();
+    const bouton = screen.getByRole("button", { name: /Réessayer/ });
+    expect((bouton as HTMLButtonElement).disabled).toBe(true);
   });
 });
