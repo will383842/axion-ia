@@ -227,6 +227,17 @@ describe("métadonnées", () => {
     });
   });
 
+  it.each(NOMS)(
+    "%s : hors français, noindex et follow ; en français, rien ne change",
+    async (a) => {
+      expect((await metaAnnexeApporteurs2027(a, "en")).robots).toEqual({
+        index: false,
+        follow: true,
+      });
+      expect(await metaAnnexeApporteurs2027(a, "fr")).toEqual(await metaAnnexeApporteurs2027(a));
+    },
+  );
+
   it.each(NOMS)("%s : canonique vers elle-même", async (a) => {
     const { alternates } = await metaAnnexeApporteurs2027(a);
     expect(alternates?.canonical).toBe(`/fr${ANNEXES[a].chemin}`);

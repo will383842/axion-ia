@@ -10,12 +10,16 @@
  * les déclarations. Une ligne saisie mais non confirmée sur une présentation `dementie` est une
  * anomalie : comptée, alertée, jamais envoyée.
  *
+ * Une ligne confirmée qui ne partira pas, faute d'une déclaration acceptée (refusée) ou d'un
+ * apporteur encore dans le réseau (déclaration déjà émise), est comptée `bloques` et alertée ; les
+ * autres exclusions sont voulues et ne le sont pas. Rien n'est écrit sur ces lignes.
+ *
  * `emis_le` est écrit AVANT le premier essai et réutilisé ensuite : même corps et même clé. Juste
  * avant chaque envoi, tout est relu puis la ligne est réservée : la réservation est
  * conditionnelle (la ligne ne doit pas avoir changé), et le worker passe un seul travail à la fois.
- * `declaration_inconnue` est retenté après 24 h ; la ligne n'est figée que si cette réponse est
- * reçue plus de 14 jours après `emis_le`. `200_inattendu` est aussi retenté après 24 h, sans limite
- * de jours. Un arrêt du canal garde ces deux codes.
+ * Les 422 de `MOTIFS_ATTENTE_DEMENTI` sont retentés après 24 h ; la ligne n'est figée que si l'un
+ * d'eux est reçu plus de 14 jours après `emis_le`. `200_inattendu` est aussi retenté après 24 h,
+ * sans limite de jours. Un arrêt du canal garde ces codes.
  * Un 429 arrête le passage ; `Retry-After` n'est pas mémorisé (aucune colonne prévue pour cela).
  *
  * Passe EN DERNIER. Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais une
@@ -33,8 +37,11 @@ import {
   construireCorpsDementi,
   delaiDementiDepasse,
   lireReponseDementi,
+  motifAttente,
+  MOTIFS_ATTENTE_DEMENTI,
   type AuteurDementi,
   type ClasseReponseDementi,
+  type MotifAttenteDementi,
 } from "./corps-dementi";
 import { OppositionsIllisibles, lireBorne, lireEcartes } from "./reseau-apporteur";
 import { CHEMIN_RESEAU_DEMENTI, entetesReseau } from "./reseau-signature";
@@ -46,10 +53,9 @@ export const DELAI_ENVOI_DEMENTI_MS = 10_000;
 export const BUDGET_DEMENTIS_MS = 60_000;
 export const ATTENTE_DECLARATION_MS = 24 * 60 * 60 * 1000;
 const PAGE = 500;
-const INCONNUE = "declaration_inconnue";
 const INATTENDU = "200_inattendu";
 /** Codes suivis d'une attente : un arrêt du canal ne les remplace pas. */
-const CODES_EN_ATTENTE: readonly (string | null)[] = [INCONNUE, INATTENDU];
+const CODES_EN_ATTENTE: readonly (string | null)[] = [...MOTIFS_ATTENTE_DEMENTI, INATTENDU];
 const STATUTS_CONNUS = [400, 401, 403, 404, 413, 429, 500, 502, 503, 504];
 
 export interface BilanDementis {
@@ -57,12 +63,14 @@ export interface BilanDementis {
   acquittes: number;
   /** Figés par la réponse du CRM (409, 422). */
   figes: number;
-  /** Figés parce que la déclaration est restée inconnue plus de 14 jours. */
+  /** Figés parce que le refus à retenter durait encore après 14 jours. */
   expires: number;
-  /** `declaration_inconnue` reçu : nouvel essai après 24 h. */
+  /** 422 à retenter reçu : nouvel essai après 24 h. */
   enAttente: number;
   inattendus: number;
   anomalies: number;
+  /** Confirmés non aboutis : déclaration refusée ou apporteur sorti du réseau. */
+  bloques: number;
   /** Code de l'arrêt du passage, ou `null`. */
   arret: string | null;
 }
@@ -87,8 +95,8 @@ interface Pret {
 }
 
 type Issue =
-  | { genre: Exclude<ClasseReponseDementi, "arret_du_passage">; code: string }
-  | { genre: "arret_du_passage"; code: string };
+  | { genre: Exclude<ClasseReponseDementi, "attendre_24h">; code: string }
+  | { genre: "attendre_24h"; code: MotifAttenteDementi };
 
 interface Candidat {
   suivi: Suivi;
@@ -96,8 +104,51 @@ interface Candidat {
 }
 
 /**
+ * Photo connue du CRM, sans demande d'effacement et hors dossiers d'essai. La photo doit être
+ * acquittée, et non refusée depuis. « Ignorée » n'est pas un refus : le CRM garde la fiche qu'il a
+ * déjà.
+ */
+async function apporteursAdmis(ids: string[]): Promise<Set<string>> {
+  const photos = await prisma.crmReseauSynchro.findMany({
+    where: {
+      apporteurId: { in: ids },
+      acquitteLe: { not: null },
+      OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
+    },
+    select: { apporteurId: true },
+  });
+  const connus = new Set(photos.map((p) => p.apporteurId));
+  const ecartes = await lireEcartes(ids);
+  const horsEssai = await idsApporteursHorsEssai(ids);
+  return new Set(ids.filter((i) => connus.has(i) && !ecartes.has(i) && horsEssai.has(i)));
+}
+
+/**
+ * Parmi des suivis confirmés, ceux qui ne partiront pas : déclaration refusée, ou émise alors que
+ * la présentation n'est plus dans `eligibles`. Lecture seule.
+ */
+async function compterBloques(ids: string[], eligibles: ReadonlySet<string>): Promise<number> {
+  const declarations = await prisma.crmReseauDeclarationSynchro.findMany({
+    where: { presentationId: { in: ids } },
+    select: { presentationId: true, emisLe: true, refuseLe: true },
+  });
+  const suspectes = declarations
+    .filter((d) => d.refuseLe || (d.emisLe && !eligibles.has(d.presentationId)))
+    .map((d) => d.presentationId);
+  if (suspectes.length === 0) return 0;
+  const lignes = await prisma.presentationEntreprise.findMany({
+    where: { id: { in: suspectes }, statut: "dementie" },
+    select: { id: true, apporteurId: true, siren: true, apporteur: { select: { siren: true } } },
+  });
+  const ouvertes = lignes.filter((l) => l.apporteur.siren !== l.siren);
+  if (ouvertes.length === 0) return 0;
+  const admis = await apporteursAdmis([...new Set(ouvertes.map((l) => l.apporteurId))]);
+  return ouvertes.filter((l) => admis.has(l.apporteurId)).length;
+}
+
+/**
  * Avec `seule` : la même sélection et les mêmes filtres, pour cette présentation uniquement.
- * Avec `bilan` : les saisies non confirmées sont comptées.
+ * Avec `bilan` : les saisies non confirmées et les démentis bloqués sont comptés.
  */
 async function candidats(seule?: string, bilan?: BilanDementis): Promise<Candidat[]> {
   const file: Candidat[] = [];
@@ -162,27 +213,26 @@ async function candidats(seule?: string, bilan?: BilanDementis): Promise<Candida
           select: { presentationId: true },
         });
         const avecDeclaration = new Set(declarees.map((d) => d.presentationId));
-        const apporteurs = [...new Set(ouvertes.map((l) => l.apporteurId))];
-        // La photo de l'apporteur doit être connue du CRM, et non refusée depuis. « Ignorée » n'est
-        // pas un refus : le CRM garde la fiche qu'il a déjà.
-        const photos = await prisma.crmReseauSynchro.findMany({
-          where: {
-            apporteurId: { in: apporteurs },
-            acquitteLe: { not: null },
-            OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
-          },
-          select: { apporteurId: true },
-        });
-        const connus = new Set(photos.map((p) => p.apporteurId));
-        const ecartes = await lireEcartes(apporteurs);
-        const horsEssai = await idsApporteursHorsEssai(apporteurs);
+        const admis = await apporteursAdmis([...new Set(ouvertes.map((l) => l.apporteurId))]);
         const parId = new Map(ouvertes.map((l) => [l.id, l.apporteurId]));
         for (const suivi of confirmees) {
           const apporteurId = parId.get(suivi.presentationId);
           if (!apporteurId || !avecDeclaration.has(suivi.presentationId)) continue;
-          if (!connus.has(apporteurId) || ecartes.has(apporteurId)) continue;
-          if (!horsEssai.has(apporteurId)) continue;
+          if (!admis.has(apporteurId)) continue;
           file.push({ suivi, apporteurId });
+        }
+      }
+      if (bilan) {
+        // Ce comptage ne sert qu'à l'alerte : son échec n'empêche aucun envoi.
+        try {
+          bilan.bloques += await compterBloques(
+            confirmees.map((s) => s.presentationId),
+            new Set(lignes.map((l) => l.id)),
+          );
+        } catch (e) {
+          const code = (e as { code?: unknown } | null)?.code;
+          const suite = typeof code === "string" ? ` (${code.slice(0, 32)})` : "";
+          console.error(`[crm-reseau] démentis : comptage des non aboutis impossible${suite}`);
         }
       }
     }
@@ -304,6 +354,8 @@ async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
     if (reponse.status === 200 || reponse.status === 422) texte = await lireBorne(reponse);
     else await reponse.body?.cancel().catch(() => undefined);
     const genre = lireReponseDementi(reponse.status, texte);
+    // Le motif vient de la liste fermée : le texte du CRM n'est jamais recopié.
+    if (genre === "attendre_24h") return { genre, code: motifAttente(texte)! };
     if (genre !== "arret_du_passage") return { genre, code: String(reponse.status) };
     const code = STATUTS_CONNUS.includes(reponse.status) ? String(reponse.status) : "http_autre";
     return { genre, code };
@@ -326,6 +378,7 @@ export async function balayerDementisReseau(maintenant: Date): Promise<BilanDeme
     enAttente: 0,
     inattendus: 0,
     anomalies: 0,
+    bloques: 0,
     arret: null,
   };
   // Drapeaux AVANT toute lecture.
@@ -365,7 +418,7 @@ export async function balayerDementisReseau(maintenant: Date): Promise<BilanDeme
       } else if (issue.genre === "attendre_24h") {
         const expire = delaiDementiDepasse(pret.emisLe, maintenant);
         await noter(pret.id, {
-          dernierCode: INCONNUE,
+          dernierCode: issue.code,
           ...(expire ? { refuseLe: new Date(), resultat: "delai_depasse" } : {}),
         });
         if (expire) bilan.expires += 1;
@@ -404,7 +457,11 @@ export async function balayerDementisReseau(maintenant: Date): Promise<BilanDeme
   } finally {
     for (const [nature, libelle, nombre] of [
       ["dementi_fige", "démentis figés (refus du CRM)", bilan.figes],
-      ["dementi_delai", "démentis figés (déclaration inconnue 14 jours)", bilan.expires],
+      [
+        "dementi_delai",
+        "démentis figés (refusés plus de 14 jours après le premier envoi)",
+        bilan.expires,
+      ],
       ["dementi_inattendu", "réponses inattendues sur les démentis", bilan.inattendus],
       ["dementi_anomalie", "démentis non envoyés (anomalie)", bilan.anomalies],
     ] as const) {
@@ -416,5 +473,14 @@ export async function balayerDementisReseau(maintenant: Date): Promise<BilanDeme
           detail: `${libelle} : ${nombre}`,
         });
     }
+    // Ces lignes restent bloquées : alerte quand le nombre change, sinon un rappel par mois.
+    if (bilan.bloques > 0)
+      await alertCrmSync({
+        kind: "reseau_refus",
+        nature: `dementi_bloque_${bilan.bloques}`,
+        count: bilan.bloques,
+        detail: `démentis confirmés non aboutis (déclaration refusée ou apporteur sorti du réseau) : ${bilan.bloques}`,
+        parMois: true,
+      });
   }
 }

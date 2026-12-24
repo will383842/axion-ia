@@ -88,7 +88,10 @@ vi.mock("@/features/apporteurs-reseau/dossiers-essai-lecture", () => ({
   ),
 }));
 
+import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
+
 import { configReseauDementi } from "../config";
+import { OppositionsIllisibles, lireEcartes } from "../reseau-apporteur";
 import {
   BUDGET_DEMENTIS_MS,
   DELAI_ENVOI_DEMENTI_MS,
@@ -391,6 +394,52 @@ describe("l'envoi", () => {
   });
 });
 
+describe.each(["declaration_inconnue", "apporteur_inconnu", "apporteur_inactif"])(
+  "422 « %s » : attente",
+  (code) => {
+    const refus = () => json(422, { erreur: code });
+
+    it("même corps et même clé après 24 h, puis acquitté", async () => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => refus());
+      expect(await passage()).toMatchObject({ enAttente: 1, figes: 0, arret: null });
+      expect(ligne()).toMatchObject({ dernierCode: code, refuseLe: null });
+      expect(natures()).toEqual([]);
+      await passage(JOUR - MINUTE);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect((await passage(JOUR)).acquittes).toBe(1);
+      expect(corpsBrut(1)).toBe(corpsBrut(0));
+      expect(entetes(1)["Idempotency-Key"]).toBe(entetes(0)["Idempotency-Key"]);
+    });
+
+    it("un arrêt du canal garde le code et l'attente", async () => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => refus());
+      await passage();
+      fetchMock.mockImplementationOnce(async () => statut(503));
+      expect((await passage(JOUR)).arret).toBe("503");
+      expect(ligne()).toMatchObject({ dernierCode: code, refuseLe: null });
+      await passage(JOUR + HEURE);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("plus de 14 jours après emis_le : figé, alerté avec un libellé vrai", async () => {
+      cas(1);
+      fetchMock.mockImplementation(async () => refus());
+      await passage();
+      expect(await passage(15 * JOUR)).toMatchObject({ expires: 1, envoyes: 1 });
+      expect(ligne()).toMatchObject({ dernierCode: code, resultat: "delai_depasse" });
+      expect(ligne()["refuseLe"]).toBeInstanceOf(Date);
+      expect(h.alerte).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          nature: "dementi_delai",
+          detail: "démentis figés (refusés plus de 14 jours après le premier envoi) : 1",
+        }),
+      );
+    });
+  },
+);
+
 describe("attente avant un nouvel essai", () => {
   it("503 sur une ligne inconnue : le code et l'attente sont gardés, l'alerte porte le 503", async () => {
     cas(1);
@@ -524,6 +573,175 @@ describe("qui ne part pas", () => {
     vi.setSystemTime(T0);
     await Promise.all([balayerDementisReseau(T0), balayerDementisReseau(T0)]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("démentis confirmés bloqués : comptés et alertés, jamais envoyés", () => {
+  const LIBELLE =
+    "démentis confirmés non aboutis (déclaration refusée ou apporteur sorti du réseau)";
+  const declaration = (n: number) =>
+    h.etat.declarations.find((d) => d["presentationId"] === id(n))!;
+  /** Cas 1 : la déclaration de la présentation est refusée. */
+  const refusee = (n: number, x: Parameters<typeof cas>[1] = {}) => {
+    cas(n, x);
+    declaration(n)["refuseLe"] = T0;
+  };
+  const sorti = { statut: "resilie" };
+
+  async function compte(nombre: number) {
+    const bilan = await passage();
+    expect(bilan.bloques).toBe(nombre);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.prisma.crmReseauDementi.updateMany).not.toHaveBeenCalled();
+    return bilan;
+  }
+
+  it.each([
+    ["déclaration refusée", () => refusee(1)],
+    [
+      "déclaration refusée sans émission notée",
+      () => (refusee(1), (declaration(1)["emisLe"] = null)),
+    ],
+    ["apporteur résilié", () => cas(1, { apporteur: sorti })],
+    [
+      "signature de l'apporteur absente",
+      () => cas(1, { apporteur: { signeParApporteurAt: null } }),
+    ],
+    ["non contresigné", () => cas(1, { apporteur: { signeParSocieteAt: null } })],
+    ["contrat absent", () => cas(1, { apporteur: { contratSigneCle: null } })],
+    ["les deux motifs à la fois : une seule fois", () => refusee(1, { apporteur: sorti })],
+  ])("%s : compté", async (_nom, semer) => {
+    semer();
+    await compte(1);
+    expect(h.alerte).toHaveBeenCalledTimes(1);
+    expect(h.alerte).toHaveBeenCalledWith({
+      kind: "reseau_refus",
+      nature: "dementi_bloque_1",
+      count: 1,
+      detail: `${LIBELLE} : 1`,
+      parMois: true,
+    });
+  });
+
+  // Chaque écart voulu, posé sur une ligne qui serait sinon comptée, pour les deux motifs.
+  describe.each([
+    ["déclaration refusée", (x?: Parameters<typeof cas>[1]) => refusee(1, x)],
+    [
+      "apporteur sorti",
+      (x: Parameters<typeof cas>[1] = {}) =>
+        cas(1, { ...x, apporteur: { ...sorti, ...x.apporteur } }),
+    ],
+  ])("écarts voulus, %s", (_motif, semer) => {
+    it.each([
+      ["présentation plus démentie", () => semer({ presentation: { statut: "confirmee" } })],
+      ["sa propre entreprise", () => semer({ apporteur: { siren: "111111111" } })],
+      ["opposition", () => (semer(), h.etat.ecartes.add(appId(1)))],
+      ["dossier d'essai", () => (semer(), h.etat.essais.add(appId(1)))],
+      ["photo pas encore connue du CRM", () => (semer(), (h.etat.photos[0]!["acquitteLe"] = null))],
+      ["ligne acquittée", () => semer({ dementi: { acquitteLe: T0 } })],
+      ["ligne refusée", () => semer({ dementi: { refuseLe: T0 } })],
+    ])("%s : non compté", async (_nom, poser) => {
+      poser();
+      await compte(0);
+      expect(h.alerte).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each([
+    ["absente", () => (h.etat.declarations = [])],
+    ["pas encore émise", () => (declaration(1)["emisLe"] = null)],
+  ])(
+    "déclaration %s, apporteur sorti : rien à démentir côté CRM, non compté",
+    async (_nom, poser) => {
+      cas(1, { apporteur: sorti });
+      poser();
+      await compte(0);
+      expect(h.alerte).not.toHaveBeenCalled();
+    },
+  );
+
+  it("saisie non confirmée sur une ligne bloquée : anomalie seulement", async () => {
+    refusee(1, { dementi: { confirmeLe: null } });
+    expect((await compte(0)).anomalies).toBe(1);
+    expect(natures()).toEqual(["dementi_anomalie"]);
+  });
+
+  it("une ligne bloquée n'empêche pas les autres de partir, et n'est ni envoyée ni modifiée", async () => {
+    refusee(1);
+    cas(2, { apporteur: sorti });
+    cas(3);
+    const avant = [{ ...ligne(1) }, { ...ligne(2) }];
+    expect(await passage()).toMatchObject({ bloques: 2, envoyes: 1, acquittes: 1 });
+    expect(envoyees()).toEqual([ref(3)]);
+    expect([ligne(1), ligne(2)]).toEqual(avant);
+    expect(h.alerte).toHaveBeenCalledTimes(1);
+    expect(h.alerte).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nature: "dementi_bloque_2",
+        count: 2,
+        detail: `${LIBELLE} : 2`,
+        parMois: true,
+      }),
+    );
+  });
+
+  it("compté une seule fois par passage, sans recompte à la vérification avant envoi", async () => {
+    refusee(1);
+    cas(2);
+    cas(3);
+    expect(await passage()).toMatchObject({ bloques: 1, envoyes: 2 });
+  });
+
+  it("au-delà d'une page : toutes les lignes bloquées sont comptées", async () => {
+    for (let n = 1; n <= 501; n += 1) refusee(n);
+    await compte(501);
+  });
+
+  it("rien de bloqué ni à envoyer : ni oppositions ni essais lus", async () => {
+    vi.mocked(lireEcartes).mockClear();
+    vi.mocked(idsApporteursHorsEssai).mockClear();
+    cas(1, { apporteur: sorti });
+    h.etat.declarations = [];
+    await compte(0);
+    expect(lireEcartes).not.toHaveBeenCalled();
+    expect(idsApporteursHorsEssai).not.toHaveBeenCalled();
+  });
+
+  it("oppositions illisibles : passage arrêté comme avant", async () => {
+    vi.mocked(lireEcartes).mockRejectedValueOnce(new OppositionsIllisibles());
+    refusee(1);
+    expect((await compte(0)).arret).toBe("oppositions_illisibles");
+    expect(natures()).toEqual(["dementis_oppositions"]);
+  });
+
+  it("comptage en échec : le démenti envoyable part quand même", async () => {
+    refusee(1, { apporteur: sorti });
+    cas(2);
+    // La première lecture des oppositions (sélection) réussit, celle du comptage échoue.
+    vi.mocked(lireEcartes)
+      .mockResolvedValueOnce(new Set())
+      .mockRejectedValueOnce(Object.assign(new Error("detail-brut"), { code: "P1001" }));
+    expect(await passage()).toMatchObject({ bloques: 0, envoyes: 1, acquittes: 1, arret: null });
+    expect(envoyees()).toEqual([ref(2)]);
+    const sorties = JSON.stringify(journaux.map((j) => j.mock.calls));
+    expect(sorties).toContain("P1001");
+    expect(sorties).not.toContain("detail-brut");
+  });
+
+  it("interrupteur éteint : aucune lecture, rien de compté", async () => {
+    refusee(1);
+    vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "false");
+    expect((await passage()).bloques).toBe(0);
+    expect(h.etat.lectures).toBe(0);
+    expect(h.alerte).not.toHaveBeenCalled();
+  });
+
+  it("ni identifiant ni SIREN dans l'alerte et les journaux", async () => {
+    refusee(1);
+    await passage();
+    const sorties = JSON.stringify([h.alerte.mock.calls, journaux.map((j) => j.mock.calls)]);
+    for (const interdit of [id(1), appId(1), "111111111", "222222222"])
+      expect(sorties).not.toContain(interdit);
   });
 });
 

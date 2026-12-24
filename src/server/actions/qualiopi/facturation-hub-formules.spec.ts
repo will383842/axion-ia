@@ -224,3 +224,40 @@ describe("validation d'un plan proposé par un devis", () => {
     expect(h.planUpdateMany.mock.calls[0]![0].data).toEqual({ statut: "pause" });
   });
 });
+
+describe("palier affiché périmé (pourcentages égaux)", () => {
+  // Paliers 30 / 30 / 40 : après le palier 1, l'ancien écran demande encore « 30 % ».
+  it("rang affiché dépassé → refus, rien n'est émis", async () => {
+    h.devisFind.mockResolvedValue(devis({}, 1));
+    const r = await genererFactureDepuisDevisAction({
+      devisId: DEVIS_ID,
+      acomptePercent: 30,
+      palierRang: 1,
+    });
+    expect(r).toMatchObject({ error: expect.stringContaining("palier affiché") });
+    expect(h.genererFactureLibre).not.toHaveBeenCalled();
+  });
+
+  it("solde demandé depuis un écran périmé → refus", async () => {
+    h.devisFind.mockResolvedValue(devis({}, 2));
+    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, palierRang: 2 });
+    expect(r).toMatchObject({ error: expect.stringContaining("palier affiché") });
+    expect(h.genererFactureLibre).not.toHaveBeenCalled();
+  });
+
+  it("rang à jour → émis", async () => {
+    h.devisFind.mockResolvedValue(devis({}, 1));
+    const r = await genererFactureDepuisDevisAction({
+      devisId: DEVIS_ID,
+      acomptePercent: 30,
+      palierRang: 2,
+    });
+    expect("data" in r).toBe(true);
+  });
+
+  it("sans rang (ancien onglet) : comportement actuel", async () => {
+    h.devisFind.mockResolvedValue(devis({}, 1));
+    const r = await genererFactureDepuisDevisAction({ devisId: DEVIS_ID, acomptePercent: 30 });
+    expect("data" in r).toBe(true);
+  });
+});

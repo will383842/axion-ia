@@ -75,6 +75,10 @@ const texteVisible = (html: string) =>
     )
     .replace(/<[^>]+>/g, "\n")
     .replace(/&nbsp;|[\u00a0\u202f]/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    // « & » en dernier : « &amp;quot; » reste le texte « &quot; », il n'est pas décodé deux fois.
+    .replace(/&amp;/g, "&")
     .replace(/[ \t]+/g, " ")
     .replace(/ ?\n ?/g, "\n");
 /** Le prix écrit en dur est interdit dans les SOURCES ; rendu, il vient de pricing.ts et doit être là. */
@@ -245,13 +249,66 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(css).not.toMatch(/\.p27 \.hx \.chip/);
   });
 
-  it("les cinq offres sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
+  it("les cinq offres sont dans la grille bento, la Journée IA en tête, « offre phare », sans prix sur la tuile", async () => {
     const html = await rendu();
     const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));
     expect(bento.match(/<li class="pc/g)).toHaveLength(5);
     expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
+    expect(bento).toContain('<span class="pc-tag">Notre offre phare</span>');
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
-    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€"));
+    expect(bento).not.toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€"));
+    expect(bento).not.toContain("pc-prix");
+    expect(texteVisible(bento)).not.toMatch(/€/);
+  });
+
+  it("décision du 24/12 : la Journée IA est l'offre phare, plus un passage obligé ; le premier pas est l'échange gratuit", async () => {
+    const html = await rendu();
+    const lu = (bloc: string) => texteVisible(bloc).replace(/\s+/g, " ").trim();
+    // l'étiquette du premier écran : « Notre offre phare », « La Journée IA », la flèche, aucun montant
+    const etiquette = /<a class="hx-prix"[\s\S]*?<\/a>/.exec(html)?.[0] ?? "";
+    expect(lu(etiquette)).toBe("Notre offre phare La Journée IA");
+    expect(etiquette).toContain('href="/fr/journee-ia"');
+    expect(etiquette).toContain('<use href="#i-arrow"');
+    expect(etiquette).not.toContain("hx-prix-n");
+    expect(etiquette).not.toMatch(/\d|€/);
+    // la grande tuile
+    const tuile = /<li class="pc ved"[\s\S]*?<\/li>/.exec(html)?.[0] ?? "";
+    expect(lu(tuile)).toContain("Notre offre phare");
+    expect(tuile).not.toContain("pc-prix");
+    expect(lu(tuile)).not.toMatch(/€/);
+    // ni l'étiquette ni la tuile ne disent « Pour commencer » ; la page ne dit plus « point de départ »
+    expect(lu(etiquette)).not.toMatch(/pour commencer/i);
+    expect(lu(tuile)).not.toMatch(/pour commencer/i);
+    expect(html).not.toContain("Pour commencer</span>");
+    expect(lu(html)).not.toMatch(/point de départ/i);
+    // sous le titre des offres : on peut commencer par une autre offre
+    const ecran = html.slice(html.indexOf('id="offre"'), html.indexOf('class="bento"'));
+    expect(lu(ecran)).toContain(
+      "Chaque offre se prend seule, ou avec les autres. Vous pouvez aussi commencer directement par un audit, une formation ou une automatisation.",
+    );
+    // la FAQ et la description : textes validés
+    const { FAQ, DESCRIPTION_META, resoudre } = await import("../contenu-2027");
+    const plat = (t: string) => t.replace(/[\u202f\u00a0]/g, " ");
+    expect(plat(resoudre(DESCRIPTION_META))).toContain("Notre offre phare, la Journée IA : ");
+    expect(plat(resoudre(DESCRIPTION_META))).not.toMatch(/pour commencer/i);
+    const reponse = (q: string) => plat(FAQ.find((x) => plat(x.q) === q)?.r ?? "");
+    expect(reponse("Que fait Axion-IA.com, au-delà de la Journée IA ?")).toMatch(
+      /^Axion-IA\.com propose la Journée IA, son offre phare, l’audit IA approfondi \(sur devis, après un échange\)/,
+    );
+    const premiere = reponse("Quelle offre pour commencer avec Axion-IA.com ?");
+    expect(
+      premiere.startsWith(
+        "Le premier pas est un échange gratuit, en visio ou par téléphone. Ensuite vous choisissez : la Journée IA, notre offre phare, ou directement un audit, une formation ou une automatisation. La Journée IA : un audit de vos tâches le matin, dans vos locaux, puis la formation de vos équipes l’après-midi, jusqu’à 15 personnes. Vous recevez ensuite un rapport chiffré, en heures et en euros. Elle coûte ",
+      ),
+    ).toBe(true);
+    expect(premiere).toMatch(/remboursée intégralement, sous conditions/);
+    // le prix reste dans le bloc « Une journée chez vous », dans la FAQ et dans la description
+    const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
+    const prix = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€");
+    const journee = html.slice(html.indexOf('id="journee"'));
+    expect(journee).toContain(prix);
+    expect(resoudre(DESCRIPTION_META)).toContain(prix);
+    expect(premiere).toContain(plat(prix));
   });
 
   it("règle du dirigeant : cinq offres, dans l'ordre ; ni coaching ni sites web présentés comme une offre", async () => {
@@ -309,8 +366,9 @@ describe("accueil v2027 : structure et SEO", () => {
       .replace(/\s+/g, " ")
       .trim();
     expect(bref).toContain(
-      "Audit IA approfondi, formations, automatisations et mise en place de l’IA ; la Journée IA est le point de départ :",
+      "Audit IA approfondi, formations, automatisations et mise en place de l’IA ; la Journée IA est notre offre phare :",
     );
+    expect(bref).toMatch(/, dans vos locaux\. Le premier pas : un échange gratuit\.$/);
     expect(bref).not.toMatch(/coaching|sites? web/i);
   });
 

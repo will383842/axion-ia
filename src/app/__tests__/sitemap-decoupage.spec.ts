@@ -39,7 +39,10 @@ vi.mock("@/server/epingles/sitemap", () => ({
   lireEpinglesPourSitemap: async () => [],
   entreesEpinglesSitemap: () => [],
 }));
-vi.mock("@/server/image-bank/indexabilite", () => ({ isGalleryPageIndexable: () => true }));
+vi.mock("@/server/image-bank/indexabilite", () => ({
+  isGalleryPageIndexable: () => true,
+  slugCanoniqueJumelle: async () => null,
+}));
 
 import { numeroDePage, nombreDePages } from "@/lib/seo/sitemap-decoupage";
 

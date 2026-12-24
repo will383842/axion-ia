@@ -158,11 +158,14 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           set -euo pipefail
-          if [ "$MODE" = "apply" ] && ! printf '%s' "$PLAN_SHA" | grep -Eq '^[0-9a-f]{64}$'; then
+          # Valeur entière comparée : grep, lui, juge ligne par ligne.
+          MOTIF_SHA='^[0-9a-f]{64}$'
+          MOTIF_IDS='^[0-9a-fA-F-]+(,[0-9a-fA-F-]+)*$'
+          if [ "$MODE" = "apply" ] && [[ ! "$PLAN_SHA" =~ $MOTIF_SHA ]]; then
             echo "::error::apply exige plan_sha (64 caractères hexadécimaux), lu dans la sortie du dry-run."
             exit 1
           fi
-          if [ -n "$ONLY" ] && ! printf '%s' "$ONLY" | grep -Eq '^[0-9a-fA-F-]+(,[0-9a-fA-F-]+)*$'; then
+          if [ -n "$ONLY" ] && [[ ! "$ONLY" =~ $MOTIF_IDS ]]; then
             echo "::error::only : ids (hexadécimal et tirets) séparés par des virgules."
             exit 1
           fi

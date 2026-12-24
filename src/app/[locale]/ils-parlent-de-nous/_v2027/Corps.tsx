@@ -76,9 +76,7 @@ function Carte({ p }: { p: Passage }) {
         {p.auteur ? <span> · par {p.auteur}</span> : null}
         {p.sponsorise ? <span className="ip-spons"> · contenu sponsorisé</span> : null}
       </p>
-      <h3 className="ip-t" id={p.id}>
-        {typo(p.titre)}
-      </h3>
+      <Titre niveau={3} texte={typo(p.titre)} id={p.id} />
       {p.type === "presse" || p.type === "sites" ? (
         <blockquote className="ip-cit">«&nbsp;{p.citation}&nbsp;»</blockquote>
       ) : null}
@@ -215,12 +213,14 @@ export function CorpsIlsParlentDeNous2027({ passages }: { passages: readonly Pas
       </Section>
       <Section etiquette="t-faq">
         <Titre niveau={2} texte={{ avant: "Questions ", accent: "fréquentes" }} id="t-faq" />
-        {FAQ.map((f) => (
-          <details key={f.q} className="ip-faq">
-            <summary>{typo(f.q)}</summary>
-            <p>{f.r(passages)}</p>
-          </details>
-        ))}
+        <div className="p27-faq ip-faq">
+          {FAQ.map((f) => (
+            <details key={f.q} name="faq-ils-parlent">
+              <summary>{typo(f.q)}</summary>
+              <p className="p27-rep">{f.r(passages)}</p>
+            </details>
+          ))}
+        </div>
       </Section>
       <AppelFinal2027 depuis="ils-parlent-de-nous" />
     </CadrePage2027>

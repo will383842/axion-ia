@@ -32,6 +32,7 @@ import { emitOutboxRow } from "@/server/crm-sync/emit";
 import { balayerAbstentionsReseau } from "@/server/crm-sync/reseau-abstention";
 import { balayerReseauApporteurs } from "@/server/crm-sync/reseau-apporteur";
 import { balayerDeclarationsReseau } from "@/server/crm-sync/reseau-declaration";
+import { balayerHistoriqueReseau } from "@/server/crm-sync/reseau-historique";
 import { balayerIndicateursReseau } from "@/server/crm-sync/reseau-indicateurs";
 import { balayerDementisReseau } from "@/server/crm-sync/reseau-dementi";
 import { runCrmSyncReconciliation } from "@/server/crm-sync/reconcile";
@@ -190,15 +191,24 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
         `[crm-reseau] démentis : ${dem.acquittes} acquitté(s) sur ${dem.envoyes} envoi(s), ` +
           `${dem.figes} figé(s), ${dem.expires} expiré(s), ${dem.enAttente} en attente, ` +
           `${dem.inattendus} réponse(s) inattendue(s), ${dem.anomalies} anomalie(s), ` +
+          `${dem.bloques} bloqué(s), ` +
           `arrêt ${dem.arret ?? "aucun"}`,
       );
     }
-    // En dernier. Ne lève pas.
+    // Ne lève pas.
     const abs = await balayerAbstentionsReseau(new Date());
     if (abs.envoyes > 0 || abs.ecartees > 0 || abs.arret !== null) {
       console.warn(
         `[crm-reseau] ne pas démarcher : ${abs.acquittes} lot(s) acquitté(s) sur ${abs.envoyes}, ` +
           `${abs.refus} refus, ${abs.ecartees} ligne(s) écartée(s), arrêt ${abs.arret ?? "aucun"}`,
+      );
+    }
+    // En dernier. Ne lève pas. Les lignes partent ensuite par le balayage de l'outbox.
+    const his = await balayerHistoriqueReseau(new Date());
+    if (his.ecrites > 0 || his.arret !== null) {
+      console.warn(
+        `[crm-reseau] historique : ${his.ecrites} ligne(s) mise(s) en file, ` +
+          `arrêt ${his.arret ?? "aucun"}`,
       );
     }
     return;

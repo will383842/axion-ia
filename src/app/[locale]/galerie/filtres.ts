@@ -222,11 +222,11 @@ export function buildHubDescription(
   if (locale === "fr") {
     const textes = textesDeVue(filters);
     if (textes) return `${textes.meta}${suffix}`;
-    return `Visuels « ${label} » de la banque d'images Axion-IA.com${suffix}. ${filters.module === "logo" ? MENTION_LOGO_DROITS_RESERVES : "Réutilisables sous licence CC BY 4.0, hors logos et images réservées, avec le crédit de la page."}`;
+    return `Visuels « ${label} » de la banque d'images Axion-IA.com${suffix}. ${filters.module === "logo" ? MENTION_LOGO_DROITS_RESERVES : "Sous CC BY 4.0 hors logos et images réservées ; les images faites par IA n’annoncent aucune licence."}`;
   }
   return label
-    ? `"${label}" visuals from the Axion-IA.com image bank${suffix}. Free under the CC BY 4.0 license (except logos and reserved-rights images), credit required when reused.`
-    : `Axion-IA.com image bank on AI in business: audits, implementations, interventions and training${suffix}. Under the CC BY 4.0 license, except logos and reserved-rights images.`;
+    ? `"${label}" visuals from the Axion-IA.com image bank${suffix}. Free under the CC BY 4.0 license (except logos, reserved-rights and AI-made images), credit required when reused.`
+    : `Axion-IA.com image bank on AI in business: audits, implementations, interventions and training${suffix}. Under the CC BY 4.0 license, except logos, reserved-rights and AI-made images.`;
 }
 
 export function buildHubH1(filters: Filters, pageNum: number, locale: "fr" | "en"): string {

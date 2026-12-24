@@ -15,6 +15,13 @@ vi.mock("@/lib/prisma", () => ({
     imageAsset: { findMany: bd.findMany },
   },
 }));
+// Aucun texte en anglais n'est affiché aujourd'hui (les deux visuels portent des chiffres) : entrée d'essai.
+vi.mock("@/content/galerie/textes-des-images.json", async (original) => {
+  const vrai = await original<{ default: Array<object> }>();
+  return {
+    default: [...vrai.default, { slug: "image-en-anglais", lignes: ["Hello"], langue: "en" }],
+  };
+});
 vi.mock("react-dom", async (original) => {
   const vrai = await original<typeof import("react-dom")>();
   return { ...vrai, default: { ...vrai, preload: bd.preload }, preload: bd.preload };
@@ -426,6 +433,60 @@ describe("fondateur : questions neutres, droits, auteur", () => {
     expect(jsonld.find((n) => n["@type"] === "WebPage")?.author).toEqual({
       "@id": expect.stringContaining("williams"),
     });
+  });
+});
+
+const bloc = (html: string) => /<section id="texte-image"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+
+describe("« Ce que dit l'image »", () => {
+  it("aucun texte : aucun bloc", async () => {
+    const { visible } = await rendre();
+    expect(visible).not.toContain('id="texte-image"');
+    expect(visible).not.toContain("Ce que dit");
+  });
+  it("texte neutre : dans le HTML, replié au téléphone, après la description, sans mention", async () => {
+    const { visible, jsonld } = await rendre({ embeddedText: "Comprendre\nFormer <b>" });
+    const b = bloc(visible);
+    expect(b).toContain('<details class="gf-pli">');
+    expect(b).toMatch(/<h2[^>]*>Ce que dit <em[^>]*>l’image<\/em><\/h2>/);
+    expect(b).toContain("<blockquote");
+    expect(b).toContain("<p>Comprendre</p><p>Former &lt;b&gt;</p>");
+    expect(b).not.toContain("Le dirigeant est assis");
+    expect(visible.split("<p>Comprendre</p>")).toHaveLength(2);
+    expect(visible.indexOf('id="description"')).toBeLessThan(visible.indexOf('id="texte-image"'));
+    expect(jsonld.find((n) => n["@type"] === "ImageObject")?.text).toBe("Comprendre\nFormer <b>");
+  });
+  it.each([
+    "axion-ia-cas-concret-saisie-commandes-unique-zero-erreur-carre",
+    "axion-ia-audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre",
+  ])("image qui promet un résultat : ni bloc ni `text` structuré (%s)", async (slug) => {
+    const { visible, jsonld } = await rendre({ slug, embeddedText: "Un texte de la base" });
+    expect(visible).not.toContain('id="texte-image"');
+    expect(visible).not.toContain("Ce que dit");
+    expect(jsonld.find((n) => n["@type"] === "ImageObject")).not.toHaveProperty("text");
+  });
+});
+
+describe("« Ce que dit l'image » : répétition et langue", () => {
+  it("tout est déjà dans la description : aucun bloc", async () => {
+    const { visible } = await rendre({
+      slug: "axion-ia-boite-mail-liberte-automatisation-emails-ia-affiche",
+      description: "Une affiche. On y lit « Votre boîte mail ne devrait pas vous définir ».",
+    });
+    expect(visible).not.toContain('id="texte-image"');
+  });
+  it("fondateur : le résumé n'est pas affiché, il ne fait donc pas disparaître le bloc", async () => {
+    const { visible } = await rendre({
+      slug: "axion-ia-williams-jullin-essai",
+      aiSummary: "On y lit « Comprendre et former ».",
+      embeddedText: "Comprendre et former",
+    });
+    expect(visible).not.toContain("On y lit");
+    expect(bloc(visible)).toContain("<p>Comprendre et former</p>");
+  });
+  it("texte en anglais : langue déclarée", async () => {
+    const { visible } = await rendre({ slug: "image-en-anglais" });
+    expect(visible).toMatch(/<blockquote class="gf-ocr" lang="en">/);
   });
 });
 

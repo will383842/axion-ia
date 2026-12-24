@@ -186,9 +186,10 @@ function horsExceptionIndicateurs(texte: string): string[] {
 }
 
 /**
- * SIXIÈME EXCEPTION : l'envoi des démentis (éteint par défaut). UN fichier, trois lectures, sous
- * leur forme ENTIÈRE, une fois chacune : le suivi du démenti, les saisies non confirmées, et les
- * présentations démenties. Ni nom, ni coordonnée, ni besoin, ni note.
+ * SIXIÈME EXCEPTION : l'envoi des démentis (éteint par défaut). UN fichier, quatre lectures, sous
+ * leur forme ENTIÈRE, une fois chacune : le suivi du démenti, les saisies non confirmées, les
+ * présentations démenties, et celles qui ne partiront pas (comptées pour l'alerte, rien n'en
+ * sort). Ni nom, ni coordonnée, ni besoin, ni note.
  */
 const FICHIER_DES_DEMENTIS = "src/server/crm-sync/reseau-dementi.ts";
 const LECTURES_DES_DEMENTIS = [
@@ -225,6 +226,10 @@ const LECTURES_DES_DEMENTIS = [
         contratSigneCle: { not: null },
       },
     },
+    select: { id: true, apporteurId: true, siren: true, apporteur: { select: { siren: true } } },
+  })`,
+  `.presentationEntreprise.findMany({
+    where: { id: { in: suspectes }, statut: "dementie" },
     select: { id: true, apporteurId: true, siren: true, apporteur: { select: { siren: true } } },
   })`,
 ];
@@ -286,6 +291,54 @@ function horsExceptionAbstentions(texte: string): string[] {
   const fautes = [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]);
   if (code.split(compacter(COLONNES_DES_ABSTENTIONS)).length !== 2) fautes.push("colonnes");
   return fautes;
+}
+
+/**
+ * HUITIÈME EXCEPTION : l'historique d'attribution (éteint par défaut). Il n'envoie qu'un SIREN ou
+ * un SIRET, un état et une date. UN fichier, une seule lecture des présentations et une seule des
+ * démentis (l'instant confirmé date la fin), sous leur forme ENTIÈRE : ni nom, ni coordonnée, ni
+ * besoin, ni note.
+ */
+const FICHIER_DE_L_HISTORIQUE = "src/server/crm-sync/reseau-historique.ts";
+const LECTURE_DE_L_HISTORIQUE = `.presentationEntreprise.findMany({
+    where: {
+      recueAt: { gte: depuis },
+      statut: { in: ["reservee", "confirmee", "terminee", "dementie"] },
+      apporteur: {
+        statut: { in: ["signe", "resilie"] },
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+      },
+      ...(apres ? { id: { gt: apres } } : {}),
+    },
+    select: {
+      id: true,
+      apporteurId: true,
+      siren: true,
+      statut: true,
+      recueAt: true,
+      confirmeeAt: true,
+      protegeeJusquAt: true,
+      contactEnvoyeAt: true,
+      apporteur: { select: { siren: true, statut: true, resilieAt: true } },
+    },
+    orderBy: { id: "asc" },
+    take: PAGE,
+  })`;
+
+const LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE = `.crmReseauDementi.findMany({
+    where: { presentationId: { in: dementies } },
+    select: { presentationId: true, confirmeLe: true },
+  })`;
+
+/** Les lectures du dossier qui sortent de la huitième exception (vide = conforme). */
+function horsExceptionHistorique(texte: string): string[] {
+  const source = [LECTURE_DE_L_HISTORIQUE, LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE].reduce(
+    (s, forme) => s.replace(compacter(forme), ";"),
+    compacter(texte),
+  );
+  return [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]);
 }
 
 /**
@@ -375,7 +428,8 @@ describe("le dossier client ne part pas au CRM", () => {
           f !== FICHIER_DES_INDICATEURS &&
           f !== FICHIER_DU_RETOUR_RESEAU &&
           f !== FICHIER_DES_DEMENTIS &&
-          f !== FICHIER_DES_ABSTENTIONS,
+          f !== FICHIER_DES_ABSTENTIONS &&
+          f !== FICHIER_DE_L_HISTORIQUE,
       )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
@@ -466,6 +520,25 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
   });
 
+  it("l'exception de l'historique : deux lectures, sous leur forme entière", () => {
+    const source = sansCommentaires(lire(FICHIER_DE_L_HISTORIQUE));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionHistorique(source)).toEqual([]);
+    for (const faute of [
+      `${LECTURE_DE_L_HISTORIQUE};${LECTURE_DE_L_HISTORIQUE}`,
+      `${LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE};${LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE}`,
+      LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE.replace(
+        "confirmeLe: true",
+        "confirmeLe: true, dementiPar: true",
+      ),
+      LECTURE_DE_L_HISTORIQUE.replace("siren: true,", "siren: true, personneNom: true,"),
+      LECTURE_DE_L_HISTORIQUE.replace("contratSigneCle: { not: null },", ""),
+      "prisma.presentationCoordonnees.findMany({})",
+    ])
+      expect(horsExceptionHistorique(faute), faute).not.toEqual([]);
+    expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
+  });
+
   it("l'exception du retour réseau : l'identifiant seul, sous une forme exacte", () => {
     const source = sansCommentaires(lire(FICHIER_DU_RETOUR_RESEAU));
     expect(LECTURE_DU_RETOUR_RESEAU.test(source)).toBe(true);
@@ -531,7 +604,7 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
   });
 
-  it("l'exception des démentis : trois lectures, sous leur forme entière", () => {
+  it("l'exception des démentis : quatre lectures, sous leur forme entière", () => {
     const source = sansCommentaires(lire(FICHIER_DES_DEMENTIS));
     expect(lectureDuDossier().test(source)).toBe(true);
     expect(horsExceptionDementis(source)).toEqual([]);

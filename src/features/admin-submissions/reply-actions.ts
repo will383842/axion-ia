@@ -816,7 +816,13 @@ export async function retryFailedReplyAction(
   const prise = await prisma.submissionReply.updateMany({
     // `retryCount` lu : une ligne rejouée et de nouveau échouée depuis la lecture (peut-être en
     // issue inconnue, sans vérification) n'est pas reprise sur la foi de l'ancien état.
-    where: { id: reply.id, deliveryStatus: "failed", retryCount: reply.retryCount },
+    // Motif lu : une issue inconnue peut aussi s'écrire sans toucher au compteur.
+    where: {
+      id: reply.id,
+      deliveryStatus: "failed",
+      retryCount: reply.retryCount,
+      errorMsg: reply.errorMsg,
+    },
     data: {
       deliveryStatus: "pending",
       retryCount: { increment: 1 },

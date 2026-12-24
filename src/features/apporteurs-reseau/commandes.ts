@@ -5,7 +5,8 @@
  * à 100 %. Avec le mode « acompte + solde », un acompte payé ne solde pas la commande :
  * on regroupe donc les factures par devis, et la commission n'est créée que si TOUTES les
  * factures de la commande (hors avoirs) sont payées. Une facture sans devis est sa propre
- * commande. Les avoirs viennent en déduction du total HT facturé.
+ * commande. Les avoirs viennent en déduction du total HT facturé. Une facture non payée que ses
+ * propres avoirs annulent n'attend plus aucun paiement : elle ne compte pas dans la commande.
  */
 
 export interface FactureDeCommande {
@@ -21,7 +22,7 @@ export interface FactureDeCommande {
 export interface CommandeSoldee {
   /** Clé de la commission (contrainte d'unicité facture/apporteur) : la dernière facture émise. */
   factureCleId: string;
-  /** Toutes les factures de la commande, hors avoirs. */
+  /** Les factures de la commande, hors avoirs et hors factures non payées annulées par avoir. */
   factureIds: string[];
   /** Total HT facturé net des avoirs (affichage ; ce n'est PAS la base de la commission). */
   totalHtCents: number;
@@ -86,6 +87,34 @@ export function netDeLaCommande(
 }
 
 /**
+ * Cette facture attend-elle encore un paiement ? Non payée ET ses propres avoirs actifs ne
+ * l'annulent pas (HT + avoirs > 0). Règle partagée par `commandesSoldees` et `etatDeLaCommande`.
+ */
+function attendUnPaiement(
+  facture: FactureDeCommande,
+  avoirs: readonly FactureDeCommande[],
+): boolean {
+  if (facture.statut === "payee") return false;
+  const resteHtCents = avoirs
+    .filter((a) => a.avoirDeId === facture.id && !STATUTS_SANS_EFFET.has(a.statut))
+    .reduce((s, a) => s + a.montantHtCents, facture.montantHtCents);
+  return resteHtCents > 0;
+}
+
+/**
+ * Cette facture compte-t-elle dans la commande ? Payée, ou attendant encore un paiement. Sortent
+ * donc les factures non payées annulées par leurs avoirs actifs, et aussi une facture non payée à
+ * 0 HT (rien à encaisser). Une facture payée reste, même remboursée en entier. Les brouillons et
+ * annulées sont à écarter par l'appelant. Lue par `commandesSoldees` et le constat des challenges.
+ */
+export function compteDansLaCommande(
+  facture: FactureDeCommande,
+  avoirs: readonly FactureDeCommande[],
+): boolean {
+  return facture.statut === "payee" || attendUnPaiement(facture, avoirs);
+}
+
+/**
  * Les commandes intégralement payées parmi `factures` (factures ET avoirs, tous statuts).
  * Une commande dont le total net est nul ou négatif (tout remboursé) n'est pas rendue.
  */
@@ -109,7 +138,9 @@ export function commandesSoldees(
   }
 
   const out: CommandeSoldee[] = [];
-  for (const [, membres] of groupes) {
+  for (const [, groupe] of groupes) {
+    // Une facture non payée annulée par ses avoirs (solde refait), ou à 0 HT, sort de la commande.
+    const membres = groupe.filter((f) => compteDansLaCommande(f, avoirs));
     if (membres.length === 0 || membres.some((f) => f.statut !== "payee")) continue;
     const devisId = membres[0]!.devisId;
     const totalDevis = devisId ? totauxDevis?.get(devisId) : undefined;
@@ -178,16 +209,7 @@ export function etatDeLaCommande(
     netCibleCents: netCible,
     // Défaut 3 (tour 2/2) : une facture émise mais pas payée n'est « en attente » que si ses avoirs
     // ne l'annulent pas déjà (net propre > 0) ; une refaite entièrement annulée ne bloque plus rien.
-    enAttente:
-      actifs.some(
-        (f) =>
-          f.statut !== "payee" &&
-          f.montantHtCents +
-            avoirs
-              .filter((a) => a.avoirDeId === f.id && !STATUTS_SANS_EFFET.has(a.statut))
-              .reduce((s, a) => s + a.montantHtCents, 0) >
-            0,
-      ) && netCible < base,
+    enAttente: actifs.some((f) => attendUnPaiement(f, avoirs)) && netCible < base,
     avecAvoir: tous.avoirs.length > 0,
   };
 }
