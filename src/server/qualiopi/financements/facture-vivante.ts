@@ -88,6 +88,27 @@ export function factureEteinteParAvoir(
   return ttcNet <= 0 || htNet <= 0;
 }
 
+/**
+ * Reste à réclamer : TTC + avoirs non annulés (négatifs) − encaissements réussis ;
+ * 0 pour une facture éteinte par avoir. Une facture ouverte n'est « à réclamer » que
+ * s'il est strictement positif. Un paiement sans `status` est supposé déjà filtré.
+ */
+export function resteReclamableCents(
+  f: Parameters<typeof factureEteinteParAvoir>[0] & {
+    payments: ReadonlyArray<{ amountCents: number; status?: string }>;
+  },
+): number {
+  if (factureEteinteParAvoir(f)) return 0;
+  const encaisse = f.payments
+    .filter((p) => p.status === undefined || p.status === "succeeded")
+    .reduce((acc, p) => acc + p.amountCents, 0);
+  return (
+    f.avoirs
+      .filter((a) => a.statut !== "annulee")
+      .reduce((acc, a) => acc + ttcCents(a), ttcCents(f)) - encaisse
+  );
+}
+
 /** Lecture des factures d'un devis, partagée par l'action et la page du devis. */
 export const SELECT_FACTURE_LIEE_DEVIS = {
   id: true,

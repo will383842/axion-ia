@@ -40,7 +40,11 @@ import {
   STATUTS_FACTURE_OUVERTE,
   estFactureOuverte,
 } from "@/server/qualiopi/financements/statuts-facture";
-import { factureEteinteParAvoir, ttcCents } from "@/server/qualiopi/financements/facture-vivante";
+import {
+  factureEteinteParAvoir,
+  resteReclamableCents,
+  ttcCents,
+} from "@/server/qualiopi/financements/facture-vivante";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
@@ -109,6 +113,18 @@ function isActivite(v: string | undefined): v is ActiviteFacturation {
   return v !== undefined && (ACTIVITES as readonly string[]).includes(v);
 }
 
+/** Colonnes dont dépend le reste à payer d'une facture. */
+const SELECT_RESTE = {
+  montantTtcCents: true,
+  montantHtCents: true,
+  montantTvaCents: true,
+  payments: { where: { status: "succeeded" }, select: { amountCents: true } },
+  avoirs: {
+    where: { statut: { not: "annulee" } },
+    select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
+  },
+} satisfies Prisma.FactureFormationSelect;
+
 export default async function FacturationHubPage({
   params,
   searchParams,
@@ -154,6 +170,15 @@ export default async function FacturationHubPage({
 
   // Requêtes en parallèle : page courante + total + KPIs transverses (hors filtre).
   const now = new Date();
+  // La liste filtrée « En retard » écarte les mêmes factures que le compteur. La règle ne
+  // s'écrit pas en filtre Prisma : on lit les candidates, seulement pour ce filtre.
+  if (statutParam === "en_retard") {
+    const candidates = await prisma.factureFormation.findMany({
+      where: { statut: "en_retard", avoirDeId: null },
+      select: { id: true, ...SELECT_RESTE },
+    });
+    where.id = { notIn: candidates.filter((f) => resteReclamableCents(f) <= 0).map((f) => f.id) };
+  }
   // Délai demandé par le client : même liste que le compteur du menu (lecture en erreur = aucun délai).
   const devisEnDelai = await idsDevisEnDelaiClient(prisma, now).catch(() => [] as string[]);
   const [factures, total, aggEmis, aggEncaisse, ouvertes, relances, dossiersEnCours, clients] =
@@ -221,18 +246,7 @@ export default async function FacturationHubPage({
           statut: { in: [...STATUTS_FACTURE_OUVERTE] },
           avoirDeId: null,
         },
-        select: {
-          statut: true,
-          montantTtcCents: true,
-          montantHtCents: true,
-          montantTvaCents: true,
-          echeanceAt: true,
-          payments: { where: { status: "succeeded" }, select: { amountCents: true } },
-          avoirs: {
-            where: { statut: { not: "annulee" } },
-            select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
-          },
-        },
+        select: { statut: true, echeanceAt: true, ...SELECT_RESTE },
       }),
       prisma.relanceProposee.findMany({
         // À traiter = jamais traitées + reportées dont l'échéance de report est
@@ -276,14 +290,12 @@ export default async function FacturationHubPage({
     ]);
 
   // Buckets d'ancienneté des créances ouvertes (0-30 / 31-60 / 60+ jours),
-  // en RESTE DÛ NET (TTC + avoirs négatifs − encaissements).
+  // en RESTE DÛ NET (TTC + avoirs négatifs − encaissements), éteintes exclues.
   const buckets = { courant: 0, b0_30: 0, b31_60: 0, b60plus: 0 };
   let retardCount = 0;
   let retardCents = 0;
   for (const f of ouvertes) {
-    const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
-    const avoirsTtc = f.avoirs.reduce((acc, a) => acc + ttcCents(a), 0);
-    const montant = ttcCents(f) + avoirsTtc - encaisse;
+    const montant = resteReclamableCents(f);
     if (montant <= 0) continue;
     if (f.statut === "en_retard") {
       retardCount++;
@@ -413,20 +425,29 @@ export default async function FacturationHubPage({
     const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
     const avoirsTtc = f.avoirs.reduce((acc, a) => acc + ttcCents(a), 0);
     const resteDuCents = ttcCents(f) + avoirsTtc - encaisse;
+    // Encaissement et avoir partiel qui se complètent : plus rien à réclamer non plus.
+    const annuleeParAvoir = f.statut === "en_retard" && factureEteinteParAvoir(f);
+    const soldee = f.statut === "en_retard" && !annuleeParAvoir && resteReclamableCents(f) <= 0;
     // « Encaisser » : factures OUVERTES seulement (pas les brouillons ni les
     // avoirs), et uniquement si le rôle peut écrire — les actions throw sinon.
     const encaissable =
       peutEcrire &&
       f.avoirDeId === null &&
       estFactureOuverte(f.statut) &&
-      !factureEteinteParAvoir(f);
+      !factureEteinteParAvoir(f) &&
+      !soldee;
     return {
       id: f.id,
       detailHref: `${base}/${f.id}`,
       numero: f.numero,
       estAvoir: f.avoirDeId !== null,
-      statut: f.statut,
-      statutLibelle: STATUT_LABELS[f.statut],
+      // Le statut stocké reste « en_retard » ; l'affichage ne le réclame plus.
+      statut: annuleeParAvoir ? "annulee" : soldee ? "payee" : f.statut,
+      statutLibelle: annuleeParAvoir
+        ? "Annulée par avoir"
+        : soldee
+          ? "Soldée"
+          : STATUT_LABELS[f.statut],
       activite: f.activite !== null ? ACTIVITE_LABELS[f.activite] : null,
       client: f.destinataireNom,
       chorusPro: f.client?.estPublic === true,

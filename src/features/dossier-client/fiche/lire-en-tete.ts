@@ -17,6 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { regimeTvaDepuisConfig, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
 import { calculerEncoursDuCents } from "@/server/qualiopi/crm/clients";
 import { estFactureOuverte } from "@/server/qualiopi/financements/statuts-facture";
+import { resteReclamableCents } from "@/server/qualiopi/financements/facture-vivante";
 
 /** Ce que la lecture de l'en-tête demande au contexte de la fiche (structurel : `features/` ne remonte pas vers `components/`). */
 export interface ContexteEnTete {
@@ -303,7 +304,15 @@ export function dernierEchange(
   return dates.length === 0 ? null : new Date(Math.max(...dates.map((d) => d.getTime())));
 }
 
-type FactureEnTete = { statut: string; avoirDeId: string | null; echeanceAt: Date | null };
+type FactureEnTete = Parameters<typeof resteReclamableCents>[0] & {
+  statut: string;
+  avoirDeId: string | null;
+  echeanceAt: Date | null;
+};
+
+/** Facture qui attend encore un paiement : ouverte, pas un avoir, avec un reste à réclamer. */
+const estReclamee = (f: FactureEnTete): boolean =>
+  f.avoirDeId === null && estFactureOuverte(f.statut) && resteReclamableCents(f) > 0;
 
 /** Dernier e-mail PARTI (`statutEmail === "sent"`), jamais dans le futur. */
 export function dernierEmailParti(
@@ -350,8 +359,7 @@ export function nbFacturesEnRetard(
 ): number {
   return factures.filter(
     (f) =>
-      f.avoirDeId === null &&
-      estFactureOuverte(f.statut) &&
+      estReclamee(f) &&
       (f.statut === "en_retard" ||
         (f.echeanceAt !== null && aujourdhuiParis(f.echeanceAt).getTime() < aujourdhui.getTime())),
   ).length;
@@ -359,7 +367,7 @@ export function nbFacturesEnRetard(
 
 export function plusProcheEcheance(factures: ReadonlyArray<FactureEnTete>): Date | null {
   const dates = factures
-    .filter((f) => f.avoirDeId === null && estFactureOuverte(f.statut) && f.echeanceAt !== null)
+    .filter((f) => estReclamee(f) && f.echeanceAt !== null)
     .map((f) => f.echeanceAt!.getTime());
   return dates.length === 0 ? null : new Date(Math.min(...dates));
 }
