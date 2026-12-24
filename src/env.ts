@@ -224,6 +224,8 @@ export const env = createEnv({
     CRM_SYNC_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
     // Retour du CRM vers le dossier client (25/10/2026) : FERMÉ par défaut.
     CRM_INBOUND_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
+    // Retour du CRM pour le réseau d'apporteurs (opposition « réseau ») : FERMÉ par défaut.
+    CRM_INBOUND_RESEAU_ENABLED: z.enum(["true", "false"]).optional(),
     // Réseau apporteurs vers le CRM (lot V2-24) : ÉTEINT par défaut. Envoi d'une photo minimale
     // des apporteurs contresignés, par le worker seulement. URL, kid et secret sont contrôlés à
     // l'usage (`crm-sync/config.ts`, `configReseau`) : une valeur fausse ne bloque pas le démarrage.
@@ -971,6 +973,7 @@ export const env = createEnv({
     CRM_SYNC_GUIDE_ENABLED: process.env.CRM_SYNC_GUIDE_ENABLED,
     CRM_SYNC_DOSSIER_ENABLED: process.env.CRM_SYNC_DOSSIER_ENABLED,
     CRM_INBOUND_DOSSIER_ENABLED: process.env.CRM_INBOUND_DOSSIER_ENABLED,
+    CRM_INBOUND_RESEAU_ENABLED: process.env.CRM_INBOUND_RESEAU_ENABLED,
     CRM_SYNC_RESEAU_ENABLED: process.env.CRM_SYNC_RESEAU_ENABLED,
     CRM_RESEAU_URL: process.env.CRM_RESEAU_URL,
     CRM_RESEAU_KID: process.env.CRM_RESEAU_KID,

@@ -67,6 +67,15 @@ export function isCrmInboundDossierEnabled(): boolean {
 }
 
 /**
+ * Retour du CRM pour le réseau d'apporteurs (CRM12) : l'opposition « réseau ». FERMÉ par défaut :
+ * fermé, les routes répondent 503 et rien n'est écrit. La LECTURE des oppositions déjà posées n'en
+ * dépend pas.
+ */
+export function isCrmInboundReseauEnabled(): boolean {
+  return process.env.CRM_INBOUND_RESEAU_ENABLED === "true";
+}
+
+/**
  * Sixième verrou (lot V2-24) : la photo des apporteurs contresignés (`reseau-apporteur.ts`).
  * FERMÉ par défaut. Soumis au drapeau MAÎTRE.
  */
