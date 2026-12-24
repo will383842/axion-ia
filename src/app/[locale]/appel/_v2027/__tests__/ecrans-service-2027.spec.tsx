@@ -95,8 +95,7 @@ describe("annuler et déplacer : un visuel par geste", () => {
         echec=""
         jeton="jeton-x"
         locale="fr"
-        lienDeplacer={null}
-        hrefReprise="/appel"
+        lienDeplacer="/fr/appel/reporter?t=jeton-y"
       />,
     );
     expect(html).toContain(`/refonte/pages/${FEUILLE_JETON}.css`);
