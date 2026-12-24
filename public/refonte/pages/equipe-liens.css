@@ -241,7 +241,7 @@
 .p27 .eql .eql-fin,
 .p27 .eql .eql-ecrire div[role="status"] {
   position: relative;
-  max-width: 520px;
+  width: 100%;
   margin: var(--s-2) auto 0;
   padding: var(--s-4) 20px;
   border: 1px solid var(--color-sand-deep);
@@ -310,7 +310,8 @@
 }
 .p27 .eql .eql-schema {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  /* La dernière colonne prend la place restante : un long prénom ne se coupe pas au milieu. */
+  grid-template-columns: auto auto auto auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   margin: 0 0 var(--s-2);
@@ -353,6 +354,8 @@
 }
 .p27 .eql .eql-ecrire div[role="status"] > p:first-of-type {
   font: 800 1.5rem / 1.25 var(--font-sans);
+  /* L'écran final pose sa police en style en ligne : seul `!important` la ramène à Manrope. */
+  font-family: var(--font-sans) !important;
 }
 .p27 .eql .eql-suite {
   margin-top: var(--s-4);
