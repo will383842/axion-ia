@@ -4,7 +4,10 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
-import { lireDeploiementsEntre, type DeploiementLu } from "@/server/deploiement/journal";
+import {
+  lireDeploiementsEntre,
+  type DeploiementLu,
+} from "../adaptateur/axion-server-deploiement-journal";
 import { CLE_HORAIRE, type PointHoraire } from "../ingestion/horaire";
 
 const HEURE_MS = 3_600_000;

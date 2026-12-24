@@ -157,11 +157,13 @@ function lignePour(slug: string, module?: string) {
 async function page(slug: string, nouvelle: boolean, module?: string) {
   lignePour(slug, module);
   bd.nouvelle = nouvelle;
-  return renderToStaticMarkup(
+  const html = renderToStaticMarkup(
     (await ImageDetailPublicPage({
       params: Promise.resolve({ locale: "fr" as const, slug }),
     })) as ReactNode,
   );
+  // La page protège la marque (`span.nw`) et les signes (espaces insécables) : on compare la phrase telle qu'elle se lit.
+  return html.replace(/<span class="nw">([^<]*)<\/span>/g, "$1").replace(/\u00a0/g, " ");
 }
 
 async function telecharger(slug: string, format: "jpeg" | "webp") {
@@ -307,6 +309,7 @@ describe("les autres images", () => {
 
   it("un logo en cc-by-4.0 en base garde la règle des logos", () => {
     const logo = { slug: "logo-x", module: "logo", licenseType: "cc-by-4.0" };
+    // Plus strict depuis l'assemblage des droits : un logo est réservé (usage de presse), jamais « libre ».
     expect(licenceAffichee(logo)).toBe("all-rights-reserved-press");
     expect(estSousLicenceLibre(logo)).toBe(false);
   });

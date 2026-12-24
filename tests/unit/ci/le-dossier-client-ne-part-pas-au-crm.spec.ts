@@ -60,7 +60,57 @@ const COLONNES_DE_CONTENU = /\b(donnees|texte|reponse|reponses|notes|html|destin
 const FICHIER_DU_RESEAU_APPORTEURS = "src/server/crm-sync/reseau-apporteur.ts";
 
 /**
- * TROISIÈME EXCEPTION : le propriétaire a demandé par écrit que les ventes par apporteur aillent au
+ * TROISIÈME EXCEPTION : la DÉCLARATION d'entreprise (éteinte par défaut) envoie au CRM l'entreprise
+ * présentée et les coordonnées de la personne rencontrée. UN fichier, deux lectures, sous leur
+ * forme ENTIÈRE (espaces et virgules finales mis à part), une fois chacune : une colonne, un filtre
+ * ou un appel de plus, et la lecture est refusée. Jamais le besoin ni la note.
+ */
+const FICHIER_DES_DECLARATIONS = "src/server/crm-sync/reseau-declaration.ts";
+const LECTURES_DES_DECLARATIONS = [
+  `.presentationEntreprise.findMany({
+    where: {
+      contactEnvoyeAt: { gte: depuis },
+      statut: { in: ["reservee", "confirmee"] },
+      apporteur: {
+        statut: "signe",
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+      },
+      ...(apres ? { id: { gt: apres } } : seule ? { id: seule } : {}),
+    },
+    select: {
+      id: true,
+      apporteurId: true,
+      siren: true,
+      denomination: true,
+      personneNom: true,
+      personneFonction: true,
+      personneEmail: true,
+      personneTelephone: true,
+      apporteur: { select: { siren: true } },
+    },
+    orderBy: { id: "asc" },
+    take: PAGE,
+  })`,
+  `.presentationCoordonnees.findMany({
+    where: { presentationId: { in: ids } },
+    select: { presentationId: true, personnePrenom: true, personneNomFamille: true, adresse: true },
+  })`,
+];
+const compacter = (code: string) => code.replace(/\s+/g, "").replace(/,(?=[}\])])/g, "");
+
+/** Les lectures du dossier qui sortent de cette exception (vide = conforme). */
+function horsExceptionDeclarations(texte: string): string[] {
+  const source = LECTURES_DES_DECLARATIONS.reduce(
+    (s, forme) => s.replace(compacter(forme), ";"),
+    compacter(texte),
+  );
+  return [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]);
+}
+
+/**
+ * QUATRIÈME EXCEPTION : le propriétaire a demandé par écrit que les ventes par apporteur aillent au
  * CRM pour segmenter, sans IBAN ni commission. Ce fichier CALCULE, il n'envoie rien. Il lit la fiche
  * `ApporteurReseau` par deux `findMany` figés (identifiant et adresse, dont seul le département
  * sort ; parrain des filleuls), et par le client Prisma aucune table hors les quatre nommées.
@@ -75,7 +125,7 @@ const CONSTANTES_ATTENDUES = {
   SELECT_FILLEUL_VENTES: "={parrainId:true}asconst;",
 };
 
-/** Ce qui sort de la troisième exception (vide = conforme). Source sans commentaires. */
+/** Ce qui sort de la quatrième exception (vide = conforme). Source sans commentaires. */
 function horsExceptionVentes(source: string): string[] {
   const code = source.replace(/\s+/g, "");
   const fois = (s: string) => code.split(s).length - 1;
@@ -103,6 +153,36 @@ function horsExceptionVentes(source: string): string[] {
     if (!permis.test(sansImport.slice(m.index)))
       fautes.push(`prisma : ${sansImport.slice(m.index, m.index + 40)}`);
   return fautes;
+}
+
+/** Seuls fichiers qui peuvent importer le calcul des ventes. */
+const FICHIER_DES_INDICATEURS = "src/server/crm-sync/reseau-indicateurs.ts";
+const IMPORTEURS_DES_VENTES = [FICHIER_DES_INDICATEURS];
+const IMPORT_DES_VENTES =
+  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`][^"'`]*ventes-reseau(?:\.[jt]s)?["'`]/;
+const importeursDesVentes = (sources: ReadonlyMap<string, string>) =>
+  [...sources].filter(([, code]) => IMPORT_DES_VENTES.test(code)).map(([f]) => f);
+
+/**
+ * CINQUIÈME EXCEPTION : l'envoi des indicateurs. Pour savoir à qui envoyer, il lit les identifiants
+ * des contresignés, sous UNE forme entière, une seule fois. Aucune autre table du dossier.
+ */
+const LECTURE_DES_INDICATEURS = `.apporteurReseau.findMany({
+    where: {
+      signeParSocieteAt: { not: null },
+      contratSigneCle: { not: null },
+      statut: { in: ["signe", "resilie"] },
+      ...(seul ? { id: seul } : apres ? { id: { gt: apres } } : {}),
+    },
+    select: { id: true },
+    orderBy: { id: "asc" },
+    take: PAGE,
+  })`;
+
+/** Les lectures du dossier qui sortent de cette exception (vide = conforme). */
+function horsExceptionIndicateurs(texte: string): string[] {
+  const source = compacter(texte).replace(compacter(LECTURE_DES_INDICATEURS), ";");
+  return [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]);
 }
 
 /**
@@ -137,6 +217,14 @@ function horsExceptionReseau(texte: string): string[] {
   return fautes;
 }
 
+/**
+ * TROISIÈME EXCEPTION (CRM12) : le retour « opposition réseau » du CRM vérifie que l'apporteur
+ * désigné existe. Sens ENTRANT : rien ne part. Une seule forme admise, l'identifiant seul, une fois.
+ */
+const FICHIER_DU_RETOUR_RESEAU = "src/server/crm-sync/retour-reseau.ts";
+const LECTURE_DU_RETOUR_RESEAU =
+  /\.apporteurReseau\.findUnique\(\{\s*where: \{ id: m\.apporteurId \},\s*select: \{ id: true \},\s*\}\)/;
+
 const IMPORT_CRM =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`][^"'`]*server\/crm-sync(?:\/[^"'`]*)?["'`]/;
 
@@ -144,7 +232,9 @@ function lectureDuDossier(): RegExp {
   const accesseurs = lireModeles()
     .filter((m) => m.annotation === "dossier-client")
     .map((m) => m.accesseur);
-  return new RegExp(`\\.(${accesseurs.join("|")})\\.(find|count|aggregate|groupBy)\\w*\\b`);
+  return new RegExp(
+    `\\.(${accesseurs.join("|")})\\.(find|count|aggregate|groupBy|createManyAndReturn|updateManyAndReturn)\\w*\\b`,
+  );
 }
 
 describe("le dossier client ne part pas au CRM", () => {
@@ -156,6 +246,9 @@ describe("le dossier client ne part pas au CRM", () => {
   it("contre-témoin : une lecture du dossier dans la synchro est reconnue", () => {
     expect(lectureDuDossier().test(`await prisma.compteRendu.findFirst({})`)).toBe(true);
     expect(lectureDuDossier().test(`await prisma.client.findFirst({})`)).toBe(false);
+    // Une écriture qui rend les lignes est aussi une lecture.
+    for (const verbe of ["createManyAndReturn", "updateManyAndReturn"])
+      expect(lectureDuDossier().test(`await prisma.compteRendu.${verbe}({})`), verbe).toBe(true);
   });
 
   it("aucun module du circuit visio n'importe @/server/crm-sync", () => {
@@ -170,8 +263,15 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(fichiers).toContain("src/server/crm-sync/enqueue.ts");
     const motif = lectureDuDossier();
     const fautifs = fichiers
-      .filter((f) => f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER && f !== FICHIER_DU_RESEAU_APPORTEURS)
-      .filter((f) => f !== FICHIER_DES_VENTES)
+      .filter(
+        (f) =>
+          f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER &&
+          f !== FICHIER_DU_RESEAU_APPORTEURS &&
+          f !== FICHIER_DES_DECLARATIONS &&
+          f !== FICHIER_DES_VENTES &&
+          f !== FICHIER_DES_INDICATEURS &&
+          f !== FICHIER_DU_RETOUR_RESEAU,
+      )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
   });
@@ -220,6 +320,44 @@ describe("le dossier client ne part pas au CRM", () => {
       expect(horsExceptionReseau(faute), faute).not.toEqual([]);
   });
 
+  it("l'exception des déclarations : deux lectures, sous leur forme entière", () => {
+    const source = sansCommentaires(lire(FICHIER_DES_DECLARATIONS));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionDeclarations(source)).toEqual([]);
+    const [fiche, coordonnees] = LECTURES_DES_DECLARATIONS as [string, string];
+    expect(horsExceptionDeclarations(`${fiche};${coordonnees}`)).toEqual([]);
+    // Contre-témoins : lue deux fois, colonne de plus, autre verbe, filtre retiré, autre table.
+    for (const faute of [
+      `${fiche};${fiche}`,
+      fiche.replace("personneNom: true,", "personneNom: true, besoin: true,"),
+      fiche.replace("findMany", "findFirst"),
+      fiche.replace('statut: { in: ["reservee", "confirmee"] },', ""),
+      coordonnees.replace("adresse: true", "adresse: true, adresseOrigine: true"),
+      "prisma.compteRendu.findMany({})",
+      // La relecture avant envoi passe par la MÊME lecture : une lecture à part est refusée.
+      "prisma.presentationEntreprise.findUnique({ where: { id: seule } })",
+      fiche.replace("seule ? { id: seule } : {}", "{}"),
+      "prisma.presentationCoordonnees.updateManyAndReturn({ data: {} })",
+    ])
+      expect(horsExceptionDeclarations(faute), faute).not.toEqual([]);
+    // Et aucun SQL écrit à la main, que les motifs ci-dessus ne verraient pas.
+    const sqlBrut = /\$(?:queryRaw|executeRaw)/;
+    expect(sqlBrut.test(source)).toBe(false);
+    expect(sqlBrut.test("await prisma.$queryRaw`SELECT 1`")).toBe(true);
+  });
+
+  it("l'exception du retour réseau : l'identifiant seul, sous une forme exacte", () => {
+    const source = sansCommentaires(lire(FICHIER_DU_RETOUR_RESEAU));
+    expect(LECTURE_DU_RETOUR_RESEAU.test(source)).toBe(true);
+    expect(lectureDuDossier().test(source.replace(LECTURE_DU_RETOUR_RESEAU, ";"))).toBe(false);
+    const bon =
+      "prisma.apporteurReseau.findUnique({ where: { id: m.apporteurId }, select: { id: true }, })";
+    expect(LECTURE_DU_RETOUR_RESEAU.test(bon)).toBe(true);
+    expect(LECTURE_DU_RETOUR_RESEAU.test(bon.replace("id: true }", "id: true, iban: true }"))).toBe(
+      false,
+    );
+  });
+
   it("l'exception des ventes : deux lectures de la fiche, figées mot pour mot", () => {
     const source = sansCommentaires(lire(FICHIER_DES_VENTES));
     expect(lectureDuDossier().test(source)).toBe(true);
@@ -256,6 +394,37 @@ describe("le dossier client ne part pas au CRM", () => {
       ajouter("Object.assign(SELECT_IDENTITE_VENTES, { iban: true });"),
     ])
       expect(horsExceptionVentes(faute), faute.slice(-200)).not.toEqual([]);
+  });
+
+  it("l'exception des indicateurs : les identifiants des contresignés, rien d'autre", () => {
+    const source = sansCommentaires(lire(FICHIER_DES_INDICATEURS));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionIndicateurs(source)).toEqual([]);
+    for (const faute of [
+      `${LECTURE_DES_INDICATEURS};${LECTURE_DES_INDICATEURS}`,
+      LECTURE_DES_INDICATEURS.replace("{ id: true }", "{ id: true, iban: true }"),
+      LECTURE_DES_INDICATEURS.replace("findMany", "findFirst"),
+      LECTURE_DES_INDICATEURS.replace("signeParSocieteAt: { not: null },", ""),
+      "prisma.compteRendu.findMany({})",
+    ])
+      expect(horsExceptionIndicateurs(faute), faute).not.toEqual([]);
+    expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
+  });
+
+  it("le calcul des ventes n'est importé que par les fichiers nommés", () => {
+    const fichiers = sourcesSous(["src", "scripts"]);
+    expect(fichiers).toContain(FICHIER_DES_VENTES);
+    const sources = new Map(fichiers.map((f) => [f, sansCommentaires(lire(f))]));
+    expect(importeursDesVentes(sources)).toEqual(IMPORTEURS_DES_VENTES);
+    // Contre-témoin : un importeur de plus est vu, sous chaque forme d'import.
+    for (const faute of [
+      `import { calculerVentesReseau } from "@/server/crm-sync/ventes-reseau";`,
+      `const m = await import("./ventes-reseau");`,
+      `export * from "./ventes-reseau.ts";`,
+    ])
+      expect(importeursDesVentes(new Map([...sources, ["src/autre.ts", faute]])), faute).toContain(
+        "src/autre.ts",
+      );
   });
 
   it("l'exception : un seul fichier, des tables nommées, aucune colonne de contenu", () => {

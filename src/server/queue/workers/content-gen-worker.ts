@@ -19,6 +19,7 @@
  * Rate-limit 10/min (alignée OpenAI tier 5).
  */
 
+import { attendreExtraits } from "@/server/content-gen/links/extraits-sources";
 import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-secteur";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
@@ -134,7 +135,11 @@ import {
 import { barrieresAPersister } from "@/server/content-gen/approbation-forcee";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
-import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
+import {
+  coutCumuleJobUsd,
+  coutHorsVerificationWebJobUsd,
+} from "@/server/content-gen/providers/blog-claude-ledger";
+import { verificationWebActive } from "@/server/content-gen/fact-check/verification-web-elargie";
 import {
   BudgetJobEpuiseError,
   CLE_CONTEXTE_GENERATION,
@@ -940,6 +945,8 @@ async function processJobInterne(
   try {
     // 3. Status → running + dedup pre-IA
     const debut = new Date();
+    // AUD-L5b-4 — ce qu'il reste du délai maximal du job (compté depuis sa prise).
+    const tempsRestantMs = (): number => delaiJobMs() - (Date.now() - debut.getTime());
     await ecrireSiProprietaire(contentGenJobId, jeton, { status: "running", startedAt: debut });
     jeton = debut;
     if (porteur) porteur.jeton = debut;
@@ -1694,6 +1701,18 @@ async function processJobInterne(
       await constituerPhaseA();
     }
 
+    // AUD-L5 — le cache des extraits de sources est chargé avant la première étape qui choisit des
+    // liens externes (générateur, puis plancher d'intention), qui le lisent sans attendre. Réglage
+    // éteint : aucune lecture.
+    try {
+      await attendreExtraits();
+    } catch (err) {
+      console.warn(
+        "[gen] extraits de sources indisponibles, le job continue :",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+
     const startedAt = Date.now();
     // F135 — colonnes du job qui décrivent le texte d'avant : elles suivent sa version.
     const nombreOuNull = (v: unknown): number | null =>
@@ -1933,7 +1952,9 @@ async function processJobInterne(
         try {
           await verifierBudgetJob(
             contentGenJobId,
-            coutCumuleJobUsd,
+            // AUD-L5b-4 — vérification web active : ses réservations ne mangent pas le budget de
+            // rédaction. Éteinte : le cumul d'avant.
+            verificationWebActive(contentType) ? coutHorsVerificationWebJobUsd : coutCumuleJobUsd,
             plafondJobUsd(process.env, plancherUsd),
           );
         } catch (err) {
@@ -1999,6 +2020,33 @@ async function processJobInterne(
         },
         jeton,
       );
+    }
+
+    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
+    // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
+    if (verificationWebActive(contentType) && !parChaine && output.verificationWeb === undefined) {
+      await leverSiAnnule(contentGenJobId, jeton);
+      try {
+        const { verifierSortie } =
+          await import("@/server/content-gen/fact-check/verification-web-elargie");
+        output = await verifierSortie(
+          output,
+          { jobId: contentGenJobId, contentType },
+          { tempsRestantMs },
+        );
+        sortieEcrite = output;
+        // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
+        if (improvementFeedback === undefined) {
+          await sauvegarderBrouillon(prisma, contentGenJobId, output, contexteBrouillon, jeton);
+        }
+      } catch (err) {
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Vérification web élargie non faite, article gardé : ${err instanceof Error ? err.message : String(err)}`,
+          {},
+        );
+      }
     }
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).

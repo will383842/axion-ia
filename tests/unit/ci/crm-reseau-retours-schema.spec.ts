@@ -1,8 +1,8 @@
 /**
  * Les tables `apporteur_reseau_opposition` et `crm_reseau_dementi` : colonnes et types exacts, CHECK,
  * aucune clé étrangère, ni coordonnées ni argent, migration additive. Elles sont liées à une personne :
- * `rgpd: dossier-client`. Opposition : exclusions motivées tant qu'aucun code ne l'écrit. Démenti : écrit par
- * la console, rendu à part dans `reseauApporteurs` et conservé à l'effacement, motifs à l'appui.
+ * `rgpd: dossier-client`. Opposition : exportée avec le dossier d'apporteur. Démenti : écrit par la console,
+ * rendu à part dans `reseauApporteurs`. Les deux sont conservés à l'effacement, motifs à l'appui.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -129,13 +129,13 @@ describe("retours du réseau : deux tables liées à une personne", () => {
     });
   });
 
-  const motif = (liste: ReadonlyArray<{ modele: string; motif: string }>, nom: string) =>
-    liste.find((e) => e.modele === nom)?.motif ?? "";
+  const motif = (liste: ReadonlyArray<{ modele: string; motif: string }>, modele: string) =>
+    liste.find((e) => e.modele === modele)?.motif ?? "";
 
-  it("opposition : absence d'export et d'effacement déclarée avec son motif", () => {
-    const nom = "ApporteurReseauOpposition";
-    expect(motif(EXCLUSIONS_EXPORT_DOSSIER, nom)).toMatch(/aucun code ne la lit ni ne l'écrit/);
-    expect(motif(EXCEPTIONS_EFFACEMENT_DOSSIER, nom)).toMatch(/aucun code ne la lit ni ne l'écrit/);
+  it("opposition : exportée avec le dossier d'apporteur, conservée à l'effacement comme preuve", () => {
+    const m = "ApporteurReseauOpposition";
+    expect(motif(EXCLUSIONS_EXPORT_DOSSIER, m)).toMatch(/rgpd-reseau-apporteur/);
+    expect(motif(EXCEPTIONS_EFFACEMENT_DOSSIER, m)).toMatch(/preuve/);
   });
 
   it("démenti : rendu à part à l'export, conservé à l'effacement, plus de « table encore vide »", () => {

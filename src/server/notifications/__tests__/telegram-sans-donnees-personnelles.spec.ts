@@ -309,6 +309,7 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   },
   DEPLOY_SUCCESS: { sha: "abc1234" },
   DEPLOY_FAILED: { sha: "abc1234" },
+  CONTROLE_MISE_EN_LIGNE: { sha: "abc1234-warm" },
   BACKUP_SUCCESS: { type: "db" },
   BACKUP_FAILED: { type: "db" },
   INCIDENT_DETECTED: { title: "Incident" },

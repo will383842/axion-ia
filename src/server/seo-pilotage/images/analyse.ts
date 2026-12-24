@@ -398,7 +398,13 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
   const ld = imagesJsonLd(html);
   // Sur un article, l'og:image est volontairement l'illustration de rubrique (/api/og/article/<rubrique>).
   const ogRubrique = estArticle && ogImage !== null && /\/api\/og\/article\//.test(ogImage);
+  // Sur une fiche de la galerie, c'est la carte de partage 1200 × 630 : le JSON-LD garde la vraie image.
+  const ogGalerie = ogImage !== null && /\/api\/og\/galerie\//.test(ogImage);
   const ogDiffereJsonLd =
-    ogImage !== null && ld.size > 0 && !ogRubrique && !ld.has(nomFichier(srcReel(ogImage)));
+    ogImage !== null &&
+    ld.size > 0 &&
+    !ogRubrique &&
+    !ogGalerie &&
+    !ld.has(nomFichier(srcReel(ogImage)));
   return { images, ogImage, locsAbsentes, ogDiffereJsonLd };
 }

@@ -113,3 +113,5 @@ export const PATTERN_SEO_VEILLE_DOCS_GOOGLE = "22 8 1 * *";
 
 /** Veille des incidents Google (G2-1) : tous les jours à 07 h 12 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
 export const PATTERN_SEO_VEILLE_GOOGLE = "12 7 * * *";
+/** Pages témoins (G6) : toutes les 20 min, une seule requête tant que la version servie ne change pas. Éteinte par `SEO_PAGES_TEMOINS_ENABLED`. */
+export const PATTERN_SEO_PAGES_TEMOINS = "9,29,49 * * * *";

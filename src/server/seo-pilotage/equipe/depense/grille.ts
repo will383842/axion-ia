@@ -5,6 +5,6 @@
 import type { Grille } from "./decider";
 
 export async function grilleAnthropic(): Promise<Grille> {
-  const m = await import("@/server/content-gen/providers/anthropic");
+  const m = await import("../../adaptateur/axion-server-content-gen-providers-anthropic");
   return { connu: m.modeleAvecPrixConnu, calcul: m.computeCost };
 }

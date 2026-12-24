@@ -2877,7 +2877,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "ApporteurReseauOpposition",
     motif:
-      "opposition conservée à l'effacement : elle est la preuve que la personne s'est opposée ; table encore vide, aucun code ne la lit ni ne l'écrit ; le traitement est à revoir avec le code qui l'écrira.",
+      "opposition conservée à l'effacement : elle est la preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant, date, source).",
   },
   {
     modele: "CrmReseauDementi",
@@ -3801,6 +3801,9 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Opposition « réseau » (`apporteur_reseau_opposition`) : GARDÉE, dossier conservé ou non. Motif : c'est la
+  // preuve que la personne a refusé l'animation du réseau, et la ligne ne porte ni nom ni adresse (identifiant,
+  // date, source). La supprimer rouvrirait des envois qu'elle a refusés. Aucune écriture ici.
   // Annonces de challenge (fiche A1) : « on ne purge pas les personnes ». La ligne ne porte ni nom ni adresse (un
   // identifiant et l'issue d'un envoi) : elle est GARDÉE, comme les primes. Elle est aussi la barrière « une seule
   // fois » : la supprimer ne retirerait aucune donnée personnelle et rouvrirait un envoi. Aucune écriture ici.

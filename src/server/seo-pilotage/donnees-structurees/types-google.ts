@@ -1,4 +1,4 @@
-import { TYPE_JOB_POSTING } from "@/lib/seo/job-posting";
+import { TYPE_JOB_POSTING } from "../adaptateur/axion-lib-seo-job-posting";
 
 /**
  * Types de données structurées : ce que Google en fait aujourd'hui (P-dc-1).

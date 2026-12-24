@@ -18,7 +18,7 @@ import { ProviderError, type GenerationRequest, type GenerationResponse } from "
 import { anthropicProvider, computeCost } from "./anthropic";
 import { alerterBlogClaude } from "./anthropic-credit-alert";
 import { alerterSeuilPlafond, evaluerAlertesPlafond } from "./blog-claude-alertes-plafond";
-import { BLOG_TYPES, typeClaudeAutorise } from "./types-claude";
+import { BLOG_TYPES, TYPES_VERIFICATION_WEB, typeClaudeAutorise } from "./types-claude";
 import { PLAFOND_APPEL_USD } from "./blog-claude-plafonds";
 import {
   BORNE_DURE_JOUR_USD,
@@ -203,6 +203,8 @@ export async function assertPlafondsClaude(
   roleLedger?: string,
   /** Plafond de CET appel. Seule la vérification des faits en deux phases le relève. */
   plafondAppelUsd: number = PLAFOND_APPEL_USD,
+  /** AUD-L5b-2 — vérification web élargie : admet ses types et borne la dépense par contenu. */
+  verificationWeb?: { readonly plafondJobUsd: number },
 ): Promise<AccordBlogClaude> {
   if (!nombrePositif(plafondAppelUsd)) {
     throw refuser("Borne par appel invalide", "config_invalide");
@@ -230,7 +232,10 @@ export async function assertPlafondsClaude(
   if (req.role !== "text") {
     throw refuser("Seul le rôle texte est admis sur ce chemin", "config_invalide");
   }
-  if (!typeClaudeAutorise(req.contentType)) {
+  if (
+    !typeClaudeAutorise(req.contentType) &&
+    !(verificationWeb && TYPES_VERIFICATION_WEB.has(req.contentType))
+  ) {
     throw refuser(
       `Type de contenu « ${req.contentType} » non autorisé via Claude (CONTENT_GEN_CLAUDE_TYPES)`,
       "config_invalide",
@@ -274,6 +279,7 @@ export async function assertPlafondsClaude(
       reserveQualiopiUsd: plafonds.reserveQualiopiUsd,
       maintenant,
       ...(roleLedger !== undefined ? { role: roleLedger } : {}),
+      ...(verificationWeb ? { verificationWeb, role: "verification-web" } : {}),
     });
     void evaluerAlertesPlafond({
       cumulJourUsd: reservation.cumulJourUsd,

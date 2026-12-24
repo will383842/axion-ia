@@ -6,7 +6,7 @@
  */
 export const ALT_SECTEUR_FR: Readonly<Record<string, string>> = {
   btp_immobilier:
-    "Vue aérienne d'un grand chantier : six ouvriers en casques et gilets fluo, debout sur une dalle de béton",
+    "Vue aérienne d'un grand chantier : des ouvriers en casques et gilets fluo, debout sur une dalle de béton",
   commerce_retail:
     "Deux femmes à un comptoir de boutique : l'une tient une tablette d'encaissement, des produits en rayon derrière elles",
   sante_medecine: "Équipe médicale en tenue de bloc autour d'une table d'instruments",

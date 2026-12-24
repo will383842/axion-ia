@@ -26,6 +26,7 @@ import {
   startAlertesClientsCronsWorker,
   rattraperRecapSiManque,
 } from "./workers/alertes-clients-crons-worker";
+import { remplirCiblesAuDemarrage } from "@/server/content-gen/keywords-cibles";
 import { startContentGenWorker } from "./workers/content-gen-worker";
 import { startOrchestratorWorker } from "./workers/content-orchestrator-worker";
 import { startQualityImproverWorker } from "./workers/content-quality-improver-worker";
@@ -66,9 +67,8 @@ import { startSiteRouteAnomalyDetectorWorker } from "./workers/site-route-anomal
 // Onglet « Toutes les URLs » 2026-06-08 — découverte « vivante » + trafic GSC
 import { startSiteRouteDiscoveryWorker } from "./workers/site-route-discovery-worker";
 import { startSiteRouteGscWorker } from "./workers/site-route-gsc-worker";
-// Sprint v7 Phase 9 + Phase 13 — workers env-gated (throw si flag !=true).
+// Sprint v7 Phase 13 — worker env-gated (throw si flag !=true).
 // Démarrent uniquement si l'opérateur active explicitement le flag Coolify.
-import { startGscHcuMonitorWorker } from "./workers/gsc-hcu-monitor-worker";
 import { startContentRefreshWorker } from "./workers/content-refresh-worker";
 // Qualiopi — Formation Engine T4 (génération IA pédagogique).
 import { startFormationEngineWorker } from "./workers/qualiopi-formation-engine-worker";
@@ -213,7 +213,6 @@ async function main() {
     // Sprint v7 Phase 9 + Phase 13 — workers env-gated.
     // Conditionnal spread : si flag !=true, le worker throw au start. On évite
     // le throw en n'appelant le constructeur que si le flag est true.
-    ...(process.env.GSC_HCU_MONITOR_ENABLED === "true" ? [startGscHcuMonitorWorker()] : []),
     ...(process.env.CONTENT_REFRESH_ENABLED === "true" ? [startContentRefreshWorker()] : []),
     // Qualiopi Formation Engine T4 — génération IA pédagogique (toujours actif).
     startFormationEngineWorker(),
@@ -397,6 +396,9 @@ async function main() {
   // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
   // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
   void rattraperRecapSiManque();
+  // SUJ-S1 — colonnes cible des mots-clés : passage borné et rejouable au démarrage, ÉTEINT par
+  // défaut (`SUJETS_CIBLES_ENABLED="true"`). En arrière-plan : un échec ne gêne pas le démarrage.
+  void remplirCiblesAuDemarrage();
   // INT-T02 — même verrou : drapeau fermé, aucune file `partners-sync` n'est créée.
   if (canalPartnersOuvert()) await programmerRelaisPartners();
 

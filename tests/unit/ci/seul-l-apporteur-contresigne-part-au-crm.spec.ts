@@ -3,15 +3,20 @@
 // Décision du propriétaire : la contresignature part au CRM automatiquement, sans IBAN ni
 // commission.
 //
-// Ce que la garde tient : un SEUL module envoie (`crm-sync/reseau-apporteur.ts`), lui seul importe
-// la photo et la signature, il ne lit que les contresignés, et rien d'autre du tunnel apporteur ne
-// s'y branche. La garde B2 (`le-dossier-apporteur-ne-part-pas-au-crm`) reste entière.
+// Ce que la garde tient : une liste FERMÉE d'émetteurs (la photo, `crm-sync/reseau-apporteur.ts` ;
+// les déclarations d'entreprise, `crm-sync/reseau-declaration.ts` ; les indicateurs,
+// `crm-sync/reseau-indicateurs.ts`). La photo n'est importée que par le premier, la signature par les
+// trois ; chacun ne lit que les contresignés, et rien d'autre du
+// tunnel apporteur ne s'y branche. La garde B2 (`le-dossier-apporteur-ne-part-pas-au-crm`) reste entière.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const RACINE = process.cwd();
 const EMETTEUR = "src/server/crm-sync/reseau-apporteur.ts";
+const DECLARATION = "src/server/crm-sync/reseau-declaration.ts";
+const INDICATEURS = "src/server/crm-sync/reseau-indicateurs.ts";
+const CONTENU = "src/server/crm-sync/instantane-declaration.ts";
 const CONFIG = "src/server/crm-sync/config.ts";
 const PHOTO = "src/server/crm-sync/instantane-apporteur.ts";
 const SIGNATURE = "src/server/crm-sync/reseau-signature.ts";
@@ -24,6 +29,17 @@ const importe = (nom: string) =>
 
 const DEUX_MODULES = importe("(?:instantane-apporteur|reseau-signature)(?:\\.[jt]s)?");
 const CHEMIN = /reseau-apporteur-synchro/;
+const CHEMIN_DECLARATION = /reseau-apporteur-declaration/;
+const CHEMIN_INDICATEURS = /reseau-apporteur-indicateurs/;
+const PHOTO_IMPORTEE = importe("instantane-apporteur(?:\\.[jt]s)?");
+const CONTENU_IMPORTE = importe("instantane-declaration(?:\\.[jt]s)?");
+/** Ce qu'un envoi de déclaration ne lit jamais. */
+const JAMAIS_DANS_UNE_DECLARATION = /\b\w*(?:besoin|note|montant|commission|iban)\w*\s*:/i;
+const ECRITURE =
+  /\.\s*(\w+)\s*\.\s*(?:create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)\s*\(/g;
+/** SQL écrit à la main : ni le motif d'écriture ni celui de lecture ne le voient. */
+const SQL_BRUT = /\$(?:queryRaw|executeRaw)/;
+const sansCommentaires = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
 const SIGNE_NON_NUL = /signeParSocieteAt\s*:\s*\{\s*not\s*:\s*null\s*\}/;
 const CLE_NON_NULLE = /contratSigneCle\s*:\s*\{\s*not\s*:\s*null\s*\}/;
 /** La clé ne sert qu'à filtrer : jamais sélectionnée. */
@@ -40,6 +56,7 @@ const CHANGEMENT_CONFIRME = /statut\s*:\s*"confirmee"/;
 const ECRITURES_INTERDITES = [
   /\b(?:emailOpposition|apporteurReseau|apporteurChangementEmail|apporteurResiliation)\s*\.\s*(?:create|update|upsert|delete)\w*/,
   /\.\s*delete(?:Many)?\s*\(/,
+  /\$executeRaw/,
 ];
 const EMPREINTE_ADRESSE = /emailHash/i;
 /** La SEULE lecture des oppositions, forme entière : colonnes et filtres fermés. */
@@ -96,13 +113,25 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect(CRM.test(`require("../../server/crm-sync")`)).toBe(true);
   });
 
-  it("seul l'émetteur importe la photo et la signature", () => {
-    expect(tous.filter((f) => DEUX_MODULES.test(lire(f)))).toEqual([EMETTEUR]);
+  it("seuls les émetteurs importent la photo et la signature", () => {
+    expect(tous.filter((f) => DEUX_MODULES.test(lire(f))).sort()).toEqual([
+      EMETTEUR,
+      DECLARATION,
+      INDICATEURS,
+    ]);
+    expect(tous.filter((f) => PHOTO_IMPORTEE.test(lire(f)))).toEqual([EMETTEUR]);
+    expect(tous.filter((f) => CONTENU_IMPORTE.test(lire(f)))).toEqual([DECLARATION]);
   });
 
   it("seules la configuration et la signature connaissent le chemin", () => {
     // L’émetteur le tient de la configuration ; la signature (V2-23) le déclare.
     expect(tous.filter((f) => CHEMIN.test(lire(f))).sort()).toEqual([CONFIG, SIGNATURE].sort());
+    expect(tous.filter((f) => CHEMIN_DECLARATION.test(lire(f))).sort()).toEqual(
+      [CONFIG, SIGNATURE].sort(),
+    );
+    expect(tous.filter((f) => CHEMIN_INDICATEURS.test(lire(f))).sort()).toEqual(
+      [CONFIG, SIGNATURE].sort(),
+    );
   });
 
   it("l'émetteur ne lit que les contresignés, et jamais la clé du contrat", () => {
@@ -127,6 +156,58 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect(ECRITURES_INTERDITES[0]!.test("prisma.emailOpposition.updateMany({})")).toBe(true);
     expect(ECRITURES_INTERDITES[1]!.test("prisma.apporteurReseau.delete({})")).toBe(true);
     expect(EMPREINTE_ADRESSE.test("emailHash: true")).toBe(true);
+  });
+
+  it("les déclarations : contresignés seuls, jamais besoin, note, montant, commission, IBAN", () => {
+    const code = sansCommentaires(lire(DECLARATION));
+    expect(code).toMatch(SIGNE_NON_NUL);
+    expect(code).toMatch(CLE_NON_NULLE);
+    expect(code).not.toMatch(CLE_LUE);
+    for (const motif of [...INTERDITS, OUTBOX]) expect(code).not.toMatch(motif);
+    for (const f of [DECLARATION, CONTENU])
+      expect(sansCommentaires(lire(f)), f).not.toMatch(JAMAIS_DANS_UNE_DECLARATION);
+    expect(code).not.toMatch(/\.emailOpposition\b|emailHash/);
+    // Elle n'écrit que son suivi.
+    const ecrites = [...code.matchAll(ECRITURE)].map((m) => m[1]);
+    expect(ecrites.length).toBeGreaterThan(0);
+    expect([...new Set(ecrites)]).toEqual(["crmReseauDeclarationSynchro"]);
+    expect(code).not.toMatch(SQL_BRUT);
+    expect(code).not.toMatch(/\.\s*delete(?:Many)?\s*\(/);
+    // Témoins.
+    for (const faute of ["besoin: true", "note: l.note", "montantHt: true", "iban: true"])
+      expect(JAMAIS_DANS_UNE_DECLARATION.test(faute), faute).toBe(true);
+    expect([..."prisma.apporteurReseau.update({})".matchAll(ECRITURE)][0]![1]).toBe(
+      "apporteurReseau",
+    );
+    for (const verbe of ["createManyAndReturn", "updateManyAndReturn"])
+      expect(
+        [...`prisma.apporteurReseau.${verbe}({})`.matchAll(ECRITURE)].map((m) => m[1]),
+        verbe,
+      ).toEqual(["apporteurReseau"]);
+    for (const faute of [
+      "prisma.$queryRaw`SELECT 1`",
+      "prisma.$queryRawUnsafe(sql)",
+      "prisma.$executeRaw`UPDATE x`",
+      "tx.$executeRawUnsafe(sql)",
+    ])
+      expect(SQL_BRUT.test(faute), faute).toBe(true);
+  });
+
+  it("les indicateurs : contresignés seuls, une seule colonne écrite", () => {
+    const code = sansCommentaires(lire(INDICATEURS));
+    expect(code).toMatch(SIGNE_NON_NUL);
+    expect(code).toMatch(CLE_NON_NULLE);
+    expect(code).not.toMatch(CLE_LUE);
+    for (const motif of [...INTERDITS, OUTBOX]) expect(code).not.toMatch(motif);
+    expect(code).not.toMatch(/\.emailOpposition\b|emailHash/);
+    expect(code).not.toMatch(SQL_BRUT);
+    expect(code).not.toMatch(/\.\s*delete(?:Many)?\s*\(/);
+    // Une seule écriture, sous sa forme entière : ni création, ni autre colonne.
+    const ecritures = [...code.matchAll(ECRITURE)].map((m) => m[0].replace(/\s+/g, ""));
+    expect(ecritures).toEqual([".crmReseauSynchro.updateMany("]);
+    expect(code.replace(/\s+/g, "")).toContain(
+      "crmReseauSynchro.updateMany({where:{apporteurId:id,empreinteIndicateurs:attendue},data:{empreinteIndicateurs:valeur},});",
+    );
   });
 
   it("les oppositions ne sont lues que sous une forme exacte", () => {
