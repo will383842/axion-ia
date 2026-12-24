@@ -10,7 +10,6 @@ import { Text } from "@react-email/components";
 
 import { estMotifRefus, libelleMotifRefus } from "@/lib/reviews/motifs-refus";
 import { EmailLayout, emailStyles } from "./_layout";
-import { ouvertureSaluee } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -23,6 +22,10 @@ export const COPY_AVIS_REFUSE = {
   subject: "Votre avis n'a pas été publié",
   preview: "Voici pourquoi, et comment en déposer un nouveau.",
   title: "Votre avis n'a pas pu être publié",
+  // Pas de « Bonjour » dans le corps : la règle du châssis exige que la salutation soit posée par
+  // l'ouverture, pas par le gabarit. Le prénom ouvre la première phrase.
+  tete: (n: string, phrase: string) =>
+    n ? n.concat(", ", phrase.charAt(0).toLowerCase(), phrase.slice(1)) : phrase,
   intro:
     "Merci d'avoir pris le temps d'écrire. Après relecture, nous n'avons pas pu publier votre avis.",
   motifIntro: "Le motif :",
@@ -60,7 +63,7 @@ export function AvisRefuseEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{ouvertureSaluee(prenom, t.intro)}</Text>
+      <Text style={emailStyles.paragraphStyle}>{t.tete(prenom, t.intro)}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {t.motifIntro} {motif}
       </Text>

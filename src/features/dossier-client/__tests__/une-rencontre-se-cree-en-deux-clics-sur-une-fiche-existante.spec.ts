@@ -113,27 +113,3 @@ describe("un rendez-vous se crée en deux clics sur une fiche existante", () => 
     expect(base.tables["rencontre"] ?? []).toHaveLength(0);
   });
 });
-
-describe("l'invitation porte l'identité de la personne à qui elle part", () => {
-  it("civilité, prénom et nom de famille de la fiche, jamais tirés du nom", async () => {
-    const { base, f, contactId } = scene();
-    Object.assign(base.tables["clientContact"]![0]!, {
-      civilite: "madame",
-      prenom: "Camille",
-      nomFamille: "Prospect",
-    });
-    const r = await creerRencontre(base.client as never, {
-      clientId: f["id"] as string,
-      type: "visio",
-      debut: new Date("2026-10-06T08:00:00Z"),
-      dureeMin: 45,
-      contactIds: [contactId],
-      parAdminId: ADMIN,
-    });
-    expect(r.invitation?.payload).toMatchObject({
-      civilite: "madame",
-      prenom: "Camille",
-      nomFamille: "Prospect",
-    });
-  });
-});

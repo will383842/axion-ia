@@ -139,8 +139,3 @@ export function salutationPourPayload(e: {
   if (prenom) return { prenom };
   return {};
 }
-
-/** La salutation et la première phrase sur une même ligne : « Bonjour Camille, merci… ». */
-export function ouvertureSaluee(prenom: unknown, phrase: string): string {
-  return `${salutation({ prenom }, "fr")} ${phrase.charAt(0).toLowerCase()}${phrase.slice(1)}`;
-}
