@@ -1,6 +1,8 @@
 // Textes propres à la page de Williams (`/fr/equipe/williams`), maquette validée `gabarit/v10b`.
 // Aucun prix, aucune personne fictive, « Axion-IA.com » toujours en entier.
 
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
+
 /** Mots du bandeau défilant sous le héros : l'offre, puis les lieux et le cadre. */
 export const RUBAN_OFFRES = [
   "Journée IA",
@@ -84,6 +86,6 @@ export const APPEL_WILLIAMS = {
   texte: "Sans engagement.",
   rassurance:
     "Votre message arrive à Williams et à l’équipe d’Axion-IA.com. Vous recevez aussitôt un e-mail pour réserver une visio si vous le souhaitez.",
-  citation: "Nous transformons votre entreprise. L’IA est le moyen.",
+  citation: SLOGAN_AXION_COURT,
   signature: "Williams Jullin, fondateur",
 } as const;
