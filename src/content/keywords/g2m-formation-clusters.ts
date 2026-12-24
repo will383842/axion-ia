@@ -103,7 +103,7 @@ const FORM_RECURRENT: KeywordSeed[] = [
     niveau: 2,
     priorite: 1,
     urlCible: "/fr/formations/recurrente",
-    note: "Catégorie RECURRENT (abonnement mensuel/bimensuel) — peu de concurrents le proposent.",
+    note: "Catégorie RECURRENT (accompagnement dans la durée) — peu de concurrents le proposent.",
   }),
   f({
     keyword: "formation IA mensuelle pour les équipes",
