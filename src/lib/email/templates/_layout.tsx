@@ -792,6 +792,11 @@ export interface EmailLayoutProps {
   habillageApporteur?: boolean;
   unsubscribeHref?: string;
   /**
+   * Alerte INTERNE (destinataire : l'équipe) : ni ligne « répondez à cet e-mail », ni lien
+   * d'opposition ou de désabonnement. Le châssis 2027 le tient par la famille « alertes ».
+   */
+  interne?: boolean;
+  /**
    * Libellé du lien `unsubscribeHref` quand il ne s'agit pas d'un désabonnement de liste
    * (2026-10-26 : « Ne plus recevoir de rappel » des relances du questionnaire avant audit).
    */
@@ -918,6 +923,7 @@ function EmailLayoutActuel({
   habillageApporteur: habillageForce,
   unsubscribeHref,
   unsubscribeLabel,
+  interne,
   ctaNote,
   apresCta,
   locale,
@@ -928,6 +934,8 @@ function EmailLayoutActuel({
   const lienEspace = donneesRendu?.lienEspace ?? null;
   const espaceApporteur = donneesRendu?.espaceApporteur === true;
   const regime = REGIME_FAMILLE[famille];
+  // Le pied porte un lien de sortie : jamais en famille A ni sur une alerte interne.
+  const lienAutorise = famille !== "A" && interne !== true;
   assertPreEnTeteDistinct(preview, title, famille);
 
   const rs = CURRENT_REVIEW_STATS;
@@ -1132,7 +1140,7 @@ function EmailLayoutActuel({
               lien et zéro distraction, parce qu'on apprend aux gens à s'en
               méfier autrement (formation anti-hameçonnage).
             */}
-            {regime.soupapeReponse && (
+            {regime.soupapeReponse && interne !== true && (
               <Text style={soupapeStyle} className="ax-muted" data-bloc="soupape">
                 {t.soupape}
               </Text>
@@ -1261,11 +1269,14 @@ function EmailLayoutActuel({
                   jeton est fourni — et LISIBLE, pas caché : un désabonnement
                   facile vaut infiniment mieux qu'une plainte, qui elle abîme le
                   domaine pour tout le monde (§6.2). */}
-              {famille !== "A" && unsubscribeHref && (
+              {lienAutorise && unsubscribeHref && (
                 <>
                   <br />
                   <Link
                     href={unsubscribeHref}
+                    // Lien d'arrêt à libellé propre (adresse quelconque) : le worker ne le
+                    // reconnaît qu'à cette marque. Absente ailleurs : HTML inchangé.
+                    {...(unsubscribeLabel !== undefined ? { "data-desabonnement": "oui" } : {})}
                     style={{ color: C.muted, textDecoration: "underline" }}
                   >
                     {unsubscribeLabel ?? t.unsubscribe}
@@ -1277,7 +1288,7 @@ function EmailLayoutActuel({
                   destinataire est connu du rendu, pas du gabarit. Portée écrite
                   dans le libellé : les sollicitations COMMERCIALES. Un stagiaire
                   qui clique garde sa convocation, un client garde sa facture. */}
-              {famille !== "A" && !unsubscribeHref && oppositionHref && (
+              {lienAutorise && !unsubscribeHref && oppositionHref && (
                 <>
                   <br />
                   <Link
