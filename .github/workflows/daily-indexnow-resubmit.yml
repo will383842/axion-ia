@@ -79,6 +79,7 @@ jobs:
       - name: Run re-submit
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          BING_WMT_API_KEY: ${{ secrets.BING_WMT_API_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://axion-ia.com' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           # `src/env.ts` valide les secrets de production, absents d'un runner de cron.
@@ -91,7 +92,7 @@ jobs:
           fi
           if [ "${DRY_RUN}" = "true" ]; then
             echo "::notice::DRY_RUN mode — INDEXNOW_KEY unset to log-only"
-            unset INDEXNOW_KEY
+            unset INDEXNOW_KEY BING_WMT_API_KEY
           fi
           pnpm exec tsx scripts/daily-indexnow-resubmit.ts
 
