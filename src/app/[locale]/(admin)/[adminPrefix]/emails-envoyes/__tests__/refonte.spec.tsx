@@ -141,7 +141,9 @@ describe("issue inconnue", () => {
 describe("bandeau", () => {
   it("un devis au lien refusé a sa mention, sans être compté « jamais arrivé »", () => {
     const { container } = vue([], { lienRefuse: 1 });
-    expect(container.textContent).toContain("1 devis non envoyé (lien de signature refusé)");
+    expect(container.textContent).toContain(
+      "1 document non envoyé (lien de signature refusé ou retiré)",
+    );
     expect(container.textContent).not.toContain("jamais arrivés");
   });
 

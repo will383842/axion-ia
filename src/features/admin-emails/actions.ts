@@ -50,7 +50,7 @@ const LIBELLE_RETENUE: Readonly<Record<MotifRetenue, string>> = {
 };
 
 const MESSAGE_LIEN_REFUSE =
-  "Cet e-mail ne se renvoie pas d'ici : son lien de signature serait mort. Renvoyez le devis depuis sa fiche.";
+  "Cet e-mail ne se renvoie pas d'ici : son lien de signature serait mort. Renvoyez le document depuis sa fiche.";
 
 const MESSAGE_ISSUE_INCONNUE =
   "Issue inconnue : ce message est peut-être déjà arrivé, il n'est pas renvoyé. Vérifiez auprès du destinataire.";
