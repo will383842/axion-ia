@@ -14,6 +14,8 @@ const h = vi.hoisted(() => {
     photos: [] as Ligne[],
     outbox: [] as Ligne[],
     ecartes: new Set<string>(),
+    essais: new Set<string>(),
+    panneEssai: false,
     lectures: 0,
     panne: null as unknown,
   };
@@ -103,7 +105,10 @@ vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
 vi.mock("../alerts", () => ({ alertCrmSync: h.alerte }));
 vi.mock("@/features/apporteurs-reseau/dossiers-essai-lecture", () => ({
-  idsApporteursHorsEssai: vi.fn(async (ids: string[]) => new Set(ids)),
+  idsApporteursHorsEssai: vi.fn(async (ids: string[]) => {
+    if (h.etat.panneEssai) throw new Error("x");
+    return new Set(ids.filter((id) => !h.etat.essais.has(id)));
+  }),
 }));
 vi.mock("@/features/apporteurs-reseau/occupation", () => ({
   priseEnChargeSocieteOccupe: vi.fn(async () => false),
@@ -121,6 +126,7 @@ import {
   balayerHistoriqueReseau,
   etatsDe,
   eventIdHistorique,
+  type Etape,
   type PresentationHistorique,
 } from "../reseau-historique";
 
@@ -134,6 +140,7 @@ const base: PresentationHistorique = {
   statut: "reservee",
   recueAt: RECUE,
   confirmeeAt: null,
+  contactEnvoyeAt: RECUE,
   protegeeJusquAt: null,
   reservation: { reserveeJusquAt: TERME, echueAt: null, valideeAt: null, retenue: false },
   etablissement: { siret: "10000000000017", entreprise: false, etendueAt: null },
@@ -147,6 +154,25 @@ describe("etatsDe", () => {
     expect(etatsDe(base)).toEqual([
       { etape: "declaree", etat: "declaree", le: RECUE, siret: "10000000000017" },
       { etape: "reservee", etat: "reservee", le: RECUE, siret: "10000000000017" },
+    ]);
+  });
+
+  it.each(["reservee", "terminee"])(
+    "%s sans contact, confirmation, validation ni forçage : rien",
+    (statut) => {
+      expect(etapes({ statut, contactEnvoyeAt: null })).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["contactée", { contactEnvoyeAt: RECUE }],
+    ["confirmée", { confirmeeAt: RECUE }],
+    ["validée", { reservation: { ...base.reservation!, valideeAt: RECUE } }],
+  ])("%s : le début part, daté de la réception", (_n, fait) => {
+    const etats = etatsDe({ ...base, contactEnvoyeAt: null, ...fait });
+    expect(etats.slice(0, 2).map((e) => [e.etape, e.le])).toEqual([
+      ["declaree", RECUE],
+      ["reservee", RECUE],
     ]);
   });
 
@@ -223,6 +249,23 @@ describe("etatsDe", () => {
 const ID = "00000000-0000-4000-8000-000000000001";
 const APPORTEUR = "00000000-0000-4000-8000-0000000000a1";
 
+function reservation(extra: Record<string, unknown> = {}) {
+  return {
+    presentationId: ID,
+    reserveeJusquAt: TERME,
+    echueAt: null,
+    valideeAt: null,
+    rendezVousPrisAt: null,
+    ...extra,
+  };
+}
+
+/** Contenu métier de l'étape en file, s'il y en a une. */
+function envoiDe(etape: Etape) {
+  const ligne = h.etat.outbox.find((o) => o["eventId"] === eventIdHistorique(ID, etape));
+  return (ligne?.["payload"] as { payload: Record<string, unknown> } | undefined)?.payload;
+}
+
 function presentation(extra: Record<string, unknown> = {}, apporteur = {}) {
   const ligne = {
     id: ID,
@@ -258,6 +301,8 @@ beforeEach(() => {
     photos: [{ apporteurId: APPORTEUR, acquitteLe: RECUE, refuseLe: null }],
     outbox: [],
     ecartes: new Set(),
+    essais: new Set(),
+    panneEssai: false,
     lectures: 0,
     panne: null,
   });
@@ -349,18 +394,22 @@ describe("balayerHistoriqueReseau", () => {
     expect(h.etat.outbox).toEqual([]);
   });
 
-  it("sans réponse et entreprise occupée par un autre : rien", async () => {
-    presentation({ contactEnvoyeAt: null });
-    h.etat.presentations.push({
-      id: "00000000-0000-4000-8000-000000000000",
-      apporteurId: "autre",
-      siren: "100000000",
-      statut: "reservee",
-      recueAt: d("2027-01-02T10:00:00Z"),
-      apporteur: {},
-    });
+  it.each(["reservee", "terminee"])(
+    "%s jamais contactée : rien, occupée ou non",
+    async (statut) => {
+      presentation({ statut, contactEnvoyeAt: null });
+      h.etat.reservations.push(reservation({ echueAt: d("2027-03-11T06:00:00+01:00") }));
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox).toEqual([]);
+    },
+  );
+
+  it("fin retenue par un rendez-vous : datée de l'échéance constatée", async () => {
+    const echueAt = d("2027-03-25T06:00:00+01:00");
+    presentation({ statut: "terminee" });
+    h.etat.reservations.push(reservation({ echueAt, rendezVousPrisAt: d("2027-03-01T10:00:00Z") }));
     await balayerHistoriqueReseau(MAINTENANT);
-    expect(h.etat.outbox).toEqual([]);
+    expect(envoiDe("echue-reservation")?.le).toBe(echueAt.toISOString());
   });
 
   it("résilié : la fin seulement, et si le début est parti", async () => {
@@ -499,48 +548,125 @@ describe("balayerHistoriqueReseau", () => {
     });
   });
 
-  describe("réservation qui n'a jamais existé (entreprise occupée à la réception)", () => {
-    function occupee(extra: Record<string, unknown> = {}, r: Record<string, unknown> = {}) {
-      presentation({ statut: "terminee", contactEnvoyeAt: null, ...extra });
-      h.etat.presentations.push({
-        id: "00000000-0000-4000-8000-000000000000",
-        apporteurId: "autre",
-        siren: "100000000",
-        statut: "reservee",
-        recueAt: d("2027-01-02T10:00:00Z"),
-        apporteur: {},
-      });
-      h.etat.reservations.push({
-        presentationId: ID,
-        reserveeJusquAt: TERME,
-        echueAt: d("2027-03-11T06:00:00+01:00"),
-        valideeAt: null,
-        rendezVousPrisAt: null,
-        ...r,
-      });
+  describe("démenti après un rattrapage", () => {
+    async function rattrapee() {
+      const ligne = presentation({ statut: "terminee" });
+      h.etat.reservations.push(reservation({ echueAt: d("2027-03-11T06:00:00+01:00") }));
+      await balayerHistoriqueReseau(MAINTENANT);
+      ligne.statut = "confirmee";
+      ligne["confirmeeAt"] = d("2027-03-20T09:00:00+01:00");
+      h.etat.reservations[0]!["valideeAt"] = d("2027-03-20T09:00:00+01:00");
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(envoiDe("echue-reservation")).toBeDefined();
+      expect(envoiDe("validee")).toBeDefined();
+      ligne.statut = "dementie";
+      return ligne;
     }
 
-    it("terminée sans contact, confirmation ni validation : rien", async () => {
-      occupee();
+    it("la période rouverte est refermée, une seule fois", async () => {
+      await rattrapee();
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(1);
+      expect(envoiDe("echue-dementi")?.etat).toBe("echue");
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+    });
+
+    it("validation abandonnée : la première fin vaut toujours", async () => {
+      await rattrapee();
+      h.etat.outbox.find((o) => o["eventId"] === eventIdHistorique(ID, "validee"))!["status"] =
+        "gave_up";
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+    });
+  });
+
+  describe("terminée sans fin calculable : fin de constat", () => {
+    const RESILIE = d("2027-02-20T12:00:00+01:00");
+    async function commencee() {
+      const ligne = presentation();
       await balayerHistoriqueReseau(MAINTENANT);
-      expect(h.etat.outbox).toEqual([]);
+      expect(h.etat.outbox).toHaveLength(2);
+      ligne.statut = "terminee";
+      return ligne;
+    }
+    const sent = () => {
+      for (const o of h.etat.outbox) o["status"] = "sent";
+    };
+
+    it("contrat résilié : une seule, datée de la résiliation, début envoyé seulement", async () => {
+      const ligne = await commencee();
+      Object.assign(ligne.apporteur, { statut: "resilie", resilieAt: RESILIE });
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+      sent();
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(1);
+      expect(envoiDe("echue-constat")).toMatchObject({ etat: "echue", le: RESILIE.toISOString() });
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
     });
 
     it.each([
-      ["contactée", { contactEnvoyeAt: RECUE }, {}],
-      ["confirmée", { confirmeeAt: d("2027-02-01T10:00:00Z") }, {}],
-      ["validée", {}, { valideeAt: d("2027-02-01T10:00:00Z") }],
-    ])("%s : l'historique reste", async (_n, extra, r) => {
-      occupee(extra, r);
+      ["sans résiliation", null, MAINTENANT],
+      ["résiliation à venir", d("2027-06-01T10:00:00Z"), MAINTENANT],
+      ["résiliation avant la réception", d("2027-01-01T10:00:00Z"), RECUE],
+    ])("%s", async (_n, resilieAt, attendu) => {
+      const ligne = await commencee();
+      Object.assign(ligne.apporteur, { resilieAt });
       await balayerHistoriqueReseau(MAINTENANT);
-      expect(h.etat.outbox.length).toBeGreaterThan(0);
+      expect(envoiDe("echue-constat")?.le).toBe(attendu.toISOString());
     });
 
-    it("forcée : l'historique reste", async () => {
-      occupee();
-      h.etat.forcees.push({ presentationId: ID });
+    it("terme de réservation ramené avant la réception", async () => {
+      await commencee();
+      h.etat.reservations.push(reservation({ reserveeJusquAt: d("2027-01-05T10:00:00Z") }));
       await balayerHistoriqueReseau(MAINTENANT);
-      expect(h.etat.outbox.length).toBeGreaterThan(0);
+      expect(envoiDe("echue-constat")?.le).toBe(MAINTENANT.toISOString());
+    });
+
+    it("fin calculée à venir : pas de constat", async () => {
+      const ligne = await commencee();
+      ligne["confirmeeAt"] = d("2027-02-01T10:00:00Z");
+      ligne["protegeeJusquAt"] = d("2027-08-01T10:00:00Z");
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(envoiDe("echue-constat")).toBeUndefined();
+    });
+
+    it("fin déjà en file : pas de constat, sauf si une validation l'a rouverte", async () => {
+      await commencee();
+      const enFile = (etape: Etape) =>
+        h.etat.outbox.push({ eventId: eventIdHistorique(ID, etape), status: "sent" });
+      enFile("echue-reservation");
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+      enFile("validee");
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(1);
+    });
+
+    it("début abandonné ou absent : pas de constat", async () => {
+      await commencee();
+      for (const o of h.etat.outbox) o["status"] = "gave_up";
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+      h.etat.outbox = [];
+      h.etat.presentations[0]!["contactEnvoyeAt"] = null;
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+    });
+  });
+
+  describe("déclaration en attente", () => {
+    const attente = () => h.etat.attentes.push({ presentationId: ID, statut: "en_attente" });
+
+    it("la fin part si le début est en file ; le reste est retenu", async () => {
+      const ligne = presentation();
+      await balayerHistoriqueReseau(MAINTENANT);
+      attente();
+      ligne.statut = "terminee";
+      ligne["confirmeeAt"] = d("2027-02-01T10:00:00Z");
+      ligne["protegeeJusquAt"] = d("2027-04-01T10:00:00Z");
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(1);
+      expect(envoiDe("echue-protection")).toBeDefined();
+      expect(envoiDe("validee")).toBeUndefined();
+    });
+
+    it("sans début en file : rien", async () => {
+      presentation({ statut: "terminee", confirmeeAt: d("2027-02-01T10:00:00Z") });
+      attente();
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox).toEqual([]);
     });
   });
 
@@ -600,6 +726,27 @@ describe("envoi d'une ligne d'historique", () => {
     expect(appel).not.toHaveBeenCalled();
     expect(ligne["status"]).toBe("gave_up");
     expect(h.etat.outbox).toHaveLength(2);
+  });
+
+  it("dossier devenu essai après la mise en file : soldée, ni envoyée ni supprimée", async () => {
+    const ligne = await enFile();
+    const appel = vi.fn();
+    vi.stubGlobal("fetch", appel);
+    h.etat.essais.add(APPORTEUR);
+    await emitOutboxRow(ligne["id"] as string);
+    expect(appel).not.toHaveBeenCalled();
+    expect(ligne).toMatchObject({ status: "gave_up", lastError: "bloquée : dossier d'essai" });
+    expect(h.etat.outbox).toHaveLength(2);
+  });
+
+  it("caractère d'essai illisible : reportée sans essai consommé ni appel", async () => {
+    const ligne = await enFile();
+    const appel = vi.fn();
+    vi.stubGlobal("fetch", appel);
+    h.etat.panneEssai = true;
+    expect((await emitOutboxRow(ligne["id"] as string)).status).toBe("skipped");
+    expect(appel).not.toHaveBeenCalled();
+    expect(ligne).toMatchObject({ status: "failed", attempts: 0 });
   });
 
   it("503 : attendre, sans essai consommé", async () => {

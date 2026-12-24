@@ -224,8 +224,8 @@ const REPORT_HISTORIQUE_MS = 30 * 60_000;
 
 /**
  * Une ligne d'historique d'attribution peut-elle partir ? `null` : oui. Drapeau refermé (ou mise à
- * l'écart illisible) : reportée, SANS essai consommé. Apporteur écarté : soldée, jamais envoyée ni
- * supprimée.
+ * l'écart, ou caractère d'essai, illisible) : reportée, SANS essai consommé. Apporteur écarté ou
+ * dossier d'essai : soldée, jamais envoyée ni supprimée.
  */
 async function retenirHistorique(outboxId: string, payload: unknown): Promise<EmitResult | null> {
   const reporter = async (motif: string): Promise<EmitResult> => {
@@ -243,17 +243,29 @@ async function retenirHistorique(outboxId: string, payload: unknown): Promise<Em
 
   const ref = (payload as { payload?: { apporteur_ref?: unknown } } | null)?.payload?.apporteur_ref;
   const id = typeof ref === "string" ? ref.replace(/^site:apporteur:/, "") : "";
+  const solder = async (motif: string, error: string): Promise<EmitResult> => {
+    await prisma.crmSyncOutbox.update({
+      where: { id: outboxId },
+      data: { status: "gave_up", nextAttemptAt: null, lastError: motif },
+    });
+    return { status: "skipped", error };
+  };
   try {
     const { lireEcartes } = await import("./reseau-apporteur");
-    if (id && !(await lireEcartes([id])).has(id)) return null;
+    if (!id || (await lireEcartes([id])).has(id))
+      return solder("bloquée : apporteur écarté", "apporteur écarté");
   } catch {
     return reporter("mise à l'écart illisible");
   }
-  await prisma.crmSyncOutbox.update({
-    where: { id: outboxId },
-    data: { status: "gave_up", nextAttemptAt: null, lastError: "bloquée : apporteur écarté" },
-  });
-  return { status: "skipped", error: "apporteur écarté" };
+  try {
+    const { idsApporteursHorsEssai } =
+      await import("@/features/apporteurs-reseau/dossiers-essai-lecture");
+    if (!(await idsApporteursHorsEssai([id])).has(id))
+      return solder("bloquée : dossier d'essai", "dossier d'essai");
+  } catch {
+    return reporter("caractère d'essai illisible");
+  }
+  return null;
 }
 
 /**

@@ -7,8 +7,12 @@
  * réécrit, même si une date change ensuite sur la ligne. Le balayage de la file l'envoie ; le
  * drapeau et la mise à l'écart de l'apporteur sont relus juste avant (`emit.ts`).
  *
- * Présentation démentie : aucune étape. Seule exception, si un début est déjà en file ou envoyé et
- * qu'aucune fin n'y est : une fin `echue` (étape `echue-dementi`), qui ferme la période.
+ * Aucun début tant que la réponse n'est pas acquise (contact, confirmation, validation ou
+ * affectation forcée).
+ *
+ * Une période ouverte (début en file ou envoyé) sans fin est refermée : présentation démentie
+ * (`echue-dementi`), ou terminée sans fin calculable (`echue-constat`). Une fin de réservation ne
+ * ferme plus rien dès qu'une validation est en file ou envoyée.
  *
  * Un état abandonné après le nombre maximal d'essais (`gave_up`) n'est pas recréé : il se rejoue
  * depuis la console, et l'abandon est alerté.
@@ -23,7 +27,6 @@
  */
 
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
-import { AVANT_2_6 } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { prisma } from "@/lib/prisma";
 
 import { alertCrmSync } from "./alerts";
@@ -33,7 +36,7 @@ import {
   isCrmSyncReseauHistoriqueEnabled,
 } from "./config";
 import { eventIdDeterministe } from "./event-id";
-import { lireOccupees, lireRetenues, type Reservation } from "./reseau-abstention";
+import { lireRetenues, type Reservation } from "./reseau-abstention";
 import { OppositionsIllisibles, lireEcartes } from "./reseau-apporteur";
 
 export const PLAFOND_HISTORIQUE = 20;
@@ -49,9 +52,15 @@ export type Etape =
   | "forcee"
   | "echue-reservation"
   | "echue-protection"
-  | "echue-dementi";
+  | "echue-dementi"
+  | "echue-constat";
 
-const FINS: readonly Etape[] = ["echue-reservation", "echue-protection", "echue-dementi"];
+const FINS: readonly Etape[] = [
+  "echue-reservation",
+  "echue-protection",
+  "echue-dementi",
+  "echue-constat",
+];
 
 export interface EtatAtteint {
   /** Nom de l'étape : entre dans l'identifiant de l'événement. */
@@ -66,6 +75,7 @@ export interface PresentationHistorique {
   statut: string;
   recueAt: Date;
   confirmeeAt: Date | null;
+  contactEnvoyeAt: Date | null;
   protegeeJusquAt: Date | null;
   reservation: {
     reserveeJusquAt: Date;
@@ -106,6 +116,8 @@ export function etatsDe(p: PresentationHistorique): EtatAtteint[] {
   if (["deja_connue", "hors_champ", "dementie"].includes(p.statut)) return [];
   const e = p.etablissement;
   const r = p.reservation;
+  // Tant que rien n'est parti, la ligne peut encore devenir « déjà connue » ou « hors champ ».
+  if (!p.forcee && !p.contactEnvoyeAt && !p.confirmeeAt && !r?.valideeAt) return [];
   const etats: EtatAtteint[] = [];
   const ajouter = (etape: Etape, etat: EtatAtteint["etat"], le: Date | null) => {
     if (le) etats.push(etatDate(p, etape, etat, le));
@@ -195,24 +207,6 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
       })
     ).map((f) => f.presentationId),
   );
-  // Jamais contactée, confirmée ni validée, sur une entreprise qu'un autre occupe à la réception :
-  // rien n'a été réservé, que la ligne soit encore `reservee` ou déjà `terminee`.
-  const occupees = await lireOccupees(
-    lignes.filter(
-      (l) =>
-        !l.contactEnvoyeAt &&
-        !forcees.has(l.id) &&
-        (l.statut === "reservee" ||
-          (l.statut === "terminee" && !l.confirmeeAt && !reservations.get(l.id)?.valideeAt)),
-    ),
-    new Map(
-      [...etablissements].map(([id, e]) => [
-        id,
-        { siret: e.siret, entreprise: e.entreprise, exclus: AVANT_2_6.exclus },
-      ]),
-    ),
-  );
-
   // Démentis : l'instant confirmé date la fin.
   const dementies = lignes.filter((l) => l.statut === "dementie").map((l) => l.id);
   const confirmes = new Map(
@@ -225,12 +219,12 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
           })
         ).map((d) => [d.presentationId, d.confirmeLe]),
   );
-  const finDementi = (l: Ligne): EtatAtteint => {
-    const confirme = confirmes.get(l.id);
-    const su = confirme && confirme <= maintenant ? confirme : maintenant;
+  // Fin sans date calculée : l'instant donné s'il est passé, sinon le passage ; jamais avant réception.
+  const finSue = (l: Ligne, etape: Etape, instant: Date | null | undefined): EtatAtteint => {
+    const su = instant && instant <= maintenant ? instant : maintenant;
     return etatDate(
       { siren: l.siren, etablissement: etablissements.get(l.id) ?? null },
-      "echue-dementi",
+      etape,
       "echue",
       su < l.recueAt ? l.recueAt : su,
     );
@@ -239,19 +233,23 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
   const prevus = lignes.flatMap((l) => {
     if (!connus.has(l.apporteurId) || ecartes.has(l.apporteurId)) return [];
     if (!horsEssai.has(l.apporteurId) || l.apporteur.siren === l.siren) return [];
-    // Une démentie ne fait que fermer une période déjà ouverte : l'attente ne la retient pas.
-    const dementie = l.statut === "dementie";
-    if (!/^\d{9}$/.test(l.siren) || (!dementie && enAttente.has(l.id)) || occupees.has(l.id))
-      return [];
+    if (!/^\d{9}$/.test(l.siren)) return [];
     const r = reservations.get(l.id);
-    const etats = dementie
-      ? [finDementi(l)]
-      : etatsDe({
-          ...l,
-          reservation: r ? { ...r, retenue: retenues.has(l.id) } : null,
-          etablissement: etablissements.get(l.id) ?? null,
-          forcee: forcees.has(l.id),
-        });
+    let etats: EtatAtteint[];
+    if (l.statut === "dementie") etats = [finSue(l, "echue-dementi", confirmes.get(l.id))];
+    else {
+      etats = etatsDe({
+        ...l,
+        reservation: r ? { ...r, retenue: retenues.has(l.id) } : null,
+        etablissement: etablissements.get(l.id) ?? null,
+        forcee: forcees.has(l.id),
+      });
+      // Terminée sans fin calculable, même à venir : la fin est constatée.
+      if (l.statut === "terminee" && !etats.some((e) => e.etat === "echue"))
+        etats.push(finSue(l, "echue-constat", l.apporteur.resilieAt));
+      // En file d'attente : seules les fins d'une période déjà ouverte partent.
+      if (enAttente.has(l.id)) etats = etats.filter((e) => e.etat === "echue");
+    }
     return etats
       .filter((e) => e.le <= maintenant)
       .map((e) => ({ ligne: l, ...e, eventId: eventIdHistorique(l.id, e.etape) }));
@@ -259,7 +257,9 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
   if (prevus.length === 0) return 0;
 
   const bornes = lignes.flatMap((l) =>
-    (["declaree", "forcee", ...FINS] as const).map((etape) => eventIdHistorique(l.id, etape)),
+    (["declaree", "forcee", "validee", ...FINS] as const).map((etape) =>
+      eventIdHistorique(l.id, etape),
+    ),
   );
   const enFile = new Map(
     (
@@ -275,13 +275,16 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
     if (ecrites >= places) break;
     if (enFile.has(p.eventId)) continue;
     const statutDe = (etape: Etape) => enFile.get(eventIdHistorique(p.ligne.id, etape));
-    if (p.etape === "echue-dementi") {
-      // Un début en file ou envoyé (pas abandonné), et aucune fin.
-      const ouvert = (["declaree", "forcee"] as const).some((e) => {
-        const s = statutDe(e);
-        return !!s && s !== "gave_up";
-      });
-      if (!ouvert || FINS.some((e) => statutDe(e))) continue;
+    // En file ou envoyé (pas abandonné).
+    const vivant = (etape: Etape) => (statutDe(etape) ?? "gave_up") !== "gave_up";
+    const ouvert = vivant("declaree") || vivant("forcee");
+    if (p.etat === "echue" && enAttente.has(p.ligne.id) && !ouvert) continue;
+    if (p.etape === "echue-dementi" || p.etape === "echue-constat") {
+      // Un début, et aucune fin. Une validation partie après l'échéance a rouvert la période.
+      const fermee = FINS.some(
+        (e) => !!statutDe(e) && !(e === "echue-reservation" && vivant("validee")),
+      );
+      if (!ouvert || fermee) continue;
     }
     // Contrat résilié : seulement la fin d'une histoire dont le début est parti.
     if (p.ligne.apporteur.statut !== "signe") {
@@ -331,7 +334,7 @@ interface Ligne {
   confirmeeAt: Date | null;
   protegeeJusquAt: Date | null;
   contactEnvoyeAt: Date | null;
-  apporteur: { siren: string | null; statut: string };
+  apporteur: { siren: string | null; statut: string; resilieAt: Date | null };
 }
 
 export async function balayerHistoriqueReseau(maintenant: Date): Promise<BilanHistorique> {
@@ -373,7 +376,7 @@ export async function balayerHistoriqueReseau(maintenant: Date): Promise<BilanHi
           confirmeeAt: true,
           protegeeJusquAt: true,
           contactEnvoyeAt: true,
-          apporteur: { select: { siren: true, statut: true } },
+          apporteur: { select: { siren: true, statut: true, resilieAt: true } },
         },
         orderBy: { id: "asc" },
         take: PAGE,

@@ -308,7 +308,7 @@ const LECTURE_DE_L_HISTORIQUE = `.presentationEntreprise.findMany({
       confirmeeAt: true,
       protegeeJusquAt: true,
       contactEnvoyeAt: true,
-      apporteur: { select: { siren: true, statut: true } },
+      apporteur: { select: { siren: true, statut: true, resilieAt: true } },
     },
     orderBy: { id: "asc" },
     take: PAGE,
