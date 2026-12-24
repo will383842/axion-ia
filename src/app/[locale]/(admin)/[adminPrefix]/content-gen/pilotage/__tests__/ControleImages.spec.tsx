@@ -78,3 +78,40 @@ describe("ControleImages : nombre de pages contrôlées", () => {
     expect(screen.getAllByText("Aucun défaut").length).toBeGreaterThan(0);
   });
 });
+
+describe("ControleImages : doublons et orphelines (P-images-5)", () => {
+  const base = {
+    calculeLe: "2026-12-21T11:07:00.000Z",
+    curseur: 0,
+    totalPages: 1,
+    releves: [],
+    agregat: { parType: [], parDefaut: {}, piresPages: [], typesEnAlerte: [] },
+  };
+
+  it("absent sans rapport", () => {
+    render(<ControleImages pages={base} plans={null} />);
+    expect(screen.queryByText(/orphelines/i)).toBeNull();
+  });
+
+  it("groupes, orphelines, et la troncature est dite", () => {
+    render(
+      <ControleImages
+        pages={{
+          ...base,
+          doublons: {
+            calculeLe: base.calculeLe,
+            fichiers: 9,
+            totalGroupes: 1,
+            groupes: [{ type: "exact", chemins: ["/illustrations/a.png", "/illustrations/b.png"] }],
+            totalOrphelines: 3,
+            orphelines: ["/illustrations/o.png"],
+          },
+        }}
+        plans={null}
+      />,
+    );
+    expect(screen.getByText("/illustrations/a.png, /illustrations/b.png")).toBeTruthy();
+    expect(screen.getByText("/illustrations/o.png")).toBeTruthy();
+    expect(screen.getByText(/1 affiché\(s\) sur 3/)).toBeTruthy();
+  });
+});
