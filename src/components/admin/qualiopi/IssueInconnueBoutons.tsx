@@ -4,6 +4,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { usePeutOuvrirPdf } from "@/components/admin/qualiopi/droits-pieces-emails";
+import {
+  GABARITS_A_PDF_RESERVE,
+  PHRASE_GESTE_PIECE_PDF,
+} from "@/server/qualiopi/emails/outbox-piece-pdf";
 
 const OU_CHERCHER = "ZeptoMail (page E-mails envoyés, bouton ZeptoMail, onglet Processed emails)";
 
@@ -14,11 +19,17 @@ export const MESSAGE_DEVIS_BROUILLON =
 
 interface Props {
   readonly id: string;
+  readonly template: string;
   readonly adminPrefix: string;
   readonly desactive: boolean;
 }
 
-export function IssueInconnueBoutons({ id, adminPrefix, desactive }: Props): React.ReactElement {
+export function IssueInconnueBoutons({
+  id,
+  template,
+  adminPrefix,
+  desactive,
+}: Props): React.ReactElement {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [fait, setFait] = useState<string | null>(null);
@@ -50,7 +61,9 @@ export function IssueInconnueBoutons({ id, adminPrefix, desactive }: Props): Rea
     });
   }
 
-  const bloque = desactive || isPending || fait !== null;
+  const peutOuvrirPdf = usePeutOuvrirPdf();
+  const reserve = !peutOuvrirPdf && GABARITS_A_PDF_RESERVE.includes(template);
+  const bloque = reserve || desactive || isPending || fait !== null;
   return (
     <div className="flex flex-col gap-[var(--space-admin-2)]">
       <div className="flex flex-wrap gap-[var(--space-admin-2)]">
@@ -71,6 +84,11 @@ export function IssueInconnueBoutons({ id, adminPrefix, desactive }: Props): Rea
           Vérifié : non parti
         </button>
       </div>
+      {reserve && (
+        <p className="m-0 text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          {PHRASE_GESTE_PIECE_PDF}
+        </p>
+      )}
       {fait && (
         <p role="status" className="m-0 text-[length:var(--text-admin-sm)]">
           {fait}

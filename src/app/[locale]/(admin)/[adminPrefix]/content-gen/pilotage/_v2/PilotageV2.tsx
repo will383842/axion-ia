@@ -76,6 +76,8 @@ import {
 } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
+import { ClarityBloc } from "./ClarityBloc";
+import type { ClarityEcran } from "@/server/seo-pilotage/clarity/tache";
 import { Prospects } from "./Prospects";
 import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
@@ -86,6 +88,7 @@ import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
 import { ControleImages } from "./ControleImages";
+import { libelleErreurImport } from "./libelles-erreurs";
 import { PagesTemoins } from "./PagesTemoins";
 import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { EnrichisInspection } from "./EnrichisInspection";
@@ -469,7 +472,7 @@ function Sante({
       cell: (l) => (comptesMesures(l.statut) ? nombre(l.nbLignesRequete) : "—"),
     },
     { key: "t", header: "Essais", align: "right", cell: (l) => nombre(l.tentatives) },
-    { key: "e", header: "Erreur", cell: (l) => l.erreurCode ?? "—" },
+    { key: "e", header: "Erreur", cell: (l) => libelleErreurImport(l.erreurCode) },
   ];
   return (
     <div className="space-y-2">
@@ -639,6 +642,8 @@ interface Props {
   readonly journalControles?: ReadonlyArray<ReleveControle> | null | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Prospects » : gêne par page (Clarity) ; `undefined` = éteint, `null` = illisible. */
+  readonly clarity?: ClarityEcran | null | undefined;
   /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
   readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : résultats enrichis ; `undefined` = bloc éteint, `null` = illisible. */
@@ -744,6 +749,7 @@ export function PilotageV2({
   verifications = [],
   journalControles,
   audience,
+  clarity,
   prospects = null,
   prospectsAutorise = false,
   depenses,
@@ -880,6 +886,7 @@ export function PilotageV2({
           {prospectsObjectifs !== undefined ? (
             <ProspectsObjectifsBloc donnees={prospectsObjectifs} />
           ) : null}
+          {clarity !== undefined ? <ClarityBloc donnees={clarity} /> : null}
           {audience ? <AudienceSite audience={audience} /> : null}
           {prospectsAutorise ? (
             <Prospects donnees={prospects} />

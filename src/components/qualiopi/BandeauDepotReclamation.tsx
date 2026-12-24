@@ -27,7 +27,7 @@ export async function BandeauDepotReclamation() {
       </p>
       <Link
         href="/reclamations/deposer"
-        className="text-terracotta mt-3 inline-block font-medium underline underline-offset-4"
+        className="text-terracotta mt-1 -mb-2 inline-flex min-h-11 items-center font-medium underline underline-offset-4"
       >
         Déposer une réclamation
       </Link>

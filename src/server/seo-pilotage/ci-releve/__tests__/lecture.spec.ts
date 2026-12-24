@@ -164,13 +164,28 @@ describe("R12 : contrôle GitHub", () => {
   });
 
   it.each([
-    ["quota épuisé (403)", 403, /quota/],
+    ["quota épuisé (429)", 429, /quota/],
+    ["accès refusé (403)", 403, /accès refusé/],
+    ["jeton invalide (401)", 401, /accès refusé/],
     ["erreur serveur", 500, /HTTP 500/],
   ])("%s : indisponible, jamais vert", async (_n, status, motif) => {
     const r = await releverControleGitHub(AXE, deps(faux([() => ({ status, corps: {} })])));
     expect(r.etat).toBe("indisponible");
     expect(r.date).toBeNull();
     expect(r.constat).toMatch(motif);
+  });
+
+  it.each([
+    ["compteur à zéro", { "x-ratelimit-remaining": "0" }, /quota/, /refusé/],
+    ["attente demandée", { "retry-after": "60" }, /quota/, /refusé/],
+    ["quota restant", { "x-ratelimit-remaining": "42" }, /accès refusé/, /quota/],
+  ])("403, %s : la vraie cause est dite", async (_n, headers, attendu, interdit) => {
+    const refus = (async () =>
+      new Response("{}", { status: 403, headers })) as Dependances["fetch"];
+    const r = await releverControleGitHub(AXE, deps(refus));
+    expect(r.etat).toBe("indisponible");
+    expect(r.constat).toMatch(attendu);
+    expect(r.constat).not.toMatch(interdit);
   });
 
   it("job jamais trouvé sur les derniers passages : indisponible", async () => {
@@ -220,7 +235,7 @@ describe("R12 : Sentry, erreurs nouvelles sur la release", () => {
       ),
     );
     expect(r.etat).toBe("echec");
-    expect(r.constat).toBe("2 erreurs nouvelles sur cette release.");
+    expect(r.constat).toBe("2 erreurs nouvelles sur cette version.");
     expect(r.sha).toBe("1234567");
     expect(r.date).toBe(MAINTENANT.toISOString());
     expect(decodeURIComponent(vues[0]!)).toContain("firstRelease:1234567890abcdef");

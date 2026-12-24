@@ -43,6 +43,12 @@ describe("construireFeuEquipe", () => {
   it("table absente (null) : indisponible, jamais vert", () => {
     expect(construireFeuEquipe(null).etat).toBe("indisponible");
   });
+  it("journal lu, même en alerte : le pied ne dit pas « pas encore de relevé » ; illisible : aucun pied", () => {
+    const enAlerte = feu([ligne({ reserve: "100000", cout: "150000", depassement: true })]);
+    expect(enAlerte.etat).toBe("alerte");
+    expect(enAlerte.pied).toBe("Relevé du mois en cours lu.");
+    expect(construireFeuEquipe(null).pied).toBeUndefined();
+  });
   it("aucune ligne : vert, dit « aucun passage payé »", () => {
     const f = feu([]);
     expect(f.etat).toBe("ok");

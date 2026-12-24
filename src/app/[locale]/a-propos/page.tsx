@@ -606,7 +606,7 @@ export default async function About({ params }: Props) {
             // Photo réelle du fondateur sur la carte Will.
             ...(m.id === "will"
               ? {
-                  photoUrl: "/illustrations/home-founder-william.avif",
+                  photoUrl: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
                   photoAlt: isFr
                     ? `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`
                     : `Portrait of ${FOUNDER.fullName}, founder of Axion-IA.com`,

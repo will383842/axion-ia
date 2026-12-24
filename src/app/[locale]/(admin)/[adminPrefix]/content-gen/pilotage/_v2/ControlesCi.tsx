@@ -23,15 +23,13 @@ export function ControlesCi({
   return (
     <AdminCard variant="compact" as="section">
       <div className="space-y-2">
-        <h2 className="text-base font-semibold">Contrôles de la CI et accessibilité</h2>
+        <h2 className="text-base font-semibold">Contrôles automatiques et accessibilité</h2>
         {lignes === null ? (
           <p className="text-sm">
             Les contrôles n&apos;ont pas pu être lus : ce n&apos;est pas un « tout va bien ».
           </p>
         ) : lignes.length === 0 ? (
-          <p className="text-sm">
-            Non branché : le drapeau <code>SEO_CONTROLES_CI</code> est éteint.
-          </p>
+          <p className="text-sm">Non branché : la lecture de ces contrôles est éteinte.</p>
         ) : (
           <ul className="space-y-3">
             {lignes.map((l) => (
@@ -43,7 +41,7 @@ export function ControlesCi({
                 <p className="text-sm">{l.constat}</p>
                 <p className="admin-meta-block">
                   {l.date !== null ? `Le ${dateParis(l.date)}` : "Pas de passage lu"}
-                  {l.sha !== null ? ` · commit ${l.sha}` : ""}
+                  {l.sha !== null ? ` · version ${l.sha}` : ""}
                 </p>
               </li>
             ))}

@@ -110,5 +110,5 @@
   font-weight: 700;
 }
 .p27 .p27-mail-actions .p27-btn {
-  min-height: 44px;
+  min-height: var(--btn-min-h);
 }

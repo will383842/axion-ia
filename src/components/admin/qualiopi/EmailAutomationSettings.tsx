@@ -22,6 +22,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { libelleTemplateEmail, estEmailQualiopiAutomatique } from "@/server/email/outbox-policy";
+import { usePeutOuvrirPdf } from "@/components/admin/qualiopi/droits-pieces-emails";
+import {
+  PHRASE_REGLAGE_PIECE_PDF,
+  reglageToucheUnPdfReserve,
+} from "@/server/qualiopi/emails/outbox-piece-pdf";
 import { useConfirmation } from "@/components/admin/ui/useConfirmation";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminBlocRepliable } from "@/components/admin/ui/AdminBlocRepliable";
@@ -76,6 +81,9 @@ export function EmailAutomationSettings({
   const [template, setTemplate] = useState<string>("");
   const [mode, setMode] = useState<"auto" | "validation">("validation");
   const { demander, dialogue } = useConfirmation();
+  const peutOuvrirPdf = usePeutOuvrirPdf();
+  const saisieReservee =
+    !peutOuvrirPdf && reglageToucheUnPdfReserve(template === "" ? null : template, mode === "auto");
 
   function enregistrer() {
     setErreur(null);
@@ -206,7 +214,11 @@ export function EmailAutomationSettings({
                       <button
                         type="button"
                         onClick={() => supprimer(r.id)}
-                        disabled={enCours}
+                        disabled={
+                          enCours ||
+                          (!peutOuvrirPdf &&
+                            reglageToucheUnPdfReserve(r.template, r.mode === "validation"))
+                        }
                         aria-label={`Retirer la règle ${portee} · ${nature}`}
                         className="min-h-[44px] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] px-[var(--space-admin-4)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)] disabled:opacity-50"
                       >
@@ -218,6 +230,14 @@ export function EmailAutomationSettings({
               })}
             </tbody>
           </table>
+          {!peutOuvrirPdf &&
+            reglages.some((r) =>
+              reglageToucheUnPdfReserve(r.template, r.mode === "validation"),
+            ) && (
+              <p className="m-0 mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                {PHRASE_REGLAGE_PIECE_PDF}
+              </p>
+            )}
         </div>
       )}
 
@@ -309,11 +329,16 @@ export function EmailAutomationSettings({
           <button
             type="button"
             onClick={enregistrer}
-            disabled={enCours}
+            disabled={enCours || saisieReservee}
             className="min-h-[44px] rounded-[var(--radius-admin-md)] bg-[color:var(--color-admin-accent)] px-[var(--space-admin-4)] text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent-fg)] disabled:opacity-50"
           >
             {enCours ? "Enregistrement…" : "Enregistrer la règle"}
           </button>
+          {saisieReservee && (
+            <p className="m-0 mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+              {PHRASE_REGLAGE_PIECE_PDF}
+            </p>
+          )}
         </div>
       </AdminBlocRepliable>
     </div>

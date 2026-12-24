@@ -48,6 +48,7 @@ import {
   SELECT_SIGNATURES_PIECE,
   signatureClientDuDevis,
 } from "@/server/qualiopi/devis/signature-client-du-devis";
+import { peutOuvrirPiecePdf } from "@/server/qualiopi/documents/acces-piece";
 import { preparerEnvoiFactureEmail } from "@/server/qualiopi/financements/facture-envoi-email";
 
 const eur = (cents: number): string =>
@@ -444,6 +445,22 @@ export async function envoyerFactureEmailAction(
   // de l'e-mail au lendemain de la session (cron du worker, hors Next). Le
   // bouton n'exige PAS la validation : les règles d'automatisation par client
   // restent souveraines ici. Cf. l'en-tête de `facture-envoi-email.ts`.
+  // Une autre adresse que celle de la fiche fait sortir le PDF : il faut pouvoir l'ouvrir.
+  if (input.to !== undefined && !peutOuvrirPiecePdf(session.role)) {
+    const fiche = await prisma.factureFormation.findUnique({
+      where: { id: input.factureId },
+      select: { client: { select: { contactEmail: true } } },
+    });
+    const norme = (a: string): string => a.trim().toLowerCase();
+    const contact = fiche?.client?.contactEmail;
+    if (!contact || norme(contact) !== norme(input.to)) {
+      return {
+        error:
+          "Envoyer une facture à une autre adresse que celle du contact du client est réservé à la direction (administrateurs).",
+      };
+    }
+  }
+
   const resultat = await preparerEnvoiFactureEmail(input);
   if ("error" in resultat) return resultat;
   const { enqueued, garePourValidation, to, numero, estAvoir, pdfHash } = resultat.data;

@@ -272,7 +272,7 @@ const PAGES_DECLAREES: readonly PageImagesManifest[] = [
         slot: "grid",
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         nameFr: "Williams — Fondateur Axion-IA.com, organisme certifié Qualiopi",
         nameEn: "Williams — Axion-IA.com founder, Qualiopi-certified provider",
         altFr:

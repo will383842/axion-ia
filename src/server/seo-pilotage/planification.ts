@@ -107,6 +107,8 @@ export const PATTERN_SEO_ENRICHIS_SERIE = "52 8 * * *";
 export const PATTERN_SEO_PLANS_DU_SITE = "29 8 * * *";
 /** Autres moteurs et IA (R18) : le lundi, 10 h 57 à Paris ; jamais sur la minute 0. Éteint par `SOURCES_TRAFIC_ENABLED`. */
 export const PATTERN_SEO_SOURCES_TRAFIC = "57 10 * * 1";
+/** Microsoft Clarity (R19) : le lundi, 11 h 57 à Paris (11 h 17 est pris par `propositions-motifs`) ; jamais sur la minute 0. Éteint par `CLARITY_LECTURE_ENABLED`. */
+export const PATTERN_SEO_CLARITY = "57 11 * * 1";
 /** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
 export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";
 

@@ -54,6 +54,7 @@ import {
   urlCarteParDefaut,
 } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
+import { WILLIAMS_PHOTO_URL } from "@/lib/seo/williams-person";
 import { Link } from "@/i18n/navigation";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { readLatestSnapshot } from "@/server/observatoire/snapshot";
@@ -323,7 +324,7 @@ export default async function PressePage({ params, searchParams }: Props) {
     url: founderUrl(),
     jobTitle: loc === "fr" ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
     description: founder[loc].bio,
-    image: `${SITE_URL}/illustrations/home-founder-william.jpg`,
+    image: WILLIAMS_PHOTO_URL,
     knowsLanguage: founder.languages.map((l) => (l === "fr" ? "French" : "English")),
     knowsAbout: [...founder.knowsAbout],
     sameAs: [founder.linkedinUrl],
@@ -463,7 +464,7 @@ export default async function PressePage({ params, searchParams }: Props) {
         <PressSpokesperson
           person={spokesperson}
           photo={{
-            src: "/illustrations/home-founder-william.avif",
+            src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
             alt: isFr
               ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
               : "Portrait of Williams Jullin, Axion-IA.com founder, available for FR + EN press interviews.",

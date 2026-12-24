@@ -49,6 +49,10 @@ import {
   appliquer,
   restaurer,
 } from "../../src/server/content-gen/retrait-financement/ecriture";
+import {
+  estModifie,
+  listeAPurger,
+} from "../../src/server/content-gen/retrait-financement/urls-a-purger";
 import { construireRapport } from "../../src/server/content-gen/retrait-financement/rapport";
 import {
   type EtatEtiquette,
@@ -156,9 +160,10 @@ async function construirePlan(o: Options): Promise<{
     const r = integrerOverrides(p, cle, originaux, overrides);
     ignores.push(...r.ignores);
     const proposition = completer(r.proposition);
-    if (!proposition) return;
+    if (!proposition) return null;
     propositions.push(proposition);
-    if (url && Object.keys(proposition.apres).length > 0) urls.push(url);
+    if (url && estModifie(proposition)) urls.push(url);
+    return proposition;
   };
 
   for (const t of await prisma.articleTranslation.findMany()) {
@@ -197,20 +202,19 @@ async function construirePlan(o: Options): Promise<{
   for (const a of articles) {
     if (!garde(a.id)) continue;
     const p = proposerArticle({ ...a, faqJson: json(a.faqJson) });
-    ajouter(p, `article:${a.id}`, a as unknown as Champs, null, (x) => {
-      const complet = ajouterDetachements(x, a.id, etiquettes);
-      // Toutes les pages de l'article écrit (texte, override ou étiquette) sont à purger.
-      if (complet && Object.keys(complet.apres).length > 0)
-        for (const t of a.translations) urls.push(`/${t.locale}/blog/${t.slug}`);
-      return complet;
-    });
+    const finale = ajouter(p, `article:${a.id}`, a as unknown as Champs, null, (x) =>
+      ajouterDetachements(x, a.id, etiquettes),
+    );
+    // Toutes les pages de l'article écrit (texte, override ou étiquette) sont à purger.
+    if (estModifie(finale))
+      for (const t of a.translations) urls.push(`/${t.locale}/blog/${t.slug}`);
   }
   for (const f of await prisma.fAQ.findMany({ where: { parentArticleId: { not: null } } })) {
     if (!garde(f.id)) continue;
     const p = proposerFaq(f);
-    ajouter(p, `faq:${f.id}`, f as unknown as Champs, null);
+    const finale = ajouter(p, `faq:${f.id}`, f as unknown as Champs, null);
     // La FAQ fille se rend sur la page de l'article parent : purger cette page aussi.
-    if (p && Object.keys(p.apres).length > 0) urls.push(...(await urlsDe("faq", f)));
+    if (estModifie(finale)) urls.push(...(await urlsDe("faq", f)));
   }
   for (const j of await prisma.jobOffer.findMany()) {
     if (!garde(j.id)) continue;
@@ -225,7 +229,7 @@ async function construirePlan(o: Options): Promise<{
   for (const cle of Object.keys(overrides))
     if (!vus.has(cle) && garde(cle.slice(cle.indexOf(":") + 1)))
       ignores.push(`${cle} : contenu introuvable (ou hors périmètre), override ignoré`);
-  return { propositions, ignores, urls: [...new Set(urls)].sort(), etiquettes };
+  return { propositions, ignores, urls: listeAPurger(urls), etiquettes };
 }
 
 // ───────────────────────────── écriture ─────────────────────────────

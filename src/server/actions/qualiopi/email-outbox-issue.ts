@@ -15,6 +15,7 @@ import { estSuperAdmin } from "@/server/auth/habilitations";
 import { AccesRefuse, exigerAccesEchanges } from "@/features/dossier-client/acces";
 import { echangesExigesPar, NATURE_EMAIL_GARDE } from "@/server/qualiopi/emails/outbox-devis";
 import { refusGabaritFormateur } from "@/server/email/outbox-policy";
+import { refusGestePiecePdf } from "@/server/qualiopi/emails/outbox-piece-pdf";
 import { trancherIssueOutbox } from "@/server/email/trancher-issue-outbox";
 
 const schema = z.object({
@@ -48,6 +49,8 @@ export async function trancherIssueOutboxAction(
   if (!ligne) return { error: REFUS.introuvable };
   const refusFormateur = refusGabaritFormateur(ligne.template, estSuperAdmin(session.role));
   if (refusFormateur) return { error: refusFormateur };
+  const refusPdf = refusGestePiecePdf(ligne.template, session.role);
+  if (refusPdf) return { error: refusPdf };
 
   const exige = echangesExigesPar(ligne.template, ligne.payload);
   if (exige !== null) {

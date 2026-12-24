@@ -27,6 +27,11 @@ import type { EmailJobName } from "@/server/queue/types";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { refusGabaritFormateur } from "@/server/email/outbox-policy";
+import { refusPromesseIndemnite } from "@/server/qualiopi/formateurs-independants/paiement/garde-promesse-indemnite";
+import {
+  refusGestePiecePdf,
+  refusReglagePiecePdf,
+} from "@/server/qualiopi/emails/outbox-piece-pdf";
 import { preparerApercuOutbox } from "@/server/actions/qualiopi/email-outbox-apercu";
 import { chargeApprouvee, objetApprouve } from "@/server/qualiopi/emails/outbox-charge";
 import {
@@ -145,6 +150,7 @@ export async function approuverEmailAction(
       entityType: true,
       entityId: true,
       attachments: true,
+      jobId: true,
     },
   });
   if (!email) return { error: "Email introuvable" };
@@ -165,6 +171,14 @@ export async function approuverEmailAction(
       `La validation d'un e-mail ${nature} est réservée à Williams et aux administrateurs.`,
   );
   if (horsEchanges) return { error: horsEchanges };
+
+  // Facture et convention : approuver demande le droit d'ouvrir leur PDF.
+  const refusPdf = refusGestePiecePdf(email.template, session.role);
+  if (refusPdf) return { error: refusPdf };
+
+  // L8-5 — une indemnité annoncée doit d'abord être écrite : refus AVANT le verrou.
+  const refusPromesse = await refusPromesseIndemnite(email);
+  if (refusPromesse) return { error: refusPromesse };
 
   // Verrou : seule la première approbation passe.
   const verrou = await prisma.emailOutbox.updateMany({
@@ -484,6 +498,8 @@ export async function refuserEmailAction(
   // Mêmes gardes que l'approbation : refuser décide aussi du sort de l'e-mail et de son lien.
   const refusFormateur = refusGabaritFormateur(ligne.template, estSuperAdmin(session.role));
   if (refusFormateur) return { error: refusFormateur };
+  const refusPdf = refusGestePiecePdf(ligne.template, session.role);
+  if (refusPdf) return { error: refusPdf };
   const horsEchanges = await refusHorsEchanges(
     echangesExigesPar(ligne.template, ligne.payload),
     (nature) => `Le refus d'un e-mail ${nature} est réservé à Williams et aux administrateurs.`,
@@ -558,6 +574,8 @@ export async function definirReglageEmailAction(
   if (refusFormateur) return { error: refusFormateur };
   const refusGarde = await refusReglageGarde(template, v.mode === "auto");
   if (refusGarde) return { error: refusGarde };
+  const refusPdf = refusReglagePiecePdf(template, v.mode === "auto", session.role);
+  if (refusPdf) return { error: refusPdf };
 
   // `upsert` sur une clé composite dont deux membres sont nullables n'est pas
   // exprimable en Prisma 5 : le type d'entrée exige des non-null. On fait donc
@@ -611,6 +629,8 @@ export async function supprimerReglageEmailAction(input: {
   // Retirer une règle générale de relecture peut laisser partir seul ce qu'elle retenait.
   const refusGarde = await refusReglageGarde(regle.template, regle.mode === "validation");
   if (refusGarde) return { error: refusGarde };
+  const refusPdf = refusReglagePiecePdf(regle.template, regle.mode === "validation", session.role);
+  if (refusPdf) return { error: refusPdf };
 
   await prisma.emailAutomationSetting.delete({ where: { id: parsed.data.id } });
   await logQualiopiActivity({

@@ -139,7 +139,7 @@ export function CartesFactures({
         const avant = f.echeanceAt
           ? `${echeanceDepassee ? ", en retard depuis le" : " avant le"} ${dateCourte(f.echeanceAt)}`
           : "";
-        // Sans TTC en base, le chiffre mêle HT et TTC : on ne l'étiquette ni HT ni TTC, on le dit.
+        // Sans TTC en base, le chiffre est reconstitué (HT + TVA) : on le signale à côté du montant.
         const somme = (c: number): string =>
           resteMelangeHtTtc(f) ? montantTtcNonRenseigne(c) : montantTtc(c);
         return (

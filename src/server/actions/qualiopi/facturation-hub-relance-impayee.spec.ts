@@ -181,3 +181,10 @@ describe("relance d'impayé — facture éteinte par avoir", () => {
     expect(select.avoirs.select.montantTvaCents).toBe(true);
   });
 });
+
+describe("relance d'impayé — TTC non renseigné", () => {
+  it("le reste dû réclamé est HT + TVA", async () => {
+    const c = await charge({ montantTvaCents: 20_000, montantTtcCents: null });
+    expect(Object.values(c).join(" ")).toMatch(/1\s200,00\s€/);
+  });
+});

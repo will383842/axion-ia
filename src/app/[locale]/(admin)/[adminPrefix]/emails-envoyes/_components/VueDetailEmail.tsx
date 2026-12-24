@@ -105,6 +105,7 @@ export function VueDetailEmail({
   adminPrefix,
   adresseEnErreur = false,
   peutLeverBlocage = false,
+  refusCorps = null,
 }: {
   email: DetailEmail;
   vue: "html" | "texte";
@@ -119,6 +120,8 @@ export function VueDetailEmail({
   adresseEnErreur?: boolean;
   /** Rôle d'administration : le bouton « Lever le blocage » s'affiche. */
   peutLeverBlocage?: boolean;
+  /** Phrase affichée à la place du corps quand le rôle ne peut pas le lire. */
+  refusCorps?: string | null;
 }): React.ReactElement {
   return (
     <>
@@ -142,7 +145,11 @@ export function VueDetailEmail({
 
       <div className="grid gap-[var(--space-admin-5)] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <AdminCard>
-          {email.copie !== null ? (
+          {refusCorps !== null ? (
+            <p className="admin-alert admin-alert-info">
+              <span>{refusCorps}</span>
+            </p>
+          ) : email.copie !== null ? (
             <>
               <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
                 Copie exacte de l&apos;e-mail parti, enregistrée au moment de l&apos;envoi.

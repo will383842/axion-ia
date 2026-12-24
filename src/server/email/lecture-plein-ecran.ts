@@ -23,6 +23,7 @@ import { lireApercu } from "@/lib/refonte/apercu";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { rendreLiensInertes } from "@/lib/email/apercu-lecteur";
 import { peutConsulter } from "@/server/auth/habilitations";
+import { refusCorpsEmail } from "@/server/email/droit-corps-email";
 import { CATALOGUE } from "@/server/email/apercu/catalogue";
 import { PAYLOAD_EXEMPLE, VARIANTES_EXEMPLE } from "@/server/email/apercu/payloads-exemple";
 import type { EmailJobName } from "@/server/queue/types";
@@ -78,14 +79,18 @@ export function corpsServi(copie: { subject: string; html: string; text: string 
   return null;
 }
 
-export type ResultatLecture = { ok: true; html: string } | { ok: false; phrase: string };
+export type ResultatLecture =
+  { ok: true; html: string } | { ok: false; phrase: string; statut?: 403 };
 
 export interface SourceLecture {
   /** Le rôle peut-il lire cette source ? Contrôlé AVANT toute lecture en base. */
   habilite(role: string | null | undefined): boolean;
   /** Forme de l'identifiant, vérifiée sans toucher à la base. */
   idValide(id: string): boolean;
-  charger(id: string, options: { variante?: string | undefined }): Promise<ResultatLecture>;
+  charger(
+    id: string,
+    options: { variante?: string | undefined; role: string | null | undefined },
+  ): Promise<ResultatLecture>;
 }
 
 function estStub(): boolean {
@@ -97,12 +102,20 @@ const aucuneCopie: ResultatLecture = {
   phrase: "Aucune copie de cet e-mail n'est conservée : il est introuvable.",
 };
 
-/** Copie conservée par le worker à l'envoi (`email_log_contents`). Droit : `peutConsulter`, comme le détail. */
+/** Copie conservée par le worker à l'envoi (`email_log_contents`). Droit : `peutConsulter` et `refusCorpsEmail`, comme le détail. */
 const envoye: SourceLecture = {
   habilite: peutConsulter,
   idValide: (id) => UUID.test(id),
-  async charger(id) {
+  async charger(id, { role }) {
     if (estStub()) return aucuneCopie;
+    // Le gabarit d'abord : un corps refusé n'est même pas lu.
+    const ligne = await prisma.emailLog.findUnique({
+      where: { id },
+      select: { template: true },
+    });
+    if (!ligne) return aucuneCopie;
+    const refus = refusCorpsEmail(ligne.template, {}, role);
+    if (refus !== null) return { ok: false, phrase: refus, statut: 403 };
     const copie = await prisma.emailLogContent.findUnique({
       where: { emailLogId: id },
       select: { subject: true, html: true, text: true },

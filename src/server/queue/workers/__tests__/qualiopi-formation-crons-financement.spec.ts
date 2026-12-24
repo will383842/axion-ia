@@ -61,6 +61,9 @@ vi.mock("@/server/qualiopi/indicateurs/service", () => ({
   invalidateIndicateursCache: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock("@/server/qualiopi/notifications/copies-convocation-entreprise", () => ({
+  preparerCopiesConvocationEntreprise: vi.fn(async () => ({ prepares: 0, erreurs: 0 })),
+}));
 vi.mock("@/server/qualiopi/notifications/notifications-service", () => ({
   envoyerConvocation: vi.fn().mockResolvedValue(undefined),
   envoyerRappelJ7: vi.fn().mockResolvedValue(undefined),

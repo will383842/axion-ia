@@ -10,9 +10,17 @@ vi.mock("@/components/admin/qualiopi/EmailsIssueInconnue", () => ({
 
 import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
 import { EmailAutomationSettings } from "@/components/admin/qualiopi/EmailAutomationSettings";
+import { DroitsPiecesEmails } from "@/components/admin/qualiopi/droits-pieces-emails";
 
 const ok = async () => ({ data: { id: "x", envoye: true } });
 const apercuOk = async () => ({ data: { html: "<p>Aperçu</p>" } });
+
+// Cas joués par un administrateur : le droit sur les PDF réservés est accordé.
+const commeAdmin = {
+  wrapper: ({ children }: { children: React.ReactNode }) => (
+    <DroitsPiecesEmails peutOuvrirPdf>{children}</DroitsPiecesEmails>
+  ),
+};
 
 function item() {
   return render(
@@ -108,7 +116,7 @@ describe("EmailAutomationSettings — refonte visuelle", () => {
     HTMLDialogElement.prototype.showModal = function showModal() {
       this.setAttribute("open", "");
     };
-    render(<EmailAutomationSettings {...props} reglages={[]} />);
+    render(<EmailAutomationSettings {...props} reglages={[]} />, commeAdmin);
     fireEvent.change(screen.getByLabelText("Mode"), { target: { value: "auto" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer la règle" }));
     expect(await screen.findByText(/en envoi AUTOMATIQUE/)).toBeTruthy();
@@ -122,6 +130,9 @@ const LISTE_BLANCHE = new Set([
   "@/components/admin/qualiopi/EmailOutboxItem",
   "@/components/admin/qualiopi/EmailsIssueInconnue",
   "@/components/admin/qualiopi/EmailAutomationSettings",
+  // Chemins d'import des droits sur les PDF réservés : jamais affichés.
+  "@/components/admin/qualiopi/droits-pieces-emails",
+  "@/server/qualiopi/emails/outbox-piece-pdf",
   "@/server/actions/qualiopi/email-outbox",
   "@/components/admin/qualiopi/emails-devis-details",
   "@/server/qualiopi/devis/relance-devis-sans-objet",
@@ -170,6 +181,7 @@ describe("correctifs après relecture", () => {
         reglages={[regle]}
         supprimerAction={async () => ({ error: "Suppression impossible." })}
       />,
+      commeAdmin,
     );
     fireEvent.click(screen.getByRole("button", { name: /^Retirer la règle/ }));
     const alerte = await screen.findByRole("alert");
