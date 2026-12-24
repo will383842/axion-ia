@@ -255,7 +255,7 @@ const COLONNES_DES_ABSTENTIONS = `const SELECT_PRESENTATION = {
 } as const;`;
 const LECTURES_DES_ABSTENTIONS = [
   `.presentationEntreprise.findMany({
-    where: { id: { in: [...reservations.keys()] }, statut: "terminee" },
+    where: { id: { in: [...reservations.keys()] }, statut: { in: ["terminee", "confirmee"] } },
     select: SELECT_PRESENTATION,
   })`,
   `.presentationEntreprise.findMany({

@@ -1,14 +1,19 @@
 /**
  * Envoi au CRM de la liste « ne pas démarcher » (contrat apporteurs, art. 3.5). ÉTEINT par défaut.
  *
- * Deux cas, et rien d'autre : la réservation provisoire finie à son terme sans validation, et la
- * déclaration refusée « hors champ ». Pendant la réservation et l'attribution la Société PEUT
- * démarcher : rien ne part alors.
+ * Deux cas, et rien d'autre : la réservation provisoire finie sans validation (à son terme, ou
+ * coupée par la résiliation de l'apporteur), et la déclaration refusée « hors champ ». Pendant la
+ * réservation et l'attribution la Société PEUT démarcher : rien ne part alors.
+ *
+ * Levée : une réservation échue puis validée après coup repart avec la même clé et une date passée
+ * (veille de la réception). Elle ne lève pas un STOP propre au CRM.
  *
  * Le corps ne porte qu'un SIREN ou un SIRET et une date de fin (incluse) : jamais de motif ni
  * d'apporteur. Même origine, même secret et même signature que `site-sync`. Pas d'outbox : la liste
  * entière des fins à venir est recalculée à chaque passage ; elle part si son empreinte a changé,
  * sinon au plus une fois par 24 h. L'empreinte est dans Redis : la perdre ne coûte qu'un renvoi.
+ * Un lot refusé (422) est retenté au plus une fois par 24 h. Une redirection n'est jamais suivie.
+ * Des échecs passagers sans envoi réussi depuis plus de 24 h alertent.
  *
  * Ne lève JAMAIS. Une lecture en échec : rien ne part (jamais de liste partielle). Journal et
  * alertes : compteurs et codes seulement.
@@ -43,6 +48,8 @@ export const TAILLE_LOT = 1000;
 export const DELAI_ABSTENTION_MS = 10_000;
 export const BUDGET_ABSTENTION_MS = 30_000;
 export const RENVOI_ABSTENTION_MS = 24 * 60 * 60 * 1000;
+export const REESSAI_REFUS_MS = 24 * 60 * 60 * 1000;
+export const SILENCE_MAX_MS = 24 * 60 * 60 * 1000;
 export const CLE_ETAT_ABSTENTION = "crm-sync:reseau-abstention:etat";
 const REFUS_GARDES = 50;
 /** Au-delà de ces âges, aucune fin ne peut plus être à venir (marge d'un jour et demi). */
@@ -60,6 +67,8 @@ export interface EntreeAbstention {
     valideeAt: Date | null;
     /** Un rendez-vous pris pendant la réservation l'a maintenue au-delà de son terme. */
     retenue: boolean;
+    /** Terme passé sans échéance constatée : la résiliation de l'apporteur l'a ramené. */
+    coupee?: boolean;
   } | null;
 }
 
@@ -70,14 +79,30 @@ export function finDeLAbstention(e: EntreeAbstention): string | null {
     jourParis(finDuNiemeJourParis(d, JOURS_SANS_DECLARATION_APRES_FIN + 1));
   if (e.statut === "hors_champ") return apres(e.recueAt);
   const r = e.reservation;
-  if (e.statut !== "terminee" || e.confirmeeAt || !r || r.valideeAt || !r.echueAt) return null;
+  if (e.statut !== "terminee" || e.confirmeeAt || !r || r.valideeAt) return null;
+  if (!r.echueAt && !r.coupee) return null;
   // Terme ramené avant la réception : la réservation n'a jamais couru.
   if (r.reserveeJusquAt.getTime() < e.recueAt.getTime()) return null;
   const terme = apres(r.reserveeJusquAt);
-  if (!r.retenue) return terme;
+  if (!r.retenue || !r.echueAt) return terme;
   // Retenue : la fin réelle est celle constatée, comptée comme le repos des 30 jours.
   const reelle = jourParis(finDuNiemeJourParis(r.echueAt, JOURS_SANS_DECLARATION_APRES_FIN));
   return reelle > terme ? reelle : terme;
+}
+
+/**
+ * Fin de la levée d'une réservation échue puis validée : la veille de la réception (jour de Paris),
+ * donc passée et la même à chaque passage. `null` sinon.
+ */
+export function finDeLaLevee(e: EntreeAbstention): string | null {
+  const r = e.reservation;
+  if ((e.statut !== "terminee" && e.statut !== "confirmee") || !r || !r.echueAt) return null;
+  if (!r.valideeAt && !e.confirmeeAt) return null;
+  // Terme ramené avant la réception : rien n'a été envoyé, rien à lever.
+  if (r.reserveeJusquAt.getTime() < e.recueAt.getTime()) return null;
+  const veille = new Date(`${jourParis(e.recueAt)}T00:00:00Z`);
+  veille.setUTCDate(veille.getUTCDate() - 1);
+  return veille.toISOString().slice(0, 10);
 }
 
 export type LigneAbstention = ({ siren: string } | { siret: string }) & { fin_le: string };
@@ -249,16 +274,22 @@ async function lireOccupees(
   return occupees;
 }
 
-/** Les fins à venir (>= aujourd'hui à Paris). Une lecture en échec lève : aucune liste partielle. */
+/** Les fins à venir (>= aujourd'hui à Paris) et les levées. Une lecture en échec lève. */
 async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string }[]> {
   const depuis = new Date(maintenant.getTime() - AGE_MAX_MS);
   const echues: Reservation[] = await prisma.presentationReservation.findMany({
-    where: { echueAt: { gte: depuis }, valideeAt: null },
+    where: { echueAt: { gte: depuis } },
     select: SELECT_RESERVATION,
   });
-  const reservations = new Map(echues.map((r) => [r.presentationId, r]));
+  // Terme passé sans échéance constatée : la résiliation (ou le passage quotidien pas encore
+  // venu, auquel cas la présentation est encore `reservee` et ne compte pas).
+  const coupees: Reservation[] = await prisma.presentationReservation.findMany({
+    where: { echueAt: null, valideeAt: null, reserveeJusquAt: { gte: depuis, lte: maintenant } },
+    select: SELECT_RESERVATION,
+  });
+  const reservations = new Map([...echues, ...coupees].map((r) => [r.presentationId, r]));
   const terminees: Presentation[] = await prisma.presentationEntreprise.findMany({
-    where: { id: { in: [...reservations.keys()] }, statut: "terminee" },
+    where: { id: { in: [...reservations.keys()] }, statut: { in: ["terminee", "confirmee"] } },
     select: SELECT_PRESENTATION,
   });
   const refus: Presentation[] = await prisma.presentationEntreprise.findMany({
@@ -286,13 +317,16 @@ async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string 
   for (const p of toutes) {
     if (enAttente.has(p.id) || occupees.has(p.id) || !horsEssai.has(p.apporteurId)) continue;
     const r = reservations.get(p.id);
-    const finLe = finDeLAbstention({
+    const entree: EntreeAbstention = {
       statut: p.statut,
       recueAt: p.recueAt,
       confirmeeAt: p.confirmeeAt,
-      reservation: r ? { ...r, retenue: retenues.has(p.id) } : null,
-    });
-    if (!finLe || finLe < aujourdhui) continue;
+      reservation: r ? { ...r, retenue: retenues.has(p.id), coupee: !r.echueAt } : null,
+    };
+    // Seule une levée passe avec une date passée.
+    const fin = finDeLAbstention(entree);
+    const finLe = fin && fin >= aujourdhui ? fin : finDeLaLevee(entree);
+    if (!finLe) continue;
     const e = etablissements.get(p.id);
     // SIRET si l'attribution vise un établissement, SIREN si toute l'entreprise. Un SIRET qui
     // n'est pas de cette entreprise donne une clé vide : ligne fausse, écartée et comptée.
@@ -305,8 +339,10 @@ async function lireFins(maintenant: Date): Promise<{ cle: string; finLe: string 
 interface Etat {
   empreinte: string | null;
   envoyeLe: number;
-  /** Empreintes des lots refusés en 422 : jamais renvoyés. */
-  refuses: string[];
+  /** Lots refusés en 422 : empreinte et heure du dernier refus. */
+  refuses: { marque: string; le: number }[];
+  /** Début de la série d'échecs passagers, ou `null`. */
+  echecDepuis: number | null;
 }
 
 async function lireEtat(): Promise<Etat> {
@@ -315,10 +351,11 @@ async function lireEtat(): Promise<Etat> {
     return {
       empreinte: lu.empreinte ?? null,
       envoyeLe: lu.envoyeLe ?? 0,
-      refuses: lu.refuses ?? [],
+      refuses: (lu.refuses ?? []).filter((x) => typeof x?.marque === "string"),
+      echecDepuis: lu.echecDepuis ?? null,
     };
   } catch {
-    return { empreinte: null, envoyeLe: 0, refuses: [] };
+    return { empreinte: null, envoyeLe: 0, refuses: [], echecDepuis: null };
   }
 }
 
@@ -343,7 +380,8 @@ async function envoyer(
     const horodatage = Math.floor(Date.now() / 1000).toString();
     const reponse = await fetch(url, {
       method: "POST",
-      redirect: "error",
+      // Jamais suivie : un 3xx (ou un statut 0) est un refus du canal, alerté.
+      redirect: "manual",
       signal: AbortSignal.timeout(DELAI_ABSTENTION_MS),
       headers: {
         "Content-Type": "application/json",
@@ -365,7 +403,7 @@ async function envoyer(
   }
 }
 
-/** 429, 5xx, délai, réseau : passager, repris au passage suivant sans alerte. */
+/** 429, 5xx, délai, réseau : passager, repris au passage suivant ; alerte après 24 h. */
 const estPassager = (code: string) => /^(429|5\d\d|delai|reseau)$/.test(code);
 
 function adresse(): string | null {
@@ -408,37 +446,63 @@ export async function balayerAbstentionsReseau(maintenant: Date): Promise<BilanA
 
     const liste = empreinte(JSON.stringify(entreprises));
     const etat = await lireEtat();
-    if (etat.empreinte === liste && maintenant.getTime() - etat.envoyeLe < RENVOI_ABSTENTION_MS)
-      return bilan;
-
-    const debut = Date.now();
+    const lots = [];
     for (let i = 0; i < entreprises.length; i += TAILLE_LOT) {
       const lot = entreprises.slice(i, i + TAILLE_LOT);
       const corps = JSON.stringify({ entreprises: lot });
-      const marque = empreinte(corps);
-      if (etat.refuses.includes(marque)) continue;
+      lots.push({ corps, marque: empreinte(corps), lignes: lot.length });
+    }
+    const refusLe = new Map(etat.refuses.map((x) => [x.marque, x.le]));
+    const aRetenter = lots.some((l) => {
+      const le = refusLe.get(l.marque);
+      return le !== undefined && maintenant.getTime() - le >= REESSAI_REFUS_MS;
+    });
+    if (
+      !aRetenter &&
+      etat.empreinte === liste &&
+      maintenant.getTime() - etat.envoyeLe < RENVOI_ABSTENTION_MS
+    )
+      return bilan;
+
+    let echecDepuis = etat.echecDepuis;
+    const debut = Date.now();
+    for (const { corps, marque, lignes } of lots) {
+      const le = refusLe.get(marque);
+      if (le !== undefined && maintenant.getTime() - le < REESSAI_REFUS_MS) continue;
       // Sous le verrou du job : le reste part au passage suivant.
       if (Date.now() - debut + DELAI_ABSTENTION_MS > BUDGET_ABSTENTION_MS) {
         bilan.arret = "budget";
         break;
       }
-      const issue = await envoyer(url, secret, corps, lot.length);
+      const issue = await envoyer(url, secret, corps, lignes);
       bilan.envoyes += 1;
       if (issue === "ok") {
         bilan.acquittes += 1;
       } else if (issue === "422") {
         bilan.refus += 1;
-        etat.refuses = [...etat.refuses, marque].slice(-REFUS_GARDES);
+        etat.refuses = [
+          ...etat.refuses.filter((x) => x.marque !== marque),
+          { marque, le: maintenant.getTime() },
+        ].slice(-REFUS_GARDES);
       } else {
         bilan.arret = issue;
-        if (!estPassager(issue)) await alerterCanal(issue);
+        if (!estPassager(issue)) {
+          await alerterCanal(issue);
+        } else {
+          echecDepuis ??= maintenant.getTime();
+          // Dédoublonnée par jour dans `alertCrmSync`.
+          if (maintenant.getTime() - echecDepuis >= SILENCE_MAX_MS) await alerterCanal(issue);
+        }
         break;
       }
     }
+    // Un passage allé au bout avec au moins un envoi réussi clôt la série.
+    if (!bilan.arret && bilan.acquittes > 0) echecDepuis = null;
     await ecrireEtat({
       empreinte: bilan.arret ? etat.empreinte : liste,
       envoyeLe: bilan.arret ? etat.envoyeLe : maintenant.getTime(),
       refuses: etat.refuses,
+      echecDepuis,
     });
     return bilan;
   } catch (e) {

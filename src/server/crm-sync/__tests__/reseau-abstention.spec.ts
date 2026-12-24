@@ -21,9 +21,19 @@ const h = vi.hoisted(() => {
     const f = filtre as Record<string, unknown>;
     if ("not" in f) return (valeur ?? null) !== f["not"];
     if ("in" in f) return (f["in"] as unknown[]).includes(valeur);
-    if ("gte" in f) return valeur != null && (valeur as Date) >= (f["gte"] as Date);
-    if ("gt" in f) return valeur != null && (valeur as string) > (f["gt"] as string);
-    return false;
+    const v = valeur as Date;
+    const bornes = Object.entries(f);
+    return (
+      valeur != null &&
+      bornes.length > 0 &&
+      bornes.every(([op, b]) => {
+        if (op === "gte") return v >= (b as Date);
+        if (op === "gt") return v > (b as Date);
+        if (op === "lte") return v <= (b as Date);
+        if (op === "lt") return v < (b as Date);
+        return false;
+      })
+    );
   }
   const table = (nom: keyof typeof etat) => ({
     findMany: vi.fn(async (a: { where?: Ligne }) => {
@@ -277,11 +287,10 @@ describe("balayerAbstentionsReseau", () => {
     expect(lignes().map((l) => l["fin_le"])).toEqual(["2027-04-09", "2027-03-31"]);
   });
 
-  it("absentes : confirmée, déjà connue, démentie, validée après coup, en attente, essai", async () => {
+  it("absentes : confirmée, déjà connue, démentie, en attente, essai", async () => {
     finie(1, { statut: "confirmee" });
     finie(2, { statut: "deja_connue" });
     finie(3, { statut: "dementie" });
-    finie(4, { confirmeeAt: MAINTENANT });
     const attente = finie(5);
     h.etat.attentes.push({ presentationId: attente, statut: "en_attente" });
     finie(6, { apporteurId: "essai" });
@@ -347,16 +356,16 @@ describe("balayerAbstentionsReseau", () => {
     expect(lignes(1)).toHaveLength(1);
   });
 
-  it("422 : le même contenu n'est jamais renvoyé, une alerte de refus", async () => {
+  it("422 : le même contenu n'est pas renvoyé avant 24 h, une alerte de refus", async () => {
     finie(1);
     reponse = () => new Response("{}", { status: 422 });
     await balayerAbstentionsReseau(MAINTENANT);
-    await balayerAbstentionsReseau(new Date(MAINTENANT.getTime() + 48 * 3_600_000));
+    await balayerAbstentionsReseau(new Date(MAINTENANT.getTime() + 23 * 3_600_000));
     expect(appels).toHaveLength(1);
     expect(h.alerte).toHaveBeenCalledWith(expect.objectContaining({ kind: "reseau_refus" }));
     finie(2);
     reponse = ok;
-    await balayerAbstentionsReseau(new Date(MAINTENANT.getTime() + 49 * 3_600_000));
+    await balayerAbstentionsReseau(new Date(MAINTENANT.getTime() + 23.5 * 3_600_000));
     expect(appels).toHaveLength(2);
   });
 
@@ -406,5 +415,230 @@ describe("balayerAbstentionsReseau", () => {
     h.etat.redis.clear();
     await balayerAbstentionsReseau(MAINTENANT);
     expect(appels).toHaveLength(2);
+  });
+
+  const h24 = (n: number) => new Date(MAINTENANT.getTime() + n * 3_600_000);
+  const reservationDe = (id: string) =>
+    h.etat.reservations.find((r) => r["presentationId"] === id)!;
+  const VALIDE_LE = paris("2027-03-11T12:00:00+01:00");
+
+  describe("levée d'une réservation échue puis validée", () => {
+    it.each([
+      ["valideeAt", { statut: "terminee" }, { valideeAt: VALIDE_LE }],
+      ["confirmeeAt", { statut: "confirmee", confirmeeAt: VALIDE_LE }, {}],
+      ["les deux", { statut: "confirmee", confirmeeAt: VALIDE_LE }, { valideeAt: VALIDE_LE }],
+    ])("%s : même clé, fin à la veille de la réception, stable", async (_n, p, r) => {
+      const id = finie(1, p);
+      Object.assign(reservationDe(id), r);
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-01-09" }]);
+      h.etat.redis.clear();
+      await balayerAbstentionsReseau(h24(72));
+      expect(lignes(1)).toEqual(lignes(0));
+    });
+
+    it("même SIRET que la fin envoyée ; la veille est un jour de Paris", async () => {
+      const id = finie(1, {
+        statut: "confirmee",
+        confirmeeAt: VALIDE_LE,
+        recueAt: paris("2027-01-01T00:10:00+01:00"),
+      });
+      h.etat.etablissements.push({
+        presentationId: id,
+        siret: "10000000100011",
+        entreprise: false,
+      });
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([{ siret: "10000000100011", fin_le: "2026-12-31" }]);
+    });
+
+    it("une fin plus tardive d'une autre ligne sur la même clé garde la priorité", async () => {
+      finie(1, { statut: "confirmee", confirmeeAt: VALIDE_LE });
+      finie(2, { siren: "100000001" });
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-04-09" }]);
+    });
+
+    it("essai, en attente, terme antérieur à la réception : rien", async () => {
+      finie(1, { confirmeeAt: VALIDE_LE, apporteurId: "essai" });
+      const attente = finie(2, { confirmeeAt: VALIDE_LE });
+      h.etat.attentes.push({ presentationId: attente, statut: "informee" });
+      finie(3, { confirmeeAt: VALIDE_LE, recueAt: paris("2027-03-11T00:00:00+01:00") });
+      h.etat.horsEssai = new Set(["a1"]);
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(appels).toEqual([]);
+    });
+  });
+
+  describe("réservation coupée par la résiliation", () => {
+    function coupee(n: number, extra: Record<string, unknown> = {}, r = {}) {
+      const id = finie(n, extra);
+      Object.assign(reservationDe(id), {
+        echueAt: null,
+        reserveeJusquAt: paris("2027-02-15T11:00:00+01:00"),
+        ...r,
+      });
+      return id;
+    }
+
+    it("fin comptée depuis le terme ramené", async () => {
+      coupee(1);
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-03-17" }]);
+    });
+
+    it("un rendez-vous pris avant la coupure ne change pas la fin", async () => {
+      coupee(1, {}, { rendezVousPrisAt: paris("2027-02-01T10:00:00+01:00") });
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-03-17" }]);
+    });
+
+    it("terme à venir, avant la réception, validée ou confirmée : rien", async () => {
+      coupee(1, {}, { reserveeJusquAt: paris("2027-03-20T11:00:00+01:00") });
+      coupee(2, {}, { reserveeJusquAt: paris("2027-01-09T11:00:00+01:00") });
+      coupee(3, {}, { valideeAt: VALIDE_LE });
+      coupee(4, { confirmeeAt: VALIDE_LE });
+      coupee(5, { statut: "reservee" });
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(appels).toEqual([]);
+    });
+  });
+
+  describe("rendez-vous qui a retenu la réservation", () => {
+    const TARD = paris("2027-03-25T06:00:00+01:00");
+    const DANS = paris("2027-03-01T10:00:00+01:00");
+    const APRES = paris("2027-03-26T08:00:00+01:00");
+    async function finEnvoyee(
+      reservation: Record<string, unknown>,
+      proposition?: Record<string, unknown>,
+    ) {
+      const id = finie(1);
+      Object.assign(reservationDe(id), { echueAt: TARD, ...reservation });
+      if (proposition) h.etat.propositions.push({ presentationId: id, ...proposition });
+      await balayerAbstentionsReseau(APRES);
+      return lignes()[0]!["fin_le"];
+    }
+
+    it("rendez-vous pris dans la fenêtre : fin réelle", async () => {
+      expect(await finEnvoyee({ rendezVousPrisAt: DANS })).toBe("2027-04-23");
+    });
+    it("proposition retenue : fin réelle", async () => {
+      expect(await finEnvoyee({}, { prisAt: DANS, ecarteeAt: null })).toBe("2027-04-23");
+    });
+    it("proposition écartée avant le terme : fin au terme", async () => {
+      const ecarteeAt = paris("2027-03-05T10:00:00+01:00");
+      expect(await finEnvoyee({}, { prisAt: DANS, ecarteeAt })).toBe("2027-04-09");
+    });
+    it("rendez-vous hors fenêtre : fin au terme", async () => {
+      const hors = paris("2027-03-15T10:00:00+01:00");
+      expect(await finEnvoyee({ rendezVousPrisAt: hors }, { prisAt: hors, ecarteeAt: null })).toBe(
+        "2027-04-09",
+      );
+    });
+  });
+
+  describe("refus hors champ : l'occupant qui ne compte pas", () => {
+    async function envoye(occupant: Record<string, unknown>, terme?: Date) {
+      h.etat.presentations.push(
+        {
+          id: "h1",
+          apporteurId: "a2",
+          siren: "200000000",
+          statut: "hors_champ",
+          recueAt: paris("2027-03-01T10:00:00+01:00"),
+        },
+        {
+          id: "o1",
+          apporteurId: "a3",
+          siren: "200000000",
+          statut: "reservee",
+          recueAt: paris("2027-02-01T10:00:00+01:00"),
+          ...occupant,
+        },
+      );
+      if (terme)
+        h.etat.reservations.push({
+          presentationId: "o1",
+          reserveeJusquAt: terme,
+          echueAt: null,
+          valideeAt: VALIDE_LE,
+        });
+      await balayerAbstentionsReseau(MAINTENANT);
+      return appels.length === 1 ? lignes() : [];
+    }
+    const REFUS = [{ siren: "200000000", fin_le: "2027-03-31" }];
+
+    it("reçu après le refus", async () => {
+      expect(await envoye({ recueAt: paris("2027-03-02T10:00:00+01:00") })).toEqual(REFUS);
+    });
+    it("autre établissement", async () => {
+      h.etat.etablissements.push(
+        { presentationId: "h1", siret: "20000000000011", entreprise: false },
+        { presentationId: "o1", siret: "20000000000029", entreprise: false },
+      );
+      expect(await envoye({})).toEqual([{ siret: "20000000000011", fin_le: "2027-03-31" }]);
+    });
+    it("occupant terminé avant le refus", async () => {
+      const terme = paris("2027-02-20T23:59:59+01:00");
+      expect(await envoye({ statut: "terminee" }, terme)).toEqual(REFUS);
+    });
+  });
+
+  it.each([
+    ["3xx", () => new Response("", { status: 302, headers: { Location: "https://x.test/" } })],
+    ["statut 0", () => Response.error()],
+  ])("redirection (%s) : jamais suivie, alerte de canal", async (_n, rep) => {
+    finie(1);
+    reponse = rep;
+    await balayerAbstentionsReseau(MAINTENANT);
+    expect(appels).toHaveLength(1);
+    expect(appels[0]!.init.redirect).toBe("manual");
+    expect(h.alerte).toHaveBeenCalledWith(expect.objectContaining({ kind: "reseau_canal" }));
+  });
+
+  it("422 : un seul nouvel essai par 24 h, même liste inchangée, l'alerte reste", async () => {
+    finie(1);
+    reponse = () => new Response("{}", { status: 422 });
+    for (const n of [0, 1, 23, 24, 25, 47, 48]) await balayerAbstentionsReseau(h24(n));
+    expect(appels).toHaveLength(3);
+    expect(h.alerte.mock.calls.filter(([a]) => a["kind"] === "reseau_refus")).toHaveLength(3);
+  });
+
+  it("422 : le nouvel essai n'attend pas le renvoi quotidien de la liste", async () => {
+    for (let i = 0; i < 1001; i++) finie(i);
+    reponse = (c) =>
+      (JSON.parse(c) as { entreprises: unknown[] }).entreprises.length === 1
+        ? new Response("{}", { status: 422 })
+        : ok(c);
+    await balayerAbstentionsReseau(h24(0));
+    // Le premier lot change à 23 h, le lot refusé non.
+    h.etat.presentations[0]!["siren"] = "050000000";
+    await balayerAbstentionsReseau(h24(23));
+    const avant = appels.length;
+    await balayerAbstentionsReseau(h24(25));
+    expect(appels.length).toBeGreaterThan(avant);
+  });
+
+  it.each([503, 429])("%i pendant plus de 24 h : alerte de canal", async (statut) => {
+    finie(1);
+    reponse = () => new Response("", { status: statut });
+    await balayerAbstentionsReseau(h24(0));
+    await balayerAbstentionsReseau(h24(23));
+    expect(h.alerte).not.toHaveBeenCalled();
+    await balayerAbstentionsReseau(h24(25));
+    expect(h.alerte).toHaveBeenCalledWith(expect.objectContaining({ kind: "reseau_canal" }));
+  });
+
+  it("un envoi réussi efface le début de la série d'échecs", async () => {
+    finie(1);
+    const echec = () => new Response("", { status: 503 });
+    reponse = echec;
+    await balayerAbstentionsReseau(h24(0));
+    reponse = ok;
+    await balayerAbstentionsReseau(h24(1));
+    finie(2);
+    reponse = echec;
+    await balayerAbstentionsReseau(h24(30));
+    expect(h.alerte).not.toHaveBeenCalled();
   });
 });
