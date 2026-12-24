@@ -30,7 +30,7 @@
  * Le workflow `galerie-textes-images.yml` embarque ce script en UN fichier CommonJS, joué hors de
  * tout `node_modules`. Donc : aucun `await` au premier niveau, et `sharp` (module natif, impossible
  * à embarquer) n'est chargé que par `--retouche`, depuis le dossier courant ou `--app` (« /app »,
- * l'application dans le conteneur, par défaut). Garde : tests/unit/ci/ecrire-xmp-embarque.spec.ts.
+ * l'application dans le conteneur, par défaut). Garde : `__tests__/ecrire-xmp-embarque`.
  *
  * ⚠️ Réécrire un fichier change SON contenu donc, à terme, son `fileHash` et le `?v=` de toutes ses
  * URLs. Ce script ne touche pas la base : le recalcul des empreintes est une étape à part, à faire
