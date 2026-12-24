@@ -186,9 +186,10 @@ function horsExceptionIndicateurs(texte: string): string[] {
 }
 
 /**
- * SIXIÈME EXCEPTION : l'envoi des démentis (éteint par défaut). UN fichier, trois lectures, sous
- * leur forme ENTIÈRE, une fois chacune : le suivi du démenti, les saisies non confirmées, et les
- * présentations démenties. Ni nom, ni coordonnée, ni besoin, ni note.
+ * SIXIÈME EXCEPTION : l'envoi des démentis (éteint par défaut). UN fichier, quatre lectures, sous
+ * leur forme ENTIÈRE, une fois chacune : le suivi du démenti, les saisies non confirmées, les
+ * présentations démenties, et celles qui ne partiront pas (comptées pour l'alerte, rien n'en
+ * sort). Ni nom, ni coordonnée, ni besoin, ni note.
  */
 const FICHIER_DES_DEMENTIS = "src/server/crm-sync/reseau-dementi.ts";
 const LECTURES_DES_DEMENTIS = [
@@ -225,6 +226,10 @@ const LECTURES_DES_DEMENTIS = [
         contratSigneCle: { not: null },
       },
     },
+    select: { id: true, apporteurId: true, siren: true, apporteur: { select: { siren: true } } },
+  })`,
+  `.presentationEntreprise.findMany({
+    where: { id: { in: suspectes }, statut: "dementie" },
     select: { id: true, apporteurId: true, siren: true, apporteur: { select: { siren: true } } },
   })`,
 ];
@@ -599,7 +604,7 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
   });
 
-  it("l'exception des démentis : trois lectures, sous leur forme entière", () => {
+  it("l'exception des démentis : quatre lectures, sous leur forme entière", () => {
     const source = sansCommentaires(lire(FICHIER_DES_DEMENTIS));
     expect(lectureDuDossier().test(source)).toBe(true);
     expect(horsExceptionDementis(source)).toEqual([]);

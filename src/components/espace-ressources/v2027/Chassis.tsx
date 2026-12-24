@@ -66,7 +66,7 @@ export function Chassis({
         <FeuillePage2027 key={f} cle={f} />
       ))}
       <div className="esp">
-        <div className={`sh ${avecNav ? "sh-res" : "sh-jeton"}${large ? "large" : ""}`}>
+        <div className={`sh ${avecNav ? "sh-res" : "sh-jeton"} ${large ? "large" : ""}`}>
           <header className="hd">
             <div className="hd-in">
               {/* eslint-disable-next-line @next/next/no-img-element -- logo vectoriel de la marque, comme le pied v2027 */}

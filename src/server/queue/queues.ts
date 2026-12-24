@@ -39,6 +39,7 @@ import {
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_GSC_HORAIRE,
   PATTERN_SEO_GSC_IA_GENERATIVE,
+  PATTERN_SEO_EMAILS_GSC,
   PATTERN_SEO_APPARENCES,
   PATTERN_SEO_APPARENCES_QUOTIDIEN,
   PATTERN_SEO_ECHANTILLON_FAMILLES,
@@ -2270,6 +2271,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_GSC_IA_GENERATIVE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // O12 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_EMAILS_GSC_ENABLED`.
+      { tache: "emails-gsc", pattern: PATTERN_SEO_EMAILS_GSC, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

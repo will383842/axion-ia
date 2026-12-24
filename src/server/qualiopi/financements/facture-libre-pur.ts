@@ -309,3 +309,36 @@ export function htPourTtcAvoir(
     message: `Montant TTC impossible au taux de ${tauxLigneEffectifPercent} % : saisir ${euros(ttcCents - 1)} € ou ${euros(ttcCents + 1)} €.`,
   };
 }
+
+/** Taux essayés après le taux standard pour retrouver celui d'une facture sans lignes. */
+const TAUX_TVA_CONNUS = [20, 10, 5.5, 2.1] as const;
+
+/**
+ * Taux de TVA d'une facture SANS lignes (reprise d'historique : seuls HT et TVA sont connus).
+ * Premier taux (le standard d'abord) dont la TVA arrondie est à 1 centime au plus de la TVA
+ * facturée. TVA à zéro : 0 hors régime `assujetti`, refus sinon (TVA non renseignée).
+ */
+export function tauxDeFactureSansLignes(
+  montantHtCents: number,
+  montantTvaCents: number,
+  regime: RegimeTva,
+  tauxStandard: number,
+): { ok: true; tauxPercent: number } | { ok: false; message: string } {
+  if (montantTvaCents === 0) {
+    if (regime !== "assujetti") return { ok: true, tauxPercent: 0 };
+    return {
+      ok: false,
+      message:
+        "Avoir impossible : la TVA n'est pas renseignée sur la facture d'origine (reprise d'historique).",
+    };
+  }
+  const tauxPercent = [tauxStandard, ...TAUX_TVA_CONNUS].find(
+    (t) => Math.abs(Math.round((montantHtCents * t) / 100) - montantTvaCents) <= 1,
+  );
+  if (tauxPercent !== undefined) return { ok: true, tauxPercent };
+  return {
+    ok: false,
+    message:
+      "Avoir impossible : taux de TVA non déterminable à partir de la facture d'origine (sans lignes).",
+  };
+}

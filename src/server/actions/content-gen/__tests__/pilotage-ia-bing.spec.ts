@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   releve: vi.fn(async () => "releve"),
   sources: vi.fn(async () => "sources"),
+  panel: vi.fn(async () => "panel"),
 }));
 vi.mock("@/auth", () => ({
   auth: async () => ({ user: { id: "u", email: "a@b.c", role: "admin" } }),
@@ -16,6 +17,7 @@ vi.mock("@/server/seo-pilotage/lecture-unique/ia-bing", async (original) => ({
   lireBingSemaines: async () => null,
   lireIndexNowJours: async () => null,
   lireReleveBing: m.releve,
+  lirePanelIa: m.panel,
 }));
 vi.mock("@/server/seo-pilotage/sources-trafic/historique", () => ({ lireSourcesEcran: m.sources }));
 
@@ -37,5 +39,12 @@ describe("chargerIaBing", () => {
     vi.stubEnv("BING_RELEVE_ENABLED", "true");
     vi.stubEnv("SOURCES_TRAFIC_ENABLED", "true");
     expect(await chargerIaBing()).toMatchObject({ releveBing: "releve", sources: "sources" });
+  });
+  it("panel IA v2 : lu seulement si `PANEL_GEO_V2_ENABLED` est allumé", async () => {
+    vi.stubEnv("PANEL_GEO_V2_ENABLED", "");
+    expect(await chargerIaBing()).not.toHaveProperty("panelIa");
+    expect(m.panel).not.toHaveBeenCalled();
+    vi.stubEnv("PANEL_GEO_V2_ENABLED", "true");
+    expect(await chargerIaBing()).toMatchObject({ panelIa: "panel" });
   });
 });

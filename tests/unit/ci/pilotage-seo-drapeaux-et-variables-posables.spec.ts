@@ -61,6 +61,7 @@ const DRAPEAUX_WORKER = [
   "ACTUALITES_PART_PROPRE_ENABLED",
   "SEO_PAGES_TEMOINS_ENABLED",
   "SEO_GSC_IA_GENERATIVE_ENABLED",
+  "SEO_EMAILS_GSC_ENABLED",
   "SEO_SERIES_DATEES_ENABLED",
   "SEO_CONSERVATION_PURGE_ENABLED",
   "SEO_CONSERVATION_A_BLANC_ENABLED",
@@ -99,6 +100,7 @@ const DRAPEAUX_LES_DEUX = [
   "SUJETS_MOTCLE_PAR_TYPE_ENABLED",
   "SUJETS_MOTS_CLES_PROBLEMES_ENABLED",
   "SUJETS_VILLES_ORGANISATIONS_ENABLED",
+  "PANEL_GEO_V2_ENABLED",
 ];
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
 // Lisibles par coolify-lire-drapeaux.yml (les interrupteurs plus anciens n'y sont pas tous).

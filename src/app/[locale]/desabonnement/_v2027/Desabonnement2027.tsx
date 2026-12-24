@@ -67,7 +67,7 @@ export function Desabonnement2027({
       <section className="x-bloc">
         <div className="p27-in x-colonne">
           {bandeau ? (
-            <Statut2027 ton={bandeau.ok ? "ok" : "ko"} titre={bandeau.title} niveau={3}>
+            <Statut2027 ton={bandeau.ok ? "ok" : "ko"} titre={bandeau.title} niveau={2}>
               <p>{bandeau.desc}</p>
             </Statut2027>
           ) : null}
