@@ -52,15 +52,15 @@ export function TuilesArgent({
     ? ` · ${enRetard ? "en retard depuis le" : "à payer avant le"} ${dateCourte(plusAncienne)}`
     : "";
   // Même périmètre que l'encours (toutes les factures ouvertes) : une facture ouverte sans TTC, même trop
-  // payée, rend le total HT/TTC mêlé.
+  // payée, rend le total en partie reconstitué (HT + TVA).
   const ouvertes = factures.filter((f) => f.avoirDeId === null && estFactureOuverte(f.statut));
   const nbMelange = ouvertes.filter(resteMelangeHtTtc).length;
   const sansTtc = nbMelange > 0;
   const pluriel = nbMelange > 1 ? "s" : "";
   const tvaTexte = sansTtc
-    ? `TVA incluse sauf sur ${nbMelange} facture${pluriel} sans TTC`
+    ? `TVA incluse (TTC calculé sur ${nbMelange} facture${pluriel} : HT + TVA)`
     : "TVA incluse";
-  // Sans TTC sur une facture ouverte, le total mêle HT et TTC : on ne l'étiquette pas TTC.
+  // Sans TTC sur une facture ouverte, le total est reconstitué (HT + TVA) : on le signale à côté du montant.
   const somme = (c: number): string => (sansTtc ? montantTtcNonRenseigne(c) : montantTtc(c));
   const encoursPositif = encoursDuCents > 0;
   const duCents = dues.reduce((acc, f) => acc + resteDuNetCents(f), 0);

@@ -9,6 +9,7 @@ import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import {
   factureEteinteParAvoir,
   resteReclamableCents,
+  ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
 import { estFactureOuverte } from "@/server/qualiopi/financements/statuts-facture";
 
@@ -19,14 +20,21 @@ export interface FacturePourArgent {
   statut: string;
   avoirDeId: string | null;
   montantHtCents: number;
+  montantTvaCents: number | null;
   montantTtcCents: number | null;
   payments: { amountCents: number; status: string }[];
-  avoirs: { montantHtCents: number; montantTtcCents: number | null; statut: string }[];
+  avoirs: {
+    montantHtCents: number;
+    montantTvaCents: number | null;
+    montantTtcCents: number | null;
+    statut: string;
+  }[];
 }
 
 /**
- * Le reste dû de la facture mêle HT et TTC : son TTC est NULL, ou un avoir non annulé qui la corrige n'a pas
- * de TTC (`resteDuNetCents` replie alors sur le HT). Un tel montant ne s'étiquette jamais TTC.
+ * Le reste dû de la facture repose sur un TTC absent en base : le sien, ou celui d'un avoir non annulé qui la
+ * corrige (`resteDuNetCents` le reconstitue en HT + TVA). Un tel montant garde la mention « TTC non renseigné ».
+ * Malgré le nom de la fonction, le chiffre ne mêle pas HT et TTC.
  */
 export function resteMelangeHtTtc(
   f: Pick<FacturePourArgent, "montantTtcCents" | "avoirs">,
@@ -45,9 +53,9 @@ export function estFactureEmise(statut: string): boolean {
 export interface DejaFacture {
   /** Somme HT des factures émises non annulées, avoirs non annulés déduits. */
   htCents: number;
-  /** Même somme en TTC (repli HT pour une facture sans TTC, voir `nbSansTtc`). */
+  /** Même somme en TTC (HT + TVA pour une facture sans TTC, voir `nbSansTtc`). */
   ttcCents: number;
-  /** Nombre de factures (ou avoirs) émises dont le TTC est NULL : leur HT a servi de repli. */
+  /** Nombre de factures (ou avoirs) émises dont le TTC est NULL : HT + TVA a servi de repli. */
   nbSansTtc: number;
 }
 
@@ -57,21 +65,21 @@ export interface DejaFacture {
  */
 export function dejaFactureCents(factures: readonly FacturePourArgent[]): DejaFacture {
   let htCents = 0;
-  let ttcCents = 0;
+  let totalTtcCents = 0;
   let nbSansTtc = 0;
   for (const f of factures) {
     if (f.avoirDeId !== null || !estFactureEmise(f.statut)) continue;
     htCents += f.montantHtCents;
-    ttcCents += f.montantTtcCents ?? f.montantHtCents;
+    totalTtcCents += ttcCents(f);
     if (f.montantTtcCents === null) nbSansTtc += 1;
     for (const a of f.avoirs) {
       if (!estFactureEmise(a.statut)) continue;
       htCents += a.montantHtCents;
-      ttcCents += a.montantTtcCents ?? a.montantHtCents;
+      totalTtcCents += ttcCents(a);
       if (a.montantTtcCents === null) nbSansTtc += 1;
     }
   }
-  return { htCents, ttcCents, nbSansTtc };
+  return { htCents, ttcCents: totalTtcCents, nbSansTtc };
 }
 
 /** Total HT déjà facturé (raccourci de `dejaFactureCents`). */
@@ -130,7 +138,7 @@ export function montantHt(cents: number): string {
   return `${montantEnEuros(cents)}\u00a0€\u00a0HT`; // price-exempt
 }
 
-/** Montant dont on ignore s'il est HT ou TTC (facture sans TTC en base) : ni l'un ni l'autre n'est affiché. */
+/** Montant reconstitué en HT + TVA (TTC absent en base) : signalé comme tel, sans suffixe HT ni TTC. */
 export function montantTtcNonRenseigne(cents: number): string {
   return `${montantEnEuros(cents)}\u00a0€ (TTC non renseigné)`; // price-exempt
 }

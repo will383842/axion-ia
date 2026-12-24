@@ -727,6 +727,22 @@ describe("handleFacturesRetard — échéances manquantes (via formationCronsHan
     },
   });
 
+  it("TTC non renseigné : la relance proposée réclame HT + TVA", async () => {
+    mockPrisma.factureFormation.findMany.mockResolvedValue([
+      {
+        ...factureEchue(false),
+        montantHtCents: 100_000,
+        montantTvaCents: 20_000,
+        montantTtcCents: null,
+      },
+    ]);
+
+    await lancer();
+
+    const data = mockPrisma.relanceProposee.create.mock.calls[0]?.[0]?.data;
+    expect(String(data?.suggestion)).toContain("1200.00 € TTC");
+  });
+
   it("🔴 M7 — en SUBROGATION, la relance vise l'OPCO et le DIT", async () => {
     // Défaut mesuré en dev le 2026-08-26 : même facture, même palier, aucune
     // mention du financeur. En subrogation, l'OPCO règle l'organisme

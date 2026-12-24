@@ -20,6 +20,7 @@
  * Service PUR de toute garde ou journal : appelé par l'encaissement.
  */
 
+import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import { prisma } from "@/lib/prisma";
 import { documentPdfKey } from "@/lib/r2-storage";
@@ -98,7 +99,7 @@ export async function preparerTransmissionRemboursementOpco(
         ? cleSalutation({ ...f.client, clientNom: f.client.raisonSociale ?? "" })
         : {}),
       numero: f.numero,
-      montantLabel: `${eur(f.montantTtcCents ?? f.montantHtCents)} TTC`,
+      montantLabel: `${eur(ttcCents(f))} TTC`,
       ...(f.paidAt !== null ? { payeeLe: dateFr(f.paidAt) } : {}),
       opcoNom: f.opcoNom,
       ...(f.session?.titre ? { intituleFormation: f.session.titre } : {}),

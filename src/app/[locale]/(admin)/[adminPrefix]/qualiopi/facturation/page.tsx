@@ -179,115 +179,131 @@ export default async function FacturationHubPage({
     });
     where.id = { notIn: candidates.filter((f) => resteReclamableCents(f) <= 0).map((f) => f.id) };
   }
+  // Périmètre du CA émis, partagé par les deux agrégats de la tuile « Émis (TTC) ».
+  // ⚠️ VOLONTAIREMENT différent du SSOT `STATUTS_FACTURE_OUVERTE` : ce KPI
+  // est le CA ÉMIS, qui inclut `payee`. Une facture réglée reste du chiffre
+  // d'affaires émis ; elle n'est simplement plus une créance. Ne pas
+  // « harmoniser » ce filtre — il répond à une autre question.
+  // QNC L02 — une facture d'ESSAI reste listée (son numéro `-ESSAI-` la
+  // marque) mais ne compte dans aucun indicateur d'argent.
+  const whereEmis: Prisma.FactureFormationWhereInput = {
+    ...FACTURE_HORS_ESSAI,
+    statut: { in: ["emise", "partiellement_payee", "en_retard", "payee"] },
+  };
   // Délai demandé par le client : même liste que le compteur du menu (lecture en erreur = aucun délai).
   const devisEnDelai = await idsDevisEnDelaiClient(prisma, now).catch(() => [] as string[]);
-  const [factures, total, aggEmis, aggEncaisse, ouvertes, relances, dossiersEnCours, clients] =
-    await Promise.all([
-      prisma.factureFormation.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
-        skip: (page - 1) * PAGE_SIZE,
-        take: PAGE_SIZE,
-        select: {
-          id: true,
-          numero: true,
-          activite: true,
-          statut: true,
-          destinataireNom: true,
-          refClient: true,
-          montantHtCents: true,
-          montantTtcCents: true,
-          montantTvaCents: true,
-          emiseAt: true,
-          echeanceAt: true,
-          avoirDeId: true,
-          regimeTva: true,
-          destinataire: true,
-          client: { select: { estPublic: true, type: true, adressePaysCode: true } },
-          // Action rapide « Encaisser » : le reste dû NET se calcule par ligne
-          // avec la MÊME formule que la balance âgée ci-dessous (TTC ?? HT
-          // + avoirs négatifs − encaissements succeeded). Volume PAGE_SIZE=25,
-          // extension a minima du select existant.
-          payments: { where: { status: "succeeded" }, select: { amountCents: true } },
-          avoirs: {
-            where: { statut: { not: "annulee" } },
-            select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
-          },
+  const [
+    factures,
+    total,
+    aggEmis,
+    aggEmisSansTtc,
+    aggEncaisse,
+    ouvertes,
+    relances,
+    dossiersEnCours,
+    clients,
+  ] = await Promise.all([
+    prisma.factureFormation.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      select: {
+        id: true,
+        numero: true,
+        activite: true,
+        statut: true,
+        destinataireNom: true,
+        refClient: true,
+        montantHtCents: true,
+        montantTtcCents: true,
+        montantTvaCents: true,
+        emiseAt: true,
+        echeanceAt: true,
+        avoirDeId: true,
+        regimeTva: true,
+        destinataire: true,
+        client: { select: { estPublic: true, type: true, adressePaysCode: true } },
+        // Action rapide « Encaisser » : le reste dû NET se calcule par ligne
+        // avec la MÊME formule que la balance âgée ci-dessous (TTC, ou HT + TVA,
+        // + avoirs négatifs − encaissements succeeded). Volume PAGE_SIZE=25,
+        // extension a minima du select existant.
+        payments: { where: { status: "succeeded" }, select: { amountCents: true } },
+        avoirs: {
+          where: { statut: { not: "annulee" } },
+          select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
         },
-      }),
-      prisma.factureFormation.count({ where }),
-      prisma.factureFormation.aggregate({
-        // ⚠️ VOLONTAIREMENT différent du SSOT `STATUTS_FACTURE_OUVERTE` : ce KPI
-        // est le CA ÉMIS, qui inclut `payee`. Une facture réglée reste du chiffre
-        // d'affaires émis ; elle n'est simplement plus une créance. Ne pas
-        // « harmoniser » ce filtre — il répond à une autre question.
-        // QNC L02 — une facture d'ESSAI reste listée (son numéro `-ESSAI-` la
-        // marque) mais ne compte dans aucun indicateur d'argent.
-        where: {
-          ...FACTURE_HORS_ESSAI,
-          statut: { in: ["emise", "partiellement_payee", "en_retard", "payee"] },
-        },
-        _sum: { montantTtcCents: true },
-      }),
-      prisma.payment.aggregate({
-        where: {
-          factureFormationId: { not: null },
-          factureFormation: { is: FACTURE_HORS_ESSAI },
-          status: "succeeded",
-        },
-        _sum: { amountCents: true },
-      }),
-      // Balance âgée + retards : factures ouvertes avec paiements et avoirs —
-      // tout est compté en RESTE DÛ NET (revue M3/M4 : une créance éteinte par
-      // avoir ou trop-perçu ne pèse plus rien). Volume TPE, calcul serveur.
-      prisma.factureFormation.findMany({
-        where: {
-          ...FACTURE_HORS_ESSAI,
-          statut: { in: [...STATUTS_FACTURE_OUVERTE] },
-          avoirDeId: null,
-        },
-        select: { statut: true, echeanceAt: true, ...SELECT_RESTE },
-      }),
-      prisma.relanceProposee.findMany({
-        // À traiter = jamais traitées + reportées dont l'échéance de report est
-        // passée (revue M2 : une relance reportée doit REVENIR, jamais disparaître).
-        // Une relance de DEVIS n'est gardée que si le devis attend encore une réponse
-        // (filtre partagé avec la pastille du menu).
-        where: relancesAtraiterWhere(now, devisEnDelai),
-        orderBy: { createdAt: "asc" },
-        take: 20,
-        select: {
-          id: true,
-          type: true,
-          palier: true,
-          suggestion: true,
-          factureFormationId: true,
-          factureFormation: { select: { numero: true } },
-          devisId: true,
-          devis: { select: { numero: true } },
-        },
-      }),
-      prisma.dossierFinancement.findMany({
-        where: { statut: { not: "clos" } },
-        orderBy: { updatedAt: "desc" },
-        take: 10,
-        select: {
-          id: true,
-          type: true,
-          statut: true,
-          financeurNom: true,
-          numeroDossierExterne: true,
-          depotFaitLe: true,
-          accordEcritLe: true,
-          montantDemandeCents: true,
-          montantAccordeCents: true,
-          subrogation: true,
-          client: { select: { raisonSociale: true } },
-          payeurs: { select: { id: true } },
-        },
-      }),
-      listClients(),
-    ]);
+      },
+    }),
+    prisma.factureFormation.count({ where }),
+    prisma.factureFormation.aggregate({
+      where: whereEmis,
+      _sum: { montantTtcCents: true },
+    }),
+    // `_sum` ignore les TTC NULL : ces factures comptent HT + TVA, à part.
+    prisma.factureFormation.aggregate({
+      where: { ...whereEmis, montantTtcCents: null },
+      _sum: { montantHtCents: true, montantTvaCents: true },
+    }),
+    prisma.payment.aggregate({
+      where: {
+        factureFormationId: { not: null },
+        factureFormation: { is: FACTURE_HORS_ESSAI },
+        status: "succeeded",
+      },
+      _sum: { amountCents: true },
+    }),
+    // Balance âgée + retards : factures ouvertes avec paiements et avoirs —
+    // tout est compté en RESTE DÛ NET (revue M3/M4 : une créance éteinte par
+    // avoir ou trop-perçu ne pèse plus rien). Volume TPE, calcul serveur.
+    prisma.factureFormation.findMany({
+      where: {
+        ...FACTURE_HORS_ESSAI,
+        statut: { in: [...STATUTS_FACTURE_OUVERTE] },
+        avoirDeId: null,
+      },
+      select: { statut: true, echeanceAt: true, ...SELECT_RESTE },
+    }),
+    prisma.relanceProposee.findMany({
+      // À traiter = jamais traitées + reportées dont l'échéance de report est
+      // passée (revue M2 : une relance reportée doit REVENIR, jamais disparaître).
+      // Une relance de DEVIS n'est gardée que si le devis attend encore une réponse
+      // (filtre partagé avec la pastille du menu).
+      where: relancesAtraiterWhere(now, devisEnDelai),
+      orderBy: { createdAt: "asc" },
+      take: 20,
+      select: {
+        id: true,
+        type: true,
+        palier: true,
+        suggestion: true,
+        factureFormationId: true,
+        factureFormation: { select: { numero: true } },
+        devisId: true,
+        devis: { select: { numero: true } },
+      },
+    }),
+    prisma.dossierFinancement.findMany({
+      where: { statut: { not: "clos" } },
+      orderBy: { updatedAt: "desc" },
+      take: 10,
+      select: {
+        id: true,
+        type: true,
+        statut: true,
+        financeurNom: true,
+        numeroDossierExterne: true,
+        depotFaitLe: true,
+        accordEcritLe: true,
+        montantDemandeCents: true,
+        montantAccordeCents: true,
+        subrogation: true,
+        client: { select: { raisonSociale: true } },
+        payeurs: { select: { id: true } },
+      },
+    }),
+    listClients(),
+  ]);
 
   // Buckets d'ancienneté des créances ouvertes (0-30 / 31-60 / 60+ jours),
   // en RESTE DÛ NET (TTC + avoirs négatifs − encaissements), éteintes exclues.
@@ -317,7 +333,15 @@ export default async function FacturationHubPage({
   const tonAlerte = (cents: number): TuileFacturation["ton"] =>
     cents > 0 ? "destructive" : "success";
   const kpis: TuileFacturation[] = [
-    { label: "Émis (TTC)", value: fmtEur(aggEmis._sum.montantTtcCents ?? 0), ton: "info" },
+    {
+      label: "Émis (TTC)",
+      value: fmtEur(
+        (aggEmis._sum.montantTtcCents ?? 0) +
+          (aggEmisSansTtc._sum.montantHtCents ?? 0) +
+          (aggEmisSansTtc._sum.montantTvaCents ?? 0),
+      ),
+      ton: "info",
+    },
     { label: "Encaissé", value: fmtEur(aggEncaisse._sum.amountCents ?? 0), ton: "success" },
     {
       label: `En retard (${retardCount})`,

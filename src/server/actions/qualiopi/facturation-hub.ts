@@ -67,6 +67,7 @@ import {
   factureEteinteParAvoir,
   factureEteinteSansPaiement,
   SELECT_FACTURE_LIEE_DEVIS,
+  ttcCents,
 } from "@/server/qualiopi/financements/facture-vivante";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
@@ -1262,6 +1263,7 @@ export async function envoyerRelanceAction(
     statut: facture.statut,
     avoirDeId: facture.avoirDeId,
     montantHtCents: facture.montantHtCents,
+    montantTvaCents: facture.montantTvaCents,
     montantTtcCents: facture.montantTtcCents,
     payments: facture.payments,
     avoirs: facture.avoirs,
@@ -1630,7 +1632,7 @@ export async function exporterFecAction(
       clientNom: f.destinataireNom,
       montantHtCents: f.montantHtCents,
       montantTvaCents: f.montantTvaCents,
-      montantTtcCents: f.montantTtcCents ?? f.montantHtCents,
+      montantTtcCents: ttcCents(f),
     })),
     paiements
       .filter((p) => p.factureFormation !== null && p.paidAt !== null)

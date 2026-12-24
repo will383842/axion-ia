@@ -4,8 +4,8 @@
  * `analyserReleveAction` parse un export CSV Finom (module pur
  * `financements/rapprochement.ts`), charge les factures OUVERTES (émise /
  * partiellement payée / en retard, hors avoirs) avec leur reste dû NET — MÊME
- * formule que le hub facturation (TTC ?? HT + avoirs négatifs − encaissements
- * succeeded) — puis retourne les suggestions de rapprochement.
+ * formule que le hub facturation (TTC, ou HT + TVA, + avoirs négatifs −
+ * encaissements succeeded ; 0 si éteinte par avoir) — puis retourne les suggestions de rapprochement.
  *
  * AUCUNE écriture ici : l'encaissement effectif passe par
  * `enregistrerPaiementFactureAction` (facturation-hub.ts), appelée par le
@@ -18,6 +18,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite } from "@/server/actions/qualiopi/_guards";
+import { resteReclamableCents } from "@/server/qualiopi/financements/facture-vivante";
 import { STATUTS_FACTURE_OUVERTE } from "@/server/qualiopi/financements/statuts-facture";
 import {
   parseFinomStatement,
@@ -96,30 +97,24 @@ export async function analyserReleveAction(
         destinataireNom: true,
         montantTtcCents: true,
         montantHtCents: true,
+        montantTvaCents: true,
         client: { select: { raisonSociale: true } },
         payments: { where: { status: "succeeded" }, select: { amountCents: true } },
         avoirs: {
           where: { statut: { not: "annulee" } },
-          select: { montantTtcCents: true, montantHtCents: true },
+          select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
         },
       },
     });
 
     const pourMatch = facturesOuvertes
-      .map((f) => {
-        const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
-        const avoirsTtc = f.avoirs.reduce(
-          (acc, a) => acc + (a.montantTtcCents ?? a.montantHtCents),
-          0,
-        );
-        return {
-          id: f.id,
-          numero: f.numero,
-          destinataireNom: f.destinataireNom,
-          clientNom: f.client?.raisonSociale ?? null,
-          resteDuCents: (f.montantTtcCents ?? f.montantHtCents) + avoirsTtc - encaisse,
-        };
-      })
+      .map((f) => ({
+        id: f.id,
+        numero: f.numero,
+        destinataireNom: f.destinataireNom,
+        clientNom: f.client?.raisonSociale ?? null,
+        resteDuCents: resteReclamableCents(f),
+      }))
       // Une créance déjà éteinte (avoir, trop-perçu) n'attend aucun crédit.
       .filter((f) => f.resteDuCents > 0);
 
