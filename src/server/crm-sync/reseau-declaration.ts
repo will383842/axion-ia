@@ -385,6 +385,9 @@ async function reserver(pret: Pret): Promise<boolean> {
       essais: { increment: 1 },
       // Une ancienne anomalie corrigée ne doit pas rester affichée.
       resultat: null,
+      // Le refus ne vaut plus dès qu'un nouvel essai part : si sa réponse se perd, le CRM a pu
+      // enregistrer, et le démenti doit pouvoir partir. Un nouveau 422 ou 409 le repose.
+      refuseLe: null,
     },
   });
   return count === 1;
