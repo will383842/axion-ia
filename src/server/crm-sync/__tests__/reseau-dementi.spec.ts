@@ -353,6 +353,45 @@ describe("l'envoi", () => {
   });
 });
 
+describe("attente avant un nouvel essai", () => {
+  it("503 sur une ligne inconnue : le code et l'attente sont gardés, l'alerte porte le 503", async () => {
+    cas(1);
+    fetchMock.mockImplementationOnce(async () => inconnue());
+    await passage();
+    fetchMock.mockImplementationOnce(async () => statut(503));
+    expect((await passage(JOUR + 1)).arret).toBe("503");
+    expect(ligne()).toMatchObject({ dernierCode: "declaration_inconnue", refuseLe: null });
+    expect(h.alerte).toHaveBeenLastCalledWith(
+      expect.objectContaining({ nature: "dementis_canal", detail: "503" }),
+    );
+    await passage(JOUR + HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("200 inattendu : renvoyé après 24 h seulement, sans expiration à 14 jours", async () => {
+    cas(1);
+    fetchMock.mockImplementation(async () => ok("autre"));
+    await passage();
+    await passage(JOUR - MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect((await passage(JOUR)).inattendus).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(await passage(20 * JOUR)).toMatchObject({ envoyes: 1, expires: 0 });
+    expect(ligne()["refuseLe"]).toBeNull();
+  });
+
+  it("503 sur une ligne inattendue : le code est gardé", async () => {
+    cas(1);
+    fetchMock.mockImplementationOnce(async () => ok("autre"));
+    await passage();
+    fetchMock.mockImplementationOnce(async () => statut(503));
+    expect((await passage(JOUR)).arret).toBe("503");
+    expect(ligne()["dernierCode"]).toBe("200_inattendu");
+    await passage(JOUR + HEURE);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("qui ne part pas", () => {
   async function rien() {
     const bilan = await passage();
@@ -481,6 +520,15 @@ describe("plafond, budget, base, journaux", () => {
       return h.etat.dementis.map((d) => ({ ...d }));
     });
     expect((await passage()).envoyes).toBe(1);
+  });
+
+  it("plus de 500 lignes candidates : la pagination les lit toutes", async () => {
+    const enAttente = { dernierCode: "declaration_inconnue", emisLe: T0, dernierEssaiLe: T0 };
+    for (let n = 1; n <= 500; n += 1) cas(n, { dementi: enAttente });
+    cas(501, { dementi: { confirmeLe: null } });
+    cas(502);
+    expect(await passage(HEURE)).toMatchObject({ envoyes: 1, anomalies: 1 });
+    expect(envoyees()).toEqual([ref(502)]);
   });
 
   it.each(["P2021", "P2022"])("%s : sortie propre, sans alerte", async (code) => {

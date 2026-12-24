@@ -35,6 +35,45 @@ const CHEMIN = /reseau-apporteur-synchro/;
 const CHEMIN_DECLARATION = /reseau-apporteur-declaration/;
 const CHEMIN_INDICATEURS = /reseau-apporteur-indicateurs/;
 const CHEMIN_DEMENTI = /reseau-apporteur-dementi/;
+/** Les colonnes de suivi d'un démenti que l'émetteur peut écrire ; jamais celles de la saisie. */
+const SUIVI_DEMENTI = new Set([
+  "emisLe",
+  "dernierEssaiLe",
+  "essais",
+  "dernierCode",
+  "resultat",
+  "acquitteLe",
+  "refuseLe",
+]);
+/** Corps des objets littéraux ouverts par `ouverture`, accolades appariées. */
+function blocs(code: string, ouverture: RegExp): string[] {
+  return [...code.matchAll(ouverture)].map((m) => {
+    const debut = m.index + m[0].length;
+    let fin = debut;
+    for (let profondeur = 1; profondeur > 0 && fin < code.length; fin += 1) {
+      if (code[fin] === "{") profondeur += 1;
+      else if (code[fin] === "}") profondeur -= 1;
+    }
+    return code.slice(debut, fin - 1);
+  });
+}
+/**
+ * Clés écrites par l'émetteur des démentis : les `data` de ses `updateMany`, ce qu'il passe à
+ * `noter`, et les objets étalés dedans. Un étalement de variable rend `...` : illisible, donc refusé.
+ */
+function colonnesEcrites(code: string): string[] {
+  const corps = [
+    ...blocs(code, /\bdata\s*:\s*\{/g),
+    ...blocs(code, /\bnoter\(\s*[\w.]+\s*,\s*\{/g),
+  ];
+  // Clés : `nom:` ou nom abrégé, en tête d'objet ou après une virgule.
+  return corps.flatMap((c) => [
+    ...[...`{${c}}`.matchAll(/[{,]\s*["']?(\w+)["']?\s*(?=[:,}])/g)]
+      .map((m) => m[1]!)
+      .filter((cle) => cle !== "increment"),
+    ...(/\.\.\.\s*[A-Za-z_]/.test(c) ? ["..."] : []),
+  ]);
+}
 const DEMENTI_IMPORTE = importe("corps-dementi(?:\\.[jt]s)?");
 const PHOTO_IMPORTEE = importe("instantane-apporteur(?:\\.[jt]s)?");
 const CONTENU_IMPORTE = importe("instantane-declaration(?:\\.[jt]s)?");
@@ -235,6 +274,24 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     const ecritures = [...code.matchAll(ECRITURE)].map((m) => m[0].replace(/\s+/g, ""));
     expect(ecritures.length).toBeGreaterThan(0);
     expect([...new Set(ecritures)]).toEqual([".crmReseauDementi.updateMany("]);
+    // Et seulement les colonnes de suivi : jamais celles de la saisie.
+    const colonnes = new Set(colonnesEcrites(code));
+    expect([...colonnes].sort()).toEqual([...SUIVI_DEMENTI].sort());
+    // Toute écriture passe par un objet littéral (`data` de `noter` compris, une seule fois).
+    expect(code.match(/\bdata\b(?!\s*:\s*\{)/g)).toHaveLength(2);
+    expect(code.match(/\bnoter\((?!\s*[\w.]+\s*,\s*\{)/g)).toHaveLength(1);
+    // Témoins.
+    for (const faute of [
+      "prisma.x.updateMany({ where: {}, data: { confirmeLe: maintenant } })",
+      'noter(pret.id, { resultat: "x", dementiPar: auteur })',
+      "noter(id, { ...(expire ? { saisiLe } : {}) })",
+      'noter(id, { "confirmeLe": null })',
+      "noter(id, { ...saisie })",
+    ])
+      expect(
+        colonnesEcrites(faute).filter((c) => !SUIVI_DEMENTI.has(c)),
+        faute,
+      ).not.toEqual([]);
   });
 
   it("les oppositions ne sont lues que sous une forme exacte", () => {
