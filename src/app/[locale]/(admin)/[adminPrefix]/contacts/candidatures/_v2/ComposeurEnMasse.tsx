@@ -329,7 +329,7 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
           <span className="admin-label">Aperçu</span>
           {apercu?.ok && apercu.apercu ? (
             <>
-              <p role="status">
+              <p aria-live="polite">
                 <strong>
                   {apercu.nombre} personne{apercu.nombre > 1 ? "s" : ""}
                 </strong>{" "}
@@ -358,7 +358,7 @@ export function ComposeurEnMasse({ modeles, plafond }: Props): React.ReactElemen
               />
             </>
           ) : (
-            <p className="admin-meta-small" role="status">
+            <p className="admin-meta-small" aria-live="polite">
               {!apercuPossible
                 ? "Cochez des candidatures et rédigez le message pour voir l’aperçu."
                 : apercu
