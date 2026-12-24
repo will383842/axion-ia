@@ -12,6 +12,8 @@ const d = vi.hoisted(() => ({
   rendre: vi.fn(),
   ligne: vi.fn(),
   updateMany: vi.fn(),
+  rendu: vi.fn(),
+  pj: vi.fn(),
 }));
 
 vi.mock("bullmq", async () => {
@@ -34,7 +36,8 @@ vi.mock("bullmq", async () => {
   };
 });
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
-vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn() }));
+// Fonction nue : `restoreAllMocks` effacerait la valeur rendue par un `vi.fn`.
+vi.mock("@/lib/telegram", () => ({ sendTelegram: async () => {} }));
 vi.mock("../../connection", () => ({ getBullConnectionOrThrow: () => ({ host: "doublure" }) }));
 vi.mock("../../lib/sentry-worker", () => ({
   captureWorkerError: (...a: unknown[]) => d.capture(...a),
@@ -44,7 +47,7 @@ vi.mock("@/lib/email/client", () => ({
   verifyTransport: vi.fn().mockResolvedValue({ ok: true }),
 }));
 vi.mock("@/lib/email/templates", () => ({
-  renderEmailTemplate: async () => ({ subject: "s", html: "<p>h</p>", text: "t" }),
+  renderEmailTemplate: (...a: unknown[]) => d.rendu(...a),
   estGabaritConnu: () => true,
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: vi.fn(), isDecryptedEmailUsable: vi.fn() }));
@@ -53,9 +56,16 @@ vi.mock("@/lib/prisma", () => ({
     emailOpposition: { findFirst: async () => null, findUnique: async () => null },
     emailLog: { findFirst: async () => null },
     documentSignatureToken: { updateMany: (...a: unknown[]) => d.updateMany(...a) },
+    $transaction: async (f: (t: unknown) => Promise<unknown>) =>
+      f({ documentSignatureToken: { updateMany: (...a: unknown[]) => d.updateMany(...a) } }),
   },
 }));
-vi.mock("@/lib/r2-storage", () => ({ isR2Configured: () => false, getObjectBufferR2: vi.fn() }));
+// Adresse non locale : la garde du lien au rendu est active.
+vi.mock("@/lib/site-url", () => ({ SITE_URL: "https://axion-ia.com" }));
+vi.mock("@/lib/r2-storage", () => ({
+  isR2Configured: () => true,
+  getObjectBufferR2: (...a: unknown[]) => d.pj(...a),
+}));
 vi.mock("@/server/email/email-log", () => ({
   cloturerJournal: (...a: unknown[]) => d.cloturer(...a),
   noterTentativeEchouee: (...a: unknown[]) => d.noter(...a),
@@ -136,6 +146,8 @@ beforeEach(() => {
   d.rendre.mockResolvedValue(true);
   d.ligne.mockResolvedValue(jeton());
   d.updateMany.mockResolvedValue({ count: 1 });
+  d.rendu.mockResolvedValue({ subject: "s", html: "<p>h</p>", text: "t" });
+  d.pj.mockRejectedValue(new Error("NoSuchKey"));
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -272,6 +284,77 @@ describe("W1-S5 — départ", () => {
   it("T6c — lien vivant : l'e-mail part", async () => {
     await processeur()(job("devis-envoi", { signatureUrl: LIEN }));
     expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("W1-S5 — échec certain avant toute transmission", () => {
+  const PJ = [{ filename: "devis.pdf", r2Key: "devis/x.pdf" }];
+  const avecPj = (j: ReturnType<typeof job>) => ({ ...j, data: { ...j.data, attachments: PJ } });
+
+  /** Processeur puis `failed` sur la MÊME instance, comme BullMQ. */
+  async function jouer(j: Record<string, unknown>, final = true): Promise<Error> {
+    const erreur = await processeur()(j).then(
+      () => {
+        throw new Error("l'essai aurait dû échouer");
+      },
+      (e: Error) => e,
+    );
+    if (final) j["finishedOn"] = 1;
+    d.on.get("failed")!(j, erreur);
+    await new Promise((r) => setTimeout(r, 0));
+    return erreur;
+  }
+
+  const retireEtRendu = () => {
+    expect(d.sendEmail).not.toHaveBeenCalled();
+    expect(d.rendre).toHaveBeenCalledTimes(1);
+  };
+
+  it("PDF introuvable, dernier essai : le lien est retiré, le précédent rendu", async () => {
+    const e = await jouer(avecPj(job("devis-envoi", { signatureUrl: LIEN })));
+    expect(e.message).toContain("PJ introuvable");
+    retireEtRendu();
+  });
+
+  it("erreur de rendu, dernier essai : retiré", async () => {
+    d.rendu.mockRejectedValue(new Error("rendu impossible"));
+    await jouer(job("devis-envoi", { signatureUrl: LIEN }));
+    retireEtRendu();
+  });
+
+  it("lien refusé au rendu : retiré", async () => {
+    const autre = "https://autre.exemple.test/fr/portail/signer/SECRETJETON.ABC";
+    const e = await jouer(job("devis-envoi", { signatureUrl: autre }));
+    expect(e.name).toBe("UnrecoverableError");
+    expect(d.ligne).toHaveBeenCalledWith(autre);
+    retireEtRendu();
+  });
+
+  it("base illisible au dernier essai : retiré", async () => {
+    d.ligne.mockRejectedValueOnce(new Error("base muette"));
+    await jouer(job("devis-envoi", { signatureUrl: LIEN }));
+    retireEtRendu();
+  });
+
+  it("essai non final : rien n'est retiré", async () => {
+    await jouer({ ...avecPj(job("devis-envoi", { signatureUrl: LIEN })), attemptsMade: 0 }, false);
+    expect(d.rendre).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("après un blocage (un essai précédent a pu transmettre) : le lien reste", async () => {
+    await jouer({ ...avecPj(job("devis-envoi", { signatureUrl: LIEN })), stalledCounter: 1 });
+    expect(d.rendre).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("transmission tentée, issue inconnue : le lien reste valable", async () => {
+    d.sendEmail.mockRejectedValue(new Error("Timeout"));
+    const e = await jouer(job("devis-envoi", { signatureUrl: LIEN }));
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(e.name).toBe("UnrecoverableError");
+    expect(d.rendre).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
   });
 });
 

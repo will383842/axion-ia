@@ -20,6 +20,8 @@ type Ligne = {
 const db = vi.hoisted(() => ({
   lignes: [] as unknown[],
   signees: 0,
+  // Joué une fois, entre la lecture des candidats et l'échange (accès concurrent).
+  avantEchange: null as null | (() => void),
 }));
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
@@ -99,7 +101,13 @@ vi.mock("@/lib/prisma", () => {
       documentSignatureToken: api(lignes, (v) => {
         db.lignes = v;
       }),
-      documentSignature: { count: async () => db.signees },
+      documentSignature: {
+        count: async () => {
+          db.avantEchange?.();
+          db.avantEchange = null;
+          return db.signees;
+        },
+      },
       documentGenere: {
         findUnique: async () => ({
           id: "doc",
@@ -162,6 +170,7 @@ function jeton(j: string, createdAt: Date, o: Partial<Ligne> = {}): Ligne {
 beforeEach(() => {
   db.lignes = [jeton("L1", t1, { revokedAt: t2, revokedMotif: MOTIF_REMPLACE }), jeton("L2", t2)];
   db.signees = 0;
+  db.avantEchange = null;
 });
 
 describe("un lien jamais parti ne redevient pas valable", () => {
@@ -204,5 +213,51 @@ describe("relance après un e-mail non parti", () => {
     get("L2").revokedMotif = "Erreur de destinataire";
     get("L2").revokedById = "admin";
     expect(await relancer()).toBe("Lien révoqué par l'administrateur.");
+  });
+});
+
+const t0 = new Date(t1.getTime() - H);
+const vivants = () => (db.lignes as Ligne[]).filter((l) => l.revokedAt === null).map((l) => l.id);
+// La base simulée s'arrête après la garde : seule la garde est jugée ici.
+const relanceSuivante = () =>
+  emettreLienSignatureSystem("doc", "client").then(
+    (r) => ("error" in r ? r.error : ""),
+    () => "garde franchie",
+  );
+
+describe("deux envois croisés : le lien déjà reçu (L0) est rendu", () => {
+  beforeEach(() => {
+    db.lignes = [
+      jeton("L0", t0, { revokedAt: t1, revokedMotif: MOTIF_REMPLACE }),
+      jeton("L1", t1, { revokedAt: t2, revokedMotif: MOTIF_REMPLACE }),
+      jeton("L2", t2),
+    ];
+  });
+
+  it.each([
+    ["A puis B, échec final de A", [revoquerLiensNonPartis, "L1"], [revoquerLiensNonPartis, "L2"]],
+    [
+      "A puis B, refus au départ de A",
+      [ecarterLiensRemplaces, "L1"],
+      [revoquerLiensNonPartis, "L2"],
+    ],
+    ["B puis A, échec final de A", [revoquerLiensNonPartis, "L2"], [revoquerLiensNonPartis, "L1"]],
+  ] as const)("%s : seul L0 est vivant, la relance suivante passe", async (_nom, un, deux) => {
+    await un[0](lien(un[1]));
+    await deux[0](lien(deux[1]));
+    expect(vivants()).toEqual(["L0"]);
+    expect(await relanceSuivante()).toBe("garde franchie");
+  });
+
+  it("L1 remplacé pendant son retrait : il n'est plus candidat, L0 est rendu ensuite", async () => {
+    db.lignes = [jeton("L0", t0, { revokedAt: t1, revokedMotif: MOTIF_REMPLACE }), jeton("L1", t1)];
+    db.avantEchange = () => {
+      Object.assign(get("L1"), { revokedAt: t2, revokedMotif: MOTIF_REMPLACE });
+      (db.lignes as Ligne[]).push(jeton("L2", t2));
+    };
+    await revoquerLiensNonPartis(lien("L1"));
+    expect(get("L1").revokedMotif).toBe(MOTIF_LIEN_NON_PARTI);
+    await revoquerLiensNonPartis(lien("L2"));
+    expect(vivants()).toEqual(["L0"]);
   });
 });

@@ -76,8 +76,8 @@ export async function traiterLienSignatureRefuse(a: {
   const numero = numeroDevisSur(a.payload);
   const relance = a.template === "relance-devis-client";
   const suite = relance
-    ? "L'ancien lien du client est révoqué et le lien neuf n'a été remis à personne : le client n'a plus de lien valable."
-    : "Premier envoi : le devis est marqué envoyé mais aucun e-mail n'est parti. Renvoi : l'ancien lien du client est révoqué et le lien neuf n'a été remis à personne.";
+    ? "Le lien neuf n'a été remis à personne : il est retiré, et le lien précédent du client, s'il y en avait un, redevient utilisable."
+    : "Premier envoi : le devis est marqué envoyé mais aucun e-mail n'est parti. Renvoi : le lien neuf n'a été remis à personne, il est retiré et le lien précédent redevient utilisable.";
   const texte = `Devis ${numero} : e-mail ${relance ? "de relance" : "de devis"} NON envoyé, lien de signature refusé par le serveur d'envoi (adresse du site différente entre site et worker). ${suite} Corrigez NEXT_PUBLIC_SITE_URL du worker, redémarrez-le, puis renvoyez le devis depuis sa fiche (ne pas « Réessayer » le job).`;
   try {
     capturerMessage(texte, {

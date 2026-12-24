@@ -267,6 +267,8 @@ export function estEmailRetenu(r: unknown): r is EmailRetenu {
 
 /** Jobs pour lesquels `sendEmail` a abouti : sert au seul journal `completed` (cf. plus bas). */
 const jobsAyantEnvoye = new WeakSet<object>();
+/** W1-S5 — jobs dont CET essai n'a jamais appelé le relais : un échec y est certain. */
+const jobsSansTransmission = new WeakSet<object>();
 /** Jobs terminés sur une réponse dont on ne sait pas si elle est partie : même usage. */
 const jobsIssueInconnue = new WeakSet<object>();
 /** Reprise qui a trouvé le marqueur « le relais a accepté » et remis la ligne en `sent`. */
@@ -276,6 +278,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
   const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
     "emails",
     async (job, token) => {
+      jobsSansTransmission.add(job);
       const { to, locale, payload, marketing, entityType, entityId } = job.data;
       let { template } = job.data;
       // Lot S3 — rempli seulement quand l'envoi part par le gabarit de repli (trace au journal).
@@ -584,6 +587,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
           : undefined;
         transmissionTentee = true;
+        jobsSansTransmission.delete(job);
         const result = await sendEmail({
           to,
           subject,
@@ -818,6 +822,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
     // Sprint Final P1-2 (audit final 2026-05-22) — Sentry capture email-worker.
     captureWorkerError("email", "emails", job, err);
     // W1-S5 — échec FINAL d'un e-mail qui n'est pas parti : son lien de signature est retiré.
+    // Certain aussi : un échec avant toute transmission (PDF introuvable, rendu, lien refusé au
+    // rendu, base illisible). Sauf après un blocage : un essai précédent a pu transmettre.
     // Issue douteuse (dont le blocage BullMQ, `MESSAGE_BLOCAGE_BULLMQ`, que `classerEchecEnvoi`
     // ne reconnaît pas comme « rien parti ») : le lien reste, la personne l'a peut-être reçu.
     if (
@@ -825,7 +831,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       typeof job.finishedOn === "number" &&
       job.data?.template !== "submission-reply" &&
       job.data?.template !== "candidature-reponse" &&
-      classerEchecEnvoi(err) === "rien_parti"
+      (classerEchecEnvoi(err) === "rien_parti" ||
+        (jobsSansTransmission.has(job) && !(job.stalledCounter > 0)))
     ) {
       // Message fixe : l'erreur de la base n'est pas reprise (jamais de lien ni de jeton).
       revoquerLiensNonPartis(job.data.payload).catch(() =>
