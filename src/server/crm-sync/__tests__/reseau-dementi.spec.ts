@@ -578,7 +578,7 @@ describe("qui ne part pas", () => {
 
 describe("démentis confirmés bloqués : comptés et alertés, jamais envoyés", () => {
   const LIBELLE =
-    "démentis confirmés jamais partis (déclaration refusée ou apporteur sorti du réseau)";
+    "démentis confirmés non aboutis (déclaration refusée ou apporteur sorti du réseau)";
   const declaration = (n: number) =>
     h.etat.declarations.find((d) => d["presentationId"] === id(n))!;
   /** Cas 1 : la déclaration de la présentation est refusée. */
@@ -616,9 +616,10 @@ describe("démentis confirmés bloqués : comptés et alertés, jamais envoyés"
     expect(h.alerte).toHaveBeenCalledTimes(1);
     expect(h.alerte).toHaveBeenCalledWith({
       kind: "reseau_refus",
-      nature: "dementi_bloque",
+      nature: "dementi_bloque_1",
       count: 1,
       detail: `${LIBELLE} : 1`,
+      parMois: true,
     });
   });
 
@@ -649,12 +650,15 @@ describe("démentis confirmés bloqués : comptés et alertés, jamais envoyés"
   it.each([
     ["absente", () => (h.etat.declarations = [])],
     ["pas encore émise", () => (declaration(1)["emisLe"] = null)],
-  ])("déclaration %s, apporteur sorti : attente normale, non compté", async (_nom, poser) => {
-    cas(1, { apporteur: sorti });
-    poser();
-    await compte(0);
-    expect(h.alerte).not.toHaveBeenCalled();
-  });
+  ])(
+    "déclaration %s, apporteur sorti : rien à démentir côté CRM, non compté",
+    async (_nom, poser) => {
+      cas(1, { apporteur: sorti });
+      poser();
+      await compte(0);
+      expect(h.alerte).not.toHaveBeenCalled();
+    },
+  );
 
   it("saisie non confirmée sur une ligne bloquée : anomalie seulement", async () => {
     refusee(1, { dementi: { confirmeLe: null } });
@@ -672,7 +676,12 @@ describe("démentis confirmés bloqués : comptés et alertés, jamais envoyés"
     expect([ligne(1), ligne(2)]).toEqual(avant);
     expect(h.alerte).toHaveBeenCalledTimes(1);
     expect(h.alerte).toHaveBeenCalledWith(
-      expect.objectContaining({ nature: "dementi_bloque", count: 2, detail: `${LIBELLE} : 2` }),
+      expect.objectContaining({
+        nature: "dementi_bloque_2",
+        count: 2,
+        detail: `${LIBELLE} : 2`,
+        parMois: true,
+      }),
     );
   });
 
@@ -703,6 +712,20 @@ describe("démentis confirmés bloqués : comptés et alertés, jamais envoyés"
     refusee(1);
     expect((await compte(0)).arret).toBe("oppositions_illisibles");
     expect(natures()).toEqual(["dementis_oppositions"]);
+  });
+
+  it("comptage en échec : le démenti envoyable part quand même", async () => {
+    refusee(1, { apporteur: sorti });
+    cas(2);
+    // La première lecture des oppositions (sélection) réussit, celle du comptage échoue.
+    vi.mocked(lireEcartes)
+      .mockResolvedValueOnce(new Set())
+      .mockRejectedValueOnce(Object.assign(new Error("detail-brut"), { code: "P1001" }));
+    expect(await passage()).toMatchObject({ bloques: 0, envoyes: 1, acquittes: 1, arret: null });
+    expect(envoyees()).toEqual([ref(2)]);
+    const sorties = JSON.stringify(journaux.map((j) => j.mock.calls));
+    expect(sorties).toContain("P1001");
+    expect(sorties).not.toContain("detail-brut");
   });
 
   it("interrupteur éteint : aucune lecture, rien de compté", async () => {

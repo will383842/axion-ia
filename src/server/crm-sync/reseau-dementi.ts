@@ -69,7 +69,7 @@ export interface BilanDementis {
   enAttente: number;
   inattendus: number;
   anomalies: number;
-  /** Confirmés jamais partis : déclaration refusée ou apporteur sorti du réseau. */
+  /** Confirmés non aboutis : déclaration refusée ou apporteur sorti du réseau. */
   bloques: number;
   /** Code de l'arrêt du passage, ou `null`. */
   arret: string | null;
@@ -223,10 +223,17 @@ async function candidats(seule?: string, bilan?: BilanDementis): Promise<Candida
         }
       }
       if (bilan) {
-        bilan.bloques += await compterBloques(
-          confirmees.map((s) => s.presentationId),
-          new Set(lignes.map((l) => l.id)),
-        );
+        // Ce comptage ne sert qu'à l'alerte : son échec n'empêche aucun envoi.
+        try {
+          bilan.bloques += await compterBloques(
+            confirmees.map((s) => s.presentationId),
+            new Set(lignes.map((l) => l.id)),
+          );
+        } catch (e) {
+          const code = (e as { code?: unknown } | null)?.code;
+          const suite = typeof code === "string" ? ` (${code.slice(0, 32)})` : "";
+          console.error(`[crm-reseau] démentis : comptage des non aboutis impossible${suite}`);
+        }
       }
     }
     if (suivis.length < PAGE) break;
@@ -457,11 +464,6 @@ export async function balayerDementisReseau(maintenant: Date): Promise<BilanDeme
       ],
       ["dementi_inattendu", "réponses inattendues sur les démentis", bilan.inattendus],
       ["dementi_anomalie", "démentis non envoyés (anomalie)", bilan.anomalies],
-      [
-        "dementi_bloque",
-        "démentis confirmés jamais partis (déclaration refusée ou apporteur sorti du réseau)",
-        bilan.bloques,
-      ],
     ] as const) {
       if (nombre > 0)
         await alertCrmSync({
@@ -471,5 +473,14 @@ export async function balayerDementisReseau(maintenant: Date): Promise<BilanDeme
           detail: `${libelle} : ${nombre}`,
         });
     }
+    // Ces lignes restent bloquées : alerte quand le nombre change, sinon un rappel par mois.
+    if (bilan.bloques > 0)
+      await alertCrmSync({
+        kind: "reseau_refus",
+        nature: `dementi_bloque_${bilan.bloques}`,
+        count: bilan.bloques,
+        detail: `démentis confirmés non aboutis (déclaration refusée ou apporteur sorti du réseau) : ${bilan.bloques}`,
+        parMois: true,
+      });
   }
 }
