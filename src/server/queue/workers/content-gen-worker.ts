@@ -1605,10 +1605,14 @@ async function processJobInterne(
     const compterDepenseReprise = async (): Promise<void> => {
       if (!reprise || !suiviEquipe || depenseRepriseComptee) return;
       depenseRepriseComptee = true;
-      await addQualityLoopSpend(
-        await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe),
-        contentGenJobId,
-      );
+      let depenseUsd = await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe);
+      // AUD-L5b-6 — le cumul de l'équipe exclut la vérification web : le registre total la garde,
+      // comme à la fin normale.
+      if (verificationWebActive(contentType) && debutRegistreReprise !== undefined) {
+        const total = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
+        if (total !== undefined) depenseUsd = Math.max(depenseUsd, total - debutRegistreReprise);
+      }
+      await addQualityLoopSpend(depenseUsd, contentGenJobId);
     };
     compterDepenseRepriseAnnulation = compterDepenseReprise;
     // Erreur avant la fin d'une étape de l'équipe : le journal est écrit AVANT l'échec du job

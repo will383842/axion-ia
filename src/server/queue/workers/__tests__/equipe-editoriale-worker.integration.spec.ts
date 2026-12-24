@@ -32,6 +32,14 @@ const h = vi.hoisted(() => {
     annule: false,
     /** Rôle pendant lequel l'annulation tombe (après son appel, avant le suivant). */
     annuleDansRole: null as null | "mailleur" | "conformite",
+    /** Vérification web : ce qu'elle a déjà inscrit au registre (hors rédaction). */
+    coutVerification: 0,
+    /** Coût que la prochaine vérification web simulée inscrit au registre. */
+    coutProchaineVerification: 0,
+    /** La vérification web simulée annule le job après avoir payé. */
+    annuleApresVerification: false,
+    /** Coût que chaque écriture du générateur inscrit au registre. */
+    coutParEcriture: 0,
   };
   // Les écritures du worker sont conditionnelles (`updateMany`, jeton d'exécution) : même suivi.
   const ecriture = vi.fn(async (_a?: unknown) => ({ count: 1 }));
@@ -153,8 +161,29 @@ vi.mock("@/server/content-gen/providers/blog-claude-ledger", () => ({
     if (h.state.plafondApresReecriture && h.ordre.filter((r) => r === "generateur").length >= 2)
       return 3.5;
     if (h.state.appelsCout >= h.state.echecCoutDepuis) throw new Error("registre muet");
-    return h.state.appelsCout >= h.state.depasseDepuis ? 3.5 : h.state.cout;
+    return h.state.appelsCout >= h.state.depasseDepuis
+      ? 3.5
+      : h.state.cout + h.state.coutVerification;
   },
+  coutHorsVerificationWebJobUsd: async () => h.state.cout,
+}));
+vi.mock("@/server/content-gen/fact-check/verification-web-elargie", async (orig) => ({
+  ...(await orig<object>()),
+  verifierSortie: vi.fn(async (sortie: { totalCostUsd: number }) => {
+    h.ordre.push("verification-web");
+    const cout = h.state.coutProchaineVerification;
+    h.state.coutVerification += cout;
+    if (h.state.annuleApresVerification) h.state.annule = true;
+    return {
+      ...sortie,
+      totalCostUsd: sortie.totalCostUsd + cout,
+      verificationWeb: {
+        statut: "complete",
+        verdicts: [{ affirmation: "a", statut: "verifiee", note: "", sources: [] }],
+        sources: [],
+      },
+    };
+  }),
 }));
 vi.mock("@/server/content-gen/strategie/carte-requetes-source", () => ({
   chargerCarteRequetes: vi.fn(async () => ({})),
@@ -185,6 +214,7 @@ vi.mock("@/server/content-gen/generators", async () => {
           () => "ok",
           (e: Error) => `refus : ${e.message}`,
         );
+        h.state.cout += h.state.coutParEcriture;
         if (h.state.generateur === "ok") return { ...h.articleTest };
         throw Object.assign(new Error("STOP-TEST"), { entree: input });
       }),
@@ -261,14 +291,14 @@ import { verifierPlafondJob } from "@/server/content-gen/providers/plafond-job";
 
 const ENV_SAUVEES = { ...process.env };
 
-function lancer() {
+function lancer(contentType = "blog_article") {
   startContentGenWorker();
   const proc = h.state.processeur;
   if (!proc) throw new Error("processeur non capturé");
   return proc({
     data: {
       contentGenJobId: "job-1",
-      contentType: "blog_article",
+      contentType,
       targetSearchIntent: "informational",
       inputPayload: { primaryKeyword: "ia pme" },
     },
@@ -300,6 +330,10 @@ beforeEach(() => {
   h.state.consoleMarche = true;
   h.state.annule = false;
   h.state.annuleDansRole = null;
+  h.state.coutVerification = 0;
+  h.state.coutProchaineVerification = 0;
+  h.state.annuleApresVerification = false;
+  h.state.coutParEcriture = 0;
   vi.mocked(addQualityLoopSpend).mockClear();
   h.prisma.contentGenJob.findUnique.mockResolvedValue({
     id: "job-1",
@@ -730,5 +764,24 @@ describe("worker content-gen : équipe éteinte = chemin d'avant", () => {
     expect(decider).not.toHaveBeenCalled();
     expect(err.entree?.improvementFeedback).toBeUndefined();
     expect(releaseKeywordLock).not.toHaveBeenCalled();
+  });
+});
+
+describe("worker content-gen : équipe et vérification web (AUD-L5b-6)", () => {
+  beforeEach(() => {
+    process.env["CONTENT_GEN_CLAUDE_TYPES"] = "tous";
+    process.env["CONTENU_VERIFICATION_WEB_ELARGIE"] = "true";
+    h.state.generateur = "ok";
+  });
+  it("reprise arrêtée après paiement : la vérification compte dans le mois de la boucle qualité", async () => {
+    await jobEnReprise();
+    h.state.coutParEcriture = 0.5;
+    h.state.coutProchaineVerification = 0.9;
+    h.state.annuleApresVerification = true;
+    await lancer("guide_pilier");
+    expect(h.ordre).toContain("verification-web");
+    expect(h.ordre).not.toContain("redacteur-en-chef");
+    expect(h.state.depensesBoucle).toHaveLength(1);
+    expect(h.state.depensesBoucle[0]).toBeCloseTo(1.4);
   });
 });
