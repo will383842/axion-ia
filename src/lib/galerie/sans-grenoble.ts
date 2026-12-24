@@ -9,6 +9,7 @@ const GRENOBLE = /grenobl/i;
 
 interface ImageLiee {
   targetCity: string | null;
+  geoPlacename: string | null;
   translations: ReadonlyArray<{ languageCode: string; slug: string; title: string }>;
 }
 
@@ -27,6 +28,7 @@ export function sansGrenobleHorsSaFiche<T extends ImageLiee>(
   return related.filter(
     (liee) =>
       !GRENOBLE.test(liee.targetCity ?? "") &&
+      !GRENOBLE.test(liee.geoPlacename ?? "") &&
       !liee.translations.some(
         (t) => GRENOBLE.test(t.slug) || (t.languageCode === "fr" && GRENOBLE.test(t.title)),
       ),
