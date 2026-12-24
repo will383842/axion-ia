@@ -1,8 +1,10 @@
 // Onglet « Équipe », section « À valider » : corrections d'indexation proposées (V2-8, K10).
 // Composant serveur, +0 Ko de JavaScript. Les boutons ne changent QUE l'état de la proposition : rien n'est
 // modifié sur le site (aucune redirection, aucune suppression). Valider ouvre un chantier pour l'équipe.
+// Exception, éteinte par défaut (`SEO_REDIRECTIONS_ENABLED`) : valider une redirection la crée vraiment.
 import { AdminBadge, AdminCard, AdminEmptyState } from "@/components/admin/ui";
 import {
+  annulerRedirectionIndexation,
   ecarterCorrectionIndexation,
   remettreAuPlanIndexation,
   validerCorrectionIndexation,
@@ -24,6 +26,15 @@ const ACTIONS: Readonly<Record<ActionProposee, string>> = {
   reecrire_titres: "Réécrire les titres du gabarit (page témoin d'abord)",
 };
 
+const VERDICTS: Readonly<Record<string, string>> = {
+  provisoire: "mesure en cours",
+  efficace: "effet positif",
+  neutre: "sans effet",
+  nuisible: "effet négatif",
+  indetermine: "effet indéterminé",
+  perturbe: "mesure perturbée par une mise à jour de Google",
+};
+
 export function CorrectionsIndexationVue({
   donnees,
   autorise = false,
@@ -42,13 +53,19 @@ export function CorrectionsIndexationVue({
       </AdminCard>
     );
   }
+  const redirections = donnees.redirections;
+  const cree = (c: VueCorrections["ouvertes"][number]): boolean =>
+    redirections !== undefined && c.action === "redirection_301" && c.cibleProposee !== null;
   return (
     <AdminCard>
       <div className="space-y-4">
         <h3 className="text-base font-semibold">Corrections d&apos;indexation proposées</h3>
         <p className="admin-meta-block">
           Ce sont des propositions : « Valider » ouvre un chantier pour l&apos;équipe, « Écarter »
-          la classe. Rien n&apos;est modifié sur le site par ces boutons.
+          la classe.{" "}
+          {redirections === undefined
+            ? "Rien n'est modifié sur le site par ces boutons."
+            : "Seule une redirection validée change le site : elle s'annule plus bas."}
         </p>
         {donnees.ouvertes.length === 0 ? (
           <AdminEmptyState
@@ -84,11 +101,33 @@ export function CorrectionsIndexationVue({
                     {c.sources.length > 5 ? ` (et ${c.sources.length - 5} autre(s))` : ""}
                   </p>
                 ) : null}
+                {cree(c) ? (
+                  <p className="text-sm">
+                    Aperçu : ouvrir{" "}
+                    <a className="underline" href={c.chemin} target="_blank" rel="noreferrer">
+                      l&apos;ancienne adresse
+                    </a>{" "}
+                    (doit être introuvable) et{" "}
+                    <a
+                      className="underline"
+                      href={c.cibleProposee ?? undefined}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      la page d&apos;arrivée
+                    </a>
+                    .
+                  </p>
+                ) : null}
                 {autorise ? (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <ConfirmerAction
                       libelle="Valider"
-                      question="Ouvrir un chantier pour l'équipe ? Rien n'est modifié sur le site."
+                      question={
+                        cree(c)
+                          ? `Rediriger ${c.chemin} vers ${c.cibleProposee} pour tous les visiteurs ? Annulable à tout moment.`
+                          : "Ouvrir un chantier pour l'équipe ? Rien n'est modifié sur le site."
+                      }
                       confirmer="Confirmer"
                       action={validerCorrectionIndexation}
                       champs={{ correctionId: c.id }}
@@ -107,6 +146,38 @@ export function CorrectionsIndexationVue({
             ))}
           </ul>
         )}
+        {redirections === null ? (
+          <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
+            Redirections en place : <strong>indisponible</strong> pour l&apos;instant (ce n&apos;est
+            pas un zéro).
+          </p>
+        ) : null}
+        {redirections && redirections.length > 0 ? (
+          <div className="space-y-2">
+            <h4 className="text-sm font-semibold">Redirections en place</h4>
+            <ul className="space-y-2">
+              {redirections.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span>
+                    {r.source} → {r.cible} · depuis le {r.creeLe} ·{" "}
+                    {r.mesure
+                      ? `${VERDICTS[r.mesure.etat] ?? r.mesure.etat} (J+${r.mesure.jour})`
+                      : "pas encore mesurée"}
+                  </span>
+                  {autorise ? (
+                    <ConfirmerAction
+                      libelle="Annuler la redirection"
+                      question="Annuler cette redirection ? L'ancienne adresse redevient introuvable, et ne sera plus redirigée d'ici."
+                      confirmer="Annuler la redirection"
+                      action={annulerRedirectionIndexation}
+                      champs={{ redirectionId: r.id }}
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {donnees.retirees.length > 0 ? (
           <div className="space-y-2">
             <h4 className="text-sm font-semibold">Adresses retirées du plan du site</h4>

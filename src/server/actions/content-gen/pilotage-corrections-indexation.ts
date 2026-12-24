@@ -4,6 +4,8 @@
  * revérifiées AVANT toute lecture. Elles ne changent QUE `etat` (`traitee` / `ecartee`) d'une ligne `m` encore
  * ouverte : aucune redirection, aucune 410, aucun envoi. Valider ouvre un chantier pour l'équipe, rien de plus.
  * Troisième action : « Remettre au plan » une adresse retirée par K10-auto.
+ * EXCEPTION, éteinte par défaut (`SEO_REDIRECTIONS_ENABLED`) : « Valider » une proposition de redirection
+ * crée la 301, et « Annuler la redirection » la retire.
  */
 "use server";
 
@@ -11,6 +13,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
+import { redirectionsSeoActives } from "@/lib/seo/redirections-regles";
+import { annulerRedirection, validerRedirection } from "@/server/seo-pilotage/redirections";
 import { remettreAuPlan } from "@/server/seo-pilotage/corrections-auto/tache";
 import { requireAdminWriteRateLimited } from "./_auth";
 
@@ -20,9 +24,10 @@ function base(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/pilotage`;
 }
 
-async function exigerDecideur(): Promise<void> {
+async function exigerDecideur(): Promise<string> {
   const session = await requireAdminWriteRateLimited("seo-corrections-indexation", { limit: 60 });
   if (session.role !== "super_admin" && session.role !== "admin") throw new Error("forbidden");
+  return session.userId;
 }
 
 async function decider(
@@ -49,7 +54,32 @@ async function decider(
   return redirect(`${base()}?onglet=equipe&resultat=${encodeURIComponent(sortie)}`);
 }
 
+function sortir(resultat: string): never {
+  revalidatePath(base());
+  return redirect(`${base()}?onglet=equipe&resultat=${encodeURIComponent(resultat)}`);
+}
+
 export async function validerCorrectionIndexation(formData: FormData): Promise<void> {
+  if (redirectionsSeoActives()) {
+    const auteur = await exigerDecideur();
+    const id = formData.get("correctionId");
+    if (typeof id === "string" && id.length > 0 && id.length <= ID_MAX) {
+      let sortie: string | null;
+      try {
+        const r = await validerRedirection({ prisma }, id, auteur);
+        if (r.ok) await revalidateAndPurge([r.source], revalidatePath);
+        // Toute autre action garde le geste habituel, ci-dessous.
+        sortie = r.ok
+          ? "redirection_creee"
+          : r.motif === "autre_action"
+            ? null
+            : `redirection_${r.motif}`;
+      } catch {
+        sortie = "correction_indisponible";
+      }
+      if (sortie) return sortir(sortie);
+    }
+  }
   return decider(formData, "traitee", "correction_validee");
 }
 
@@ -76,4 +106,23 @@ export async function remettreAuPlanIndexation(formData: FormData): Promise<void
   }
   revalidatePath(base());
   return redirect(`${base()}?onglet=equipe&resultat=${encodeURIComponent(sortie)}`);
+}
+
+/** K10 : annule une redirection 301. La ligne reste en base, son état change. */
+export async function annulerRedirectionIndexation(formData: FormData): Promise<void> {
+  const auteur = await exigerDecideur();
+  const id = formData.get("redirectionId");
+  let sortie = "redirection_introuvable";
+  if (typeof id === "string" && id.length > 0 && id.length <= ID_MAX) {
+    try {
+      const source = await annulerRedirection(prisma, id, auteur);
+      if (source) {
+        await revalidateAndPurge([source], revalidatePath);
+        sortie = "redirection_annulee";
+      }
+    } catch {
+      sortie = "correction_indisponible";
+    }
+  }
+  return sortir(sortie);
 }

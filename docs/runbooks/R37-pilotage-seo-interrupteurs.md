@@ -89,6 +89,7 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `BING_RELEVE_ELARGI_ENABLED`          | worker     | Relevé Bing élargi (réglages, quota) et ses alertes                                                                                                                                                                                                                                 | interrupteur                                                            | —                                                                                                                                                                                 | —                                                              |
 | `ACTUALITES_PART_PROPRE_ENABLED`      | worker     | Retient une actualité qui recopie trop le résumé de sa source                                                                                                                                                                                                                       | interrupteur                                                            | —                                                                                                                                                                                 | —                                                              |
 | `SEO_VALIDER_CORRECTION_ENABLED`      | **site**   | Liste « Valider la correction » de l'onglet « Équipe SEO »                                                                                                                                                                                                                          | interrupteur                                                            | —                                                                                                                                                                                 | —                                                              |
+| `SEO_REDIRECTIONS_ENABLED`            | **site**   | « Valider » une proposition de redirection crée une 301 entre deux articles du blog, lue par le proxy (K10) ; annulable à l'écran, 20 par jour au plus                                                                                                                              | **Change le site public**                                               | Voir « Redirections 301 validées à l'écran » plus bas                                                                                                                             | À la validation (5 min)                                        |
 | `SEO_FICHE_EQUIPE4_ENABLED`           | **site**   | Lignes supplémentaires de la fiche de lecture mensuelle                                                                                                                                                                                                                             | interrupteur                                                            | —                                                                                                                                                                                 | —                                                              |
 | `SEO_PLANS_DECOUPAGE_ENABLED`         | **site**   | Découpe les plans d'images au-delà de 1 000 lignes                                                                                                                                                                                                                                  | interrupteur                                                            | —                                                                                                                                                                                 | —                                                              |
 | `OG_ARTICLE_CARTE_ENABLED`            | **site**   | Image de partage des articles composée en carte                                                                                                                                                                                                                                     | interrupteur                                                            | —                                                                                                                                                                                 | —                                                              |
@@ -251,6 +252,24 @@ cible et une valeur `true`/`false` seulement.
 
 Autres drapeaux de l'onglet « Équipe SEO », éteints par défaut (application) : `SEO_VALIDER_CORRECTION_ENABLED`, `SEO_FICHE_EQUIPE4_ENABLED`.
 
+## Redirections 301 validées à l'écran (`SEO_REDIRECTIONS_ENABLED`, site)
+
+Avant d'allumer : migration `seo_redirections` passée ; `SEO_PROPOSITIONS_MOTIFS_ENABLED` et
+`SEO_COHERENCE_PLAN_ENABLED` allumés sur le worker (sans eux, aucune proposition) ;
+`SEO_VERIFICATEUR_ENABLED` sur le worker pour la mesure à J+7, J+14 et J+28 (sinon J+21 et J+28).
+
+```bash
+gh workflow run coolify-drapeau.yml -f cle=SEO_REDIRECTIONS_ENABLED -f valeur=true -f cible=site -f redeploy=true
+```
+
+Rien n'est créé sans « Valider » d'un administrateur. À la validation, l'ancienne adresse doit répondre
+404 et la page d'arrivée 200, indexable. Le proxy relit la liste toutes les 5 minutes : une création ou
+une annulation prend effet en dix minutes au plus (cache du navigateur compris). Base en panne : plus
+aucune redirection, la page répond comme avant. Une adresse annulée n'est plus redirigée depuis l'écran.
+
+Vérifier : `curl -sI https://axion-ia.com/<ancienne adresse>` rend `301` et la bonne `location` ;
+`https://axion-ia.com/api/interne/redirections` liste les redirections appliquées.
+
 ## Retour arrière, interrupteur par interrupteur
 
 Sauf mention, « `false` » = la commande de la section « Commandes » avec `-f valeur=false`, même cible que
@@ -334,6 +353,7 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `BING_RELEVE_ELARGI_ENABLED`          | `false` sur le worker. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                            |
 | `ACTUALITES_PART_PROPRE_ENABLED`      | `false` sur le worker. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                            |
 | `SEO_VALIDER_CORRECTION_ENABLED`      | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |
+| `SEO_REDIRECTIONS_ENABLED`            | `false` sur le site : plus aucune 301 appliquée après le redéploiement ; les lignes restent. Pour UNE adresse : « Annuler la redirection » à l'écran.                                                 |
 | `SEO_FICHE_EQUIPE4_ENABLED`           | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |
 | `SEO_PLANS_DECOUPAGE_ENABLED`         | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |
 | `OG_ARTICLE_CARTE_ENABLED`            | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |

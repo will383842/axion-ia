@@ -5,6 +5,8 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ACTIONS, type ActionProposee } from "./consignes";
 import { DETECTEUR_MOTIFS } from "./tache";
+import { redirectionsSeoActives } from "@/lib/seo/redirections-regles";
+import { lireRedirectionsEcran, type RedirectionEcran } from "../redirections";
 import { CLE_PLAN_RETRAITS, correctionsAutoActives, lireRetraits } from "@/lib/seo/plan-retraits";
 
 export interface CorrectionLue {
@@ -25,6 +27,8 @@ export interface VueCorrections {
   readonly aRevalider: ReadonlyArray<string>;
   /** Adresses retirées du plan par K10-auto, encore retirées. */
   readonly retirees: ReadonlyArray<{ readonly chemin: string; readonly le: string }>;
+  /** Redirections 301 en place. Absent = interrupteur éteint ; `null` = illisible. */
+  readonly redirections?: ReadonlyArray<RedirectionEcran> | null;
 }
 
 const LIMITE = 100;
@@ -57,7 +61,7 @@ function lire(id: string, priorite: number, d: unknown): CorrectionLue | null {
 
 export async function lireCorrections(
   prisma: Pick<PrismaClient, "seoOpportunite" | "seoUrlConnue"> &
-    Partial<Pick<PrismaClient, "contentGenConfig">>,
+    Partial<Pick<PrismaClient, "contentGenConfig" | "seoRedirection" | "seoModification">>,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<VueCorrections | null> {
   try {
@@ -110,7 +114,13 @@ export async function lireCorrections(
       });
       aRevalider = ok.map((x) => x.chemin);
     }
-    return { ouvertes, aRevalider, retirees };
+    if (!redirectionsSeoActives(env)) return { ouvertes, aRevalider, retirees };
+    const { seoRedirection, seoModification } = prisma;
+    const redirections =
+      seoRedirection && seoModification
+        ? await lireRedirectionsEcran({ seoRedirection, seoModification }).catch(() => null)
+        : null;
+    return { ouvertes, aRevalider, retirees, redirections };
   } catch {
     return null;
   }

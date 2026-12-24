@@ -494,6 +494,21 @@ const RESULTATS: Readonly<Record<string, string>> = {
   correction_ecartee: "Correction écartée : rien n'a changé sur le site.",
   correction_remise: "Adresse remise au plan du site.",
   correction_introuvable: "Correction introuvable ou déjà traitée.",
+  redirection_creee: "Redirection créée : l'ancienne adresse mène à la nouvelle sous dix minutes.",
+  redirection_annulee:
+    "Redirection annulée : l'ancienne adresse répond comme avant sous dix minutes.",
+  redirection_introuvable: "Redirection introuvable ou déjà traitée.",
+  redirection_non_permise:
+    "Redirection refusée : seules les adresses d'articles du blog peuvent être redirigées ici.",
+  redirection_source_vivante:
+    "Redirection refusée : l'ancienne adresse ne répond plus « introuvable ».",
+  redirection_cible_invalide:
+    "Redirection refusée : la page d'arrivée ne répond pas, est redirigée ou n'est pas indexable.",
+  redirection_deja_faite: "Cette redirection est déjà en place.",
+  redirection_deja_annulee:
+    "Redirection refusée : elle a déjà été annulée à la main pour cette adresse.",
+  redirection_chaine: "Redirection refusée : elle formerait une chaîne avec une autre redirection.",
+  redirection_plafond: "Redirection refusée : 20 par jour au plus, réessayer demain.",
   correction_indisponible:
     "Correction non enregistrée : le stockage est indisponible, réessayer plus tard.",
   import_fait: "Export importé.",

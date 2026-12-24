@@ -66,8 +66,11 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
       take: LIMITE,
     })) as LigneBrute[];
     const appliquees = (await prisma.seoModification.findMany({
-      // Les retraits du plan (K10-auto) ne sont ni mesurés ni annulables ici (« Écarter »).
-      where: { etat: { in: ["appliquee", "mesuree"] }, cibleType: { not: "plan_du_site" } },
+      // Retraits du plan et redirections 301 (K10) : annulés dans « Corrections d'indexation », pas ici.
+      where: {
+        etat: { in: ["appliquee", "mesuree"] },
+        cibleType: { notIn: ["plan_du_site", "redirection_301"] },
+      },
       orderBy: { appliqueeLe: "desc" },
       take: LIMITE,
     })) as LigneBrute[];
