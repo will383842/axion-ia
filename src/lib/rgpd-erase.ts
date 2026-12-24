@@ -2882,7 +2882,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "CrmReseauDementi",
     motif:
-      "table encore vide, aucun code ne la lit ni ne l'écrit ; l'effacement (art. 17) est à brancher avec le code qui l'écrira.",
+      "démenti d'une présentation, conservé à l'effacement : la ligne ne contient aucune coordonnée, seulement la référence de la présentation, dont les coordonnées sont remplacées par le marqueur d'effacement.",
   },
 ];
 

@@ -106,7 +106,7 @@ export function ActionsPresentation({
           </fieldset>
           <label className="inline-flex items-center gap-[var(--space-admin-2)]">
             <input type="checkbox" name="confirmer" value="oui" required />
-            L&apos;entreprise dit ne pas connaître l&apos;apporteur
+            On nous a dit ne pas connaître l&apos;apporteur
           </label>
           <button type="submit" className="admin-button-secondary" disabled={dEnCours}>
             Noter le démenti
