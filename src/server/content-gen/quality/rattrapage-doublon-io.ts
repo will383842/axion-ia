@@ -11,16 +11,24 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { depsParDefaut, type DepsAlerteBudget } from "@/server/content-gen/alertes-budget";
 import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
-import { chercherDoublonSujet } from "@/server/content-gen/plan-365/controle-doublon-io";
+import {
+  STATUTS_EN_FILE,
+  chercherDoublonSujet,
+  lireArticlesPublies,
+} from "@/server/content-gen/plan-365/controle-doublon-io";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { notify } from "@/server/notifications";
-import { normaliserSujet } from "./garde-doublon-sujet";
+import { titleOfPayload } from "./dedup-guard";
+import { detecterDoublonSujet, normaliserSujet } from "./garde-doublon-sujet";
 
 /**
  * Envoi non confirmé : le marqueur reste 20 minutes. Une alerte livrée mais dont la réponse a expiré
  * ne repart donc pas à chaque article, et une alerte vraiment perdue est retentée ensuite.
  */
 const TTL_ENVOI_NON_PARTI_SEC = 20 * 60;
+
+/** Même borne que la lecture de la file dans `plan-365/controle-doublon-io`. */
+const LIMITE_FILE = 5000;
 
 /**
  * Le rejeu change ce qui est publié : actif seulement si `CONTENU_REJEU_DOUBLON_V1` vaut exactement
@@ -52,15 +60,50 @@ export async function rejouerDoublonSujet(entree: {
   });
   if (!job) throw new Error("job introuvable");
   const refresh = refreshArticleIdDe(job.inputPayload);
-  const doublon = await chercherDoublonSujet({
-    titre: entree.titre,
-    jobId: entree.jobId,
-    jobCreeLe: job.createdAt,
-    horsBlog: "signaler",
-    surPanne: "lever",
-    ...(refresh ? { exclureArticleId: refresh } : {}),
-  });
+  const doublon = refresh
+    ? await chercherDoublonRafraichissement(entree, job.createdAt, refresh)
+    : await chercherDoublonSujet({
+        titre: entree.titre,
+        jobId: entree.jobId,
+        jobCreeLe: job.createdAt,
+        horsBlog: "signaler",
+        surPanne: "lever",
+      });
   return doublon ? { detail: doublon.detail } : null;
+}
+
+/**
+ * Même corpus qu'à la publication (articles publiés et jobs en file créés avant), moins l'article
+ * rafraîchi ET les autres jobs qui le rafraîchissent : ce n'est pas un doublon de sujet. Lève sur
+ * panne de lecture.
+ */
+async function chercherDoublonRafraichissement(
+  entree: { readonly jobId: string; readonly titre: string },
+  jobCreeLe: Date,
+  articleId: string,
+) {
+  const [publies, jobs] = await Promise.all([
+    lireArticlesPublies({ exclureArticleId: articleId }),
+    prisma.contentGenJob.findMany({
+      where: {
+        status: { in: [...STATUTS_EN_FILE] },
+        id: { not: entree.jobId },
+        createdAt: { lt: jobCreeLe },
+      },
+      orderBy: { createdAt: "desc" },
+      take: LIMITE_FILE,
+      select: { inputPayload: true },
+    }),
+  ]);
+  const enFile = jobs.flatMap((j) => {
+    if (refreshArticleIdDe(j.inputPayload) === articleId) return [];
+    const titre = titleOfPayload(j.inputPayload);
+    return titre ? [{ titre, slug: "", source: "en_file" as const }] : [];
+  });
+  return detecterDoublonSujet({ titre: entree.titre }, [
+    ...publies.map((p) => ({ ...p, source: "publie" as const })),
+    ...enFile,
+  ]);
 }
 
 export function texteAlerteDoublonEnPanne(): string {

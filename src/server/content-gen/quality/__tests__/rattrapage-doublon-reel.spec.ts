@@ -84,4 +84,26 @@ describe("rejouerDoublonSujet (contrôle réel des titres)", () => {
       warn.mockRestore();
     },
   );
+
+  it("deux rafraîchissements du même article au même titre : aucun doublon", async () => {
+    h.jobFindUnique.mockResolvedValue(job({ refreshArticleId: "art-1" }));
+    h.jobFindMany.mockResolvedValue([
+      { inputPayload: { title: TITRE, refreshArticleId: "art-1" } },
+    ]);
+    expect(await rejouerDoublonSujet({ jobId: "j2", titre: TITRE })).toBeNull();
+  });
+
+  it.each([
+    ["qui rafraîchit un AUTRE article", { title: TITRE, refreshArticleId: "art-9" }],
+    ["qui n'est pas un rafraîchissement", { title: TITRE }],
+  ])("rafraîchissement contre un job en file %s : doublon", async (_nom, inputPayload) => {
+    h.jobFindUnique.mockResolvedValue(job({ refreshArticleId: "art-1" }));
+    h.jobFindMany.mockResolvedValue([{ inputPayload }]);
+    expect(await rejouerDoublonSujet({ jobId: "j2", titre: TITRE })).not.toBeNull();
+    // Mêmes jobs comparés qu'ailleurs : en file, créés avant, jamais lui-même.
+    expect(h.jobFindMany.mock.calls[0]![0].where).toMatchObject({
+      id: { not: "j2" },
+      createdAt: { lt: creeLe },
+    });
+  });
 });
