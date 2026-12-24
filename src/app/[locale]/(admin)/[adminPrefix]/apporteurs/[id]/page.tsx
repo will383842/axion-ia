@@ -33,6 +33,8 @@ import {
   lireFichesEquipeALier,
   lirePageEquipeDeLApporteur,
 } from "@/features/apporteurs-reseau/page-equipe-console";
+import { BlocSyncCrm } from "@/components/admin/apporteurs/fiche/BlocSyncCrm";
+import { lireSuiviReseau, type SuiviReseau } from "@/server/crm-sync/suivi-reseau";
 import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
 import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche";
 import { DocumentsRemis } from "@/components/admin/apporteurs/fiche/DocumentsRemis";
@@ -330,11 +332,15 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       ? null
       : `${base}/${d.id}/pieces/${pieceId}`;
 
-  // En-tête (toujours lu) : SIREN, retrait, photo.
-  const [retireAt, siret, photo] = await Promise.all([
+  // En-tête (toujours lu) : SIREN, retrait, photo. Avec eux, le suivi CRM (fiche CRM6), pour un
+  // contrat signé ou terminé et sur le seul onglet qui le montre. `null` si le canal est éteint.
+  const [retireAt, siret, photo, suiviCrm] = await Promise.all([
     retraitDe(d.id),
     siretDe(d.id),
     peutPhoto ? lirePhotoCourante(d.id).catch(() => null) : Promise.resolve(null),
+    (d.statut === "signe" || d.statut === "resilie") && onglet === (v10 ? "dossier" : "reseau")
+      ? lireSuiviReseau(d.id)
+      : Promise.resolve(null),
   ]);
   // Dernière connexion (en-tête) : lue seulement pour qui a le droit. Jamais d'exception.
   const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
@@ -378,6 +384,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         role: acces.role,
         lienDe,
         parrainage: v10 ? { base, adminPrefix } : null,
+        suiviCrm,
       });
       break;
     case "contrat":
@@ -453,7 +460,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
       break;
     }
     case "reseau":
-      contenu = await OngletReseau({ fiche, base, adminPrefix });
+      contenu = await OngletReseau({ fiche, base, adminPrefix, suiviCrm });
       break;
     case "fin":
       contenu = await OngletFin({
@@ -596,6 +603,7 @@ async function OngletDossier({
   role,
   lienDe,
   parrainage,
+  suiviCrm,
 }: {
   fiche: Fiche;
   baseEmails: string;
@@ -607,6 +615,7 @@ async function OngletDossier({
   lienDe: (type: string, pieceId: string) => string | null;
   /** IMP-19 (console V10) : la carte « Parrainage et note », ex-onglet « Réseau ». Null = absente. */
   parrainage: { base: string; adminPrefix: string } | null;
+  suiviCrm: SuiviReseau | null;
 }) {
   const { dossier: d } = fiche;
   const aVerifier = d.statut === "a_verifier";
@@ -788,6 +797,7 @@ async function OngletDossier({
             fiche={fiche}
             base={parrainage.base}
             adminPrefix={parrainage.adminPrefix}
+            suiviCrm={suiviCrm}
           />
         ) : null}
       </div>
@@ -943,7 +953,9 @@ async function OngletContrat({
                     : null,
                   aPreuve: avenant.ligne.aPreuve,
                   pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
-                  ...(avenant.aProposer !== undefined || avenant.ligne.versionCible === "2.11"
+                  ...(avenant.aProposer !== undefined ||
+                  avenant.ligne.versionCible === "2.11" ||
+                  avenant.ligne.versionCible === "2.12"
                     ? { versionCible: avenant.ligne.versionCible }
                     : {}),
                 }
@@ -1338,10 +1350,12 @@ async function OngletReseau({
   fiche,
   base,
   adminPrefix,
+  suiviCrm,
 }: {
   fiche: Fiche;
   base: string;
   adminPrefix: string;
+  suiviCrm: SuiviReseau | null;
 }) {
   const solde = await lireSoldeNegatif(fiche.dossier.id);
   return (
@@ -1377,6 +1391,7 @@ async function OngletReseau({
           parrainsPossibles={fiche.parrainsPossibles}
           note={fiche.noteInterne}
         />
+        <BlocSyncCrm suivi={suiviCrm} />
       </AdminCard>
       <CumulVigilance v={fiche.vigilance} />
       {solde ? <SoldeNegatifFiche s={solde} /> : null}
@@ -1494,10 +1509,12 @@ function CarteParrainage({
   fiche,
   base,
   adminPrefix,
+  suiviCrm,
 }: {
   fiche: Fiche;
   base: string;
   adminPrefix: string;
+  suiviCrm: SuiviReseau | null;
 }) {
   return (
     <AdminCard as="section">
@@ -1531,6 +1548,7 @@ function CarteParrainage({
         parrainsPossibles={fiche.parrainsPossibles}
         note={fiche.noteInterne}
       />
+      <BlocSyncCrm suivi={suiviCrm} />
     </AdminCard>
   );
 }

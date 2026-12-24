@@ -882,6 +882,8 @@ const CONSOMMATEURS_ATTENDUS: ReadonlySet<string> = new Set([
   "src/features/admin-job-offers/__tests__/admin-job-offers.indexing.spec.ts",
   // P-bing-5 : le relevé Bing élargi réutilise le client Bing Webmaster du domaine.
   "src/server/seo-pilotage/bing/brancher-elargi.ts",
+  // PR #4715 (Images) : test des articles sans image cachée, pas encore fusionné.
+  "src/app/__tests__/articles-sans-image-cachee.spec.ts",
 ]);
 
 /**

@@ -74,7 +74,8 @@ export async function VueMonCompteV10({
   // la première ligne trouvée). Apparence inchangée : seuls la ligne lue et, pour l'avenant n° 2, son libellé.
   const avenant = await avenantActif(dossierId);
   const accepte = avenant?.statut === "accepte" || avenant?.statut === "enregistre";
-  const deux = avenant?.versionCible === "2.11";
+  // Avenant n° 2 ou n° 3 : titres et nom de fichier propres à la version.
+  const deux = avenant?.versionCible === "2.11" || avenant?.versionCible === "2.12";
   const vueAvenant = avenant
     ? (deux ? avenantAffiche : avenant28Affiche)(
         {
@@ -90,7 +91,10 @@ export async function VueMonCompteV10({
           lienPdf:
             accepte && !enConsole
               ? deux
-                ? await lienPdfAvenant(avenant.pdfCle, "Avenant-2.11-Axion-IA.com.pdf")
+                ? await lienPdfAvenant(
+                    avenant.pdfCle,
+                    `Avenant-${avenant.versionCible}-Axion-IA.com.pdf`,
+                  )
                 : await lienPdfAvenant(avenant.pdfCle)
               : null,
         },

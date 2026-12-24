@@ -17,6 +17,7 @@ vi.mock("@/server/crm-sync/health", () => ({ getCrmSyncHealth: d.getCrmSyncHealt
 vi.mock("@/server/crm-sync/table-reseau", () => ({
   lireEtatTableReseau: d.lireEtatTableReseau,
 }));
+vi.mock("@/server/crm-sync/suivi-reseau", () => ({ compterSuiviReseau: async () => null }));
 vi.mock("@/server/actions/crm-sync/replay", () => ({ rejouerLigneCrmSyncAction: vi.fn() }));
 
 import SynchroCrmPage from "../page";
