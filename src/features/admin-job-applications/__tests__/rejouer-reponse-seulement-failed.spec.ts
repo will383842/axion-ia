@@ -41,6 +41,7 @@ vi.mock("@/server/qualiopi/formateurs-independants/etats-entree", () => ({
 }));
 
 import { rejouerReponseEchoueeAction } from "../reply-actions";
+import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 const JOUR = 24 * 3600 * 1000;
 function ligne(statut: string, extra: { bodyText?: string; ageJours?: number } = {}) {
@@ -90,11 +91,11 @@ describe("rejouerReponseEchoueeAction", () => {
     expect(enqueue).toHaveBeenCalledTimes(1);
   });
 
-  it("le rejeu compte un essai et efface la date du dernier échec", async () => {
+  it("le rejeu compte un essai et date la dernière tentative (jamais `failedAt: null`)", async () => {
     replyFind.mockResolvedValue(ligne("failed"));
     await rejouerReponseEchoueeAction("r1");
     expect(replyUpdateMany.mock.calls[0]?.[0]).toMatchObject({
-      data: { deliveryStatus: "pending", retryCount: { increment: 1 }, failedAt: null },
+      data: { deliveryStatus: "pending", retryCount: { increment: 1 }, failedAt: expect.any(Date) },
     });
   });
 
@@ -152,6 +153,21 @@ describe("rejouerReponseEchoueeAction — lien de complément", () => {
   it("A4 : pas de lien et 90 jours : la ligne est mise en file", async () => {
     replyFind.mockResolvedValue(ligne("failed", { ageJours: 90 }));
     expect(await rejouerReponseEchoueeAction("r1")).toEqual({ ok: true, replyId: "r1" });
+    expect(enqueue).toHaveBeenCalledTimes(1);
+  });
+
+  it("issue inconnue : refusée sans la confirmation de vérification dans ZeptoMail", async () => {
+    replyFind.mockResolvedValue({ ...ligne("failed"), errorMsg: MOTIF_ISSUE_INCONNUE });
+    expect(await rejouerReponseEchoueeAction("r1")).toEqual({
+      ok: false,
+      error: "verification_requise",
+    });
+    expect(replyUpdateMany).not.toHaveBeenCalled();
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(await rejouerReponseEchoueeAction("r1", { confirmeVerification: true })).toEqual({
+      ok: true,
+      replyId: "r1",
+    });
     expect(enqueue).toHaveBeenCalledTimes(1);
   });
 });

@@ -2149,7 +2149,7 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
     titre: "Configuration Redis à risque pour les réponses",
     resolutionAuto: false,
     motifSansResolutionAuto:
-      "STRUCTUREL — levée par la sonde de santé e-mail (`server/email/health.ts`), hors du balayage quotidien : la passer à `true` la ferait refermer sans preuve que Redis est corrigé. Fermeture à la main.",
+      "STRUCTUREL — levée par la sonde de santé e-mail (`server/email/health.ts`), hors du balayage quotidien : la passer à `true` la ferait refermer sans preuve que Redis est corrigé. La SONDE la referme quand Redis redevient conforme ; sinon, fermeture à la main.",
     guichet: "direction",
   },
   emails_bloques_en_file: {

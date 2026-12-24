@@ -40,6 +40,7 @@ import {
   type ModeleComposeurId,
 } from "@/content/recrutement/modeles-reponse";
 import { MarquerEnvoyeeButton } from "@/components/admin/contacts/MarquerEnvoyeeButton";
+import { RetryFailedReplyButton } from "@/components/admin/contacts/RetryFailedReplyButton";
 import { fragmenter, paragraphes } from "@/lib/email/markdown-leger";
 import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 import { OBJET_MAX } from "@/lib/email/objet-email";
@@ -455,7 +456,14 @@ export function ComposerReponse({
           <span role="alert" className="admin-alert admin-alert-error">
             {" "}
             {phase.message}
-            {phase.replyId ? (
+            {phase.replyId && estIssueInconnue(phase.message) ? (
+              <RetryFailedReplyButton
+                replyId={phase.replyId}
+                gabarit="candidature-reponse"
+                incertain
+                onDone={() => setPhase({ nom: "en_file", replyId: phase.replyId! })}
+              />
+            ) : phase.replyId ? (
               <button
                 type="button"
                 className="admin-button-ghost"

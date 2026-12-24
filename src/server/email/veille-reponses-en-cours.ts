@@ -15,12 +15,17 @@
  * ⚠️ File muette (Redis coupé) : la connexion BullMQ n'abandonne jamais d'elle-même
  * (`maxRetriesPerRequest: null`), d'où le délai maximal sur chaque lecture. Sans réponse, rien
  * n'est écrit et `mesureImpossible` le dit.
+ *
+ * ⚠️ Trace AVANT clôture : l'appelant fournit `tracer`, qui écrit les alertes ; seules les lignes
+ * tracées sont closes. Sans cela, un arrêt du worker entre les deux laisserait une vieille ligne
+ * (hors fenêtre de rattrapage) close sans que personne ne l'apprenne.
  */
 import { normaliserCibleId } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { emailsQueue } from "@/server/queue/queues";
 import {
+  CIBLE_LOT_REPONSES,
   MOTIF_ISSUE_INCONNUE,
   PREFIXE_ISSUE_INCONNUE,
   type GabaritReponse,
@@ -37,9 +42,12 @@ export const ATTENTE_ENTRE_PARCOURS_MS = 30_000;
 export const DELAI_LECTURE_VEILLE_MS = 10_000;
 /** `getJobs` rendant ce nombre de jobs, la liste est peut-être tronquée. */
 export const BORNE_PARCOURS = 1000;
-/** Lignes lues au plus, par table et par passage (les plus anciennes d'abord). */
+/** Lignes lues au plus, par table et par passage (les plus récentes d'abord). */
 export const BORNE_LECTURE = 500;
-/** Réponses signalées au plus par liste et par passage ; la suite attend le passage suivant. */
+/**
+ * Réponses signalées au plus par liste et par passage ; la suite attend le passage suivant.
+ * Chaque table a la moitié du lot, et la part qu'elle n'utilise pas profite à l'autre.
+ */
 export const LOT_PAR_PASSAGE = 50;
 /** Rattrapage des alertes manquées : âge maximal de la ligne (vie du marqueur d'envoi). */
 export const FENETRE_RATTRAPAGE_JOURS = 30;
@@ -61,6 +69,8 @@ export interface ReponseSignalee {
   repliedAt: Date;
   /** Réessais déjà faits : distingue deux pertes de la même réponse. */
   essais: number;
+  /** Dernier réessai ou dernier échec connu (`failedAt`). */
+  tentativeLe?: Date;
   /** Mise en file du job le plus récent (réponses encore en file seulement). */
   enFileDepuis?: Date;
 }
@@ -72,6 +82,8 @@ export interface VeilleReponses {
   perduesCloses: ReponseSignalee[];
   /** Réponses en « issue inconnue » récentes dont aucune alerte ne porte cet essai. */
   interrompuesSansAlerte: ReponseSignalee[];
+  /** Réponses tracées qui ont bougé avant l'écriture : leur alerte est à retirer. */
+  tracesSansCloture: ReponseSignalee[];
   /** La file n'a pas pu être lue de façon sûre : aucune écriture n'a été faite. */
   mesureImpossible: boolean;
   redis: ConfigRedis | null;
@@ -131,21 +143,43 @@ export async function lireConfigRedis(): Promise<ConfigRedis | null> {
   }
 }
 
+export interface OptionsVeille {
+  attenteMs?: number;
+  /** Écrit la trace des clôtures à venir et rend celles qui l'ont été. */
+  tracer?: (aClore: ReponseSignalee[]) => Promise<ReponseSignalee[]>;
+}
+
+/** Les `LOT_PAR_PASSAGE` premières de deux listes, chaque table ayant sa part réservée. */
+function partager<T>(messages: T[], candidatures: T[]): T[] {
+  const part = Math.ceil(LOT_PAR_PASSAGE / 2);
+  const deMessages = messages.slice(0, Math.max(part, LOT_PAR_PASSAGE - candidatures.length));
+  return [...deMessages, ...candidatures.slice(0, LOT_PAR_PASSAGE - deMessages.length)];
+}
+
 export async function veillerReponsesEnCours(
   maintenant: Date,
-  options: { attenteMs?: number } = {},
+  options: OptionsVeille = {},
 ): Promise<VeilleReponses> {
   const resultat: VeilleReponses = {
     enFileDepuisTrop: [],
     perduesCloses: [],
     interrompuesSansAlerte: [],
+    tracesSansCloture: [],
     mesureImpossible: false,
     redis: null,
   };
   const seuil = maintenant.getTime() - SEUIL_EN_COURS_MIN * 60_000;
-  const where = { deliveryStatus: "pending" as const, sentAt: null };
+  // Les exclusions de l'écriture valent dès la lecture : une ligne qu'on ne peut pas clore ne
+  // doit pas occuper le lot.
+  const where = {
+    deliveryStatus: "pending" as const,
+    sentAt: null,
+    providerMessageId: null,
+    OR: [{ errorMsg: null }, { NOT: { errorMsg: { startsWith: PREFIXE_ISSUE_INCONNUE } } }],
+    repliedAt: { lte: new Date(seuil) },
+  };
   const commun = { id: true, repliedAt: true, retryCount: true, failedAt: true } as const;
-  const lot = { orderBy: { repliedAt: "asc" as const }, take: BORNE_LECTURE };
+  const lot = { orderBy: { repliedAt: "desc" as const }, take: BORNE_LECTURE };
 
   const [messages, candidatures] = await Promise.all([
     prisma.submissionReply.findMany({
@@ -161,7 +195,7 @@ export async function veillerReponsesEnCours(
   ]);
 
   if (messages.length + candidatures.length > 0) {
-    await traiter(messages, candidatures, maintenant, seuil, options.attenteMs, resultat);
+    await traiter(messages, candidatures, seuil, options, resultat);
   }
   try {
     resultat.interrompuesSansAlerte = await relireSansAlerte(maintenant, resultat.perduesCloses);
@@ -182,6 +216,7 @@ const signaler = (g: GabaritReponse, l: LigneEnCours, enFile?: number): ReponseS
   ficheId: l.submissionId ?? l.applicationId ?? "",
   repliedAt: l.repliedAt,
   essais: l.retryCount,
+  ...(l.failedAt ? { tentativeLe: l.failedAt } : {}),
   ...(enFile === undefined ? {} : { enFileDepuis: new Date(enFile) }),
 });
 
@@ -217,39 +252,52 @@ async function relireSansAlerte(
     }) as Promise<LigneEnCours[]>,
   ]);
   const closes = new Set(dejaSignalees.map((r) => `${r.gabarit}:${r.replyId}`));
-  const lignes = [
-    ...messages.map((l) => ({ g: "submission-reply" as const, l })),
-    ...candidatures.map((l) => ({ g: "candidature-reponse" as const, l })),
-  ]
-    .filter(({ g, l }) => !closes.has(`${g}:${l.id}`))
-    .map((x) => ({ ...x, cible: normaliserCibleId(`${x.g}:${x.l.id}`) }));
-  if (lignes.length === 0) return [];
+  const preparer = (g: GabaritReponse, lues: LigneEnCours[]) =>
+    lues
+      .filter((l) => !closes.has(`${g}:${l.id}`))
+      .map((l) => ({ g, l, cible: normaliserCibleId(`${g}:${l.id}`) }));
+  const deMessages = preparer("submission-reply", messages);
+  const deCandidatures = preparer("candidature-reponse", candidatures);
+  if (deMessages.length + deCandidatures.length === 0) return [];
 
   const alertes = await prisma.alerteSysteme.findMany({
-    where: { code: "reponses_envoi_interrompu", cibleId: { in: lignes.map((x) => x.cible) } },
+    where: {
+      code: "reponses_envoi_interrompu",
+      OR: [
+        { cibleId: { in: [...deMessages, ...deCandidatures].map((x) => x.cible) } },
+        { cibleType: CIBLE_LOT_REPONSES },
+      ],
+    },
     select: { cibleId: true, metadata: true },
   });
   const signale = new Map<string, number>();
-  for (const a of alertes) {
-    const essai = (a.metadata as { essai?: unknown } | null)?.essai;
-    const cle = a.cibleId ?? "";
+  const noter = (cle: string, essai: unknown) =>
     signale.set(cle, Math.max(signale.get(cle) ?? -1, typeof essai === "number" ? essai : 0));
+  for (const a of alertes) {
+    const meta = a.metadata as { essai?: unknown; references?: unknown } | null;
+    if (Array.isArray(meta?.references)) {
+      for (const ref of meta.references as { gabarit: string; replyId: string; essai: number }[]) {
+        noter(normaliserCibleId(`${ref.gabarit}:${ref.replyId}`), ref.essai);
+      }
+    } else {
+      noter(a.cibleId ?? "", meta?.essai);
+    }
   }
-  return lignes
-    .filter((x) => (signale.get(x.cible) ?? -1) < x.l.retryCount)
-    .slice(0, LOT_PAR_PASSAGE)
-    .map((x) => signaler(x.g, x.l));
+  const sansAlerte = (x: (typeof deMessages)[number]) =>
+    (signale.get(x.cible) ?? -1) < x.l.retryCount;
+  return partager(deMessages.filter(sansAlerte), deCandidatures.filter(sansAlerte)).map((x) =>
+    signaler(x.g, x.l),
+  );
 }
 
 async function traiter(
   messages: LigneEnCours[],
   candidatures: LigneEnCours[],
-  maintenant: Date,
   seuil: number,
-  attenteMs: number | undefined,
+  options: OptionsVeille,
   resultat: VeilleReponses,
 ): Promise<void> {
-  const lignes = [
+  const lignes: { g: GabaritReponse; l: LigneEnCours }[] = [
     ...messages.map((l) => ({ g: "submission-reply" as const, l })),
     ...candidatures.map((l) => ({ g: "candidature-reponse" as const, l })),
   ];
@@ -265,20 +313,23 @@ async function traiter(
     return;
   }
 
+  const enFile: ReponseSignalee[] = [];
   const candidates: typeof lignes = [];
   for (const x of lignes) {
     const ts = premier.get(`${x.g}:${x.l.id}`);
     if (ts !== undefined) {
-      if (ts <= seuil && resultat.enFileDepuisTrop.length < LOT_PAR_PASSAGE) {
-        resultat.enFileDepuisTrop.push(signaler(x.g, x.l, ts));
-      }
+      if (ts <= seuil) enFile.push(signaler(x.g, x.l, ts));
     } else if (x.l.repliedAt.getTime() <= seuil) {
       candidates.push(x);
     }
   }
+  resultat.enFileDepuisTrop = partager(
+    enFile.filter((r) => r.gabarit === "submission-reply"),
+    enFile.filter((r) => r.gabarit === "candidature-reponse"),
+  );
   if (candidates.length === 0) return;
 
-  await attendre(attenteMs ?? ATTENTE_ENTRE_PARCOURS_MS);
+  await attendre(options.attenteMs ?? ATTENTE_ENTRE_PARCOURS_MS);
   let second: Map<string, number> | null;
   try {
     second = await parcourirFile();
@@ -290,8 +341,22 @@ async function traiter(
     return;
   }
 
-  for (const { g, l } of candidates.slice(0, LOT_PAR_PASSAGE)) {
-    if (second.has(`${g}:${l.id}`)) continue;
+  const absentes = candidates.filter((x) => !second.has(`${x.g}:${x.l.id}`));
+  const aClore = partager(
+    absentes.filter((x) => x.g === "submission-reply"),
+    absentes.filter((x) => x.g === "candidature-reponse"),
+  ).map((x) => ({ ...x, reponse: signaler(x.g, x.l) }));
+  if (aClore.length === 0) return;
+  const tracees = options.tracer
+    ? new Set(
+        (await options.tracer(aClore.map((x) => x.reponse))).map(
+          (r) => `${r.gabarit}:${r.replyId}`,
+        ),
+      )
+    : null;
+
+  for (const { g, l, reponse } of aClore) {
+    if (tracees && !tracees.has(`${g}:${l.id}`)) continue;
     const args = {
       where: {
         id: l.id,
@@ -315,7 +380,8 @@ async function traiter(
         g === "submission-reply"
           ? await prisma.submissionReply.updateMany(args)
           : await prisma.jobApplicationReply.updateMany(args);
-      if (r.count === 1) resultat.perduesCloses.push(signaler(g, l));
+      if (r.count === 1) resultat.perduesCloses.push(reponse);
+      else if (tracees) resultat.tracesSansCloture.push(reponse);
     } catch (e) {
       console.error(
         "[veille-reponses] écriture impossible sur une réponse :",

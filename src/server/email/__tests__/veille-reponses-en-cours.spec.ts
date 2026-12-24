@@ -61,7 +61,17 @@ const job = (replyId: string, ageMin: number, template = "submission-reply") => 
   data: { template, payload: { replyId } },
 });
 
-const WHERE_PENDING = { deliveryStatus: "pending", sentAt: null };
+const HORS_ISSUE_INCONNUE = [
+  { errorMsg: null },
+  { NOT: { errorMsg: { startsWith: PREFIXE_ISSUE_INCONNUE } } },
+];
+const WHERE_PENDING = {
+  deliveryStatus: "pending",
+  sentAt: null,
+  providerMessageId: null,
+  OR: HORS_ISSUE_INCONNUE,
+  repliedAt: { lte: ilYa(60) },
+};
 const whereEcriture = (id: string, retryCount = 0) => ({
   id,
   retryCount,
@@ -97,7 +107,7 @@ describe("veillerReponsesEnCours", () => {
   it("lit les deux tables avec le filtre exact et sans colonne sensible", async () => {
     await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
     const commun = { id: true, repliedAt: true, retryCount: true, failedAt: true };
-    const lot = { orderBy: { repliedAt: "asc" }, take: 500 };
+    const lot = { orderBy: { repliedAt: "desc" }, take: 500 };
     expect(subFindMany).toHaveBeenCalledWith({
       where: WHERE_PENDING,
       select: { ...commun, submissionId: true },
@@ -378,6 +388,109 @@ describe("veillerReponsesEnCours", () => {
         expect(ajout).not.toMatch(/qualiopi|opco|prise en charge|financeur/i);
       }
     }
+  });
+});
+
+/** Base simulée : la lecture applique le tri et la borne demandés, l'écriture retire la ligne. */
+function base(messages: ReturnType<typeof ligne>[], candidatures: ReturnType<typeof ligne>[]) {
+  const brancher = (
+    lignes: ReturnType<typeof ligne>[],
+    lire: typeof subFindMany,
+    ecrire: typeof subUpdateMany,
+  ) => {
+    lire.mockImplementation(async (a: { orderBy: { repliedAt: "asc" | "desc" }; take: number }) => {
+      const sens = a.orderBy.repliedAt === "asc" ? 1 : -1;
+      return [...lignes]
+        .sort((x, y) => sens * (x.repliedAt.getTime() - y.repliedAt.getTime()))
+        .slice(0, a.take);
+    });
+    ecrire.mockImplementation(async (a: { where: { id: string } }) => {
+      const i = lignes.findIndex((l) => l.id === a.where.id);
+      if (i < 0) return { count: 0 };
+      lignes.splice(i, 1);
+      return { count: 1 };
+    });
+  };
+  brancher(messages, subFindMany, subUpdateMany);
+  brancher(candidatures, candFindMany, candUpdateMany);
+}
+
+describe("lot d'un passage", () => {
+  const vieilles = (n: number) =>
+    Array.from({ length: n }, (_, i) => ligne(`v${i}`, 40 * 24 * 60 + i));
+
+  it("une perte du jour est traitée au premier passage malgré 1 000 vieilles lignes", async () => {
+    base([...vieilles(1000), ligne("jour-msg", 90)], [ligne("jour-cand", 90)]);
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    const ids = r.perduesCloses.map((x) => x.replyId);
+    expect(ids).toContain("jour-msg");
+    expect(ids).toContain("jour-cand");
+    expect(ids).toHaveLength(50);
+  });
+
+  it("chaque table a sa part ; la part non utilisée profite à l'autre", async () => {
+    base(vieilles(100), vieilles(100));
+    let r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.perduesCloses.filter((x) => x.gabarit === "submission-reply")).toHaveLength(25);
+    expect(r.perduesCloses.filter((x) => x.gabarit === "candidature-reponse")).toHaveLength(25);
+    base(vieilles(100), [ligne("c1", 90)]);
+    r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.perduesCloses.filter((x) => x.gabarit === "submission-reply")).toHaveLength(49);
+  });
+
+  it("les vieilles lignes finissent toutes traitées", async () => {
+    const messages = vieilles(1000);
+    base(messages, []);
+    for (let i = 0; i < 20; i++) await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(messages).toHaveLength(0);
+  });
+});
+
+describe("trace avant clôture", () => {
+  it("la trace est demandée AVANT l'écriture, pour chaque ligne close", async () => {
+    subFindMany.mockResolvedValue([ligne("r1", 40 * 24 * 60)]);
+    const ordre: string[] = [];
+    subUpdateMany.mockImplementation(async () => {
+      ordre.push("ecriture");
+      return { count: 1 };
+    });
+    await veillerReponsesEnCours(MAINTENANT, {
+      ...SANS_ATTENTE,
+      tracer: async (lot) => {
+        ordre.push(`trace:${lot.map((x) => x.replyId).join()}`);
+        return lot;
+      },
+    });
+    expect(ordre).toEqual(["trace:r1", "ecriture"]);
+  });
+
+  it("trace impossible : la ligne n'est PAS close, elle reviendra au passage suivant", async () => {
+    subFindMany.mockResolvedValue([ligne("r1", 120), ligne("r2", 120)]);
+    const r = await veillerReponsesEnCours(MAINTENANT, {
+      ...SANS_ATTENTE,
+      tracer: async (lot) => lot.filter((x) => x.replyId === "r2"),
+    });
+    expect(subUpdateMany).toHaveBeenCalledTimes(1);
+    expect(r.perduesCloses.map((x) => x.replyId)).toEqual(["r2"]);
+  });
+
+  it("ligne qui a bougé entre la trace et l'écriture : signalée pour retirer l'alerte", async () => {
+    subFindMany.mockResolvedValue([ligne("r1", 120)]);
+    subUpdateMany.mockResolvedValue({ count: 0 });
+    const r = await veillerReponsesEnCours(MAINTENANT, {
+      ...SANS_ATTENTE,
+      tracer: async (lot) => lot,
+    });
+    expect(r.tracesSansCloture.map((x) => x.replyId)).toEqual(["r1"]);
+  });
+});
+
+describe("après un « Réessayer »", () => {
+  it("ligne ancienne réessayée puis perdue : close à la date de la dernière tentative", async () => {
+    // L'état que le réessai produit : `pending`, essai compté, `failedAt` = heure du réessai.
+    subFindMany.mockResolvedValue([{ ...ligne("r1", 40 * 24 * 60, 1), failedAt: ilYa(90) }]);
+    await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(subUpdateMany.mock.calls[0]?.[0]).toMatchObject({ data: { failedAt: ilYa(90) } });
   });
 });
 

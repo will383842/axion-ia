@@ -30,6 +30,7 @@ import {
   modeleAutorise,
 } from "@/content/recrutement/modeles-reponse";
 import { estCandidatureFormateurFreelance } from "@/lib/careers/formateur-freelance";
+import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 
 /**
@@ -188,7 +189,10 @@ export async function repondreAuCandidatAction(
 }
 
 /** Remet en file une réponse dont l'envoi a échoué. */
-export async function rejouerReponseEchoueeAction(replyId: string): Promise<EtatReponse> {
+export async function rejouerReponseEchoueeAction(
+  replyId: string,
+  options?: { confirmeVerification?: boolean },
+): Promise<EtatReponse> {
   try {
     await requireEcritureCandidature();
   } catch (e) {
@@ -204,6 +208,7 @@ export async function rejouerReponseEchoueeAction(replyId: string): Promise<Etat
       deliveryStatus: true,
       bodyText: true,
       repliedAt: true,
+      errorMsg: true,
     },
   });
   if (!reponse) return { ok: false, error: "candidature_introuvable" };
@@ -213,6 +218,11 @@ export async function rejouerReponseEchoueeAction(replyId: string): Promise<Etat
   // d'un refus temporaire) et tout autre statut sont refusés, sans mise en file.
   if (reponse.deliveryStatus === "sent") return { ok: false, error: "deja_envoyee" };
   if (reponse.deliveryStatus !== "failed") return { ok: false, error: "not_retryable" };
+  // Même règle que les messages : issue inconnue = rejeu seulement après vérification humaine
+  // dans ZeptoMail, sinon l'e-mail partirait peut-être deux fois.
+  if (estIssueInconnue(reponse.errorMsg) && options?.confirmeVerification !== true) {
+    return { ok: false, error: "verification_requise" };
+  }
 
   const candidature = await prisma.jobApplication.findUnique({
     where: { id: reponse.applicationId },
@@ -237,7 +247,10 @@ export async function rejouerReponseEchoueeAction(replyId: string): Promise<Etat
     data: {
       deliveryStatus: "pending",
       retryCount: { increment: 1 },
-      failedAt: null,
+      // Heure de la DERNIÈRE tentative, jamais null : la veille et « Marquer comme envoyée » la
+      // reprennent ; à null, elles retombaient sur la date du premier envoi. Les lecteurs
+      // conditionnent sur le statut : une ligne `pending` ou `sent` n'est pas un échec.
+      failedAt: new Date(),
       errorMsg: null,
     },
   });

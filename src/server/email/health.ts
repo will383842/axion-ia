@@ -47,6 +47,8 @@
 
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { normaliserCibleId } from "@/lib/alertes/cible-id";
+import { CIBLE_LOT_REPONSES } from "@/lib/email/reponse-manuelle-etat";
 import {
   AGE_APPROUVE_ABANDONNE_MIN,
   FileInjoignable,
@@ -876,7 +878,14 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
 async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): Promise<void> {
   try {
     const { veillerReponsesEnCours } = await import("./veille-reponses-en-cours");
-    const veille = await veillerReponsesEnCours(maintenant);
+    // Trace écrite AVANT la clôture : un arrêt du worker ne laisse aucune ligne close sans alerte.
+    const tracees = new Set<string>();
+    const tracer = async (lot: ReponseSignalee[]) => {
+      const faites = await tracerInterrompues(lot, maintenant);
+      for (const r of faites) tracees.add(cleReponse(r));
+      return faites;
+    };
+    const veille = await veillerReponsesEnCours(maintenant, { tracer });
     resultat.reponsesEnFileDepuisTrop = veille.enFileDepuisTrop.length;
     resultat.reponsesPerduesCloses = veille.perduesCloses.length;
     resultat.reponsesMesureImpossible = veille.mesureImpossible;
@@ -913,31 +922,33 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
     }
 
     const interrompues = [...veille.perduesCloses, ...veille.interrompuesSansAlerte];
-    for (const r of interrompues) {
-      await leverAlerte(
-        "reponses_envoi_interrompu",
-        "Réponse écrite à la main interrompue : à vérifier dans ZeptoMail",
-        `${designerReponse(r)} Envoi interrompu (réessais faits : ${r.essais}) : elle est en ` +
-          "« issue inconnue », rien n'a été renvoyé. Chercher le destinataire " +
-          "dans ZeptoMail (page E-mails envoyés, bouton ZeptoMail, onglet Processed emails). S'il y " +
-          "figure et n'y est pas en rebond, cliquer « Marquer comme envoyée » sur la réponse : elle " +
-          "est notée envoyée, rien n'est renvoyé, et elle ne pourra plus être renvoyée. S'il n'y " +
-          "figure pas, « Réessayer », après avoir confirmé la vérification.",
-        1,
-        { essai: r.essais },
-        { incident: `${r.replyId}:${r.essais}` },
-        {
-          type: "ReponseEcrite",
-          id: `${r.gabarit}:${r.replyId}`,
-          annonces,
-          taireSiInchangee: true,
-        },
-      );
-    }
+    await tracerInterrompues(
+      interrompues.filter((r) => !tracees.has(cleReponse(r))),
+      maintenant,
+    );
     if (interrompues.length > 0) {
       resultat.alertesLevees.push("reponses_envoi_interrompu");
     }
+    // La ligne a bougé entre la trace et l'écriture : son alerte n'a plus d'objet.
+    for (const r of veille.tracesSansCloture ?? []) {
+      await prisma.alerteSysteme.updateMany({
+        where: {
+          code: "reponses_envoi_interrompu",
+          resolue: false,
+          cibleId: normaliserCibleId(cleReponse(r)),
+        },
+        data: { resolue: true, resolueAt: maintenant },
+      });
+    }
+    // Toutes les alertes ouvertes jamais annoncées, et pas seulement celles de ce passage.
+    annonces.push(...(await interrompuesNonAnnoncees()));
     await annoncerReponses(annonces);
+
+    if (veille.redis && veille.redis.politique === "noeviction" && veille.redis.aof) {
+      if (await refermerRedisRetabli(maintenant)) {
+        resultat.alertesResolues.push("redis_config_risque");
+      }
+    }
 
     if (veille.redis && (veille.redis.politique !== "noeviction" || !veille.redis.aof)) {
       await leverAlerte(
@@ -960,6 +971,170 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
     );
     capturerException(e);
   }
+}
+
+const cleReponse = (r: ReponseSignalee): string => `${r.gabarit}:${r.replyId}`;
+
+/** Au-delà, une perte est « ancienne » : au rattrapage, les anciennes se regroupent. */
+const AGE_REPONSE_ANCIENNE_MS = 24 * 3600_000;
+
+const CONSIGNE_INTERROMPUE =
+  "Chercher le destinataire dans ZeptoMail (page E-mails envoyés, bouton ZeptoMail, onglet " +
+  "Processed emails). S'il y figure et n'y est pas en rebond, cliquer « Marquer comme envoyée » " +
+  "sur la réponse : elle est notée envoyée, rien n'est renvoyé, et elle ne pourra plus être " +
+  "renvoyée. S'il n'y figure pas, « Réessayer », après avoir confirmé la vérification.";
+
+/**
+ * Écrit l'alerte console des réponses interrompues, sans rien annoncer. Rend les réponses dont la
+ * trace existe (une alerte inchangée compte). Jusqu'à 5 anciennes : une alerte par réponse ;
+ * au-delà, UNE alerte récapitulative qui garde toutes les références.
+ */
+async function tracerInterrompues(
+  lot: ReponseSignalee[],
+  maintenant: Date,
+): Promise<ReponseSignalee[]> {
+  const ancienne = (r: ReponseSignalee) =>
+    maintenant.getTime() - (r.tentativeLe ?? r.repliedAt).getTime() > AGE_REPONSE_ANCIENNE_MS;
+  const anciennes = lot.filter(ancienne);
+  const regroupees = anciennes.length > MAX_ANNONCES_REPONSES ? anciennes : [];
+  const faites: ReponseSignalee[] = [];
+
+  const ecrire = async (
+    reponses: ReponseSignalee[],
+    alerte: { titre: string; message: string; cibleType: string; cibleId: string },
+    metadata: Record<string, unknown>,
+  ) => {
+    console.error(`[email-sante] ⛔ ${alerte.titre} — ${alerte.message}`);
+    try {
+      await creerOuActualiser({
+        code: "reponses_envoi_interrompu",
+        niveau: "critique",
+        ...alerte,
+        metadata: {
+          compte: reponses.length,
+          detecteLe: maintenant.toISOString(),
+          ...metadata,
+        },
+      });
+      faites.push(...reponses);
+    } catch (e) {
+      console.error(
+        "[email-sante] alerte console impossible (reponses_envoi_interrompu) :",
+        e instanceof Error ? e.name : "inconnue",
+      );
+    }
+  };
+
+  if (regroupees.length > 0) {
+    const empreinte = createHash("sha256")
+      .update(
+        regroupees
+          .map((r) => `${cleReponse(r)}:${r.essais}`)
+          .sort()
+          .join("|"),
+      )
+      .digest("hex")
+      .slice(0, 32);
+    const titre = `${regroupees.length} réponses écrites à la main interrompues : à vérifier dans ZeptoMail`;
+    await ecrire(
+      regroupees,
+      {
+        titre,
+        message:
+          "Envois interrompus, en « issue inconnue » : rien n'a été renvoyé. " +
+          `${CONSIGNE_INTERROMPUE}\n` +
+          regroupees.map((r) => `- ${designerReponse(r)} Réessais faits : ${r.essais}.`).join("\n"),
+        cibleType: CIBLE_LOT_REPONSES,
+        cibleId: `lot:${empreinte}`,
+      },
+      {
+        references: regroupees.map((r) => ({
+          gabarit: r.gabarit,
+          replyId: r.replyId,
+          ficheId: r.ficheId,
+          essai: r.essais,
+        })),
+        annonce:
+          "La liste des réponses est dans la console, page Qualiopi « À traiter ». " +
+          "Rien n'a été renvoyé.",
+      },
+    );
+  }
+
+  for (const r of lot.filter((x) => !regroupees.includes(x))) {
+    await ecrire(
+      [r],
+      {
+        titre: "Réponse écrite à la main interrompue : à vérifier dans ZeptoMail",
+        message:
+          `${designerReponse(r)} Envoi interrompu (réessais faits : ${r.essais}) : elle est en ` +
+          `« issue inconnue », rien n'a été renvoyé. ${CONSIGNE_INTERROMPUE}`,
+        cibleType: "ReponseEcrite",
+        cibleId: cleReponse(r),
+      },
+      { essai: r.essais },
+    );
+  }
+  return faites;
+}
+
+/** Les alertes d'interruption OUVERTES que Telegram n'a pas encore reçues. */
+async function interrompuesNonAnnoncees(): Promise<Annonce[]> {
+  try {
+    const ouvertes = await prisma.alerteSysteme.findMany({
+      where: { code: "reponses_envoi_interrompu", resolue: false },
+      orderBy: { createdAt: "desc" },
+      take: 1000,
+      select: { id: true, cibleId: true, titre: true, message: true, metadata: true },
+    });
+    const jour = new Date().toISOString().slice(0, 10);
+    return ouvertes.flatMap((a) => {
+      const meta = (a.metadata ?? {}) as Record<string, unknown>;
+      if (meta["annoncee"] === true) return [];
+      return [
+        {
+          code: "reponses_envoi_interrompu",
+          titre: a.titre,
+          message: typeof meta["annonce"] === "string" ? meta["annonce"] : a.message,
+          compte: typeof meta["compte"] === "number" ? meta["compte"] : 1,
+          cle: `email-sante:reponses_envoi_interrompu:${jour}:${a.cibleId}:${String(meta["essai"] ?? 0)}`,
+          alerte: { id: a.id, metadata: meta },
+        },
+      ];
+    });
+  } catch (e) {
+    console.error(
+      "[email-sante] alertes à annoncer illisibles :",
+      e instanceof Error ? e.name : "inconnue",
+    );
+    return [];
+  }
+}
+
+/**
+ * Redis redevenu conforme : la sonde referme son alerte, et date le message de TOUTES celles déjà
+ * fermées. Sans cela, `creerOuDedup` tiendrait la prochaine dérive (même message) pour « déjà
+ * traitée » et ne la rouvrirait jamais. Rend vrai si une alerte était ouverte.
+ */
+async function refermerRedisRetabli(maintenant: Date): Promise<boolean> {
+  const alertes = await prisma.alerteSysteme.findMany({
+    where: { code: "redis_config_risque", NOT: { message: { contains: "Rétabli le" } } },
+    select: { id: true, message: true, resolue: true, resolueAt: true },
+  });
+  let ouverte = false;
+  for (const a of alertes) {
+    if (a.message.includes("Rétabli le")) continue;
+    ouverte ||= !a.resolue;
+    await prisma.alerteSysteme.update({
+      where: { id: a.id },
+      data: {
+        message: `${a.message} Rétabli le ${dateParis(maintenant)}.`,
+        resolue: true,
+        resolueAt: a.resolueAt ?? maintenant,
+      },
+    });
+  }
+  return ouverte;
 }
 
 const dateParis = (d: Date): string =>
@@ -1018,9 +1193,9 @@ async function leverAlerte(
   suivi?: { incident: string },
   /**
    * Fournie : une alerte par cible (W1-S2). L'annonce est retenue dans `annonces` au lieu de
-   * partir ; `taireSiInchangee` : rien si l'alerte n'a été ni créée ni actualisée.
+   * partir.
    */
-  cible?: { type: string; id: string; annonces: Annonce[]; taireSiInchangee?: boolean },
+  cible?: { type: string; id: string; annonces: Annonce[] },
 ): Promise<void> {
   console.error(`[email-sante] ⛔ ${titre} — ${message}`);
 
@@ -1038,10 +1213,9 @@ async function leverAlerte(
       message,
       metadata: { compte, detecteLe: new Date().toISOString(), ...(detail ?? {}) },
     };
-    const ecrite = await creerOuActualiser(
+    await creerOuActualiser(
       cible ? { ...alerte, cibleType: cible.type, cibleId: cible.id } : alerte,
     );
-    if (ecrite === null && cible?.taireSiInchangee) return;
   } catch (e) {
     console.error(
       `[email-sante] alerte console impossible (${code}) :`,
@@ -1084,14 +1258,23 @@ interface Annonce {
   message: string;
   compte: number;
   cle: string;
+  /** Alerte à noter « annoncée » quand Telegram a reçu le message. */
+  alerte?: { id: string; metadata: Record<string, unknown> };
 }
 
 /** Au-delà de ce nombre de réponses dans un passage : un seul message regroupé. */
 const MAX_ANNONCES_REPONSES = 5;
 
+/**
+ * Envoi ATTENDU (`sync`) : une alerte n'est notée « annoncée » (dans ses métadonnées) que si
+ * Telegram répond `sent`. Sinon elle sera reprise au passage suivant. Telegram non configuré
+ * (`skipped`) : reprise aussi, sans rien journaliser.
+ */
 async function annoncerReponses(annonces: Annonce[]): Promise<void> {
   if (annonces.length <= MAX_ANNONCES_REPONSES) {
-    for (const a of annonces) await annoncer(a);
+    for (const a of annonces) {
+      if (await annoncer(a, true)) await noterAnnoncees([a]);
+    }
     return;
   }
   // La clé suit le CONTENU : mêmes réponses, un message par jour ; autres réponses, un nouveau.
@@ -1104,20 +1287,46 @@ async function annoncerReponses(annonces: Annonce[]): Promise<void> {
     )
     .digest("hex")
     .slice(0, 16);
-  await annoncer({
-    code: "reponses_envoi_a_verifier",
-    titre: `${annonces.length} réponses écrites à la main à vérifier`,
-    message:
-      "Envois interrompus ou bloqués en file. Le détail est dans la console, page Qualiopi « À traiter » : " +
-      "une alerte par réponse.",
-    compte: annonces.length,
-    cle: `email-sante:reponses:${new Date().toISOString().slice(0, 10)}:${empreinte}`,
-  });
+  const total = annonces.reduce((n, a) => n + a.compte, 0);
+  const parti = await annoncer(
+    {
+      code: "reponses_envoi_a_verifier",
+      titre: `${total} réponses écrites à la main à vérifier`,
+      message:
+        "Envois interrompus ou bloqués en file. Le détail est dans la console, page Qualiopi " +
+        "« À traiter ».",
+      compte: total,
+      cle: `email-sante:reponses:${new Date().toISOString().slice(0, 10)}:${empreinte}`,
+    },
+    true,
+  );
+  if (parti) await noterAnnoncees(annonces);
 }
 
-async function annoncer({ code, titre, message, compte, cle }: Annonce): Promise<void> {
+async function noterAnnoncees(annonces: Annonce[]): Promise<void> {
+  for (const { alerte } of annonces) {
+    if (!alerte) continue;
+    try {
+      await prisma.alerteSysteme.update({
+        where: { id: alerte.id },
+        data: { metadata: { ...alerte.metadata, annoncee: true } as never },
+      });
+    } catch (e) {
+      console.error(
+        "[email-sante] alerte non notée annoncée :",
+        e instanceof Error ? e.name : "inconnue",
+      );
+    }
+  }
+}
+
+/** Rend vrai si Telegram a reçu le message (connu seulement en envoi attendu). */
+async function annoncer(
+  { code, titre, message, compte, cle }: Annonce,
+  attendre = false,
+): Promise<boolean> {
   try {
-    await notify({
+    const r = await notify({
       category: "MONITORING_ALERT",
       severity: "critical",
       // `legacyBody` est le seul champ que le formateur Telegram rend en clair ;
@@ -1126,11 +1335,14 @@ async function annoncer({ code, titre, message, compte, cle }: Annonce): Promise
       payload: { kind: code, details: { legacyBody: `${titre}\n\n${message}`, compte } },
       dedupKey: cle,
       dedupTtlSec: 24 * 3600,
+      ...(attendre ? { sync: true } : {}),
     });
+    return r.channels.telegram === "sent";
   } catch (e) {
     console.error(
       `[email-sante] notification hors bande impossible (${code}) :`,
       e instanceof Error ? e.message : String(e),
     );
+    return false;
   }
 }

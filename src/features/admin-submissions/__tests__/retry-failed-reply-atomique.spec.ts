@@ -97,4 +97,12 @@ describe("retryFailedReplyAction — prise atomique", () => {
       expect(update).not.toHaveBeenCalled();
     },
   );
+
+  it("la prise date la dernière tentative : `failedAt` ne retombe pas sur le premier envoi", async () => {
+    find.mockResolvedValue(ligne("failed"));
+    await retryFailedReplyAction("r1");
+    expect(updateMany.mock.calls[0]?.[0]).toMatchObject({
+      data: { deliveryStatus: "pending", failedAt: expect.any(Date) },
+    });
+  });
 });
