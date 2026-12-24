@@ -133,6 +133,7 @@ describe("tâche mesure-effets (P15 branché)", () => {
     const apres = ecritures.at(-1)!.data["mesureApres"] as { releves: unknown[]; final: boolean };
     expect(apres.releves).toHaveLength(1);
     expect(apres.final).toBe(false);
+    expect(ecritures.at(-1)!.data["verdict"]).toBeUndefined();
     expect(annuler).not.toHaveBeenCalled();
   });
 
@@ -159,6 +160,14 @@ describe("tâche mesure-effets (P15 branché)", () => {
       const apres = ecritures.at(-1)!.data["mesureApres"] as { verdict: string; final: boolean };
       expect(apres.verdict).toBe("degradation_confirmee");
       expect(apres.final).toBe(true);
+      // Registre unique : verdict, pool et témoins gelés.
+      expect(ecritures.at(-1)!.data).toMatchObject({
+        verdict: "degradation_confirmee",
+        indicateur: "clics",
+        pool: "article",
+      });
+      const gele = ecritures.at(-1)!.data["temoinGele"] as { chemins: string[] };
+      expect(gele.chemins.length).toBeGreaterThanOrEqual(3);
     }
   });
 

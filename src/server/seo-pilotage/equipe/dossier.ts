@@ -6,6 +6,7 @@
  * Contient des requêtes de recherche : ne jamais l'écrire dans le dépôt public.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { CIBLES_HORS_PAGE } from "../actions/registre";
 import { filtrerDonneesPersonnelles } from "../donnees/personnel";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { buildStub } from "../interrupteur";
@@ -311,6 +312,8 @@ export async function construireDossier(
     lire(async () => {
       const l = await prisma.seoModification.groupBy({
         by: ["champ", "etat"],
+        // Pour une PR, `champ` est un gabarit : compté ici, il se lirait comme un champ de page.
+        where: { cibleType: { notIn: [...CIBLES_HORS_PAGE] } },
         _count: { _all: true },
       });
       return l.map((x) => ({ champ: x.champ, etat: x.etat, nombre: x._count._all }));
