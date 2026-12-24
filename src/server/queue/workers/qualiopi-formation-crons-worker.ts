@@ -37,6 +37,7 @@ import {
   FENETRE_CONVOCATION_J7_JOURS,
   FENETRE_RAPPEL_J1_HEURES,
 } from "@/server/qualiopi/trainers/convocation-formateur";
+import { preparerCopiesConvocationEntreprise } from "@/server/qualiopi/notifications/copies-convocation-entreprise";
 import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
@@ -1145,6 +1146,17 @@ async function handleConvocationJ5(): Promise<void> {
         err instanceof Error ? err.message : String(err),
       );
     }
+  }
+
+  // L5f (b) — les copies à l'entreprise, groupées, APRÈS toutes les convocations :
+  // leur échec n'en empêche aucune de partir.
+  try {
+    await preparerCopiesConvocationEntreprise(now);
+  } catch (err) {
+    console.error(
+      "[formation-crons] convocation-j5: copies entreprise non préparées :",
+      err instanceof Error ? err.name : "erreur",
+    );
   }
 
   // ⚠️ Ce que le cron ne peut PAS rattraper, il le DIT. Une session déjà
