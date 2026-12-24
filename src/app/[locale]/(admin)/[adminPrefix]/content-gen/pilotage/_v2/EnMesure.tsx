@@ -3,12 +3,15 @@
 import { AdminBadge, AdminEmptyState, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { annulerEnMesureSeo } from "@/server/actions/content-gen/pilotage-decider";
+import { LIBELLES_CAUSE } from "@/server/seo-pilotage/diagnostic/recettes";
 import type { EnMesureEcran } from "@/server/seo-pilotage/ecran/decisions";
 import { ConfirmerAction } from "./ConfirmerAction";
 import { jourFr, libelleChamp } from "./Propositions";
 
 /** Libellés des codes connus ; un code nouveau s'affiche tel quel. */
 const LIBELLES: Readonly<Record<string, string>> = {
+  // Causes du registre des recettes.
+  ...LIBELLES_CAUSE,
   titre_meta: "Réécriture du titre ou de la description",
   retirer_du_plan: "Retrait du plan du site",
   amelioration: "Amélioration",
