@@ -60,10 +60,18 @@ describe("fiche d'image : choix cookies attendu", () => {
 describe("fiche d'image : place réservée autour du bandeau et de la pastille", () => {
   const css = readFileSync("public/refonte/pages/galerie-fiche.css", "utf8");
 
-  it("« Personnaliser » déplié : 18rem réservés, pour que l'élément choisi reste au-dessus", () => {
-    expect(css).toMatch(
-      /:root:has\(\.gf-page\):has\(#cookie-consent-perso\) \{\s*scroll-padding-bottom: 18rem;/,
-    );
+  // Bandeau le plus haut mesuré (px), toutes polices confondues, et 40 px de marge : sa police est celle du système.
+  it.each([
+    ["bandeau, sous 640 px", "[data-cookies-2027]:not([hidden])", 0, 153.5],
+    ["bandeau, dès 640 px", "[data-cookies-2027]:not([hidden])", 1, 198],
+    ["« Personnaliser » déplié, sous 640 px", "#cookie-consent-perso", 0, 248.5],
+    ["« Personnaliser » déplié, dès 640 px", "#cookie-consent-perso", 1, 296.5],
+  ])("%s : l'élément choisi au clavier reste au-dessus", (_, cible, rang, hauteur) => {
+    const regle = `:root:has(.gf-page):has(${cible}) {`;
+    const reserves = css.split(regle).slice(1);
+    expect(reserves).toHaveLength(2);
+    const rem = /^\s*scroll-padding-bottom: ([\d.]+)rem;/.exec(reserves[rang]!)![1];
+    expect(Number(rem) * 16).toBeGreaterThanOrEqual(hauteur + 40);
   });
   it("petit téléphone, et bandeau ouvert au téléphone : 24 px sous l'image pour la pastille", () => {
     const petit = css.split("@media (max-width: 379px)")[1]!.split("@container")[0]!;

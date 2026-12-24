@@ -505,13 +505,24 @@
   }
 }
 /* Bandeau cookies ouvert, à toutes les largeurs : au clavier ou par une ancre, l'élément choisi (lien, bouton, ligne à
-   déplier) s'arrête au-dessus du bandeau, pas dessous. 11rem couvre le bandeau le plus haut (153 px à 320 px). */
+   déplier) s'arrête au-dessus du bandeau, pas dessous. La réserve = le bandeau le plus haut mesuré + 40 px au moins, car
+   sa police est celle du système : selon la machine, il gagne une ou deux lignes.
+   Mesuré avec Inter, Liberation Sans et DejaVu Sans : 153 px sous 640 px de large ; 198 px dès 640 px (texte à côté des
+   boutons, donc colonne étroite). Avec 11rem partout, DejaVu Sans (177 px à 768) faisait passer l'élément dessous. */
 :root:has(.gf-page):has([data-cookies-2027]:not([hidden])) {
-  scroll-padding-bottom: 11rem;
+  scroll-padding-bottom: 13rem;
 }
-/* « Personnaliser » déplié : le bandeau monte jusqu'à 255 px. */
+/* « Personnaliser » déplié : 249 px sous 640 px, 297 px au-delà. */
 :root:has(.gf-page):has(#cookie-consent-perso) {
-  scroll-padding-bottom: 18rem;
+  scroll-padding-bottom: 19rem;
+}
+@media (min-width: 640px) {
+  :root:has(.gf-page):has([data-cookies-2027]:not([hidden])) {
+    scroll-padding-bottom: 15rem;
+  }
+  :root:has(.gf-page):has(#cookie-consent-perso) {
+    scroll-padding-bottom: 21.5rem;
+  }
 }
 
 /* Blocs : au téléphone, une ligne blanche à déplier, avec son pictogramme */
