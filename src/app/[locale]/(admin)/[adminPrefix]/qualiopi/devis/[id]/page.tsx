@@ -55,7 +55,11 @@ import {
   LIBELLE_MONTANT_AU_CHOIX,
   ResumeFormulesDevis,
 } from "@/components/admin/qualiopi/ResumeFormulesDevis";
-import { lirePalierSuivant, totalHtLignesDevis } from "@/server/qualiopi/devis/palier-suivant";
+import {
+  lirePalierSuivant,
+  motifEcheancierRompu,
+  totalHtLignesDevis,
+} from "@/server/qualiopi/devis/palier-suivant";
 import { FacturerDevisButtons } from "@/components/admin/qualiopi/FacturerDevisButtons";
 import { getDevis } from "@/server/qualiopi/crm/devis";
 import { bandeauEtatFonds } from "@/server/qualiopi/financements/etat-fonds-opco";
@@ -66,6 +70,10 @@ import { avertissementEstimationAdmin } from "@/server/qualiopi/financements/est
 import { getClient } from "@/server/qualiopi/crm/clients";
 import { libelleReglementDevis } from "@/server/qualiopi/devis/libelles-reglement";
 import { prisma } from "@/lib/prisma";
+import {
+  factureEteinteSansPaiement,
+  SELECT_FACTURE_LIEE_DEVIS,
+} from "@/server/qualiopi/financements/facture-vivante";
 import { lireCanalEmission } from "@/server/qualiopi/devis/canal-emission";
 import { peutEngager } from "@/server/auth/habilitations";
 import { peutOuvrirPiecePdf } from "@/server/qualiopi/documents/acces-piece";
@@ -235,10 +243,12 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
   // bloc « Facturer ce devis » (acompte / solde avec déduction).
   const facturesLiees = await prisma.factureFormation.findMany({
     where: { devisId: devis.id, statut: { not: "annulee" }, avoirDeId: null },
-    select: { numero: true, montantHtCents: true },
+    select: SELECT_FACTURE_LIEE_DEVIS,
     orderBy: { createdAt: "asc" },
   });
-  const dejaFactureHtCents = facturesLiees.reduce((acc, f) => acc + f.montantHtCents, 0);
+  // Même filtre que l'action : une facture non payée annulée par avoir ne compte plus.
+  const comptees = facturesLiees.filter((f) => !factureEteinteSansPaiement(f));
+  const dejaFactureHtCents = comptees.reduce((acc, f) => acc + f.montantHtCents, 0);
 
   // Devis à formules : palier d'échéancier suivant (pré-remplit le bloc de facturation).
   // Inerte interrupteur éteint ou sans offre/formule retenue : le bloc reste celui d'avant.
@@ -252,9 +262,22 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           offre: devis.offre,
           formuleRetenue: devis.formuleRetenue,
           totalHtCents: totalLignesHtCents,
-          nbFacturesEmises: facturesLiees.length,
+          nbFacturesEmises: comptees.length,
         })
       : null;
+  // Même garde que l'action (indépendante de l'interrupteur) : pas de bouton actif refusé ensuite.
+  const echeancierRompu =
+    devis.offre !== null && devis.formuleRetenue !== null && totalLignesHtCents !== null
+      ? motifEcheancierRompu({
+          offre: devis.offre,
+          formuleRetenue: devis.formuleRetenue,
+          totalHtCents: totalLignesHtCents,
+          factures: facturesLiees,
+        })
+      : null;
+  const palierIndisponible =
+    echeancierRompu ??
+    (lecturePalier?.ok === false ? `Échéancier illisible : ${lecturePalier.motif}` : null);
 
   // Devis à formules accepté dont AUCUN plan récurrent n'a été proposé (la proposition a échoué
   // après le COMMIT) : alerte persistante lue en base, la reprise repropose (idempotente).
@@ -1221,6 +1244,7 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
                 <li key={f.numero}>
                   {f.numero} — <span className="tabular-nums">{formatEur(f.montantHtCents)}</span>{" "}
                   HT
+                  {factureEteinteSansPaiement(f) ? " — annulée par avoir" : ""}
                 </li>
               ))}
             </ul>
@@ -1229,10 +1253,12 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
             devisId={devis.id}
             dejaFactureHtCents={dejaFactureHtCents}
             totalDevisHtCents={devis.montantTotalHtCents}
-            {...(lecturePalier?.ok === true && lecturePalier.palier !== null
+            {...(echeancierRompu === null &&
+            lecturePalier?.ok === true &&
+            lecturePalier.palier !== null
               ? { palierSuivant: lecturePalier.palier }
               : {})}
-            {...(lecturePalier?.ok === false ? { palierIndisponible: lecturePalier.motif } : {})}
+            {...(palierIndisponible !== null ? { palierIndisponible } : {})}
           />
         </section>
       )}

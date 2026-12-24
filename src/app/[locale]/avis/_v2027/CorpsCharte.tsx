@@ -4,6 +4,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import { buildWebPageJsonLd } from "@/lib/seo";
 import { AppelFinalAvis, Bouton, CadreAvis, HeroAvis, VoirAussi } from "./commun";
 import { REGLES } from "./contenu-2027";
+import { ReglesAvis } from "./famille";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
 import { DESCRIPTION_CHARTE, TITRE_CHARTE } from "./meta-2027";
 
@@ -47,14 +48,7 @@ export function CorpsCharte2027() {
           texte={{ avant: "L’essentiel en ", accent: "quatre règles" }}
           id="av-resume"
         />
-        <ul className="av-tuiles">
-          {REGLES.map((r) => (
-            <li key={r.t}>
-              <b>{r.t}</b>
-              <span>{r.d}</span>
-            </li>
-          ))}
-        </ul>
+        <ReglesAvis regles={REGLES} />
       </Section>
 
       <Section etiquette="av-rubriques">

@@ -328,6 +328,20 @@ describe("finition visuelle (22/12/2026)", () => {
     );
   });
 
+  it("« recevez » : sans le détail (téléphone), aucune ligne ne finit par une virgule ou un deux-points", async () => {
+    for (const l of contenu.RECEVEZ.lignes) expect(l.fort, l.fort).not.toMatch(/[,:]\s*$/);
+    // À l'ordinateur, la phrase entière est inchangée ; la virgule disparaît avec le détail.
+    const lignes = [...(await rendu()).matchAll(/<li class="ligne">[\s\S]*?<\/li>/g)].map((m) =>
+      m[0].replace(/<[^>]+>/g, "").trim(),
+    );
+    expect(lignes).toContain(
+      "Un premier échange gratuit, en visio ou par téléphone, sans engagement.",
+    );
+    expect(feuille).toMatch(
+      /@media \(max-width: 767px\) \{\s*\.p27 \.ligne p b \.liaison \{\s*display: none;/,
+    );
+  });
+
   it("la police des titres est préchargée (premier écran sans glissement)", () => {
     expect(sansCommentaires(lire("Corps.tsx"))).toContain(
       'preload("/refonte/polices/manrope-latin-var.woff2"',
