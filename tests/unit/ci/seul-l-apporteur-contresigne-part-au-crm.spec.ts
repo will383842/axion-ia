@@ -5,8 +5,9 @@
 //
 // Ce que la garde tient : une liste FERMÉE d'émetteurs (la photo, `crm-sync/reseau-apporteur.ts` ;
 // les déclarations d'entreprise, `crm-sync/reseau-declaration.ts` ; les indicateurs,
-// `crm-sync/reseau-indicateurs.ts`). La photo n'est importée que par le premier, la signature par les
-// trois ; chacun ne lit que les contresignés, et rien d'autre du
+// `crm-sync/reseau-indicateurs.ts` ; les démentis, `crm-sync/reseau-dementi.ts`). La photo n'est
+// importée que par le premier, la signature par les quatre ; chacun ne lit que les contresignés, et
+// rien d'autre du
 // tunnel apporteur ne s'y branche. La garde B2 (`le-dossier-apporteur-ne-part-pas-au-crm`) reste entière.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -16,6 +17,8 @@ const RACINE = process.cwd();
 const EMETTEUR = "src/server/crm-sync/reseau-apporteur.ts";
 const DECLARATION = "src/server/crm-sync/reseau-declaration.ts";
 const INDICATEURS = "src/server/crm-sync/reseau-indicateurs.ts";
+const DEMENTI = "src/server/crm-sync/reseau-dementi.ts";
+const CORPS_DEMENTI = "src/server/crm-sync/corps-dementi.ts";
 const CONTENU = "src/server/crm-sync/instantane-declaration.ts";
 const CONFIG = "src/server/crm-sync/config.ts";
 const PHOTO = "src/server/crm-sync/instantane-apporteur.ts";
@@ -31,6 +34,8 @@ const DEUX_MODULES = importe("(?:instantane-apporteur|reseau-signature)(?:\\.[jt
 const CHEMIN = /reseau-apporteur-synchro/;
 const CHEMIN_DECLARATION = /reseau-apporteur-declaration/;
 const CHEMIN_INDICATEURS = /reseau-apporteur-indicateurs/;
+const CHEMIN_DEMENTI = /reseau-apporteur-dementi/;
+const DEMENTI_IMPORTE = importe("corps-dementi(?:\\.[jt]s)?");
 const PHOTO_IMPORTEE = importe("instantane-apporteur(?:\\.[jt]s)?");
 const CONTENU_IMPORTE = importe("instantane-declaration(?:\\.[jt]s)?");
 /** Ce qu'un envoi de déclaration ne lit jamais. */
@@ -117,8 +122,10 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect(tous.filter((f) => DEUX_MODULES.test(lire(f))).sort()).toEqual([
       EMETTEUR,
       DECLARATION,
+      DEMENTI,
       INDICATEURS,
     ]);
+    expect(tous.filter((f) => DEMENTI_IMPORTE.test(lire(f)))).toEqual([DEMENTI]);
     expect(tous.filter((f) => PHOTO_IMPORTEE.test(lire(f)))).toEqual([EMETTEUR]);
     expect(tous.filter((f) => CONTENU_IMPORTE.test(lire(f)))).toEqual([DECLARATION]);
   });
@@ -130,6 +137,9 @@ describe("seul l'apporteur contresigné part au CRM", () => {
       [CONFIG, SIGNATURE].sort(),
     );
     expect(tous.filter((f) => CHEMIN_INDICATEURS.test(lire(f))).sort()).toEqual(
+      [CONFIG, SIGNATURE].sort(),
+    );
+    expect(tous.filter((f) => CHEMIN_DEMENTI.test(lire(f))).sort()).toEqual(
       [CONFIG, SIGNATURE].sort(),
     );
   });
@@ -208,6 +218,23 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     expect(code.replace(/\s+/g, "")).toContain(
       "crmReseauSynchro.updateMany({where:{apporteurId:id,empreinteIndicateurs:attendue},data:{empreinteIndicateurs:valeur},});",
     );
+  });
+
+  it("les démentis : contresignés seuls, une seule table mise à jour, aucune coordonnée", () => {
+    const code = sansCommentaires(lire(DEMENTI));
+    expect(code).toMatch(SIGNE_NON_NUL);
+    expect(code).toMatch(CLE_NON_NULLE);
+    expect(code).not.toMatch(CLE_LUE);
+    for (const motif of [...INTERDITS, OUTBOX]) expect(code).not.toMatch(motif);
+    for (const f of [DEMENTI, CORPS_DEMENTI])
+      expect(sansCommentaires(lire(f)), f).not.toMatch(JAMAIS_DANS_UNE_DECLARATION);
+    expect(code).not.toMatch(/\.emailOpposition\b|emailHash|personne[A-Z]\w*|decryptPii/);
+    expect(code).not.toMatch(SQL_BRUT);
+    expect(code).not.toMatch(/\.\s*delete(?:Many)?\s*\(/);
+    // Des mises à jour de son suivi, et rien d'autre : ni création, ni autre table.
+    const ecritures = [...code.matchAll(ECRITURE)].map((m) => m[0].replace(/\s+/g, ""));
+    expect(ecritures.length).toBeGreaterThan(0);
+    expect([...new Set(ecritures)]).toEqual([".crmReseauDementi.updateMany("]);
   });
 
   it("les oppositions ne sont lues que sous une forme exacte", () => {
