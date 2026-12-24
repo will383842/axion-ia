@@ -16,23 +16,27 @@ import {
 import { FOUNDER } from "@/lib/brand";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
+const m = vi.hoisted(() => ({ vide: false }));
 vi.mock("@/server/press/queries", () => ({
   getPressGalleryImages: async () => [],
   getPublishedPressMedia: async () => [],
-  getPublishedPressReleases: async () => [
-    {
-      slug: "lancement-plateforme-axion-ia-2026",
-      publishedAt: "2026-05-07",
-      tag: "launch",
-      title: "Axion-IA.com lance sa plateforme axion-ia.com",
-      dek: "L’entreprise française ouvre axion-ia.com.",
-      pdfUrl: null,
-      region: null,
-      departement: null,
-      sector: null,
-      audience: "GENERAL",
-    },
-  ],
+  getPublishedPressReleases: async () =>
+    m.vide
+      ? []
+      : [
+          {
+            slug: "lancement-plateforme-axion-ia-2026",
+            publishedAt: "2026-05-07",
+            tag: "launch",
+            title: "Axion-IA.com lance sa plateforme axion-ia.com",
+            dek: "L’entreprise française ouvre axion-ia.com.",
+            pdfUrl: null,
+            region: null,
+            departement: null,
+            sector: null,
+            audience: "GENERAL",
+          },
+        ],
 }));
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (cle: string) =>
@@ -446,5 +450,27 @@ describe("finitions vues à l'écran (23/12)", () => {
     const html = renderToStaticMarkup(<PressImageCarousel images={[image] as never} locale="fr" />);
     expect(html).toMatch(/class="[^"]*\btext-(?:xs|sm|base)\b[^"]*">CC BY 4\.0/);
     expect(html).not.toMatch(/text-\[(?:\d|1[01])px\]/);
+  });
+});
+
+describe("salle de presse sans communiqué publié", () => {
+  it("ni tuile « Lancement », ni titre « de lancement », ni filtres ; la phrase d'attente reste", async () => {
+    m.vide = true;
+    const vide = await salle();
+    m.vide = false;
+    expect(vide).not.toContain('class="pv pv-com"');
+    expect(texteDe(vide)).not.toContain("Le communiqué de lancement");
+    expect(vide).not.toContain('class="pr-filtres"');
+    expect(vide).toContain(contenu.COMMUNIQUES_VIDE);
+    // Témoin : avec un communiqué, les trois sont là.
+    const plein = await salle();
+    expect(plein).toContain('class="pv pv-com"');
+    expect(plein).toContain('class="pr-filtres"');
+  });
+
+  it("photos de la galerie : titre du socle 2027", async () => {
+    for (const html of [await salle(), await kit()]) {
+      expect(html).toMatch(/<h2 id="fiches-photos-williams" class="p27-h p27-h--2"/);
+    }
   });
 });

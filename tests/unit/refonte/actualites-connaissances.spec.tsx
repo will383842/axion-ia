@@ -486,3 +486,20 @@ describe("feuille de la famille", () => {
     }
   });
 });
+
+describe("actualité retirée", () => {
+  it("habillage 2027 : un seul h1 (le titre), feuille de la 404, retour aux actualités, aucun mot interdit", async () => {
+    const { ActualiteRetiree2027 } =
+      await import("@/app/[locale]/actualites/[slug]/_v2027/Retiree");
+    for (const raison of ["archived", "rolled_back"] as const) {
+      const html = renderToStaticMarkup(
+        <ActualiteRetiree2027 titre="Une brève retirée" raison={raison} />,
+      );
+      expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+      expect(html).toContain("Une brève retirée</h1>");
+      expect(html).toContain("/refonte/pages/erreur.css");
+      expect(html).toContain('href="/fr/actualites"');
+      expect(trouverInterdits(html.replace(/<[^>]+>/g, " "))).toEqual([]);
+    }
+  });
+});
