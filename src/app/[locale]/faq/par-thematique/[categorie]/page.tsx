@@ -29,6 +29,8 @@ import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
+import { jsonLdImagePrincipaleDePartage } from "@/lib/seo/image-de-partage";
+
 interface Props {
   params: Promise<{ locale: string; categorie: string }>;
 }
@@ -98,7 +100,17 @@ export default async function FaqCategoryPage({ params }: Props) {
   // Refonte 2027 : nouveau corps (serveur seulement, corpus 2027). L'ancien code suit, inchangé.
   if (await pageNouvelle("faq-thematique", locale)) {
     const { CorpsThematique2027 } = await import("../../_v2027/CorpsThematique");
-    return <CorpsThematique2027 slug={categorie} />;
+    const { metaThematique } = await import("../../_v2027/meta-2027");
+    const imagePrincipale = jsonLdImagePrincipaleDePartage(await metaThematique(categorie), {
+      id: `${SITE_URL}/fr/faq/par-thematique/${categorie}#collectionpage`,
+      type: "CollectionPage",
+    });
+    return (
+      <>
+        <CorpsThematique2027 slug={categorie} />
+        {imagePrincipale ? <JsonLd data={imagePrincipale} /> : null}
+      </>
+    );
   }
   const loc = locale as Locale;
   const isFr = loc === "fr";

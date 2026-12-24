@@ -10,6 +10,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 
 const listing = readFileSync(
@@ -31,24 +32,11 @@ describe("listing formations par secteur / métier : titres", () => {
   });
 });
 
-const FONDATEUR = "/illustrations/home-founder-william.avif";
-const tous = PAGE_IMAGES_MANIFEST.flatMap((m) =>
-  m.images.filter((i) => i.src === FONDATEUR).map((i) => ({ path: m.path, alt: i.altFr })),
+const alts = PAGE_IMAGES_MANIFEST.flatMap((m) =>
+  m.images
+    .filter((i) => estFichierPhotoDuFondateur(i.src))
+    .map((i) => ({ path: m.path, alt: i.altFr })),
 );
-// Pages dont l'alt commençait par « Pilote personnellement » : réécrites ici.
-const REECRITES = [
-  ...[
-    "agents",
-    "ia-custom",
-    "processus",
-    "structuration",
-    "integrations",
-    "documents",
-    "crm-erp",
-    "chatbot",
-  ].map((s) => `/implementation/${s}`),
-];
-const alts = tous.filter((a) => REECRITES.includes(a.path));
 const INTERDITS = [
   /pilote personnellement/i,
   /lui-même/i,
@@ -61,11 +49,11 @@ const INTERDITS = [
 ];
 
 describe("alt du portrait du fondateur", () => {
-  it("couvre les huit pages d'implémentation", () => {
-    expect(alts.length).toBe(8);
+  it("couvre les sept portraits déclarés", () => {
+    expect(alts.length).toBe(7);
   });
   it("aucun alt du site ne garde la formule « Pilote personnellement »", () => {
-    expect(tous.filter((a) => /pilote personnellement/i.test(a.alt)).map((a) => a.path)).toEqual(
+    expect(alts.filter((a) => /pilote personnellement/i.test(a.alt)).map((a) => a.path)).toEqual(
       [],
     );
   });

@@ -281,6 +281,7 @@ export function libelleTypeSource(type: string | null | undefined): string {
 /** Licences employées. La valeur par défaut du schéma est `cc-by-4.0`. */
 const LICENCE_LABELS_FR: Record<string, string> = {
   "cc-by-4.0": "Creative Commons BY 4.0",
+  "no-license-announced": "Aucune licence annoncée",
   "cc-by-sa-4.0": "Creative Commons BY-SA 4.0",
   "cc0-1.0": "Creative Commons Zéro (domaine public)",
   proprietary: "Propriété d'Axion-IA",

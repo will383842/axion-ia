@@ -27,6 +27,7 @@ import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
+import { estFichierFaitParIa } from "@/content/galerie/images-ia";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
@@ -124,7 +125,8 @@ const PAGES_REDIRIGEES = new Set([
 // réutilisation qu'on ne détient pas — et Google Images affiche le badge
 // « Licensable » sur la foi de cette déclaration. Pour elles, la balise porte la
 // licence Unsplash (IMAGES-125). Elle n'est OMISE que pour les portraits du
-// fondateur, tous droits réservés (mentions légales) : l'image reste indexable.
+// fondateur, tous droits réservés (mentions légales), et pour les images faites par
+// IA, qui n'annoncent aucune licence : l'image reste indexable.
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
 export function GET(): Response {
@@ -142,12 +144,12 @@ export function GET(): Response {
     const absPageUrl = `${SITE_URL}/fr${page.path === "/" ? "" : page.path}`;
     const imageBlocks = page.images.map((img) => {
       totalImages += 1;
-      // Photo Unsplash : sa licence d'origine. Portrait du fondateur : aucune balise.
-      // Autre image : CC BY 4.0.
+      // Photo Unsplash : sa licence d'origine. Portrait du fondateur ou image faite par IA :
+      // aucune balise. Autre image : CC BY 4.0.
       const licence =
         img.origin === "unsplash"
           ? URL_LICENCE_UNSPLASH_SITE
-          : estFichierPhotoDuFondateur(img.src)
+          : estFichierPhotoDuFondateur(img.src) || estFichierFaitParIa(img.src)
             ? null
             : LICENSE_URL;
       const licenceLigne = licence
@@ -168,7 +170,7 @@ export function GET(): Response {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <!-- ${urlBlocks.length} pages de services — ${totalImages} images -->
-  <!-- Images Axion-IA : CC BY 4.0, portraits du fondateur exceptés. Photos tierces : licence Unsplash (GEO-037) -->
+  <!-- Images Axion-IA : CC BY 4.0, portraits du fondateur et images faites par IA exceptés. Photos tierces : licence Unsplash (GEO-037) -->
 ${urlBlocks.join("\n")}
 </urlset>
 `;

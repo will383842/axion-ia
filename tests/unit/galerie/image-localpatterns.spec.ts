@@ -33,7 +33,7 @@ describe("images.localPatterns (adresses versionnées ?v=)", () => {
     "/autre/x.webp?v=0123456789ab",
     "/illustrations/x.webp?v=abc",
     "/villes-hero/metz.avif?v=1",
-    "/villes-hero/metz.avif?v=4",
+    "/villes-hero/metz.avif?v=5",
   ])("refuse %s", (u) => expect(hasLocalMatch(p, u)).toBe(false));
   it.each(["/illustrations/a.webp", "/logos/a.png", "/auteurs/a.jpg", "/qualiopi/a.png"])(
     "garde le chemin nu %s",

@@ -9,7 +9,7 @@ export const DESCRIPTION_GALERIE_2027 =
   "Illustrations sur l’IA en entreprise, réutilisables sous licence CC BY 4.0, hors logos et images réservées. Citez le crédit affiché sur la page de l’image.";
 
 export const BREF_GALERIE_2027 =
-  "La banque d’images d’Axion-IA.com propose des illustrations pour parler de l’IA en entreprise. Elles sont réutilisables sous licence CC BY 4.0, hors logos et images réservées, à condition de citer le crédit affiché sur la page de chaque image.";
+  "La banque d’images d’Axion-IA.com propose des illustrations pour parler de l’IA en entreprise. Elles sont réutilisables sous licence CC BY 4.0, hors logos et images réservées, à condition de citer le crédit affiché sur la page de chaque image. Les images faites par IA n’annoncent aucune licence.";
 
 /** H1 du hub nu : licence et exception (60 caractères au plus), jamais « libres de droits » (décision du 22/12/2026). */
 export const H1_GALERIE_2027 = {

@@ -113,3 +113,26 @@ export function lireXmpWebp(webp: Buffer): string | null {
   const c = lireChunks(webp).find((x) => x.id === "XMP ");
   return c ? c.donnees.toString("utf8") : null;
 }
+
+const DRAPEAU_EXIF = 0x08;
+
+/** Retire le bloc `EXIF` d'un WebP, sans ré-encoder : les octets de l'image sont recopiés tels quels. */
+export function retirerExifWebp(webp: Buffer): Buffer {
+  const chunks = lireChunks(webp);
+  if (!chunks.some((c) => c.id === "EXIF")) return webp;
+  const corps = Buffer.concat(
+    chunks
+      .filter((c) => c.id !== "EXIF")
+      .map((c) => {
+        if (c.id !== "VP8X") return ecrireChunk(c.id, c.donnees);
+        const d = Buffer.from(c.donnees);
+        d[0] = (d[0] ?? 0) & ~DRAPEAU_EXIF;
+        return ecrireChunk(c.id, d);
+      }),
+  );
+  const entete = Buffer.alloc(ENTETE);
+  entete.write("RIFF", 0, "latin1");
+  entete.writeUInt32LE(corps.length + 4, 4);
+  entete.write("WEBP", 8, "latin1");
+  return Buffer.concat([entete, corps]);
+}
