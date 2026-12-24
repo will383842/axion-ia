@@ -18,6 +18,7 @@
 
 import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 import { z } from "zod";
+import type { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { dayKeyInParis } from "@/lib/calendar-grid";
 import {
@@ -62,6 +63,10 @@ import { resoudreDestinataireRelance } from "@/server/qualiopi/financements/rela
 import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import { enqueueEmail } from "@/server/queue/queues";
 import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
+import {
+  factureEteinteSansPaiement,
+  SELECT_FACTURE_LIEE_DEVIS,
+} from "@/server/qualiopi/financements/facture-vivante";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 
@@ -235,7 +240,8 @@ export async function genererFactureDepuisDevisAction(
       client: { select: { type: true } },
       facturesFormation: {
         where: { statut: { not: "annulee" }, avoirDeId: null },
-        select: { numero: true, montantHtCents: true, montantTvaCents: true },
+        select: SELECT_FACTURE_LIEE_DEVIS,
+        orderBy: { createdAt: "asc" },
       },
     },
   });
@@ -263,6 +269,24 @@ export async function genererFactureDepuisDevisAction(
     return { error: "Lignes du devis illisibles — corriger le devis." };
   }
 
+  // Une facture non payée et entièrement annulée par avoir ne compte plus : ni dans le palier,
+  // ni dans les acomptes déduits, ni dans le plafond légal.
+  const comptees = devis.facturesFormation.filter((f) => !factureEteinteSansPaiement(f));
+  if (devisAFormules) {
+    const premiereEteinte = devis.facturesFormation.findIndex(factureEteinteSansPaiement);
+    const suivante =
+      premiereEteinte < 0
+        ? undefined
+        : devis.facturesFormation
+            .slice(premiereEteinte + 1)
+            .find((f) => !factureEteinteSansPaiement(f));
+    if (suivante) {
+      return {
+        error: `Facturation refusée : une facture annulée par avoir précède la facture ${suivante.numero}, toujours comptée. Annulez aussi cette facture suivante (avoir total), puis refacturez dans l'ordre de l'échéancier.`,
+      };
+    }
+  }
+
   // Devis à formules — l'acompte suit l'échéancier du devis, au centime près : même palier,
   // même montant que celui imprimé (`echeancierPhases`), jamais un % libre.
   let montantAcompteHtCents: number | undefined;
@@ -274,7 +298,7 @@ export async function genererFactureDepuisDevisAction(
         (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
         0,
       ),
-      nbFacturesEmises: devis.facturesFormation.length,
+      nbFacturesEmises: comptees.length,
     });
     if (!lecture.ok) return { error: lecture.motif };
     // Le « solde » ne saute pas les paliers intermédiaires : tant que le palier suivant n'est
@@ -307,7 +331,7 @@ export async function genererFactureDepuisDevisAction(
   }
 
   // Taux effectivement facturé sur chaque facture liée (le régime a pu évoluer).
-  const facturesLiees = devis.facturesFormation.map((f) => ({
+  const facturesLiees = comptees.map((f) => ({
     numero: f.numero,
     montantHtCents: f.montantHtCents,
     tauxEffectifPercent:
@@ -389,10 +413,7 @@ export async function genererFactureDepuisDevisAction(
       (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
       0,
     );
-    const dejaFactureHtCents = devis.facturesFormation.reduce(
-      (acc, f) => acc + f.montantHtCents,
-      0,
-    );
+    const dejaFactureHtCents = comptees.reduce((acc, f) => acc + f.montantHtCents, 0);
     const plafondHtCents = Math.floor((totalHtCents * PLAFOND_ACOMPTE_PARTICULIER_PCT) / 100);
     const demandeHtCents =
       montantAcompteHtCents ?? Math.round((totalHtCents * parsed.data.acomptePercent) / 100);
@@ -415,14 +436,39 @@ export async function genererFactureDepuisDevisAction(
   });
   if (!plan.ok) return { error: plan.erreur };
 
-  try {
-    const result = await genererFactureLibre({
-      clientId: devis.clientId,
-      activite: devis.activite,
-      lignes: plan.lignes,
-      devisId: devis.id,
-      ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+  // Le calcul ci-dessus a lu les factures hors transaction : on les reverrouille et on les relit
+  // juste avant de créer, pour que deux demandes simultanées ne facturent pas deux fois.
+  const empreinte = (factures: ReadonlyArray<{ id: string; montantHtCents: number }>): string =>
+    factures
+      .map((f) => `${f.id}:${f.montantHtCents}`)
+      .sort()
+      .join("|");
+  const vues = empreinte(comptees);
+  const avant = async (tx: Prisma.TransactionClient): Promise<void> => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`facturation-devis:${devis.id}`}))`;
+    await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE devis_id = ${devis.id}::uuid ORDER BY id FOR UPDATE`;
+    const relues = await tx.factureFormation.findMany({
+      where: { devisId: devis.id, statut: { not: "annulee" }, avoirDeId: null },
+      select: SELECT_FACTURE_LIEE_DEVIS,
     });
+    if (empreinte(relues.filter((f) => !factureEteinteSansPaiement(f))) !== vues) {
+      throw new Error(
+        "Les factures de ce devis viennent de changer : rechargez la page avant de facturer.",
+      );
+    }
+  };
+
+  try {
+    const result = await genererFactureLibre(
+      {
+        clientId: devis.clientId,
+        activite: devis.activite,
+        lignes: plan.lignes,
+        devisId: devis.id,
+        ...(devis.refClient !== null ? { refClient: devis.refClient } : {}),
+      },
+      { avant },
+    );
     await logQualiopiActivity({
       action: plan.estAcompte ? "facturation.devis.facturer_acompte" : "facturation.devis.facturer",
       targetType: "Devis",

@@ -31,3 +31,44 @@ export function factureVivante(f: FactureVivanteInput): boolean {
   const rectifie = avoirs.reduce((somme, a) => somme + Math.abs(a.montantHtCents), 0);
   return typeof f.montantHtCents === "number" ? rectifie < f.montantHtCents : true;
 }
+
+export interface FactureEteinteInput {
+  statut?: string;
+  montantHtCents: number;
+  avoirs?: ReadonlyArray<{
+    statut: string;
+    montantHtCents: number;
+    gesteCommercial?: boolean | null;
+  }> | null;
+  payments?: ReadonlyArray<{ status: string }> | null;
+}
+
+/**
+ * Facture NON payée et entièrement annulée par ses avoirs : elle ne compte plus
+ * comme « déjà facturée » sur son devis (le solde peut être refait).
+ *
+ * Prudente par construction : un champ absent, un encaissement réussi (même
+ * partiel), un reste d'un seul centime ou un avoir qui ne rectifie rien
+ * (annulé, brouillon, geste commercial) donnent `false`.
+ */
+export function factureEteinteSansPaiement(f: FactureEteinteInput): boolean {
+  if (f.statut === undefined || f.statut === "payee" || f.statut === "annulee") return false;
+  if (!f.avoirs || !f.payments) return false;
+  if (f.payments.some((p) => p.status === "succeeded")) return false;
+  const actifs = f.avoirs.filter(
+    (a) => a.statut !== "annulee" && a.statut !== "brouillon" && a.gesteCommercial !== true,
+  );
+  if (actifs.length === 0) return false;
+  return f.montantHtCents + actifs.reduce((somme, a) => somme + a.montantHtCents, 0) <= 0;
+}
+
+/** Lecture des factures d'un devis, partagée par l'action et la page du devis. */
+export const SELECT_FACTURE_LIEE_DEVIS = {
+  id: true,
+  numero: true,
+  montantHtCents: true,
+  montantTvaCents: true,
+  statut: true,
+  avoirs: { select: { statut: true, montantHtCents: true, gesteCommercial: true } },
+  payments: { select: { status: true } },
+} as const;

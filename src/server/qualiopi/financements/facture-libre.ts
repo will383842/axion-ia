@@ -129,6 +129,7 @@ function adresseClient(client: {
  */
 export async function genererFactureLibre(
   input: GenererFactureLibreInput,
+  options: { avant?: (tx: Prisma.TransactionClient) => Promise<void> } = {},
 ): Promise<GenererFactureLibreResult> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return {
@@ -214,7 +215,13 @@ export async function genererFactureLibre(
     try {
       // INT-T05 : l'émission et `facture.emise` vivent et meurent ensemble. Une collision de
       // numéro (P2002) annule la transaction entière, et la reprise en ouvre une neuve.
-      const facture = await transactionFaitFacturation(prisma, async (tx) => {
+      // Crochet fourni → vraie transaction, même canal partners fermé : la relecture faite par
+      // `avant` et la création vivent et meurent ensemble (même patron que l'avoir).
+      const executeur: ExecuteurTransaction = options.avant
+        ? prisma
+        : { $transaction: (f) => transactionFaitFacturation(prisma, f) };
+      const facture = await executeur.$transaction(async (tx) => {
+        await options.avant?.(tx);
         const creee = await tx.factureFormation.create({
           data: {
             numero,
