@@ -77,8 +77,8 @@ async function lienPdfDeLAvenant(
 ): Promise<string | null> {
   if (estConsole(ctx)) return pdfCle ? `${fiche(ctx)}/avenant/pdf` : null;
   // Le nom du fichier suit la version enregistrée sur la ligne, jamais l'état de l'interrupteur.
-  return versionCible === "2.11"
-    ? lienPdfAvenant(pdfCle, "Avenant-2.11-Axion-IA.pdf")
+  return versionCible === "2.11" || versionCible === "2.12"
+    ? lienPdfAvenant(pdfCle, `Avenant-${versionCible}-Axion-IA.pdf`)
     : lienPdfAvenant(pdfCle);
 }
 
@@ -196,9 +196,10 @@ export async function VueDocuments({
       )
     : null;
   const enConsole = estConsole(ctx);
-  // Contrat 2.11 allumé : TOUTES les pièces d'avenant remises (n° 1 et n° 2). Éteint : la ligne unique d'avant.
+  // Contrat 2.11 allumé : TOUTES les pièces d'avenant remises (n° 1, 2 et 3). Éteint : la ligne unique d'avant.
   const remis =
-    sousContrat && (contrat2_11Actif() || avenant?.versionCible === "2.11")
+    sousContrat &&
+    (contrat2_11Actif() || avenant?.versionCible === "2.11" || avenant?.versionCible === "2.12")
       ? await avenantsRemis(ctx, dossierId)
       : null;
   const documents = documentsRemis({

@@ -22,6 +22,7 @@ import { enteteObjetR2, isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 import { empreinte } from "../contrat-pdf";
 import { CONTRAT_V2_MARKDOWN } from "../contrat-v2";
 import { CONTRAT_V2_11_MARKDOWN, CONTRAT_VERSION_2_11 } from "../contrat-v2-11";
+import { CONTRAT_V2_12_MARKDOWN, CONTRAT_VERSION_2_12 } from "../contrat-v2-12";
 import { TAILLE_MAX_PIECES_OCTETS, type PieceJointe } from "../documents-joints";
 import { signalerErreurReseau } from "../signaler";
 import { rendreContratAvenantPdf, rendrePreuveAvenantPdf } from "./acceptation-pdf";
@@ -113,15 +114,17 @@ async function assurer(
 }
 
 /**
- * Le texte (non rempli) du contrat qu'une ligne met en place : 2.11 pour l'avenant n° 2, 2.8 sinon (comme avant).
+ * Le texte (non rempli) du contrat qu'une ligne met en place : 2.12 pour le n° 3, 2.11 pour le n° 2, 2.8 sinon.
  * Son empreinte est celle que la ligne porte (`texteContratSha256`) tant que le texte déployé n'a pas changé.
  */
 export function texteContratCible(versionCible: string): string {
+  if (versionCible === CONTRAT_VERSION_2_12) return CONTRAT_V2_12_MARKDOWN;
   return versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_V2_11_MARKDOWN : CONTRAT_V2_MARKDOWN;
 }
 
-/** « 2.11 » pour l'avenant n° 2, « 2.8 » sinon (messages identiques à avant pour le n° 1). */
+/** « 2.12 » (n° 3), « 2.11 » (n° 2), « 2.8 » sinon (messages identiques à avant pour le n° 1). */
 function versionAffichee(ligne: { versionCible: string }): string {
+  if (ligne.versionCible === CONTRAT_VERSION_2_12) return CONTRAT_VERSION_2_12;
   return ligne.versionCible === CONTRAT_VERSION_2_11 ? CONTRAT_VERSION_2_11 : "2.8";
 }
 
@@ -149,7 +152,7 @@ export async function poserContratAccepte(
   apporteurId: string,
   texteContratSha256: string,
   versionCible: string,
-  /** Avenant n° 2 : le contrat 2.11 rempli au nom de l'apporteur (texte figé dans la preuve). Absent : comme avant. */
+  /** Avenants n° 2 et n° 3 : le contrat rempli au nom de l'apporteur (texte figé dans la preuve). Absent : comme avant. */
   contratRempli?: { texte: string; sha256: string },
 ): Promise<void> {
   try {
@@ -157,7 +160,7 @@ export async function poserContratAccepte(
     if (!isR2Configured() || texteContratSha256 !== empreinte(texte)) return;
     if (contratRempli) {
       await assurer(
-        cleContratRempliAvenant(apporteurId, contratRempli.sha256),
+        cleContratRempliAvenant(apporteurId, contratRempli.sha256, versionCible),
         () =>
           rendreContratAvenantPdf({
             texte: contratRempli.texte,
@@ -215,7 +218,7 @@ export async function piecesDeLAvenantEnregistre(
     if (rempli && rempli.sha256 !== sha256Texte(rempli.texte))
       return refus(`contrat ${versionAffichee(ligne)} rempli altéré`);
     const cleContrat = rempli
-      ? cleContratRempliAvenant(apporteurId, rempli.sha256)
+      ? cleContratRempliAvenant(apporteurId, rempli.sha256, ligne.versionCible)
       : cleContratAvenant(apporteurId, ligne.texteContratSha256, ligne.versionCible);
     const texteContrat = texteContratCible(ligne.versionCible);
     const tailleContrat = await assurer(

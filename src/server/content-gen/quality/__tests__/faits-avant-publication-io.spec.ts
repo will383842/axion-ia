@@ -2,9 +2,20 @@
  * Tests : branchement de « faits avant publication » sur le worker (prisma et journal simulés).
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
 
-const { majJob, majFiche } = vi.hoisted(() => ({ majJob: vi.fn(), majFiche: vi.fn() }));
+const { majJob, majFiche, extraitDe, attendreExtraits } = vi.hoisted(() => ({
+  majJob: vi.fn(),
+  majFiche: vi.fn(),
+  extraitDe: vi.fn(),
+  attendreExtraits: vi.fn(),
+}));
+vi.mock("@/server/content-gen/links/extraits-sources", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  extraitDe,
+  attendreExtraits,
+}));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: { contentGenJob: { update: majJob }, reviewQueue: { update: majFiche } },
@@ -66,5 +77,60 @@ describe("appliquerFaitsAvantPublication", () => {
     expect(majFiche).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ status: "pending" }) }),
     );
+  });
+});
+
+describe("appliquerFaitsAvantPublication : chiffre absent de l'extrait (AUD-L5b-1)", () => {
+  const url = ALL_EXTERNAL_LINKS[0]?.url ?? "";
+  const sortie = () => ({
+    bodyHtml: `<p>${mots(100)}. Selon <a href="${url}">la source</a>, 42 % des PME en 2024.</p>`,
+  });
+  const regler = (chiffre: string, sources: string): void => {
+    vi.stubEnv("CONTENU_CHIFFRE_DANS_EXTRAIT", chiffre);
+    vi.stubEnv("CONTENU_SOURCES_AVEC_EXTRAIT", sources);
+  };
+
+  beforeEach(() => vi.resetAllMocks());
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ["", "true"],
+    ["true", ""],
+    ["", ""],
+  ])("réglages « %s » / « %s » : publié, aucune lecture d'extrait", async (chiffre, sources) => {
+    regler(chiffre, sources);
+    extraitDe.mockReturnValue("Rien ici.");
+    expect(await appeler(sortie())).toBe(false);
+    expect(extraitDe).not.toHaveBeenCalled();
+    expect(attendreExtraits).not.toHaveBeenCalled();
+    expect(majJob).not.toHaveBeenCalled();
+  });
+
+  it("allumé, chiffre absent : retenu avec la phrase et le chiffre", async () => {
+    regler("true", "true");
+    extraitDe.mockReturnValue("Rien ici.");
+    expect(await appeler(sortie())).toBe(true);
+    expect(attendreExtraits).toHaveBeenCalled();
+    expect(majJob).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "needs_review" }) }),
+    );
+    const fiche = majFiche.mock.calls[0]?.[0] as { data: { status: string; reviewNotes: string } };
+    expect(fiche.data.status).toBe("pending");
+    expect(fiche.data.reviewNotes).toContain("42%");
+    expect(fiche.data.reviewNotes).toContain("des PME");
+  });
+
+  it("allumé, cache d'extraits vide : publié", async () => {
+    regler("true", "true");
+    extraitDe.mockReturnValue(null);
+    expect(await appeler(sortie())).toBe(false);
+    expect(majJob).not.toHaveBeenCalled();
+  });
+
+  it("allumé, contrôle en erreur : publié", async () => {
+    regler("true", "true");
+    attendreExtraits.mockRejectedValue(new Error("panne"));
+    expect(await appeler(sortie())).toBe(false);
+    expect(majJob).not.toHaveBeenCalled();
   });
 });

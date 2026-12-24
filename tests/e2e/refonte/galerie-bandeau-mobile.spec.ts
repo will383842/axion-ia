@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { PrismaClient } from "../../../prisma/generated/client/index.js";
 
@@ -12,6 +12,8 @@ const PHOTO = "e2e-bandeau-fiche-photo";
 /** Même rubrique que PHOTO : garantit au moins une image voisine. */
 const VOISINE = "e2e-bandeau-fiche-voisine";
 const LOGO = "e2e-bandeau-fiche-logo";
+/** Mots longs : quatre lignes de titre au téléphone, le cas le plus haut. */
+const LONGUE = "e2e-bandeau-fiche-longue";
 
 test.describe.configure({ mode: "serial" });
 
@@ -48,9 +50,10 @@ test.beforeAll(async () => {
   await semer(PHOTO, "audits", "Factures à ressaisir : alléger la paperasse du bureau");
   await semer(VOISINE, "audits", "Un devis relu avant l'envoi");
   await semer(LOGO, "logo", "Logo Axion IA horizontal sur fond blanc");
+  await semer(LONGUE, "audits", "Comptabilité professionnelle, organisation administrative");
 });
 test.afterAll(async () => {
-  await prisma.imageAsset.deleteMany({ where: { slug: { in: [PHOTO, VOISINE, LOGO] } } });
+  await prisma.imageAsset.deleteMany({ where: { slug: { in: [PHOTO, VOISINE, LOGO, LONGUE] } } });
   await prisma.$disconnect();
 });
 
@@ -75,6 +78,58 @@ for (const [width, height] of [
     }
   });
 }
+
+test("titre de quatre lignes : bouton au-dessus du bandeau, cadre de la même taille que les autres", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 664],
+    [390, 844],
+    [360, 740],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const cadres: number[] = [];
+    for (const slug of [PHOTO, LONGUE]) {
+      await page.goto(`/fr/galerie/${slug}`);
+      await expect(page.locator("[data-cookies-2027]")).toBeVisible();
+      cadres.push((await page.locator(".gf-cadre").first().boundingBox())!.height);
+    }
+    expect(cadres[0], `cadre à ${width} × ${height}`).toBe(cadres[1]);
+    const lignes = await page
+      .locator("h1#hero-heading")
+      .evaluate((h) => Math.round(h.clientHeight / parseFloat(getComputedStyle(h).lineHeight)));
+    expect(lignes, `lignes de titre à ${width} × ${height}`).toBe(4);
+    const bouton = page.locator(".gf-actions .gf-btn:not(.gf-repli)");
+    const b = (await bouton.boundingBox())!;
+    const c = (await page.locator("[data-cookies-2027]").boundingBox())!;
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.y + b.height, `${width} × ${height}`).toBeLessThanOrEqual(c.y);
+    await bouton.click({ trial: true });
+  }
+});
+
+// La police peut donner au bandeau une ligne de plus (153 px au lieu de 136) : on l'impose ici.
+test("bandeau d'une ligne de plus : au moins 8 px entre le bouton et le bandeau", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 664],
+    [390, 844],
+    [360, 740],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/fr/galerie/${LONGUE}`);
+    const bandeau = page.locator("[data-cookies-2027]");
+    await expect(bandeau).toBeVisible();
+    await page.addStyleTag({ content: "[data-cookies-2027] { min-height: 153px !important; }" });
+    const bouton = page.locator(".gf-actions .gf-btn:not(.gf-repli)");
+    const b = (await bouton.boundingBox())!;
+    const c = (await bandeau.boundingBox())!;
+    expect(c.height, `bandeau à ${width} × ${height}`).toBeGreaterThanOrEqual(153);
+    expect(c.y - (b.y + b.height), `jeu à ${width} × ${height}`).toBeGreaterThanOrEqual(8);
+    await bouton.click({ trial: true });
+  }
+});
 
 test("refuser reste aussi facile qu'accepter, et la fiche reprend son ordre à la visite suivante", async ({
   page,
@@ -129,6 +184,36 @@ test("au clavier, aucun lien ni ligne à déplier de la fiche ne reste sous le b
   }
 });
 
+/** Parcourt la fiche au clavier : aucun élément choisi ne doit rester sous le bandeau. */
+async function parcourirAuClavier(page: Page): Promise<void> {
+  await page.locator(".gf-actions .gf-btn:not(.gf-repli)").focus();
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press("Tab");
+    // Seuls les éléments de la fiche et de son bas de page : le bandeau lui-même est hors sujet.
+    // Rend « dégagé », ou la description de l'élément fautif : le message d'échec dit tout.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const e = document.activeElement!;
+          const bandeau = document.querySelector("[data-cookies-2027]")!.getBoundingClientRect();
+          if (!e.closest(".gf-page, .gf-bas")) return "dégagé";
+          const r = e.getBoundingClientRect();
+          if (r.bottom <= bandeau.top + 1 || r.right <= bandeau.left || r.left >= bandeau.right)
+            return "dégagé";
+          const texte = (e.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+          return [
+            `<${e.tagName.toLowerCase()} class="${e.className}"> « ${texte} »`,
+            `haut ${r.top.toFixed(1)}, bas ${r.bottom.toFixed(1)}`,
+            `bandeau : haut ${bandeau.top.toFixed(1)}, hauteur ${bandeau.height.toFixed(1)}`,
+            `défilement ${window.scrollY.toFixed(1)}, page ${document.documentElement.scrollHeight}`,
+            `réserve ${getComputedStyle(document.documentElement).scrollPaddingBottom}`,
+          ].join(" ; ");
+        }),
+      )
+      .toBe("dégagé");
+  }
+}
+
 for (const [width, height] of [
   [320, 568],
   [390, 664],
@@ -140,24 +225,27 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height });
     await page.goto(`/fr/galerie/${PHOTO}`);
-    await page.locator(".gf-actions .gf-btn:not(.gf-repli)").focus();
-    for (let i = 0; i < 14; i++) {
-      await page.keyboard.press("Tab");
-      // Seuls les éléments de la fiche et de son bas de page : le bandeau lui-même est hors sujet.
-      await expect
-        .poll(() =>
-          page.evaluate(() => {
-            const e = document.activeElement!;
-            const bandeau = document.querySelector("[data-cookies-2027]")!.getBoundingClientRect();
-            if (!e.closest(".gf-page, .gf-bas")) return true;
-            const r = e.getBoundingClientRect();
-            return (
-              r.bottom <= bandeau.top + 1 || r.right <= bandeau.left || r.left >= bandeau.right
-            );
-          }),
-        )
-        .toBe(true);
-    }
+    await parcourirAuClavier(page);
+  });
+}
+
+// La police du bandeau est celle du système : sa hauteur change d'une machine à l'autre. On impose ici le bandeau le plus
+// haut mesuré (`galerie-fiche.css`), pour que le verdict ne dépende plus des polices installées.
+for (const [width, height, bandeau] of [
+  [320, 568, 154],
+  [640, 700, 198],
+  [768, 700, 198],
+  [1024, 700, 198],
+] as const) {
+  test(`${width} × ${height}, bandeau de ${bandeau} px : rien de choisi dessous au clavier`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/fr/galerie/${PHOTO}`);
+    await page.addStyleTag({
+      content: `[data-cookies-2027] { min-height: ${bandeau}px !important; }`,
+    });
+    await parcourirAuClavier(page);
   });
 }
 

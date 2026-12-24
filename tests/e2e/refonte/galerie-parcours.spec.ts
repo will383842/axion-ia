@@ -75,6 +75,19 @@ async function sansBandeau(page: Page, baseURL: string | undefined): Promise<voi
   ]);
 }
 
+/**
+ * Attend que React ait pris la main sur un élément écrit par le serveur. Un clic parti avant suit le comportement sans
+ * JavaScript (voulu pour le lien « Cookies », qui mène alors à `/fr/cookies`).
+ */
+async function attendreReact(element: Locator): Promise<void> {
+  await expect
+    .poll(() => element.evaluate((e) => Object.keys(e).some((c) => c.startsWith("__reactFiber"))), {
+      message: "React a pris la main sur l'élément",
+      timeout: 15_000,
+    })
+    .toBe(true);
+}
+
 const fiche = (slug: string) => `/fr/galerie/${slug}`;
 const slugDe = (href: string) => href.split("/").pop()!;
 
@@ -334,6 +347,10 @@ for (const appareil of [
       await page.goto("/fr/galerie?module=audits");
       const vignette = page.locator(`#images figcaption a[href="${fiche(LIBRE)}"]`);
       const titre = mots(await vignette.innerText());
+      // Défaut connu de Next 16.5.2 / React 19.2.8, sur tout le site : quitter une page avant que React ait repris ses
+      // métadonnées laisse les anciennes (titre, robots, canonique) dans le `head`, à côté des nouvelles, durablement.
+      // Rien n'est propre à la galerie : ce parcours part donc d'une page prête, et exige toujours UNE seule balise.
+      await attendreReact(page.locator('meta[name="robots"]'));
       await vignette.click();
       await page.waitForURL(`**${fiche(LIBRE)}`);
       await expect(page.locator("h1")).toHaveCount(1);
@@ -594,7 +611,9 @@ for (const appareil of [
         await expect(page.locator("h1")).toBeVisible();
         await expect(bandeau).toBeHidden();
 
-        await page.locator('footer [data-cookies="rouvrir"]').click();
+        const rouvrir = page.locator('footer [data-cookies="rouvrir"]');
+        await attendreReact(rouvrir);
+        await rouvrir.click();
         await expect(bandeau).toBeVisible();
       });
     }
@@ -654,6 +673,8 @@ for (const appareil of [
         for (const m of robots) expect(m[1], url).toMatch(/noindex/);
         await expect(page.locator(".gf-fig, #images")).toHaveCount(0);
       }
+      // Limite partagée avec les parcours de téléchargement joués en même temps : elle répondrait 429 avant le 404.
+      await viderLimiteTelechargements();
       const t = await page.request.get(`${fiche("image-qui-n-existe-pas")}/telecharger`);
       expect(t.status()).toBe(404);
       await expect(page.locator("h1")).toBeVisible();

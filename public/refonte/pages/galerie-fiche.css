@@ -463,18 +463,25 @@
   }
 }
 
-/* Téléphone, choix cookies pas encore fait : le bandeau (136 px, 153 px à 320 px de large) couvrait le bouton. Le bouton
+/* Téléphone, choix cookies pas encore fait : le bandeau (136 px, jusqu'à 153 px : une ligne de texte de plus selon
+   la police ou à 320 px de large) couvrait le bouton. Le bouton
    passe juste sous le titre et le cadre, le même pour toutes les images, perd de la hauteur si l'écran est court : le
    bouton tient au-dessus du bandeau. Le bandeau ne change pas : « Refuser » garde sa place et sa taille.
    `data-bandeau` : posé avant l'affichage (`choix-cookies-attendu.ts`), donc rien ne bouge (CLS). `:has()` ne sert que
    si ce script n'a pas tourné (navigation interne) : seul, il déplaçait la fiche au chargement (CLS 0,19 mesuré).
-   28rem = en-tête, marges, titre de trois lignes, bouton et bandeau. Ordre de tabulation inchangé. */
+   Hauteur retirée au cadre : en-tête (64), marges (30 + 24 + 14), titre de QUATRE lignes (4,24 fois sa taille, qui suit la
+   largeur : 5.1rem + 12.3vw), bouton (56), bandeau (jusqu'à 153) et le jeu. Jeu mesuré avec un bandeau de 153 px : 8,6 px à 390 × 664, 15,6 px à 360 × 740
+   (avec 137 px : 25 et 32 px). Le cadre reste le même quel que soit le titre.
+   Ordre de tabulation inchangé. */
 @media (max-width: 639px) {
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) {
+    padding-top: 30px;
+  }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-grille {
     gap: 24px;
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-cadre {
-    height: clamp(56vw, 100svh - 28rem, 100vw - 32px);
+    height: clamp(44vw, 100svh - 27rem - 12.3vw, 100vw - 32px);
     /* La pastille, remontée, ne couvre pas le bas d'une image haute. */
     padding-bottom: 24px;
   }
@@ -486,22 +493,36 @@
     bottom: calc(100% - 20px);
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-intro {
-    /* Rangée du bouton réservée (20 + 56 px) : le résumé, reçu avant lui, ne descend pas quand il arrive. */
+    /* Rangée du bouton réservée (14 + 56 px) : le résumé, reçu avant lui, ne descend pas quand il arrive. */
     display: grid;
-    grid-template: auto minmax(76px, auto) auto / minmax(0, 1fr);
+    grid-template: auto minmax(70px, auto) auto / minmax(0, 1fr);
+  }
+  .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-actions {
+    margin-top: 14px;
   }
   .p27 .gf-page:is([data-bandeau="attendu"], html:has([data-cookies-2027]:not([hidden])) :not([data-bandeau])) .gf-bref {
     grid-row: 3;
   }
 }
 /* Bandeau cookies ouvert, à toutes les largeurs : au clavier ou par une ancre, l'élément choisi (lien, bouton, ligne à
-   déplier) s'arrête au-dessus du bandeau, pas dessous. 11rem couvre le bandeau le plus haut (153 px à 320 px). */
+   déplier) s'arrête au-dessus du bandeau, pas dessous. La réserve = le bandeau le plus haut mesuré + 40 px au moins, car
+   sa police est celle du système : selon la machine, il gagne une ou deux lignes.
+   Mesuré avec Inter, Liberation Sans et DejaVu Sans : 153 px sous 640 px de large ; 198 px dès 640 px (texte à côté des
+   boutons, donc colonne étroite). Avec 11rem partout, DejaVu Sans (177 px à 768) faisait passer l'élément dessous. */
 :root:has(.gf-page):has([data-cookies-2027]:not([hidden])) {
-  scroll-padding-bottom: 11rem;
+  scroll-padding-bottom: 13rem;
 }
-/* « Personnaliser » déplié : le bandeau monte jusqu'à 255 px. */
+/* « Personnaliser » déplié : 249 px sous 640 px, 297 px au-delà. */
 :root:has(.gf-page):has(#cookie-consent-perso) {
-  scroll-padding-bottom: 18rem;
+  scroll-padding-bottom: 19rem;
+}
+@media (min-width: 640px) {
+  :root:has(.gf-page):has([data-cookies-2027]:not([hidden])) {
+    scroll-padding-bottom: 15rem;
+  }
+  :root:has(.gf-page):has(#cookie-consent-perso) {
+    scroll-padding-bottom: 21.5rem;
+  }
 }
 
 /* Blocs : au téléphone, une ligne blanche à déplier, avec son pictogramme */
