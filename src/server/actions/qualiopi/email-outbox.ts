@@ -27,6 +27,7 @@ import type { EmailJobName } from "@/server/queue/types";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { refusGabaritFormateur } from "@/server/email/outbox-policy";
+import { refusPromesseIndemnite } from "@/server/qualiopi/formateurs-independants/paiement/garde-promesse-indemnite";
 import { preparerApercuOutbox } from "@/server/actions/qualiopi/email-outbox-apercu";
 import { chargeApprouvee, objetApprouve } from "@/server/qualiopi/emails/outbox-charge";
 import {
@@ -145,6 +146,7 @@ export async function approuverEmailAction(
       entityType: true,
       entityId: true,
       attachments: true,
+      jobId: true,
     },
   });
   if (!email) return { error: "Email introuvable" };
@@ -165,6 +167,10 @@ export async function approuverEmailAction(
       `La validation d'un e-mail ${nature} est réservée à Williams et aux administrateurs.`,
   );
   if (horsEchanges) return { error: horsEchanges };
+
+  // L8-5 — une indemnité annoncée doit d'abord être écrite : refus AVANT le verrou.
+  const refusPromesse = await refusPromesseIndemnite(email);
+  if (refusPromesse) return { error: refusPromesse };
 
   // Verrou : seule la première approbation passe.
   const verrou = await prisma.emailOutbox.updateMany({

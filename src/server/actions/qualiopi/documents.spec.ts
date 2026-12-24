@@ -143,6 +143,23 @@ vi.mock("@/server/qualiopi/config/site-settings", () => ({
   getQualiopiConfig: (...args: unknown[]) => mockGetQualiopiConfig(...args),
 }));
 
+// L8-5 — lettre v2 : éteinte par défaut, le moteur et le générateur sont isolés.
+const mockLettreV2 = vi.hoisted(() => ({
+  allume: vi.fn(async () => false),
+  generer: vi.fn(),
+  fermerEcartes: vi.fn(async (): Promise<string[]> => []),
+}));
+vi.mock("@/server/qualiopi/formateurs-independants/interrupteur-allume", () => ({
+  interrupteurAllume: mockLettreV2.allume,
+}));
+vi.mock("@/server/qualiopi/formateurs-independants/moteur-mission", () => ({
+  fermerEcartesAvantLettreManuelle: mockLettreV2.fermerEcartes,
+}));
+vi.mock("@/server/qualiopi/documents/lettre-mission-v2-generation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  genererLettreMissionV2: mockLettreV2.generer,
+}));
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Imports des actions sous test
 // ─────────────────────────────────────────────────────────────────────────────
@@ -956,6 +973,34 @@ describe("genererLettreMissionAction", () => {
     // 🔴 L'ancre du mandat. Sans elle, l'autorisation de signature repasse par
     // le détour de la session — le chemin legacy qu'on cherche à éteindre.
     expect(call.refs).toMatchObject({ sessionId: SESSION_ID, trainerId: TRAINER_ID });
+  });
+
+  it("L8-5 — lettre v2 : les écartés sont fermés avant, leurs lettres gardées", async () => {
+    mockSessionFindUnique.mockResolvedValue(makeSession({ formateurPrincipalId: TRAINER_ID }));
+    mockTrainerFindUnique.mockResolvedValue({ ...SOUS_TRAITANT, organismeSousTraitantId: null });
+    mockLettreV2.allume.mockResolvedValueOnce(true);
+    mockLettreV2.fermerEcartes.mockResolvedValueOnce(["lettre-gardee"]);
+    mockLettreV2.generer.mockResolvedValue({
+      ok: true,
+      documentId: DOCUMENT_ID,
+      numero: NUMERO,
+      gabaritVersion: 2,
+      lettreAnnuleeId: null,
+    });
+
+    await genererLettreMissionAction({ sessionId: SESSION_ID });
+
+    expect(mockLettreV2.fermerEcartes).toHaveBeenCalledWith(
+      SESSION_ID,
+      TRAINER_ID,
+      expect.any(Date),
+    );
+    expect(mockLettreV2.generer.mock.calls[0]![0]).toMatchObject({
+      lettresAGarder: ["lettre-gardee"],
+    });
+    expect(mockLettreV2.fermerEcartes.mock.invocationCallOrder[0]!).toBeLessThan(
+      mockLettreV2.generer.mock.invocationCallOrder[0]!,
+    );
   });
 
   // 🔴 Sans règle de rémunération, la lettre n'imprime plus un tarif nu : elle

@@ -44,6 +44,11 @@ import { envoyer } from "./envois";
 import { etapeMission, type EtapeMission } from "./etape-mission";
 import { MANQUES_MISSION, MANQUES_VIGILANCE } from "./garde-mission";
 import { MANQUES_SUIVI_QUALITE_SET } from "./suivi-qualite/regles";
+import { envoyerUneSeuleFois, type EnvoiUneFois } from "./paiement/envoi-unique";
+import { instantAnnulation } from "./paiement/instant-annulation";
+import { indemnitePeutEtreDue } from "./paiement/indemnite-peut-etre-due";
+import { emailDeFermeture } from "./paiement/email-fermeture";
+import { MOTIF_INDEMNITE_A_LA_MAIN } from "./paiement/garde-promesse-indemnite";
 import { controlerGardeMission } from "./garde-mission-portes";
 import { interrupteurAllume } from "./interrupteur-allume";
 import { envoiAllume } from "./interrupteurs-envoi";
@@ -132,6 +137,7 @@ const MISSION_SELECT = {
   lettreMissionId: true,
   lettreBlocageMotif: true,
   reponduAt: true,
+  accordHorsOutilAt: true,
   tarifHtCents: true,
   forfaitDeplacementParJourHtCents: true,
   regimeTvaFige: true,
@@ -160,11 +166,17 @@ const MISSION_SELECT = {
       lieuVille: true,
       jours: { select: { date: true, heureDebut: true, heureFin: true, trainerId: true } },
       sessionFormateurs: { select: { trainerId: true } },
+      // Une demi-journée signée n'est jamais « annulée » (indemnité).
+      emargementContresignatures: {
+        where: { revokedAt: null },
+        select: { trainerId: true, date: true, demiJournee: true },
+      },
     },
   },
   lettreMission: {
     select: {
       annuleeAt: true,
+      annuleePar: true,
       metadata: true,
       signatures: { where: { revokedAt: null }, select: { partie: true } },
     },
@@ -367,15 +379,6 @@ export const MOTIF_FERMETURE: Readonly<Record<CauseFermeture, string>> = {
   session_reportee: "Session reportée (session_reportee)",
 };
 
-/**
- * Ce que F30 dit au formateur (texte à valider avec la variante). Seul le
- * changement de formateur l'envoie : une annulation envoie F31, un report
- * n'envoie rien (08b §3.4).
- */
-const MOTIF_F30: Readonly<Record<"changement_formateur", string>> = {
-  changement_formateur: "autre choix d'Axion",
-};
-
 /** Statuts d'une mission qui peut porter une lettre à fermer : accord donné, ou
  * accord donné puis RETIRÉ par l'équipe (`retirerMissionsOuvertes`). */
 const STATUTS_FERMABLES = [...STATUTS_ACCORD_DONNE, "retiree"] as const;
@@ -387,6 +390,119 @@ export const MOTIF_FERMEE_LETTRE_SIGNEE =
 /** Marqueur (lot C, M11) : mission fermée sans lettre, formateur prévenu une fois. */
 export const MOTIF_FERMEE_SANS_LETTRE =
   "Mission fermée alors qu'aucune lettre n'avait été adressée : formateur prévenu.";
+
+/** Marqueur (lot L8-5) : indemnité peut-être due, un humain décide. */
+export const MOTIF_INDEMNITE_A_DECIDER =
+  "Mission fermée à moins de 72 heures : indemnité d'annulation à décider.";
+
+/** Marqueur (lot L8-5) : un administrateur a décidé qu'aucune indemnité n'est due. */
+export const MOTIF_AUCUNE_INDEMNITE =
+  "Mission fermée : aucune indemnité due, décidé par un administrateur.";
+
+/** Marqueur (lot L8-5) : la lettre avait été annulée à la main, rien n'est dû. */
+export const MOTIF_FERMEE_LETTRE_DEJA_ANNULEE =
+  "Mission fermée après annulation de la lettre : aucune indemnité à décider.";
+
+export { MOTIF_INDEMNITE_A_LA_MAIN };
+
+/** Une mission déjà traitée ne se referme pas une seconde fois. */
+const DEJA_DECIDE: ReadonlyArray<string> = [
+  MOTIF_INDEMNITE_A_DECIDER,
+  MOTIF_AUCUNE_INDEMNITE,
+  MOTIF_INDEMNITE_A_LA_MAIN,
+  MOTIF_FERMEE_LETTRE_DEJA_ANNULEE,
+];
+
+/** L'indemnité peut-elle être due à ce formateur ? (instant réel, sinon maintenant) */
+async function peutEtreDue(m: MissionLue, commencee: boolean, maintenant: Date): Promise<boolean> {
+  const instant = await instantAnnulation({
+    sessionId: m.sessionId,
+    trainerId: m.trainerId,
+    sessionStatut: m.session.statut,
+    retire: m.statut === "retiree" || m.session.formateurPrincipalId !== m.trainerId,
+    accepteeAt: m.reponduAt ?? m.accordHorsOutilAt ?? null,
+  });
+  return indemnitePeutEtreDue(m, { instant, commencee, maintenant });
+}
+
+async function alerterADecider(m: MissionLue, fait: string): Promise<void> {
+  await alerter(
+    `💶 Session ${m.session.numero} : ${fait}, indemnité d'annulation à décider (page Missions). ${lienFiche(m.sessionId)}`,
+  );
+}
+
+/** L8-5 — ne jamais dire « retenu » d'un e-mail que la corbeille n'a pas reçu. */
+function sortDeLEmail(issue: EnvoiUneFois): string {
+  if (issue === "en-validation") return "e-mail retenu";
+  if (issue === "deja_parti") return "e-mail déjà retenu";
+  if (issue === "sans_objet") return "aucun e-mail, une décision a été prise entre-temps";
+  return "e-mail NON retenu : prévenez le formateur à la main";
+}
+
+/**
+ * L8-5 — l'e-mail de fermeture. Indemnité peut-être due : garé hors règles, sous le
+ * verrou du formateur, et seulement si la mission attend toujours la décision.
+ */
+async function envoyerFermeture(
+  m: MissionLue,
+  e: Parameters<typeof envoyer>[0] & { jobId: string },
+  due: boolean,
+): Promise<EnvoiUneFois> {
+  if (!due) return envoyer(e);
+  try {
+    return await envoyerUneSeuleFois(
+      m.trainerId,
+      { ...e, exigerValidation: true },
+      { missionId: m.id, motifs: [MOTIF_INDEMNITE_A_DECIDER, MOTIF_INDEMNITE_A_LA_MAIN] },
+    );
+  } catch (err) {
+    console.error(
+      `[moteur-mission] e-mail d'indemnité non garé (mission ${m.id}) :`,
+      err instanceof Error ? err.message : String(err),
+    );
+    return "indisponible";
+  }
+}
+
+/**
+ * L8-5 — lettre annulée À LA MAIN avant la fermeture : l'indemnité se juge quand même.
+ * Aucun e-mail automatique (l'administrateur a agi à la main : jamais un doublon).
+ */
+async function fermerLettreDejaAnnulee(
+  m: MissionLue,
+  cause: CauseFermeture,
+  maintenant: Date,
+): Promise<ResultatReevaluation> {
+  const rien = { etape: "close", action: "rien" } as const;
+  if (m.lettreBlocageMotif === MOTIF_FERMEE_LETTRE_SIGNEE) return rien;
+  const commencee =
+    m.session.dateDebut.getTime() <= maintenant.getTime() ||
+    m.session.jours.some((j) => dateCivile(j.date) <= dateCivile(maintenant));
+  const due = await peutEtreDue(m, commencee, maintenant);
+  const marque = await prisma.missionFormateur.updateMany({
+    where: {
+      id: m.id,
+      OR: [{ lettreBlocageMotif: null }, { lettreBlocageMotif: { notIn: [...DEJA_DECIDE] } }],
+    },
+    data: {
+      lettreBlocageMotif: due ? MOTIF_INDEMNITE_A_DECIDER : MOTIF_FERMEE_LETTRE_DEJA_ANNULEE,
+      lettreBlocageNotifieAt: maintenant,
+    },
+  });
+  if (marque.count !== 1 || !due) return rien;
+  await journaliser(prisma, {
+    action: "qualiopi.mission.fermee_lettre_deja_annulee",
+    targetType: "MissionFormateur",
+    targetId: m.id,
+    changes: { cause, documentId: m.lettreMissionId },
+    session: null,
+  });
+  await alerterADecider(
+    m,
+    "mission fermée à moins de 72 heures, lettre déjà annulée à la main, aucun e-mail au formateur",
+  );
+  return { etape: "close", action: "mission_fermee" };
+}
 
 /** La cause de fermeture d'une mission acceptée, ou `null` si elle ne se ferme pas. */
 export function causeFermeture(f: {
@@ -414,9 +530,8 @@ async function fermerMission(m: MissionLue, maintenant: Date): Promise<ResultatR
   }
   const lettre = m.lettreMission;
   if (m.lettreMissionId === null) return fermerSansLettre(m, maintenant);
-  if (lettre === null || lettre.annuleeAt !== null) {
-    return { etape: "close", action: "rien" };
-  }
+  if (lettre === null) return { etape: "close", action: "rien" };
+  if (DEJA_DECIDE.includes(m.lettreBlocageMotif ?? "")) return { etape: "close", action: "rien" };
   // Retirée mais encore affectée (réaffectation de la même personne) : rien.
   if (m.statut === "retiree" && m.session.formateurPrincipalId === m.trainerId) {
     return { etape: "close", action: "rien" };
@@ -434,6 +549,12 @@ async function fermerMission(m: MissionLue, maintenant: Date): Promise<ResultatR
           affecte: m.statut !== "retiree" && m.session.formateurPrincipalId === m.trainerId,
         });
   if (cause === null) return { etape: "close", action: "rien" };
+  if (lettre.annuleeAt !== null) {
+    // Annulée par le moteur : déjà traitée. Annulée À LA MAIN : l'indemnité se juge quand même.
+    return lettre.annuleePar && lettre.annuleePar !== "system"
+      ? fermerLettreDejaAnnulee(m, cause, maintenant)
+      : { etape: "close", action: "rien" };
+  }
 
   const signee = lettre.signatures.some((x) => x.partie === "formateur");
   // Une journée a déjà commencé : la lettre est la pièce des journées animées.
@@ -473,17 +594,32 @@ async function fermerMission(m: MissionLue, maintenant: Date): Promise<ResultatR
     return { etape: "close", action: "rien" };
   }
 
+  // L8-5 — jugé AVANT toute écriture : une lecture en échec ne ferme rien.
+  const due = await peutEtreDue(m, false, maintenant);
   // Écriture CONDITIONNELLE : seulement si la lettre vit encore et n'a reçu
   // aucune signature du formateur entre-temps.
-  const r = await prisma.documentGenere.updateMany({
-    where: {
-      id: m.lettreMissionId,
-      annuleeAt: null,
-      signatures: { none: { revokedAt: null, partie: "formateur" } },
-    },
-    data: { annuleeAt: maintenant, annuleeMotif: MOTIF_FERMETURE[cause], annuleePar: "system" },
+  // L'annulation et le marqueur « à décider » dans la MÊME transaction : l'un sans
+  // l'autre, la lettre serait morte et l'indemnité oubliée.
+  const lettreId = m.lettreMissionId;
+  const annulee = await prisma.$transaction(async (tx) => {
+    const r = await tx.documentGenere.updateMany({
+      where: {
+        id: lettreId,
+        annuleeAt: null,
+        signatures: { none: { revokedAt: null, partie: "formateur" } },
+      },
+      data: { annuleeAt: maintenant, annuleeMotif: MOTIF_FERMETURE[cause], annuleePar: "system" },
+    });
+    if (r.count !== 1) return false;
+    if (due) {
+      await tx.missionFormateur.updateMany({
+        where: { id: m.id },
+        data: { lettreBlocageMotif: MOTIF_INDEMNITE_A_DECIDER, lettreBlocageNotifieAt: maintenant },
+      });
+    }
+    return true;
   });
-  if (r.count !== 1) return { etape: "close", action: "rien" };
+  if (!annulee) return { etape: "close", action: "rien" };
   await journaliser(prisma, {
     action: "qualiopi.mission.lettre_annulee",
     targetType: "MissionFormateur",
@@ -495,37 +631,37 @@ async function fermerMission(m: MissionLue, maintenant: Date): Promise<ResultatR
   // l'accord sur les nouvelles dates. Le formateur est en général reconduit :
   // F30 (« la mission ne vous est plus confiée ») serait faux. Aucun e-mail.
   if (cause === "session_reportee") {
+    if (due) {
+      await alerterADecider(m, "session reportée à moins de 72 heures, lettre annulée");
+      return { etape: "close", action: "lettre_annulee" };
+    }
     await alerter(
       `🗂️ Session ${m.session.numero} : session reportée, lettre non signée annulée par le système. La nouvelle lettre suivra l'accord sur les nouvelles dates. ${lienFiche(m.sessionId)}`,
     );
     return { etape: "close", action: "lettre_annulee" };
   }
-  const premier = [...m.session.jours].map((j) => dateCivile(j.date)).sort()[0];
-  const date =
-    premier !== undefined ? civileLongue(premier) : DATE_LONGUE.format(m.session.dateDebut);
-  const gabarit =
-    cause === "session_annulee" ? "formateur-formation-annulee" : "formateur-mission-retiree";
-  const issue = await envoyer({
-    gabarit,
-    destinataire: m.trainer.email,
-    entityType: "Trainer",
-    entityId: m.trainerId,
-    jobId: `${gabarit}-${m.id}`,
-    payload: {
-      prenom: m.trainer.prenom,
-      // Variante « lettre non signée » : aucune indemnité annoncée.
-      etape: 2,
-      valeurs: {
-        intitulé: m.session.titreSession,
-        date,
-        ...(cause === "changement_formateur" ? { motif: MOTIF_F30[cause] } : {}),
-      },
+  // Étape 4 : lettre non signée, indemnité annoncée. Étape 2 : aucune indemnité.
+  const { gabarit, payload } = emailDeFermeture(m, cause, due ? 4 : 2);
+  const issue = await envoyerFermeture(
+    m,
+    {
+      gabarit,
+      destinataire: m.trainer.email,
+      entityType: "Trainer",
+      entityId: m.trainerId,
+      jobId: `${gabarit}-${m.id}`,
+      payload,
     },
-  });
-  await signalerEnvoi(m, gabarit, issue);
-  await alerter(
-    `🗂️ Session ${m.session.numero} : mission fermée, lettre non signée annulée par le système. ${lienFiche(m.sessionId)}`,
+    due,
   );
+  if (issue !== "deja_parti" && issue !== "sans_objet") await signalerEnvoi(m, gabarit, issue);
+  if (due) {
+    await alerterADecider(m, `mission fermée à moins de 72 heures, ${sortDeLEmail(issue)}`);
+  } else {
+    await alerter(
+      `🗂️ Session ${m.session.numero} : mission fermée, lettre non signée annulée par le système. ${lienFiche(m.sessionId)}`,
+    );
+  }
   return { etape: "close", action: "lettre_annulee" };
 }
 
@@ -538,11 +674,16 @@ async function fermerMission(m: MissionLue, maintenant: Date): Promise<ResultatR
  *   - mission retirée avant toute réponse : rien (il n'avait rien accepté) ;
  *   - session déjà commencée : pas d'e-mail, l'administrateur est prévenu.
  * Aucun montant, aucune suppression.
+ *
+ * L8-5 — indemnité peut-être due : marqueur « à décider » ; l'e-mail (étape 5) est retenu,
+ * et ni un report ni une session commencée n'en envoient.
  */
 async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<ResultatReevaluation> {
   const rien = { etape: "close", action: "rien" } as const;
   if (m.lettreBlocageMotif === MOTIF_FERMEE_SANS_LETTRE) return rien;
-  if (m.statut === "retiree" && m.reponduAt === null) return rien;
+  if (DEJA_DECIDE.includes(m.lettreBlocageMotif ?? "")) return rien;
+  // Un accord noté hors outil vaut un « J'accepte ».
+  if (m.statut === "retiree" && m.reponduAt === null && !m.accordHorsOutilAt) return rien;
   if (m.statut === "retiree" && m.session.formateurPrincipalId === m.trainerId) return rien;
   const cause =
     m.statut === "retiree" && m.session.statut !== "annulee"
@@ -552,14 +693,24 @@ async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<Result
           affecte: m.statut !== "retiree" && m.session.formateurPrincipalId === m.trainerId,
         });
   if (cause === null) return rien;
+  const commencee =
+    m.session.dateDebut.getTime() <= maintenant.getTime() ||
+    m.session.jours.some((j) => dateCivile(j.date) <= dateCivile(maintenant));
+  const due = await peutEtreDue(m, commencee, maintenant);
   // Écriture CONDITIONNELLE : un seul passage gagne le droit de prévenir.
   const marque = await prisma.missionFormateur.updateMany({
     where: {
       id: m.id,
       lettreMissionId: null,
-      OR: [{ lettreBlocageMotif: null }, { lettreBlocageMotif: { not: MOTIF_FERMEE_SANS_LETTRE } }],
+      OR: [
+        { lettreBlocageMotif: null },
+        { lettreBlocageMotif: { notIn: [MOTIF_FERMEE_SANS_LETTRE, ...DEJA_DECIDE] } },
+      ],
     },
-    data: { lettreBlocageMotif: MOTIF_FERMEE_SANS_LETTRE, lettreBlocageNotifieAt: maintenant },
+    data: {
+      lettreBlocageMotif: due ? MOTIF_INDEMNITE_A_DECIDER : MOTIF_FERMEE_SANS_LETTRE,
+      lettreBlocageNotifieAt: maintenant,
+    },
   });
   if (marque.count !== 1) return rien;
   await journaliser(prisma, {
@@ -569,10 +720,14 @@ async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<Result
     changes: { cause },
     session: null,
   });
-  const commencee =
-    m.session.dateDebut.getTime() <= maintenant.getTime() ||
-    m.session.jours.some((j) => dateCivile(j.date) <= dateCivile(maintenant));
   if (cause === "session_reportee" || commencee) {
+    if (due) {
+      await alerterADecider(
+        m,
+        `mission fermée sans lettre (${commencee ? "session déjà commencée" : "session reportée"}), aucun e-mail au formateur`,
+      );
+      return { etape: "close", action: "mission_fermee" };
+    }
     await alerter(
       `🗂️ Session ${m.session.numero} : mission fermée sans lettre (${
         commencee ? "session déjà commencée : à vous de décider" : "session reportée"
@@ -580,32 +735,31 @@ async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<Result
     );
     return { etape: "close", action: "mission_fermee" };
   }
-  const premier = [...m.session.jours].map((j) => dateCivile(j.date)).sort()[0];
-  const date =
-    premier !== undefined ? civileLongue(premier) : DATE_LONGUE.format(m.session.dateDebut);
-  const gabarit =
-    cause === "session_annulee" ? "formateur-formation-annulee" : "formateur-mission-retiree";
-  const issue = await envoyer({
-    gabarit,
-    destinataire: m.trainer.email,
-    entityType: "Trainer",
-    entityId: m.trainerId,
-    jobId: `${gabarit}-${m.id}`,
-    payload: {
-      prenom: m.trainer.prenom,
-      // Variante « sans lettre » : aucune lettre à annuler, aucune indemnité annoncée.
-      etape: 3,
-      valeurs: {
-        intitulé: m.session.titreSession,
-        date,
-        ...(cause === "changement_formateur" ? { motif: MOTIF_F30[cause] } : {}),
-      },
+  // Étape 5 : sans lettre, indemnité annoncée. Étape 3 : aucune indemnité.
+  const { gabarit, payload } = emailDeFermeture(m, cause, due ? 5 : 3);
+  const issue = await envoyerFermeture(
+    m,
+    {
+      gabarit,
+      destinataire: m.trainer.email,
+      entityType: "Trainer",
+      entityId: m.trainerId,
+      jobId: `${gabarit}-${m.id}`,
+      payload,
     },
-  });
-  await signalerEnvoi(m, gabarit, issue);
-  await alerter(
-    `🗂️ Session ${m.session.numero} : mission fermée, aucune lettre n'avait été adressée. ${lienFiche(m.sessionId)}`,
+    due,
   );
+  if (issue !== "deja_parti" && issue !== "sans_objet") await signalerEnvoi(m, gabarit, issue);
+  if (due) {
+    await alerterADecider(
+      m,
+      `mission fermée sans lettre à moins de 72 heures, ${sortDeLEmail(issue)}`,
+    );
+  } else {
+    await alerter(
+      `🗂️ Session ${m.session.numero} : mission fermée, aucune lettre n'avait été adressée. ${lienFiche(m.sessionId)}`,
+    );
+  }
   return { etape: "close", action: "mission_fermee" };
 }
 
@@ -614,7 +768,10 @@ async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<Result
  * Rend les lettres que la fermeture a GARDÉES (signée, session commencée,
  * course) : le générateur ne doit pas les annuler derrière elle.
  */
-async function fermerLesEcartes(m: MissionLue, maintenant: Date): Promise<string[]> {
+async function fermerLesEcartes(
+  m: Pick<MissionLue, "sessionId" | "trainerId">,
+  maintenant: Date,
+): Promise<string[]> {
   const autres = await prisma.missionFormateur.findMany({
     where: {
       sessionId: m.sessionId,
@@ -636,6 +793,25 @@ async function fermerLesEcartes(m: MissionLue, maintenant: Date): Promise<string
     }
   }
   return gardees;
+}
+
+/**
+ * L8-5 — avant une lettre générée À LA MAIN depuis la console : les écartés sont
+ * fermés par le moteur, comme avant une lettre automatique. Rend les lettres que
+ * le générateur ne doit pas annuler. Moteur coupé : TOUTES les lettres vivantes
+ * des autres formateurs, pour n'en annuler aucune en silence.
+ */
+export async function fermerEcartesAvantLettreManuelle(
+  sessionId: string,
+  trainerId: string,
+  maintenant: Date,
+): Promise<string[]> {
+  if (await moteurAllume()) return fermerLesEcartes({ sessionId, trainerId }, maintenant);
+  const vivantes = await prisma.documentGenere.findMany({
+    where: { type: "lettre_mission", sessionId, trainerId: { not: trainerId }, annuleeAt: null },
+    select: { id: true },
+  });
+  return vivantes.map((d) => d.id);
 }
 
 /** Motif système (fermé) d'annulation d'une lettre non signée devenue périmée. */
@@ -1140,6 +1316,11 @@ export async function passerMoteurMissions(maintenant: Date): Promise<{
           lettreMissionId: null,
           OR: [{ reponduAt: { not: null } }, { accordHorsOutilAt: { not: null } }],
         },
+        // L8-5 — lettre annulée à la main : l'indemnité reste à juger.
+        {
+          lettreMission: { annuleeAt: { not: null }, annuleePar: { not: "system" } },
+          OR: [{ reponduAt: { not: null } }, { accordHorsOutilAt: { not: null } }],
+        },
       ],
       // Une session terminée n'appelle plus d'e-mail : aucun envoi rétroactif.
       session: { dateFin: { gt: maintenant } },
@@ -1148,7 +1329,9 @@ export async function passerMoteurMissions(maintenant: Date): Promise<{
           OR: [
             { lettreBlocageMotif: null },
             {
-              lettreBlocageMotif: { notIn: [MOTIF_FERMEE_LETTRE_SIGNEE, MOTIF_FERMEE_SANS_LETTRE] },
+              lettreBlocageMotif: {
+                notIn: [MOTIF_FERMEE_LETTRE_SIGNEE, MOTIF_FERMEE_SANS_LETTRE, ...DEJA_DECIDE],
+              },
             },
           ],
         },
