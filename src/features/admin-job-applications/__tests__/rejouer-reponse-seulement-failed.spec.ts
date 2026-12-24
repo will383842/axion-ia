@@ -108,6 +108,19 @@ describe("rejouerReponseEchoueeAction", () => {
     expect(enqueue).not.toHaveBeenCalled();
   });
 
+  it("🔴 motif changé depuis la lecture (issue inconnue, même essai) : la prise ne la reprend pas", async () => {
+    replyFind.mockResolvedValue({
+      ...ligne("failed"),
+      errorMsg: "enqueue_failed (file d'envoi indisponible)",
+    });
+    // En base, la tâche annoncée en échec a fini en issue inconnue, sans toucher `retryCount`.
+    replyUpdateMany.mockImplementation(async (a: { where: { errorMsg?: string | null } }) => ({
+      count: a.where.errorMsg === undefined || a.where.errorMsg === MOTIF_ISSUE_INCONNUE ? 1 : 0,
+    }));
+    expect(await rejouerReponseEchoueeAction("r1")).toEqual({ ok: false, error: "not_retryable" });
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
   it("🔴 rejouée et de nouveau échouée depuis la lecture : la prise ne la reprend pas", async () => {
     replyFind.mockResolvedValue(ligne("failed"));
     // En base, un autre rejeu a déjà avancé le compteur : la ligne est `failed`, essai 1.
