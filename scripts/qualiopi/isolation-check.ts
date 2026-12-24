@@ -680,6 +680,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    seuls lecteurs autorisés des clés `formateurs.*`, ADR 0066 (f)). Deux
   //    imports de LECTURE pure, sans écriture ni Next.
   "src/server/email/relecture-au-depart.ts",
+  // Copie de convocation groupée (#4916, 24/12/2026), relue au départ : « inscription active », payeur et lieu
+  // sont les règles du domaine ; les recopier ici laisserait partir une copie périmée. Nommé seul.
+  "src/server/email/relecture-copie-convocation.ts",
   // ── Moteur commun des campagnes de relance (CAMP-3, 08 §12.3) : le passage
   //    lit les interrupteurs du chantier formateurs (seuls lecteurs autorisés des
   //    clés `formateurs.*`) et envoie par l'adaptateur des formateurs. Le registre
