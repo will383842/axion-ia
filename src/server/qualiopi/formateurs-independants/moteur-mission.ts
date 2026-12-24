@@ -413,15 +413,26 @@ const DEJA_DECIDE: ReadonlyArray<string> = [
   MOTIF_FERMEE_LETTRE_DEJA_ANNULEE,
 ];
 
-/** L'indemnité peut-elle être due à ce formateur ? (instant réel, sinon maintenant) */
-async function peutEtreDue(m: MissionLue, commencee: boolean, maintenant: Date): Promise<boolean> {
-  const instant = await instantAnnulation({
+/**
+ * Au-delà de ce délai après le retrait, une mission dont l'accord a été noté HORS
+ * OUTIL ne déclenche plus aucun e-mail : pas d'annonce tardive d'un vieux retrait.
+ */
+const DELAI_MAX_EMAIL_RETRAIT_HORS_OUTIL_MS = 48 * 3_600_000;
+
+/** L'instant réel de l'annulation ou du retrait (`null` : introuvable). */
+function instantDuRetrait(m: MissionLue): Promise<Date | null> {
+  return instantAnnulation({
     sessionId: m.sessionId,
     trainerId: m.trainerId,
     sessionStatut: m.session.statut,
     retire: m.statut === "retiree" || m.session.formateurPrincipalId !== m.trainerId,
     accepteeAt: m.reponduAt ?? m.accordHorsOutilAt ?? null,
   });
+}
+
+/** L'indemnité peut-elle être due à ce formateur ? (instant réel, sinon maintenant) */
+async function peutEtreDue(m: MissionLue, commencee: boolean, maintenant: Date): Promise<boolean> {
+  const instant = await instantDuRetrait(m);
   return indemnitePeutEtreDue(m, { instant, commencee, maintenant });
 }
 
@@ -677,6 +688,9 @@ async function fermerMission(m: MissionLue, maintenant: Date): Promise<ResultatR
  *
  * L8-5 — indemnité peut-être due : marqueur « à décider » ; l'e-mail (étape 5) est retenu,
  * et ni un report ni une session commencée n'en envoient.
+ *
+ * Retrait ancien (ou sans date) d'un accord noté hors outil : aucun e-mail ; la mission
+ * n'est marquée que si une indemnité est à décider.
  */
 async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<ResultatReevaluation> {
   const rien = { etape: "close", action: "rien" } as const;
@@ -696,7 +710,15 @@ async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<Result
   const commencee =
     m.session.dateDebut.getTime() <= maintenant.getTime() ||
     m.session.jours.some((j) => dateCivile(j.date) <= dateCivile(maintenant));
-  const due = await peutEtreDue(m, commencee, maintenant);
+  const instant = await instantDuRetrait(m);
+  const due = await indemnitePeutEtreDue(m, { instant, commencee, maintenant });
+  const retraitAncien =
+    m.statut === "retiree" &&
+    m.reponduAt === null &&
+    (instant === null ||
+      maintenant.getTime() - instant.getTime() > DELAI_MAX_EMAIL_RETRAIT_HORS_OUTIL_MS);
+  // Ni e-mail ni marqueur « formateur prévenu ».
+  if (retraitAncien && !due) return rien;
   // Écriture CONDITIONNELLE : un seul passage gagne le droit de prévenir.
   const marque = await prisma.missionFormateur.updateMany({
     where: {
@@ -733,6 +755,10 @@ async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<Result
         commencee ? "session déjà commencée : à vous de décider" : "session reportée"
       }), aucun e-mail au formateur. ${lienFiche(m.sessionId)}`,
     );
+    return { etape: "close", action: "mission_fermee" };
+  }
+  if (retraitAncien) {
+    await alerterADecider(m, "retrait ancien sans lettre, aucun e-mail au formateur");
     return { etape: "close", action: "mission_fermee" };
   }
   // Étape 5 : sans lettre, indemnité annoncée. Étape 3 : aucune indemnité.

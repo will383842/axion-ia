@@ -535,12 +535,69 @@ describe("relecture 2 — lettre générée en console : les écartés sont ferm
 
   it("moteur coupé : toutes les lettres vivantes des autres sont à garder", async () => {
     h.prisma.setting.findUnique.mockResolvedValueOnce(null);
-    h.prisma.setting.findUnique.mockResolvedValueOnce(null);
     h.prisma.documentGenere.findMany.mockResolvedValueOnce([{ id: LETTRE }]);
     expect(await fermerEcartesAvantLettreManuelle("s-1", AUTRE, maintenant)).toEqual([LETTRE]);
     expect(h.prisma.missionFormateur.updateMany).not.toHaveBeenCalled();
     expect(h.prisma.documentGenere.findMany.mock.calls[0]![0]).toMatchObject({
       where: { sessionId: "s-1", trainerId: { not: AUTRE }, annuleeAt: null },
     });
+  });
+});
+
+describe("retrait ancien, accord noté hors outil : aucun e-mail tardif", () => {
+  const RETRAIT = "2026-10-05T10:00:00.000Z";
+  const horsOutil = {
+    sessionStatut: "planifiee",
+    statut: "retiree",
+    affecte: false,
+    reponduAt: null,
+    accordHorsOutilAt: new Date("2026-10-01T08:00:00Z"),
+  };
+  const apres = (ms: number) => new Date(Date.parse(RETRAIT) + ms).toISOString();
+  const H48 = 48 * 3_600_000;
+
+  async function retire(
+    maintenant: string,
+    o: Parameters<typeof mission>[0] = {},
+    retrait: string | null = RETRAIT,
+  ) {
+    h.etat.retrait = retrait === null ? null : new Date(retrait);
+    return jouer({ ...horsOutil, ...o }, null, maintenant);
+  }
+
+  function rienNiMarque(r: Awaited<ReturnType<typeof retire>>) {
+    // Le moteur a bien tourné (pas « coupé »).
+    expect(r).toEqual({ etape: "close", action: "rien" });
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.prisma.missionFormateur.updateMany).not.toHaveBeenCalled();
+    expect(marqueur()).toBeNull();
+  }
+
+  it("retrait il y a 30 jours, session à venir : aucun e-mail, rien de garé ni de marqué", async () => {
+    rienNiMarque(await retire(apres(30 * 24 * 3_600_000), { jours: [{ date: "2026-12-04" }] }));
+  });
+  it("48 h pile : l'e-mail part", async () => {
+    await retire(apres(H48));
+    automatique(3);
+  });
+  it("48 h + 1 ms : il ne part pas", async () => {
+    rienNiMarque(await retire(apres(H48 + 1)));
+  });
+  it("date du retrait introuvable : traité comme ancien, aucun e-mail", async () => {
+    rienNiMarque(await retire("2026-10-07T10:00:00Z", {}, null));
+  });
+  it("accord donné DANS l'outil, retrait ancien : inchangé", async () => {
+    await retire(apres(20 * 24 * 3_600_000), {
+      reponduAt: new Date("2026-10-01T08:00:00Z"),
+      accordHorsOutilAt: null,
+    });
+    automatique(3);
+  });
+  it("à moins de 72 h de la session : toujours « à décider », sans e-mail", async () => {
+    // Retrait le 1/11 à 10 h, début le 4/11 à 8 h UTC ; passage 50 h plus tard.
+    await retire("2026-11-03T12:00:00Z", {}, "2026-11-01T10:00:00Z");
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+    expect(h.telegram).toHaveBeenCalledTimes(1);
   });
 });
