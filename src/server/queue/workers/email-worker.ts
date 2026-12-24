@@ -517,7 +517,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       }
       if (lienRetire) {
         // Au mieux : un lien remplacé et jamais parti ne doit pas pouvoir être rendu.
-        await ecarterLiensRemplaces(payload).catch(() => {});
+        // Sauf après un blocage : un essai précédent a pu transmettre ce lien.
+        if (!(job.stalledCounter > 0)) await ecarterLiensRemplaces(payload).catch(() => {});
         await cloturerJournal({
           template,
           recipient: to,
@@ -823,7 +824,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
     captureWorkerError("email", "emails", job, err);
     // W1-S5 — échec FINAL d'un e-mail qui n'est pas parti : son lien de signature est retiré.
     // Certain aussi : un échec avant toute transmission (PDF introuvable, rendu, lien refusé au
-    // rendu, base illisible). Sauf après un blocage : un essai précédent a pu transmettre.
+    // rendu, base illisible). Jamais après un blocage, même sur un refus du relais : un essai
+    // précédent a pu transmettre.
     // Issue douteuse (dont le blocage BullMQ, `MESSAGE_BLOCAGE_BULLMQ`, que `classerEchecEnvoi`
     // ne reconnaît pas comme « rien parti ») : le lien reste, la personne l'a peut-être reçu.
     if (
@@ -831,8 +833,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       typeof job.finishedOn === "number" &&
       job.data?.template !== "submission-reply" &&
       job.data?.template !== "candidature-reponse" &&
-      (classerEchecEnvoi(err) === "rien_parti" ||
-        (jobsSansTransmission.has(job) && !(job.stalledCounter > 0)))
+      !(job.stalledCounter > 0) &&
+      (classerEchecEnvoi(err) === "rien_parti" || jobsSansTransmission.has(job))
     ) {
       // Message fixe : l'erreur de la base n'est pas reprise (jamais de lien ni de jeton).
       revoquerLiensNonPartis(job.data.payload).catch(() =>

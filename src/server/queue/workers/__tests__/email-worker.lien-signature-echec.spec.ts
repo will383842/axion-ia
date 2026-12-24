@@ -185,6 +185,17 @@ describe("W1-S5 — échec final", () => {
     expect(d.updateMany).not.toHaveBeenCalled();
   });
 
+  it("T2c — après un blocage, refus du relais au dernier essai : le lien reste", async () => {
+    await echec(
+      { ...job("devis-envoi", { signatureUrl: LIEN }, 1), stalledCounter: 1 } as ReturnType<
+        typeof job
+      >,
+      refusConnexion(),
+    );
+    expect(d.rendre).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
   it("T3 — essai non final : rien n'est retiré", async () => {
     await echec(job("devis-envoi", { signatureUrl: LIEN }), refusConnexion());
     expect(d.rendre).not.toHaveBeenCalled();
@@ -268,6 +279,14 @@ describe("W1-S5 — départ", () => {
       },
       data: { revokedMotif: MOTIF_LIEN_NON_PARTI },
     });
+  });
+
+  it("T6f — lien remplacé, refusé au départ après un blocage : il reste restituable", async () => {
+    d.ligne.mockResolvedValue(jeton({ revokedAt: new Date() }));
+    const j = { ...job("devis-envoi", { signatureUrl: LIEN }), stalledCounter: 1 };
+    await expect(processeur()(j)).rejects.toThrow(MOTIF_LIEN_RETIRE_AU_DEPART);
+    expect(d.sendEmail).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
   });
 
   it.each([
