@@ -53,6 +53,7 @@ export type MotifRefus =
   | "introuvable"
   | "autre_action"
   | "non_permise"
+  | "boucle"
   | "source_vivante"
   | "injoignable"
   | "cible_invalide"
@@ -170,6 +171,7 @@ export async function validerRedirection(
   if (d["action"] !== "redirection_301") return refus("autre_action");
   const source = texte(d["chemin"]);
   const cible = texte(d["cibleProposee"]);
+  if (source && source === cible) return refus("boucle");
   if (!couplePermis(source, cible)) return refus("non_permise");
 
   // État RÉEL, relu maintenant : la proposition peut dater d'une semaine.

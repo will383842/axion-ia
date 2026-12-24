@@ -282,7 +282,6 @@ describe("validerRedirection", () => {
   it.each([
     ["externe", A, "https://ailleurs.example/x"],
     ["protocole relatif", A, "//ailleurs.example"],
-    ["boucle", A, A],
     ["admin", "/fr/admin-secret/x", B],
     ["API", "/api/healthz", B],
     ["accueil", "/fr", B],
@@ -293,6 +292,15 @@ describe("validerRedirection", () => {
     });
     const f = site(introuvable);
     expect(await valider(b, f)).toEqual({ ok: false, motif: "non_permise" });
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("boucle : un refus qui le dit, sans rien lire sur le site", async () => {
+    const b = base({
+      details: { action: "redirection_301", motif: "introuvable_404", chemin: A, cibleProposee: A },
+    });
+    const f = site(introuvable);
+    expect(await valider(b, f)).toEqual({ ok: false, motif: "boucle" });
     expect(f).not.toHaveBeenCalled();
   });
 
