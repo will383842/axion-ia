@@ -17,7 +17,7 @@ interface LigneCorbeille {
 const enrollmentFindMany = vi.fn();
 const activityFindMany = vi.fn();
 const clientFindUnique = vi.fn();
-const documentFindMany = vi.fn();
+const documentFindUnique = vi.fn();
 const outboxFindMany = vi.fn();
 const enqueueEmail = vi.fn();
 const sessionFindMany = vi.fn();
@@ -29,7 +29,7 @@ vi.mock("@/lib/prisma", () => ({
     enrollment: { findMany: (a: unknown) => enrollmentFindMany(a) },
     activityLog: { findMany: (a: unknown) => activityFindMany(a) },
     client: { findUnique: (a: unknown) => clientFindUnique(a) },
-    documentGenere: { findMany: (a: unknown) => documentFindMany(a) },
+    documentGenere: { findUnique: (a: unknown) => documentFindUnique(a) },
     emailOutbox: {
       findMany: (a: unknown) => outboxFindMany(a),
       updateMany: (a: unknown) => outboxUpdateMany(a),
@@ -86,6 +86,22 @@ function inscrit(
   };
 }
 
+/** Les pièces encore joignables, lues par identifiant. */
+let registre: { id: string; type: string; numero: string; createdAt: Date }[] = [];
+const piece = (id: string, type: string, numero: string) => ({
+  id,
+  type,
+  numero,
+  createdAt: CONVOQUEE,
+});
+
+/** Une trace d'envoi qui désigne ces pièces. */
+const trace = (targetId: string, ids: string[], createdAt = CONVOQUEE) => ({
+  targetId,
+  createdAt,
+  changes: { documents: ids.map((id) => ({ id })) },
+});
+
 /** L'état réel des inscriptions, relu par le retrait des copies périmées. */
 let etat = new Map<string, Record<string, unknown>>();
 
@@ -102,7 +118,10 @@ function changer(
 }
 
 function poser(inscrits: ReturnType<typeof inscrit>[]) {
-  for (const i of inscrits) etat.set(i.id, { ...i, statut: "inscrit" });
+  for (const i of inscrits) {
+    const trainee = { ...i.trainee, deletedAt: null };
+    etat.set(i.id, { ...i, trainee, statut: "inscrit" });
+  }
   enrollmentFindMany.mockImplementation(async (a: { where: { id?: { in: string[] } } }) =>
     a.where.id
       ? [...etat.values()].filter((i) => a.where.id!.in.includes(i["id"] as string))
@@ -115,15 +134,10 @@ function poser(inscrits: ReturnType<typeof inscrit>[]) {
       changes: { documents: [{ id: `conv-${i.id}` }, { id: "prog" }, { id: "ri" }] },
     })),
   );
-  documentFindMany.mockResolvedValue([
-    ...inscrits.map((i) => ({
-      id: `conv-${i.id}`,
-      type: "convocation",
-      numero: `DOC-${i.id}`,
-      createdAt: CONVOQUEE,
-    })),
-    { id: "prog", type: "programme", numero: "DOC-PROG", createdAt: CONVOQUEE },
-  ]);
+  registre = [
+    ...inscrits.map((i) => piece(`conv-${i.id}`, "convocation", `DOC-${i.id}`)),
+    piece("prog", "programme", "DOC-PROG"),
+  ];
 }
 
 type Appel = [
@@ -145,6 +159,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   corbeille = [];
   etat = new Map();
+  registre = [];
+  documentFindUnique.mockImplementation(
+    async (a: { where: { id: string } }) => registre.find((p) => p.id === a.where.id) ?? null,
+  );
   sessionFindMany.mockResolvedValue([{ id: "s1" }]);
   settingFindUnique.mockResolvedValue(null);
   outboxUpdateMany.mockImplementation(
@@ -411,6 +429,15 @@ describe("copie en attente devenue fausse", () => {
     });
   });
 
+  it("stagiaire mis à l'écart, inscription restée active : retirée", async () => {
+    await garerDeux();
+    poser([inscrit("e1", "Ana", { inter: true })]);
+    const e2 = etat.get("e2")!;
+    etat.set("e2", { ...e2, trainee: { deletedAt: MAINTENANT } });
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    attendreRetrait("Ana Test");
+  });
+
   it("copie toujours juste, ou session commencée : laissée en attente", async () => {
     await garerDeux();
     await preparerCopiesConvocationEntreprise(MAINTENANT);
@@ -452,16 +479,14 @@ describe("sélection", () => {
     expect(enrollmentFindMany.mock.calls[0]![0]).toMatchObject({
       where: { trainee: { deletedAt: null } },
     });
-    expect(documentFindMany.mock.calls[0]![0]).toMatchObject({
+    expect(documentFindUnique.mock.calls[0]![0]).toMatchObject({
       where: { annuleeAt: null, pdfUrl: { not: null } },
     });
   });
 
   it("stagiaire sans pièce : ni nommé, ni joint", async () => {
     poser([inscrit("e1", "Ana"), inscrit("e2", "Bo")]);
-    documentFindMany.mockResolvedValue([
-      { id: "conv-e1", type: "convocation", numero: "DOC-e1", createdAt: CONVOQUEE },
-    ]);
+    registre = [piece("conv-e1", "convocation", "DOC-e1")];
     const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
     await preparerCopiesConvocationEntreprise(MAINTENANT);
     expect(appels()[0]![3]["stagiairePrenomNom"]).toBe("Ana Test");
@@ -522,6 +547,14 @@ describe("sélection", () => {
     expect(appels()).toHaveLength(1);
   });
 
+  it("session d'essai entière, adresse hors liste blanche : la file n'est pas appelée", async () => {
+    const i = inscrit("e1", "Ana");
+    i.session.estTestInterne = true;
+    poser([i]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(enqueueEmail).not.toHaveBeenCalled();
+  });
+
   it("inscription d'essai dans une session réelle : isolée, jugée comme essai", async () => {
     settingFindUnique.mockResolvedValue({ value: { adresses: ["rh@c-a.fr"] } });
     poser([inscrit("e1", "Ana"), inscrit("e2", "Bo", { essai: true })]);
@@ -529,6 +562,69 @@ describe("sélection", () => {
     expect(appels().map((a) => [a[4].entityType, a[4].entityId])).toEqual([
       ["TrainingSession", "s1"],
       ["Enrollment", "e2"],
+    ]);
+  });
+});
+
+describe("pièces désignées par la trace d'envoi", () => {
+  const fichiers = () => appels().map((a) => a[4].attachments.map((p) => p.filename));
+
+  it("chaque pièce est lue une seule fois, par identifiant", async () => {
+    poser([inscrit("e1", "Ana"), inscrit("e2", "Bo")]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    const lus = documentFindUnique.mock.calls.map((c) => (c[0] as { where: { id: string } }).where);
+    expect(lus.map((w) => w.id).sort()).toEqual(["conv-e1", "conv-e2", "prog", "ri"]);
+  });
+
+  it("deux convocations valides : celle de la dernière trace", async () => {
+    poser([inscrit("e1", "Ana")]);
+    registre.push(piece("conv-e1-bis", "convocation", "DOC-e1-BIS"));
+    activityFindMany.mockResolvedValue([
+      trace("e1", ["conv-e1-bis", "prog"]),
+      trace("e1", ["conv-e1", "prog"], new Date("2026-11-04T07:00:00Z")),
+    ]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(fichiers()).toEqual([
+      ["DOC-e1-BIS - Convocation.pdf", "DOC-PROG - Programme de formation.pdf"],
+    ]);
+  });
+
+  it.each([
+    ["convocations", "convocation"],
+    ["programmes", "programme"],
+  ])("la trace désigne deux %s valides : cette inscription n'est pas préparée", async (_, type) => {
+    poser([inscrit("e1", "Ana"), inscrit("e2", "Bo")]);
+    registre.push(piece("double", type, "DOC-DOUBLE"));
+    activityFindMany.mockResolvedValue([
+      trace("e1", ["conv-e1", "prog", "double"]),
+      trace("e2", ["conv-e2", "prog"]),
+    ]);
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(appels().map((a) => a[3]["inscriptions"])).toEqual([["e2"]]);
+    const messages = erreur.mock.calls.flat().join(" ");
+    expect(messages).toContain("inscription e1");
+    expect(messages).not.toMatch(/Ana|Bo Test|@/);
+    erreur.mockRestore();
+  });
+
+  it("programmes différents dans un lot : chacun avec celui qu'il a reçu", async () => {
+    poser([inscrit("e1", "Ana"), inscrit("e2", "Bo"), inscrit("e3", "Cy")]);
+    registre.push(piece("prog-2", "programme", "DOC-PROG-2"));
+    activityFindMany.mockResolvedValue([
+      trace("e1", ["conv-e1", "prog"]),
+      trace("e2", ["conv-e2", "prog-2"]),
+      trace("e3", ["conv-e3", "prog"]),
+    ]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(appels().map((a) => a[3]["inscriptions"])).toEqual([["e1", "e3"], ["e2"]]);
+    expect(fichiers()).toEqual([
+      [
+        "DOC-e1 - Convocation.pdf",
+        "DOC-e3 - Convocation.pdf",
+        "DOC-PROG - Programme de formation.pdf",
+      ],
+      ["DOC-e2 - Convocation.pdf", "DOC-PROG-2 - Programme de formation.pdf"],
     ]);
   });
 });

@@ -10,6 +10,11 @@
  * copies groupées, ou ancienne clé par inscription. Une nouvelle convocation (session
  * reportée) redonne donc droit à une copie.
  *
+ * Les pièces jointes sont celles que la trace d'envoi dit REMISES à chaque stagiaire, lues
+ * une à une par identifiant. Si la trace en désigne plusieurs de même type, on ne devine
+ * pas : pas de copie pour cette inscription. Des stagiaires qui n'ont pas reçu le même
+ * programme partent dans des e-mails distincts.
+ *
  * Une copie EN ATTENTE devenue fausse (un stagiaire nommé n'est plus inscrit à la session
  * pour cette entreprise) est d'abord passée à `refuse` avec `MOTIF_COPIE_PERIMEE` : elle
  * ne couvre alors personne, et les stagiaires restants reçoivent une copie juste.
@@ -89,6 +94,7 @@ async function retirerCopiesPerimees(maintenant: Date): Promise<void> {
       id: true,
       statut: true,
       clientId: true,
+      trainee: { select: { deletedAt: true } },
       session: { select: { id: true, statut: true, interEntreprises: true, clientId: true } },
     },
   });
@@ -98,6 +104,8 @@ async function retirerCopiesPerimees(maintenant: Date): Promise<void> {
     const perimee = idsCouverts(ligne.payload).some((id) => {
       const i = parId.get(id);
       if (!i || !estInscriptionActive(i.statut) || i.session.statut === "reportee") return true;
+      // Mis à l'écart : une copie neuve ne le nommerait plus.
+      if (i.trainee.deletedAt !== null) return true;
       // La clé de la ligne porte sa session et son payeur.
       return !ligne.jobId?.startsWith(`${PREFIXE_GROUPE}${i.session.id}-${payeurDe(i)}-`);
     });
@@ -279,6 +287,74 @@ async function nonCouvertes(groupe: Groupe): Promise<Candidate[]> {
   );
 }
 
+/** La pièce, seulement si elle est encore joignable. */
+async function lirePiece(id: string) {
+  return prisma.documentGenere.findUnique({
+    where: {
+      id,
+      type: { in: ["convocation", "programme"] },
+      annuleeAt: null,
+      pdfUrl: { not: null },
+    },
+    select: { id: true, type: true, numero: true, createdAt: true },
+  });
+}
+
+type Piece = NonNullable<Awaited<ReturnType<typeof lirePiece>>>;
+
+interface Remise {
+  readonly inscription: Candidate;
+  readonly convocation: Piece;
+  readonly programme: Piece | undefined;
+}
+
+/**
+ * Ce que chaque stagiaire a reçu, d'après SA dernière trace d'envoi. Jamais un nom annoncé
+ * sans sa pièce, jamais un choix entre deux pièces du même type.
+ */
+async function piecesRemises(inscriptions: readonly Candidate[]): Promise<Remise[]> {
+  const ids = [...new Set(inscriptions.flatMap((i) => i.documentIds))];
+  const lues = await Promise.all(ids.map(lirePiece));
+  const parId = new Map(lues.flatMap((p) => (p ? [[p.id, p] as const] : [])));
+
+  return inscriptions.flatMap((inscription) => {
+    const siennes = [...new Set(inscription.documentIds)].flatMap((id) => parId.get(id) ?? []);
+    const [convocation, autreConvocation] = siennes.filter((p) => p.type === "convocation");
+    const [programme, autreProgramme] = siennes.filter((p) => p.type === "programme");
+    if (!convocation) {
+      console.error(
+        `[convocation] copie entreprise : convocation introuvable (inscription ${inscription.id}), non jointe`,
+      );
+      return [];
+    }
+    if (autreConvocation || autreProgramme) {
+      console.error(
+        "[convocation] copie entreprise : la trace d'envoi ne permet pas de trancher entre " +
+          `plusieurs pièces (inscription ${inscription.id}), non préparée`,
+      );
+      return [];
+    }
+    return [{ inscription, convocation, programme }];
+  });
+}
+
+/** Un seul programme par e-mail, et 15 stagiaires au plus. */
+function lotsDeCopie(
+  remises: readonly Remise[],
+): { programme: Piece | undefined; remises: Remise[] }[] {
+  const parProgramme = new Map<string, Remise[]>();
+  for (const r of remises) {
+    const cle = r.programme?.id ?? "";
+    parProgramme.set(cle, [...(parProgramme.get(cle) ?? []), r]);
+  }
+  return [...parProgramme.values()].flatMap((memes) =>
+    Array.from({ length: Math.ceil(memes.length / STAGIAIRES_PAR_COPIE) }, (_, n) => ({
+      programme: memes[0]!.programme,
+      remises: memes.slice(n * STAGIAIRES_PAR_COPIE, (n + 1) * STAGIAIRES_PAR_COPIE),
+    })),
+  );
+}
+
 async function preparerPourEntreprise(groupe: Groupe): Promise<number> {
   const restantes = await nonCouvertes(groupe);
   if (restantes.length === 0) return 0;
@@ -295,36 +371,12 @@ async function preparerPourEntreprise(groupe: Groupe): Promise<number> {
   const essai = groupe.essaiIsole || restantes[0]!.session.estTestInterne === true;
   if (essai && !destinatairesAutorises([destinataire], await lireAdressesDEssai())) return 0;
 
-  const documents = await prisma.documentGenere.findMany({
-    where: {
-      id: { in: restantes.flatMap((i) => [...i.documentIds]) },
-      type: { in: ["convocation", "programme"] },
-      annuleeAt: null,
-      pdfUrl: { not: null },
-    },
-    orderBy: { createdAt: "desc" },
-    select: { id: true, type: true, numero: true, createdAt: true },
-  });
-  const convocationDe = (i: Candidate) =>
-    documents.find((d) => d.type === "convocation" && i.documentIds.includes(d.id));
-
-  // Jamais un nom annoncé sans sa pièce.
-  const joignables = restantes.filter((i) => {
-    if (convocationDe(i)) return true;
-    console.error(
-      `[convocation] copie entreprise : convocation introuvable (inscription ${i.id}), non jointe`,
-    );
-    return false;
-  });
+  const lots = lotsDeCopie(await piecesRemises(restantes));
 
   let prepares = 0;
-  for (let debut = 0; debut < joignables.length; debut += STAGIAIRES_PAR_COPIE) {
-    const lot = joignables.slice(debut, debut + STAGIAIRES_PAR_COPIE);
-    const convocations = lot.map((i) => convocationDe(i)!);
-    // Le programme une seule fois : le plus récent de ceux remis à ce lot.
-    const programme = documents.find(
-      (d) => d.type === "programme" && lot.some((i) => i.documentIds.includes(d.id)),
-    );
+  for (const { remises, programme } of lots) {
+    const lot = remises.map((r) => r.inscription);
+    const convocations = remises.map((r) => r.convocation);
     const session = lot[0]!.session;
     const empreinte = createHash("sha256")
       .update(lot.map((i) => `${i.id}:${i.convocationEnvoyeeAt!.toISOString()}`).join("|"))
