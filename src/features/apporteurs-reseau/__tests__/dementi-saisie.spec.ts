@@ -1,6 +1,6 @@
 // « Qui le dit ? » : saisie, démenti, confirmation. La saisie ne bloque jamais le démenti, ne touche
-// jamais une ligne confirmée ou émise ; `dementi-saisie.ts` est le seul module qui écrit la table, et
-// l'export RGPD le seul autre qui la lit.
+// jamais une ligne confirmée ou émise. Seuls la saisie et l'envoi au CRM écrivent la table ; l'export
+// RGPD et l'historique la lisent.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -157,11 +157,12 @@ describe("contre-témoin : une fraude ou un appel non retenu n'écrit rien dans 
   const contenant = (motif: RegExp) =>
     sources.filter((f) => motif.test(readFileSync(join(process.cwd(), "src", f), "utf8")));
 
-  it("seuls la saisie, l'export RGPD et l'envoi au CRM nomment la table dans `src`", () => {
+  it("seuls la saisie, l'export RGPD, l'envoi au CRM et l'historique nomment la table dans `src`", () => {
     expect(contenant(/crmReseauDementi|crm_reseau_dementi/).sort()).toEqual([
       "features/apporteurs-reseau/dementi-saisie.ts",
       "lib/rgpd-reseau-apporteur.ts",
       "server/crm-sync/reseau-dementi.ts",
+      "server/crm-sync/reseau-historique.ts",
     ]);
   });
 
