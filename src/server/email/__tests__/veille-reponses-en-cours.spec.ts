@@ -42,10 +42,11 @@ const MAINTENANT = new Date("2026-11-18T12:00:00.000Z");
 const ilYa = (min: number) => new Date(MAINTENANT.getTime() - min * 60_000);
 const SANS_ATTENTE = { attenteMs: 0 };
 
-const ligne = (id: string, ageMin: number, errorMsg: string | null = null) => ({
+const ligne = (id: string, ageMin: number, retryCount = 0) => ({
   id,
   repliedAt: ilYa(ageMin),
-  errorMsg,
+  retryCount,
+  submissionId: `fiche-${id}`,
 });
 const job = (replyId: string, ageMin: number, template = "submission-reply") => ({
   timestamp: ilYa(ageMin).getTime(),
@@ -53,8 +54,9 @@ const job = (replyId: string, ageMin: number, template = "submission-reply") => 
 });
 
 const WHERE_PENDING = { deliveryStatus: "pending", sentAt: null };
-const whereEcriture = (id: string) => ({
+const whereEcriture = (id: string, retryCount = 0) => ({
   id,
+  retryCount,
   deliveryStatus: "pending",
   sentAt: null,
   providerMessageId: null,
@@ -77,27 +79,30 @@ describe("veillerReponsesEnCours", () => {
   it("V1 — aucune ligne en cours : la file n'est jamais lue", async () => {
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
     expect(getJobs).not.toHaveBeenCalled();
-    expect(r.enFileDepuisTrop).toBe(0);
-    expect(r.perduesCloses).toBe(0);
+    expect(r.enFileDepuisTrop).toHaveLength(0);
+    expect(r.perduesCloses).toHaveLength(0);
     expect(r.mesureImpossible).toBe(false);
   });
 
   it("lit les deux tables avec le filtre exact et sans colonne sensible", async () => {
     await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
-    for (const m of [subFindMany, candFindMany]) {
-      expect(m).toHaveBeenCalledWith({
-        where: WHERE_PENDING,
-        select: { id: true, repliedAt: true, errorMsg: true },
-      });
-    }
+    const commun = { id: true, repliedAt: true, retryCount: true };
+    expect(subFindMany).toHaveBeenCalledWith({
+      where: WHERE_PENDING,
+      select: { ...commun, submissionId: true },
+    });
+    expect(candFindMany).toHaveBeenCalledWith({
+      where: WHERE_PENDING,
+      select: { ...commun, applicationId: true },
+    });
   });
 
   it("V2 — job « delayed » vieux de 61 min : compté, aucune écriture", async () => {
     subFindMany.mockResolvedValue([ligne("r1", 120)]);
     getJobs.mockResolvedValue([job("r1", 61)]);
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
-    expect(r.enFileDepuisTrop).toBe(1);
-    expect(r.perduesCloses).toBe(0);
+    expect(r.enFileDepuisTrop).toHaveLength(1);
+    expect(r.perduesCloses).toHaveLength(0);
     expect(subUpdateMany).not.toHaveBeenCalled();
     expect(candUpdateMany).not.toHaveBeenCalled();
   });
@@ -106,7 +111,7 @@ describe("veillerReponsesEnCours", () => {
     subFindMany.mockResolvedValue([ligne("r1", 120)]);
     getJobs.mockResolvedValue([job("r1", 30)]);
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
-    expect(r.enFileDepuisTrop).toBe(0);
+    expect(r.enFileDepuisTrop).toHaveLength(0);
     expect(subUpdateMany).not.toHaveBeenCalled();
   });
 
@@ -114,7 +119,7 @@ describe("veillerReponsesEnCours", () => {
     subFindMany.mockResolvedValue([ligne("r1", 300)]);
     getJobs.mockResolvedValue([job("r1", 200), job("r1", 10)]);
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
-    expect(r.enFileDepuisTrop).toBe(0);
+    expect(r.enFileDepuisTrop).toHaveLength(0);
   });
 
   it("V4 — aucun job aux deux lectures, ligne vieille de 2 h : clause exacte + motif", async () => {
@@ -136,14 +141,14 @@ describe("veillerReponsesEnCours", () => {
       where: whereEcriture("c1"),
       data: { deliveryStatus: "failed", failedAt: MAINTENANT, errorMsg: MOTIF_ISSUE_INCONNUE },
     });
-    expect(r.perduesCloses).toBe(2);
+    expect(r.perduesCloses).toHaveLength(2);
   });
 
   it("ligne perdue mais de moins d'une heure : intacte", async () => {
     subFindMany.mockResolvedValue([ligne("r1", 59)]);
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
     expect(subUpdateMany).not.toHaveBeenCalled();
-    expect(r.perduesCloses).toBe(0);
+    expect(r.perduesCloses).toHaveLength(0);
   });
 
   it("V5 — le job apparaît au 2ᵉ parcours (course avec « Réessayer ») : aucune écriture", async () => {
@@ -151,7 +156,7 @@ describe("veillerReponsesEnCours", () => {
     getJobs.mockResolvedValueOnce([]).mockResolvedValueOnce([job("r1", 0)]);
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
     expect(subUpdateMany).not.toHaveBeenCalled();
-    expect(r.perduesCloses).toBe(0);
+    expect(r.perduesCloses).toHaveLength(0);
   });
 
   it("V6 — getJobs lève : aucune écriture, mesure impossible", async () => {
@@ -191,7 +196,7 @@ describe("veillerReponsesEnCours", () => {
     subFindMany.mockResolvedValue([ligne("r1", 120)]);
     subUpdateMany.mockResolvedValue({ count: 0 });
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
-    expect(r.perduesCloses).toBe(0);
+    expect(r.perduesCloses).toHaveLength(0);
   });
 
   it("une erreur d'écriture sur une ligne n'empêche pas les suivantes", async () => {
@@ -199,7 +204,7 @@ describe("veillerReponsesEnCours", () => {
     subUpdateMany.mockRejectedValueOnce(new Error("db")).mockResolvedValueOnce({ count: 1 });
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
     expect(subUpdateMany).toHaveBeenCalledTimes(2);
-    expect(r.perduesCloses).toBe(1);
+    expect(r.perduesCloses).toHaveLength(1);
   });
 
   it("une réponse du gabarit candidature n'est pas confondue avec un message de même id", async () => {
@@ -214,6 +219,52 @@ describe("veillerReponsesEnCours", () => {
     getJobs.mockResolvedValue([job("r1", 5, "contact-confirmed")]);
     await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
     expect(subUpdateMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("un « Réessayer » passé entre la lecture et l'écriture : compteur d'essais dans la condition", async () => {
+    subFindMany.mockResolvedValue([ligne("r1", 120, 2)]);
+    await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(subUpdateMany.mock.calls[0]?.[0]).toMatchObject({ where: whereEcriture("r1", 2) });
+  });
+
+  it("par défaut, attend 30 s entre les deux lectures de la file", async () => {
+    vi.useFakeTimers();
+    try {
+      subFindMany.mockResolvedValue([ligne("r1", 120)]);
+      const p = veillerReponsesEnCours(MAINTENANT);
+      await vi.advanceTimersByTimeAsync(29_999);
+      expect(getJobs).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      await p;
+      expect(getJobs).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("Redis muet (la lecture ne rend jamais) : on abandonne, rien n'est écrit, et c'est dit", async () => {
+    vi.useFakeTimers();
+    try {
+      subFindMany.mockResolvedValue([ligne("r1", 120)]);
+      getJobs.mockReturnValue(new Promise(() => {}));
+      redisInfo.mockReturnValue(new Promise(() => {}));
+      let rendu: Awaited<ReturnType<typeof veillerReponsesEnCours>> | undefined;
+      void veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE).then((r) => (rendu = r));
+      await vi.advanceTimersByTimeAsync(20_001);
+      expect(rendu?.mesureImpossible).toBe(true);
+      expect(rendu?.redis).toBeNull();
+      expect(subUpdateMany).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rend de quoi désigner la réponse, sans donnée personnelle", async () => {
+    subFindMany.mockResolvedValue([ligne("r1", 120)]);
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.perduesCloses).toEqual([
+      { gabarit: "submission-reply", replyId: "r1", ficheId: "fiche-r1", repliedAt: ilYa(120) },
+    ]);
   });
 
   it("V9 — jamais d'envoi ni de remise en file", async () => {

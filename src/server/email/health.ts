@@ -56,11 +56,14 @@ import {
   type EtatTacheOutbox,
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
+import type { ReponseSignalee } from "./veille-reponses-en-cours";
+import { capturerException, capturerMessage } from "@/lib/observability/sentry-capture";
 import { clausesMotifDouteux, horsIssueDouteuse } from "./motif-issue-inconnue";
 import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "./webhook-battement";
 import {
   creerOuActualiser,
+  creerOuDedup,
   resoudreAlertesParCode,
 } from "@/server/qualiopi/alertes/alertes-service";
 import { notify } from "@/server/notifications";
@@ -399,6 +402,8 @@ export interface SanteEmails {
   reponsesEnFileDepuisTrop: number;
   /** Réponses sans job passées en « issue inconnue » par la veille (W1-S2). */
   reponsesPerduesCloses: number;
+  /** La veille n'a pas pu lire la file (ou a échoué) : rien n'a été changé (W1-S2). */
+  reponsesMesureImpossible: boolean;
   /** Configuration Redis lue par la veille ; `null` : illisible (W1-S2). */
   redisConfig: { politique: string; aof: boolean } | null;
 }
@@ -431,6 +436,7 @@ export async function verifierSanteEmails(maintenant: Date = new Date()): Promis
     mesureIndisponible: false,
     reponsesEnFileDepuisTrop: 0,
     reponsesPerduesCloses: 0,
+    reponsesMesureImpossible: false,
     redisConfig: null,
   };
   if (estStub()) return resultat;
@@ -871,34 +877,56 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
   try {
     const { veillerReponsesEnCours } = await import("./veille-reponses-en-cours");
     const veille = await veillerReponsesEnCours(maintenant);
-    resultat.reponsesEnFileDepuisTrop = veille.enFileDepuisTrop;
-    resultat.reponsesPerduesCloses = veille.perduesCloses;
+    resultat.reponsesEnFileDepuisTrop = veille.enFileDepuisTrop.length;
+    resultat.reponsesPerduesCloses = veille.perduesCloses.length;
+    resultat.reponsesMesureImpossible = veille.mesureImpossible;
     resultat.redisConfig = veille.redis;
 
-    if (veille.enFileDepuisTrop > 0) {
+    if (veille.mesureImpossible) {
+      const constat =
+        "[email-sante] veille des réponses : file d'envoi illisible ou tronquée, rien n'a été changé";
+      console.warn(constat);
+      capturerMessage(constat);
+    }
+
+    // Une alerte PAR RÉPONSE, levée une seule fois (la date la distingue d'un incident ultérieur).
+    for (const r of veille.enFileDepuisTrop) {
       await leverAlerte(
         "reponses_envoi_bloque",
-        `${veille.enFileDepuisTrop} réponse(s) écrite(s) à la main en cours d'envoi depuis plus d'une heure`,
-        "Elles sont encore dans la file (attente ou reports répétés : base ou Redis en difficulté). " +
-          "Rien n'est renvoyé automatiquement. Si cela dure, vérifier le conteneur worker et Redis.",
-        veille.enFileDepuisTrop,
+        "Réponse écrite à la main en cours d'envoi depuis plus d'une heure",
+        `${designerReponse(r)} Envoi en file depuis le ${dateParis(r.enFileDepuis ?? r.repliedAt)} ` +
+          "(attente ou reports répétés : base ou Redis en difficulté). Rien n'est renvoyé en plus. " +
+          "Si cela dure, vérifier le conteneur worker et Redis.",
+        1,
+        undefined,
+        { incident: `${r.replyId}:${(r.enFileDepuis ?? r.repliedAt).getTime()}` },
+        { type: "ReponseEcrite", id: `${r.gabarit}:${r.replyId}` },
       );
+    }
+    if (veille.enFileDepuisTrop.length > 0) {
       resultat.alertesLevees.push("reponses_envoi_bloque");
     } else if (!veille.mesureImpossible) {
       const fermees = await resoudreAlertesParCode(["reponses_envoi_bloque"]);
       if (fermees > 0) resultat.alertesResolues.push("reponses_envoi_bloque");
     }
 
-    if (veille.perduesCloses > 0) {
+    for (const r of veille.perduesCloses) {
       await leverAlerte(
         "reponses_envoi_interrompu",
-        `${veille.perduesCloses} réponse(s) écrite(s) à la main interrompue(s) : à vérifier dans ZeptoMail`,
-        "Plus aucun envoi ne s'en occupait (file vidée ou envoi interrompu). Elles sont passées en " +
-          "« issue inconnue », rien n'a été renvoyé. Pour chacune : chercher le destinataire dans " +
-          "ZeptoMail (page E-mails envoyés, bouton ZeptoMail, onglet Processed emails). S'il y figure, " +
-          "cliquer « Marquer comme envoyée », sinon « Réessayer ».",
-        veille.perduesCloses,
+        "Réponse écrite à la main interrompue : à vérifier dans ZeptoMail",
+        `${designerReponse(r)} Plus aucun envoi ne s'en occupait : elle est passée en « issue ` +
+          `inconnue » le ${dateParis(maintenant)}, rien n'a été renvoyé. Chercher le destinataire ` +
+          "dans ZeptoMail (page E-mails envoyés, bouton ZeptoMail, onglet Processed emails). S'il y " +
+          "figure et n'y est pas en rebond, cliquer « Marquer comme envoyée » sur la réponse : elle " +
+          "est notée envoyée, rien n'est renvoyé, et elle ne pourra plus être renvoyée. S'il n'y " +
+          "figure pas, « Réessayer », après avoir confirmé la vérification.",
+        1,
+        undefined,
+        { incident: `${r.replyId}:${maintenant.getTime()}` },
+        { type: "ReponseEcrite", id: `${r.gabarit}:${r.replyId}` },
       );
+    }
+    if (veille.perduesCloses.length > 0) {
       resultat.alertesLevees.push("reponses_envoi_interrompu");
     }
 
@@ -914,11 +942,22 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
       resultat.alertesLevees.push("redis_config_risque");
     }
   } catch (e) {
+    resultat.reponsesMesureImpossible = true;
     console.error(
-      "[email-sante] veille des réponses impossible :",
-      e instanceof Error ? e.message : String(e),
+      "[email-sante] veille des réponses impossible, rien n'a été changé :",
+      e instanceof Error ? e.name : "inconnue",
     );
+    capturerException(e);
   }
+}
+
+const dateParis = (d: Date): string =>
+  d.toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" });
+
+/** Où trouver la réponse, sans aucune donnée personnelle. */
+function designerReponse(r: ReponseSignalee): string {
+  const fiche = r.gabarit === "submission-reply" ? "du message" : "de la candidature";
+  return `Réponse du ${dateParis(r.repliedAt)}, sur la fiche ${fiche} ${r.ficheId}.`;
 }
 
 /**
@@ -966,6 +1005,8 @@ async function leverAlerte(
   detail?: Record<string, unknown>,
   /** Fourni : Telegram se tait si l'alerte de CE message a déjà été résolue. */
   suivi?: { incident: string },
+  /** Fournie : une alerte par cible, annoncée à sa seule création (W1-S2). */
+  cible?: { type: string; id: string },
 ): Promise<void> {
   console.error(`[email-sante] ⛔ ${titre} — ${message}`);
 
@@ -976,13 +1017,19 @@ async function leverAlerte(
     // panne grossissait — et comme aucun de ces codes ne se referme tout seul,
     // la toute première occurrence de l'histoire du système éteignait le signal
     // pour toutes les suivantes. Un fusible qui ne fond qu'une fois.
-    await creerOuActualiser({
+    const alerte = {
       code,
-      niveau: "critique",
+      niveau: "critique" as const,
       titre,
       message,
       metadata: { compte, detecteLe: new Date().toISOString(), ...(detail ?? {}) },
-    });
+    };
+    if (cible) {
+      const creee = await creerOuDedup({ ...alerte, cibleType: cible.type, cibleId: cible.id });
+      if (creee === null) return;
+    } else {
+      await creerOuActualiser(alerte);
+    }
   } catch (e) {
     console.error(
       `[email-sante] alerte console impossible (${code}) :`,

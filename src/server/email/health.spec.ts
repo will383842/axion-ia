@@ -54,7 +54,7 @@ vi.mock("@/lib/prisma", () => ({
 // `creerOuDedupMock` evite de laisser croire a une distinction que ce doublon
 // ne peut pas faire.
 vi.mock("@/server/qualiopi/alertes/alertes-service", () => ({
-  creerOuDedup: (...a: unknown[]) => alerteMock(...a),
+  creerOuDedup: (...a: unknown[]) => dedupMock(...a),
   creerOuActualiser: (...a: unknown[]) => alerteMock(...a),
   resoudreAlertesParCode: (...a: unknown[]) => resoudreParCodeMock(...a),
 }));
@@ -63,6 +63,13 @@ vi.mock("@/server/notifications", () => ({
 }));
 
 const veilleMock = vi.fn();
+const dedupMock = vi.fn();
+const captureMessageMock = vi.fn();
+const captureExceptionMock = vi.fn();
+vi.mock("@/lib/observability/sentry-capture", () => ({
+  capturerMessage: (...a: unknown[]) => captureMessageMock(...a),
+  capturerException: (...a: unknown[]) => captureExceptionMock(...a),
+}));
 // La veille des réponses (W1-S2) est importée dynamiquement par la sonde : on la double, son
 // propre fichier de tests la mesure.
 vi.mock("./veille-reponses-en-cours", () => ({
@@ -123,9 +130,10 @@ beforeEach(() => {
   process.env["ZEPTOMAIL_WEBHOOK_KEY"] = "cle-de-test";
   alerteMock.mockResolvedValue(null);
   notifyMock.mockResolvedValue({ ok: true, channels: {} });
+  dedupMock.mockResolvedValue({ id: "alerte" });
   veilleMock.mockResolvedValue({
-    enFileDepuisTrop: 0,
-    perduesCloses: 0,
+    enFileDepuisTrop: [],
+    perduesCloses: [],
     mesureImpossible: false,
     redis: { politique: "noeviction", aof: true },
   });
@@ -668,12 +676,19 @@ describe("whereEnvoisBloques — un envoi différé n'est pas un envoi bloqué",
   });
 });
 
+const reponse = (replyId: string) => ({
+  gabarit: "submission-reply" as const,
+  replyId,
+  ficheId: `fiche-${replyId}`,
+  repliedAt: new Date("2026-11-18T08:00:00.000Z"),
+});
+
 describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S2)", () => {
   it("H1 — une réponse interrompue et refermée lève « reponses_envoi_interrompu »", async () => {
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
-      enFileDepuisTrop: 0,
-      perduesCloses: 1,
+      enFileDepuisTrop: [],
+      perduesCloses: [reponse("r1")],
       mesureImpossible: false,
       redis: { politique: "noeviction", aof: true },
     });
@@ -685,8 +700,8 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
   it("une réponse en file depuis trop longtemps lève « reponses_envoi_bloque »", async () => {
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
-      enFileDepuisTrop: 2,
-      perduesCloses: 0,
+      enFileDepuisTrop: [reponse("r1"), reponse("r2")],
+      perduesCloses: [],
       mesureImpossible: false,
       redis: null,
     });
@@ -701,8 +716,8 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     resoudreParCodeMock.mockClear();
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
-      enFileDepuisTrop: 0,
-      perduesCloses: 0,
+      enFileDepuisTrop: [],
+      perduesCloses: [],
       mesureImpossible: true,
       redis: null,
     });
@@ -713,24 +728,24 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
   it("Redis en allkeys-lru ou sans AOF lève « redis_config_risque » ; conforme : rien", async () => {
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
-      enFileDepuisTrop: 0,
-      perduesCloses: 0,
+      enFileDepuisTrop: [],
+      perduesCloses: [],
       mesureImpossible: false,
       redis: { politique: "allkeys-lru", aof: true },
     });
     expect((await verifierSanteEmails()).alertesLevees).toContain("redis_config_risque");
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
-      enFileDepuisTrop: 0,
-      perduesCloses: 0,
+      enFileDepuisTrop: [],
+      perduesCloses: [],
       mesureImpossible: false,
       redis: { politique: "noeviction", aof: false },
     });
     expect((await verifierSanteEmails()).alertesLevees).toContain("redis_config_risque");
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
-      enFileDepuisTrop: 0,
-      perduesCloses: 0,
+      enFileDepuisTrop: [],
+      perduesCloses: [],
       mesureImpossible: false,
       redis: { politique: "noeviction", aof: true },
     });
@@ -742,5 +757,83 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     veilleMock.mockRejectedValue(new Error("veille cassée"));
     const r = await verifierSanteEmails();
     expect(r.alertesLevees).toContain("emails_bloques_en_file");
+  });
+
+  const alertesDe = (code: string) =>
+    dedupMock.mock.calls
+      .map((c) => c[0] as { code: string; message: string; cibleId: string })
+      .filter((a) => a.code === code);
+  const interrompues = (...ids: string[]) =>
+    veilleMock.mockResolvedValue({
+      enFileDepuisTrop: [],
+      perduesCloses: ids.map(reponse),
+      mesureImpossible: false,
+      redis: { politique: "noeviction", aof: true },
+    });
+
+  it("une alerte par réponse, chacune sur sa cible", async () => {
+    compteurs(0, 0);
+    interrompues("r1", "r2");
+    await verifierSanteEmails();
+    expect(alertesDe("reponses_envoi_interrompu").map((a) => a.cibleId)).toEqual([
+      "submission-reply:r1",
+      "submission-reply:r2",
+    ]);
+    expect(notifyMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("alerte déjà levée (création refusée) : pas de nouveau message Telegram", async () => {
+    compteurs(0, 0);
+    dedupMock.mockResolvedValue(null);
+    veilleMock.mockResolvedValue({
+      enFileDepuisTrop: [reponse("r1")],
+      perduesCloses: [],
+      mesureImpossible: false,
+      redis: { politique: "noeviction", aof: true },
+    });
+    await verifierSanteEmails();
+    expect(notifyMock).not.toHaveBeenCalled();
+  });
+
+  it("le texte dit ce que fait « Marquer comme envoyée », sans donnée personnelle", async () => {
+    compteurs(0, 0);
+    interrompues("r1");
+    await verifierSanteEmails();
+    const [alerte] = alertesDe("reponses_envoi_interrompu");
+    expect(alerte?.message).toContain("Marquer comme envoyée");
+    expect(alerte?.message).toContain("n'y est pas en rebond");
+    expect(alerte?.message).toContain("rien n'est renvoyé");
+    expect(alerte?.message).toContain("ne pourra plus être renvoyée");
+    expect(alerte?.message).toContain("après avoir confirmé la vérification");
+    expect(alerte?.message).toContain("fiche du message fiche-r1");
+    expect(alerte?.message).not.toContain("@");
+  });
+
+  it("file illisible : rien n'est changé, et c'est dit (journal et Sentry)", async () => {
+    compteurs(0, 0);
+    veilleMock.mockResolvedValue({
+      enFileDepuisTrop: [],
+      perduesCloses: [],
+      mesureImpossible: true,
+      redis: null,
+    });
+    const r = await verifierSanteEmails();
+    expect(r.reponsesMesureImpossible).toBe(true);
+    expect(captureMessageMock).toHaveBeenCalledWith(expect.stringContaining("rien n'a été changé"));
+  });
+
+  it("veille en échec : capturée par sentry-capture, sans message d'erreur au journal", async () => {
+    compteurs(0, 0);
+    const erreur = new Error("personne@exemple.test");
+    veilleMock.mockRejectedValue(erreur);
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const r = await verifierSanteEmails();
+      expect(r.reponsesMesureImpossible).toBe(true);
+      expect(captureExceptionMock).toHaveBeenCalledWith(erreur);
+      expect(JSON.stringify(journal.mock.calls)).not.toContain("@exemple");
+    } finally {
+      journal.mockRestore();
+    }
   });
 });
