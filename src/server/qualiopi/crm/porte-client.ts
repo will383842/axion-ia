@@ -653,6 +653,13 @@ export async function ajouterPersonneAFiche(
       email,
       telephone: personne.telephone?.trim() || null,
       fonction: personne.fonction?.trim() || null,
+      // Seules « madame » et « monsieur » sont admises.
+      civilite:
+        personne.civilite === "madame" || personne.civilite === "monsieur"
+          ? personne.civilite
+          : null,
+      prenom: personne.prenom?.trim() || null,
+      nomFamille: personne.nomFamille?.trim() || null,
       origine: "saisie",
       estContactFacturation: false,
       creeParId: parAdminId,

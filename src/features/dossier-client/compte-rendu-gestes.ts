@@ -121,6 +121,9 @@ const GESTES: Readonly<
       voix: voixLue.parse(fd.get("voix")),
       nom: String(fd.get("nom") ?? ""),
       fonction: fonction === "" ? null : fonction,
+      civilite: String(fd.get("civilite") ?? ""),
+      prenom: String(fd.get("prenom") ?? ""),
+      nomFamille: String(fd.get("nomFamille") ?? ""),
       parAdminId: adminId,
       maintenant: new Date(),
     });

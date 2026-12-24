@@ -5,12 +5,14 @@ import { describe, expect, it } from "vitest";
 
 import { famille2027 } from "@/lib/email/v2027/familles";
 import { recapRendezVous } from "@/lib/email/v2027/familles/rendez-vous-recap";
+import { AvisDemandeClientEmail } from "../avis-demande-client";
+import { AvisPublieEmail } from "../avis-publie";
 import { AvisRefuseEmail } from "../avis-refuse";
 import { PreavisSousTraitantsEmail } from "../preavis-sous-traitants";
 import { RencontreInvitationEmail } from "../rencontre-invitation";
 import { RessourcesMagicLinkEmail } from "../ressources-magic-link";
 import { VisioEmailSuiviEmail } from "../visio-email-suivi";
-import { paragraphes, preEnTete } from "./regles-chassis";
+import { ouvertureParagraphes, paragraphes, preEnTete } from "./regles-chassis";
 
 type Gabarit = (p: { locale: "fr"; payload: Record<string, unknown> }) => React.ReactElement;
 
@@ -51,6 +53,17 @@ describe("invitation à la visio", () => {
     );
     expect(ou?.valeur).toBe(meet ? "Visioconférence Google Meet" : "En visioconférence");
   });
+
+  it.each([
+    [{ civilite: "monsieur", nomFamille: "Dupont" }, "Bonjour Monsieur Dupont,"],
+    [{ prenom: "Camille" }, "Bonjour Camille,"],
+    [{}, "Bonjour,"],
+  ])("salue %j dans le bloc ouverture", async (identite, attendu) => {
+    const r = await rendu(RencontreInvitationEmail, { debutIso: DEBUT, ...identite });
+    expect(ouvertureParagraphes(r.html)).toEqual([
+      expect.stringContaining(`${attendu} notre rendez-vous est prévu le `),
+    ]);
+  });
 });
 
 describe("suivi d'un rendez-vous", () => {
@@ -89,6 +102,23 @@ describe("salutation en tête", () => {
       expect.stringMatching(/^Bonjour, vos documents/),
     ]);
   });
+
+  it.each([
+    ["avis demandé", AvisDemandeClientEmail, { prenom: "Camille" }, "Bonjour Camille,"],
+    ["avis relancé", AvisDemandeClientEmail, { etape: "relance" }, "Bonjour,"],
+    ["avis refusé", AvisRefuseEmail, { prenom: "Camille" }, "Bonjour Camille,"],
+    ["avis publié", AvisPublieEmail, { prenom: "Camille" }, "Bonjour Camille,"],
+    ["avis publié sans prénom", AvisPublieEmail, {}, "Bonjour,"],
+  ] as const)(
+    "%s : salutation et phrase dans le bloc ouverture",
+    async (_n, G, payload, attendu) => {
+      const r = await rendu(G, payload);
+      expect(ouvertureParagraphes(r.html)).toEqual([
+        expect.stringMatching(new RegExp(`^${attendu} \\p{Ll}`, "u")),
+      ]);
+      expect(r.lignes.filter((l) => l.startsWith("Bonjour"))).toHaveLength(1);
+    },
+  );
 });
 
 describe("avis refusé", () => {
