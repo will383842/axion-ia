@@ -18,3 +18,16 @@ describe("messages et trame d'échange : « propres », pas « vrais »", () => 
     },
   );
 });
+
+/** Aucun gain chiffré sans source dans les messages, même non affichés (reste relevé par la relecture 445). */
+const GAIN_SANS_SOURCE =
+  /\d+ ?(?:à \d+ ?)?h(?:eures)? (?:gagnées|libérées|récupérées|économisées)|\d+ ?(?:k|M) ?€ (?:à [^"]*)?par an|En production en \d/iu;
+
+describe("messages : aucun gain chiffré sans source", () => {
+  it("fr.json", () => {
+    const lignes = readFileSync(join(process.cwd(), "src/messages/fr.json"), "utf8")
+      .split("\n")
+      .filter((l) => GAIN_SANS_SOURCE.test(l));
+    expect(lignes).toEqual([]);
+  });
+});
