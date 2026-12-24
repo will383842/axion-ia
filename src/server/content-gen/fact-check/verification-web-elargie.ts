@@ -180,6 +180,8 @@ export async function verifierSortie(
           break;
         }
         let solde: number | undefined;
+        // Montant réservé au registre : reste compté si le lot échoue avant d'être soldé.
+        let reserve = 0;
         try {
           const r = await verifierAffirmationsAvecClaude(
             {
@@ -193,7 +195,9 @@ export async function verifierSortie(
               ...(deps.appeler ? { appeler: deps.appeler } : {}),
               reserver: async (...args) => {
                 try {
-                  return await reserver(...args);
+                  const accord = await reserver(...args);
+                  reserve = accord.coutReserveUsd ?? 0;
+                  return accord;
                 } catch (err) {
                   plafondAtteint = estPlafondArgent(err);
                   throw err;
@@ -220,7 +224,7 @@ export async function verifierSortie(
           for (const s of r.sources) sources.set(s.url, s.title);
         } catch (err) {
           // Arrêt à la première erreur : les résultats déjà obtenus sont gardés.
-          coutUsd += solde ?? (err as { coutUsd?: number }).coutUsd ?? 0;
+          coutUsd += solde ?? Math.max(reserve, (err as { coutUsd?: number }).coutUsd ?? 0);
           raison = message(err);
           abandon = !plafondAtteint;
           break;

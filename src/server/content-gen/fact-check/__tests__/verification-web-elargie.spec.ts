@@ -63,6 +63,7 @@ function deps(refute = false) {
     reserver: vi.fn(async () => ({
       model: "claude-sonnet-5-5",
       reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+      coutReserveUsd: 0,
     })),
     solder: vi.fn(async () => undefined),
     journaliser: vi.fn(async () => undefined),
@@ -177,6 +178,46 @@ describe("annulation entre les lots (AUD-L5b-5)", () => {
       await verifierSortie(sortie(20), CTX, { ...d, estAnnule });
       expect(d.appeler).toHaveBeenCalledTimes(2);
     }
+  });
+});
+
+describe("coût affiché quand un lot échoue après réservation (AUD-L5b-5)", () => {
+  const accord = {
+    model: "claude-sonnet-5-5",
+    reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+    coutReserveUsd: 0.75,
+  };
+
+  it.each([
+    ["expiration", new Error("The operation was aborted due to timeout")],
+    ["erreur", new Error("HTTP 529")],
+  ])("%s au lot 1 : le montant réservé est compté", async (_nom, erreur) => {
+    const d = deps();
+    d.reserver.mockResolvedValue(accord);
+    d.appeler.mockRejectedValue(erreur);
+    espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.totalCostUsd).toBeCloseTo(0.95, 10);
+    expect(out.verificationWebAbandonnee).toBeDefined();
+  });
+
+  it("échec au lot 2 : coût réel du lot 1 plus réservation du lot 2", async () => {
+    const d = deps();
+    d.reserver.mockResolvedValue(accord);
+    d.appeler.mockResolvedValueOnce(reponse()).mockRejectedValueOnce(new Error("réseau"));
+    espionnerWarn();
+    const seul = await verifierSortie(sortie(), CTX, deps());
+    const out = await verifierSortie(sortie(20), CTX, d);
+    expect(out.totalCostUsd).toBeCloseTo(seul.totalCostUsd + 0.75, 10);
+  });
+
+  it("usage absent : la réservation entière, pas seulement les frais fixes", async () => {
+    const d = deps();
+    d.reserver.mockResolvedValue({ ...accord, coutReserveUsd: 2.5 });
+    d.appeler.mockResolvedValue({ content: [], stop_reason: "end_turn" });
+    espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.totalCostUsd).toBeCloseTo(2.7, 10);
   });
 });
 
