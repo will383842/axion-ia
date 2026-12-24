@@ -9,7 +9,7 @@
  *   user-agent seul est déclaratif (voir `caddy.ts`). Leurs passages restent dans l'instantané du lot 16, « déclarés ».
  * - Temps d'origine : `avg{originResponseDurationMs}` ; si le schéma le refuse, la requête est
  *   rejouée sans lui et le temps vaut `null` (jamais un faux zéro).
- * - Jeton ou zone absents, stub de build, refus, panne : « indisponible », jamais d'exception.
+ * - Jeton ou zone absents, stub de build, refus, panne (DNS compris) : « indisponible », jamais d'exception.
  */
 import { URL_GRAPHQL_CLOUDFLARE } from "../geo/robots-cloudflare";
 import { DNS_SYSTEME, verifierRobotParDnsInverse, type Dns } from "./caddy";
@@ -171,7 +171,23 @@ export async function collecterDossiersCloudflare(
     };
   }
   const admin = deps.adminSegment ?? env["ADMIN_URL_PREFIX"] ?? "";
-  const dnsImpl = deps.dns ?? DNS_SYSTEME;
+  const dnsBase = deps.dns ?? DNS_SYSTEME;
+  // « Nom inconnu » est une réponse ; un délai ou un refus est une panne (tout serait écarté à tort).
+  let dnsRepond = false;
+  const dnsImpl: Dns = {
+    resolve: dnsBase.resolve,
+    reverse: async (ip) => {
+      try {
+        const noms = await dnsBase.reverse(ip);
+        dnsRepond = true;
+        return noms;
+      } catch (e) {
+        const code = (e as { code?: unknown } | null)?.code;
+        if (code === "ENOTFOUND" || code === "ENODATA") dnsRepond = true;
+        throw e;
+      }
+    },
+  };
   const f = deps.fetchFn ?? fetch;
   const cache = new Map<string, boolean>();
   const jours: string[] = [];
@@ -229,6 +245,9 @@ export async function collecterDossiersCloudflare(
     }
   } catch {
     return { statut: "indisponible", raison: "Cloudflare ne répond pas pour le moment." };
+  }
+  if (jours.length > 0 && !dnsRepond) {
+    return { statut: "indisponible", raison: "La vérification DNS des robots ne répond pas." };
   }
   return { statut: "ok", jours, lignes, ecartes, incomplets, vus };
 }

@@ -67,6 +67,18 @@ export async function tacheExplorationDossiers(
       anormal: !c.raison.startsWith("Jeton ou zone"),
     };
   }
+  // Rien d'exploitable : écrire effacerait le dernier relevé par un faux « zéro passage ».
+  if (c.jours.length === 0) {
+    return {
+      tache: "exploration-dossiers",
+      issue: "saute",
+      motif:
+        c.incomplets > 0
+          ? "Réponses de Cloudflare tronquées : aucun jour complet."
+          : "Cloudflare ne rend aucun passage de robot.",
+      anormal: true,
+    };
+  }
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const aujourdhui = maintenant.toISOString().slice(0, 10);
 

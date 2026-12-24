@@ -910,17 +910,22 @@ export async function runSeoPilotageJob(
     }
     if (tache === "inspection-hors-liste") {
       // Interrupteur propre `SEO_INSPECTION_HORS_LISTE_ENABLED`, lu dans la tâche AVANT toute lecture.
-      const [{ redis }, { inspectionHorsListeActive, tacheInspectionHorsListe }, tacheInsp, quota] =
-        await Promise.all([
-          import("@/lib/redis"),
-          import("@/server/seo-pilotage/inspection/hors-liste"),
-          import("@/server/seo-pilotage/inspection/tache"),
-          import("@/server/seo-pilotage/inspection/quota"),
-        ]);
+      const [
+        { redis },
+        { inspectionHorsListeActive, memoireEchecsRedis, tacheInspectionHorsListe },
+        tacheInsp,
+        quota,
+      ] = await Promise.all([
+        import("@/lib/redis"),
+        import("@/server/seo-pilotage/inspection/hors-liste"),
+        import("@/server/seo-pilotage/inspection/tache"),
+        import("@/server/seo-pilotage/inspection/quota"),
+      ]);
       if (!inspectionHorsListeActive()) return { issue: "saute", motif: "eteint" };
       const b = await tacheInspectionHorsListe({
         prisma,
         magasinQuota: quota.magasinQuotaRedis(redis),
+        echecs: memoireEchecsRedis(redis),
         inspecter: tacheInsp.inspecterAvecEtat,
         attendre: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       });

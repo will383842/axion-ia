@@ -234,6 +234,20 @@ describe("P-dc-7 · tâche", () => {
     expect(upsert).toHaveBeenCalledTimes(1);
   });
 
+  it("des adresses toujours refusées ne bloquent pas la suite de la semaine", async () => {
+    const lignes = chemins("/fr/faq/q", 40);
+    const refusees = new Set(tirerEchantillon(lignes, "2026-12-14", "faq").slice(0, 6));
+    const inspecter = vi.fn(async (u: string) =>
+      refusees.has(new URL(u).pathname) ? ({ etat: "erreur" } as const) : PASS,
+    );
+    const un = prismaFaux(lignes);
+    const passer = (prisma: never) =>
+      tacheEchantillonFamilles({ prisma, magasinQuota: magasinMemoire().m, inspecter, ...deps() });
+    expect(await passer(un.prisma)).toMatchObject({ inspectees: 0, arret: "erreurs_de_suite" });
+    const deux = prismaFaux(lignes, un.upsert.mock.calls[0]![0].create.value);
+    expect(await passer(deux.prisma)).toMatchObject({ inspectees: 24 });
+  });
+
   it("le quota réel Redis : la part « familles » est bornée à 50 par jour", async () => {
     const h: Record<string, number> = {};
     const redis = {
