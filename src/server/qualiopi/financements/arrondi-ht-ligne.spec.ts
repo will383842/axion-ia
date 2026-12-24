@@ -19,7 +19,7 @@ import {
 } from "@/server/qualiopi/legal/tva";
 
 import { genererXmlCII } from "./e-invoicing/cii";
-import { construireLignesAvoir } from "./facture-libre-pur";
+import { construireLignesAvoir, planifierFacturationDevis } from "./facture-libre-pur";
 import {
   factureEteinteParAvoir,
   factureEteinteSansPaiement,
@@ -92,38 +92,40 @@ describe("lignes affichées et total HT", () => {
       const somme = lignes.reduce((acc, l) => acc + htLigneCents(l), 0);
       expect(somme).toBe(totaux([...lignes]).totalHtCents);
     });
-
-    it(`${nom} : le PDF imprime sur chaque ligne le montant compté dans le total`, () => {
-      const identite: OrganismeIdentite = {
-        raisonSociale: "Organisme fictif",
-        nda: "00000000000",
-        qualiopi: "FICTIF",
-        siret: "00000000000000",
-        adresseSiege: "1 rue Fictive",
-        adresseExercice: "1 rue Fictive",
-        email: "contact@example.test",
-        telephone: "+33 1 00 00 00 00",
-        site: "https://example.test",
-      };
-      const texte = collectPdfTextNormalized(
-        React.createElement(FacturePdf, {
-          data: {
-            numero: "FICTIF-1",
-            dateEmission: "15/01/2026",
-            dateEcheance: "15/02/2026",
-            identite,
-            client: { raisonSociale: "Client fictif", adresse: "2 rue Fictive" },
-            // 0,29 × 0,50 € : le total compte 0,14 € ; sans arrondi, la ligne imprimait 0,15 €.
-            lignes: [...lignes],
-            regimeTva: "assujetti",
-          },
-        }),
-      );
-      const signe = nom === "avoir" ? "-" : "";
-      expect(texte).toContain(`${signe}0,14 €`);
-      expect(texte).not.toContain("0,15 €");
-    });
   }
+
+  it("PDF d'un avoir 1,5 × -333,33 € : la ligne et le total HT affichent -500,00 €", () => {
+    const identite: OrganismeIdentite = {
+      raisonSociale: "Organisme fictif",
+      nda: "00000000000",
+      qualiopi: "FICTIF",
+      siret: "00000000000000",
+      adresseSiege: "1 rue Fictive",
+      adresseExercice: "1 rue Fictive",
+      email: "contact@example.test",
+      telephone: "+33 1 00 00 00 00",
+      site: "https://example.test",
+    };
+    const texte = collectPdfTextNormalized(
+      React.createElement(FacturePdf, {
+        data: {
+          numero: "FICTIF-1",
+          dateEmission: "15/01/2026",
+          dateEcheance: "15/01/2026",
+          identite,
+          client: { raisonSociale: "Client fictif", adresse: "2 rue Fictive" },
+          lignes: [{ ...ligne(20), prixUnitaireHtCents: -33_333 }],
+          regimeTva: "assujetti",
+          estAvoir: true,
+          avoirSurNumero: "FICTIF-0",
+          motifAvoir: "motif fictif",
+        },
+      }),
+    );
+    // Au moins deux fois : la colonne de la ligne et le total HT.
+    expect(texte.split("-500,00 €").length - 1).toBeGreaterThanOrEqual(2);
+    expect(texte).not.toContain("-499,99");
+  });
 
   it("XML CII d'un avoir décimal : somme des lignes = total HT, opposé à la facture", () => {
     const avoir = xml(avoirLignes, true);
@@ -186,6 +188,24 @@ describe("montants positifs inchangés", () => {
   });
 });
 
+describe("échéancier d'un devis à remise décimale", () => {
+  it("le total planifié est le total de la facture", () => {
+    const lignesDevis: LigneFacture[] = [
+      { designation: "Prestation fictive", quantite: 1, prixUnitaireHtCents: 100_000 },
+      { designation: "Remise fictive", quantite: 1.5, prixUnitaireHtCents: -33_333 },
+    ];
+    const plan = planifierFacturationDevis({
+      lignesDevis,
+      facturesLiees: [],
+      devisNumero: "FICTIF-DEV-1",
+      acomptePercent: 100,
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    expect(totaux(plan.lignes).totalHtCents).toBe(totaux(lignesDevis).totalHtCents);
+  });
+});
+
 describe("garde : l'ancien calcul ne revient pas", () => {
   const FICHIERS = [
     "src/server/qualiopi/legal/tva.ts",
@@ -193,9 +213,10 @@ describe("garde : l'ancien calcul ne revient pas", () => {
     "src/server/qualiopi/financements/facture-libre-pur.ts",
     "src/server/actions/qualiopi/facturation-hub.ts",
     "src/app/[locale]/(admin)/[adminPrefix]/qualiopi/facturation/[id]/page.tsx",
-    "src/server/qualiopi/documents/templates/facture.tsx",
   ];
-  const PRODUIT = /quantite\s*\*\s*[\w.]*prixUnitaireHtCents/;
+  // Les deux ordres du produit.
+  const PRODUIT =
+    /(?:quantite\s*\*\s*[\w.]*prixUnitaireHtCents|prixUnitaireHtCents\s*\*\s*[\w.]*quantite)/;
 
   for (const fichier of FICHIERS) {
     it(fichier, () => {

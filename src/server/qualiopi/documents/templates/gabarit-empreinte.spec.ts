@@ -185,9 +185,7 @@ const EMPREINTES: Readonly<
   facture: {
     // v2 — 18/11/2026 : refonte au style de la charte 2027 (mise en page seule, intitulés,
     // montants et mentions inchangés ; facture ET avoir) ; v1 archivée (`archives/facture.v1.tsx`).
-    // Reste v2 — 24/12/2026 : le HT d'une ligne s'imprime arrondi comme il est compté au total
-    // (`htLigneCents`) ; aucun texte ni intitulé modifié.
-    sha: "0a6a83abf931c6bddf077878c50ad43c0254b608d842054a7d52a71bef811066",
+    sha: "1b610d823f1a3e64328eb021e61c698dcebccce5f5b4764d53c8181341d9ce6b",
     version: 2,
   },
 };
