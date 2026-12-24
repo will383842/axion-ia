@@ -14,7 +14,7 @@
  * (`email-outbox.ts`), qui exige la session avant de l'appeler.
  *
  * Droits : ceux de l'approbation (droit d'écriture, gabarits formateur réservés au super-admin,
- * accès aux échanges pour un devis ou un suivi de rendez-vous).
+ * accès aux échanges pour un devis ou un suivi de rendez-vous), plus `refusCorpsApporteur`.
  * Lecture seule : rien n'est écrit, rien n'est mis en file, aucun lien n'est créé.
  * Jamais journalisé, jamais mis en cache : le HTML rendu porte des liens personnels.
  */
@@ -41,6 +41,7 @@ import { estSuperAdmin } from "@/server/auth/habilitations";
 import { codeDuPayload, masquerCode, payloadPourRendu } from "@/server/email/code-en-file";
 import { chargeApprouvee, objetApprouve } from "@/server/qualiopi/emails/outbox-charge";
 import { echangesExigesPar, NATURE_EMAIL_GARDE } from "@/server/qualiopi/emails/outbox-devis";
+import { refusCorpsApporteur } from "@/server/email/droit-corps-email";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { gabaritLitLeMessage, refusGabaritFormateur } from "@/server/email/outbox-policy";
 import {
@@ -102,6 +103,9 @@ export async function preparerApercuOutbox(
       throw err;
     }
   }
+  // Relevé ou commission d'un apporteur : le même droit que ses pièces.
+  const refusApporteur = refusCorpsApporteur(email.template, role);
+  if (refusApporteur) return { error: refusApporteur };
   if (gabaritEnSommeil(email.template)) return { error: MESSAGE_EMAIL_EN_SOMMEIL };
   const refusFormateur = refusGabaritFormateur(email.template, estSuperAdmin(role));
   if (refusFormateur) return { error: refusFormateur };

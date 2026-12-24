@@ -27,6 +27,7 @@ const d = vi.hoisted(() => ({
   documentFindUnique: vi.fn(),
   enqueueEmail: vi.fn(),
   log: vi.fn(),
+  role: "super_admin",
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -39,7 +40,7 @@ vi.mock("@/server/queue/queues", () => ({
   enqueueEmail: (...a: unknown[]) => d.enqueueEmail(...a),
 }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
-  requireAdminWrite: vi.fn().mockResolvedValue({ userId: "admin-1", role: "super_admin" }),
+  requireAdminWrite: vi.fn(async () => ({ userId: "admin-1", role: d.role })),
   logQualiopiActivity: (...a: unknown[]) => d.log(...a),
 }));
 vi.mock("@/server/qualiopi/documents/signature/token-document", () => ({
@@ -72,6 +73,7 @@ function facture(over: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  d.role = "super_admin";
   d.factureFindUnique.mockResolvedValue(facture());
   d.documentFindUnique.mockResolvedValue({
     type: "facture",
@@ -129,6 +131,21 @@ describe("envoyerFactureEmailAction — comportement du bouton", () => {
     const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID, to: "autre@acme.test" });
     expect(r).toMatchObject({ data: { to: "autre@acme.test" } });
     expect(d.enqueueEmail.mock.calls[0]![1]).toBe("autre@acme.test");
+  });
+
+  it("sans le droit sur le PDF : autre adresse refusée, rien en file ni au journal", async () => {
+    d.role = "editor";
+    const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID, to: "autre@acme.test" });
+    expect(r).toEqual({ error: expect.stringContaining("réservé à la direction") });
+    expect(d.enqueueEmail).not.toHaveBeenCalled();
+    expect(d.log).not.toHaveBeenCalled();
+  });
+
+  it("sans le droit sur le PDF : l'adresse du contact, casse différente, passe", async () => {
+    d.role = "editor";
+    const r = await envoyerFactureEmailAction({ factureId: FACTURE_ID, to: "Compta@ACME.test" });
+    expect(r).toHaveProperty("data");
+    expect(d.enqueueEmail).toHaveBeenCalledTimes(1);
   });
 
   it("brouillon : refus, rien en file, rien au journal", async () => {

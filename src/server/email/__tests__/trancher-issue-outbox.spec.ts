@@ -317,8 +317,23 @@ describe("S6-SORTIE — trancher un envoi d'issue inconnue", () => {
     });
   });
 
+  it.each(["facture-envoi", "convention-envoi"])(
+    "13 bis) %s : le droit sur le PDF est exigé, zéro écriture",
+    async (template) => {
+      Object.assign(ligne(), { template, payload: {} });
+      h.role = "editor";
+      for (const verdict of ["parti", "non_parti"] as const) {
+        await expect(trancher(verdict)).resolves.toEqual({
+          error: expect.stringContaining("son PDF"),
+        });
+      }
+      expect(h.ecritures).toBe(0);
+      expect(h.trace).not.toHaveBeenCalled();
+    },
+  );
+
   it("13) gabarit non gardé : ouvert à editor", async () => {
-    Object.assign(ligne(), { template: "convention-envoi", payload: {} });
+    Object.assign(ligne(), { template: "contact-confirmed", payload: {} });
     h.role = "editor";
     await expect(trancher("non_parti")).resolves.toHaveProperty("data");
     expect(ligne()["statut"]).toBe("a_valider");

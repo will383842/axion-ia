@@ -412,3 +412,23 @@ describe("apercuEmailEnAttenteAction", () => {
     expect(src).not.toMatch(/^"use server"/m);
   });
 });
+
+// Relevés et commissions d'apporteur : le même droit que leurs pièces.
+describe.each([
+  "apporteur-releve",
+  "apporteur-releve-mensuel",
+  "apporteur-commission-avoir-client",
+])("aperçu de « %s »", (template) => {
+  it.each(["super_admin", "admin", "responsable_qualite", "secretaire", "editor"])(
+    "rôle %s",
+    async (role) => {
+      h.role.v = role;
+      h.garde.mockResolvedValue({ userId: "u-1", role });
+      h.findUnique.mockResolvedValue(ligne({ template }));
+      const r = await apercuOutboxAction({ id: ID });
+      const admin = role === "super_admin" || role === "admin";
+      expect("data" in r).toBe(admin);
+      expect(h.render).toHaveBeenCalledTimes(admin ? 1 : 0);
+    },
+  );
+});

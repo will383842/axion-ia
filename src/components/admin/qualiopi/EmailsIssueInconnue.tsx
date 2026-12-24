@@ -44,7 +44,12 @@ export async function EmailsIssueInconnue({
               <br />
               Pour {l.recipient}, approuvé le {quand(l.approuveAt)}
             </p>
-            <IssueInconnueBoutons id={l.id} adminPrefix={adminPrefix} desactive={fileInjoignable} />
+            <IssueInconnueBoutons
+              id={l.id}
+              template={l.template}
+              adminPrefix={adminPrefix}
+              desactive={fileInjoignable}
+            />
           </li>
         ))}
       </ul>
