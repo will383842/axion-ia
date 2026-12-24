@@ -27,9 +27,17 @@ describe("nombres qui ne sont pas des mesures : jamais retenus", () => {
     ["version à points", "la version 2.3.1 est sortie."],
     ["page", "le détail est en page 37 du rapport."],
     ["téléphone", "appelez le 01 23 45 67 89."],
-    ["entier nu", "le guide liste 25 bonnes pratiques."],
+    ["téléphone international", "appelez le +33 1 23 45 67 89."],
   ])("%s", (_nom, phrase) => {
     expect(controler(phrase, "Rien ici.")).toEqual({ absents: [], nonVerifiables: [] });
+  });
+});
+
+describe("entier nu : compté comme non vérifiable, jamais retenu", () => {
+  it("laisse une trace", () => {
+    const r = controler("le guide liste 25 bonnes pratiques.", "Rien ici.");
+    expect(r.absents).toEqual([]);
+    expect(r.nonVerifiables).toHaveLength(1);
   });
 });
 
@@ -38,13 +46,20 @@ describe("mesures : toujours contrôlées", () => {
     ["42 % des PME.", "42%"],
     ["42 pour cent des PME.", "42%"],
     ["un budget de 500 euros.", "500€"],
+    ["un budget de 1990 €.", "1990€"],
+    ["350 000 entreprises.", "350000"],
+    ["1 200 000 emplois.", "1200000"],
+    ["300 PME interrogées.", "300"],
+    ["45 collaborateurs.", "45"],
+    ["18 mois de travail.", "18"],
+    ["2 500 dollars.", "2500"],
+    ["des coûts multipliés par 12.", "12"],
+    ["une hausse de 25 points.", "25point"],
     ["un budget de 12 k euros.", "12k€"],
-    ["un marché de 3 M euros.", "3m€"],
     ["un marché de 3 millions d'euros.", "3million€"],
     ["un gain de 6 heures.", "6heure"],
     ["un délai de 8 jours.", "8jour"],
     ["une équipe de 9 salariés.", "9salarié"],
-    ["une hausse de 7 points.", "7point"],
     ["un score de 4,7.", "4.7"],
     ["des résultats 3 fois plus rapides.", "3"],
   ])("%s", (phrase, attendu) => {
@@ -54,6 +69,44 @@ describe("mesures : toujours contrôlées", () => {
   it("8 PME sur 10", () => {
     expect(absents("8 PME sur 10 sont concernées.", "Rien ici.")).toEqual(["8", "10"]);
     expect(absents("8 PME sur 10 sont concernées.", "Soit 8 entreprises sur 10.")).toEqual([]);
+  });
+});
+
+describe("jamais plus de retenues qu'à 75dc9151", () => {
+  it.each([
+    "en 3 points.",
+    "les 5 points à vérifier.",
+    "une hausse de 7 points.",
+    "un budget de 5 euros.",
+    "un budget de 2 000 euros.",
+    "soit 8 pour cent.",
+    "un marché de 3 Md EUR.",
+    "un marché de 3 Md€.",
+    "un marché de 3 M euros.",
+    "environ 2 000 emplois.",
+  ])("%s : non vérifiable, pas absent", (phrase) => {
+    const r = controler(phrase, "Rien ici.");
+    expect(r.absents).toEqual([]);
+    expect(r.nonVerifiables).toHaveLength(1);
+  });
+
+  it("« en 1990 » n'est pas retenu", () => {
+    expect(controler("en 1990 la règle change.", "Rien ici.")).toEqual({
+      absents: [],
+      nonVerifiables: [],
+    });
+  });
+
+  it("chiffre retenu avant puis détaché de sa source par le découpage : il laisse une trace", () => {
+    const html = `<p>Voir ${lien}. 42 % des PME sont concernées.</p>`;
+    const r = controlerChiffresDansExtrait(html, () => "Rien ici.");
+    expect(r.absents).toEqual([]);
+    expect(r.nonVerifiables).toHaveLength(1);
+  });
+
+  it("découpage après une abréviation : rien n'est ajouté", () => {
+    const html = `<p>Il y a 42 % de cas, voir art. Voir ${lien}.</p>`;
+    expect(controlerChiffresDansExtrait(html, () => "Rien ici.").absents).toHaveLength(0);
   });
 });
 
@@ -68,6 +121,9 @@ describe("égalité des écritures et arrondi", () => {
     ["un marché de 3 milliards d’euros.", "Un marché de 3 000 000 000 €."],
     ["43 % des PME.", "Soit 42,7 % des PME."],
     ["4,1 millions de postes.", "Soit 4 123 000 postes."],
+    ["1,2 k postes.", "Soit 1 200 postes."],
+    ["1 200 postes.", "Soit 1,2 k postes."],
+    ["un gain de 6 heures.", "Un gain de 6h par semaine."],
   ])("accepté : %s / %s", (phrase, extrait) => {
     expect(controler(phrase, extrait)).toEqual({ absents: [], nonVerifiables: [] });
   });
@@ -78,6 +134,7 @@ describe("égalité des écritures et arrondi", () => {
     ["42,7 % des PME.", "Soit 43 % des PME."],
     ["4,1 millions de postes.", "Soit 4 200 000 postes."],
     ["un budget de 12 000 euros.", "Un budget de 12 040 euros."],
+    ["100 % des PME.", "Soit 99,5 % des PME."],
   ])("refusé : %s / %s", (phrase, extrait) => {
     expect(absents(phrase, extrait)).toHaveLength(1);
   });

@@ -14,21 +14,30 @@ import {
   hydraterExtraits,
 } from "../../src/server/content-gen/links/extraits-sources";
 
+/** Message écrit ici, donc sans détail de connexion : seul affichable tel quel. */
+class ErreurMesure extends Error {}
+
+// Prisma et le cache des extraits journalisent leurs erreurs (hôte de la base compris) : on coupe la
+// console et l'on n'écrit que nos propres lignes.
+const ecrire = console.log.bind(console);
+const signaler = console.error.bind(console);
+console.log = console.info = console.warn = console.error = () => undefined;
+
 function lireN(argv: ReadonlyArray<string>): number {
   const brut = argv.find((a) => a.startsWith("--n="))?.slice("--n=".length) ?? "100";
   const n = Number(brut);
   if (!Number.isInteger(n) || n < 1)
-    throw new Error(`--n attend un entier positif, reçu « ${brut} ».`);
+    throw new ErreurMesure(`--n attend un entier positif, reçu « ${brut} ».`);
   return n;
 }
 
 async function main(): Promise<void> {
   const n = lireN(process.argv.slice(2));
   if (process.env["DATABASE_URL"]?.includes("stub.invalid") !== false) {
-    throw new Error("DATABASE_URL absente ou factice : rien à mesurer.");
+    throw new ErreurMesure("DATABASE_URL absente ou factice : rien à mesurer.");
   }
   await hydraterExtraits();
-  if (!cacheExtraitsCharge()) throw new Error("Lecture des extraits impossible.");
+  if (!cacheExtraitsCharge()) throw new ErreurMesure("Lecture des extraits impossible.");
 
   const articles = await prisma.articleTranslation.findMany({
     where: { locale: "fr", article: { status: "published" } },
@@ -38,28 +47,35 @@ async function main(): Promise<void> {
   });
 
   let retenus = 0;
+  let absents = 0;
   let nonVerifiables = 0;
   for (const article of articles) {
     const controle = controlerChiffresDansExtrait(article.body, extraitDe);
+    absents += controle.absents.length;
     nonVerifiables += controle.nonVerifiables.length;
     const premier = controle.absents[0];
     if (!premier) continue;
     retenus += 1;
     const autres = controle.absents.length - 1;
-    console.log(
+    ecrire(
       `${article.articleId}  ${premier.nombre}${autres > 0 ? ` (+${autres})` : ""}  « ${premier.phrase.slice(0, 200)} »`,
     );
   }
 
   const part = articles.length > 0 ? ((100 * retenus) / articles.length).toFixed(1) : "0.0";
-  console.log(`\nArticles lus : ${articles.length}`);
-  console.log(`Seraient retenus : ${retenus} (${part} %)`);
-  console.log(`Chiffres non vérifiables (ne retiennent pas) : ${nonVerifiables}`);
+  ecrire(`\nArticles lus : ${articles.length}`);
+  ecrire(`Seraient retenus : ${retenus} (${part} %)`);
+  ecrire(`Chiffres absents (retiennent) : ${absents}`);
+  ecrire(`Chiffres non vérifiables (ne retiennent pas) : ${nonVerifiables}`);
 }
 
 main()
   .catch((err) => {
-    console.error(err instanceof Error ? err.message : err);
+    signaler(
+      err instanceof ErreurMesure
+        ? err.message
+        : "Mesure interrompue : erreur d'accès à la base (détail masqué).",
+    );
     process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());
