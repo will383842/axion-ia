@@ -128,7 +128,8 @@ export function composantFormateur(gabarit: GabaritFormateurIndependant) {
         title={objet}
         locale={locale === "fr" ? "fr" : "en"}
         {...(libelle && lien
-          ? { cta: { label: libelle, href: lien }, ctaSecret: fiche.famille === "A" }
+          ? // Les liens formateur portent un accès personnel : jamais recopiés sous le bouton.
+            { cta: { label: libelle, href: lien }, ctaSecret: true }
           : {})}
         sansReseauxSociaux
         signature="fondateur-court"

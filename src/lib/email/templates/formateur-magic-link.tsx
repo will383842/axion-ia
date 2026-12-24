@@ -55,6 +55,8 @@ export function FormateurMagicLinkEmail({
          reçoit ainsi le bouton bulletproof Outlook ET le repli en texte brut
          (§3.8), rendus une seule fois pour les 44 gabarits. */
       cta={{ label: "Me connecter", href: p.magicLink }}
+      /* Lien de connexion personnel : jamais recopié sous le bouton. */
+      ctaSecret
       locale={locale}
     >
       {/* §3.6 — l'information d'abord : les résumés IA affichés dans la boîte de
