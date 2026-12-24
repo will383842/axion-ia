@@ -37,7 +37,6 @@ import { CalendarX, CalendarOff, Clock, AlertTriangle } from "lucide-react";
 import { routing } from "@/i18n/routing";
 import { pageNouvelle } from "@/lib/refonte/choix";
 import { Container } from "@/components/layout/Container";
-import { Link } from "@/i18n/navigation";
 import { TeteDeParcours, SortiesDeParcours } from "@/components/booking/parcours-ui";
 import { RemonterAuMessage } from "@/components/booking/RemonterAuMessage";
 import { prisma } from "@/lib/prisma";
@@ -161,17 +160,18 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
     return <Accompli locale={locale} deja route={route} />;
   }
 
-  // Un rendez-vous à lien privé (apporteur…) se déplace par SON lien de report,
-  // comme dans l'e-mail ; un client garde la réservation publique, inchangée.
-  const lienDeplacer =
-    route && rdv.startTime
-      ? await lienDuGeste({
-          rendezVousId: rdv.id,
-          debut: rdv.startTime,
-          locale,
-          geste: "reschedule",
-        })
-      : null;
+  // 🔴 TOUT rendez-vous encore actif se déplace par SON lien de report, comme dans
+  // l'e-mail. Jusqu'au 2026-12-24, un client partait vers la réservation ordinaire :
+  // il se retrouvait avec DEUX rendez-vous, l'ancien n'étant jamais libéré.
+  // Sans horaire en base, la durée de vie part de maintenant : retomber sur la
+  // réservation recréerait le doublon. Si le rendez-vous est annulé entre
+  // l'affichage et le clic, la page de report propose d'en reprendre un.
+  const lienDeplacer = await lienDuGeste({
+    rendezVousId: rdv.id,
+    debut: rdv.startTime ?? new Date(),
+    locale,
+    geste: "reschedule",
+  });
 
   const format = canalDuRendezVous(rdv.location, rdv.rawPayload);
 
@@ -189,7 +189,6 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
         jeton={jeton}
         locale={locale}
         lienDeplacer={lienDeplacer}
-        hrefReprise={adresseDeReprise(route)}
       />
     );
   }
@@ -254,21 +253,9 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
             </button>
             <p className="text-fg-soft text-center text-[13px]">
               Vous préférez le déplacer&nbsp;?{" "}
-              {lienDeplacer ? (
-                <a
-                  href={lienDeplacer}
-                  className="text-terracotta-deep underline underline-offset-2"
-                >
-                  Choisir un autre créneau
-                </a>
-              ) : (
-                <Link
-                  href={adresseDeReprise(route)}
-                  className="text-terracotta-deep underline underline-offset-2"
-                >
-                  Choisir un autre créneau
-                </Link>
-              )}
+              <a href={lienDeplacer} className="text-terracotta-deep underline underline-offset-2">
+                Choisir un autre créneau
+              </a>
             </p>
           </form>
         </div>
