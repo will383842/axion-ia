@@ -249,16 +249,13 @@ export async function envoyerConvocation(enrollmentId: string): Promise<boolean>
       id: true,
       // Chantier QNC, L04 — les consignes d'aménagement de la convocation.
       adaptationsRealisees: true,
-      // Chantier QNC, L05 — la cible d'essai et l'employeur (copie à l'entreprise).
+      // Chantier QNC, L05 — la cible d'essai.
       estTestInterne: true,
-      clientId: true,
       trainee: { select: { id: true, email: true, nom: true, prenom: true } },
       session: {
         select: {
           id: true,
           estTestInterne: true,
-          interEntreprises: true,
-          clientId: true,
           numero: true,
           titreSession: true,
           dateDebut: true,
@@ -505,7 +502,8 @@ async function tracerEnvoiV2(input: {
     });
   } catch (err) {
     console.error(
-      `[convocation] ENVOYÉE mais non tracée (inscription ${input.enrollmentId}) :`,
+      `[convocation] ENVOYÉE mais non tracée (inscription ${input.enrollmentId}) ; ` +
+        "la copie à l'entreprise ne sera pas préparée :",
       err instanceof Error ? err.message : String(err),
     );
   }

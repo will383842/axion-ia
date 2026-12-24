@@ -10,6 +10,8 @@ interface LigneCorbeille {
   createdAt: Date;
   effaceLe: Date | null;
   statut: string;
+  id?: string;
+  refuseMotif?: string | null;
 }
 
 const enrollmentFindMany = vi.fn();
@@ -18,6 +20,9 @@ const clientFindUnique = vi.fn();
 const documentFindMany = vi.fn();
 const outboxFindMany = vi.fn();
 const enqueueEmail = vi.fn();
+const sessionFindMany = vi.fn();
+const settingFindUnique = vi.fn();
+const outboxUpdateMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -25,7 +30,12 @@ vi.mock("@/lib/prisma", () => ({
     activityLog: { findMany: (a: unknown) => activityFindMany(a) },
     client: { findUnique: (a: unknown) => clientFindUnique(a) },
     documentGenere: { findMany: (a: unknown) => documentFindMany(a) },
-    emailOutbox: { findMany: (a: unknown) => outboxFindMany(a) },
+    emailOutbox: {
+      findMany: (a: unknown) => outboxFindMany(a),
+      updateMany: (a: unknown) => outboxUpdateMany(a),
+    },
+    trainingSession: { findMany: (a: unknown) => sessionFindMany(a) },
+    setting: { findUnique: (a: unknown) => settingFindUnique(a) },
   },
 }));
 vi.mock("@/server/queue/queues", () => ({
@@ -34,6 +44,7 @@ vi.mock("@/server/queue/queues", () => ({
 
 import {
   enumererNoms,
+  MOTIF_COPIE_PERIMEE,
   preparerCopiesConvocationEntreprise,
   STAGIAIRES_PAR_COPIE,
 } from "./copies-convocation-entreprise";
@@ -75,8 +86,28 @@ function inscrit(
   };
 }
 
+/** L'état réel des inscriptions, relu par le retrait des copies périmées. */
+let etat = new Map<string, Record<string, unknown>>();
+
+function changer(
+  id: string,
+  over: { statut?: string; clientId?: string; session?: Record<string, unknown> },
+) {
+  const i = etat.get(id)!;
+  etat.set(id, {
+    ...i,
+    ...over,
+    session: { ...(i["session"] as object), ...(over.session ?? {}) },
+  });
+}
+
 function poser(inscrits: ReturnType<typeof inscrit>[]) {
-  enrollmentFindMany.mockResolvedValue(inscrits);
+  for (const i of inscrits) etat.set(i.id, { ...i, statut: "inscrit" });
+  enrollmentFindMany.mockImplementation(async (a: { where: { id?: { in: string[] } } }) =>
+    a.where.id
+      ? [...etat.values()].filter((i) => a.where.id!.in.includes(i["id"] as string))
+      : inscrits,
+  );
   activityFindMany.mockResolvedValue(
     inscrits.map((i) => ({
       targetId: i.id,
@@ -113,16 +144,42 @@ const appels = () => enqueueEmail.mock.calls as unknown as Appel[];
 beforeEach(() => {
   vi.clearAllMocks();
   corbeille = [];
+  etat = new Map();
+  sessionFindMany.mockResolvedValue([{ id: "s1" }]);
+  settingFindUnique.mockResolvedValue(null);
+  outboxUpdateMany.mockImplementation(
+    async (a: { where: { id: string; statut: string }; data: Partial<LigneCorbeille> }) => {
+      const l = corbeille.find((x) => x.id === a.where.id && x.statut === a.where.statut);
+      if (l) Object.assign(l, a.data);
+      return { count: l ? 1 : 0 };
+    },
+  );
   clientFindUnique.mockImplementation(async (a: { where: { id: string } }) => ({
     contactEmail: `rh@${a.where.id}.fr`,
   }));
   outboxFindMany.mockImplementation(
-    async (a: { where: { OR: { jobId: { startsWith: string } }[] } }) =>
-      corbeille.filter((l) => a.where.OR.some((o) => l.jobId.startsWith(o.jobId.startsWith))),
+    async (a: {
+      where: {
+        OR?: { jobId: { startsWith: string } }[];
+        jobId?: { startsWith: string };
+        statut?: string;
+        effaceLe?: null;
+      };
+    }) =>
+      corbeille
+        .filter((l) =>
+          a.where.OR
+            ? a.where.OR.some((o) => l.jobId.startsWith(o.jobId.startsWith))
+            : l.jobId.startsWith(a.where.jobId!.startsWith) &&
+              l.statut === a.where.statut &&
+              l.effaceLe === a.where.effaceLe,
+        )
+        .map((l) => ({ ...l })),
   );
   enqueueEmail.mockImplementation(async (...a: unknown[]) => {
     const [template, , , payload, options] = a as Appel;
     corbeille.push({
+      id: `l${corbeille.length + 1}`,
       template,
       jobId: options.jobId,
       payload,
@@ -185,6 +242,10 @@ describe("une copie par entreprise", () => {
     expect(appels().map((a) => [a[1], a[3]["stagiairePrenomNom"]])).toEqual([
       ["rh@c-a.fr", "Ana Test"],
       ["rh@c-b.fr", "Bo Test"],
+    ]);
+    expect(appels().map((a) => a[4].attachments.map((p) => p.filename))).toEqual([
+      ["DOC-e1 - Convocation.pdf", "DOC-PROG - Programme de formation.pdf"],
+      ["DOC-e2 - Convocation.pdf", "DOC-PROG - Programme de formation.pdf"],
     ]);
   });
 
@@ -262,13 +323,106 @@ describe("déjà couvert", () => {
     enqueueEmail.mockClear();
     corbeille = [];
     const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    outboxFindMany.mockRejectedValueOnce(new Error("base muette"));
+    // La 1re lecture est celle du retrait ; la 2e, la couverture de la 1re entreprise.
+    outboxFindMany.mockResolvedValueOnce([]).mockRejectedValueOnce(new Error("base muette"));
     expect(await preparerCopiesConvocationEntreprise(MAINTENANT)).toEqual({
       prepares: 1,
       erreurs: 1,
     });
     expect(appels().map((a) => a[1])).toEqual(["rh@c-b.fr"]);
     erreur.mockRestore();
+  });
+});
+
+describe("copie en attente devenue fausse", () => {
+  async function garerDeux() {
+    poser([inscrit("e1", "Ana", { inter: true }), inscrit("e2", "Bo", { inter: true })]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    enqueueEmail.mockClear();
+  }
+
+  function attendreRetrait(noms: string) {
+    expect(corbeille[0]).toMatchObject({ statut: "refuse", refuseMotif: MOTIF_COPIE_PERIMEE });
+    expect(appels().find((a) => a[1] === "rh@c-a.fr")![3]["stagiairePrenomNom"]).toBe(noms);
+  }
+
+  it("changement d'employeur : retirée, chacun reçoit une copie juste au même passage", async () => {
+    await garerDeux();
+    poser([inscrit("e1", "Ana", { inter: true }), inscrit("e2", "Bo", { client: "c-b" })]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    attendreRetrait("Ana Test");
+    expect(appels().map((a) => [a[1], a[3]["stagiairePrenomNom"]])).toEqual([
+      ["rh@c-a.fr", "Ana Test"],
+      ["rh@c-b.fr", "Bo Test"],
+    ]);
+  });
+
+  it.each(["abandon", "exclu"])(
+    "%s : retirée, la copie neuve sans ce stagiaire",
+    async (statut) => {
+      await garerDeux();
+      poser([inscrit("e1", "Ana", { inter: true })]);
+      changer("e2", { statut });
+      await preparerCopiesConvocationEntreprise(MAINTENANT);
+      attendreRetrait("Ana Test");
+    },
+  );
+
+  it("report : retirée, même quand plus personne n'est à convoquer", async () => {
+    await garerDeux();
+    poser([]);
+    changer("e1", { session: { id: "s2" } });
+    changer("e2", { session: { id: "s2" } });
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(corbeille[0]).toMatchObject({ statut: "refuse", refuseMotif: MOTIF_COPIE_PERIMEE });
+    expect(enqueueEmail).not.toHaveBeenCalled();
+  });
+
+  it("inscription restée sur la session reportée : retirée", async () => {
+    await garerDeux();
+    poser([]);
+    changer("e2", { session: { statut: "reportee" } });
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(corbeille[0]!.statut).toBe("refuse");
+  });
+
+  it.each(["approuve", "envoye"])("ligne %s : intouchée", async (statut) => {
+    await garerDeux();
+    corbeille[0]!.statut = statut;
+    poser([inscrit("e1", "Ana", { inter: true })]);
+    changer("e2", { statut: "abandon" });
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(corbeille[0]!.statut).toBe(statut);
+    expect(outboxUpdateMany).not.toHaveBeenCalled();
+    expect(enqueueEmail).not.toHaveBeenCalled();
+  });
+
+  it("approuvée entre la lecture et l'écriture : écriture conditionnelle, rien de changé", async () => {
+    await garerDeux();
+    changer("e2", { statut: "abandon" });
+    sessionFindMany.mockImplementationOnce(async () => {
+      corbeille[0]!.statut = "approuve";
+      return [{ id: "s1" }];
+    });
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(corbeille[0]!.statut).toBe("approuve");
+    expect(outboxUpdateMany.mock.calls[0]![0]).toMatchObject({
+      where: { id: "l1", statut: "a_valider" },
+    });
+  });
+
+  it("copie toujours juste, ou session commencée : laissée en attente", async () => {
+    await garerDeux();
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(outboxUpdateMany).not.toHaveBeenCalled();
+
+    changer("e2", { statut: "abandon" });
+    sessionFindMany.mockResolvedValue([]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(corbeille[0]!.statut).toBe("a_valider");
+    expect(sessionFindMany.mock.calls[0]![0]).toMatchObject({
+      where: { dateDebut: { gt: MAINTENANT } },
+    });
   });
 });
 
@@ -292,7 +446,84 @@ describe("sélection", () => {
     });
   });
 
+  it("stagiaire mis à l'écart, pièce annulée : écartés à la lecture", async () => {
+    poser([inscrit("e1", "Ana")]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(enrollmentFindMany.mock.calls[0]![0]).toMatchObject({
+      where: { trainee: { deletedAt: null } },
+    });
+    expect(documentFindMany.mock.calls[0]![0]).toMatchObject({
+      where: { annuleeAt: null, pdfUrl: { not: null } },
+    });
+  });
+
+  it("stagiaire sans pièce : ni nommé, ni joint", async () => {
+    poser([inscrit("e1", "Ana"), inscrit("e2", "Bo")]);
+    documentFindMany.mockResolvedValue([
+      { id: "conv-e1", type: "convocation", numero: "DOC-e1", createdAt: CONVOQUEE },
+    ]);
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(appels()[0]![3]["stagiairePrenomNom"]).toBe("Ana Test");
+    expect(appels()[0]![3]["inscriptions"]).toEqual(["e1"]);
+    erreur.mockRestore();
+  });
+
+  it("ligne de journal plus ancienne que la convocation : rien", async () => {
+    poser([inscrit("e1", "Ana")]);
+    activityFindMany.mockResolvedValue([
+      {
+        targetId: "e1",
+        createdAt: new Date("2026-11-04T07:00:00Z"),
+        changes: { documents: [{ id: "conv-e1" }] },
+      },
+    ]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(enqueueEmail).not.toHaveBeenCalled();
+  });
+
+  it("ligne effacée dont la charge reste lisible : rien pour cette entreprise", async () => {
+    corbeille.push({
+      template: "qualiopi-convocation",
+      jobId: "qualiopi-convocation-copie-groupe-s1-c-a-000000000000",
+      payload: { inscriptions: ["autre"] },
+      createdAt: CONVOQUEE,
+      effaceLe: CONVOQUEE,
+      statut: "envoye",
+    });
+    poser([inscrit("e1", "Ana")]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(enqueueEmail).not.toHaveBeenCalled();
+  });
+
+  it("mise en attente refusée : reprise au passage suivant", async () => {
+    poser([inscrit("e1", "Ana")]);
+    enqueueEmail.mockResolvedValueOnce({ enqueued: false, corbeilleIndisponible: true });
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await preparerCopiesConvocationEntreprise(MAINTENANT)).toEqual({
+      prepares: 0,
+      erreurs: 0,
+    });
+    expect(await preparerCopiesConvocationEntreprise(MAINTENANT)).toEqual({
+      prepares: 1,
+      erreurs: 0,
+    });
+    expect(appels()).toHaveLength(2);
+    erreur.mockRestore();
+  });
+
+  it("essai vers une adresse hors liste blanche : la file n'est pas appelée", async () => {
+    poser([inscrit("e1", "Ana", { essai: true })]);
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(enqueueEmail).not.toHaveBeenCalled();
+
+    settingFindUnique.mockResolvedValue({ value: { adresses: ["rh@c-a.fr"] } });
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(appels()).toHaveLength(1);
+  });
+
   it("inscription d'essai dans une session réelle : isolée, jugée comme essai", async () => {
+    settingFindUnique.mockResolvedValue({ value: { adresses: ["rh@c-a.fr"] } });
     poser([inscrit("e1", "Ana"), inscrit("e2", "Bo", { essai: true })]);
     await preparerCopiesConvocationEntreprise(MAINTENANT);
     expect(appels().map((a) => [a[4].entityType, a[4].entityId])).toEqual([

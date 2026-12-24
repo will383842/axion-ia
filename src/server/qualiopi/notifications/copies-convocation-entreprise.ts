@@ -10,6 +10,10 @@
  * copies groupées, ou ancienne clé par inscription. Une nouvelle convocation (session
  * reportée) redonne donc droit à une copie.
  *
+ * Une copie EN ATTENTE devenue fausse (un stagiaire nommé n'est plus inscrit à la session
+ * pour cette entreprise) est d'abord passée à `refuse` avec `MOTIF_COPIE_PERIMEE` : elle
+ * ne couvre alors personne, et les stagiaires restants reçoivent une copie juste.
+ *
  * ⚠️ Atteint par le WORKER : aucun import `server-only`, Next ni Server Action.
  * Aucun nom ni adresse dans les journaux : identifiants seulement.
  */
@@ -20,7 +24,11 @@ import { documentPdfKey } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
 import { ACTION_JOURNAL_CONVOCATION_ENVOYEE } from "@/server/qualiopi/convocation-v2/blocage";
 import { libelleModaliteMinuscule } from "@/server/qualiopi/documents/libelles-enumerations";
-import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
+import { destinatairesAutorises, lireAdressesDEssai } from "@/server/qualiopi/essai/liste-blanche";
+import {
+  estInscriptionActive,
+  inscriptionsActives,
+} from "@/server/qualiopi/inscriptions/inscriptions-actives";
 import { fmtDate, libellePiece, lieuSiConnu } from "./champs-convocation";
 
 /** Prudence : la limite de taille d'un message chez le prestataire n'est pas vérifiée. */
@@ -31,6 +39,75 @@ const MARGE_HORLOGE_MS = 60_000;
 
 const PREFIXE_ANCIEN = "qualiopi-convocation-copie-";
 const PREFIXE_GROUPE = `${PREFIXE_ANCIEN}groupe-`;
+
+/** Motif du retrait automatique. Constant et sans nom : il est relu pour la couverture. */
+export const MOTIF_COPIE_PERIMEE =
+  "Retrait automatique : un stagiaire nommé n'est plus inscrit à cette session pour cette entreprise.";
+
+/** En inter-entreprises, un stagiaire sans employeur n'est rattaché à personne. */
+function payeurDe(i: {
+  clientId: string | null;
+  session: { interEntreprises: boolean; clientId: string | null };
+}): string | null {
+  return i.clientId ?? (i.session.interEntreprises ? null : i.session.clientId);
+}
+
+function idsCouverts(payload: unknown): string[] {
+  const ids = (payload as { inscriptions?: unknown } | null)?.inscriptions;
+  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : [];
+}
+
+/**
+ * Passe à `refuse` les copies groupées EN ATTENTE, de sessions pas encore commencées, qui
+ * nomment quelqu'un qui n'y est plus. Écriture conditionnelle : une ligne approuvée ou
+ * envoyée entre-temps n'est pas touchée. Jamais de suppression.
+ */
+async function retirerCopiesPerimees(maintenant: Date): Promise<void> {
+  const enAttente = await prisma.emailOutbox.findMany({
+    where: {
+      template: "qualiopi-convocation",
+      statut: "a_valider",
+      effaceLe: null,
+      jobId: { startsWith: PREFIXE_GROUPE },
+    },
+    select: { id: true, jobId: true, payload: true },
+  });
+  if (enAttente.length === 0) return;
+
+  const aVenir = await prisma.trainingSession.findMany({
+    where: { dateDebut: { gt: maintenant } },
+    select: { id: true },
+  });
+  const lignes = enAttente.filter((l) =>
+    aVenir.some((s) => l.jobId?.startsWith(`${PREFIXE_GROUPE}${s.id}-`)),
+  );
+  if (lignes.length === 0) return;
+
+  const inscriptions = await prisma.enrollment.findMany({
+    where: { id: { in: lignes.flatMap((l) => idsCouverts(l.payload)) } },
+    select: {
+      id: true,
+      statut: true,
+      clientId: true,
+      session: { select: { id: true, statut: true, interEntreprises: true, clientId: true } },
+    },
+  });
+  const parId = new Map(inscriptions.map((i) => [i.id, i]));
+
+  for (const ligne of lignes) {
+    const perimee = idsCouverts(ligne.payload).some((id) => {
+      const i = parId.get(id);
+      if (!i || !estInscriptionActive(i.statut) || i.session.statut === "reportee") return true;
+      // La clé de la ligne porte sa session et son payeur.
+      return !ligne.jobId?.startsWith(`${PREFIXE_GROUPE}${i.session.id}-${payeurDe(i)}-`);
+    });
+    if (!perimee) continue;
+    await prisma.emailOutbox.updateMany({
+      where: { id: ligne.id, statut: "a_valider" },
+      data: { statut: "refuse", refuseAt: maintenant, refuseMotif: MOTIF_COPIE_PERIMEE },
+    });
+  }
+}
 
 /** Pure : « A », « A et B », « A, B et C ». */
 export function enumererNoms(noms: readonly string[]): string {
@@ -93,6 +170,16 @@ export async function preparerCopiesConvocationEntreprise(
   maintenant: Date,
 ): Promise<{ prepares: number; erreurs: number }> {
   const bilan = { prepares: 0, erreurs: 0 };
+  // Avant toute sortie anticipée : il peut ne rester personne à convoquer.
+  try {
+    await retirerCopiesPerimees(maintenant);
+  } catch (err) {
+    bilan.erreurs++;
+    console.error(
+      "[convocation] copies entreprise périmées non retirées :",
+      err instanceof Error ? err.name : "erreur",
+    );
+  }
   const lignes = await lireCandidates(maintenant);
   if (lignes.length === 0) return bilan;
 
@@ -117,8 +204,7 @@ export async function preparerCopiesConvocationEntreprise(
     const convoquee = l.convocationEnvoyeeAt;
     if (!trace || !convoquee) continue;
     if (trace.createdAt.getTime() < convoquee.getTime() - MARGE_HORLOGE_MS) continue;
-    // En inter-entreprises, un stagiaire sans employeur n'est rattaché à personne.
-    const clientId = l.clientId ?? (l.session.interEntreprises ? null : l.session.clientId);
+    const clientId = payeurDe(l);
     if (!clientId) continue;
     const documents = (trace.changes as { documents?: Array<{ id?: unknown }> } | null)?.documents;
     const essaiIsole = l.estTestInterne === true && l.session.estTestInterne !== true;
@@ -159,7 +245,14 @@ async function nonCouvertes(groupe: Groupe): Promise<Candidate[]> {
         ...groupe.inscriptions.map((i) => ({ jobId: { startsWith: `${PREFIXE_ANCIEN}${i.id}-` } })),
       ],
     },
-    select: { jobId: true, payload: true, createdAt: true, effaceLe: true },
+    select: {
+      jobId: true,
+      payload: true,
+      createdAt: true,
+      effaceLe: true,
+      statut: true,
+      refuseMotif: true,
+    },
   });
 
   const couvertesLe = new Map<string, number>();
@@ -168,6 +261,8 @@ async function nonCouvertes(groupe: Groupe): Promise<Candidate[]> {
   for (const ligne of lignes) {
     // Neutralisée par un effacement : on ne sait plus qui elle couvrait.
     if (ligne.effaceLe !== null) return [];
+    // Retirée comme périmée : elle ne couvre personne. Un refus du fondateur, lui, couvre.
+    if (ligne.statut === "refuse" && ligne.refuseMotif === MOTIF_COPIE_PERIMEE) continue;
     if (ligne.jobId?.startsWith(PREFIXE_GROUPE)) {
       const ids = (ligne.payload as { inscriptions?: unknown } | null)?.inscriptions;
       if (!Array.isArray(ids) || ids.length === 0) return [];
@@ -194,6 +289,11 @@ async function preparerPourEntreprise(groupe: Groupe): Promise<number> {
   });
   const destinataire = client?.contactEmail?.trim();
   if (!destinataire) return 0;
+
+  // Essai vers une adresse hors liste blanche : la file le bloquerait et le journaliserait
+  // à chaque passage. On passe sans rien écrire.
+  const essai = groupe.essaiIsole || restantes[0]!.session.estTestInterne === true;
+  if (essai && !destinatairesAutorises([destinataire], await lireAdressesDEssai())) return 0;
 
   const documents = await prisma.documentGenere.findMany({
     where: {
