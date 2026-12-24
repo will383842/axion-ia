@@ -48,7 +48,11 @@
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { normaliserCibleId } from "@/lib/alertes/cible-id";
-import { CIBLE_LOT_REPONSES, estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
+import {
+  CIBLE_LOT_REPONSES,
+  estIssueInconnue,
+  LOT_PAR_PASSAGE,
+} from "@/lib/email/reponse-manuelle-etat";
 import {
   AGE_APPROUVE_ABANDONNE_MIN,
   FileInjoignable,
@@ -922,6 +926,15 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
       // Message daté : la même réponse de nouveau bloquée doit pouvoir rouvrir l'alerte.
       await refermerAlertesRetablies("reponses_envoi_bloque", maintenant);
     }
+    // D'autres réponses sont encore bloquées : on referme celles qui ne le sont plus. Liste au
+    // plafond du lot : elle est peut-être incomplète, on ne referme rien.
+    const bloquees = veille.enFileDepuisTrop;
+    if (!veille.mesureImpossible && bloquees.length > 0 && bloquees.length < LOT_PAR_PASSAGE) {
+      const encoreEnRetard = new Set(bloquees.map((r) => normaliserCibleId(cleReponse(r))));
+      if (await refermerAlertesRetablies("reponses_envoi_bloque", maintenant, encoreEnRetard)) {
+        resultat.alertesResolues.push("reponses_envoi_bloque");
+      }
+    }
 
     const interrompues = [...veille.perduesCloses, ...veille.interrompuesSansAlerte];
     await tracerInterrompues(
@@ -935,14 +948,22 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
     for (const r of veille.tracesSansCloture ?? []) {
       // Sauf si elle a bougé VERS une issue inconnue (écrite par le worker) : l'alerte reste.
       if (await resteIssueInconnue(r)) continue;
-      await prisma.alerteSysteme.updateMany({
-        where: {
-          code: "reponses_envoi_interrompu",
-          resolue: false,
-          cibleId: normaliserCibleId(cleReponse(r)),
-        },
+      const alerte = {
+        code: "reponses_envoi_interrompu",
+        cibleId: normaliserCibleId(cleReponse(r)),
+      };
+      const fermeture = await prisma.alerteSysteme.updateMany({
+        where: { ...alerte, resolue: false },
         data: { resolue: true, resolueAt: maintenant },
       });
+      // Relue APRÈS la fermeture : une issue inconnue écrite entre-temps trouverait une alerte
+      // fermée, et le rattrapage se tairait. On rouvre seulement ce qu'on vient de fermer.
+      if (fermeture.count > 0 && (await resteIssueInconnue(r))) {
+        await prisma.alerteSysteme.updateMany({
+          where: { ...alerte, resolue: true, resolueAt: maintenant },
+          data: { resolue: false, resolueAt: null },
+        });
+      }
     }
     // Toutes les alertes ouvertes jamais annoncées, et pas seulement celles de ce passage.
     annonces.push(...(await interrompuesNonAnnoncees()));
@@ -1118,16 +1139,22 @@ async function interrompuesNonAnnoncees(): Promise<Annonce[]> {
 /**
  * Cause disparue : la sonde referme ses alertes de ce code, et date le message de TOUTES celles
  * déjà fermées. Sans cela, `creerOuDedup` tiendrait la prochaine dérive (même message) pour « déjà
- * traitée » et ne la rouvrirait jamais. Rend vrai si une alerte était ouverte.
+ * traitée » et ne la rouvrirait jamais. Les cibles de `garder` ne sont pas rétablies : leurs
+ * alertes restent telles quelles. Rend vrai si une alerte était ouverte.
  */
-async function refermerAlertesRetablies(code: string, maintenant: Date): Promise<boolean> {
+async function refermerAlertesRetablies(
+  code: string,
+  maintenant: Date,
+  garder?: ReadonlySet<string>,
+): Promise<boolean> {
   const alertes = await prisma.alerteSysteme.findMany({
     where: { code, NOT: { message: { contains: "Rétabli le" } } },
-    select: { id: true, message: true, resolue: true, resolueAt: true },
+    select: { id: true, cibleId: true, message: true, resolue: true, resolueAt: true },
   });
   let ouverte = false;
   for (const a of alertes) {
     if (a.message.includes("Rétabli le")) continue;
+    if (a.cibleId && garder?.has(a.cibleId)) continue;
     ouverte ||= !a.resolue;
     await prisma.alerteSysteme.update({
       where: { id: a.id },
