@@ -127,6 +127,7 @@ function EcartPlanBaseBloc({ ecart }: { readonly ecart: NonNullable<VueInventair
   const listes = [
     { titre: "Hors plan", l: ecart.horsPlan },
     { titre: "Retirées encore au plan", l: ecart.retireesAuPlan },
+    ...(ecart.aRemettre ? [{ titre: "À remettre au plan", l: ecart.aRemettre }] : []),
   ];
   return (
     <section aria-labelledby="expl-ecart" className="space-y-2">
@@ -148,6 +149,7 @@ function EcartPlanBaseBloc({ ecart }: { readonly ecart: NonNullable<VueInventair
           ) : null}
         </div>
       ))}
+      {ecart.aRemettre ? null : <p className="text-sm">À remettre au plan : pas encore mesuré.</p>}
     </section>
   );
 }
