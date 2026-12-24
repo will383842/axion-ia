@@ -148,3 +148,57 @@ describe("commande soldée : comparée au total du devis accepté", () => {
     expect(r.map((c) => c.factureCleId)).toEqual(["L1"]);
   });
 });
+
+describe("commande soldée : solde annulé par avoir puis refait", () => {
+  const totaux = new Map([["D1", 200_000]]);
+  const acompte = f({ id: "A", montantHtCents: 60_000 });
+  const solde = f({
+    id: "S",
+    statut: "emise",
+    montantHtCents: 140_000,
+    emiseAt: new Date("2026-09-20T00:00:00Z"),
+  });
+  const avoir = (o: Partial<FactureDeCommande> = {}) =>
+    f({ id: "AV", avoirDeId: "S", statut: "emise", montantHtCents: -140_000, ...o });
+  const refait = f({
+    id: "S2",
+    montantHtCents: 140_000,
+    emiseAt: new Date("2026-09-25T00:00:00Z"),
+  });
+
+  it("acompte payé, solde annulé par avoir, refait et payé : UNE commande, clé = solde refait", () => {
+    const r = commandesSoldees([acompte, solde, avoir(), refait], totaux);
+    expect(r).toHaveLength(1);
+    expect(r[0]!.factureCleId).toBe("S2");
+    expect(r[0]!.factureIds).toEqual(["A", "S2"]);
+    expect(r[0]!.totalHtCents).toBe(200_000);
+    expect(r[0]!.baseSignatureCents).toBe(200_000);
+    expect(r[0]!.baseApresAvoirsCents).toBe(200_000);
+  });
+
+  it("acompte seul et solde annulé : devis non atteint, rien", () => {
+    expect(commandesSoldees([acompte, solde, avoir()], totaux)).toEqual([]);
+  });
+
+  it("solde partiellement annulé et impayé : bloque toujours", () => {
+    expect(
+      commandesSoldees([acompte, solde, avoir({ montantHtCents: -40_000 }), refait], totaux),
+    ).toEqual([]);
+  });
+
+  it("avoir en brouillon : le solde bloque toujours", () => {
+    expect(
+      commandesSoldees([acompte, solde, avoir({ statut: "brouillon" }), refait], totaux),
+    ).toEqual([]);
+  });
+
+  it("avoir annulé : le solde bloque toujours", () => {
+    expect(
+      commandesSoldees([acompte, solde, avoir({ statut: "annulee" }), refait], totaux),
+    ).toEqual([]);
+  });
+
+  it("facture sans devis entièrement annulée : aucune commande", () => {
+    expect(commandesSoldees([{ ...solde, devisId: null }, avoir()])).toEqual([]);
+  });
+});
