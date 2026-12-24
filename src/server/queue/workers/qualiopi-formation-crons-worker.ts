@@ -54,7 +54,7 @@ import {
   decideSessionTransitions,
   type SessionCronSnapshot,
 } from "@/server/qualiopi/formations/crons";
-import { factureEteinteParAvoir } from "@/server/qualiopi/financements/facture-vivante";
+import { resteReclamableCents } from "@/server/qualiopi/financements/facture-vivante";
 import { getFinancementValidations } from "@/server/qualiopi/financements/validation-service";
 import { STATUTS_FACTURE_OUVERTE } from "@/server/qualiopi/financements/statuts-facture";
 import { calculerEcheanceFacture } from "@/server/qualiopi/financements/conditions-client";
@@ -1475,10 +1475,8 @@ async function handleFacturesRetard(): Promise<void> {
   for (const f of candidates) {
     // Reste dû NET (revue M3/M4) : TTC + avoirs (négatifs) − encaissements.
     // Créance éteinte (avoir total, trop-perçu) → ni retard, ni relance.
-    const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
-    const avoirsTtc = f.avoirs.reduce((acc, a) => acc + (a.montantTtcCents ?? a.montantHtCents), 0);
-    const netDuCents = (f.montantTtcCents ?? f.montantHtCents) + avoirsTtc - encaisse;
-    if (netDuCents <= 0 || factureEteinteParAvoir(f)) continue;
+    const netDuCents = resteReclamableCents(f);
+    if (netDuCents <= 0) continue;
 
     // ── Réparation de l'échéance manquante ────────────────────────────────
     let echeance = f.echeanceAt;
