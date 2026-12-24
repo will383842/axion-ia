@@ -34,7 +34,9 @@ describe("DecisionDossier : nom absent du registre", () => {
     await u.click(screen.getByRole("button", { name: "Oui, contresigner" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(ALERTE);
-    const envoyer = screen.getByRole("button", { name: "Contresigner et envoyer le contrat" });
+    const envoyer = await screen.findByRole("button", {
+      name: "Contresigner et envoyer le contrat",
+    });
     expect(envoyer).toBeDisabled();
 
     await u.click(
