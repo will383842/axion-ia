@@ -30,7 +30,12 @@
 // commentaire. Le citer littéralement ici ferait rougir ce fichier-ci — c'est
 // arrivé, et c'est exactement le genre de rouge qui use une garde utile.)
 
-import { cleBingRefusee, plafondDeclare, planifierEnvoiBing } from "./bing-wmt-quota";
+import {
+  cleBingRefusee,
+  plafondDeclare,
+  planifierEnvoiBing,
+  type QuotaRestant,
+} from "./bing-wmt-quota";
 import { memoriserDebutQuota } from "./bing-wmt-quota-memoire";
 
 const BING_WMT_API = "https://ssl.bing.com/webmaster/api.svc/json";
@@ -104,6 +109,9 @@ export async function submitUrlsToBingDetaille(
   }
 
   const siteUrl = process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL;
+  // La clé est dans l'adresse appelée : une réponse ou une erreur peut la recopier.
+  const masquer = (t: string): string =>
+    t.split(apiKey).join("[clé]").split(encodeURIComponent(apiKey)).join("[clé]");
   let submitted = 0;
   let failed = 0;
 
@@ -158,7 +166,8 @@ export async function submitUrlsToBingDetaille(
         failed += lot.length;
         // Le corps de Bing porte souvent la cause exacte (quota, site non
         // vérifié, clé invalide) : le journaliser evite un aller-retour.
-        const corps = await res.text().catch(() => "");
+        // Masquer AVANT de tronquer : une clé coupée ne serait plus reconnue.
+        const corps = masquer(await res.text().catch(() => ""));
         echecs.push({ statut: res.status, detail: corps.slice(0, 200) });
         console.warn(
           `[bing-submit] ${context} — HTTP ${res.status} sur ${lot.length} URLs : ${corps.slice(0, 200)}`,
@@ -166,23 +175,27 @@ export async function submitUrlsToBingDetaille(
       }
     } catch (err) {
       failed += lot.length;
-      echecs.push({
-        statut: null,
-        detail: err instanceof Error ? err.message : String(err),
-        erreur: err,
-      });
-      console.warn(`[bing-submit] ${context} — echec reseau sur ${lot.length} URLs :`, err);
+      const detail = masquer(err instanceof Error ? err.message : String(err));
+      echecs.push({ statut: null, detail, erreur: err });
+      console.warn(`[bing-submit] ${context} — echec reseau sur ${lot.length} URLs : ${detail}`);
     }
   }
 
   return { configured: true, submitted, failed, echecs };
 }
 
+/** Quota lu chez Bing avec la clé de l'environnement ; `null` si elle manque ou si la lecture échoue. */
+export async function lireQuotaBing(): Promise<QuotaRestant | "refusee" | null> {
+  const apiKey = process.env["BING_WMT_API_KEY"]?.trim();
+  if (!apiKey) return null;
+  return lireQuotaAvantEnvoi(apiKey, process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL);
+}
+
 /** Quota restant, `"refusee"` si la clé est refusée, `null` si illisible. L'URL (clé) n'est jamais journalisée. */
 async function lireQuotaAvantEnvoi(
   apiKey: string,
   siteUrl: string,
-): Promise<{ dailyQuota: number | null; monthlyQuota: number | null } | "refusee" | null> {
+): Promise<QuotaRestant | "refusee" | null> {
   const url = `${BING_WMT_API}/GetUrlSubmissionQuota?apikey=${encodeURIComponent(apiKey)}&siteUrl=${encodeURIComponent(siteUrl)}`;
   try {
     const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(10_000) });

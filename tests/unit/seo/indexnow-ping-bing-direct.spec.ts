@@ -10,10 +10,11 @@ import { join } from "node:path";
 const lire = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
 
 describe("ping IndexNow post-déploiement", () => {
-  it("passe par signalerAuxMoteurs en mode « toujours » (Bing direct inclus)", () => {
+  it("IndexNow part pour toutes les pages ; Bing direct est traité à part, pages modifiées seulement", () => {
     const s = lire("scripts/indexnow-ping.ts");
     expect(s).toContain("signalerAuxMoteurs(");
-    expect(s).toMatch(/bing:\s*"toujours"/);
+    expect(s).toMatch(/bing:\s*"jamais"/);
+    expect(s).toContain("passageBing(");
     expect(s).not.toMatch(/submitToIndexNow\(/);
   });
   it("sort en code 1 quand aucune porte n'a accepté", () => {
@@ -23,7 +24,7 @@ describe("ping IndexNow post-déploiement", () => {
     const s = lire("scripts/indexnow-ping.ts");
     expect(s).toMatch(/main\(\)\.then\(/);
     expect(s).toMatch(/process\.exit\(process\.exitCode \?\? 0\)/);
-    expect(s).not.toMatch(/^void main\(\);/m);
+    expect(s).not.toMatch(/^\s*void main\(\);/m);
   });
   it("le workflow ne masque plus l'échec par `|| true`", () => {
     const w = lire(".github/workflows/deploy-coolify.yml");

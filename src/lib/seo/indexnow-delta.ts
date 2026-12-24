@@ -30,6 +30,8 @@ export const JOURNAL_MAX = 60;
 export interface UrlSitemap {
   readonly loc: string;
   readonly lastmod?: string | undefined;
+  /** `<priority>` du plan : ordre d'envoi vers l'API Bing (`bing-pages-modifiees.ts`). */
+  readonly priority?: number | undefined;
 }
 
 export interface JournalEnvoi {

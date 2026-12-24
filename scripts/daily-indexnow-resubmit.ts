@@ -40,6 +40,9 @@ import {
   ligneJournal,
   type UrlSitemap,
 } from "../src/lib/seo/indexnow-delta";
+import { STRATEGIC_PATHS } from "../src/lib/seo/indexnow-chemins";
+import { lireTousLesPlans, premieresDates } from "../src/lib/seo/plan-du-site-lecture";
+import { chargerEtatBing, passageBing } from "./bing-etat-fichier";
 
 /** L'endpoint Microsoft (agrégateur) : le premier de la cascade de `src/lib/indexnow.ts`. */
 export const ENDPOINT_MICROSOFT = "https://api.indexnow.org/indexnow";
@@ -85,81 +88,6 @@ const DEFAULT_SITE_URL = "https://axion-ia.com";
 // Fichier d'état (empreintes + quota + journal). Lu s'il existe (cache du runner, si le workflow en
 // restaure un) ; absent, le script retombe sur la fenêtre de 26 h : toujours sans doublon d'un jour à l'autre.
 const FICHIER_ETAT = process.env["INDEXNOW_ETAT_FICHIER"] ?? ".indexnow-etat/etat.json";
-
-type SitemapUrl = UrlSitemap;
-
-/**
- * Parse XML sitemap (urlset or sitemapindex) extract `<loc>` + `<lastmod>`.
- * Naive regex parser — XML sitemaps sont structurellement simples + générés
- * par notre code (pas de cas adversaires). Évite une dep XML.
- */
-function parseSitemap(xml: string): SitemapUrl[] {
-  const urls: SitemapUrl[] = [];
-  const urlBlocks = xml.matchAll(/<url>([\s\S]*?)<\/url>/g);
-  for (const m of urlBlocks) {
-    const block = m[1] ?? "";
-    const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
-    if (!locMatch) continue;
-    const lastmodMatch = block.match(/<lastmod>([^<]+)<\/lastmod>/);
-    urls.push({
-      loc: locMatch[1]!.trim(),
-      ...(lastmodMatch ? { lastmod: lastmodMatch[1]!.trim() } : {}),
-    });
-  }
-  return urls;
-}
-
-/** Parse sitemap-index `<sitemap><loc>` to list sub-sitemap URLs. */
-function parseSitemapIndex(xml: string): string[] {
-  const locs: string[] = [];
-  const sitemapBlocks = xml.matchAll(/<sitemap>([\s\S]*?)<\/sitemap>/g);
-  for (const m of sitemapBlocks) {
-    const block = m[1] ?? "";
-    const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
-    if (locMatch) locs.push(locMatch[1]!.trim());
-  }
-  return locs;
-}
-
-async function fetchText(url: string): Promise<string | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { "User-Agent": "axion-ia-indexnow-resubmit-bot/1.0" },
-    });
-    if (!res.ok) {
-      console.warn(`[daily-indexnow-resubmit] fetch ${url} → ${res.status}`);
-      return null;
-    }
-    return await res.text();
-  } catch (err) {
-    console.warn(
-      `[daily-indexnow-resubmit] fetch ${url} error :`,
-      err instanceof Error ? err.message : err,
-    );
-    return null;
-  }
-}
-
-/** Toutes les URLs des sitemaps, avec leur `lastmod` (le tri « changé ou non » est dans `indexnow-delta`). */
-async function collectSitemapUrls(siteUrl: string): Promise<SitemapUrl[]> {
-  const indexXml = await fetchText(`${siteUrl}/sitemap-index.xml`);
-  if (!indexXml) {
-    console.warn("[daily-indexnow-resubmit] sitemap-index unreachable, abort");
-    return [];
-  }
-  const subSitemaps = parseSitemapIndex(indexXml);
-  if (subSitemaps.length === 0) {
-    console.warn("[daily-indexnow-resubmit] no sub-sitemaps in index, abort");
-    return [];
-  }
-  const toutes = new Map<string, SitemapUrl>();
-  for (const sub of subSitemaps) {
-    const subXml = await fetchText(sub);
-    if (!subXml) continue;
-    for (const u of parseSitemap(subXml)) toutes.set(u.loc, u);
-  }
-  return Array.from(toutes.values());
-}
 
 async function pingBatch(urls: string[], host: string, key: string): Promise<string | null> {
   if (urls.length === 0) return null;
@@ -253,7 +181,41 @@ function chargerEtat() {
   }
 }
 
-async function main(): Promise<void> {
+/**
+ * Donne à l'API Bing directe les pages modifiées, dans ce qui reste du quota du jour (IndexNow répond
+ * 403 côté Microsoft : sans elle, Bing ne reçoit rien). Un échec est signalé, jamais bloquant.
+ */
+async function donnerABing(
+  siteUrl: string,
+  plans: ReadonlyArray<ReadonlyArray<UrlSitemap>>,
+  complet: boolean,
+  maintenant: Date,
+): Promise<void> {
+  const etat = chargerEtatBing();
+  if (!etat) {
+    console.log(
+      "[daily-indexnow-resubmit] pas d'état Bing en cache : seules les pages des 14 derniers jours sont mises en attente.",
+    );
+  }
+  const rapport = await passageBing(
+    {
+      etat,
+      urls: premieresDates(plans),
+      complet,
+      strategiques: STRATEGIC_PATHS.map((p) => `${siteUrl}/fr${p === "/" ? "" : p}`),
+      maintenant,
+      profil: "quotidien",
+    },
+    "daily-indexnow-resubmit",
+  );
+  if (["echec", "cle-refusee", "cle-absente"].includes(rapport.statut)) {
+    console.warn(
+      `::warning title=API Bing directe::aucun envoi accepté (${rapport.statut}), ${rapport.reportees} page(s) gardée(s) en attente`,
+    );
+  }
+}
+
+export async function main(): Promise<void> {
   const key = process.env["INDEXNOW_KEY"];
   const siteUrl = (process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL).replace(/\/$/, "");
 
@@ -268,7 +230,10 @@ async function main(): Promise<void> {
 
   const host = new URL(siteUrl).host;
 
-  const candidates = await collectSitemapUrls(siteUrl);
+  // IndexNow : la dernière date lue gagne (comportement d'origine). Le tri « changé ou non » est dans
+  // `indexnow-delta`.
+  const { plans, complet } = await lireTousLesPlans(siteUrl, "daily-indexnow-resubmit");
+  const candidates = [...new Map(plans.flat().map((u) => [u.loc, u])).values()];
   if (candidates.length === 0) {
     console.log("[daily-indexnow-resubmit] aucune URL lue dans les sitemaps — rien à signaler.");
     return;
@@ -359,6 +324,14 @@ async function main(): Promise<void> {
     } catch {
       // Confort : son échec ne doit rien casser.
     }
+  }
+
+  try {
+    await donnerABing(siteUrl, plans, complet && !retirees.chute, maintenant);
+  } catch (err) {
+    console.warn(
+      `::warning title=API Bing directe::passage interrompu (${err instanceof Error ? err.name : "erreur"})`,
+    );
   }
 }
 
