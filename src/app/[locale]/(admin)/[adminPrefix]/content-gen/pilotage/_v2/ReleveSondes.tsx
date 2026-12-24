@@ -47,8 +47,8 @@ export function RedirectionsEtRendu({ releve }: { readonly releve: ReleveSondesE
         ) : (
           <>
             <p className="admin-meta-block">
-              Relevé du {dateFr(r.releveLe)} : {r.controlees} contrôlées
-              {r.nonLues > 0 ? `, ${r.nonLues} non lues` : ""}
+              Relevé du {dateFr(r.releveLe)} : {r.controlees} contrôlée{r.controlees > 1 ? "s" : ""}
+              {r.nonLues > 0 ? `, ${r.nonLues} non lue${r.nonLues > 1 ? "s" : ""}` : ""}
               {r.totalEcarts > LIGNES_MAX ? `, ${LIGNES_MAX} affichés sur ${r.totalEcarts}` : ""}.
             </p>
             {r.ecarts.length === 0 ? (

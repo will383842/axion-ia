@@ -35,7 +35,7 @@ function colonne(
     cell: (l) => (
       <>
         <strong>{lire(l.actuel)}</strong>
-        <span className="admin-meta-block">
+        <span className="admin-meta-block block">
           7 j avant : {l.reference ? lire(l.reference) : "indisponible"}
         </span>
       </>

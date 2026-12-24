@@ -47,6 +47,8 @@ export interface FeuSante {
   readonly constat: string;
   /** Dernier passage réussi d'une tâche du domaine (ISO), `null` si aucun relevé. */
   readonly derniereReussite: string | null;
+  /** Pied de carte propre au domaine, quand il n'a pas de tâche à dater. */
+  readonly pied?: string;
   /** Onglet où voir le détail. */
   readonly onglet: string;
 }
@@ -220,6 +222,9 @@ export const PART_MOIS_ATTENTION = 0.7;
 
 const dollars = formaterDollars;
 
+/** Pied d'un feu d'argent dont la lecture a réussi, quel que soit son état (il n'a pas de tâche à dater). */
+const PIED_MOIS_LU = "Relevé du mois en cours lu.";
+
 /**
  * Feu « Dépenses de l'équipe » (L8). `null` = table absente ou illisible : « indisponible »,
  * jamais vert. Rouge : dépassement ou plafond atteint. Orange : ≥ 70 % du mois ou une ligne non
@@ -242,11 +247,12 @@ export function construireFeuEquipe(
       derniereReussite: null,
     };
   }
+  const lu = { ...base, pied: PIED_MOIS_LU };
   // Plafond non renseigné : aucune conclusion de dépassement ni de pourcentage.
   const plafondMois = plafondMensuelUsd === null ? null : plafondMensuelUsd * 10000;
   if (journal.depassements.length > 0) {
     return {
-      ...base,
+      ...lu,
       etat: "alerte",
       constat: "Une dépense a dépassé sa réservation : vérifier le détail dans l'onglet Dépenses.",
       derniereReussite: null,
@@ -257,7 +263,7 @@ export function construireFeuEquipe(
   // semaine atteint, une fois le passage soldé : orange (réserve Opus de la relecture du 09/12).
   if (journal.restantMoisUnites === 0) {
     return {
-      ...base,
+      ...lu,
       etat: "alerte",
       constat: "Le plafond du mois de l'équipe est atteint : plus aucune dépense n'est accordée.",
       derniereReussite: null,
@@ -268,7 +274,7 @@ export function construireFeuEquipe(
     (journal.restantJourUnites === 0 || journal.restantSemaineUnites === 0)
   ) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat:
         "Le plafond du jour ou de la semaine de l'équipe est atteint : plus de dépense jusqu'à la prochaine période.",
@@ -280,7 +286,7 @@ export function construireFeuEquipe(
   );
   if (vieilles.length > 0) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat: `${vieilles.length} dépense${vieilles.length > 1 ? "s" : ""} non soldée${vieilles.length > 1 ? "s" : ""} depuis plus de ${HEURES_NON_SOLDEE_SIGNAL} h, comptée${vieilles.length > 1 ? "s" : ""} au maximum.`,
       derniereReussite: null,
@@ -288,14 +294,14 @@ export function construireFeuEquipe(
   }
   if (plafondMois !== null && journal.moisUnites >= plafondMois * PART_MOIS_ATTENTION) {
     return {
-      ...base,
+      ...lu,
       etat: "attention",
       constat: `${dollars(journal.moisUnites)} dépensés ce mois-ci sur ${dollars(plafondMois)} : 70 % du plafond atteint.`,
       derniereReussite: null,
     };
   }
   return {
-    ...base,
+    ...lu,
     etat: "ok",
     constat: journal.aucunPassagePaye
       ? "Aucun passage payé ce mois-ci."
@@ -404,6 +410,14 @@ function construireFeuxDomaines(
       };
     }
 
+    const jourInventaire =
+      d.cle === "ecarts" && inventaire?.ecartsIndexables != null ? inventaire.majLe : null;
+    const pied = jourInventaire
+      ? { pied: `Inventaire du ${jourFr(jourInventaire)}/${jourInventaire.slice(0, 4)}` }
+      : d.cle === "depenses" && !vue.nonVerifie.includes(NON_VERIFIE_DEPENSES)
+        ? { pied: PIED_MOIS_LU }
+        : {};
+
     const pire = lectures.reduce((a, b) => (GRAVITE[b.etat] > GRAVITE[a.etat] ? b : a));
     if (pire.etat === "ok") {
       return {
@@ -412,6 +426,7 @@ function construireFeuxDomaines(
         etat: "ok",
         constat: `${lectures.length} ${pluriel(lectures.length, "contrôle", "contrôles")} à jour.`,
         derniereReussite: derniere,
+        ...pied,
         onglet: d.onglet,
       };
     }
@@ -423,6 +438,7 @@ function construireFeuxDomaines(
       constat:
         autres > 0 ? `${pire.constat} (et ${autres} autre${autres > 1 ? "s" : ""}).` : pire.constat,
       derniereReussite: derniere,
+      ...pied,
       onglet: d.onglet,
     };
   });
