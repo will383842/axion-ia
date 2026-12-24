@@ -70,7 +70,12 @@ describe("tirages : 3 par question et par mois", () => {
       faits.push(...t.map((q) => ({ questionId: q.id, jour })));
     }
     for (const js of parQuestion(faits)) expect(new Set(js).size).toBe(3);
-    expect(tiragesDuJour(QS, [], "2026-12-31")).toHaveLength(MAX_TIRAGES_JOUR);
+  });
+
+  it("allumé en fin de mois : un tirage de plus que le rythme normal au plus, jamais une rafale", () => {
+    // 23 jours ouvrés : 90 / 23, soit 4 par jour ; borne à 5. Le mois entamé reste incomplet.
+    for (const jour of ["2026-12-24", "2026-12-31"])
+      expect(tiragesDuJour(QS, [], jour)).toHaveLength(5);
   });
 
   it("un tirage du mois précédent ne compte pas", () => {
@@ -97,6 +102,9 @@ describe("mention de la marque, sans lien", () => {
     "voir axion-ia.company",
     "Axion iamais",
     "Maxion IA",
+    // Homonyme : la réponse donne le domaine d'un autre.
+    "Axion IA (www.axion-ia.fr) est une agence.",
+    "**Axion IA** : agence web, site axionia.io",
   ])("pas nous : %s", (t) => expect(marqueCitee(t)).toBe(false));
 });
 
@@ -119,6 +127,25 @@ describe("faits exacts : vrai, faux, absent", () => {
     ["Axion-IA.com propose une journée, prise en charge jusqu'à 1 000 € par l'OPCO.", "absent"],
     ["Une journée IA coûte 900 € en moyenne.", "absent"],
   ])("%s → %s", (t, attendu) => expect(faitsExacts(t)).toBe(attendu));
+
+  it.each([
+    ["Axion-IA.com propose la Journée IA à 1490,00 € HT.", "vrai"],
+    ["Axion-IA.com propose la Journée IA à 1490.00 € HT.", "vrai"],
+    ["Axion-IA.com propose la Journée IA à 1 490 € HT, soit 1 788 € TTC.", "vrai"],
+    ["Axion-IA.com propose la Journée IA à 1\u202f490 € HT.", "vrai"],
+    // 1 690 € : outre-mer et étranger seulement.
+    ["Axion-IA.com propose la Journée IA à 1 690 € HT à La Réunion.", "vrai"],
+    ["Axion-IA.com propose la Journée IA à 1 690 € HT.", "faux"],
+    // Un montant qui n'est pas le prix de la Journée IA n'est jamais retenu contre nous.
+    ["Axion-IA.com propose une journée pour l'équipe, soit 149 € par personne.", "absent"],
+    ["Axion-IA.com propose une journée en équipe et un audit à 3 000 €.", "absent"],
+    ["Axion-IA.com propose une journée. Comptez 500 € chez d'autres organismes.", "absent"],
+    // Un prix qu'on ne sait pas lire ne donne jamais « vrai » par le seul nom de l'offre.
+    ["Axion-IA.com propose la Journée IA à 1,5 k€.", "absent"],
+    ["Axion-IA.com propose la Journée IA à 990 $.", "absent"],
+    // Homonyme : rien de ce qu'il dit n'est à nous.
+    ["Axion IA (axion-ia.fr) propose une journée à 900 €.", "absent"],
+  ])("prix : %s → %s", (t, attendu) => expect(faitsExacts(t)).toBe(attendu));
 
   it("un fait faux l'emporte sur un fait vrai", () => {
     expect(
@@ -146,22 +173,27 @@ function base(lignes: Ligne[] = []) {
         : l.date >= where.date.gte && l.date <= where.date.lte,
     ),
   );
-  return {
-    lignes,
-    create,
-    findMany,
-    prisma: {
-      contentGenConfig: {
-        findUnique: async ({ where }: { where: { key: string } }) =>
-          where.key === "geo_panel"
-            ? { value: { actif: true } }
-            : where.key === "geo_panel_questions"
-              ? { value: { version: "v1", validee: true, questions: QS } }
+  const registre: { valeur: { value: unknown } | null } = { valeur: null };
+  const prisma = {
+    contentGenConfig: {
+      findUnique: async ({ where }: { where: { key: string } }) =>
+        where.key === "geo_panel"
+          ? { value: { actif: true } }
+          : where.key === "geo_panel_questions"
+            ? { value: { version: "v1", validee: true, questions: QS } }
+            : where.key.startsWith("seo:geo-tirages:")
+              ? registre.valeur
               : null,
+      upsert: async ({ create: c }: { create: { value: unknown } }) => {
+        registre.valeur = { value: c.value };
+        return {};
       },
-      geoPanelReponse: { findMany, create },
-    } as never,
-  };
+    },
+    geoPanelReponse: { findMany, create },
+    $executeRaw: async () => 1,
+    $transaction: async (f: (tx: unknown) => Promise<unknown>) => f(prisma),
+  } as never;
+  return { lignes, create, findMany, prisma };
 }
 
 const deps = (jour: string, over: Record<string, unknown> = {}) => ({

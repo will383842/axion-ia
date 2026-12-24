@@ -11,23 +11,34 @@ export type FaitsExacts = "vrai" | "faux" | "absent";
 const MARQUE =
   /(?<![\p{L}\p{N}-])axion[-\u2010\u2011\u2013\s]?ia(?![\p{L}\p{N}-])(?!\.(?!com(?![\p{L}\p{N}-]))[a-z]{2,})(?!\.com\.[a-z]{2,})/iu;
 
+/** Notre nom sous le domaine d'un autre (axion-ia.fr, axionia.io) : une entreprise homonyme. */
+const DOMAINE_HOMONYME =
+  /(?<![\p{L}\p{N}-])axion-?ia\.(?:(?!com(?![\p{L}\p{N}-]))[a-z]{2,}|com\.[a-z]{2,})/iu;
+const NOTRE_DOMAINE = /(?<![\p{L}\p{N}-])axion-ia\.com(?![\p{L}\p{N}-]|\.[a-z]{2,})/iu;
+
+const homonyme = (texte: string): boolean =>
+  DOMAINE_HOMONYME.test(texte) && !NOTRE_DOMAINE.test(texte);
+
 export function marqueCitee(texte: string): boolean {
-  return MARQUE.test(texte);
+  return MARQUE.test(texte) && !homonyme(texte);
 }
 
 /** Phrase qui continue la précédente (« Elle coûte… ») : elle parle encore de nous. */
 const SUITE = /^(elle|il|son|sa|ce|cette|le prix|prix|le tarif|tarif|co[uû]t|comptez)(?![\p{L}])/iu;
-/** Un montant de financement n'est pas notre prix. */
-const FINANCEMENT = /opco|financ|prise? en charge|rembours|subvention/i;
+/** Montant qui n'est pas le prix de la Journée IA (financement, part par personne, autre offre, autre prestataire) : jamais « faux ». */
+const AUTRE_MONTANT =
+  /opco|financ|prise? en charge|rembours|subvention|(?:par|\/)\s?(?:personne|participant|salari|t[êe]te)|audit|formation|automatis|accompagnement|autres?\s|concurren|en moyenne|march[ée]/i;
 const MONTANT =
-  /(\d{1,3}(?:[\s.,]\d{3})+|\d+)(?:,\d{1,2})?\s*(?:€|euros?(?![\p{L}])|EUR(?![\p{L}]))/giu;
+  /(\d{1,3}(?:[\s.,]\d{3})+|\d+)(?:[.,]\d{1,2})?\s*(?:€|euros?(?![\p{L}])|EUR(?![\p{L}]))/giu;
 
-/** Prix justes de la Journée IA, hors taxe et TTC (taux normal). */
-const PRIX_JUSTES: ReadonlySet<number> = new Set(
-  [JOURNEE_IA_TIER.priceFlat, PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT]
-    .filter((p): p is number => typeof p === "number")
-    .flatMap((p) => [p, Math.round(p * 1.2)]),
-);
+/** Hors taxe et TTC (taux normal). */
+const htEtTtc = (ht: number | null | undefined): number[] =>
+  typeof ht === "number" ? [ht, Math.round(ht * 1.2)] : [];
+const PRIX: ReadonlySet<number> = new Set(htEtTtc(JOURNEE_IA_TIER.priceFlat));
+/** Juste seulement si la phrase parle d'outre-mer ou de l'étranger. */
+const PRIX_LOINTAIN: ReadonlySet<number> = new Set(htEtTtc(PRIX_JOURNEE_IA_OUTRE_MER_ETRANGER_HT));
+const LOINTAIN =
+  /outre-?\s?mer|drom|dom-tom|[ée]tranger|r[ée]union|guadeloupe|martinique|guyane|mayotte|cal[ée]donie|polyn[ée]sie/i;
 
 const chiffres = (s: string): string => s.replace(/\D/g, "");
 
@@ -36,6 +47,7 @@ const chiffres = (s: string): string => s.replace(/\D/g, "");
  * le SIREN, le nom de l'offre. Un seul faux suffit à rendre « faux » ; aucun fait : « absent ».
  */
 export function faitsExacts(texte: string): FaitsExacts {
+  if (homonyme(texte)) return "absent";
   let vrai = false;
   let faux = false;
   let journee = false;
@@ -46,7 +58,9 @@ export function faitsExacts(texte: string): FaitsExacts {
     aNous = nommee || (aNous && SUITE.test(phrase));
     if (!aNous) continue;
     journee = /journ[ée]e/i.test(phrase) || (journee && !nommee);
-    if (/journ[ée]e\s+IA(?![\p{L}\p{N}])/iu.test(phrase)) vrai = true;
+    // Le nom de l'offre, seulement sans montant : un prix illisible (« 1,5 k€ ») ne devient pas « vrai ».
+    if (/journ[ée]e\s+IA(?![\p{L}\p{N}])/iu.test(phrase) && !/[€$]|euros?/i.test(phrase))
+      vrai = true;
 
     const siren = /siren\D{0,15}(\d{3}\s?\d{3}\s?\d{3})(?!\d)/i.exec(phrase)?.[1];
     if (siren) {
@@ -54,10 +68,11 @@ export function faitsExacts(texte: string): FaitsExacts {
       else faux = true;
     }
 
-    if (journee && !FINANCEMENT.test(phrase)) {
+    if (journee) {
       const montants = [...phrase.matchAll(MONTANT)].map((m) => Number(chiffres(m[1]!)));
-      if (montants.some((m) => PRIX_JUSTES.has(m))) vrai = true;
-      else if (montants.length > 0) faux = true;
+      const juste = (m: number) => PRIX.has(m) || (LOINTAIN.test(phrase) && PRIX_LOINTAIN.has(m));
+      if (montants.some(juste)) vrai = true;
+      else if (montants.length > 0 && !AUTRE_MONTANT.test(phrase)) faux = true;
     }
   }
   return faux ? "faux" : vrai ? "vrai" : "absent";

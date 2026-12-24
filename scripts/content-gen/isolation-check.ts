@@ -766,6 +766,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Pilotage SEO : clients Search Console et Bing, fournisseurs Claude avec leur registre de dépense, sources d'opportunités et plan 365, réutilisés plutôt que recopiés.
   "src/server/seo-pilotage/lecture-unique/__tests__/geo-concurrents.spec.ts",
   "src/server/seo-pilotage/lecture-unique/geo-concurrents.ts",
+  "src/server/seo-pilotage/lecture-unique/ia-bing.ts",
   "src/server/seo-pilotage/actions/__tests__/proposer-reel-rotation.spec.ts",
   "src/server/seo-pilotage/actions/__tests__/proposer-reel.spec.ts",
   "src/server/seo-pilotage/actions/__tests__/proposer-tache.spec.ts",

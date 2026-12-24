@@ -1,14 +1,14 @@
 /**
  * Panel IA v2 (P-ia-5) : 3 tirages par question et par mois, sur des jours différents. Pur.
  *
- * Le tirage du jour se déduit des lignes déjà écrites dans le mois : un jour perdu (plafond atteint,
- * panne) est donc rattrapé sur les jours ouvrés restants, sans registre à part. Il ne dépend que des
+ * Le tirage du jour se déduit des tirages déjà partis dans le mois (`registre-tirages.ts`) : un jour
+ * perdu (plafond atteint) est rattrapé sur les jours ouvrés restants. Il ne dépend que des
  * jours PRÉCÉDENTS : une relance le même jour retombe sur la même liste.
  */
 import type { QuestionPanel } from "./panel-questions";
 
 export const TIRAGES_PAR_MOIS = 3;
-/** Borne d'un jour par moteur, rattrapage compris (rythme normal : 3 à 5). Au-delà, le mois reste incomplet. */
+/** Borne absolue d'un jour par moteur ; `borneDuJour` est plus basse (5 ou 6 pour 30 questions). */
 export const MAX_TIRAGES_JOUR = 8;
 
 export interface TirageFait {
@@ -33,6 +33,15 @@ export function joursOuvresRestants(jour: string): number {
   return n;
 }
 
+/**
+ * Rattrapage borné à un tirage de plus que le rythme d'un mois entier : allumé en fin de mois, le panel
+ * ne vide pas en quelques jours le sous-plafond partagé du pilotage. Le mois entamé reste incomplet.
+ */
+export function borneDuJour(nbQuestions: number, jour: string): number {
+  const ouvres = joursOuvresRestants(`${jour.slice(0, 7)}-01`);
+  return Math.min(Math.ceil((TIRAGES_PAR_MOIS * nbQuestions) / ouvres) + 1, MAX_TIRAGES_JOUR);
+}
+
 /** Questions à poser ce jour à UN moteur, d'après ses tirages `faits`. */
 export function tiragesDuJour(
   questions: ReadonlyArray<QuestionPanel>,
@@ -49,7 +58,10 @@ export function tiragesDuJour(
     }))
     .filter((x) => x.n < TIRAGES_PAR_MOIS);
   const aTirer = restantes.reduce((s, x) => s + TIRAGES_PAR_MOIS - x.n, 0);
-  const quota = Math.min(Math.ceil(aTirer / joursOuvresRestants(jour)), MAX_TIRAGES_JOUR);
+  const quota = Math.min(
+    Math.ceil(aTirer / joursOuvresRestants(jour)),
+    borneDuJour(questions.length, jour),
+  );
   // Les moins tirées d'abord (tri stable) : les trois tirages s'étalent sur le mois.
   return restantes
     .sort((a, b) => a.n - b.n)

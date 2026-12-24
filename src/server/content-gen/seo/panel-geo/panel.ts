@@ -13,7 +13,8 @@
  * arrête la passe. Le coût réel solde la réservation. Aucun appel réseau dans les tests (injection).
  *
  * V2 (P-ia-5), derrière `PANEL_GEO_V2_ENABLED` : 3 tirages par question, par moteur et par mois
- * (`tirages.ts`), et deux mesures tirées du texte en mémoire (`mention.ts`). Porte de coût inchangée.
+ * (`tirages.ts`), inscrits AVANT l'appel (`registre-tirages.ts`), et deux mesures tirées du texte en
+ * mémoire (`mention.ts`). Porte de coût inchangée.
  */
 import type { PrismaClient } from "../../../../../prisma/generated/client";
 import {
@@ -34,6 +35,7 @@ import { garderReponse, lireConfig } from "./stockage-concurrents";
 import { faitsExacts, marqueCitee } from "./mention";
 import { moteursExternes, type MoteurExterne } from "./moteurs";
 import { listeValidee, type QuestionPanel } from "./panel-questions";
+import { lireTiragesDuMois, prendreTirage, type TirageParti } from "./registre-tirages";
 import { panelGeoV2Actif, tiragesDuJour } from "./tirages";
 
 export const CLE_CONFIG_PANEL = "geo_panel";
@@ -312,7 +314,30 @@ export type IssuePanelGeo =
       readonly indisponibles: ReadonlyArray<string>;
     };
 
-type PrismaPanel = Pick<PrismaClient, "contentGenConfig" | "geoPanelReponse">;
+type PrismaPanel = Pick<PrismaClient, "contentGenConfig" | "geoPanelReponse" | "$transaction">;
+
+/** V2 : un autre passage a pris ce tirage, ou la question a ses trois tirages du mois. Aucun appel parti. */
+class TirageDejaPris extends Error {}
+
+/** Porte de coût, PUIS inscription du tirage, PUIS appel. Sans inscription, la réservation est rendue. */
+function avecRegistre(deps: DepsPanel, prisma: PrismaPanel, t: TirageParti): DepsPanel {
+  const reserver = deps.reserver ?? assertPlafondsClaude;
+  const solder = deps.solder ?? solderReservation;
+  return {
+    ...deps,
+    reserver: async (...args) => {
+      const accord = await reserver(...args);
+      let pris = false;
+      try {
+        pris = await prendreTirage(prisma, t);
+      } finally {
+        if (!pris) await solder(accord.reservation.id, 0, { input: 0, output: 0 });
+      }
+      if (!pris) throw new TirageDejaPris();
+      return accord;
+    },
+  };
+}
 
 const enJourParis = (d: Date): string =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(d);
@@ -346,12 +371,12 @@ export async function tachePanelGeo(
   const indisponibles = deps.moteursIndisponibles ?? externes.indisponibles;
   const moteurs: ReadonlyArray<{
     readonly id: string;
-    readonly poser: (q: QuestionPanel, p: JobPorteur) => Promise<ReponsePanel>;
+    readonly poser: (q: QuestionPanel, p: JobPorteur, d: DepsPanel) => Promise<ReponsePanel>;
   }> = [
-    { id: MOTEUR_PANEL, poser: (q, p) => poserQuestion(q, p, deps) },
+    { id: MOTEUR_PANEL, poser: poserQuestion },
     ...externes.actifs.map((m) => ({
       id: m.id,
-      poser: (q: QuestionPanel, p: JobPorteur) => poserQuestionExterne(m, q, p, deps),
+      poser: (q: QuestionPanel, p: JobPorteur, d: DepsPanel) => poserQuestionExterne(m, q, p, d),
     })),
   ];
 
@@ -360,21 +385,23 @@ export async function tachePanelGeo(
 
   const v2 = panelGeoV2Actif();
   const date = new Date(`${jour}T00:00:00Z`);
-  const existantes = await prisma.geoPanelReponse.findMany({
-    where: {
-      date: v2 ? { gte: new Date(`${jour.slice(0, 7)}-01T00:00:00Z`), lte: date } : date,
-      version: liste.version,
-      moteur: { in: moteurs.map((m) => m.id) },
-    },
-    select: { questionId: true, moteur: true, date: true },
-  });
-  const duMois = (id: string) =>
-    existantes
-      .filter((e) => e.moteur === id)
-      .map((e) => ({
-        questionId: e.questionId,
-        jour: v2 ? e.date.toISOString().slice(0, 10) : jour,
-      }));
+  let existantes: ReadonlyArray<TirageParti>;
+  if (v2) {
+    try {
+      existantes = await lireTiragesDuMois(prisma, jour);
+    } catch (err) {
+      // Worker en avance sur la migration : l'écriture échouerait APRÈS l'appel payé. Rien ne part.
+      if ((err as { code?: unknown })?.code === "P2022") return saute("colonnes_v2_absentes", true);
+      throw err;
+    }
+  } else {
+    const lignes = await prisma.geoPanelReponse.findMany({
+      where: { date, version: liste.version, moteur: { in: moteurs.map((m) => m.id) } },
+      select: { questionId: true, moteur: true },
+    });
+    existantes = lignes.map((l) => ({ ...l, jour }));
+  }
+  const duMois = (id: string) => existantes.filter((e) => e.moteur === id);
   const faitesPar = (id: string) =>
     new Set(
       duMois(id)
@@ -415,7 +442,11 @@ export async function tachePanelGeo(
   for (const { moteur, restantes } of aFaire) {
     for (const q of restantes) {
       try {
-        const r = await moteur.poser(q, porteur);
+        const r = await moteur.poser(
+          q,
+          porteur,
+          v2 ? avecRegistre(deps, prisma, { questionId: q.id, moteur: moteur.id, jour }) : deps,
+        );
         await prisma.geoPanelReponse.create({
           data: {
             date,
@@ -465,6 +496,7 @@ export async function tachePanelGeo(
             indisponibles,
           };
         }
+        if (err instanceof TirageDejaPris) continue;
         // Une panne n'arrête que CE moteur : les autres continuent.
         arret ??= "appel_en_echec";
         break;
