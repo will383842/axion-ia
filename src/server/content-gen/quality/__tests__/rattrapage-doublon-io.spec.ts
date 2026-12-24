@@ -44,12 +44,12 @@ describe("rejouerDoublonSujet", () => {
     expect(await rejouerDoublonSujet(entree)).toBeNull();
     expect(h.chercher).toHaveBeenCalledWith({
       titre: "Budget IA",
-      motCle: "budget ia",
       jobId: "j1",
       jobCreeLe: creeLe,
       horsBlog: "signaler",
       surPanne: "lever",
     });
+    expect(h.chercher.mock.calls[0]![0]).not.toHaveProperty("motCle");
   });
   it("doublon : rend son détail", async () => {
     h.chercher.mockResolvedValue({ detail: "titre proche" });
@@ -116,7 +116,7 @@ describe("alerterComparaisonSensEnPanne", () => {
     ]);
     const texte = m.envoyer.mock.calls[0]![0];
     expect(texte).toContain("Comparaison par le sens en panne");
-    expect(texte).toContain("titres et mots-clés seulement");
+    expect(texte).toContain("par leurs titres seulement");
     expect(texte).toContain("réparer la comparaison par le sens");
   });
   it("envoi raté ou qui lève : marqueur libéré ; panne Redis : ne lève pas", async () => {
