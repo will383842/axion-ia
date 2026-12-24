@@ -64,6 +64,23 @@ describe.each(["facture-envoi", "convention-envoi"])("%s", (template) => {
   });
 });
 
+it.each([true, false])("règle « toutes natures + automatique », droit = %s", (peut) => {
+  render(
+    <DroitsPiecesEmails peutOuvrirPdf={peut}>
+      <EmailAutomationSettings
+        reglages={[]}
+        clients={[]}
+        templates={["facture-envoi"]}
+        definirAction={async () => ({ data: { id: "r" } })}
+        supprimerAction={async () => ({ data: { id: "r" } })}
+      />
+    </DroitsPiecesEmails>,
+  );
+  expect(bouton("Enregistrer la règle").disabled).toBe(false);
+  fireEvent.change(screen.getByLabelText("Mode"), { target: { value: "auto" } });
+  expect(bouton("Enregistrer la règle").disabled).toBe(!peut);
+});
+
 it("un autre gabarit reste libre", () => {
   carte("relance-devis-client", false);
   expect(bouton("Refuser").disabled).toBe(false);

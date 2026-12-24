@@ -110,15 +110,15 @@ describe("B3-S1 — accès aux échanges pour un e-mail de devis", () => {
     });
   }
 
-  it.each([
-    ["convention-envoi", { signatureUrl: LIEN }],
-    ["contact-confirmed", {}],
-  ])("%s garde la règle actuelle (rôle qui écrit)", async (t, p) => {
-    h.role.v = "editor";
-    h.findUnique.mockResolvedValue(ligne(t, p));
-    const r = await approuverEmailAction({ id: ID });
-    expect(r).toEqual({ data: { id: ID, envoye: true } });
-  });
+  it.each([["contact-confirmed", {}]])(
+    "%s garde la règle actuelle (rôle qui écrit)",
+    async (t, p) => {
+      h.role.v = "editor";
+      h.findUnique.mockResolvedValue(ligne(t, p));
+      const r = await approuverEmailAction({ id: ID });
+      expect(r).toEqual({ data: { id: ID, envoye: true } });
+    },
+  );
 });
 
 describe("I2-3 — e-mail de suivi d'un rendez-vous (texte tiré du compte rendu)", () => {
