@@ -7,6 +7,7 @@
  * `FACTURATION_HUB_ENABLED`. Monte `PlansRecurrentsPanel`.
  */
 
+import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -66,6 +67,7 @@ export default async function QualiopiPlansRecurrentsPage({ params }: PageProps)
             statut: true,
             montantTtcCents: true,
             montantHtCents: true,
+            montantTvaCents: true,
           },
           orderBy: { createdAt: "desc" },
         },
@@ -90,7 +92,7 @@ export default async function QualiopiPlansRecurrentsPage({ params }: PageProps)
       .map((f) => ({
         id: f.id,
         numero: f.numero,
-        montantTtcCents: f.montantTtcCents ?? f.montantHtCents,
+        montantTtcCents: ttcCents(f),
       })),
   }));
 

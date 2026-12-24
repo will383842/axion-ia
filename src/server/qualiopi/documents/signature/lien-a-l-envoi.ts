@@ -48,10 +48,11 @@ import {
   versionRemplaceeBloqueEmission,
   VersionRemplaceeSigneeEntreTempsError,
 } from "@/server/qualiopi/devis/version-remplacee";
+import { CLE_MARQUEUR } from "./cle-marqueur";
 import { empreinteJeton, jetonDuLienSignature, rendreLienPrecedent } from "./lien-precedent";
 import { creerTokenDocument, revoquerJetonPrecis, TokenDocumentError } from "./token-document";
 
-export const CLE_MARQUEUR = "lienSignatureALEnvoi" as const;
+export { CLE_MARQUEUR };
 /** Gabarit du courriel d'envoi ET de renvoi d'un devis (même nom que `sendDevisAction`). */
 const GABARIT_DEVIS_ENVOI = "devis-envoi";
 /** Gabarit de la relance d'un devis (B3) : même voie « devis-renvoi », même verrou, mêmes gardes. */

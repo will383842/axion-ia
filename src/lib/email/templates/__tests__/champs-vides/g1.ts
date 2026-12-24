@@ -11,9 +11,4 @@
  * deux langues (fr et en) sauf mention contraire. Toute PR qui corrige un gabarit listé retire sa ligne
  * de ce fichier.
  */
-export const CHAMPS_VIDES_G1: readonly string[] = [
-  "audit-confirmed|vide|undefined", // champ : submissionId (Référence)
-  "implementation-confirmed|vide|undefined", // champ : submissionId (Référence)
-  "contact-confirmed|vide|undefined", // champ : submissionId (Référence)
-  "quote-request-received|vide|undefined", // champ : submissionId (Référence)
-];
+export const CHAMPS_VIDES_G1: readonly string[] = [];

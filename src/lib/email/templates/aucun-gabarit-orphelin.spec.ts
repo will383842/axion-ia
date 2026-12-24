@@ -170,6 +170,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation
       // envoyée ; le nom est un filtre de lecture, pas un envoi.
       "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
+      // Droit de lecture du corps d'un e-mail : NOMME le gabarit pour le classer, sans l'envoyer.
+      "src/server/email/droit-corps-email.ts": ["apporteur-invitation-relance"],
       "src/server/email/verdict-envoi.ts": [
         "apporteur-invitation-relance",
         "apporteur-page-invitation",

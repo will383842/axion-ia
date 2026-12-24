@@ -270,6 +270,12 @@ describe("variante validée à part, relue au départ (V1-D-3)", () => {
     await processeur()(job(F30, { payload: { etape: 1 } }));
     expect(d.sendEmail).toHaveBeenCalledTimes(1);
   });
+  it("L8-5 : l'annonce d'indemnité approuvée mais variante non validée ne part pas", async () => {
+    valides(F30, VARIANTE);
+    await processeur()(job(F30, { payload: { etape: 4 } }));
+    expect(d.sendEmail).not.toHaveBeenCalled();
+    expect(d.annuler).toHaveBeenCalledWith("job-f", expect.stringMatching(/variante.*non validé/));
+  });
   it("chaque variante validée à part a son lecteur au départ", () => {
     for (const g of Object.keys(VARIANTES_VALIDEES_A_PART)) {
       expect(RELECTURES_AU_DEPART.has(g)).toBe(true);

@@ -495,7 +495,7 @@ export default async function Home({ params }: HomeProps) {
               className={`${styles.photo} bg-sand relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-3xl lg:aspect-[4/5]`}
             >
               <Image
-                src="/illustrations/home-founder-william.avif"
+                src="/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif"
                 alt={williams.altPortrait}
                 fill
                 sizes="(min-width: 1024px) 440px, (min-width: 640px) 448px, 90vw"

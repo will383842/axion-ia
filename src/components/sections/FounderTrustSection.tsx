@@ -77,9 +77,9 @@ export async function FounderTrustSection({ isFr }: FounderTrustSectionProps) {
               <div className="w-full max-w-xs">
                 <Illustration
                   slot="HOME-04-founder"
-                  src="/illustrations/home-founder-william.avif"
+                  src="/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif"
                   aspectRatio="4:5"
-                  filenameTarget="public/illustrations/home-founder-william.avif"
+                  filenameTarget="public/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif"
                   caption={`${FOUNDER.displayName} — ${isFr ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn}`}
                   alt={t("founderPhotoAlt")}
                 />

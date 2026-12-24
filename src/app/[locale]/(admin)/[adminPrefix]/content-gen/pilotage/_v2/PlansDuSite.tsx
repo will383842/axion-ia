@@ -11,6 +11,9 @@ const PALIERS: Record<LignePlan["palier"], string> = {
   urgent: "Plus de 80 %",
 };
 
+const dateFr = (jour: string): string =>
+  `${jour.slice(8, 10)}/${jour.slice(5, 7)}/${jour.slice(0, 4)}`;
+
 const COLONNES: AdminTableColumn<LignePlan>[] = [
   { key: "p", header: "Plan", cell: (l) => l.chemin },
   {
@@ -20,7 +23,7 @@ const COLONNES: AdminTableColumn<LignePlan>[] = [
     cell: (l) => (l.part === null ? "indisponible" : `${Math.round(l.part * 100)} %`),
   },
   { key: "s", header: "Palier", cell: (l) => (l.part === null ? "—" : PALIERS[l.palier]) },
-  { key: "d", header: "80 % vers le", cell: (l) => l.date80 ?? "—" },
+  { key: "d", header: "80 % vers le", cell: (l) => (l.date80 ? dateFr(l.date80) : "—") },
   { key: "c", header: "Constats", cell: (l) => l.constats.join(" ; ") || "aucun" },
 ];
 
@@ -43,7 +46,9 @@ export function PlansDuSite({
         </p>
       ) : (
         <>
-          <p className="admin-meta-block">Dernier relevé : {vue.leJour ?? "indisponible"}.</p>
+          <p className="admin-meta-block">
+            Dernier relevé : {vue.leJour ? dateFr(vue.leJour) : "indisponible"}.
+          </p>
           <AdminTable
             columns={COLONNES}
             rows={[...vue.lignes]}

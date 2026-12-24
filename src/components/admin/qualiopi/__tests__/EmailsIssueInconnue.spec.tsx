@@ -64,6 +64,17 @@ describe("E-mails d'issue inconnue", () => {
     expect(h.action).toHaveBeenCalledWith({ id: "l1", verdict: "non_parti" });
   });
 
+  it("convention sans le droit sur le PDF : boutons désactivés, avec la phrase", async () => {
+    h.lister.mockResolvedValue({
+      lignes: [{ ...LIGNE, template: "convention-envoi" }],
+      fileInjoignable: false,
+    });
+    render(<>{await EmailsIssueInconnue({ adminPrefix: "prefixe" })}</>);
+    expect(bouton("Vérifié : parti").disabled).toBe(true);
+    expect(bouton("Vérifié : non parti").disabled).toBe(true);
+    expect(screen.getByText(/comme l'ouverture de son PDF/)).toBeTruthy();
+  });
+
   it("file muette : boutons désactivés, avec la raison", async () => {
     await rendre(true);
     expect(bouton("Vérifié : parti").disabled).toBe(true);

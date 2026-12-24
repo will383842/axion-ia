@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { ALT_SECTEUR_FR } from "@/content/secteurs/alt-secteurs";
 import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 import { FORMATION_CARD_PHOTOS } from "@/content/formations/catalog-v2-photos";
@@ -90,13 +91,43 @@ describe("V8 · alt des images du manifeste", () => {
     }
   });
 
-  it("une image = un alt sur toutes les pages", () => {
+  // Une image = un alt sur toutes les pages. Seule exception : le portrait du fondateur
+  // (`WILLIAMS_PHOTO`), qui a droit à un alt PAR PAGE. Il est au plan de plusieurs pages sous une
+  // seule adresse, et `formations-listing-titres-et-alts-fondateur.spec.ts` exige que ses textes
+  // soient tous différents. Deux alts sur la MÊME page restent refusés, même pour lui.
+  const imagesAPlusieursAlts = (
+    images: ReadonlyArray<{ path: string; src: string; alt: string }>,
+  ) => {
     const parImage = new Map<string, Set<string>>();
-    for (const r of rendues) {
+    for (const r of images) {
       const stem = r.src.replace(/\.(avif|png|webp)$/, "");
-      parImage.set(stem, (parImage.get(stem) ?? new Set()).add(r.alt));
+      const cle = r.src === WILLIAMS_PHOTO ? `${stem} sur ${r.path}` : stem;
+      parImage.set(cle, (parImage.get(cle) ?? new Set()).add(r.alt));
     }
-    for (const [stem, alts] of parImage) expect(alts.size, stem).toBe(1);
+    return [...parImage].filter(([, alts]) => alts.size > 1).map(([cle]) => cle);
+  };
+
+  it("une image = un alt sur toutes les pages (portrait du fondateur : un alt par page)", () => {
+    expect(imagesAPlusieursAlts(rendues)).toEqual([]);
+  });
+
+  it("toute autre image à deux alts reste refusée", () => {
+    const deuxPages = (src: string) => [
+      { path: "/a", src, alt: "Premier texte" },
+      { path: "/b", src, alt: "Second texte" },
+    ];
+    const autres = [...new Set(rendues.map((r) => r.src))].filter((s) => s !== WILLIAMS_PHOTO);
+    expect(autres.length).toBeGreaterThan(10);
+    for (const src of autres) expect(imagesAPlusieursAlts(deuxPages(src)), src).toHaveLength(1);
+    // L'exception vaut pour l'adresse exacte du portrait, pas pour l'ancienne ni pour une voisine.
+    for (const src of [
+      "/illustrations/home-founder-william.avif",
+      WILLIAMS_PHOTO.replace(/\.avif$/, ".webp"),
+    ])
+      expect(imagesAPlusieursAlts(deuxPages(src)), src).toHaveLength(1);
+    expect(imagesAPlusieursAlts(deuxPages(WILLIAMS_PHOTO))).toEqual([]);
+    const memePage = deuxPages(WILLIAMS_PHOTO).map((r) => ({ ...r, path: "/a" }));
+    expect(imagesAPlusieursAlts(memePage)).toHaveLength(1);
   });
 
   it("les 10 photos de secteurs : alt unique, sans mot interdit", () => {

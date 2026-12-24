@@ -5,7 +5,7 @@
  * refus et les réglages d'envoi.
  * Module pur.
  */
-import { CLE_MARQUEUR } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
+import { CLE_MARQUEUR } from "@/server/qualiopi/documents/signature/cle-marqueur";
 
 /** Devis, montants ou pièce du client : gardés. */
 export const GABARITS_EMAIL_DEVIS: readonly string[] = [

@@ -25,6 +25,7 @@ import {
   chargerEnrichisInspection,
   chargerDecisionsSeo,
   chargerIaBing,
+  chargerClarity,
   chargerProspectsObjectifs,
   chargerRequeteProspect,
   chargerOpportunitesValeur,
@@ -295,6 +296,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
           adresseOutil: env.NEXT_PUBLIC_PLAUSIBLE_API_URL ?? "https://plausible.axion-ia.com",
         }
       : undefined;
+  const clarity = ouvert === "prospects" ? await chargerClarity().catch(() => null) : undefined;
   // C7c : les demandes de contact sont des données de personnes : administrateurs seulement.
   const prospectsAutorise = acces.role === "super_admin" || acces.role === "admin";
   const prospects =
@@ -329,6 +331,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       verifications={verifications}
       journalControles={journalControles}
       audience={audience}
+      clarity={clarity}
       prospects={prospects}
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}

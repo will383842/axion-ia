@@ -1325,7 +1325,7 @@ function UnifiedContactFormBody({
           onClick={() => setAdvancedOpen((v) => !v)}
           aria-expanded={advancedOpen}
           aria-controls="unified-advanced"
-          className="group text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex items-center gap-2 rounded text-[13.5px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="group text-fg-soft hover:text-terracotta-deep focus-visible:ring-terracotta -my-2 inline-flex min-h-11 items-center gap-2 rounded text-[13.5px] font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <ChevronDown
             aria-hidden="true"

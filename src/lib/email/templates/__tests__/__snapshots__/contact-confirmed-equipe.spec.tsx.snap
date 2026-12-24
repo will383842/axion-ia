@@ -1,24 +1,22 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`contact-confirmed [E2] > sans \`equipe\` : texte actuel inchangé (instantané) 1`] = `
+exports[`contact-confirmed [E2] > sans \`equipe\` : accusé de la variante « général » (instantané) 1`] = `
 " 
 
 https://axion-ia.com
 
 Nous transformons votre entreprise. L’IA est le moyen.
 
+Demande
 
-MESSAGE BIEN REÇU
 
-Bonjour Monsieur Martin,
+VOTRE DEMANDE EST BIEN REÇUE
 
-Votre message est bien arrivé. Nous revenons vers vous.
+Bonjour Monsieur Martin, nous avons bien reçu votre demande.
 
-Référence : 11111111-1111-4111-8111-111111111111
+Elle est lue par notre équipe, et nous revenons vers vous.
 
 Si vous ne voyez pas notre réponse, vérifiez vos indésirables.
-
-Pour les sujets urgents (intervention sous 7 jours), réservez directement un appel avec nous.
 
 Si vous n'êtes pas à l'origine de ce message, ignorez-le ou répondez-nous : nous effaçons vos données.
 

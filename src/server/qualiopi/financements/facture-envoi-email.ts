@@ -26,6 +26,7 @@
  * règles.
  */
 
+import { ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
 import { documentPdfKey } from "@/lib/r2-storage";
@@ -80,7 +81,14 @@ export async function preparerEnvoiFactureEmail(
       // Nécessaires au RESTE DÛ NET (voir plus bas) : sans eux, l'e-mail
       // réclamerait le TTC total d'une facture déjà partiellement réglée.
       payments: { select: { amountCents: true, status: true } },
-      avoirs: { select: { montantHtCents: true, montantTtcCents: true, statut: true } },
+      avoirs: {
+        select: {
+          montantHtCents: true,
+          montantTvaCents: true,
+          montantTtcCents: true,
+          statut: true,
+        },
+      },
     },
   });
   if (!facture) return { error: "Facture introuvable." };
@@ -121,17 +129,18 @@ export async function preparerEnvoiFactureEmail(
   //
   // La formule vient de `resteDuNetCents` (SSOT de l'encours client, déjà
   // utilisée par la fiche 360°, la fiche facture et la balance âgée) : TTC
-  // (repli HT) + avoirs non annulés (négatifs en base) − encaissements
+  // (repli HT + TVA) + avoirs non annulés (négatifs en base) − encaissements
   // `succeeded`. NE PAS la réécrire ici : c'est exactement ainsi que deux
   // montants divergent d'un écran à l'autre.
   //
   // Un AVOIR garde son montant propre : il ne se « reste-dû » pas, il crédite.
   const montantDu = estAvoir
-    ? (facture.montantTtcCents ?? facture.montantHtCents)
+    ? ttcCents(facture)
     : resteDuNetCents({
         statut: facture.statut,
         avoirDeId: facture.avoirDeId,
         montantHtCents: facture.montantHtCents,
+        montantTvaCents: facture.montantTvaCents,
         montantTtcCents: facture.montantTtcCents,
         payments: facture.payments,
         avoirs: facture.avoirs,

@@ -62,17 +62,21 @@ async function attendreReponse(
 }
 
 /** Rend le serveur « allumé » à utiliser, ou `null` s'il n'y en a aucun de disponible. */
-export async function demarrerServeurAllume(prefixeAdmin: string): Promise<ServeurAllume | null> {
+export async function demarrerServeurAllume(
+  prefixeAdmin: string,
+  // Un port par fichier de spec : deux fichiers peuvent tourner en même temps sur la même machine.
+  port: number = PORT_ALLUME,
+): Promise<ServeurAllume | null> {
   if (PRINCIPAL_ALLUME) return { arreter: async () => undefined };
   if (!buildDisponible()) return null;
 
   const suivant = join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
-  const processus = spawn(process.execPath, [suivant, "start", "-p", String(PORT_ALLUME)], {
-    env: { ...process.env, CONTENT_PILOTAGE_SEO: "true", PORT: String(PORT_ALLUME) },
+  const processus = spawn(process.execPath, [suivant, "start", "-p", String(port)], {
+    env: { ...process.env, CONTENT_PILOTAGE_SEO: "true", PORT: String(port) },
     stdio: "ignore",
   });
   try {
-    await attendreReponse(`${URL_ALLUME}/fr/${prefixeAdmin}/login`, processus, 150_000);
+    await attendreReponse(`http://localhost:${port}/fr/${prefixeAdmin}/login`, processus, 150_000);
   } catch (e) {
     processus.kill("SIGKILL");
     throw e;

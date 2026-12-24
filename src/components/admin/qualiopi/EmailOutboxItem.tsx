@@ -20,6 +20,11 @@ import { useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { libelleTemplateEmail } from "@/server/email/outbox-policy";
+import { usePeutOuvrirPdf } from "@/components/admin/qualiopi/droits-pieces-emails";
+import {
+  PHRASE_GESTE_PIECE_PDF,
+  GABARITS_A_PDF_RESERVE,
+} from "@/server/qualiopi/emails/outbox-piece-pdf";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
@@ -106,6 +111,8 @@ export function EmailOutboxItem({
   const messageEnvoye = accepteMessagePersonnalise ? message.trim() : "";
   const empreinte = JSON.stringify([sujet.trim(), messageEnvoye]);
   const apercuAJour = apercuLu !== null && apercuLu.empreinte === empreinte;
+  const peutOuvrirPdf = usePeutOuvrirPdf();
+  const gesteReserve = GABARITS_A_PDF_RESERVE.includes(template) && !peutOuvrirPdf;
 
   // Champs de 44 px, recopiés de l'assistant devis (pas d'import croisé entre composants).
   const champ =
@@ -413,7 +420,7 @@ export function EmailOutboxItem({
           <button
             type="button"
             onClick={approuver}
-            disabled={isPending || !apercuAJour || !confirmeEnvoi}
+            disabled={isPending || !apercuAJour || !confirmeEnvoi || gesteReserve}
             className={`${bouton} bg-[color:var(--color-admin-accent)] text-white`}
           >
             {isPending ? "Envoi…" : "Approuver et envoyer"}
@@ -421,11 +428,16 @@ export function EmailOutboxItem({
           <button
             type="button"
             onClick={() => setModeRefus(true)}
-            disabled={isPending}
+            disabled={isPending || gesteReserve}
             className={`${bouton} border border-[color:var(--color-admin-border)] text-[color:var(--color-admin-fg)] sm:ml-auto`}
           >
             Refuser
           </button>
+          {gesteReserve && (
+            <p className="m-0 w-full text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+              {PHRASE_GESTE_PIECE_PDF}
+            </p>
+          )}
         </div>
       )}
     </AdminCard>

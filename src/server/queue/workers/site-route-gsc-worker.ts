@@ -16,6 +16,7 @@ import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
 import { gscTopKeywordsForUrl } from "@/server/content-gen/seo/gsc-client";
+import { compteServiceActif, compteServiceUtilisable } from "@/server/google-compte-service";
 import { historiqueDisponible } from "@/server/seo-pilotage/recalcul";
 import type { SiteRouteGscJobData } from "../types";
 
@@ -28,6 +29,9 @@ function isStubBuild(): boolean {
 }
 
 function hasGscCredentials(): boolean {
+  if (compteServiceActif()) {
+    return Boolean(process.env["GSC_PROPERTY_URL"]) && compteServiceUtilisable();
+  }
   return Boolean(
     process.env["GSC_PROPERTY_URL"] &&
     process.env["GSC_OAUTH_CLIENT_ID"] &&

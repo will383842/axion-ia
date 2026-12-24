@@ -37,6 +37,7 @@ import {
   FENETRE_CONVOCATION_J7_JOURS,
   FENETRE_RAPPEL_J1_HEURES,
 } from "@/server/qualiopi/trainers/convocation-formateur";
+import { preparerCopiesConvocationEntreprise } from "@/server/qualiopi/notifications/copies-convocation-entreprise";
 import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { prisma } from "@/lib/prisma";
@@ -54,7 +55,7 @@ import {
   decideSessionTransitions,
   type SessionCronSnapshot,
 } from "@/server/qualiopi/formations/crons";
-import { factureEteinteParAvoir } from "@/server/qualiopi/financements/facture-vivante";
+import { resteReclamableCents } from "@/server/qualiopi/financements/facture-vivante";
 import { getFinancementValidations } from "@/server/qualiopi/financements/validation-service";
 import { STATUTS_FACTURE_OUVERTE } from "@/server/qualiopi/financements/statuts-facture";
 import { calculerEcheanceFacture } from "@/server/qualiopi/financements/conditions-client";
@@ -1148,6 +1149,17 @@ async function handleConvocationJ5(): Promise<void> {
     }
   }
 
+  // L5f (b) — les copies à l'entreprise, groupées, APRÈS toutes les convocations :
+  // leur échec n'en empêche aucune de partir.
+  try {
+    await preparerCopiesConvocationEntreprise(now);
+  } catch (err) {
+    console.error(
+      "[formation-crons] convocation-j5: copies entreprise non préparées :",
+      err instanceof Error ? err.name : "erreur",
+    );
+  }
+
   // ⚠️ Ce que le cron ne peut PAS rattraper, il le DIT. Une session déjà
   // commencée sans convocation est un écart d'indicateur 9 : il se consigne, il
   // ne se répare pas par un envoi antidaté.
@@ -1475,10 +1487,8 @@ async function handleFacturesRetard(): Promise<void> {
   for (const f of candidates) {
     // Reste dû NET (revue M3/M4) : TTC + avoirs (négatifs) − encaissements.
     // Créance éteinte (avoir total, trop-perçu) → ni retard, ni relance.
-    const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
-    const avoirsTtc = f.avoirs.reduce((acc, a) => acc + (a.montantTtcCents ?? a.montantHtCents), 0);
-    const netDuCents = (f.montantTtcCents ?? f.montantHtCents) + avoirsTtc - encaisse;
-    if (netDuCents <= 0 || factureEteinteParAvoir(f)) continue;
+    const netDuCents = resteReclamableCents(f);
+    if (netDuCents <= 0) continue;
 
     // ── Réparation de l'échéance manquante ────────────────────────────────
     let echeance = f.echeanceAt;
