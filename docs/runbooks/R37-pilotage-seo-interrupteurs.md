@@ -85,6 +85,7 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `BING_VOLUMES_ENABLED`                  | worker     | Volumes de recherche Bing, étape du relevé Bing (F158)                                                                                                                                                                                                                                                                                           | Mesure                                                                  | `BING_RELEVE_ENABLED` ; `BING_WMT_API_KEY`                                                                                                                                                  | Avec `bing-releve`                                             |
 | `JSONLD_VALIDATEUR_ENABLED`             | les-deux   | Validateur des données structurées servies (worker) ; offres sans lieu signalées dans la console et les journaux (site)                                                                                                                                                                                                                          | Mesure                                                                  | Aucun                                                                                                                                                                                       | Tous les jours 08 h 22                                         |
 | `SEO_GSC_MULTIPROPRIETE_ENABLED`        | les-deux   | Autorise la lecture d'une autre propriété Search Console que celle du site (P-gsc-12)                                                                                                                                                                                                                                                            | Mesure (lecture ; soumission de plan du site si un appelant la demande) | Aucun appelant actuel ; ne pas allumer avant la migration qui donne une colonne de propriété aux tables `gsc_*`                                                                             | À la demande                                                   |
+| `SEO_GOOGLE_COMPTE_SERVICE_ENABLED`     | les-deux   | Compte de service Google au lieu du jeton personnel, pour la Search Console (lecture seule) et l'Indexing API (P-gsc-10). Allumé sans clé valide : erreur et alerte, jamais de retour au jeton personnel                                                                                                                                         | Mesure (l'Indexing API garde son propre interrupteur)                   | `GSC_SA_JSON` posée sur les deux, contrôle à blanc « OUI », `GSC_SITEMAP_SUBMIT_ENABLED` éteint ; voir « Compte de service Google »                                                         | À chaque appel à Google                                        |
 | `OFFRES_FIN_NOTIFIER_ENABLED`           | worker     | Fin d'annonce signalée à Google pour les offres d'emploi échues (N2)                                                                                                                                                                                                                                                                             | **Écriture externe** (Google Indexing API)                              | Code : `seo/lot-annonces-videos-enrichis` ; `GOOGLE_INDEXING_API_ENABLED` (hors de cette liste)                                                                                             | Tous les jours 08 h 30 UTC                                     |
 | `PROSPECTS_VALEUR_ENABLED`              | **site**   | Onglet Prospects : par page d'arrivée (90 jours), personnes avec rendez-vous tenu, devis, Journée IA signée ; comptes seuls arrêtés au lundi, cases de 1 ou 2 masquées, aucun montant                                                                                                                                                            | Décision de Will (données de personnes croisées)                        | `PROSPECTS_ARRIVEE_ENABLED=true` (R38) ; rendez-vous rattachés à une fiche client. Se pose par `coolify-drapeau.yml`, cible `site` seulement                                                | À l'affichage                                                  |
 | `KB_FACT_FUSION_THEMES`                 | worker     | Regroupe les fiches `kb-fact` d'un seul thème en une page et redirige les anciennes adresses (P-dc-3). Valeur : `ai-act`, ou vide pour retirer (jamais `true`)                                                                                                                                                                                   | **Change le site public** (pages archivées, redirections)               | Aucun ; indépendant de `CONTENT_PILOTAGE_SEO`. Retirer la page de thème en console : le seed avertit et ne regroupe plus rien ; les fiches déjà archivées se republient à la main           | À chaque seed content-gen, donc **après chaque mise en ligne** |
@@ -163,7 +164,8 @@ Règles de cible, refusées par le workflow si elles ne sont pas respectées :
 - `GSC_SITEMAPS_LECTURE_ENABLED`, `SEO_IMPORT_GSC_ENABLED` et les autres interrupteurs « site »
   du tableau se posent avec `-f cible=site` ;
 - `GSC_APPARENCES_ARCHIVE_ENABLED`, `JSONLD_VALIDATEUR_ENABLED` et
-  `SEO_GSC_MULTIPROPRIETE_ENABLED` sont refusés hors de `les-deux` ;
+  `SEO_GSC_MULTIPROPRIETE_ENABLED` sont refusés hors de `les-deux`, comme
+  `SEO_GOOGLE_COMPTE_SERVICE_ENABLED` ;
 - `CITABILITE_ENABLED`, `BING_RELEVE_ENABLED` et `MAJ_ARTICLES_OPPORTUNITES` sont refusés
   hors de `les-deux`.
 
@@ -300,6 +302,37 @@ initiative. Avant un allumage, lire le compte des départements qui sortiraient 
 `tests/unit/ci/pilotage-seo-drapeaux-et-variables-posables.spec.ts` vérifie que chaque
 interrupteur de ce tableau est dans la liste fermée du workflow, une seule fois, avec la bonne
 cible et une valeur `true`/`false` seulement.
+
+## Compte de service Google (`SEO_GOOGLE_COMPTE_SERVICE_ENABLED`, les-deux)
+
+Remplace le jeton personnel par un compte de service pour la Search Console et l'Indexing API (P-gsc-10).
+Éteint : jeton personnel, comme avant. Allumé : **jamais** de retour au jeton personnel ; une clé
+absente, invalide ou refusée arrête les relevés Google et envoie une alerte technique (une par cause et
+par jour).
+
+Ordre à respecter :
+
+1. Dans Google Cloud, créer (ou reprendre) un compte de service, sans rôle sur le projet ; activer
+   « Google Search Console API » et, si l'Indexing API sert, « Web Search Indexing API ».
+2. Dans la Search Console, Paramètres → Utilisateurs et autorisations, ajouter l'adresse du compte :
+   « Complète » suffit pour les relevés ; l'Indexing API demande « Propriétaire ».
+3. Déposer le fichier JSON dans le secret GitHub `GSC_SA_JSON`, **en base64, sur une ligne** (jamais dans
+   le dépôt). Dans PowerShell, sans rien afficher :
+   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\chemin\cle.json")) | gh secret set GSC_SA_JSON --repo will383842/axion-ia`
+4. Contrôle à blanc, sans rien écrire : workflow `google-compte-service-controle.yml`. Le journal dit
+   OUI ou NON et la cause. S'arrêter à « NON ».
+5. `coolify-poser-variable.yml` avec `variable=GSC_SA_JSON` et `confirmer=OUI` (site et worker).
+6. `coolify-drapeau.yml` avec `cle=SEO_GOOGLE_COMPTE_SERVICE_ENABLED`, `valeur=true`, `cible=les-deux`.
+7. Le lendemain : ingestion du jour faite, propriété « ok » dans l'état de l'hôte, aucune alerte.
+
+Limites :
+
+- **Lecture seule** : `GSC_SITEMAP_SUBMIT_ENABLED` (soumission d'un plan du site) ne marche plus tant que
+  l'interrupteur est allumé ; elle est refusée sans appel, avec une alerte. L'éteindre d'abord.
+- Les workflows GitHub `gsc-*.yml` et les scripts `scripts/perf/*gsc*` gardent le jeton personnel : ne
+  pas le révoquer.
+
+Retour arrière : `valeur=false` sur les deux.
 
 ## Quota Search Analytics (P-gsc-4)
 
@@ -451,6 +484,7 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `SEO_IMAGES_VIDEOS_ENABLED`             | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
 | `OFFRES_FIN_NOTIFIER_ENABLED`           | `false` sur le worker. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                            |
 | `SEO_GSC_MULTIPROPRIETE_ENABLED`        | `false` sur les deux. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                             |
+| `SEO_GOOGLE_COMPTE_SERVICE_ENABLED`     | `false` sur les deux. Retour au jeton personnel après le redéploiement (garder ses trois variables posées) ; rien à défaire en base.                                                                  |
 | `PROSPECTS_VALEUR_ENABLED`              | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |
 | `SEO_GSC_QUOTA_ENABLED`                 | `false` sur le worker. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                            |
 | `SEO_VEILLE_GOOGLE_ENABLED`             | `false` sur le worker. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                            |
