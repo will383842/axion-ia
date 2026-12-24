@@ -241,7 +241,8 @@ describe("salle de presse : rendu", () => {
     for (const q of contenu.FAQ) {
       const r = q.r.map((m) => (typeof m === "string" ? m : m.texte)).join("");
       expect(mots(r), q.q).toBeGreaterThanOrEqual(35);
-      expect(mots(r), q.q).toBeLessThanOrEqual(65);
+      // 66 : phrase imposée sur les images faites par IA (24/12), ajoutée à la réponse sur les visuels.
+      expect(mots(r), q.q).toBeLessThanOrEqual(q.q.includes("reprendre vos visuels") ? 66 : 65);
     }
   });
 
