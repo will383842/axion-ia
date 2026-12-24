@@ -99,6 +99,19 @@ describe("overrides du lot de 26 articles", () => {
     });
   });
 
+  it("keyTakeaway de grenoble : nouvelle valeur, origine = empreinte de l'ancienne", () => {
+    const cle = "article:84c12833-cb60-45bd-8b31-7f89cbbf8b63";
+    const ancienne =
+      "Former l'ensemble des équipes à l'IA — pas seulement les profils IT — multiplie par 3,5 la valeur économique générée selon le BCG (2024). À Grenoble, Axion-IA construit ces parcours autour de vos cas d'usage réels pour garantir une adoption durable.";
+    const nouvelle = ancienne
+      .replace("Axion-IA construit ces parcours", "Axion-IA.com construit des parcours")
+      .replace("garantir", "favoriser");
+    const o = overrides[cle]!["keyTakeaway"]!;
+    expect(o.valeur).toBe(nouvelle);
+    expect(nouvelle.endsWith("pour favoriser une adoption durable.")).toBe(true);
+    expect(o.origine).toBe(empreinte(ancienne));
+  });
+
   it("les champs à termes gardés : apply simulé, puis plan vide pour eux", () => {
     const avecTermes = cles.filter((cle) =>
       Object.values(overrides[cle]!).some((o) => o.termesGardes),

@@ -10,6 +10,10 @@
  *                                  et REFUSE (sortie en erreur) tant qu'un contenu ambigu n'est pas
  *                                  couvert par retrait-financement-overrides.json.
  *   --restore                      remet les valeurs d'origine (seulement si la valeur actuelle = celle écrite).
+ * Étiquettes : la liste `retrait-financement/etiquettes.json` (slug français → noms) est détachée des
+ * seuls articles listés. Seul le lien article ↔ étiquette est retiré, jamais l'étiquette ; `--restore`
+ * le remet.
+ *
  * Options : --only=<id,id,…> (ids de lignes) · --report=<fichier> · --overrides=<fichier.json>.
  *
  * Sauvegarde : une ligne `ContentGenAuditLog` par contenu (action « retrait-financement-2026-11 »,
@@ -46,6 +50,18 @@ import {
   restaurer,
 } from "../../src/server/content-gen/retrait-financement/ecriture";
 import { construireRapport } from "../../src/server/content-gen/retrait-financement/rapport";
+import {
+  type EtatEtiquette,
+  type ListeEtiquettes,
+  ajouterDetachements,
+  avecEtiquettes,
+  empreinteAvecEtiquettes,
+  etatDesEtiquettes,
+  ligneEtiquette,
+  sectionEtiquettes,
+  separerEtiquettes,
+} from "../../src/server/content-gen/retrait-financement/etiquettes";
+import listeEtiquettes from "../../src/server/content-gen/retrait-financement/etiquettes.json";
 
 const prisma = new PrismaClient();
 const ACTEUR = "script:retrait-financement";
@@ -113,9 +129,12 @@ async function urlsDe(table: Table, ligne: Record<string, unknown>): Promise<str
 
 const json = (v: unknown): unknown => (v === null || v === undefined ? null : v);
 
-async function construirePlan(
-  o: Options,
-): Promise<{ propositions: Proposition[]; ignores: string[]; urls: string[] }> {
+async function construirePlan(o: Options): Promise<{
+  propositions: Proposition[];
+  ignores: string[];
+  urls: string[];
+  etiquettes: EtatEtiquette[];
+}> {
   const overrides: Overrides =
     o.overrides && fs.existsSync(o.overrides)
       ? (JSON.parse(fs.readFileSync(o.overrides, "utf8")) as Overrides)
@@ -125,14 +144,21 @@ async function construirePlan(
   const ignores: string[] = [];
   const urls: string[] = [];
   const vus = new Set<string>();
-  const ajouter = (p: Proposition | null, cle: string, originaux: Champs, url: string | null) => {
+  const ajouter = (
+    p: Proposition | null,
+    cle: string,
+    originaux: Champs,
+    url: string | null,
+    completer: (x: Proposition | null) => Proposition | null = (x) => x,
+  ) => {
     vus.add(cle);
     // Un override présent est appliqué (ou signalé) même quand le contenu n'a plus rien à retirer.
     const r = integrerOverrides(p, cle, originaux, overrides);
     ignores.push(...r.ignores);
-    if (!r.proposition) return;
-    propositions.push(r.proposition);
-    if (url && Object.keys(r.proposition.apres).length > 0) urls.push(url);
+    const proposition = completer(r.proposition);
+    if (!proposition) return;
+    propositions.push(proposition);
+    if (url && Object.keys(proposition.apres).length > 0) urls.push(url);
   };
 
   for (const t of await prisma.articleTranslation.findMany()) {
@@ -145,7 +171,7 @@ async function construirePlan(
       `/${t.locale}/blog/${t.slug}`,
     );
   }
-  for (const a of await prisma.article.findMany({
+  const articles = await prisma.article.findMany({
     select: {
       id: true,
       directAnswer: true,
@@ -155,13 +181,29 @@ async function construirePlan(
       featuredImageAltFr: true,
       featuredImageAltEn: true,
       translations: { select: { locale: true, slug: true } },
+      tags: { select: { tag: { select: { id: true, nameFr: true } } } },
     },
-  })) {
+  });
+  const etiquettes = etatDesEtiquettes(
+    listeEtiquettes as ListeEtiquettes,
+    articles.map((a) => ({
+      id: a.id,
+      translations: a.translations,
+      etiquettes: a.tags.map((x) => ({ id: x.tag.id, nom: x.tag.nameFr })),
+    })),
+    (await prisma.articleTag.findMany({ select: { nameFr: true } })).map((t) => t.nameFr),
+    o.only,
+  );
+  for (const a of articles) {
     if (!garde(a.id)) continue;
     const p = proposerArticle({ ...a, faqJson: json(a.faqJson) });
-    ajouter(p, `article:${a.id}`, a as unknown as Champs, null);
-    if (p && Object.keys(p.apres).length > 0)
-      for (const t of a.translations) urls.push(`/${t.locale}/blog/${t.slug}`);
+    ajouter(p, `article:${a.id}`, a as unknown as Champs, null, (x) => {
+      const complet = ajouterDetachements(x, a.id, etiquettes);
+      // Toutes les pages de l'article écrit (texte, override ou étiquette) sont à purger.
+      if (complet && Object.keys(complet.apres).length > 0)
+        for (const t of a.translations) urls.push(`/${t.locale}/blog/${t.slug}`);
+      return complet;
+    });
   }
   for (const f of await prisma.fAQ.findMany({ where: { parentArticleId: { not: null } } })) {
     if (!garde(f.id)) continue;
@@ -183,7 +225,7 @@ async function construirePlan(
   for (const cle of Object.keys(overrides))
     if (!vus.has(cle) && garde(cle.slice(cle.indexOf(":") + 1)))
       ignores.push(`${cle} : contenu introuvable (ou hors périmètre), override ignoré`);
-  return { propositions, ignores, urls: [...new Set(urls)].sort() };
+  return { propositions, ignores, urls: [...new Set(urls)].sort(), etiquettes };
 }
 
 // ───────────────────────────── écriture ─────────────────────────────
@@ -232,9 +274,36 @@ const depot: Depot = {
   transaction: (f) =>
     prisma.$transaction((tx) =>
       f({
-        lire: (table, id) => delegue(tx, table).findUnique({ where: { id } }),
+        lire: async (table, id) => {
+          const ligne = await delegue(tx, table).findUnique({ where: { id } });
+          if (!ligne || table !== "article") return ligne;
+          const liens = await tx.articleTagOnArticle.findMany({
+            where: { articleId: id },
+            select: { tag: { select: { id: true, nameFr: true } } },
+          });
+          return avecEtiquettes(
+            ligne,
+            liens.map((x) => ({ id: x.tag.id, nom: x.tag.nameFr })),
+          );
+        },
         ecrire: async (table, id, champs) => {
-          await delegue(tx, table).update({ where: { id }, data: donnees(champs) });
+          const { colonnes, detacher, rattacher } = separerEtiquettes(champs);
+          const data = donnees(colonnes);
+          // Écriture imbriquée : ne touche que les liens de CET article avec CES étiquettes ;
+          // la ligne `ArticleTag` n'est jamais retirée.
+          if (detacher.length > 0 || rattacher.length > 0)
+            data.tags = {
+              ...(detacher.length > 0 ? { deleteMany: { tagId: { in: detacher } } } : {}),
+              ...(rattacher.length > 0
+                ? {
+                    createMany: {
+                      data: rattacher.map((tagId) => ({ tagId })),
+                      skipDuplicates: true,
+                    },
+                  }
+                : {}),
+            };
+          await delegue(tx, table).update({ where: { id }, data });
         },
         journaliser: async (e) => {
           await tx.contentGenAuditLog.create({
@@ -260,8 +329,15 @@ function ecrireRapport(
   p: Proposition[],
   ignores: string[],
   sha: string,
+  etiquettes: EtatEtiquette[],
 ): void {
-  const gardes = [...sectionTermesGardes(p), ...sectionReportes(p)].map((x) => `${x}\n`).join("");
+  const gardes = [
+    ...sectionTermesGardes(p),
+    ...sectionReportes(p),
+    ...sectionEtiquettes(etiquettes),
+  ]
+    .map((x) => `${x}\n`)
+    .join("");
   fs.writeFileSync(fichier, construireRapport(o.mode, p, ignores, sha) + gardes);
 }
 
@@ -281,14 +357,15 @@ async function main() {
     return;
   }
 
-  const { propositions, ignores, urls } = await construirePlan(o);
-  const sha = empreintePlan(propositions);
+  const { propositions, ignores, urls, etiquettes } = await construirePlan(o);
+  const sha = empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes);
   const r = resume(propositions);
   console.log(
     `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}${r.reportes ? ` · reportés : ${r.reportes}` : ""}`,
   );
   console.log(`PLAN_SHA=${sha}`);
   for (const i of ignores) console.log(`⚠ override ignoré : ${i}`);
+  for (const e of etiquettes) console.log(`🏷 étiquette : ${ligneEtiquette(e)}`);
   for (const p of propositions)
     for (const [champ, termes] of Object.entries(p.conservesSurDecision ?? {}))
       console.log(`✔ conservé sur décision : ${p.cle}.${champ} (${termes.join(", ")})`);
@@ -300,7 +377,7 @@ async function main() {
       console.log(`⏸ reporté (encore à traiter) : ${p.cle}.${champ}`);
   for (const x of ambigusNonCouverts(propositions))
     console.log(`⛔ ambigu non couvert : ${x.cle}.${x.champ}`);
-  if (o.rapport) ecrireRapport(o.rapport, o, propositions, ignores, sha);
+  if (o.rapport) ecrireRapport(o.rapport, o, propositions, ignores, sha, etiquettes);
   if (o.urls) fs.writeFileSync(o.urls, `${urls.join("\n")}\n`);
 
   if (o.mode === "dry-run") {
