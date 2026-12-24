@@ -146,6 +146,18 @@ describe("villes : le mot « ETI » n'est plus affiché", () => {
     expect(fautifs).toEqual([]);
   }, 60_000);
 
+  it("Dijon : URGO, entreprise de santé, n'est pas dite « agroalimentaire »", () => {
+    const dijon = VILLES.find((v) => v.slug === "dijon");
+    expect(dijon?.copy?.ecosystemFr).toContain("sièges industriels (URGO Chenôve, Amora)");
+  });
+
+  it("Wattrelos : le tissu local ne se réduit pas aux entreprises des zones citées", () => {
+    const wattrelos = VILLES.find((v) => v.slug === "wattrelos");
+    expect(JSON.stringify(wattrelos?.copy?.services?.sitesWeb?.fr)).toContain(
+      "réunit des entreprises industrielles des zones de l'Avelin",
+    );
+  });
+
   it("le motif vise le mot entier", () => {
     expect(ETI.test("PME/ETI industrielles")).toBe(true);
     expect(ETI.test("un territoire d'ETI : près")).toBe(true);
