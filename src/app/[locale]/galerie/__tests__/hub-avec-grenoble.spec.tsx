@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const SLUG = "axion-ia-hero-ville-grenoble-consultant-ia-formation-pme";
-const { findMany, count, groupBy } = vi.hoisted(() => ({
+const { findMany, count, groupBy, corps } = vi.hoisted(() => ({
+  corps: { nouveau: false },
   findMany: vi.fn(),
   count: vi.fn(),
   groupBy: vi.fn(),
@@ -25,7 +26,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/components/galerie/GalleryGrid", () => ({ GalleryGrid: () => null }));
 vi.mock("@/lib/refonte/choix", () => ({
-  pageNouvelle: async () => false,
+  pageNouvelle: async () => corps.nouveau,
   avecApercu: (_: string, meta: unknown) => meta,
 }));
 
@@ -80,7 +81,14 @@ beforeEach(() => {
   groupBy.mockResolvedValue([{ module: "ville", _count: { _all: 1 } }]);
 });
 
-describe("hub : Grenoble présente", () => {
+describe.each([
+  ["corps actuel", false],
+  ["corps 2027", true],
+])("hub, %s : Grenoble présente", (_, nouveau) => {
+  beforeEach(() => {
+    corps.nouveau = nouveau;
+  });
+
   it.each([
     ["hub nu", {}],
     ["rubrique des villes", { module: "ville" }],
@@ -108,8 +116,14 @@ describe("hub : Grenoble présente", () => {
 
   it("hub nu : la ville est liée à sa fiche, sous sa région", async () => {
     const html = await rendre({});
-    expect(html).toContain('id="ville-auvergne-rhone-alpes"');
-    expect(html).toContain(`<a href="/fr/galerie/${SLUG}">Grenoble</a>`);
+    // Titre de la région : une ancre dans le corps actuel, un lien vers sa vue dans le corps 2027.
+    const region = nouveau
+      ? 'href="/fr/galerie?module=ville&amp;region=auvergne-rhone-alpes"'
+      : 'id="ville-auvergne-rhone-alpes"';
+    expect(html).toContain(region);
+    expect(html.slice(html.indexOf(region))).toContain(
+      `<a href="/fr/galerie/${SLUG}">Grenoble</a>`,
+    );
   });
 
   it("JSON-LD : l'image figure dans le hub nu et dans les vues ville et région", async () => {
@@ -123,6 +137,13 @@ describe("hub : Grenoble présente", () => {
           .map((m) => m[1])
           .join(""),
       ).toContain(SLUG);
+  });
+
+  it("rubrique des villes, 25 images : la page 2 est liée", async () => {
+    count.mockResolvedValue(25);
+    expect(await rendre({ module: "ville" })).toContain(
+      'href="/fr/galerie?module=ville&amp;page=2"',
+    );
   });
 
   it("llms.txt compte les rubriques sans écarter Grenoble non plus", async () => {

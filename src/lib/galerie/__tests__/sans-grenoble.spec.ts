@@ -5,8 +5,14 @@ import { describe, expect, it } from "vitest";
 
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
 
-const liee = (slug: string, title: string, targetCity: string | null = null) => ({
+const liee = (
+  slug: string,
+  title: string,
+  targetCity: string | null = null,
+  geoPlacename: string | null = null,
+) => ({
   targetCity,
+  geoPlacename,
   translations: [{ languageCode: "fr", slug, title }],
 });
 
@@ -17,10 +23,12 @@ const LIEES = [
   liee("consultant-ia-isere", "Consultant IA à Grenoble"),
   liee("consultant-ia-isere-2", "Consultant IA", "Grenoble"),
   liee("atelier-ia", "Atelier des entreprises grenobloises"),
+  // Connue par son seul lieu géographique.
+  liee("atelier-ia-isere", "Atelier en Isère", null, "Grenoble, France"),
 ];
 
 describe("sansGrenobleHorsSaFiche", () => {
-  it("fiche d'une autre ville : slug, ville ou titre Grenoble retirés", () => {
+  it("fiche d'une autre ville : slug, ville, lieu ou titre Grenoble retirés", () => {
     const fiche = { slug: "consultant-ia-paris", targetCity: "Paris", geoPlacename: null };
     expect(sansGrenobleHorsSaFiche(LIEES, fiche)).toEqual([LYON]);
   });

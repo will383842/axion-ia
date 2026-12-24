@@ -403,12 +403,17 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     limit: 10,
   });
   // Grenoble n'est jamais montrée sur la fiche d'une autre ville.
-  // Nom et texte alternatif d'une photo du fondateur : ceux de sa propre fiche, donc distincts d'une vignette à l'autre.
-  const related = sansGrenobleHorsSaFiche(relatedBrutes, {
+  const ficheAffichee = {
     slug: tr.slug,
     targetCity: image.targetCity,
     geoPlacename: image.geoPlacename,
-  }).map((v) => ({ ...v, translations: v.translations.map((t) => avecTextesFondateur(t)) }));
+    ville: image.targetCity ?? image.geoPlacename,
+  };
+  // Nom et texte alternatif d'une photo du fondateur : ceux de sa propre fiche, donc distincts d'une vignette à l'autre.
+  const related = sansGrenobleHorsSaFiche(relatedBrutes, ficheAffichee).map((v) => ({
+    ...v,
+    translations: v.translations.map((t) => avecTextesFondateur(t)),
+  }));
 
   const moduleCtx = imageModuleCtx;
   const secondaryKeywords = Array.isArray(image.keywordsSecondary)
@@ -481,7 +486,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         }
       : item,
   );
-  const liensFiche = liensDeFiche(tr.liens, locale);
+  const liensFiche = liensDeFiche(tr.liens, locale, ficheAffichee);
   const faqJsonLd = buildImageFaqJsonLd({ pageUrl, locale, items: faqItems });
   const pageGraph = {
     ...graph,
