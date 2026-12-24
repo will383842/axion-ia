@@ -322,6 +322,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: false,
   },
   {
+    cle: "emails-gsc",
+    libelle: "Messages de Google sur les actions manuelles et la sécurité",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
+  {
     cle: "rapport-mensuel",
     libelle: "Rapport d'une page envoyé par e-mail chaque mois",
     cadence: "à partir du 1er lundi du mois",

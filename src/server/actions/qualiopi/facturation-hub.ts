@@ -70,6 +70,7 @@ import {
 } from "@/server/qualiopi/financements/facture-vivante";
 import { estNomDeFactureProvisoire } from "@/server/qualiopi/financements/destinataire-facture";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
+import { isRegimeTva, type RegimeTva } from "@/server/qualiopi/legal/tva";
 
 /** Formatage monétaire des centimes (relance : montants lus par le client). */
 const eur = (cents: number): string =>
@@ -914,6 +915,7 @@ const ImportHistoriqueSchema = z.object({
         montantTtcCents: z.number().int().optional(),
         statut: z.enum(["emise", "payee"]),
         activite: ActiviteSchema.optional(),
+        regimeTva: z.custom<RegimeTva>(isRegimeTva).optional(),
       }),
     )
     .min(1)
@@ -961,6 +963,19 @@ export async function importerFacturesHistoriqueAction(
     };
   }
 
+  // Un régime sans TVA contredit une pièce qui en porte une (avoirs compris).
+  const contradictoire = parsed.data.factures.find(
+    (f) =>
+      f.regimeTva !== undefined &&
+      f.regimeTva !== "assujetti" &&
+      (f.montantTtcCents ?? f.montantHtCents) !== f.montantHtCents,
+  );
+  if (contradictoire !== undefined) {
+    return {
+      error: `Facture « ${contradictoire.numero} » : le régime de TVA indiqué est sans TVA, mais le TTC diffère du HT — corriger le fichier d'import.`,
+    };
+  }
+
   let importees = 0;
   let ignorees = 0;
   for (const f of parsed.data.factures) {
@@ -970,6 +985,8 @@ export async function importerFacturesHistoriqueAction(
           numero: f.numero,
           estImportee: true,
           ...(f.activite !== undefined ? { activite: f.activite } : {}),
+          // Constat d'une pièce passée, pas une émission : enregistré tel quel, sans `regimeTvaApplique`.
+          ...(f.regimeTva !== undefined ? { regimeTva: f.regimeTva } : {}),
           destinataire: "entreprise",
           destinataireNom: f.clientNom,
           montantHtCents: f.montantHtCents,

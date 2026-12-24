@@ -186,7 +186,9 @@ export const RECEVEZ = {
     { icone: "j-lieu", fort: "Dans vos locaux, partout en France.", detail: null },
     {
       icone: "j-echange",
-      fort: "Un premier échange gratuit,",
+      fort: "Un premier échange gratuit",
+      // Virgule affichée seulement avec le détail (masqué au téléphone).
+      liaison: ",",
       detail: "en visio ou par téléphone, sans engagement.",
     },
   ],

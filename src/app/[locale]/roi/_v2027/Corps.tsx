@@ -138,7 +138,7 @@ export async function CorpsSimulateur2027({
             </div>
             <div className="s-col">
               <div
-                className={`sm-outil${reponses !== null ? "sm-outil--ouvert" : ""}`}
+                className={`sm-outil ${reponses !== null ? "sm-outil--ouvert" : ""}`}
                 id="simulateur"
               >
                 <SimulatorFlow

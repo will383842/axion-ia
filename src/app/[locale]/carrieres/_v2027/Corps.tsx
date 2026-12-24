@@ -247,7 +247,7 @@ export async function CorpsCarrieres2027({
                 return (
                   <div
                     key={cat.slug}
-                    className={`car-groupe${liste.length > 4 ? "car-groupe--large" : ""}`}
+                    className={`car-groupe ${liste.length > 4 ? "car-groupe--large" : ""}`}
                   >
                     <h3 className="car-groupe-t">
                       <span className={`car-groupe-p car-vig--${metier(cat.slug).teinte}`}>
