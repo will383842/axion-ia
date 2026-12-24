@@ -45,6 +45,7 @@
  * Telegram via la catégorie `MONITORING_ALERT`.
  */
 
+import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import {
   AGE_APPROUVE_ABANDONNE_MIN,
@@ -63,7 +64,6 @@ import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "./webhook-battement";
 import {
   creerOuActualiser,
-  creerOuDedup,
   resoudreAlertesParCode,
 } from "@/server/qualiopi/alertes/alertes-service";
 import { notify } from "@/server/notifications";
@@ -889,7 +889,8 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
       capturerMessage(constat);
     }
 
-    // Une alerte PAR RÉPONSE, levée une seule fois (la date la distingue d'un incident ultérieur).
+    // Une alerte PAR RÉPONSE. Les annonces Telegram sont retenues ici, puis envoyées ensemble.
+    const annonces: Annonce[] = [];
     for (const r of veille.enFileDepuisTrop) {
       await leverAlerte(
         "reponses_envoi_bloque",
@@ -900,7 +901,8 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
         1,
         undefined,
         { incident: `${r.replyId}:${(r.enFileDepuis ?? r.repliedAt).getTime()}` },
-        { type: "ReponseEcrite", id: `${r.gabarit}:${r.replyId}` },
+        // Alerte inchangée : on annonce quand même, la clé de 24 h limite à un message par jour.
+        { type: "ReponseEcrite", id: `${r.gabarit}:${r.replyId}`, annonces },
       );
     }
     if (veille.enFileDepuisTrop.length > 0) {
@@ -910,25 +912,32 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
       if (fermees > 0) resultat.alertesResolues.push("reponses_envoi_bloque");
     }
 
-    for (const r of veille.perduesCloses) {
+    const interrompues = [...veille.perduesCloses, ...veille.interrompuesSansAlerte];
+    for (const r of interrompues) {
       await leverAlerte(
         "reponses_envoi_interrompu",
         "Réponse écrite à la main interrompue : à vérifier dans ZeptoMail",
-        `${designerReponse(r)} Plus aucun envoi ne s'en occupait : elle est passée en « issue ` +
-          `inconnue » le ${dateParis(maintenant)}, rien n'a été renvoyé. Chercher le destinataire ` +
+        `${designerReponse(r)} Envoi interrompu (réessais faits : ${r.essais}) : elle est en ` +
+          "« issue inconnue », rien n'a été renvoyé. Chercher le destinataire " +
           "dans ZeptoMail (page E-mails envoyés, bouton ZeptoMail, onglet Processed emails). S'il y " +
           "figure et n'y est pas en rebond, cliquer « Marquer comme envoyée » sur la réponse : elle " +
           "est notée envoyée, rien n'est renvoyé, et elle ne pourra plus être renvoyée. S'il n'y " +
           "figure pas, « Réessayer », après avoir confirmé la vérification.",
         1,
-        undefined,
-        { incident: `${r.replyId}:${maintenant.getTime()}` },
-        { type: "ReponseEcrite", id: `${r.gabarit}:${r.replyId}` },
+        { essai: r.essais },
+        { incident: `${r.replyId}:${r.essais}` },
+        {
+          type: "ReponseEcrite",
+          id: `${r.gabarit}:${r.replyId}`,
+          annonces,
+          taireSiInchangee: true,
+        },
       );
     }
-    if (veille.perduesCloses.length > 0) {
+    if (interrompues.length > 0) {
       resultat.alertesLevees.push("reponses_envoi_interrompu");
     }
+    await annoncerReponses(annonces);
 
     if (veille.redis && (veille.redis.politique !== "noeviction" || !veille.redis.aof)) {
       await leverAlerte(
@@ -938,6 +947,8 @@ async function veillerSurLesReponses(maintenant: Date, resultat: SanteEmails): P
           "le verrou et la trace d'envoi des réponses écrites à la main pourraient disparaître, et un " +
           "doublon devenir possible. Régler maxmemory-policy noeviction et appendonly yes, puis redémarrer Redis.",
         1,
+        undefined,
+        { incident: `${veille.redis.politique}:${veille.redis.aof}` },
       );
       resultat.alertesLevees.push("redis_config_risque");
     }
@@ -1005,8 +1016,11 @@ async function leverAlerte(
   detail?: Record<string, unknown>,
   /** Fourni : Telegram se tait si l'alerte de CE message a déjà été résolue. */
   suivi?: { incident: string },
-  /** Fournie : une alerte par cible, annoncée à sa seule création (W1-S2). */
-  cible?: { type: string; id: string },
+  /**
+   * Fournie : une alerte par cible (W1-S2). L'annonce est retenue dans `annonces` au lieu de
+   * partir ; `taireSiInchangee` : rien si l'alerte n'a été ni créée ni actualisée.
+   */
+  cible?: { type: string; id: string; annonces: Annonce[]; taireSiInchangee?: boolean },
 ): Promise<void> {
   console.error(`[email-sante] ⛔ ${titre} — ${message}`);
 
@@ -1024,12 +1038,10 @@ async function leverAlerte(
       message,
       metadata: { compte, detecteLe: new Date().toISOString(), ...(detail ?? {}) },
     };
-    if (cible) {
-      const creee = await creerOuDedup({ ...alerte, cibleType: cible.type, cibleId: cible.id });
-      if (creee === null) return;
-    } else {
-      await creerOuActualiser(alerte);
-    }
+    const ecrite = await creerOuActualiser(
+      cible ? { ...alerte, cibleType: cible.type, cibleId: cible.id } : alerte,
+    );
+    if (ecrite === null && cible?.taireSiInchangee) return;
   } catch (e) {
     console.error(
       `[email-sante] alerte console impossible (${code}) :`,
@@ -1049,6 +1061,61 @@ async function leverAlerte(
     }
   }
 
+  const annonce: Annonce = {
+    code,
+    titre,
+    message,
+    compte,
+    // Une panne d'envoi dure : sans clé de dédup, le passage horaire
+    // reposterait la même alerte à chaque tour. Une par jour et par code
+    // suffit à ne pas se faire oublier sans devenir du bruit.
+    // Avec `suivi`, un nouvel incident du même jour n'est pas avalé par la clé du précédent.
+    cle:
+      `email-sante:${code}:${new Date().toISOString().slice(0, 10)}` +
+      (suivi ? `:${suivi.incident}` : ""),
+  };
+  if (cible) cible.annonces.push(annonce);
+  else await annoncer(annonce);
+}
+
+interface Annonce {
+  code: string;
+  titre: string;
+  message: string;
+  compte: number;
+  cle: string;
+}
+
+/** Au-delà de ce nombre de réponses dans un passage : un seul message regroupé. */
+const MAX_ANNONCES_REPONSES = 5;
+
+async function annoncerReponses(annonces: Annonce[]): Promise<void> {
+  if (annonces.length <= MAX_ANNONCES_REPONSES) {
+    for (const a of annonces) await annoncer(a);
+    return;
+  }
+  // La clé suit le CONTENU : mêmes réponses, un message par jour ; autres réponses, un nouveau.
+  const empreinte = createHash("sha256")
+    .update(
+      annonces
+        .map((a) => a.cle)
+        .sort()
+        .join("|"),
+    )
+    .digest("hex")
+    .slice(0, 16);
+  await annoncer({
+    code: "reponses_envoi_a_verifier",
+    titre: `${annonces.length} réponses écrites à la main à vérifier`,
+    message:
+      "Envois interrompus ou bloqués en file. Le détail est dans la console, page Qualiopi « À traiter » : " +
+      "une alerte par réponse.",
+    compte: annonces.length,
+    cle: `email-sante:reponses:${new Date().toISOString().slice(0, 10)}:${empreinte}`,
+  });
+}
+
+async function annoncer({ code, titre, message, compte, cle }: Annonce): Promise<void> {
   try {
     await notify({
       category: "MONITORING_ALERT",
@@ -1057,13 +1124,7 @@ async function leverAlerte(
       // sans lui, le message arrive en JSON brut (cf. `legacyBodyOf` dans
       // `notifications/format.ts`). Une alerte illisible est une alerte ignorée.
       payload: { kind: code, details: { legacyBody: `${titre}\n\n${message}`, compte } },
-      // Une panne d'envoi dure : sans clé de dédup, le passage horaire
-      // reposterait la même alerte à chaque tour. Une par jour et par code
-      // suffit à ne pas se faire oublier sans devenir du bruit.
-      // Avec `suivi`, un nouvel incident du même jour n'est pas avalé par la clé du précédent.
-      dedupKey:
-        `email-sante:${code}:${new Date().toISOString().slice(0, 10)}` +
-        (suivi ? `:${suivi.incident}` : ""),
+      dedupKey: cle,
       dedupTtlSec: 24 * 3600,
     });
   } catch (e) {

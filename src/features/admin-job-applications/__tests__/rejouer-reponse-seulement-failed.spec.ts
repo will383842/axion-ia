@@ -90,6 +90,14 @@ describe("rejouerReponseEchoueeAction", () => {
     expect(enqueue).toHaveBeenCalledTimes(1);
   });
 
+  it("le rejeu compte un essai et efface la date du dernier échec", async () => {
+    replyFind.mockResolvedValue(ligne("failed"));
+    await rejouerReponseEchoueeAction("r1");
+    expect(replyUpdateMany.mock.calls[0]?.[0]).toMatchObject({
+      data: { deliveryStatus: "pending", retryCount: { increment: 1 }, failedAt: null },
+    });
+  });
+
   it("🔴 deux rejeux simultanés : le second ne trouve plus `failed` et ne met rien en file", async () => {
     replyFind.mockResolvedValue(ligne("failed"));
     replyUpdateMany.mockResolvedValue({ count: 0 });

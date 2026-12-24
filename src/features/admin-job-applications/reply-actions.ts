@@ -234,7 +234,12 @@ export async function rejouerReponseEchoueeAction(replyId: string): Promise<Etat
   // et le worker ne peut plus marquer `sent` puis se faire écraser par `pending`.
   const prise = await prisma.jobApplicationReply.updateMany({
     where: { id: reponse.id, deliveryStatus: "failed" },
-    data: { deliveryStatus: "pending", errorMsg: null },
+    data: {
+      deliveryStatus: "pending",
+      retryCount: { increment: 1 },
+      failedAt: null,
+      errorMsg: null,
+    },
   });
   if (prise.count === 0) return { ok: false, error: "not_retryable" };
 
@@ -254,7 +259,11 @@ export async function rejouerReponseEchoueeAction(replyId: string): Promise<Etat
     await prisma.jobApplicationReply
       .updateMany({
         where: { id: reponse.id, deliveryStatus: "pending" },
-        data: { deliveryStatus: "failed", errorMsg: "enqueue_failed (file d'envoi indisponible)" },
+        data: {
+          deliveryStatus: "failed",
+          failedAt: new Date(),
+          errorMsg: "enqueue_failed (file d'envoi indisponible)",
+        },
       })
       .catch((e) => Sentry.captureException(e));
     return { ok: false, error: "enqueue_failed", replyId: reponse.id };

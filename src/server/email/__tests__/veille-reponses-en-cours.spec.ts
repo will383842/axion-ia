@@ -11,6 +11,9 @@ const subFindMany = vi.fn();
 const subUpdateMany = vi.fn();
 const candFindMany = vi.fn();
 const candUpdateMany = vi.fn();
+const alerteFindMany = vi.fn();
+/** Lignes déjà en « issue inconnue » (lecture du rattrapage), distinctes des `pending`. */
+let subCloses: unknown[] = [];
 const getJobs = vi.fn();
 const redisInfo = vi.fn();
 const sendEmailSpy = vi.fn();
@@ -19,13 +22,16 @@ const enqueueEmailSpy = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     submissionReply: {
-      findMany: (...a: unknown[]) => subFindMany(...a),
+      findMany: (a: { where: { deliveryStatus: string } }) =>
+        a.where.deliveryStatus === "pending" ? subFindMany(a) : Promise.resolve(subCloses),
       updateMany: (...a: unknown[]) => subUpdateMany(...a),
     },
     jobApplicationReply: {
-      findMany: (...a: unknown[]) => candFindMany(...a),
+      findMany: (a: { where: { deliveryStatus: string } }) =>
+        a.where.deliveryStatus === "pending" ? candFindMany(a) : Promise.resolve([]),
       updateMany: (...a: unknown[]) => candUpdateMany(...a),
     },
+    alerteSysteme: { findMany: (...a: unknown[]) => alerteFindMany(...a) },
   },
 }));
 vi.mock("@/lib/redis", () => ({ redis: { info: (...a: unknown[]) => redisInfo(...a) } }));
@@ -35,6 +41,7 @@ vi.mock("@/server/queue/queues", () => ({
 }));
 vi.mock("@/lib/email/client", () => ({ sendEmail: (...a: unknown[]) => sendEmailSpy(...a) }));
 
+import { normaliserCibleId } from "@/lib/alertes/cible-id";
 import { MOTIF_ISSUE_INCONNUE, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { lireConfigRedis, veillerReponsesEnCours } from "../veille-reponses-en-cours";
 
@@ -46,6 +53,7 @@ const ligne = (id: string, ageMin: number, retryCount = 0) => ({
   id,
   repliedAt: ilYa(ageMin),
   retryCount,
+  failedAt: null as Date | null,
   submissionId: `fiche-${id}`,
 });
 const job = (replyId: string, ageMin: number, template = "submission-reply") => ({
@@ -65,6 +73,8 @@ const whereEcriture = (id: string, retryCount = 0) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  subCloses = [];
+  alerteFindMany.mockResolvedValue([]);
   subFindMany.mockResolvedValue([]);
   candFindMany.mockResolvedValue([]);
   subUpdateMany.mockResolvedValue({ count: 1 });
@@ -86,14 +96,17 @@ describe("veillerReponsesEnCours", () => {
 
   it("lit les deux tables avec le filtre exact et sans colonne sensible", async () => {
     await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
-    const commun = { id: true, repliedAt: true, retryCount: true };
+    const commun = { id: true, repliedAt: true, retryCount: true, failedAt: true };
+    const lot = { orderBy: { repliedAt: "asc" }, take: 500 };
     expect(subFindMany).toHaveBeenCalledWith({
       where: WHERE_PENDING,
       select: { ...commun, submissionId: true },
+      ...lot,
     });
     expect(candFindMany).toHaveBeenCalledWith({
       where: WHERE_PENDING,
       select: { ...commun, applicationId: true },
+      ...lot,
     });
   });
 
@@ -135,11 +148,11 @@ describe("veillerReponsesEnCours", () => {
     expect(subUpdateMany).toHaveBeenCalledTimes(1);
     expect(subUpdateMany).toHaveBeenCalledWith({
       where: whereEcriture("r1"),
-      data: { deliveryStatus: "failed", failedAt: MAINTENANT, errorMsg: MOTIF_ISSUE_INCONNUE },
+      data: { deliveryStatus: "failed", failedAt: ilYa(120), errorMsg: MOTIF_ISSUE_INCONNUE },
     });
     expect(candUpdateMany).toHaveBeenCalledWith({
       where: whereEcriture("c1"),
-      data: { deliveryStatus: "failed", failedAt: MAINTENANT, errorMsg: MOTIF_ISSUE_INCONNUE },
+      data: { deliveryStatus: "failed", failedAt: ilYa(120), errorMsg: MOTIF_ISSUE_INCONNUE },
     });
     expect(r.perduesCloses).toHaveLength(2);
   });
@@ -263,8 +276,72 @@ describe("veillerReponsesEnCours", () => {
     subFindMany.mockResolvedValue([ligne("r1", 120)]);
     const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
     expect(r.perduesCloses).toEqual([
-      { gabarit: "submission-reply", replyId: "r1", ficheId: "fiche-r1", repliedAt: ilYa(120) },
+      {
+        gabarit: "submission-reply",
+        replyId: "r1",
+        ficheId: "fiche-r1",
+        repliedAt: ilYa(120),
+        essais: 0,
+      },
     ]);
+  });
+
+  it("vieille ligne : `failedAt` garde la dernière tentative connue, pas l'heure du passage", async () => {
+    subFindMany.mockResolvedValue([{ ...ligne("r1", 90 * 24 * 60), failedAt: ilYa(80 * 24 * 60) }]);
+    await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(subUpdateMany.mock.calls[0]?.[0]).toMatchObject({
+      data: { failedAt: ilYa(80 * 24 * 60) },
+    });
+  });
+
+  it("premier passage sur l'historique : 50 réponses au plus, le reste attend", async () => {
+    subFindMany.mockResolvedValue(Array.from({ length: 120 }, (_, i) => ligne(`r${i}`, 500)));
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(subUpdateMany).toHaveBeenCalledTimes(50);
+    expect(r.perduesCloses).toHaveLength(50);
+  });
+
+  it("réponses bloquées en file : 50 signalées au plus par passage", async () => {
+    subFindMany.mockResolvedValue(Array.from({ length: 70 }, (_, i) => ligne(`r${i}`, 500)));
+    getJobs.mockResolvedValue(Array.from({ length: 70 }, (_, i) => job(`r${i}`, 90)));
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.enFileDepuisTrop).toHaveLength(50);
+  });
+
+  const alerteDe = (id: string, essai: number) => ({
+    cibleId: normaliserCibleId(`submission-reply:${id}`),
+    metadata: { essai },
+  });
+
+  it("rattrapage : « issue inconnue » sans alerte (arrêt entre écriture et alerte) relevée", async () => {
+    subCloses = [ligne("r1", 120)];
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.interrompuesSansAlerte.map((x) => x.replyId)).toEqual(["r1"]);
+    expect(subUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("rattrapage : une alerte de cet essai (même fermée à la main) n'est pas réannoncée", async () => {
+    subCloses = [ligne("r1", 120, 1)];
+    alerteFindMany.mockResolvedValue([alerteDe("r1", 1)]);
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.interrompuesSansAlerte).toEqual([]);
+    // Aucun filtre sur `resolue` : les alertes traitées comptent.
+    expect(alerteFindMany.mock.calls[0]?.[0]).not.toHaveProperty("where.resolue");
+  });
+
+  it("rattrapage : l'alerte d'un essai PLUS ANCIEN ne couvre pas la nouvelle perte", async () => {
+    subCloses = [ligne("r1", 120, 2)];
+    alerteFindMany.mockResolvedValue([alerteDe("r1", 1)]);
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.interrompuesSansAlerte).toHaveLength(1);
+  });
+
+  it("rattrapage en panne : les réponses closes par ce passage restent signalées", async () => {
+    subFindMany.mockResolvedValue([ligne("r1", 120)]);
+    subCloses = [ligne("r2", 120)];
+    alerteFindMany.mockRejectedValue(new Error("db"));
+    const r = await veillerReponsesEnCours(MAINTENANT, SANS_ATTENTE);
+    expect(r.perduesCloses).toHaveLength(1);
   });
 
   it("V9 — jamais d'envoi ni de remise en file", async () => {

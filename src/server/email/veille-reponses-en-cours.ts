@@ -16,6 +16,7 @@
  * (`maxRetriesPerRequest: null`), d'où le délai maximal sur chaque lecture. Sans réponse, rien
  * n'est écrit et `mesureImpossible` le dit.
  */
+import { normaliserCibleId } from "@/lib/alertes/cible-id";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { emailsQueue } from "@/server/queue/queues";
@@ -36,6 +37,12 @@ export const ATTENTE_ENTRE_PARCOURS_MS = 30_000;
 export const DELAI_LECTURE_VEILLE_MS = 10_000;
 /** `getJobs` rendant ce nombre de jobs, la liste est peut-être tronquée. */
 export const BORNE_PARCOURS = 1000;
+/** Lignes lues au plus, par table et par passage (les plus anciennes d'abord). */
+export const BORNE_LECTURE = 500;
+/** Réponses signalées au plus par liste et par passage ; la suite attend le passage suivant. */
+export const LOT_PAR_PASSAGE = 50;
+/** Rattrapage des alertes manquées : âge maximal de la ligne (vie du marqueur d'envoi). */
+export const FENETRE_RATTRAPAGE_JOURS = 30;
 
 const ETATS_FILE = ["active", "waiting", "delayed", "prioritized", "paused"] as const;
 const GABARITS: readonly GabaritReponse[] = ["submission-reply", "candidature-reponse"];
@@ -52,6 +59,8 @@ export interface ReponseSignalee {
   /** Fiche qui porte la réponse (message ou candidature). */
   ficheId: string;
   repliedAt: Date;
+  /** Réessais déjà faits : distingue deux pertes de la même réponse. */
+  essais: number;
   /** Mise en file du job le plus récent (réponses encore en file seulement). */
   enFileDepuis?: Date;
 }
@@ -61,6 +70,8 @@ export interface VeilleReponses {
   enFileDepuisTrop: ReponseSignalee[];
   /** Réponses sans job passées en « issue inconnue » par cette veille. */
   perduesCloses: ReponseSignalee[];
+  /** Réponses en « issue inconnue » récentes dont aucune alerte ne porte cet essai. */
+  interrompuesSansAlerte: ReponseSignalee[];
   /** La file n'a pas pu être lue de façon sûre : aucune écriture n'a été faite. */
   mesureImpossible: boolean;
   redis: ConfigRedis | null;
@@ -70,6 +81,7 @@ interface LigneEnCours {
   id: string;
   repliedAt: Date;
   retryCount: number;
+  failedAt: Date | null;
   submissionId?: string;
   applicationId?: string;
 }
@@ -126,26 +138,39 @@ export async function veillerReponsesEnCours(
   const resultat: VeilleReponses = {
     enFileDepuisTrop: [],
     perduesCloses: [],
+    interrompuesSansAlerte: [],
     mesureImpossible: false,
     redis: null,
   };
   const seuil = maintenant.getTime() - SEUIL_EN_COURS_MIN * 60_000;
   const where = { deliveryStatus: "pending" as const, sentAt: null };
-  const commun = { id: true, repliedAt: true, retryCount: true } as const;
+  const commun = { id: true, repliedAt: true, retryCount: true, failedAt: true } as const;
+  const lot = { orderBy: { repliedAt: "asc" as const }, take: BORNE_LECTURE };
 
   const [messages, candidatures] = await Promise.all([
     prisma.submissionReply.findMany({
       where,
       select: { ...commun, submissionId: true },
+      ...lot,
     }) as Promise<LigneEnCours[]>,
     prisma.jobApplicationReply.findMany({
       where,
       select: { ...commun, applicationId: true },
+      ...lot,
     }) as Promise<LigneEnCours[]>,
   ]);
 
   if (messages.length + candidatures.length > 0) {
     await traiter(messages, candidatures, maintenant, seuil, options.attenteMs, resultat);
+  }
+  try {
+    resultat.interrompuesSansAlerte = await relireSansAlerte(maintenant, resultat.perduesCloses);
+  } catch (e) {
+    // Les réponses closes par CE passage doivent quand même être signalées.
+    console.error(
+      "[veille-reponses] rattrapage des alertes impossible :",
+      e instanceof Error ? e.name : "inconnue",
+    );
   }
   resultat.redis = await lireConfigRedis();
   return resultat;
@@ -156,8 +181,65 @@ const signaler = (g: GabaritReponse, l: LigneEnCours, enFile?: number): ReponseS
   replyId: l.id,
   ficheId: l.submissionId ?? l.applicationId ?? "",
   repliedAt: l.repliedAt,
+  essais: l.retryCount,
   ...(enFile === undefined ? {} : { enFileDepuis: new Date(enFile) }),
 });
+
+/**
+ * Arrêt du processus entre l'écriture « issue inconnue » (veille ou worker) et son alerte : la
+ * ligne n'est plus `pending`, rien d'autre ne la relèverait. Une alerte, même fermée à la main,
+ * portant cet essai (ou un suivant) suffit à se taire.
+ */
+async function relireSansAlerte(
+  maintenant: Date,
+  dejaSignalees: ReponseSignalee[],
+): Promise<ReponseSignalee[]> {
+  const depuis = new Date(maintenant.getTime() - FENETRE_RATTRAPAGE_JOURS * 86_400_000);
+  const args = {
+    where: {
+      deliveryStatus: "failed" as const,
+      sentAt: null,
+      errorMsg: MOTIF_ISSUE_INCONNUE,
+      OR: [{ repliedAt: { gte: depuis } }, { failedAt: { gte: depuis } }],
+    },
+    orderBy: { repliedAt: "desc" as const },
+    take: BORNE_LECTURE,
+  };
+  const commun = { id: true, repliedAt: true, retryCount: true, failedAt: true } as const;
+  const [messages, candidatures] = await Promise.all([
+    prisma.submissionReply.findMany({
+      ...args,
+      select: { ...commun, submissionId: true },
+    }) as Promise<LigneEnCours[]>,
+    prisma.jobApplicationReply.findMany({
+      ...args,
+      select: { ...commun, applicationId: true },
+    }) as Promise<LigneEnCours[]>,
+  ]);
+  const closes = new Set(dejaSignalees.map((r) => `${r.gabarit}:${r.replyId}`));
+  const lignes = [
+    ...messages.map((l) => ({ g: "submission-reply" as const, l })),
+    ...candidatures.map((l) => ({ g: "candidature-reponse" as const, l })),
+  ]
+    .filter(({ g, l }) => !closes.has(`${g}:${l.id}`))
+    .map((x) => ({ ...x, cible: normaliserCibleId(`${x.g}:${x.l.id}`) }));
+  if (lignes.length === 0) return [];
+
+  const alertes = await prisma.alerteSysteme.findMany({
+    where: { code: "reponses_envoi_interrompu", cibleId: { in: lignes.map((x) => x.cible) } },
+    select: { cibleId: true, metadata: true },
+  });
+  const signale = new Map<string, number>();
+  for (const a of alertes) {
+    const essai = (a.metadata as { essai?: unknown } | null)?.essai;
+    const cle = a.cibleId ?? "";
+    signale.set(cle, Math.max(signale.get(cle) ?? -1, typeof essai === "number" ? essai : 0));
+  }
+  return lignes
+    .filter((x) => (signale.get(x.cible) ?? -1) < x.l.retryCount)
+    .slice(0, LOT_PAR_PASSAGE)
+    .map((x) => signaler(x.g, x.l));
+}
 
 async function traiter(
   messages: LigneEnCours[],
@@ -187,7 +269,9 @@ async function traiter(
   for (const x of lignes) {
     const ts = premier.get(`${x.g}:${x.l.id}`);
     if (ts !== undefined) {
-      if (ts <= seuil) resultat.enFileDepuisTrop.push(signaler(x.g, x.l, ts));
+      if (ts <= seuil && resultat.enFileDepuisTrop.length < LOT_PAR_PASSAGE) {
+        resultat.enFileDepuisTrop.push(signaler(x.g, x.l, ts));
+      }
     } else if (x.l.repliedAt.getTime() <= seuil) {
       candidates.push(x);
     }
@@ -206,7 +290,7 @@ async function traiter(
     return;
   }
 
-  for (const { g, l } of candidates) {
+  for (const { g, l } of candidates.slice(0, LOT_PAR_PASSAGE)) {
     if (second.has(`${g}:${l.id}`)) continue;
     const args = {
       where: {
@@ -220,7 +304,9 @@ async function traiter(
       },
       data: {
         deliveryStatus: "failed" as const,
-        failedAt: maintenant,
+        // Dernière tentative connue, JAMAIS l'heure du passage : « Marquer comme envoyée » la
+        // recopie dans `sentAt` et `lastRepliedAt`.
+        failedAt: l.failedAt ?? l.repliedAt,
         errorMsg: MOTIF_ISSUE_INCONNUE,
       },
     };

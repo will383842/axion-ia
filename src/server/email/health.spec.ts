@@ -15,6 +15,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const countMock = vi.fn();
 const findFirstMock = vi.fn();
+/** Alerte au même message déjà fermée à la main. */
+const alerteResolueMock = vi.fn();
 const findManyMock = vi.fn();
 const alerteMock = vi.fn();
 const resoudreParCodeMock = vi.fn();
@@ -40,7 +42,10 @@ vi.mock("@/lib/prisma", () => ({
     // pendant une panne de chaine. Sans ce doublon, l appel partirait en
     // TypeError avale par le fail-soft : le test resterait vert en ne mesurant
     // plus rien.
-    alerteSysteme: { updateMany: (...a: unknown[]) => alerteUpdateManyMock(...a) },
+    alerteSysteme: {
+      updateMany: (...a: unknown[]) => alerteUpdateManyMock(...a),
+      findFirst: (...a: unknown[]) => alerteResolueMock(...a),
+    },
   },
 }));
 // ⚠️ `creerOuActualiser` DOIT figurer ici : la sonde l'importe depuis le
@@ -54,8 +59,10 @@ vi.mock("@/lib/prisma", () => ({
 // `creerOuDedupMock` evite de laisser croire a une distinction que ce doublon
 // ne peut pas faire.
 vi.mock("@/server/qualiopi/alertes/alertes-service", () => ({
-  creerOuDedup: (...a: unknown[]) => dedupMock(...a),
-  creerOuActualiser: (...a: unknown[]) => alerteMock(...a),
+  creerOuDedup: (...a: unknown[]) => alerteMock(...a),
+  // Alertes PAR RÉPONSE (avec cible) doublées à part : leur retour décide de l'annonce.
+  creerOuActualiser: (a: { cibleId?: string }) =>
+    a.cibleId === undefined ? alerteMock(a) : dedupMock(a),
   resoudreAlertesParCode: (...a: unknown[]) => resoudreParCodeMock(...a),
 }));
 vi.mock("@/server/notifications", () => ({
@@ -131,9 +138,11 @@ beforeEach(() => {
   alerteMock.mockResolvedValue(null);
   notifyMock.mockResolvedValue({ ok: true, channels: {} });
   dedupMock.mockResolvedValue({ id: "alerte" });
+  alerteResolueMock.mockResolvedValue(null);
   veilleMock.mockResolvedValue({
     enFileDepuisTrop: [],
     perduesCloses: [],
+    interrompuesSansAlerte: [],
     mesureImpossible: false,
     redis: { politique: "noeviction", aof: true },
   });
@@ -681,6 +690,7 @@ const reponse = (replyId: string) => ({
   replyId,
   ficheId: `fiche-${replyId}`,
   repliedAt: new Date("2026-11-18T08:00:00.000Z"),
+  essais: 0,
 });
 
 describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S2)", () => {
@@ -688,6 +698,7 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
       enFileDepuisTrop: [],
+      interrompuesSansAlerte: [],
       perduesCloses: [reponse("r1")],
       mesureImpossible: false,
       redis: { politique: "noeviction", aof: true },
@@ -701,6 +712,7 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
       enFileDepuisTrop: [reponse("r1"), reponse("r2")],
+      interrompuesSansAlerte: [],
       perduesCloses: [],
       mesureImpossible: false,
       redis: null,
@@ -717,6 +729,7 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
       enFileDepuisTrop: [],
+      interrompuesSansAlerte: [],
       perduesCloses: [],
       mesureImpossible: true,
       redis: null,
@@ -729,6 +742,7 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
       enFileDepuisTrop: [],
+      interrompuesSansAlerte: [],
       perduesCloses: [],
       mesureImpossible: false,
       redis: { politique: "allkeys-lru", aof: true },
@@ -737,6 +751,7 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
       enFileDepuisTrop: [],
+      interrompuesSansAlerte: [],
       perduesCloses: [],
       mesureImpossible: false,
       redis: { politique: "noeviction", aof: false },
@@ -745,6 +760,7 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
       enFileDepuisTrop: [],
+      interrompuesSansAlerte: [],
       perduesCloses: [],
       mesureImpossible: false,
       redis: { politique: "noeviction", aof: true },
@@ -766,6 +782,7 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
   const interrompues = (...ids: string[]) =>
     veilleMock.mockResolvedValue({
       enFileDepuisTrop: [],
+      interrompuesSansAlerte: [],
       perduesCloses: ids.map(reponse),
       mesureImpossible: false,
       redis: { politique: "noeviction", aof: true },
@@ -782,17 +799,104 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     expect(notifyMock).toHaveBeenCalledTimes(2);
   });
 
-  it("alerte déjà levée (création refusée) : pas de nouveau message Telegram", async () => {
-    compteurs(0, 0);
-    dedupMock.mockResolvedValue(null);
+  const bloquees = (...ids: string[]) =>
     veilleMock.mockResolvedValue({
-      enFileDepuisTrop: [reponse("r1")],
+      enFileDepuisTrop: ids.map(reponse),
       perduesCloses: [],
+      interrompuesSansAlerte: [],
       mesureImpossible: false,
       redis: { politique: "noeviction", aof: true },
     });
+  const corps = () =>
+    notifyMock.mock.calls.map(
+      (c) => (c[0] as { payload: { details: { legacyBody: string } } }).payload.details.legacyBody,
+    );
+
+  // Protection contre le déluge : interrompue et inchangée = silence.
+  it("interrompue, alerte inchangée ou déjà traitée : pas de nouveau message Telegram", async () => {
+    compteurs(0, 0);
+    dedupMock.mockResolvedValue(null);
+    interrompues("r1");
     await verifierSanteEmails();
     expect(notifyMock).not.toHaveBeenCalled();
+  });
+
+  it("perdue deux fois, alerte encore ouverte : la seconde perte est annoncée", async () => {
+    // Doublon fidèle de `creerOuActualiser` : `null` seulement si le message n'a pas bougé.
+    const ouvertes = new Map<string, string>();
+    dedupMock.mockImplementation(async (a: { cibleId: string; message: string }) => {
+      if (ouvertes.get(a.cibleId) === a.message) return null;
+      ouvertes.set(a.cibleId, a.message);
+      return { id: "alerte" };
+    });
+    const perte = (essais: number) =>
+      veilleMock.mockResolvedValue({
+        enFileDepuisTrop: [],
+        perduesCloses: [{ ...reponse("r1"), essais }],
+        interrompuesSansAlerte: [],
+        mesureImpossible: false,
+        redis: { politique: "noeviction", aof: true },
+      });
+    for (const essais of [0, 0, 1]) {
+      compteurs(0, 0);
+      perte(essais);
+      await verifierSanteEmails();
+    }
+    expect(notifyMock).toHaveBeenCalledTimes(2);
+    const cles = notifyMock.mock.calls.map((c) => (c[0] as { dedupKey: string }).dedupKey);
+    expect(new Set(cles).size).toBe(2);
+  });
+
+  it("bloquée, alerte inchangée : l'annonce est retentée, sous la même clé de 24 h", async () => {
+    dedupMock.mockResolvedValue(null);
+    bloquees("r1");
+    compteurs(0, 0);
+    await verifierSanteEmails();
+    compteurs(0, 0);
+    await verifierSanteEmails();
+    const cles = notifyMock.mock.calls.map((c) => (c[0] as { dedupKey: string }).dedupKey);
+    expect(cles).toHaveLength(2);
+    expect(cles[0]).toBe(cles[1]);
+  });
+
+  it("bloquée mais alerte fermée à la main : aucun message", async () => {
+    compteurs(0, 0);
+    dedupMock.mockResolvedValue(null);
+    alerteResolueMock.mockResolvedValue({ id: "resolue" });
+    bloquees("r1");
+    await verifierSanteEmails();
+    expect(notifyMock).not.toHaveBeenCalled();
+  });
+
+  it("une interrompue rattrapée est alertée comme une perdue", async () => {
+    compteurs(0, 0);
+    veilleMock.mockResolvedValue({
+      enFileDepuisTrop: [],
+      perduesCloses: [],
+      interrompuesSansAlerte: [reponse("r9")],
+      mesureImpossible: false,
+      redis: null,
+    });
+    await verifierSanteEmails();
+    expect(alertesDe("reponses_envoi_interrompu")).toHaveLength(1);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("jusqu'à 5 réponses : un message chacune ; au-delà : UN message regroupé", async () => {
+    compteurs(0, 0);
+    interrompues("r1", "r2", "r3", "r4", "r5");
+    await verifierSanteEmails();
+    expect(notifyMock).toHaveBeenCalledTimes(5);
+
+    notifyMock.mockClear();
+    dedupMock.mockClear();
+    compteurs(0, 0);
+    interrompues(...Array.from({ length: 40 }, (_, i) => `h${i}`));
+    await verifierSanteEmails();
+    expect(alertesDe("reponses_envoi_interrompu")).toHaveLength(40);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(corps()[0]).toContain("40 réponses");
+    expect(corps()[0]).toContain("À traiter");
   });
 
   it("le texte dit ce que fait « Marquer comme envoyée », sans donnée personnelle", async () => {
@@ -813,6 +917,7 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     compteurs(0, 0);
     veilleMock.mockResolvedValue({
       enFileDepuisTrop: [],
+      interrompuesSansAlerte: [],
       perduesCloses: [],
       mesureImpossible: true,
       redis: null,
@@ -835,5 +940,19 @@ describe("verifierSanteEmails — veille des réponses écrites à la main (W1-S
     } finally {
       journal.mockRestore();
     }
+  });
+
+  it("« redis_config_risque » fermée à la main : plus de message quotidien", async () => {
+    compteurs(0, 0);
+    alerteResolueMock.mockResolvedValue({ id: "resolue" });
+    veilleMock.mockResolvedValue({
+      enFileDepuisTrop: [],
+      perduesCloses: [],
+      interrompuesSansAlerte: [],
+      mesureImpossible: false,
+      redis: { politique: "allkeys-lru", aof: true },
+    });
+    await verifierSanteEmails();
+    expect(notifyMock).not.toHaveBeenCalled();
   });
 });
