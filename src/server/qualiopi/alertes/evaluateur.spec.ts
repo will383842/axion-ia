@@ -1191,6 +1191,11 @@ describe("evaluerAlertes — factures impayées", () => {
         numero: "AXI-FAC-2026-002",
         statut: "en_retard",
         echeanceAt: new Date(Date.now() - 65 * 24 * 60 * 60 * 1000),
+        montantHtCents: 100_000,
+        montantTvaCents: 20_000,
+        montantTtcCents: 120_000,
+        payments: [],
+        avoirs: [],
       },
     ]);
 
@@ -1200,6 +1205,55 @@ describe("evaluerAlertes — factures impayées", () => {
     expect(f60?.niveau).toBe("critique");
     expect(f60?.cibleType).toBe("FactureFormation");
     expect(f60?.cibleId).toBe("fac-002");
+  });
+
+  /** Facture échue depuis 65 jours, avec ses avoirs (montants négatifs) et paiements. */
+  const echueAvec = (
+    avoirs: Array<[ht: number, tva: number, ttc: number | null]>,
+    paiements: number[] = [],
+  ) => [
+    {
+      id: "fac-av",
+      numero: "AXI-FAC-TEST-AV",
+      statut: "en_retard",
+      echeanceAt: new Date(Date.now() - 65 * 24 * 60 * 60 * 1000),
+      montantHtCents: 100_000,
+      montantTvaCents: 20_000,
+      montantTtcCents: 120_000,
+      payments: paiements.map((amountCents) => ({ amountCents })),
+      avoirs: avoirs.map(([montantHtCents, montantTvaCents, montantTtcCents]) => ({
+        montantHtCents,
+        montantTvaCents,
+        montantTtcCents,
+      })),
+    },
+  ];
+  const alerteJ60 = async () =>
+    (await evaluerAlertes()).find((x) => x.code === "facture_impayee_j60");
+
+  it.each([
+    ["TTC annulé", echueAvec([[-100_000, -20_000, -120_000]])],
+    ["HT annulé, 1 centime de TTC", echueAvec([[-100_000, -20_000, -119_999]])],
+    ["avoir + paiement couvrent tout", echueAvec([[-50_000, -10_000, -60_000]], [60_000])],
+  ])("aucune alerte J60 quand il ne reste rien à payer (%s)", async (_cas, factures) => {
+    mp.factureFormation.findMany.mockResolvedValue(factures);
+    expect(await alerteJ60()).toBeUndefined();
+  });
+
+  it("avoir partiel : l'alerte J60 reste, avec le reste à payer (TTC absent compris)", async () => {
+    mp.factureFormation.findMany.mockResolvedValue(echueAvec([[-50_000, -10_000, null]], [10_000]));
+    expect((await alerteJ60())?.message.replace(/\s/g, " ")).toContain("500,00 € TTC");
+  });
+
+  it("lit les avoirs avec les factures, sans requête par facture", async () => {
+    mp.factureFormation.findMany.mockResolvedValue(echueAvec([]));
+    await evaluerAlertes();
+    const lectures = mp.factureFormation.findMany.mock.calls
+      .map((c) => c[0] as { where?: { echeanceAt?: { not?: unknown } }; select?: object })
+      .filter((a) => a.where?.echeanceAt?.not === null);
+    expect(lectures).toHaveLength(1);
+    expect(lectures[0]?.select).toHaveProperty("avoirs");
+    expect(lectures[0]?.select).toHaveProperty("payments");
   });
 
   // 🔴 Anti-doublon, arbitrage 2026-08-02 : le palier J30 est déjà couvert par

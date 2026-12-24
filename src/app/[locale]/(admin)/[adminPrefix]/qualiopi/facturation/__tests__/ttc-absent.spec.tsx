@@ -31,7 +31,9 @@ vi.mock("@/components/admin/qualiopi/DossiersFinancementPanel", () => ({
   DossiersFinancementPanel: () => null,
 }));
 vi.mock("@/components/admin/qualiopi/EncaisserRapideButton", () => ({
-  EncaisserRapideButton: () => null,
+  EncaisserRapideButton: ({ resteDuCents }: { resteDuCents: number }) => (
+    <span>reste-a-encaisser={resteDuCents}</span>
+  ),
 }));
 vi.mock("@/components/admin/qualiopi/PiecesFacturationOpcoButton", () => ({
   PiecesFacturationOpcoButton: () => null,
@@ -117,5 +119,50 @@ describe("facture sans TTC", () => {
     // HT affiché une fois ; TTC et reste dû valent 1 200.
     expect(texte(container).split("1 200,00 €").length - 1).toBeGreaterThanOrEqual(2);
     expect(texte(container).split("1 000,00 €").length - 1).toBe(1);
+  });
+});
+
+/** Avoir partiel dont le TTC n'est pas renseigné non plus : il compte HT + TVA. */
+describe("facture sans TTC avec avoir sans TTC", () => {
+  const avecAvoir = () => {
+    etat.facture = {
+      ...etat.facture,
+      avoirs: [
+        {
+          id: "a1",
+          numero: "AXI-AV-TEST-1",
+          statut: "emise",
+          montantHtCents: -50_000,
+          montantTvaCents: -10_000,
+          montantTtcCents: null,
+          emiseAt: null,
+          createdAt: new Date("2030-01-02T00:00:00Z"),
+          document: null,
+          documentId: null,
+        },
+      ],
+    };
+  };
+
+  it("liste : le reste à encaisser déduit l'avoir TVA comprise", async () => {
+    avecAvoir();
+    const { container } = render(
+      await FacturationHubPage({
+        params: Promise.resolve({ locale: "fr", adminPrefix: "adm" }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+    expect(texte(container)).toContain("reste-a-encaisser=60000");
+  });
+
+  it("fiche : le reste dû déduit l'avoir TVA comprise", async () => {
+    avecAvoir();
+    const { container } = render(
+      await FactureDetailPage({
+        params: Promise.resolve({ locale: "fr", adminPrefix: "adm", id: "f1" }),
+      }),
+    );
+    expect(texte(container)).toContain("600,00 €");
+    expect(texte(container)).not.toContain("700,00 €");
   });
 });

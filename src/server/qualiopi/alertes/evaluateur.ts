@@ -122,7 +122,11 @@ import {
   casFactureAutoASignaler,
   DELAI_SESSION_NON_FACTUREE_JOURS,
 } from "@/server/qualiopi/financements/facture-auto-regles";
-import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
+import {
+  factureEteinteParAvoir,
+  factureVivante,
+  ttcCents,
+} from "@/server/qualiopi/financements/facture-vivante";
 import type { AlerteNiveau } from "../../../../prisma/generated/client";
 import { regleAdaptationReponseNonConsignee } from "./regle-adaptation-reponse";
 import { regleEcheancesReclamations } from "./regle-echeances-reclamations";
@@ -2285,7 +2289,21 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
       // Un avoir n'est pas une créance : il crédite le client.
       avoirDeId: null,
     },
-    select: { id: true, numero: true, echeanceAt: true, statut: true },
+    // Avoirs et encaissements lus avec les factures : aucune requête par facture.
+    select: {
+      id: true,
+      numero: true,
+      echeanceAt: true,
+      statut: true,
+      montantHtCents: true,
+      montantTvaCents: true,
+      montantTtcCents: true,
+      payments: { where: { status: "succeeded" }, select: { amountCents: true } },
+      avoirs: {
+        where: { statut: { not: "annulee" } },
+        select: { montantHtCents: true, montantTvaCents: true, montantTtcCents: true },
+      },
+    },
   });
 
   for (const f of factures) {
@@ -2293,11 +2311,19 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
     // Garde applicative doublant le `where` : le filtre SQL est l'autorité, mais
     // la règle ne doit jamais dépendre de lui seul pour rester juste.
     if (f.echeanceAt > j60) continue;
+    // Reste à payer = TTC − paiements − avoirs. Une facture éteinte par avoir n'alerte pas.
+    const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
+    const resteCents = f.avoirs.reduce((acc, a) => acc + ttcCents(a), ttcCents(f)) - encaisse;
+    if (resteCents <= 0 || factureEteinteParAvoir(f)) continue;
+    const reste = (resteCents / 100).toLocaleString("fr-FR", {
+      style: "currency",
+      currency: "EUR",
+    });
     alertes.push({
       code: "facture_impayee_j60",
       niveau: "critique",
       titre: "Facture impayée depuis +60 jours",
-      message: `${f.statut === "partiellement_payee" ? `Le solde de la facture ${f.numero} est impayé` : `La facture ${f.numero} est impayée`} depuis plus de 60 jours (échéance : ${f.echeanceAt.toLocaleDateString("fr-FR")}). Aucun palier de relance automatique n'existe au-delà de 30 jours : cette créance demande une décision (mise en demeure, échéancier, provision).`,
+      message: `${f.statut === "partiellement_payee" ? `Le solde de la facture ${f.numero} est impayé` : `La facture ${f.numero} est impayée`} depuis plus de 60 jours (échéance : ${f.echeanceAt.toLocaleDateString("fr-FR")}, reste à payer : ${reste} TTC). Aucun palier de relance automatique n'existe au-delà de 30 jours : cette créance demande une décision (mise en demeure, échéancier, provision).`,
       cibleType: "FactureFormation",
       cibleId: f.id,
     });
