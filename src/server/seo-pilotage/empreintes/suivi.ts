@@ -12,6 +12,9 @@
  *    20 % des pages d'un sous-plan (et au moins 30) ou plus de 300 pages en tout confirment un changement
  *    le même JOUR (cumul des passages, relu dans `ContentGenConfig` « seo-empreintes-jour »), on remplace les empreintes SANS toucher `modifieeLe` et on
  *    le signale une fois (« changement de gabarit ignoré : N pages »).
+ *    NUIT SAUTÉE : les candidates en attente sont comptées même si un ou plusieurs relevés manquent (voir
+ *    `debutAttente`). NUIT INCOMPLÈTE : les pages du sous-plan vues changées au plus tard la nuit où le gabarit
+ *    est reconnu, mais confirmées après, sont ignorées aussi (`CumulJour.gabarits`), même sous le seuil.
  *  - `verifieeLe` : `updateMany` par lots de 500.
  *
  * Table absente (fenêtre « deux conteneurs ») : « table_absente », le contrôle du plan continue.
@@ -23,6 +26,11 @@ export const TAILLE_LOT = 500;
 export const GABARIT_PART_SOUS_PLAN = 0.2;
 export const GABARIT_MIN_PAGES = 30;
 export const GABARIT_MAX_TOTAL = 300;
+/** Une page que les relevés n'atteignent plus depuis ce délai (sortie du plan) ne compte plus en attente. */
+export const ATTENTE_MAX_JOURS = 7;
+const MS_JOUR = 24 * 3_600_000;
+/** Clé de `CumulJour.gabarits` quand le seuil global est dépassé. */
+const TOUS_LES_SOUS_PLANS = "*";
 
 export function empreintesActif(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -61,24 +69,33 @@ interface CumulJour {
   readonly jour: string;
   readonly total: number;
   readonly confirmees: Readonly<Record<string, number>>;
+  /** Dernier jour (AAAA-MM-JJ) où un changement de gabarit a été reconnu, par sous-plan. Gardé d'un jour à l'autre. */
+  readonly gabarits: Readonly<Record<string, string>>;
 }
 
 async function lireCumul(prisma: PrismaEmpreintes, jour: string): Promise<CumulJour> {
-  const vide: CumulJour = { jour, total: 0, confirmees: {} };
+  const vide: CumulJour = { jour, total: 0, confirmees: {}, gabarits: {} };
   if (!prisma.contentGenConfig) return vide;
   const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_CUMUL_JOUR } });
   const v = ligne?.value as Partial<CumulJour> | null | undefined;
-  if (!v || v.jour !== jour) return vide; // jour précédent : on repart de zéro
+  const gabarits = v?.gabarits ?? {};
+  if (!v || v.jour !== jour) return { ...vide, gabarits }; // jour précédent : on repart de zéro
   return {
     jour,
     total: typeof v.total === "number" ? v.total : 0,
     confirmees: v.confirmees ?? {},
+    gabarits,
   };
 }
 
 async function ecrireCumul(prisma: PrismaEmpreintes, c: CumulJour): Promise<void> {
   if (!prisma.contentGenConfig) return;
-  const value = { jour: c.jour, total: c.total, confirmees: c.confirmees };
+  const value = {
+    jour: c.jour,
+    total: c.total,
+    confirmees: c.confirmees,
+    gabarits: c.gabarits,
+  };
   await prisma.contentGenConfig.upsert({
     where: { key: CLE_CUMUL_JOUR },
     create: { key: CLE_CUMUL_JOUR, value, description: "V2-6 : cumul du jour de la garde gabarit" },
@@ -101,6 +118,20 @@ export function dateAmorcage(lastmod: string | null, jour: Date, maintenant: Dat
   return jour;
 }
 
+/**
+ * Depuis quand une page doit avoir été relevée pour que sa candidate compte : `ATTENTE_MAX_JOURS` avant le
+ * DERNIER relevé d'avant ce soir. Partir d'« hier » faisait disparaître du compte toutes les candidates dès
+ * qu'une nuit manquait : la garde ne voyait plus le changement de gabarit et chaque page était datée.
+ */
+async function debutAttente(prisma: PrismaEmpreintes, jour: Date): Promise<Date> {
+  const r = await prisma.seoPageEmpreinte.aggregate({
+    where: { verifieeLe: { lt: jour } },
+    _max: { verifieeLe: true },
+  });
+  const dernier = r._max.verifieeLe ?? jour;
+  return new Date(dernier.getTime() - ATTENTE_MAX_JOURS * MS_JOUR);
+}
+
 export async function appliquerReleves(
   prisma: PrismaEmpreintes,
   releves: ReadonlyArray<Releve>,
@@ -118,12 +149,19 @@ export async function appliquerReleves(
         empreinte: string;
         empreinteCandidate: string | null;
         candidateLe: Date | null;
+        verifieeLe: Date;
       }
     >();
     for (const lot of lots(liste, TAILLE_LOT)) {
       const rows = await prisma.seoPageEmpreinte.findMany({
         where: { chemin: { in: lot.map((r) => r.chemin) } },
-        select: { chemin: true, empreinte: true, empreinteCandidate: true, candidateLe: true },
+        select: {
+          chemin: true,
+          empreinte: true,
+          empreinteCandidate: true,
+          candidateLe: true,
+          verifieeLe: true,
+        },
       });
       for (const e of rows) existants.set(e.chemin, e);
     }
@@ -155,14 +193,15 @@ export async function appliquerReleves(
     // ont déjà traité (cumul en `ContentGenConfig`).
     const jourTxt = o.jour.toISOString().slice(0, 10);
     const cumulAvant = await lireCumul(prisma, jourTxt);
+    const depuis = await debutAttente(prisma, o.jour);
     const enAttente = await prisma.seoPageEmpreinte.groupBy({
       by: ["sousPlan"],
-      // Seules les pages relevées HIER ou ce soir peuvent encore être confirmées : une candidate « morte » (page
-      // sortie du plan, bloc tournant) ne doit pas gonfler le total et éteindre la datation chaque nuit.
+      // Une candidate « morte » (page sortie du plan, plus jamais relevée) ne doit pas gonfler le total et
+      // éteindre la datation chaque nuit.
       where: {
         empreinteCandidate: { not: null },
         candidateLe: { lt: o.jour },
-        verifieeLe: { gte: new Date(o.jour.getTime() - 24 * 3_600_000) },
+        verifieeLe: { gte: depuis },
       },
       _count: { _all: true },
     });
@@ -179,6 +218,12 @@ export async function appliquerReleves(
       possibles[sp] = (possibles[sp] ?? 0) + g._count._all;
       totalJour += g._count._all;
     }
+    // Page relue ce soir après une très longue absence : hors de `enAttente`, mais elle confirme bien.
+    for (const { r } of aConfirmer) {
+      if (existants.get(r.chemin)!.verifieeLe.getTime() >= depuis.getTime()) continue;
+      possibles[r.sousPlan] = (possibles[r.sousPlan] ?? 0) + 1;
+      totalJour += 1;
+    }
     const sousPlansGabarit = new Set<string>();
     for (const [sp, n] of Object.entries(possibles)) {
       const nbPages = pages[sp] ?? 0;
@@ -186,6 +231,14 @@ export async function appliquerReleves(
         sousPlansGabarit.add(sp);
     }
     const toutIgnorer = totalJour > GABARIT_MAX_TOTAL;
+    const gabarits: Record<string, string> = { ...cumulAvant.gabarits };
+    for (const sp of sousPlansGabarit) gabarits[sp] = jourTxt;
+    if (toutIgnorer) gabarits[TOUS_LES_SOUS_PLANS] = jourTxt;
+    /** Changement vu au plus tard le jour où le gabarit du sous-plan a été reconnu : même changement. */
+    const queueDeGabarit = (sousPlan: string, candidateLe: Date): boolean =>
+      [gabarits[sousPlan], gabarits[TOUS_LES_SOUS_PLANS]].some(
+        (j) => j !== undefined && candidateLe.getTime() < Date.parse(j) + MS_JOUR,
+      );
     const confirmeesJour: Record<string, number> = { ...cumulAvant.confirmees };
     for (const { r } of aConfirmer)
       confirmeesJour[r.sousPlan] = (confirmeesJour[r.sousPlan] ?? 0) + 1;
@@ -193,11 +246,17 @@ export async function appliquerReleves(
       jour: jourTxt,
       total: cumulAvant.total + aConfirmer.length,
       confirmees: confirmeesJour,
+      gabarits,
     });
     const ignorees: Array<{ r: Releve }> = [];
     const vraies: Array<{ r: Releve; candidateLe: Date }> = [];
     for (const c of aConfirmer) {
-      if (toutIgnorer || sousPlansGabarit.has(c.r.sousPlan)) ignorees.push(c);
+      if (
+        toutIgnorer ||
+        sousPlansGabarit.has(c.r.sousPlan) ||
+        queueDeGabarit(c.r.sousPlan, c.candidateLe)
+      )
+        ignorees.push(c);
       else vraies.push(c);
     }
 

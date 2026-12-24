@@ -6,6 +6,8 @@ import { telegramGroupFor } from "@/server/notifications/routing";
 
 const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const PAGE = "src/app/[locale]/avis/collaborateur/[id]/[jeton]/page.tsx";
+/** Les champs : composant à part depuis le 24/12/2026 (la saisie revient après un refus du serveur). */
+const FORMULAIRE = "src/components/reviews/FormulaireAvisCollaborateur.tsx";
 
 function fichiers(dir: string): string[] {
   const out: string[] = [];
@@ -18,17 +20,19 @@ function fichiers(dir: string): string[] {
 }
 
 describe("page /avis/collaborateur/<id>/<jeton>", () => {
-  it("existe, dynamique, noindex, serveur sans JS client, formulaire avec action", () => {
+  it("existe, dynamique, noindex, rendue par le serveur, formulaire avec action", () => {
     expect(existsSync(join(process.cwd(), PAGE))).toBe(true);
     const s = lire(PAGE);
     expect(s).not.toMatch(/^\s*["']use client["']/m);
     expect(s).toContain('export const dynamic = "force-dynamic"');
     expect(s).toMatch(/robots:\s*\{[^}]*index:\s*false/);
     expect(s).toMatch(/action=\{/);
-    expect(s).toContain('encType="multipart/form-data"');
+    // Marche aussi sans JavaScript : une vraie balise avec l'action serveur (React y pose l'envoi de fichier).
+    const cadre = lire("src/components/reviews/CadreFormulaireAvis.tsx");
+    expect(cadre).toMatch(/<form\s+action=\{/);
   });
   it("texte public : « collaborateur », jamais « apporteur d'affaires », consentement du plan", () => {
-    const s = lire(PAGE).replaceAll("&apos;", "'");
+    const s = (lire(PAGE) + lire(FORMULAIRE)).replaceAll("&apos;", "'");
     expect(s).not.toMatch(/apporteur d.affaires/i);
     expect(s).toContain("Je suis collaborateur d'Axion-IA.");
     expect(s).toContain("Cet avis est libre, sans contrepartie");
@@ -38,7 +42,7 @@ describe("page /avis/collaborateur/<id>/<jeton>", () => {
     expect(s).toContain("À qui la conseilleriez-vous ?");
   });
   it("aucun champ e-mail, aucune entreprise, pas de captcha", () => {
-    const s = lire(PAGE);
+    const s = lire(PAGE) + lire(FORMULAIRE);
     expect(s).not.toContain('name="email"');
     expect(s).not.toContain('name="companyName"');
     expect(s).not.toMatch(/turnstile/i);
@@ -57,7 +61,7 @@ describe("séparation stricte clients / collaborateurs", () => {
     }
   });
   it("la page ne lit jamais customer_reviews", () => {
-    expect(lire(PAGE)).not.toMatch(/customerReview/);
+    expect(lire(PAGE) + lire(FORMULAIRE)).not.toMatch(/customerReview/);
   });
 });
 

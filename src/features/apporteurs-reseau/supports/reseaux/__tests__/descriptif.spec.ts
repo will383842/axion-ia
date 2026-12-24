@@ -56,7 +56,7 @@ describe("descriptifDe", () => {
     expect(d.court).toBe("Collaboratrice Axion-IA.com à Lyon. Formation et intégration de l'IA.");
     expect(d.court).toHaveLength(69);
     expect(d.moyen).toBe(
-      `${d.court} Une start-up française, des collaborateurs dans toute la France.`,
+      `${d.court} Une entreprise française, des collaborateurs dans toute la France.`,
     );
     expect(d.long.endsWith("Ma page web : https://axion-ia.com/fr/equipe/camille-lyon")).toBe(true);
   });

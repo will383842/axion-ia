@@ -30,6 +30,7 @@ function dossierLeGrosPossible(): Dossier {
     opportunites: gros(500),
     modifications: [],
     recettes: [],
+    correcteur: { pr: [], ecartes: [] },
     sitemaps: "indisponible",
     ameliorations: {
       pagesAvecResultat: 900,

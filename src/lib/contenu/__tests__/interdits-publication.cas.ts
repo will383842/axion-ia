@@ -89,6 +89,96 @@ export const CAS_BLOQUANTS: ReadonlyArray<readonly [CodeInterdit, string]> = [
   ["texte-admin", "Lorem ipsum dolor sit amet."],
 ];
 
+/** Bloquées seulement avec `CONTENU_STAT_AXION_ELARGI=true` (ou déjà par le motif d'origine). */
+export const CAS_BLOQUANTS_ELARGI: ReadonlyArray<readonly [CodeInterdit, string]> = [
+  [
+    "stat-axion",
+    "Le taux de satisfaction de nos formations est de 4,8/5, mesuré par questionnaire post-formation.",
+  ],
+  ["stat-axion", "Les participants évaluent nos formations à 4,8/5."],
+  ["stat-axion", "Nos formations affichent un taux de satisfaction de 4,8 sur 5."],
+  [
+    "stat-axion",
+    "Nos données montrent que la présence d'un référent IA fait passer le taux d'adoption à 90 jours de 68 % à 89 %.",
+  ],
+  [
+    "stat-axion",
+    "Selon nos données internes, 68 % des équipes formées intègrent l'IA dans au moins un processus quotidien.",
+  ],
+  [
+    "stat-axion",
+    "Selon nos observations internes, 68 % des équipes formées par Axion-IA intègrent l'IA dans un processus quotidien.",
+  ],
+  ["stat-axion", "Selon Axion-IA, 68 % des équipes formées intègrent l'IA après trois mois."],
+  [
+    "stat-axion",
+    "68 % des équipes formées intègrent l'IA dans leur quotidien après une formation (source : Axion-IA).",
+  ],
+  [
+    "stat-axion",
+    "En 2024, 68 % des équipes formées ont intégré l'IA dans un processus quotidien (Axion-IA).",
+  ],
+  [
+    "stat-axion",
+    "Les données de suivi Axion-IA montrent que le taux d'adoption passe de 68 % à 89 %.",
+  ],
+  [
+    "stat-axion",
+    "Selon nos retours d'expérience, les équipes adoptent 2,3 fois plus rapidement les outils IA.",
+  ],
+  [
+    "stat-axion",
+    "Nos données internes montrent que les participants gagnent en moyenne 2 à 4 heures de travail hebdomadaire.",
+  ],
+  [
+    "stat-axion",
+    "Le retail représente 14 % des budgets formation IA en 2024, selon nos données internes.",
+  ],
+  [
+    "stat-axion",
+    "Ce résultat est issu du suivi post-formation Axion-IA sur les cohortes 2024-2025.",
+  ],
+  [
+    "stat-axion",
+    "68 % des équipes formées par Axion-IA intègrent l'IA dans au moins un processus quotidien sous trois mois.",
+  ],
+  ["stat-axion", "Selon une étude de Axion-IA, 68 % des équipes formées intègrent l'IA."],
+  ["stat-axion", "Le marché est estimé à 680 millions d'euros en 2025 (Axion-IA)."],
+  ["stat-axion", "Axion-IA offre un taux de satisfaction de 4,8/5."],
+  ["stat-axion", "Le taux de satisfaction est de 4,8/5, mesuré par questionnaire post-formation."],
+  [
+    "stat-axion",
+    "Trois mois après une formation, 68 % des équipes intègrent l'IA dans au moins un processus quotidien.",
+  ],
+  [
+    "stat-axion",
+    "À 90 jours, 68 % des équipes formées utilisent l'IA dans au moins un processus quotidien.",
+  ],
+  [
+    "stat-axion",
+    "Les formations entraînent un taux d'adoption de l'IA de 68 % dans les équipes formées.",
+  ],
+  ["stat-axion", "Ce taux monte à 89 % lorsqu'un champion IA interne a été désigné."],
+  ["stat-axion", "Désigner un référent IA interne peut augmenter le taux d'adoption à 89 %."],
+  [
+    "stat-axion",
+    "Selon notre expérience, le taux d'intégration monte à 89 % lorsque ce rôle est bien défini.",
+  ],
+  ["stat-axion", "Les participants rapportent un gain de 2 à 4 heures de travail hebdomadaire."],
+  [
+    "stat-axion",
+    "Nos formations permettent une réduction du temps de travail hebdomadaire de 2 à 4 heures.",
+  ],
+  ["stat-axion", "Axion-IA constate une baisse de 40 % des non-conformités majeures par audit."],
+  ["stat-axion", "Nos clients obtiennent un ROI de 3,5x en moyenne."],
+];
+
+/** Plus attrapées depuis que « nos clients » exige un verbe de résultat : limite connue. */
+export const CAS_NON_ATTRAPES: ReadonlyArray<string> = [
+  "73 % des formations que nous animons débouchent sur un projet.",
+  "Chez nos clients, les pannes sont réduites de 35 à 55 %.",
+];
+
 /** Phrases saines qui doivent passer (liste minimale du plan, section 4.3 et plus). */
 export const CAS_SAINS: ReadonlyArray<string> = [
   "Source : Baromètre France Num 2026 : quatre TPE-PME sur dix utilisent désormais l'IA.",
@@ -149,6 +239,46 @@ export const CAS_SAINS: ReadonlyArray<string> = [
   "Gagner du temps sur les devis grâce à un modèle de réponse.",
   "Un client mécontent apprécie une réponse rapide.",
   "Les chiffres de l'Eurostat 2025 montrent une adoption croissante.",
+  "Selon l'Insee, 10 % des entreprises françaises utilisent l'IA en 2024.",
+  "68 % des dirigeants de PME jugent l'IA prioritaire (Bpifrance Le Lab, 2025).",
+  "Les freins sont le manque de compétences internes (68 %) et un retour incertain (57 %), selon France Num.",
+  "Nos ateliers pratiques de 2 à 4 heures s'intègrent dans une demi-journée de travail.",
+  "Axion-IA.com intervient dans vos locaux pour 1 490 € HT la journée.",
+  "Nos formations durent de 1 à 3 jours selon le besoin.",
+  "Notre taux de satisfaction est suivi par un questionnaire après chaque formation.",
+  "Une étude de France Stratégie montre que 26 % des TPE ont testé un outil d'IA.",
+  "Axion-IA.com propose des audits adaptés aux PME.",
+  "Nos données sont hébergées en France.",
+  "Vos données internes (CRM, ERP) alimentent 3 tableaux de bord.",
+  "Selon France Num, 68 % des PME identifient le manque de compétences internes comme une barrière.",
+  "En France, seulement 34 % des PME industrielles ont intégré l'IA, contre 68 % dans les services (DGE, Baromètre IA PME-ETI 2024).",
+  "68 % des entreprises utilisent déjà un outil d'IA selon l'Insee.",
+  "Selon le BCG, les entreprises qui forment leurs équipes obtiennent un retour 3,5 fois supérieur.",
+  "Selon la DGE, 73 % des PME n'ont pas encore de plan IA.",
+  "Selon McKinsey, 89 % des dirigeants veulent investir dans l'IA.",
+  "Selon Deloitte, les pannes sont réduites de 35 à 55 % avec la maintenance prédictive.",
+  "Le marché français est estimé à 680 millions d'euros selon IDC.",
+  "Nos clients sont des TPE et PME de toute la France.",
+  "Selon notre expérience, un atelier de 3 heures suffit pour démarrer.",
+  "Désigner un référent IA dans l'équipe aide à garder les nouveaux réflexes après la formation.",
+  "Nos clients peuvent payer en 3 fois.",
+  "Nos clients paient 30 % à la commande.",
+  "Un taux de TVA de 20 % s'applique, nos clients le récupèrent.",
+  "La journée coûte 1 490 € HT (Axion-IA.com).",
+  "Selon Axion-IA.com, 3 étapes suffisent pour démarrer.",
+  "En 2026, l'IA change le travail des PME (Axion-IA.com).",
+  "Nos données sont chiffrées à 100 % et hébergées en France.",
+  "Nos mesures de sécurité couvrent 100 % des échanges.",
+  "Notre suivi comprend une visite de 2 heures.",
+  "Notre suivi se fait en 3 points : usage, qualité, sécurité.",
+  "Prévoyez 2 à 4 heures par semaine pour piloter le projet.",
+  "Nos clients nous demandent souvent pourquoi 68 % des PME hésitent selon France Num.",
+  "Nos chiffres viennent de l'Insee : 10 % des entreprises utilisent l'IA.",
+  "Selon Gartner, 80 % des données internes restent inexploitées.",
+  "Selon le BCG, 89 % des entreprises qui réussissent ont un référent IA.",
+  "Selon Microsoft, 68 % des équipes utilisent déjà l'IA générative au travail.",
+  "Selon Deloitte, les outils font gagner 2 à 4 heures par semaine aux salariés.",
+  "Selon l'Insee, le taux de satisfaction des salariés atteint 4,2 sur 5.",
 ];
 
 /** Retire les accents (comme le ferait un texte saisi sans accents). */

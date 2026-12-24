@@ -83,7 +83,7 @@ export default async function AvisVilleFacetPage({ params }: Props) {
         genre="ville"
         etiquette="Avis par ville"
         titre={{ avant: "Avis clients à ", accent: name }}
-        intro={`Les retours d'expérience de clients d'Axion-IA.com à ${name} et ses environs.`}
+        intro={`Les retours d'expérience de clients d'Axion-IA.com à ${name}.`}
         nom={name}
         chemin={`/avis/ville/${ville}`}
         avis={reviews.items}
@@ -106,7 +106,7 @@ export default async function AvisVilleFacetPage({ params }: Props) {
         eyebrow="Avis par ville"
         title="Avis clients à"
         titleEm={name}
-        description={`Les retours d'expérience de clients d'Axion-IA.com à ${name} et ses environs.`}
+        description={`Les retours d'expérience de clients d'Axion-IA.com à ${name}.`}
         answerQuestion={`Axion-IA.com a-t-il de bons avis à ${name} ?`}
         answerText={
           agg

@@ -62,6 +62,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # User non-root
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 worker
 
+# P-images-5 : le rapport des doublons et orphelines (tâche `controle-images`) lit ces fichiers.
+# AVANT `node_modules` et `src` : cette couche (32 Mo) reste en cache tant que les images ne changent pas.
+COPY --from=builder --chown=worker:nodejs /app/public/illustrations ./public/illustrations
+
 # Copy node_modules + src + prisma generated client + tsx (worker run via tsx)
 COPY --from=builder --chown=worker:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=worker:nodejs /app/src ./src

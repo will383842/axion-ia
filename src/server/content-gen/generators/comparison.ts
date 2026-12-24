@@ -72,6 +72,7 @@ import {
   sectionChiffresVerifies,
 } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { getGlossaryContext } from "../brand/glossary-context";
 import { blocContenuUtileGuide, blocFichesGuide } from "./branchement-guide";
 import { injectInternalLinks } from "../links/internal-link-catalog";
@@ -112,8 +113,9 @@ ${REGLE_TITRES_PROMPT}
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
 - "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome qui tranche la comparaison, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
 - ${REGLE_FAQ_GEO} Les questions sont comparatives.
-- "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
-- "expertTake" : 1-2 phrases = point de vue d'Axion-IA (voix collective, jamais une personne nommée), sans statistique inventée.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
 - "outline" : **8 sections <h2>** couvrant une progression comparative logique : enjeu/contexte → critères de comparaison (lisibilité, coût, déploiement, support, cas d'usage) un par section → **UNE section dédiée « Tableau comparatif récapitulatif »** → recommandation par profil (très petite entreprise, PME, association ou collectivité). Chaque entrée = { h2 (question complète telle qu'un dirigeant la tape, terminée par ? ; au moins 60 % des h2 en question ; sections fixes permises : « Questions fréquentes », « Ce que ça change… »), brief (1 phrase : ce que la section doit développer, ancré sur un fait KB précis) }. OBLIGATOIRE : exactement une entrée d'outline doit être la section « tableau comparatif » (son brief précise que cette section contient un <table> récapitulatif 3-5 colonnes Option/Avantages/Inconvénients/Coût/Cible).
 - INTERDIT (marketing-hype, doctrine § 21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
 - Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`,
@@ -237,7 +239,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Angle d'entrée
 ${consigneAngle(input.jobId)}
 ## Avis d'expert
-"expertTake" = le point de vue d'Axion-IA (voix collective de l'entreprise, jamais celle d'une personne nommée, ni « je » d'un témoin) : perspective concise et utile, sans chiffre inventé.${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}
+${CONSIGNE_AVIS}${blocFichesGuide(input)}${blocContenuUtileGuide("plan")}
 ${sectionConsignePlan(input)}${sectionChiffresVerifies()}## Output attendu (JSON)
 { title, metaTitle, metaDescription, slug, directAnswer, faq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake, outline:[{h2,brief}×8] }`;
 

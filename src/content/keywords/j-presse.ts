@@ -76,14 +76,14 @@ export const KW_PRESSE_J: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Témoignages et études de cas IA pour PME — Sources presse vérifiables",
-      metaTitle: "Spécialiste IA PME France — Témoignages presse",
+      h1: "Cas d'usage IA pour PME — Ressources pour la presse",
+      metaTitle: "Spécialiste IA PME France — Presse | Axion-IA.com",
       metaDescription:
-        "Axion-IA.com publie des études de cas IA concrets pour PME françaises : gains de temps, ROI chiffré, verbatims clients disponibles pour la presse.",
+        "Axion-IA.com publie des exemples concrets de cas d'usage IA pour les PME françaises : gains de temps visés et méthode, à disposition de la presse.",
       h2Variants: [
         "Des cas clients réels utilisables comme sources journalistiques",
         "ROI IA en PME : chiffres vérifiés et contextualisés",
-        "Comment accéder aux verbatims et contacts clients pour vos articles ?",
+        "Comment demander une interview pour vos articles ?",
       ],
     },
     urlCible: "/fr/presse/etudes-de-cas/",
@@ -105,10 +105,10 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Axion-IA.com, source d'expertise IA pour journalistes et rédactions",
       metaTitle: "Spécialiste IA France — Source presse & journalistes",
       metaDescription:
-        "Rédaction spécialisée IA B2B ? Axion-IA.com fournit citations sourcées, données terrain et accès experts. Franco-européen.",
+        "Rédaction spécialisée IA B2B ? Axion-IA.com propose des citations sourcées et un accès à ses experts.",
       h2Variants: [
         "Quelle expertise Axion-IA.com met-il à disposition des rédactions ?",
-        "Données terrain et chiffres IA disponibles pour vos articles",
+        "Sources et chiffres IA disponibles pour vos articles",
         "Protocole de contact presse",
       ],
     },
@@ -131,7 +131,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Conférencier IA B2B disponible en France et en Europe — Axion-IA.com",
       metaTitle: "Conférencier IA entreprise en France | Axion-IA.com",
       metaDescription:
-        "Axion-IA.com propose des interventions keynote sur l'IA en entreprise pour congrès, séminaires et médias. Pédagogie terrain, cas réels PME/ETI.",
+        "Axion-IA.com propose des interventions keynote sur l'IA en entreprise pour congrès, séminaires et médias, avec des exemples concrets.",
       h2Variants: [
         "Quels formats d'intervention propose Axion-IA.com ?",
         "Thématiques keynote : IA, automatisation, transformation digitale",
@@ -183,10 +183,10 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Axion-IA.com — Porte-parole terrain sur l'IA en entreprise en France",
       metaTitle: "Porte-parole IA entreprises France | Axion-IA.com Presse",
       metaDescription:
-        "Spécialisé dans l'IA appliquée aux TPE, PME et ETI françaises, Axion-IA.com prend la parole dans les médias avec des données terrain vérifiées.",
+        "Spécialisé dans l'IA appliquée aux TPE, PME et ETI françaises, Axion-IA.com prend la parole dans les médias avec des chiffres sourcés.",
       h2Variants: [
         "Pourquoi un porte-parole IA ancré dans la réalité terrain ?",
-        "Prises de position et données terrain disponibles pour la presse",
+        "Prises de position et sources disponibles pour la presse",
         "Demander un angle ou une citation pour votre article",
       ],
     },
@@ -214,13 +214,13 @@ export const KW_PRESSE_J: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Chiffres IA PME France 2026 — Données terrain Axion-IA.com exploitables par la presse",
+      h1: "Chiffres IA PME France 2026 — sources citées, pour la presse",
       metaTitle: "Étude IA PME France 2026 — Chiffres & Sources | Axion-IA.com",
       metaDescription:
         "Axion-IA.com publie des chiffres terrain sur l'adoption de l'IA en PME françaises : gains de temps, ROI, freins. À reprendre en citant la source.",
       h2Variants: [
         "Quels chiffres clés sur l'IA en PME Axion-IA.com a-t-il collectés en 2026 ?",
-        "Méthodologie : comment ces données terrain sont-elles produites ?",
+        "Méthodologie : d'où viennent les chiffres cités ?",
         "Télécharger le rapport et les data press-ready",
       ],
     },
@@ -246,7 +246,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
         "Taux d'adoption, économies réalisées, secteurs pionniers : Axion-IA.com compile les statistiques IA pour entreprises françaises à jour 2026.",
       h2Variants: [
         "Taux d'adoption de l'IA dans les TPE, PME et ETI françaises",
-        "Économies de temps et gains financiers mesurés par secteur",
+        "Économies de temps et gains financiers : quoi mesurer par secteur",
         "Sources et méthodologie — données citables en presse",
       ],
     },
@@ -295,17 +295,17 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Résultats IA concrets en PME françaises — Sources presse vérifiées Axion-IA.com",
       metaTitle: "Résultats IA PME France — Sources presse | Axion-IA.com",
       metaDescription:
-        "Axion-IA.com documente des cas réels d'IA en PME : -30 % temps facturation, automatisation relances, gains RH. Citations presse disponibles.",
+        "Axion-IA.com décrit des usages de l'IA en PME : temps de facturation, relances automatisées, tâches RH. Interviews possibles pour la presse.",
       h2Variants: [
-        "Résultats mesurés sur des PME françaises accompagnées par Axion-IA.com",
-        "Verbatims et témoignages disponibles avec accord client",
+        "Ce qui se mesure dans une PME française accompagnée sur l'IA",
+        "Interviews possibles sur demande",
         "Comment utiliser ces données dans vos articles ?",
       ],
     },
     urlCible: "/fr/presse/etudes-de-cas/",
     canonicalParent: "/fr/presse/",
     source: "manuel",
-    note: "JSON-LD CaseStudy + NewsroomPage — les études de cas clients doivent préciser si le client autorise citation nommée ou anonymisée",
+    note: "JSON-LD NewsroomPage — ne citer un client qu'avec son autorisation écrite",
   },
 
   // ── J2.5 ────────────────────────────────────────────────────────────────────
@@ -318,14 +318,14 @@ export const KW_PRESSE_J: KeywordSeed[] = [
     priorite: 2,
     niveau: 2,
     injection: {
-      h1: "ROI de l'IA en entreprise France — Données et benchmarks 2026 Axion-IA.com",
-      metaTitle: "ROI IA entreprise France 2026 — Données",
+      h1: "ROI de l'IA en entreprise — Méthode et sources, Axion-IA.com",
+      metaTitle: "ROI IA en entreprise 2026 | Axion-IA.com Presse",
       metaDescription:
         "Axion-IA.com publie des données ROI IA vérifiées pour entreprises françaises : économies de temps, gains financiers, délais de rentabilité observés.",
       h2Variants: [
         "Quels ROI observés sur les projets IA accompagnés par Axion-IA.com ?",
         "Délai de retour sur investissement moyen selon la taille d'entreprise",
-        "Télécharger le benchmark ROI IA 2026",
+        "Demander des informations sur le ROI de l'IA",
       ],
     },
     urlCible: "/fr/presse/chiffres-cles/",
@@ -347,7 +347,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Baromètre Axion-IA.com 2026 — Adoption de l'IA dans les TPE, PME et ETI françaises",
       metaTitle: "Baromètre IA PME ETI France 2026 | Axion-IA.com Presse",
       metaDescription:
-        "Axion-IA.com publie son baromètre annuel sur l'adoption de l'IA en entreprise : freins, usages leaders, secteurs en avance. Données citables.",
+        "Axion-IA.com publie des contenus sur l'adoption de l'IA en entreprise : freins, usages, secteurs en mouvement. Sources citées.",
       h2Variants: [
         "Les grands enseignements du baromètre Axion-IA.com 2026",
         "Secteurs français les plus avancés dans l'adoption de l'IA",
@@ -381,7 +381,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Axion-IA.com dans les classements spécialistes IA France 2026 — Critères et positionnement",
       metaTitle: "Spécialiste IA France classement 2026 | Axion-IA.com Presse",
       metaDescription:
-        "Rédacteurs de classements : retrouvez le positionnement d'Axion-IA.com, spécialiste IA B2B en France, et nos critères.",
+        "Axion-IA.com, spécialiste IA B2B en France : positionnement et critères de choix à disposition des rédacteurs de classements.",
       h2Variants: [
         "Sur quels critères Axion-IA.com se positionne-t-il comme spécialiste IA ?",
         "Données et références disponibles pour vos classements presse",
@@ -433,11 +433,11 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Axion-IA.com — spécialiste IA franco-européen des entreprises",
       metaTitle: "Spécialiste IA en France | Axion-IA.com",
       metaDescription:
-        "TPE, PME, ETI et grandes écoles font confiance à Axion-IA.com pour leurs projets IA. Références, témoignages et cas clients disponibles pour la presse.",
+        "Axion-IA.com accompagne TPE, PME, ETI et écoles dans leurs projets IA. Présentation de l'offre et interviews disponibles pour la presse.",
       h2Variants: [
         "Quels types d'entreprises font appel à Axion-IA.com ?",
-        "Témoignages clients disponibles pour vos articles",
-        "Secteurs de référence et cas emblématiques",
+        "Interviews disponibles pour vos articles",
+        "Secteurs et exemples de cas d'usage",
       ],
     },
     urlCible: "/fr/presse/etudes-de-cas/",
@@ -482,13 +482,13 @@ export const KW_PRESSE_J: KeywordSeed[] = [
     priorite: 3,
     niveau: 3,
     injection: {
-      h1: "Benchmark IA pour Startups, TPE, PME et ETI françaises — Axion-IA.com",
-      metaTitle: "Benchmark IA France startups PME ETI | Axion-IA.com Presse",
+      h1: "IA pour startups, TPE, PME et ETI françaises — Axion-IA.com",
+      metaTitle: "IA en France : startups, PME, ETI | Axion-IA.com Presse",
       metaDescription:
-        "Axion-IA.com publie des benchmarks IA différenciés par taille d'entreprise. Données comparatives à citer avec leur source, pour les classements.",
+        "Axion-IA.com présente des repères par taille d'entreprise, à citer avec leur source.",
       h2Variants: [
         "Comment l'usage de l'IA diffère-t-il entre startup, PME et ETI ?",
-        "Benchmarks et indicateurs par taille d'entreprise",
+        "Repères et indicateurs par taille d'entreprise",
         "Télécharger les tableaux de données pour vos classements",
       ],
     },
@@ -683,7 +683,7 @@ export const KW_PRESSE_J: KeywordSeed[] = [
       h1: "Invité podcast IA B2B — Expert Axion-IA.com disponible pour vos épisodes",
       metaTitle: "Podcast IA B2B — Intervenant France | Axion-IA.com",
       metaDescription:
-        "Producteurs de podcasts IA : invitez un expert Axion-IA.com pour parler d'IA en entreprise avec des cas réels, des chiffres et une pédagogie accessible.",
+        "Producteurs de podcasts IA : invitez un expert Axion-IA.com pour parler d'IA en entreprise avec des exemples concrets et accessibles.",
       h2Variants: [
         "Quels sujets IA B2B Axion-IA.com couvre-t-il dans les podcasts ?",
         "Podcasts déjà réalisés et extraits disponibles",

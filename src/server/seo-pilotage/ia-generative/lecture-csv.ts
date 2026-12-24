@@ -12,7 +12,7 @@
  * ignorées dès la lecture et ne sont jamais stockées : seuls des nombres, des dates et des chemins
  * de pages publiques sortent d'ici.
  */
-import { parseCsvRows } from "../../qualiopi/presence/_csv-utils";
+import { parseCsvRows } from "../adaptateur/axion-server-qualiopi-presence-csv-utils";
 import { cheminSeul } from "../sources-site/referents";
 
 export type SourceIa = "google" | "bing";

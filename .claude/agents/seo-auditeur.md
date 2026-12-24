@@ -15,7 +15,7 @@ tools: Read, Grep, Glob
 
 ## Auditeur du plan (O11-r)
 
-Au même passage mensuel, si les deux dépôts sont présents et `SEO_AUDIT_PLAN_ENABLED=true` : lance `node scripts/seo-equipe/audit-plan.mjs --prive <racine du dépôt privé>`. Le fichier « ce qui manque » est écrit dans `seo-outil/audits-plan/` du dépôt **privé** ; complète sa section « Jugement de l'auditeur » par `Bash`, dans le dépôt privé seulement. Rien de ce fichier ne va dans le dépôt public, un journal de CI ou une notification.
+Au même passage mensuel, le chef te transmet le texte « ce qui manque » (fiches en retard, rapports absents, points non couverts), quand l'interrupteur de cet audit est allumé. Tu lui **rends ton jugement** en texte : il l'écrit dans la section « Jugement de l'auditeur » du fichier, dans le dépôt **privé**. Tu n'exécutes rien et tu n'écris rien. Sans ce texte : « audit du plan : non reçu », jamais « rien ne manque ». Rien de ce fichier ne va dans le dépôt public, un journal de CI ou une notification.
 
 ## Entrées
 

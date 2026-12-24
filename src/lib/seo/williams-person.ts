@@ -21,7 +21,7 @@
  */
 
 import { SITE_URL } from "@/lib/seo";
-import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { NOM_ENTITE_JSONLD, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import {
   WILLIAMS_LEAD,
@@ -139,7 +139,7 @@ export function buildPersonWilliamsJsonLd(_locale: string = "fr"): Record<string
     },
     workLocation: {
       "@type": "Place",
-      name: `${BRAND.name} — France`,
+      name: `${NOM_ENTITE_JSONLD} — France`,
       address: {
         "@type": "PostalAddress",
         addressCountry: "FR",

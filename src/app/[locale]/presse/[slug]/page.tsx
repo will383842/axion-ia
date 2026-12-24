@@ -109,7 +109,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loc = locale as Locale;
   if (SLUGS_RETIRES.has(slug)) return {}; // la page redirige (jamais de 404)
   const release = await getPressReleaseBySlug(loc, slug);
-  if (!release) return {};
+  // Adresse inconnue (404) : sans cela, la page hérite du « index, follow » du site, contraire au « noindex » de la 404.
+  if (!release) return { robots: { index: false, follow: false } };
   if (communiqueRetire(release)) return {}; // idem : redirection vers la salle de presse
   // Refonte 2027 : mêmes URL et hreflang ; titre, description et robots de la fiche SEO.
   if (await pageNouvelle("presse-communique", locale)) {
@@ -381,16 +382,16 @@ export default async function PressReleaseDetailPage({ params }: Props) {
         titleTail="."
         description={
           isFr
-            ? "Visuels pour illustrer cet article, réutilisables sous licence CC BY 4.0, hors logos et images réservées."
-            : "Visuals to illustrate this article, reusable under the CC BY 4.0 license, excluding logos and reserved-rights images."
+            ? "Visuels pour illustrer cet article, réutilisables sous licence CC BY 4.0, hors logos et images réservées. Les images faites par IA n'annoncent aucune licence."
+            : "Visuals to illustrate this article, reusable under the CC BY 4.0 license, excluding logos and reserved-rights images. AI-made images carry no announced license."
         }
       >
         <PressImageBank
           labels={{
             primaryCta: isFr ? "Voir la banque d'images" : "View the image bank",
             licenseNote: isFr
-              ? "Licence CC BY 4.0, hors logos et images réservées. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
-              : "CC BY 4.0 license, excluding logos and reserved-rights images. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
+              ? "Licence CC BY 4.0, hors logos et images réservées. Les images faites par IA n'annoncent aucune licence. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
+              : "CC BY 4.0 license, excluding logos and reserved-rights images. AI-made images carry no announced license. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
             categories: [
               {
                 id: "ia-operationnelle",

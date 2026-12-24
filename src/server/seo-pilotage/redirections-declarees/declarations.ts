@@ -8,6 +8,16 @@
  */
 import { readdirSync } from "node:fs";
 import { CAS_CONCRETS_AFFICHES } from "../adaptateur/axion-content-preuves-sociales";
+import {
+  DESTINATION_IMAGE_RETIREE,
+  SLUGS_IMAGES_RETIREES,
+} from "../adaptateur/axion-lib-galerie-images-retirees";
+import {
+  REDIRECTIONS_DOUBLONS,
+  RENOMMAGES_SLUG,
+  cheminRedirectionGalerie,
+} from "../adaptateur/axion-lib-galerie-redirections-g9-3";
+import { cheminVisibilite } from "../adaptateur/axion-lib-visibilite-redirections";
 import { listerRedirectionsLegacy } from "../adaptateur/axion-lib-legacy-redirects";
 import { SLUGS_RETIRES } from "../adaptateur/axion-lib-presse-communiques-retires";
 import { redirectionsAnciensCasConcrets } from "../adaptateur/axion-lib-redirections-anciens-cas-concrets";
@@ -19,9 +29,16 @@ import { SLUGS_POUR_RETIRES } from "../adaptateur/axion-lib-refonte-pour-retires
 export interface Declaration {
   readonly source: string;
   readonly destination: string;
-  /** Statut déclaré (301 et 308 sont des redirections permanentes ; 302 et 307 temporaires). */
-  readonly statut: 301 | 302 | 307 | 308;
+  /**
+   * Statut déclaré (301 et 308 sont des redirections permanentes ; 302 et 307 temporaires).
+   * 410 : page retirée pour de bon, sans destination (`destination` vide).
+   */
+  readonly statut: 301 | 302 | 307 | 308 | 410;
   readonly origine: string;
+  /** Écrit au relevé à la place de `source` (préfixe de la console, jamais relevé). */
+  readonly etiquette?: string;
+  /** Un seul saut contrôlé : la cible est protégée (connexion), elle n'est pas suivie. */
+  readonly sansCible?: boolean;
 }
 
 export interface RegleDeclaree {
@@ -130,4 +147,64 @@ export function fusionner(...lots: ReadonlyArray<Declarations>): Declarations {
       sondables.push(d);
     }
   return { sondables, nonSondees: lots.reduce((n, l) => n + l.nonSondees, 0) };
+}
+
+/** Carte de la galerie (proxy) : doublons, renommages et images retirées, en UN saut. */
+export function declarationsGalerie(): Declarations {
+  const slugs = [
+    ...Object.keys(REDIRECTIONS_DOUBLONS),
+    ...Object.keys(RENOMMAGES_SLUG),
+    ...SLUGS_IMAGES_RETIREES,
+  ];
+  const sondables: Declaration[] = [];
+  for (const slug of new Set(slugs)) {
+    const source = `/fr/galerie/${slug}`;
+    const destination = cheminRedirectionGalerie(source) ?? DESTINATION_IMAGE_RETIREE;
+    sondables.push({ source, destination, statut: 301, origine: "galerie" });
+  }
+  return { sondables, nonSondees: 0 };
+}
+
+const ANCIENS_ECRANS_CONSOLE = [
+  "analytics",
+  "content-gen/keyword-tracking",
+  "content-gen/keyword-strategy",
+] as const;
+
+/**
+ * Anciens écrans de la console (proxy, 308). Sans le préfixe de la console (variable absente), rien
+ * n'est sondé. Le préfixe n'est jamais écrit au relevé.
+ */
+export function declarationsVisibilite(prefixe: string | undefined): Declarations {
+  if (!prefixe) return { sondables: [], nonSondees: ANCIENS_ECRANS_CONSOLE.length };
+  const sondables: Declaration[] = [];
+  for (const ecran of ANCIENS_ECRANS_CONSOLE) {
+    const source = `/fr/${prefixe}/${ecran}`;
+    const destination = cheminVisibilite(source, prefixe);
+    if (!destination) continue;
+    sondables.push({
+      source,
+      destination,
+      statut: 308,
+      origine: "visibilite",
+      etiquette: `/fr/<console>/${ecran}`,
+      sansCible: true,
+    });
+  }
+  return { sondables, nonSondees: 0 };
+}
+
+/** Familles que le proxy retire en 410 (`/ia-<ville>`, adresses d'un miroir externe) : un témoin chacune. */
+const TEMOINS_410 = ["/fr/ia-paris", "/en/ia-lyon", "/ia-caen"] as const;
+
+export function declarationsDisparues(): Declarations {
+  return {
+    sondables: TEMOINS_410.map((source): Declaration => ({
+      source,
+      destination: "",
+      statut: 410,
+      origine: "proxy-410",
+    })),
+    nonSondees: 0,
+  };
 }

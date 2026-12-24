@@ -79,6 +79,9 @@ const LIBELLE_DEMI: Record<DemiJourneeLabel, string> = {
   journee: "Journée",
 };
 
+// Ordre de la journée. Trier sur la clé rangeait « apres_midi » avant « matin ».
+const ORDRE_DEMI: Record<DemiJourneeLabel, number> = { matin: 0, apres_midi: 1, journee: 2 };
+
 // 🔴 M3 — forme PHRASE de la demi-journée, pour la MENTION scellée (≠ l'en-tête
 // d'écran, en casse titre). DOIT être IDENTIQUE à `portail-queries.ts` : la même
 // `mention_version` (v1) ne peut pas correspondre à deux textes différents selon
@@ -249,5 +252,7 @@ export async function lireFeuilleGroupe(
     }
   }
 
-  return [...groupes.values()].sort((a, b) => a.cle.localeCompare(b.cle));
+  return [...groupes.values()].sort(
+    (a, b) => a.date.localeCompare(b.date) || ORDRE_DEMI[a.demiJournee] - ORDRE_DEMI[b.demiJournee],
+  );
 }

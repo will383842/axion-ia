@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import type { Locale } from "@/i18n/routing";
+import { EntiteComplete } from "@/components/seo/EntiteComplete";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -136,7 +138,12 @@ export default async function Home({ params }: HomeProps) {
   setRequestLocale(locale);
   if (await pageNouvelle("accueil", locale)) {
     const { CorpsAccueil2027 } = await import("./_v2027/Corps");
-    return <CorpsAccueil2027 />;
+    return (
+      <>
+        <EntiteComplete locale={locale as Locale} />
+        <CorpsAccueil2027 />
+      </>
+    );
   }
 
   const { heros, deuxFacons, enBref, miseEnPlace, williams, pmeTpe, secteurs, france, faq } =
@@ -766,6 +773,7 @@ export default async function Home({ params }: HomeProps) {
 
       <BlocAvis portee={PORTEES["accueil"]} />
 
+      <EntiteComplete locale={locale as Locale} />
       {jsonLdAccueil().map((noeud, i) => (
         <JsonLd key={i} data={noeud} />
       ))}

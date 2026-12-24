@@ -233,6 +233,9 @@ export const env = createEnv({
     CRM_RESEAU_URL: z.string().optional(),
     CRM_RESEAU_KID: z.string().optional(),
     CRM_RESEAU_SECRET: z.string().optional(),
+    // Lien « Voir dans le CRM Pro » de la fiche apporteur : origine https seule, contrôlée à
+    // l'usage (`crm-sync/lien-crm.ts`). Vide : aucun lien.
+    CRM_RESEAU_LIEN_BASE_URL: z.string().optional(),
     // Déclarations d'entreprise vers le CRM : ÉTEINT par défaut (exige aussi les deux drapeaux
     // ci-dessus). La date est contrôlée à l'usage (`dateDeclarationsDepuis`).
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: z.enum(["true", "false"]).optional(),
@@ -981,6 +984,7 @@ export const env = createEnv({
     CRM_RESEAU_URL: process.env.CRM_RESEAU_URL,
     CRM_RESEAU_KID: process.env.CRM_RESEAU_KID,
     CRM_RESEAU_SECRET: process.env.CRM_RESEAU_SECRET,
+    CRM_RESEAU_LIEN_BASE_URL: process.env.CRM_RESEAU_LIEN_BASE_URL,
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED,
     CRM_RESEAU_DECLARATIONS_DEPUIS: process.env.CRM_RESEAU_DECLARATIONS_DEPUIS,
     CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,

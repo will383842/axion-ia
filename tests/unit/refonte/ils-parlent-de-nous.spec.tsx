@@ -160,6 +160,18 @@ describe("rendu serveur", () => {
     };
     expect(org.subjectOf).toHaveLength(0);
   });
+  it("carte : « moments clés » seulement s'il y en a ; « sans contrepartie » jamais au-dessus d'un sponsorisé", () => {
+    const rendu = (p: Passage) =>
+      renderToStaticMarkup(<CorpsIlsParlentDeNous2027 passages={[p]} />);
+    expect(rendu(video)).toContain("Voir la fiche : moments clés");
+    const sans = rendu({ ...video, momentsCles: [] });
+    expect(sans).toContain(">Voir la fiche</a>");
+    expect(sans).not.toContain("moments clés");
+    expect(rendu(article(1, { type: "sites" }))).toContain("sans contrepartie");
+    expect(rendu(article(1, { type: "sites", sponsorise: true }))).not.toContain(
+      "sans contrepartie",
+    );
+  });
   it("fiche : moments clés liés par ?t=, transcription dans le HTML", () => {
     const f = renderToStaticMarkup(<CorpsFiche2027 p={video} />);
     expect(f).toContain("?t=130");

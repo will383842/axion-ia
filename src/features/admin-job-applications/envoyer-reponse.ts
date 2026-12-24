@@ -39,7 +39,6 @@ import { createHash } from "node:crypto";
 import { capturerException } from "@/lib/observability/sentry-capture";
 
 import { prisma } from "@/lib/prisma";
-import { renderEmailTemplate } from "@/lib/email/templates";
 import { enqueueEmail } from "@/server/queue/queues";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import type { ModeleComposeurId } from "@/content/recrutement/modeles-reponse";
@@ -47,6 +46,7 @@ import type { Locale } from "../../../prisma/generated/client";
 
 import { consignerEvenement } from "./journal";
 import { lienSuppressionCandidature } from "@/server/careers/lien-suppression-candidature";
+import { rendreReponseCandidat } from "./rendu-reponse";
 
 /** Le dossier, réduit à ce dont l'envoi a besoin. */
 export interface CandidatureDestinataire {
@@ -201,12 +201,8 @@ export async function ecrireEtEnfilerReponse(
     // Le HTML est rendu ICI et stocké : le lien « Supprimer ma candidature »
     // y est donc figé, avec un jeton qui vit plus longtemps que le dossier.
     const lienSuppression = await lienSuppressionCandidature(candidature.id);
-    rendu = await renderEmailTemplate("candidature-reponse", candidature.locale, {
-      subject: contenu.subject,
-      bodyMarkdown: contenu.bodyMarkdown,
-      offerTitle: candidature.offerTitleSnap,
-      ...(lienSuppression ? { lienSuppression } : {}),
-    });
+    // La MÊME fonction que l'aperçu de la console.
+    rendu = await rendreReponseCandidat(candidature, contenu, lienSuppression);
   } catch (e) {
     capturerException(e);
     return { ecrit: false, error: "render_failed" };

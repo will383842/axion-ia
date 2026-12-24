@@ -83,7 +83,22 @@ export async function annulerModification(
   modificationId: string,
   decidePar: string,
 ): Promise<ResultatAnnulation> {
-  const m = await tx.seoModification.findUnique({ where: { id: modificationId } });
+  // Colonnes nommées : annuler doit marcher même si la base n'a pas encore celles du registre.
+  const m = await tx.seoModification.findUnique({
+    where: { id: modificationId },
+    select: {
+      id: true,
+      cibleType: true,
+      cibleId: true,
+      url: true,
+      champ: true,
+      etat: true,
+      avant: true,
+      apres: true,
+      hashApres: true,
+      dateAvant: true,
+    },
+  });
   if (!m) return { ok: false, motif: "introuvable" };
   if (m.etat !== "appliquee" && m.etat !== "mesuree") return { ok: false, motif: "deja_traitee" };
   // P-sitemap-8 : un retrait du plan s'annule en retirant l'adresse de la liste (et elle n'y revient plus).

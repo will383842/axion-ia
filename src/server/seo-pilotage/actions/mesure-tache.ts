@@ -18,6 +18,8 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { normaliserChemin } from "../donnees";
+import { exigerColonnesRegistre } from "./registre";
+import { typePageDepuisChemin } from "../donnees/types-page";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { MISES_A_JOUR_GOOGLE, type MiseAJourGoogle } from "../donnees/mises-a-jour-google";
 import { lireClicsGoogleParChemin, type SommeClics } from "../lecture-unique/clics-google";
@@ -34,6 +36,8 @@ import {
   estAnnulable,
   JOURS_ATTENTE_REEXPLORATION,
   NON_REEXPLOREE,
+  TYPE_PAGE_CORRIGEE,
+  TYPES_HORS_REGISTRE_RECETTES,
   TYPES_MESURES,
 } from "./types-mesures";
 import {
@@ -85,8 +89,11 @@ async function alerterParDefaut(a: {
     tag: "MONITORING",
     silent: false,
     body:
-      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après la réécriture du champ ` +
-      `${a.champ} de \`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
+      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après ` +
+      (a.champ === "correction"
+        ? "une correction du registre des recettes sur "
+        : `la réécriture du champ ${a.champ} de `) +
+      `\`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
   });
 }
 
@@ -137,6 +144,8 @@ export interface MesureApresStockee {
   readonly reexploreeLe?: string | null;
   /** Page statique : l'alerte de perte est-elle partie ? */
   readonly alerte?: boolean;
+  /** Fermée avant l'heure : la page est partie en 301 (fusion ou redirection), ses clics ne disent plus rien. */
+  readonly fermee?: "fusion";
   /** O6 : verdict chiffré (calendrier J+7 / J+14 / J+28 seulement). */
   readonly verificateur?: VerdictChiffre;
 }
@@ -180,9 +189,31 @@ async function annulerParDefaut(
   prisma: BaseMesure,
   modificationId: string,
 ): Promise<ResultatRetour> {
-  return prisma.$transaction((tx) =>
-    annulerModification(tx as unknown as TxAnnulation, modificationId, DECIDE_PAR_MESURE),
-  );
+  return prisma.$transaction(async (tx) => {
+    // Verrouille la ligne et la relit : fermée entre-temps par une fusion, son texte n'est pas rendu.
+    const ouverte = await tx.seoModification.updateMany({
+      where: { id: modificationId, verdict: null },
+      data: { groupe: "traite" },
+    });
+    if (ouverte.count !== 1) return { ok: false, motif: "deja_fermee" } as const;
+    return annulerModification(tx as unknown as TxAnnulation, modificationId, DECIDE_PAR_MESURE);
+  });
+}
+
+/**
+ * Écrit un relevé seulement si la mesure est encore ouverte (`verdict` vide). Une fusion d'article a pu la
+ * fermer depuis sa lecture : sa fermeture n'est jamais écrasée.
+ */
+async function ecrireReleve(
+  prisma: BaseMesure,
+  id: string,
+  data: Parameters<BaseMesure["seoModification"]["update"]>[0]["data"],
+): Promise<void> {
+  try {
+    await prisma.seoModification.update({ where: { id, verdict: null }, data });
+  } catch (e) {
+    if ((e as { code?: unknown } | null)?.code !== "P2025") throw e;
+  }
 }
 
 async function reexplorationParDefaut(
@@ -196,6 +227,27 @@ async function reexplorationParDefaut(
     select: { dernierPassageRobot: true },
   });
   return l?.dernierPassageRobot ?? null;
+}
+
+/**
+ * La page a-t-elle reçu une redirection 301 qui touche ses fenêtres de mesure ? Ses clics comptent
+ * alors ceux de l'ancienne adresse. Une redirection annulée depuis compte aussi : elle en a apporté.
+ */
+async function aRecuUneRedirection(
+  prisma: BaseMesure,
+  chemin: string,
+  debut: string,
+  fin: string,
+): Promise<boolean> {
+  const r = await prisma.seoModification.findFirst({
+    where: {
+      cibleType: "redirection_301",
+      url: chemin,
+      appliqueeLe: { gte: enDate(debut), lt: enDate(ajouterJours(fin, 1)) },
+    },
+    select: { id: true },
+  });
+  return r !== null;
 }
 
 /**
@@ -224,28 +276,34 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   const reexploration =
     deps.reexploration ?? ((c: string, d: Date) => reexplorationParDefaut(prisma, c, d));
 
+  await exigerColonnesRegistre(prisma);
   const config = await prisma.contentGenConfig.findUnique({ where: { key: CLE_RETOUR_AUTO } });
   const retourAuto = retourAutoDepuisValeur(config?.value);
 
   const plusTot = new Date(maintenant.getTime() - HISTORIQUE_JOURS * 24 * 3600 * 1000);
-  const mods = await prisma.seoModification.findMany({
-    where: {
-      cibleType: { in: [...TYPES_MESURES] },
-      etat: { in: ["appliquee", "mesuree"] },
-      appliqueeLe: { not: null, gte: plusTot },
-    },
-    orderBy: { appliqueeLe: "asc" },
-    take: MODIFICATIONS_MAX * 4,
-    select: {
-      id: true,
-      cibleType: true,
-      champ: true,
-      url: true,
-      appliqueeLe: true,
-      mesureAvant: true,
-      mesureApres: true,
-    },
-  });
+  const lireMods = (cibleType: string | { in: string[] }) =>
+    prisma.seoModification.findMany({
+      where: {
+        cibleType,
+        etat: { in: ["appliquee", "mesuree"] },
+        appliqueeLe: { not: null, gte: plusTot },
+      },
+      orderBy: { appliqueeLe: "asc" },
+      take: MODIFICATIONS_MAX * 4,
+      select: {
+        id: true,
+        cibleType: true,
+        champ: true,
+        url: true,
+        appliqueeLe: true,
+        mesureAvant: true,
+        mesureApres: true,
+      },
+    });
+  // Les lignes du registre des recettes passent APRÈS : elles ne retardent aucun autre type.
+  const historiques = await lireMods({ in: [...TYPES_HORS_REGISTRE_RECETTES] });
+  const corrigees = await lireMods(TYPE_PAGE_CORRIGEE);
+  const mods = [...new Map([...historiques, ...corrigees].map((m) => [m.id, m])).values()];
 
   // Pages modifiées récemment (toutes causes) : jamais des témoins.
   const recentes = await prisma.seoModification.findMany({
@@ -307,9 +365,11 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
             final: true,
             reexploreeLe: null,
           };
-          await prisma.seoModification.update({
-            where: { id: m.id },
-            data: { mesureApres: stocke as never },
+          await ecrireReleve(prisma, m.id, {
+            mesureApres: stocke as never,
+            verdict: NON_REEXPLOREE,
+            indicateur: "clics",
+            pool: typePageDepuisChemin(chemin),
           });
         }
         continue;
@@ -394,6 +454,18 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
         v = "non_concluant";
     }
 
+    // Page d'arrivée d'une 301 : une hausse (ou une stabilité) peut venir de l'ancienne adresse. Elle
+    // n'est donc jamais une preuve du mode automatique. Une baisse, elle, reste une baisse.
+    if (
+      final &&
+      (v === "neutre" || v === "amelioration") &&
+      (m.cibleType === "article" || m.cibleType === TYPE_PAGE_CORRIGEE) &&
+      (await aRecuUneRedirection(prisma, chemin, debutAvant, fin(calendrier.at(-1)!)))
+    ) {
+      v = "non_concluant";
+      if (chiffre) chiffre = { ...chiffre, etat: "indetermine" };
+    }
+
     let retour: string | undefined;
     let alerte: boolean | undefined;
     const nonAnnulable = !estAnnulable(m.cibleType);
@@ -430,12 +502,11 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
       ...(chiffre ? { verificateur: chiffre } : {}),
       ...(reexploreeLe ? { reexploreeLe: reexploreeLe.toISOString() } : {}),
     };
-    await prisma.seoModification.update({
-      where: { id: m.id },
-      data: {
-        mesureApres: stocke as never,
-        ...(nonAnnulable && retour === RAISON_A_REVENIR ? { raison: RAISON_A_REVENIR } : {}),
-      },
+    await ecrireReleve(prisma, m.id, {
+      mesureApres: stocke as never,
+      ...(nonAnnulable && retour === RAISON_A_REVENIR ? { raison: RAISON_A_REVENIR } : {}),
+      temoinGele: { chemins: stockeAvant.temoins.map((t) => t.chemin) },
+      ...(final ? { verdict: v, indicateur: "clics", pool: typePageDepuisChemin(chemin) } : {}),
     });
   }
 
