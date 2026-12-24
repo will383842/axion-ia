@@ -5,6 +5,7 @@ import { AnalytiqueHoraire } from "../_v2/AnalytiqueHoraire";
 import { PagesTemoins } from "../_v2/PagesTemoins";
 import { libelleErreurImport } from "../_v2/libelles-erreurs";
 import { AlertesSeoEtats } from "../_v2/AlertesSeoEtats";
+import { PlansDuSite } from "../_v2/PlansDuSite";
 
 describe("Heure par heure : la valeur et sa référence ne se collent pas", () => {
   it("« 7 j avant » passe à la ligne (sinon 3 puis 7 se lisent « 37 »)", () => {
@@ -97,5 +98,23 @@ describe("Alertes envoyées : chaque alerte est datée", () => {
       />,
     );
     expect(html).toContain("dernier le 11/03/2026");
+  });
+});
+
+describe("Plans du site : dates au format français", () => {
+  it("ni le relevé ni « 80 % vers le » en AAAA-MM-JJ", () => {
+    const html = renderToStaticMarkup(
+      <PlansDuSite
+        vue={{
+          leJour: "2026-03-10",
+          lignes: [
+            { chemin: "/s.xml", part: 0.5, palier: "ok", date80: "2026-09-01", constats: [] },
+          ],
+        }}
+      />,
+    );
+    expect(html).toContain("10/03/2026");
+    expect(html).toContain("01/09/2026");
+    expect(html).not.toMatch(/2026-\d\d-\d\d/);
   });
 });
