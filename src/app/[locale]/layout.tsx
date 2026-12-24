@@ -7,6 +7,7 @@ import { routing, STATIC_LOCALES } from "@/i18n/routing";
 import { messagesClient } from "@/i18n/messages-client";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
 import { ScrollToTop } from "@/components/nav/ScrollToTop";
+import { MenageMetadonnees } from "@/components/nav/MenageMetadonnees";
 import { Header } from "@/components/nav/Header";
 import { Footer } from "@/components/nav/Footer";
 import { REFONTE, UNE_PAGE_NOUVELLE, type ChoixRefonte } from "@/lib/refonte/pages";
@@ -396,6 +397,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         {/* Remonter en haut à chaque changement de page (hors ancre #… et
             bouton Précédent/Suivant). Composant client sans rendu, < 1 KB. */}
         <ScrollToTop />
+        {/* Fiche 147 : clic avant la reprise des métadonnées → retire du head celles de la page quittée. */}
+        <MenageMetadonnees />
         <NextIntlClientProvider messages={messagesClient(messages)} locale={locale}>
           {/* Header/Footer publics toujours rendus — masqués sur les routes admin
               via CSS :has() injecté dans le layout admin (force-dynamic).
