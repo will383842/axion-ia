@@ -54,7 +54,7 @@ export function nettoyerReponse(brut: string, max: number): string {
   return escapeLlmInput(sans, { maxLen: max });
 }
 
-const CONSIGNE_REDACTION = `Tu améliores le texte d'une page web qui présente une personne : {genre} du réseau Axion-IA.com. Axion-IA.com est une start-up française (SAS) qui aide les TPE et PME à adopter l'intelligence artificielle. La page est publiée sur le site axion-ia.com. La personne a répondu elle-même à des questions ; tu reçois ses réponses, section par section.
+const CONSIGNE_REDACTION = `Tu améliores le texte d'une page web qui présente une personne : {genre} du réseau Axion-IA.com. Axion-IA.com est une entreprise française (SAS) qui aide les TPE et PME à adopter l'intelligence artificielle. La page est publiée sur le site axion-ia.com. La personne a répondu elle-même à des questions ; tu reçois ses réponses, section par section.
 
 Ton rôle : rendre chaque réponse plus claire, plus agréable à lire et plus facile à trouver par les moteurs de recherche et les assistants d'IA, SANS changer ce que la personne a dit.
 
