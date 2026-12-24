@@ -431,12 +431,13 @@ export default async function FacturationHubPage({
       f.statut === "en_retard" && !annuleeParAvoir && resteReclamableCents(f) <= 0;
     // « Encaisser » : factures OUVERTES seulement (pas les brouillons ni les
     // avoirs), et uniquement si le rôle peut écrire — les actions throw sinon.
+    // Comme la fiche : jamais sans reste à réclamer (nul pour une facture
+    // éteinte par avoir), quel que soit le statut.
     const encaissable =
       peutEcrire &&
       f.avoirDeId === null &&
       estFactureOuverte(f.statut) &&
-      !factureEteinteParAvoir(f) &&
-      !rienAReclamer;
+      resteReclamableCents(f) > 0;
     return {
       id: f.id,
       detailHref: `${base}/${f.id}`,
