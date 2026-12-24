@@ -6,6 +6,7 @@ import { listerRedirectionsServies } from "@/server/seo-redirections/liste";
 import {
   annulerRedirection,
   CIBLE_TYPE_REDIRECTION,
+  fusionnerArticle,
   lireRedirectionsEcran,
   PLAFOND_JOUR_301,
   validerRedirection,
@@ -38,9 +39,41 @@ const ligne = (source: string, cible: string, o: Partial<Ligne> = {}): Ligne => 
   ...o,
 });
 
+interface Article {
+  id: string;
+  status: string;
+  indexationTier: string;
+  promotedAt: Date | null;
+  updatedAt: Date;
+  isNews: boolean;
+  templateVariant: string | null;
+  slug: string;
+}
+
 function base(
-  o: { lignes?: Ligne[]; publies?: string[]; details?: object; detecteur?: string } = {},
+  o: {
+    lignes?: Ligne[];
+    publies?: string[];
+    details?: object;
+    detecteur?: string;
+    article?: Partial<Article> | null;
+    renommages?: number;
+  } = {},
 ) {
+  const article: Article | null =
+    o.article === null
+      ? null
+      : {
+          id: "a1",
+          status: "published",
+          indexationTier: "tier_1_indexable",
+          promotedAt: new Date("2026-10-02T08:00:00.000Z"),
+          updatedAt: new Date("2026-11-03T08:00:00.123Z"),
+          isNews: false,
+          templateVariant: null,
+          slug: "ancien",
+          ...o.article,
+        };
   const lignes = o.lignes ?? [];
   const publies = o.publies ?? ["nouveau"];
   const modifications: Array<Record<string, unknown>> = [];
@@ -92,6 +125,7 @@ function base(
     },
     seoModification: {
       create: async (a: { data: Record<string, unknown> }) => void modifications.push(a.data),
+      findFirst: async () => modifications[0] ?? null,
       updateMany: async (a: { data: object }) => {
         for (const m of modifications) Object.assign(m, a.data);
         return { count: modifications.length };
@@ -101,13 +135,32 @@ function base(
     articleTranslation: {
       findMany: async (a: { where: { slug: { in: string[] } } }) =>
         publies
+          .concat(article?.status === "published" && o.article ? [article.slug] : [])
           .filter((s) => a.where.slug.in.includes(s))
           .map((slug) => ({ slug, article: { isNews: false, templateVariant: null } })),
     },
+    article: {
+      findUnique: async (a: { where: { id: string } }) =>
+        article && a.where.id === article.id
+          ? { ...article, translations: [{ slug: article.slug }] }
+          : null,
+      updateMany: async (a: {
+        where: { id: string; status: string; updatedAt?: Date };
+        data: Partial<Article>;
+      }) => {
+        const { where: w } = a;
+        if (!article || article.id !== w.id || article.status !== w.status) return { count: 0 };
+        if (w.updatedAt && w.updatedAt.getTime() !== article.updatedAt.getTime())
+          return { count: 0 };
+        Object.assign(article, a.data);
+        return { count: 1 };
+      },
+    },
+    articleSlugHistory: { count: async () => o.renommages ?? 0 },
     $executeRaw: vi.fn(async () => 1),
     $transaction: async (f: (tx: unknown) => unknown) => f(prisma),
   };
-  return { prisma: prisma as never, lignes, modifications, opp };
+  return { prisma: prisma as never, lignes, modifications, opp, article };
 }
 
 const page = (chemin: string, tete = "") =>
@@ -286,6 +339,174 @@ describe("lireRedirectionsEcran", () => {
         creeLe: "2026-12-24",
         mesure: { etat: "provisoire", jour: 14 },
       }),
+    ]);
+  });
+});
+
+const fusionner = (
+  b: ReturnType<typeof base>,
+  f = site(() => page(A)),
+  env: object = ENV,
+  cible = B,
+) =>
+  fusionnerArticle(
+    { prisma: b.prisma, env: env as never, fetchImpl: f, maintenant: () => T },
+    { articleId: "a1", cible },
+    "u1",
+  );
+const ORIGINE = {
+  status: "published",
+  indexationTier: "tier_1_indexable",
+  promotedAt: new Date("2026-10-02T08:00:00.000Z"),
+  updatedAt: new Date("2026-11-03T08:00:00.123Z"),
+};
+const aFusionner = (o: Parameters<typeof base>[0] = {}) => base({ article: {}, ...o });
+
+describe("fusionnerArticle", () => {
+  it("éteint : aucune lecture ni écriture", async () => {
+    const b = aFusionner();
+    const f = site(() => page(A));
+    expect(await fusionner(b, f, {})).toEqual({ ok: false, motif: "eteint" });
+    expect(f).not.toHaveBeenCalled();
+    expect(b.article).toMatchObject(ORIGINE);
+    expect(b.lignes).toHaveLength(0);
+  });
+
+  it("source en ligne (200) : archive, crée la 301 servie et journalise de quoi revenir", async () => {
+    const b = aFusionner();
+    expect(await fusionner(b)).toEqual({ ok: true, source: A, cible: B });
+    expect(b.article).toMatchObject({
+      status: "archived",
+      indexationTier: "tier_3_noindex_nofollow",
+      updatedAt: T,
+    });
+    expect(b.lignes).toEqual([expect.objectContaining({ source: A, cible: B, etat: "active" })]);
+    expect(b.modifications[0]).toMatchObject({
+      cibleType: CIBLE_TYPE_REDIRECTION,
+      url: B,
+      etat: "appliquee",
+      decidePar: "u1",
+      avant: {
+        source: A,
+        cible: null,
+        article: {
+          id: "a1",
+          status: "published",
+          indexationTier: "tier_1_indexable",
+          promotedAt: "2026-10-02T08:00:00.000Z",
+          updatedAt: "2026-11-03T08:00:00.123Z",
+        },
+      },
+      apres: { source: A, cible: B, article: { updatedAt: T.toISOString() } },
+    });
+    expect(await listerRedirectionsServies(b.prisma)).toEqual([{ source: A, cible: B }]);
+  });
+
+  it.each<[string, () => Response]>([
+    ["noindex", () => page(B, '<meta name="robots" content="noindex">')],
+    ["404", introuvable],
+    ["redirigée", () => new Response(null, { status: 308 })],
+  ])("arrivée %s : refus, l'article reste publié", async (_n, cible) => {
+    const b = aFusionner();
+    expect(
+      await fusionner(
+        b,
+        site(() => page(A), cible),
+      ),
+    ).toEqual({ ok: false, motif: "cible_invalide" });
+    expect(b.article).toMatchObject(ORIGINE);
+    expect(b.lignes).toHaveLength(0);
+  });
+
+  it.each<[string, Parameters<typeof base>[0], string]>([
+    ["arrivée non publiée en base", { publies: [] }, "cible_invalide"],
+    ["arrivée déjà redirigée", { lignes: [ligne(B, "/fr/blog/z")] }, "chaine"],
+    ["source arrivée d'une autre", { lignes: [ligne("/fr/blog/z", A)] }, "chaine"],
+    ["adresse déjà annulée", { lignes: [ligne(A, B, { etat: "annulee" })] }, "deja_annulee"],
+    [
+      "plafond du jour",
+      {
+        lignes: Array.from({ length: PLAFOND_JOUR_301 }, (_, i) =>
+          ligne(`/fr/blog/s${i}`, `/fr/blog/c${i}`, { creeLe: T }),
+        ),
+      },
+      "plafond",
+    ],
+    ["article renommé", { renommages: 1 }, "deja_renomme"],
+    ["article inexistant", { article: null }, "source_absente"],
+    ["article non publié", { article: { status: "draft" } }, "source_absente"],
+    ["actualité", { article: { isNews: true } }, "source_absente"],
+  ])("refuse sans rien écrire : %s", async (_n, o, motif) => {
+    const b = aFusionner(o);
+    const avant = b.article && { ...b.article };
+    const lignes = b.lignes.length;
+    expect(await fusionner(b)).toEqual({ ok: false, motif });
+    expect(b.article).toEqual(avant);
+    expect(b.lignes).toHaveLength(lignes);
+    expect(b.modifications).toHaveLength(0);
+  });
+
+  it("refuse une arrivée hors du blog ou égale à la source, sans lire le site", async () => {
+    for (const cible of [A, "/fr", "https://ailleurs.example/x"]) {
+      const b = aFusionner();
+      const f = site(() => page(A));
+      expect(await fusionner(b, f, ENV, cible)).toEqual({ ok: false, motif: "non_permise" });
+      expect(f).not.toHaveBeenCalled();
+    }
+  });
+
+  it("deux clics : une seule fusion", async () => {
+    const b = aFusionner();
+    expect((await fusionner(b)).ok).toBe(true);
+    expect(await fusionner(b)).toEqual({ ok: false, motif: "deja_faite" });
+    expect(b.lignes).toHaveLength(1);
+    expect(b.modifications).toHaveLength(1);
+  });
+});
+
+describe("annuler une fusion", () => {
+  const fusionnee = async () => {
+    const b = aFusionner();
+    await fusionner(b);
+    return { b, id: b.lignes[0]!.id };
+  };
+
+  it("rend le statut, le palier et les dates d'origine", async () => {
+    const { b, id } = await fusionnee();
+    expect(await annulerRedirection(b.prisma, id, "u2", T)).toBe(A);
+    expect(b.article).toMatchObject(ORIGINE);
+    expect(b.lignes[0]).toMatchObject({ etat: "annulee" });
+    expect(await listerRedirectionsServies(b.prisma)).toEqual([]);
+  });
+
+  it.each<[string, Partial<Article>]>([
+    ["remis en ligne", { status: "published", indexationTier: "tier_2_noindex_follow" }],
+    ["modifié en restant archivé", { updatedAt: new Date("2026-12-25T00:00:00Z") }],
+  ])("article %s entre-temps : intact", async (_n, geste) => {
+    const { b, id } = await fusionnee();
+    Object.assign(b.article!, geste);
+    const avant = { ...b.article };
+    expect(await annulerRedirection(b.prisma, id, "u2", T)).toBe(A);
+    expect(b.article).toEqual(avant);
+  });
+
+  it("ligne sans `avant.article` : aucune écriture sur un article", async () => {
+    const b = aFusionner({ article: { status: "archived" } });
+    await valider(b);
+    const avant = { ...b.article };
+    expect(await annulerRedirection(b.prisma, b.lignes[0]!.id, "u2", T)).toBe(A);
+    expect(b.article).toEqual(avant);
+  });
+
+  it("l'écran distingue une fusion d'une redirection simple", async () => {
+    const { b } = await fusionnee();
+    expect(await lireRedirectionsEcran(b.prisma)).toEqual([
+      expect.objectContaining({ source: A, fusion: true }),
+    ]);
+    const c = base();
+    await valider(c);
+    expect(await lireRedirectionsEcran(c.prisma)).toEqual([
+      expect.objectContaining({ fusion: false }),
     ]);
   });
 });

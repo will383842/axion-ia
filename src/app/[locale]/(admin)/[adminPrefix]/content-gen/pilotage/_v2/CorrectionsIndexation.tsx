@@ -159,7 +159,8 @@ export function CorrectionsIndexationVue({
               {redirections.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-2 text-sm">
                   <span>
-                    {r.source} → {r.cible} · depuis le {r.creeLe} ·{" "}
+                    {r.source} → {r.cible} · {r.fusion ? "article fusionné " : ""}depuis le{" "}
+                    {r.creeLe} ·{" "}
                     {r.mesure
                       ? `${VERDICTS[r.mesure.etat] ?? r.mesure.etat} (J+${r.mesure.jour})`
                       : "pas encore mesurée"}
@@ -167,7 +168,11 @@ export function CorrectionsIndexationVue({
                   {autorise ? (
                     <ConfirmerAction
                       libelle="Annuler la redirection"
-                      question="Annuler cette redirection ? L'ancienne adresse redevient introuvable, et ne sera plus redirigée d'ici."
+                      question={
+                        r.fusion
+                          ? "Annuler cette fusion ? L'article revient en ligne comme avant (s'il n'a pas été modifié depuis), et cette adresse ne pourra plus être redirigée d'ici."
+                          : "Annuler cette redirection ? L'ancienne adresse redevient introuvable, et ne sera plus redirigée d'ici."
+                      }
                       confirmer="Annuler la redirection"
                       action={annulerRedirectionIndexation}
                       champs={{ redirectionId: r.id }}

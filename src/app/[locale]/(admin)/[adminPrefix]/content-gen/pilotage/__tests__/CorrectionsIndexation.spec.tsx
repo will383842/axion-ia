@@ -79,7 +79,14 @@ describe("CorrectionsIndexationVue", () => {
     const rendre = (d: VueCorrections, autorise = true) =>
       renderToStaticMarkup(<CorrectionsIndexationVue donnees={d} autorise={autorise} />);
     const enPlace = [
-      { id: "r1", source: "/fr/blog/x", cible: "/fr/blog/y", creeLe: "2026-12-24", mesure: null },
+      {
+        id: "r1",
+        source: "/fr/blog/x",
+        cible: "/fr/blog/y",
+        creeLe: "2026-12-24",
+        fusion: false,
+        mesure: null,
+      },
     ];
 
     it("éteint : aucun aperçu, aucune promesse de redirection", () => {
@@ -97,6 +104,12 @@ describe("CorrectionsIndexationVue", () => {
       expect(rendre(avec([{ ...enPlace[0]!, mesure: { etat: "neutre", jour: 28 } }]))).toContain(
         "sans effet (J+28)",
       );
+    });
+    it("une fusion dit que l'annuler remet l'article en ligne", () => {
+      const h = rendre(avec([{ ...enPlace[0]!, fusion: true }]));
+      expect(h).toContain("article fusionné");
+      expect(h).toContain("Annuler cette fusion ?");
+      expect(rendre(avec(enPlace))).not.toContain("fusion");
     });
     it("un éditeur ne peut pas annuler ; illisible n'est pas un zéro", () => {
       expect(rendre(avec(enPlace), false)).not.toContain("redirectionId");

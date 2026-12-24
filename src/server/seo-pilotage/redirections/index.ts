@@ -1,14 +1,18 @@
 /**
  * Redirections 301 « évidentes » (K10) : validation, annulation et lecture. AUCUN mode automatique :
- * `validerRedirection` n'est appelée que par l'action « Valider » d'un administrateur.
+ * `validerRedirection` n'est appelée que par l'action « Valider » d'un administrateur, et
+ * `fusionnerArticle` (O8) que par un geste « Fusionner » confirmé.
  *
  * ÉTEINT PAR DÉFAUT (`SEO_REDIRECTIONS_ENABLED`, site). Jamais de suppression : annuler change l'état.
  * Chaque 301 ouvre une ligne `SeoModification` (type `redirection_301`) sur la page d'ARRIVÉE : le
  * vérificateur O6 la mesure (J+7, J+14, J+28) comme les autres, sans jamais l'annuler lui-même.
+ *
+ * Fusion (O8) : l'article source est archivé dans la même transaction que la 301, jamais supprimé.
+ * `SeoModification.avant.article` garde ses valeurs d'origine : annuler la redirection le remet en ligne.
  */
 import { createHash } from "node:crypto";
 
-import type { PrismaClient } from "../../../../prisma/generated/client";
+import type { Prisma, PrismaClient } from "../../../../prisma/generated/client";
 import { articlesPublies } from "../adaptateur/axion-server-seo-redirections-liste";
 import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import {
@@ -16,6 +20,7 @@ import {
   redirectionsSeoActives,
   type RedirectionServie,
 } from "../adaptateur/axion-lib-seo-redirections-regles";
+import { resolveArticleRoute } from "../adaptateur/axion-server-content-gen-resolve-article-route";
 import { classer } from "../coherence-plan/analyser";
 import { obtenir } from "../coherence-plan/tache";
 
@@ -31,6 +36,8 @@ type Base = Pick<
   | "seoRedirection"
   | "seoModification"
   | "articleTranslation"
+  | "article"
+  | "articleSlugHistory"
   | "$transaction"
   | "$executeRaw"
 >;
@@ -47,20 +54,97 @@ export type MotifRefus =
   | "deja_annulee"
   | "chaine"
   | "plafond";
-export type ResultatValidation =
-  ({ readonly ok: true } & RedirectionServie) | { readonly ok: false; readonly motif: MotifRefus };
+export type MotifRefusFusion = MotifRefus | "source_absente" | "deja_renomme";
+type Resultat<M> =
+  ({ readonly ok: true } & RedirectionServie) | { readonly ok: false; readonly motif: M };
+export type ResultatValidation = Resultat<MotifRefus>;
+export type ResultatFusion = Resultat<MotifRefusFusion>;
 
-const refus = (motif: MotifRefus): ResultatValidation => ({ ok: false, motif });
+const refus = <M extends MotifRefusFusion>(motif: M) => ({ ok: false, motif }) as const;
 const idCible = (source: string): string => createHash("sha256").update(source).digest("hex");
 const texte = (v: unknown): string => (typeof v === "string" ? v : "");
 
-export async function validerRedirection(
-  deps: {
-    readonly prisma: Base;
-    readonly env?: Readonly<Record<string, string | undefined>>;
-    readonly fetchImpl?: typeof fetch;
-    readonly maintenant?: () => Date;
+interface Deps {
+  readonly prisma: Base;
+  readonly env?: Readonly<Record<string, string | undefined>>;
+  readonly fetchImpl?: typeof fetch;
+  readonly maintenant?: () => Date;
+}
+
+/** L'arrivée, relue maintenant sur le site : 200 et indexable. */
+async function arriveeValide(f: typeof fetch, cible: string): Promise<boolean> {
+  const url = `${SITE_URL.replace(/\/$/, "")}${cible}`;
+  return classer(url, await obtenir(f, url, "GET"), true) === "ok";
+}
+
+/**
+ * La partie commune d'une 301, à l'intérieur d'une transaction : verrou, contrôles propres à l'appelant,
+ * « déjà faite », chaîne, plafond du jour, puis `prendre` (l'écriture conditionnelle de l'appelant), la
+ * ligne et le journal. Tout ce qui échoue après `prendre` lève, donc annule tout.
+ */
+async function creerRedirection<M extends MotifRefusFusion>(
+  prisma: Base,
+  e: RedirectionServie & { readonly auteur: string; readonly maintenant: Date },
+  propre: {
+    readonly controler: (tx: Tx) => Promise<M | null>;
+    readonly prendre: (tx: Tx) => Promise<
+      | { readonly refus: M }
+      | {
+          readonly motif: string;
+          readonly avant: Prisma.InputJsonObject;
+          readonly apres: Prisma.InputJsonObject;
+        }
+    >;
   },
+): Promise<Resultat<M | MotifRefus>> {
+  const { source, cible, auteur, maintenant } = e;
+  return prisma.$transaction(async (transaction) => {
+    const tx = transaction as unknown as Tx;
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${CLE_VERROU}))`;
+
+    // « Déjà faite » passe avant les contrôles : un second clic ne doit pas se lire comme un autre refus.
+    const voisines = await tx.seoRedirection.findMany({
+      where: { OR: [{ source: { in: [source, cible] } }, { cible: source }] },
+      select: { source: true, cible: true, etat: true },
+    });
+    const deja = voisines.find((l) => l.source === source);
+    if (deja) return refus(deja.etat === "active" ? "deja_faite" : "deja_annulee");
+    const empechement = await propre.controler(tx);
+    if (empechement) return refus(empechement);
+    if (voisines.some((l) => l.etat === "active" && (l.source === cible || l.cible === source)))
+      return refus("chaine");
+
+    const debutJour = new Date(`${maintenant.toISOString().slice(0, 10)}T00:00:00.000Z`);
+    const duJour = await tx.seoRedirection.count({ where: { creeLe: { gte: debutJour } } });
+    if (duJour >= PLAFOND_JOUR_301) return refus("plafond");
+
+    const prise = await propre.prendre(tx);
+    if ("refus" in prise) return refus(prise.refus);
+    const { motif, avant, apres } = prise;
+    await tx.seoRedirection.create({
+      data: { source, cible, motif, auteur, etat: "active", creeLe: maintenant },
+    });
+    await tx.seoModification.create({
+      data: {
+        cibleType: CIBLE_TYPE_REDIRECTION,
+        cibleId: idCible(source),
+        url: cible,
+        champ: "redirection_301",
+        avant,
+        apres,
+        etat: "appliquee",
+        origine: "redirection_301",
+        raison: motif,
+        appliqueeLe: maintenant,
+        decidePar: auteur,
+      },
+    });
+    return { ok: true, source, cible } as const;
+  });
+}
+
+export async function validerRedirection(
+  deps: Deps,
   correctionId: string,
   auteur: string,
 ): Promise<ResultatValidation> {
@@ -80,59 +164,152 @@ export async function validerRedirection(
 
   // État RÉEL, relu maintenant : la proposition peut dater d'une semaine.
   const site = SITE_URL.replace(/\/$/, "");
-  const [avant, arrivee] = await Promise.all([
+  const [avant, arriveeOk] = await Promise.all([
     obtenir(f, `${site}${source}`, "GET"),
-    obtenir(f, `${site}${cible}`, "GET"),
+    arriveeValide(f, cible),
   ]);
   if (avant.statut !== 404) return refus("source_vivante");
-  if (classer(`${site}${cible}`, arrivee, true) !== "ok") return refus("cible_invalide");
+  if (!arriveeOk) return refus("cible_invalide");
 
-  return prisma.$transaction(async (transaction) => {
-    const tx = transaction as unknown as Tx;
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${CLE_VERROU}))`;
-    const publies = await articlesPublies(tx, [source, cible]);
-    if (publies.tous.has(source)) return refus("source_vivante");
-    if (!publies.blog.has(cible)) return refus("cible_invalide");
-
-    const voisines = await tx.seoRedirection.findMany({
-      where: { OR: [{ source: { in: [source, cible] } }, { cible: source }] },
-      select: { source: true, cible: true, etat: true },
-    });
-    const deja = voisines.find((l) => l.source === source);
-    if (deja) return refus(deja.etat === "active" ? "deja_faite" : "deja_annulee");
-    if (voisines.some((l) => l.etat === "active" && (l.source === cible || l.cible === source)))
-      return refus("chaine");
-
-    const debutJour = new Date(`${maintenant.toISOString().slice(0, 10)}T00:00:00.000Z`);
-    const duJour = await tx.seoRedirection.count({ where: { creeLe: { gte: debutJour } } });
-    if (duJour >= PLAFOND_JOUR_301) return refus("plafond");
-
-    const prise = await tx.seoOpportunite.updateMany({ where: ou, data: { etat: "traitee" } });
-    if (prise.count !== 1) return refus("introuvable");
-    const motif = texte(d["motif"]).slice(0, 300) || "introuvable_404";
-    await tx.seoRedirection.create({
-      data: { source, cible, motif, auteur, etat: "active", creeLe: maintenant },
-    });
-    await tx.seoModification.create({
-      data: {
-        cibleType: CIBLE_TYPE_REDIRECTION,
-        cibleId: idCible(source),
-        url: cible,
-        champ: "redirection_301",
-        avant: { source, cible: null },
-        apres: { source, cible },
-        etat: "appliquee",
-        origine: "redirection_301",
-        raison: motif,
-        appliqueeLe: maintenant,
-        decidePar: auteur,
+  return creerRedirection<MotifRefus>(
+    prisma,
+    { source, cible, auteur, maintenant },
+    {
+      controler: async (tx) => {
+        const publies = await articlesPublies(tx, [source, cible]);
+        if (publies.tous.has(source)) return "source_vivante";
+        return publies.blog.has(cible) ? null : "cible_invalide";
       },
-    });
-    return { ok: true, source, cible } as const;
+      prendre: async (tx) => {
+        const prise = await tx.seoOpportunite.updateMany({ where: ou, data: { etat: "traitee" } });
+        if (prise.count !== 1) return { refus: "introuvable" };
+        return {
+          motif: texte(d["motif"]).slice(0, 300) || "introuvable_404",
+          avant: { source, cible: null },
+          apres: { source, cible },
+        };
+      },
+    },
+  );
+}
+
+const SELECT_ARTICLE = {
+  id: true,
+  status: true,
+  indexationTier: true,
+  promotedAt: true,
+  updatedAt: true,
+  isNews: true,
+  templateVariant: true,
+  translations: { where: { locale: "fr" }, select: { slug: true }, take: 1 },
+} as const;
+
+/** L'adresse `/fr/blog/…` d'un article publié, sinon `null` (brouillon, actualité, guide, sans français). */
+async function articleSource(tx: Pick<Base, "article">, id: string) {
+  const a = await tx.article.findUnique({ where: { id }, select: SELECT_ARTICLE });
+  const slug = a?.translations[0]?.slug;
+  if (!a || !slug) return null;
+  const publie = a.status === "published" && resolveArticleRoute({ ...a, slug }) === "blog";
+  return { ...a, chemin: `/fr/blog/${slug}`, publie };
+}
+
+/**
+ * Fusionne un article du blog vers un autre (O8) : archivé et mis hors index, jamais supprimé, et son
+ * adresse redirigée en 301. Aucune suppression n'est signalée aux moteurs : la 301 le leur dit.
+ */
+export async function fusionnerArticle(
+  deps: Deps,
+  e: { readonly articleId: string; readonly cible: string },
+  auteur: string,
+): Promise<ResultatFusion> {
+  if (!redirectionsSeoActives(deps.env)) return refus("eteint");
+  const { prisma } = deps;
+  const { articleId, cible } = e;
+  const maintenant = (deps.maintenant ?? (() => new Date()))();
+
+  // Lue sans condition de statut : un second clic doit répondre « déjà faite ».
+  const trouve = await articleSource(prisma, articleId);
+  if (!trouve) return refus("source_absente");
+  const source = trouve.chemin;
+  if (!couplePermis(source, cible)) return refus("non_permise");
+  if (!(await arriveeValide(deps.fetchImpl ?? fetch, cible))) return refus("cible_invalide");
+
+  return creerRedirection<MotifRefusFusion>(
+    prisma,
+    { source, cible, auteur, maintenant },
+    {
+      controler: async (tx) => {
+        // Renommé : ses anciennes adresses perdraient leur redirection vers lui.
+        if ((await tx.articleSlugHistory.count({ where: { articleId } })) > 0)
+          return "deja_renomme";
+        return (await articlesPublies(tx, [cible])).blog.has(cible) ? null : "cible_invalide";
+      },
+      prendre: async (tx) => {
+        const a = await articleSource(tx, articleId);
+        if (!a?.publie || a.chemin !== source) return { refus: "source_absente" };
+        const prise = await tx.article.updateMany({
+          where: { id: articleId, status: "published" },
+          data: {
+            status: "archived",
+            indexationTier: "tier_3_noindex_nofollow",
+            updatedAt: maintenant,
+          },
+        });
+        if (prise.count !== 1) return { refus: "source_absente" };
+        const article: ArticleAvant = {
+          id: a.id,
+          status: a.status,
+          indexationTier: a.indexationTier,
+          promotedAt: a.promotedAt?.toISOString() ?? null,
+          updatedAt: a.updatedAt.toISOString(),
+        };
+        return {
+          motif: "fusion_article",
+          avant: { source, cible: null, article: { ...article } },
+          apres: { source, cible, article: { updatedAt: maintenant.toISOString() } },
+        };
+      },
+    },
+  );
+}
+
+type ArticleAvant = {
+  readonly id: string;
+  readonly status: Prisma.ArticleUncheckedUpdateInput["status"] & string;
+  readonly indexationTier: Prisma.ArticleUncheckedUpdateInput["indexationTier"] & string;
+  readonly promotedAt: string | null;
+  readonly updatedAt: string;
+};
+const articleDe = <T>(v: unknown): T | undefined => (v as { article?: T } | null)?.article;
+
+/**
+ * Rend à un article fusionné ses quatre valeurs d'origine. La condition porte sur l'état laissé par la
+ * fusion : un article remis en ligne ou modifié depuis n'est pas touché.
+ */
+async function restaurerArticle(tx: Tx, source: string): Promise<void> {
+  const journal = await tx.seoModification.findFirst({
+    where: { cibleType: CIBLE_TYPE_REDIRECTION, cibleId: idCible(source) },
+    orderBy: { appliqueeLe: "desc" },
+    select: { avant: true, apres: true },
+  });
+  const avant = articleDe<ArticleAvant>(journal?.avant);
+  const apres = articleDe<{ readonly updatedAt: string }>(journal?.apres);
+  if (!avant || !apres) return;
+  await tx.article.updateMany({
+    where: { id: avant.id, status: "archived", updatedAt: new Date(apres.updatedAt) },
+    data: {
+      status: avant.status,
+      indexationTier: avant.indexationTier,
+      promotedAt: avant.promotedAt ? new Date(avant.promotedAt) : null,
+      updatedAt: new Date(avant.updatedAt),
+    },
   });
 }
 
-/** Annule une 301 : l'adresse répond de nouveau comme avant. Rend sa source, `null` si déjà annulée. */
+/**
+ * Annule une 301 : l'adresse répond de nouveau comme avant, et l'article d'une fusion revient en ligne.
+ * Rend sa source (à purger), `null` si déjà annulée.
+ */
 export async function annulerRedirection(
   prisma: Base,
   id: string,
@@ -148,6 +325,7 @@ export async function annulerRedirection(
     if (prise.count !== 1) return null;
     const ligne = await tx.seoRedirection.findUnique({ where: { id }, select: { source: true } });
     if (!ligne) return null;
+    await restaurerArticle(tx, ligne.source);
     await tx.seoModification.updateMany({
       where: {
         cibleType: CIBLE_TYPE_REDIRECTION,
@@ -163,6 +341,8 @@ export async function annulerRedirection(
 export interface RedirectionEcran extends RedirectionServie {
   readonly id: string;
   readonly creeLe: string;
+  /** Vrai si l'annuler remet aussi un article en ligne (O8). */
+  readonly fusion: boolean;
   /** Dernier verdict du vérificateur O6 ; `null` = pas encore mesurée. */
   readonly mesure: { readonly etat: string; readonly jour: number } | null;
 }
@@ -181,8 +361,9 @@ export async function lireRedirectionsEcran(
       cibleType: CIBLE_TYPE_REDIRECTION,
       cibleId: { in: actives.map((l) => idCible(l.source)) },
     },
-    select: { cibleId: true, mesureApres: true },
+    select: { cibleId: true, mesureApres: true, avant: true },
   });
+  const fusions = new Set(mesures.filter((m) => articleDe(m.avant)).map((m) => m.cibleId));
   const verdicts = new Map(
     mesures.map((m) => [
       m.cibleId,
@@ -196,6 +377,7 @@ export async function lireRedirectionsEcran(
       source: l.source,
       cible: l.cible,
       creeLe: l.creeLe.toISOString().slice(0, 10),
+      fusion: fusions.has(idCible(l.source)),
       mesure:
         typeof v?.etat === "string" && typeof v.jour === "number"
           ? { etat: v.etat, jour: v.jour }
