@@ -143,6 +143,28 @@ describe("facturation — factures éteintes par avoir", () => {
     expect(cartes()).toEqual(["en_retard"]);
   });
 
+  // 1 200 TTC : encaissement partiel puis avoir partiel de 600.
+  const completee = (encaisseCents: number) => ({
+    ...facture("COMPLEMENT", -60_000, -50_000),
+    payments: [{ amountCents: encaisseCents }],
+  });
+
+  it("un encaissement et un avoir partiel qui se complètent : « Soldée », jamais « En retard »", async () => {
+    etat.factures = [completee(60_000)];
+    const page = await afficher({});
+    expect(page).toContain("Soldée");
+    expect(page).toContain("En retard (0)");
+    expect(cartes()).toEqual(["payee"]);
+  });
+
+  it("avec 1 centime restant, la facture reste « En retard »", async () => {
+    etat.factures = [completee(59_999)];
+    const page = await afficher({});
+    expect(page).not.toContain("Soldée");
+    expect(page).toContain("En retard (1)");
+    expect(cartes()).toEqual(["en_retard"]);
+  });
+
   it("la liste filtrée « En retard » dit la même chose que le compteur", async () => {
     etat.factures = jeu();
     const page = await afficher({ statut: "en_retard" });

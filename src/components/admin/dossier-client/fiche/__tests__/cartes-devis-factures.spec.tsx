@@ -392,4 +392,59 @@ describe("cartes devis et factures", () => {
     expect(tuiles).toContain("1 340 € (TTC non renseigné)");
     expect(tuiles).not.toContain("1 340 € TTC");
   });
+  describe("encaissement et avoir partiel", () => {
+    const enRetard = { en_retard: { label: "En retard", tone: "destructive" as const } };
+    const carte = (encaisseCents: number, avoirTtcCents: number | null, avoirHtCents = -50000) =>
+      plat(
+        renderToStaticMarkup(
+          <CartesFactures
+            qBase="/q"
+            statuts={enRetard}
+            factures={[
+              {
+                ...partielle,
+                statut: "en_retard",
+                montantHtCents: 100000,
+                montantTtcCents: 120000,
+                payments:
+                  encaisseCents === 0 ? [] : [{ amountCents: encaisseCents, status: "succeeded" }],
+                avoirs:
+                  avoirTtcCents === null
+                    ? []
+                    : [
+                        {
+                          montantHtCents: avoirHtCents,
+                          montantTtcCents: avoirTtcCents,
+                          statut: "emise",
+                        },
+                      ],
+              },
+            ]}
+          />,
+        ),
+      );
+    it("qui se complètent : « Soldée », sans rappel", () => {
+      const h = carte(60000, -60000);
+      expect(h).toContain("Soldée");
+      expect(h).not.toContain("En retard");
+      expect(h).not.toContain("Envoyer un rappel");
+      expect(h).not.toContain("restent à encaisser");
+    });
+    it("avec 1 centime restant : en retard et rappel", () => {
+      const h = carte(59999, -60000);
+      expect(h).toContain("En retard");
+      expect(h).toContain("Envoyer un rappel");
+    });
+    it("sans avoir : inchangé", () => {
+      const h = carte(60000, null);
+      expect(h).toContain("En retard");
+      expect(h).toContain("Envoyer un rappel");
+    });
+    it("éteinte par avoir avec 1 centime de TTC : « Annulée par avoir », sans rappel", () => {
+      const h = carte(0, -119999, -100000);
+      expect(h).toContain("Annulée par avoir");
+      expect(h).not.toContain("Envoyer un rappel");
+      expect(h).not.toContain("restent à encaisser");
+    });
+  });
 });

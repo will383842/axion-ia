@@ -170,7 +170,9 @@ describe("factures", () => {
     echeanceAt: string | null,
     avoirDeId: string | null = null,
     avoirHtCents: number | null = null,
+    encaisseCents: number | null = null,
   ) => ({
+    payments: encaisseCents === null ? [] : [{ amountCents: encaisseCents, status: "succeeded" }],
     montantHtCents: 100_000,
     montantTvaCents: 20_000,
     montantTtcCents: 120_000,
@@ -210,6 +212,23 @@ describe("factures", () => {
     expect(plusProcheEcheance([eteinte, partielle])).toEqual(new Date("2026-09-01T00:00:00Z"));
     expect(nbFacturesEnRetard([eteinte], AUJOURDHUI)).toBe(0);
     expect(plusProcheEcheance([eteinte])).toBeNull();
+  });
+  it("ignore une facture dont l'encaissement et l'avoir partiel se complètent", () => {
+    const soldee = f("en_retard", "2026-01-01T00:00:00Z", null, -50_000, 60_000);
+    expect(nbFacturesEnRetard([soldee], AUJOURDHUI)).toBe(0);
+    expect(plusProcheEcheance([soldee])).toBeNull();
+  });
+  it("à 1 centime près, ou sans avoir, la facture reste réclamée", () => {
+    const centime = f("en_retard", "2026-01-01T00:00:00Z", null, -50_000, 59_999);
+    const sansAvoir = f("emise", "2026-09-01T00:00:00Z", null, null, 60_000);
+    expect(nbFacturesEnRetard([centime, sansAvoir], AUJOURDHUI)).toBe(2);
+  });
+  it("un paiement non abouti ne solde rien", () => {
+    const echec = {
+      ...f("en_retard", null, null, -50_000),
+      payments: [{ amountCents: 60_000, status: "failed" }],
+    };
+    expect(nbFacturesEnRetard([echec], AUJOURDHUI)).toBe(1);
   });
   it("plus proche échéance : factures ouvertes seulement", () => {
     expect(
