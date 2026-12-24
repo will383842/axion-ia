@@ -157,8 +157,8 @@ export function CartesFactures({
                     Annulée par avoir
                   </AdminBadge>
                 ) : (
-                  <AdminBadge tone="success" dot>
-                    Soldée
+                  <AdminBadge tone="neutral" dot>
+                    Rien à réclamer
                   </AdminBadge>
                 )
               ) : (

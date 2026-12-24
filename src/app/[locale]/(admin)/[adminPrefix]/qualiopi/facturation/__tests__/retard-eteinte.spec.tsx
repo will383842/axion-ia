@@ -149,20 +149,30 @@ describe("facturation — factures éteintes par avoir", () => {
     payments: [{ amountCents: encaisseCents }],
   });
 
-  it("un encaissement et un avoir partiel qui se complètent : « Soldée », jamais « En retard »", async () => {
+  it("un encaissement et un avoir partiel qui se complètent : « Rien à réclamer », jamais « En retard »", async () => {
     etat.factures = [completee(60_000)];
     const page = await afficher({});
-    expect(page).toContain("Soldée");
+    expect(page).toContain("Rien à réclamer");
+    expect(page).not.toContain("Soldée");
     expect(page).toContain("En retard (0)");
-    expect(cartes()).toEqual(["payee"]);
+    // Ton neutre, jamais celui d'une facture payée.
+    expect(cartes()).toEqual(["brouillon"]);
   });
 
   it("avec 1 centime restant, la facture reste « En retard »", async () => {
     etat.factures = [completee(59_999)];
     const page = await afficher({});
     expect(page).not.toContain("Soldée");
+    expect(page).not.toContain("Rien à réclamer");
     expect(page).toContain("En retard (1)");
     expect(cartes()).toEqual(["en_retard"]);
+  });
+
+  it("une facture réellement payée garde « Payée »", async () => {
+    etat.factures = [{ ...completee(60_000), statut: "payee" }];
+    const page = await afficher({});
+    expect(page).not.toContain("Rien à réclamer");
+    expect(cartes()).toEqual(["payee"]);
   });
 
   it("la liste filtrée « En retard » dit la même chose que le compteur", async () => {
