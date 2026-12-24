@@ -41,6 +41,25 @@ function setup() {
   return render(<CalendlySlotPicker days={DAYS} isFr height={720} />);
 }
 
+describe("CalendlySlotPicker — hauteur", () => {
+  const boite = (el: HTMLElement) => el.querySelector<HTMLElement>("[data-axion-cal]")!;
+
+  it("par défaut : hauteur fixe partout (`/appel` ne bouge pas)", () => {
+    const { container } = setup();
+    expect(boite(container).style.height).toBe("720px");
+  });
+
+  it("hauteur libre sur téléphone : la hauteur ne s'applique qu'à partir de 768 px", () => {
+    cleanup();
+    const { container } = render(
+      <CalendlySlotPicker days={DAYS} isFr height={620} hauteurLibreMobile />,
+    );
+    expect(boite(container).style.height).toBe("");
+    expect(boite(container).style.getPropertyValue("--axion-cal-h")).toBe("620px");
+    expect(boite(container).className).toContain("md:h-[var(--axion-cal-h)]");
+  });
+});
+
 describe("CalendlySlotPicker — grille mensuelle", () => {
   it("rend une vraie grille de dates, pas seulement une liste de jours", () => {
     setup();
