@@ -24,12 +24,13 @@ vi.mock("@/i18n/navigation", () => ({
 const Mesure = ({ landing }: { landing: string }) => <i data-vue={landing} />;
 
 import { ANNEXES, CLE_ANNEXES, type Annexe } from "../annexes-2027";
-import { TITRE_META } from "../contenu-2027";
+import { DESCRIPTION_META, TITRE_META } from "../contenu-2027";
 import { metaAnnexeApporteurs2027 } from "../meta-2027";
 import { PageAnnexeApporteurs2027 } from "../PageAnnexe";
 import robots from "@/app/robots";
 import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { TunnelFacebookShell } from "@/components/recrutement/TunnelFacebookShell";
+import { TUNNEL_FACEBOOK_META } from "@/content/recrutement/tunnel-facebook";
 
 const APP = resolve(__dirname, "../../..");
 const ROUTES: Record<Annexe, string> = {
@@ -200,11 +201,19 @@ describe("coquille", () => {
 });
 
 describe("métadonnées", () => {
-  it.each(NOMS)("%s : titre de la maquette, description courte", async (a) => {
+  it.each(NOMS)("%s : description courte, sans mot interdit", async (a) => {
     const m = await metaAnnexeApporteurs2027(a);
-    expect(m.title).toEqual({ absolute: TITRE_META });
     expect(String(m.description).length).toBeLessThanOrEqual(160);
     expect(trouverInterdits(String(m.description))).toEqual([]);
+  });
+
+  it("la page des apporteurs, indexable, n'a ni le titre ni la description de la page principale", async () => {
+    const m = await metaAnnexeApporteurs2027("facebook");
+    expect(m.title).toEqual({ absolute: TUNNEL_FACEBOOK_META.title });
+    expect(m.description).toBe(TUNNEL_FACEBOOK_META.description);
+    expect(TUNNEL_FACEBOOK_META.title).not.toBe(TITRE_META);
+    expect(TUNNEL_FACEBOOK_META.description).not.toBe(DESCRIPTION_META);
+    expect((await metaAnnexeApporteurs2027("independant")).title).toEqual({ absolute: TITRE_META });
   });
 
   it("la page des apporteurs est indexable, la page indépendant reste en noindex", async () => {
