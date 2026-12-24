@@ -11,6 +11,7 @@
 #   agent-confine.sh binaire                     chemin de la copie « exécution seule » de claude (vérifiée)
 #   agent-confine.sh reinitialiser               avant CHAQUE lancement : réglages de claude remis à neuf, contrôlés
 #   agent-confine.sh tuer                        pkill -9 de TOUS ses processus (uid effectif ET réel), en boucle
+#   agent-confine.sh paquet <destination>        sort ses branches seo-equipe/* (git bundle), SOUS l'uid agent
 #   agent-confine.sh nettoyer [destination]      tue tout, verrouille le compte, relit le rapport SOUS l'uid agent
 #
 # RISQUE RESTANT (clé du passage) : elle n'est plus lisible dans /proc/<pid>/environ (copie de claude en exécution
@@ -437,6 +438,49 @@ verifier() {
   return 1
 }
 
+# git dans la copie de l'agent : TOUJOURS sous son uid (sa config peut lancer des commandes), sans environnement.
+git_agent() {
+  "${COMME_AGENT[@]}" /usr/bin/env -i PATH=/usr/bin:/bin HOME="$HOME_AGENT" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
+    /usr/bin/timeout -k 10 300 /usr/bin/git -C "$DEPOT" -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@" 2>/dev/null
+}
+
+# Commits locaux de l'agent (branches seo-equipe/* seulement) dans un `git bundle` écrit par la SORTIE STANDARD dans
+# un fichier du runner : aucun chemin tenu par l'agent n'est ouvert hors de son uid. Contenu NON contrôlé ici : le job
+# « pousser » le juge. Codes : 0 paquet écrit ; 3 aucune branche ; 1 tout le reste.
+PAQUET_MAX=230000
+paquet() {
+  local dest="${1:-}" vu
+  if [ -z "$dest" ] || ! [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || ! id -u "$U" >/dev/null 2>&1; then
+    echo "::error::paquet : destination, commit de départ ou compte $U absent."
+    return 1
+  fi
+  rm -f -- "$dest"
+  tuer || return 1
+  vu="$(git_agent for-each-ref --count=1 --format=oui refs/heads/seo-equipe/)" || {
+    echo "::error::paquet : branches de l'agent illisibles."
+    return 1
+  }
+  [ -n "$vu" ] || return 3
+  ( umask 077; : > "$dest" ) || return 1
+  git_agent bundle create - '--branches=seo-equipe/*' "^$GITHUB_SHA" | head -c "$((PAQUET_MAX + 1))" > "$dest"
+  local rc=("${PIPESTATUS[@]}")
+  # Un processus lancé par la config git de l'agent ne survit pas à cette étape.
+  if ! tuer; then
+    rm -f -- "$dest"
+    return 1
+  fi
+  if [ "$(wc -c < "$dest")" -gt "$PAQUET_MAX" ]; then
+    rm -f -- "$dest"
+    echo "::error::paquet : trop gros pour passer d'un job à l'autre ($PAQUET_MAX octets au plus)."
+    return 1
+  fi
+  if [ "${rc[0]}" != "0" ] || [ "${rc[1]}" != "0" ] || [ ! -s "$dest" ]; then
+    rm -f -- "$dest"
+    echo "::error::paquet : git bundle en échec (branche sans commit neuf ?)."
+    return 1
+  fi
+}
+
 # Efface le contenu d'un dossier de l'agent (dossier résumé) sans suivre de lien.
 vider() {
   sudo -n find "$1" -mindepth 1 -delete >/dev/null 2>&1 || true
@@ -487,7 +531,8 @@ case "${1:-}" in
   tuer) tuer ;;
   binaire) binaire ;;
   reinitialiser) reinitialiser ;;
+  paquet) shift; paquet "$@" ;;
   nettoyer) shift; nettoyer "$@" ;;
-  *) echo "usage : agent-confine.sh preparer <dossier_resume> | verifier | binaire | reinitialiser | tuer | nettoyer [destination]" >&2; exit 2 ;;
+  *) echo "usage : agent-confine.sh preparer <dossier_resume> | verifier | binaire | reinitialiser | tuer | paquet <destination> | nettoyer [destination]" >&2; exit 2 ;;
 esac
 exit $?
