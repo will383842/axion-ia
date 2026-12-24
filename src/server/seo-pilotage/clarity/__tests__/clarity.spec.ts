@@ -1,7 +1,13 @@
 // R19 : lecture de Microsoft Clarity. Faux fournisseur : aucun appel réseau réel.
+import { readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { alertesClarity, SESSIONS_MIN, SEUILS_PART } from "@/server/seo-pilotage/clarity/alertes";
-import { lireClarity, nettoyerChemin } from "@/server/seo-pilotage/clarity/releve";
+import {
+  estSegmentPublic,
+  lireClarity,
+  nettoyerChemin,
+  SEGMENTS_ECARTES,
+} from "@/server/seo-pilotage/clarity/releve";
 import {
   CLE_INSTANTANE_CLARITY,
   lireAlertesClarity,
@@ -58,7 +64,10 @@ beforeEach(() =>
     vi.fn(async () => Promise.reject(new Error("réseau interdit"))),
   ),
 );
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("nettoyage des adresses", () => {
   it("retire paramètres et ancre, refuse l'hôte étranger et les chemins à secret", () => {
@@ -70,15 +79,59 @@ describe("nettoyage des adresses", () => {
     expect(nettoyerChemin("pas une adresse")).toBeNull();
   });
   it("masque les segments qui ressemblent à une donnée de personne ou à un jeton", () => {
-    expect(nettoyerChemin("https://axion-ia.com/fr/s/jean.dupont%40ex.fr")).toBe("/fr/s/:id");
-    expect(nettoyerChemin("https://axion-ia.com/fr/q/3f2b8c1e-9a4d-4f6b-8e2a-1c5d7e9f0a1b")).toBe(
-      "/fr/q/:id",
+    expect(nettoyerChemin("https://axion-ia.com/fr/blog/jean.dupont%40ex.fr")).toBe("/fr/blog/:id");
+    expect(
+      nettoyerChemin("https://axion-ia.com/fr/blog/3f2b8c1e-9a4d-4f6b-8e2a-1c5d7e9f0a1b"),
+    ).toBe("/fr/blog/:id");
+    expect(nettoyerChemin("https://axion-ia.com/fr/blog/Ab3dEf9hIjKlMn0pQrStUv")).toBe(
+      "/fr/blog/:id",
     );
-    expect(nettoyerChemin("https://axion-ia.com/fr/q/Ab3dEf9hIjKlMn0pQrStUv")).toBe("/fr/q/:id");
-    expect(nettoyerChemin("https://axion-ia.com/fr/t/0612345678")).toBe("/fr/t/:id");
+    expect(nettoyerChemin("https://axion-ia.com/fr/blog/0612345678")).toBe("/fr/blog/:id");
     expect(nettoyerChemin("https://axion-ia.com/fr/blog/ia-pour-les-tpe-en-2027-le-guide")).toBe(
       "/fr/blog/ia-pour-les-tpe-en-2027-le-guide",
     );
+  });
+  it.each([
+    "espace-formateur",
+    "espace-formateur/mission/abcdef",
+    "espace-formateur/connexion/abcdef",
+    "espace-ressources",
+    "espace-ressources/connexion/abcdef",
+    "verifier-attestation/abcdef",
+    "mes-donnees",
+  ])("écarte /fr/%s en entier", (chemin) => {
+    expect(nettoyerChemin(`https://axion-ia.com/fr/${chemin}`)).toBeNull();
+    expect(nettoyerChemin(`https://axion-ia.com/${chemin}`)).toBeNull();
+  });
+  it.each([
+    "/questionnaire/1/j",
+    "/apporteur/dossier/1/j",
+    "/formateur/dossier/1/j",
+    "/document/1/j",
+  ])("écarte %s, dont l'adresse porte un jeton", (chemin) => {
+    expect(nettoyerChemin(`https://axion-ia.com${chemin}`)).toBeNull();
+  });
+  it("écarte la console dont le préfixe ne contient pas « admin »", () => {
+    vi.stubEnv("ADMIN_URL_PREFIX", "blog");
+    expect(nettoyerChemin("https://axion-ia.com/fr/blog/contacts")).toBeNull();
+    expect(nettoyerChemin("https://axion-ia.com/fr/contact")).toBe("/fr/contact");
+  });
+  it("sans ADMIN_URL_PREFIX (worker), une console inconnue est écartée quand même", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ADMIN_URL_PREFIX", "");
+    for (const c of ["/fr/zk7-porte/contacts", "/zk7-porte/contacts", "/fr/zk7-porte"]) {
+      expect(nettoyerChemin(`https://axion-ia.com${c}`)).toBeNull();
+    }
+    expect(nettoyerChemin("https://axion-ia.com/fr")).toBe("/fr");
+    expect(nettoyerChemin("https://axion-ia.com/")).toBe("/");
+    expect(nettoyerChemin("https://axion-ia.com/fr/blog/x")).toBe("/fr/blog/x");
+  });
+  it("chaque rubrique du site est classée : publique ou écartée (nouvelle route : la classer)", () => {
+    const rubriques = readdirSync("src/app/[locale]", { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !/^[(_[]/.test(d.name))
+      .map((d) => d.name);
+    expect(rubriques.length).toBeGreaterThan(50);
+    expect(rubriques.filter((r) => estSegmentPublic(r) === SEGMENTS_ECARTES.has(r))).toEqual([]);
   });
 });
 
@@ -131,12 +184,56 @@ describe("client de l'API d'export", () => {
       raison: "format_inconnu",
     });
   });
+  it.each([
+    ["clé d'adresse inconnue", { PageUrl: "https://axion-ia.com/fr/contact" }],
+    ["adresse sans protocole", { Url: "axion-ia.com/fr/contact" }],
+    ["adresse sans protocole, avec port", { Url: "axion-ia.com:443/fr/contact" }],
+    ["chemin seul", { Url: "/fr/contact" }],
+  ])("%s : format inconnu, jamais « aucune gêne »", async (_nom, adresse) => {
+    const { Url: _retiree, ...reste } = ligne("x", 30, 50, 9);
+    const information = [{ ...reste, ...adresse }];
+    // Un seul bloc illisible suffit, même si un autre se lit.
+    const corps = [
+      { metricName: "DeadClickCount", information: [ligne("https://axion-ia.com/fr", 9, 0, 0)] },
+      { metricName: "RageClickCount", information },
+    ];
+    expect(await lireClarity(ENV, reponse(corps))).toEqual({
+      statut: "indisponible",
+      raison: "format_inconnu",
+    });
+  });
+  it("lignes lues puis toutes écartées : réponse reconnue, écarts comptés", async () => {
+    const information = [
+      ligne("https://ailleurs.example/fr/x", 50, 90, 90),
+      ligne("https://axion-ia.com/fr/portail/emarger/a.b", 50, 90, 90),
+    ];
+    const r = await lireClarity(ENV, reponse([{ metricName: "RageClickCount", information }]));
+    expect(r).toMatchObject({ statut: "ok", pages: [], ecartees: 2 });
+  });
+  it("mesure absente, vide, ou lue en partie : trois états distincts", async () => {
+    const r = await lireClarity(
+      ENV,
+      reponse([
+        { metricName: "DeadClickCount", information: [] },
+        { metricName: "QuickbackClick", information: "?" },
+        {
+          metricName: "ScriptErrorCount",
+          information: [ligne("https://axion-ia.com/fr", 100, 2, 3), { inconnu: 1 }],
+        },
+      ]),
+    );
+    expect(r).toMatchObject({
+      statut: "ok",
+      etats: { rage: "absente", morts: "lue", retours: "absente", erreurs: "partielle" },
+    });
+  });
   it("signale une réponse tronquée à 1 000 lignes", async () => {
     const information = Array.from({ length: 1000 }, (_, i) =>
-      ligne(`https://axion-ia.com/fr/p${i}`, 1, 0, 0),
+      ligne(`https://axion-ia.com/fr/blog/p${i}`, 1, 0, 0),
     );
     const r = await lireClarity(ENV, reponse([{ metricName: "RageClickCount", information }]));
     expect(r.statut === "ok" && r.tronque).toBe(true);
+    expect(r.statut === "ok" && r.etats.rage).toBe("partielle");
   });
 });
 
@@ -188,6 +285,39 @@ describe("tâche hebdomadaire", () => {
     const v = b.lire() as { calculeLe: string; pages: unknown[] };
     expect(v.calculeLe).toBe(MAINTENANT.toISOString());
     expect(v.pages.length).toBeGreaterThan(0);
+  });
+  it("adresse non reconnue : le dernier bon relevé et l'historique restent", async () => {
+    const b = baseFactice();
+    const deps = { prisma: b.prisma, env: ENV };
+    await tacheClarity({ ...deps, appel: reponse(CORPS), maintenant: MAINTENANT });
+    const avant = b.lire() as object;
+    const suivant = new Date(MAINTENANT.getTime() + 7 * 86_400_000);
+    const corps = JSON.parse(JSON.stringify(CORPS).replaceAll('"Url"', '"PageUrl"'));
+    expect(await tacheClarity({ ...deps, appel: reponse(corps), maintenant: suivant })).toEqual({
+      issue: "saute",
+      motif: "format_inconnu",
+    });
+    expect(b.lire()).toEqual({ ...avant, essaiLe: suivant.toISOString() });
+  });
+  it("mesure absente : null dans l'historique, dite, et le dernier relevé complet gardé", async () => {
+    const b = baseFactice();
+    const deps = { prisma: b.prisma, env: ENV };
+    const lundi = (n: number) => new Date(MAINTENANT.getTime() + n * 7 * 86_400_000);
+    const complet = await tacheClarity({ ...deps, appel: reponse(CORPS), maintenant: lundi(0) });
+    expect(complet).toMatchObject({ issue: "fait", absentes: [] });
+    const partiel = CORPS.filter((c) => c.metricName !== "RageClickCount");
+    for (const n of [1, 2]) {
+      expect(
+        await tacheClarity({ ...deps, appel: reponse(partiel), maintenant: lundi(n) }),
+      ).toMatchObject({ issue: "fait", absentes: ["rage"] });
+      const e = await lireClarityEcran(b.prisma, lundi(n));
+      expect(e?.historique.at(-1)).toMatchObject({ rage: null, retours: 0, erreurs: 3 });
+      expect(e?.etats.rage).toBe("absente");
+      expect(e?.dernierComplet?.calculeLe).toBe(lundi(0).toISOString());
+      expect(e?.dernierComplet?.pages[0]?.chemin).toBe("/fr/contact");
+    }
+    await tacheClarity({ ...deps, appel: reponse(CORPS), maintenant: lundi(3) });
+    expect((await lireClarityEcran(b.prisma, lundi(3)))?.dernierComplet).toBeNull();
   });
   it("écriture de l'essai impossible : aucun appel", async () => {
     const b = baseFactice();

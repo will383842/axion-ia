@@ -10,6 +10,7 @@ import { alertesClarity } from "./alertes";
 import {
   lireClarity,
   LISTE_MESURES,
+  type EtatsMesures,
   type Env,
   type Fetcheur,
   type Mesure,
@@ -29,23 +30,58 @@ export function clarityActif(env: Env = process.env): boolean {
   return env["CLARITY_LECTURE_ENABLED"] === "true";
 }
 
+/** Total de la semaine par mesure ; `null` = mesure absente de la réponse, jamais un zéro. */
 export type SemaineClarity = { readonly jour: string; readonly tronque: boolean } & Readonly<
-  Record<Mesure, number>
+  Record<Mesure, number | null>
 >;
+
+/** Dernier relevé dont les quatre mesures étaient là, gardé tant que les suivants ne le sont pas. */
+export interface ReleveComplet {
+  readonly calculeLe: string;
+  readonly etats: EtatsMesures;
+  readonly pages: ReadonlyArray<PageClarity>;
+}
 
 interface Instantane {
   essaiLe?: string;
   calculeLe?: string;
   tronque?: boolean;
+  ecartees?: number;
+  etats?: EtatsMesures;
   pages?: PageClarity[];
   historique?: SemaineClarity[];
+  dernierComplet?: ReleveComplet | null;
 }
 
 type Base = Pick<PrismaClient, "contentGenConfig">;
 
 export type IssueClarity =
   | { readonly issue: "saute"; readonly motif: string }
-  | { readonly issue: "fait"; readonly alertes: readonly Alerte[] };
+  | {
+      readonly issue: "fait";
+      readonly alertes: readonly Alerte[];
+      /** Mesures que la réponse ne portait pas, ou lues en partie : à dire au journal. */
+      readonly absentes: readonly Mesure[];
+      readonly partielles: readonly Mesure[];
+    };
+
+const sansAbsente = (etats: EtatsMesures): boolean =>
+  LISTE_MESURES.every((m) => etats[m] !== "absente");
+/** États inconnus (rangement illisible) : rien n'est réputé lu. */
+const RIEN_LU: EtatsMesures = {
+  rage: "absente",
+  morts: "absente",
+  retours: "absente",
+  erreurs: "absente",
+};
+
+/** Le relevé en place s'il est complet, sinon celui qu'il gardait déjà. */
+function completAvant(avant: Instantane): ReleveComplet | null {
+  const { calculeLe, etats, pages } = avant;
+  return calculeLe && etats && sansAbsente(etats) && Array.isArray(pages)
+    ? { calculeLe, etats, pages }
+    : (avant.dernierComplet ?? null);
+}
 
 async function lireInstantane(prisma: Base): Promise<Instantane> {
   const ligne = await prisma.contentGenConfig.findUnique({
@@ -94,8 +130,13 @@ export async function tacheClarity(deps: {
     jour: essaiLe.slice(0, 10),
     tronque: lu.tronque,
     ...(Object.fromEntries(
-      LISTE_MESURES.map((m) => [m, lu.pages.reduce((t, p) => t + (p[m]?.evenements ?? 0), 0)]),
-    ) as Record<Mesure, number>),
+      LISTE_MESURES.map((m) => [
+        m,
+        lu.etats[m] === "absente"
+          ? null
+          : lu.pages.reduce((t, p) => t + (p[m]?.evenements ?? 0), 0),
+      ]),
+    ) as Record<Mesure, number | null>),
   };
   const historique = [
     ...(Array.isArray(avant.historique) ? avant.historique : []).filter(
@@ -118,10 +159,18 @@ export async function tacheClarity(deps: {
     essaiLe,
     calculeLe: essaiLe,
     tronque: lu.tronque,
+    ecartees: lu.ecartees,
+    etats: lu.etats,
     pages,
     historique,
+    dernierComplet: sansAbsente(lu.etats) ? null : completAvant(avant),
   });
-  return { issue: "fait", alertes: alertesClarity(pages) };
+  return {
+    issue: "fait",
+    alertes: alertesClarity(pages),
+    absentes: LISTE_MESURES.filter((m) => lu.etats[m] === "absente"),
+    partielles: LISTE_MESURES.filter((m) => lu.etats[m] === "partielle"),
+  };
 }
 
 /** Alertes du dernier instantané. Éteint, absent, périmé ou illisible : aucune. */
@@ -145,8 +194,11 @@ export interface ClarityEcran {
   readonly calculeLe: string | null;
   readonly perime: boolean;
   readonly tronque: boolean;
+  readonly ecartees: number;
+  readonly etats: EtatsMesures;
   readonly pages: ReadonlyArray<PageClarity>;
   readonly historique: ReadonlyArray<SemaineClarity>;
+  readonly dernierComplet: ReleveComplet | null;
 }
 
 /** Pages affichées à l'écran. */
@@ -166,8 +218,13 @@ export async function lireClarityEcran(
         calculeLe !== null &&
         maintenant.getTime() - Date.parse(calculeLe) > PEREMPTION_CLARITY_JOURS * JOUR_MS,
       tronque: v.tronque === true,
+      ecartees: typeof v.ecartees === "number" ? v.ecartees : 0,
+      etats: v.etats ?? RIEN_LU,
       pages: Array.isArray(v.pages) ? v.pages.slice(0, PAGES_ECRAN) : [],
       historique: Array.isArray(v.historique) ? v.historique : [],
+      dernierComplet: v.dernierComplet
+        ? { ...v.dernierComplet, pages: v.dernierComplet.pages.slice(0, PAGES_ECRAN) }
+        : null,
     };
   } catch {
     return null;

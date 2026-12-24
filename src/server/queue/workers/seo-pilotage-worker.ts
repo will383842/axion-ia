@@ -1035,6 +1035,13 @@ export async function runSeoPilotageJob(
         return { issue: "saute", motif: b.motif };
       }
       console.log(`[seo-pilotage-worker] clarity (${mode}) : ${b.alertes.length} alerte(s)`);
+      // Motifs fixes suivis de noms de mesures : jamais une adresse.
+      if (b.absentes.length > 0) {
+        console.warn(`[seo-pilotage-worker] clarity mesure_absente : ${b.absentes.join(", ")}`);
+      }
+      if (b.partielles.length > 0) {
+        console.warn(`[seo-pilotage-worker] clarity mesure_partielle : ${b.partielles.join(", ")}`);
+      }
       return { issue: "fait", tache };
     }
     if (tache === "sources-trafic") {

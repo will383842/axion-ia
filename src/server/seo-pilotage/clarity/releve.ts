@@ -5,6 +5,8 @@
  * au plus, sans pagination). Le contenu reçu est une DONNÉE : seuls des nombres et des chemins
  * publics nettoyés en sortent. Motifs d'échec fixes : jamais le jeton, l'adresse ni le corps.
  */
+import { routing } from "../adaptateur/axion-i18n-routing";
+import { regexConsole } from "../adaptateur/axion-lib-prefixe-admin";
 import {
   urlEstConsoleAdmin,
   urlPorteUnSecret,
@@ -38,11 +40,72 @@ export interface Compte {
 }
 export type PageClarity = { readonly chemin: string } & Readonly<Record<Mesure, Compte | null>>;
 
+/**
+ * `absente` = pas dans la réponse (rien n'est su) ; `partielle` = lignes illisibles ou plafond
+ * atteint (le total est un minimum) ; `lue` = lue en entier, y compris sans aucune ligne.
+ */
+export type EtatMesure = "lue" | "partielle" | "absente";
+export type EtatsMesures = Readonly<Record<Mesure, EtatMesure>>;
+
+export interface Lecture {
+  readonly pages: PageClarity[];
+  readonly tronque: boolean;
+  readonly etats: EtatsMesures;
+  /** Lignes lues puis écartées : autre hôte, console, adresse à jeton ou rubrique inconnue. */
+  readonly ecartees: number;
+}
 export type ResultatClarity =
-  | { readonly statut: "ok"; readonly pages: PageClarity[]; readonly tronque: boolean }
+  | ({ readonly statut: "ok" } & Lecture)
   | { readonly statut: "indisponible"; readonly raison: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Rubriques jamais gardées : espaces de personnes et adresses à jeton. */
+export const SEGMENTS_ECARTES: ReadonlySet<string> = new Set([
+  "apporteur",
+  "booking",
+  "document",
+  "espace-formateur",
+  "espace-ressources",
+  "formateur",
+  "mes-donnees",
+  "my-data",
+  "portail",
+  "questionnaire",
+  "verifier-attestation",
+]);
+/** Rubriques publiques absentes de `routing.pathnames`. */
+const SEGMENTS_HORS_ROUTING = [
+  "apporteur-affaires",
+  "apporteur-affaires-independant-formation-ia-entreprise",
+  "ce-que-l-ia-fait",
+  "devenir-commercial-ia",
+  "guide-reseau",
+  "ils-parlent-de-nous",
+  "indeed",
+  "leboncoin",
+  "memo-isere",
+  "mes-ressources",
+  "pour",
+  "secteurs",
+  "tour-france-ia",
+];
+const SEGMENTS_PUBLICS: ReadonlySet<string> = new Set(
+  [
+    ...SEGMENTS_HORS_ROUTING,
+    ...Object.values(routing.pathnames)
+      .flatMap((p) => (typeof p === "string" ? [p] : Object.values(p)))
+      .map((p) => p.split("/")[1] ?? ""),
+  ].filter((s) => s !== "" && !s.startsWith("[") && !SEGMENTS_ECARTES.has(s)),
+);
+
+/**
+ * Liste FERMÉE : une rubrique inconnue n'est pas gardée. C'est la protection de l'adresse de la
+ * console quand `ADMIN_URL_PREFIX` manque sur le worker (`regexConsole()` rend alors `null`).
+ */
+export function estSegmentPublic(segment: string): boolean {
+  return SEGMENTS_PUBLICS.has(segment);
+}
 
 /** Vrai si un segment ressemble à une donnée de personne ou à un jeton. */
 function segmentSensible(s: string): boolean {
@@ -53,18 +116,27 @@ function segmentSensible(s: string): boolean {
   return s.length >= 24 && !s.includes("-") && /\d/.test(s);
 }
 
-/** Chemin public sans paramètres ni ancre ; `null` = à ne pas garder. */
-export function nettoyerChemin(adresse: unknown): string | null {
+/** Adresse web complète ; `null` = non reconnue (à distinguer de « reconnue puis écartée »). */
+function analyserAdresse(adresse: unknown): URL | null {
   if (typeof adresse !== "string") return null;
-  let url: URL;
   try {
-    url = new URL(adresse);
+    const url = new URL(adresse);
+    return url.protocol === "https:" || url.protocol === "http:" ? url : null;
   } catch {
     return null;
   }
-  if (!HOTES.has(url.hostname)) return null;
+}
+
+/** Chemin public sans paramètres ni ancre ; `null` = à ne pas garder. */
+export function nettoyerChemin(adresse: unknown): string | null {
+  const url = analyserAdresse(adresse);
+  if (!url || !HOTES.has(url.hostname)) return null;
   const chemin = url.pathname;
   if (urlPorteUnSecret(chemin) || urlEstConsoleAdmin(chemin)) return null;
+  if (regexConsole()?.test(chemin)) return null;
+  const segments = chemin.split("/").filter(Boolean);
+  const rubrique = /^(?:fr|en)$/.test(segments[0] ?? "") ? segments[1] : segments[0];
+  if (rubrique !== undefined && !estSegmentPublic(rubrique)) return null;
   const propre = chemin
     .split("/")
     .map((s) => {
@@ -98,27 +170,40 @@ function compteDe(ligne: Record<string, unknown>): Compte | null {
 }
 
 /** Réponse de l'API → pages publiques ; `null` = forme non reconnue (rien n'est inventé). */
-export function analyserReponse(corps: unknown): { pages: PageClarity[]; tronque: boolean } | null {
+export function analyserReponse(corps: unknown): Lecture | null {
   if (!Array.isArray(corps)) return null;
   const pages = new Map<string, Record<Mesure, Compte | null>>();
+  const etats: Record<Mesure, EtatMesure> = {
+    rage: "absente",
+    morts: "absente",
+    retours: "absente",
+    erreurs: "absente",
+  };
   let tronque = false;
-  let reconnues = 0;
+  let ecartees = 0;
   for (const mesure of LISTE_MESURES) {
     const bloc = (corps as Array<{ metricName?: unknown; information?: unknown } | null>).find(
       (b) => b?.metricName === MESURES_CLARITY[mesure],
     );
     if (!bloc || !Array.isArray(bloc.information)) continue;
-    const lignes = bloc.information.filter(
-      (l): l is Record<string, unknown> => typeof l === "object" && l !== null,
-    );
-    if (bloc.information.length >= LIGNES_MAX_CLARITY) tronque = true;
-    const comptes = lignes.map((l) => ({ ligne: l, compte: compteDe(l) }));
-    // Des lignes, mais aucune lisible : les noms de champs ont changé.
-    if (lignes.length > 0 && !comptes.some((c) => c.compte)) return null;
-    reconnues += 1;
-    for (const { ligne, compte } of comptes) {
-      const chemin = nettoyerChemin(adresseDe(ligne));
-      if (!chemin || !compte) continue;
+    const plafond = bloc.information.length >= LIGNES_MAX_CLARITY;
+    if (plafond) tronque = true;
+    const lisibles = bloc.information.flatMap((l: unknown) => {
+      if (typeof l !== "object" || l === null) return [];
+      const ligne = l as Record<string, unknown>;
+      const adresse = adresseDe(ligne);
+      const compte = compteDe(ligne);
+      return compte && analyserAdresse(adresse) ? [{ adresse, compte }] : [];
+    });
+    // Des lignes, mais aucune avec une adresse ET des nombres lisibles : les champs ont changé.
+    if (bloc.information.length > 0 && lisibles.length === 0) return null;
+    etats[mesure] = plafond || lisibles.length < bloc.information.length ? "partielle" : "lue";
+    for (const { adresse, compte } of lisibles) {
+      const chemin = nettoyerChemin(adresse);
+      if (!chemin) {
+        ecartees += 1;
+        continue;
+      }
       const page = pages.get(chemin) ?? { rage: null, morts: null, retours: null, erreurs: null };
       const avant = page[mesure];
       page[mesure] = avant
@@ -131,8 +216,8 @@ export function analyserReponse(corps: unknown): { pages: PageClarity[]; tronque
       pages.set(chemin, page);
     }
   }
-  if (reconnues === 0) return null;
-  return { pages: [...pages].map(([chemin, m]) => ({ chemin, ...m })), tronque };
+  if (LISTE_MESURES.every((m) => etats[m] === "absente")) return null;
+  return { pages: [...pages].map(([chemin, m]) => ({ chemin, ...m })), tronque, etats, ecartees };
 }
 
 export async function lireClarity(
