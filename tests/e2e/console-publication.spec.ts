@@ -18,13 +18,18 @@ import sharp from "sharp";
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import { ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
+import { attendreInteractif } from "./fixtures/equipe-jeton";
 
 const prisma = new PrismaClient();
 
 // Prénom propre à ce spec : « Camille » est aussi semé par 16.7 (apporteurs-ui) et equipe-examen, dans la même
 // tranche ; la liste « À valider » (updatedAt croissant) mettait leur fiche avant celle-ci.
 const PRENOM = "Ombeline";
-const SLUG = "ombeline-lyon";
+const PREFIXE_SLUG = "ombeline-lyon-";
+// Adresse PROPRE À CHAQUE TENTATIVE, tirée dans `beforeAll`. Le retrait final laisse une empreinte de l'adresse
+// (`team_member_redirections`, jamais supprimée) : elle répond ensuite 307, plus jamais 404. Avec une adresse
+// fixe, aucune reprise ne pouvait donc passer.
+let SLUG = "";
 /** 32 caractères hexadécimaux : la route photo refuse tout autre jeton (404). */
 const JETON = randomUUID().replaceAll("-", "");
 const ACCORD_V2 = "team-publication-apporteur-v2";
@@ -151,11 +156,12 @@ async function semer(): Promise<void> {
   });
 }
 
+/** Retire aussi la fiche laissée par une exécution interrompue : le préfixe est propre à ce spec. */
 async function nettoyer(): Promise<void> {
   await prisma.teamMemberEvent
-    .deleteMany({ where: { member: { slug: SLUG } } })
+    .deleteMany({ where: { member: { slug: { startsWith: PREFIXE_SLUG } } } })
     .catch(() => undefined);
-  await prisma.teamMember.deleteMany({ where: { slug: SLUG } });
+  await prisma.teamMember.deleteMany({ where: { slug: { startsWith: PREFIXE_SLUG } } });
   if (dossierId) await prisma.apporteurReseau.deleteMany({ where: { id: dossierId } });
   for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
 }
@@ -169,7 +175,9 @@ async function retirerParLaConsole(page: Page, request: APIRequestContext): Prom
   await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/${fiche.id}`, {
     waitUntil: "domcontentloaded",
   });
-  await page.getByRole("button", { name: "Dépublier maintenant" }).click();
+  const depublier = page.getByRole("button", { name: "Dépublier maintenant" });
+  await attendreInteractif(depublier);
+  await depublier.click();
   await expect
     .poll(
       async () =>
@@ -195,6 +203,7 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   test.beforeAll(async () => {
     await nettoyer();
+    SLUG = `${PREFIXE_SLUG}${randomUUID().slice(0, 8)}`;
     await semer();
   });
   test.afterAll(async () => {
@@ -223,7 +232,10 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
     });
     const fiche = page.locator("article").filter({ hasText: PRENOM });
     await expect(fiche).toBeVisible();
-    await fiche.getByRole("button", { name: "Valider et mettre en ligne" }).click();
+    const valider = fiche.getByRole("button", { name: "Valider et mettre en ligne" });
+    // Un clic parti avant que React ait pris la main est perdu sans un mot.
+    await attendreInteractif(valider);
+    await valider.click();
     // Le message de succès disparaît quand la liste « À valider » se recharge (la fiche en sort) : la preuve
     // est l'état de la fiche en base, puis ce que voit le public.
     try {

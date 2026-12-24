@@ -50,11 +50,11 @@
   "questions_longues": [
     {
       "question": "Comment vérifier qu'un sujet est bien réel ?",
-      "reponse": "Un sujet se vérifie en ouvrant les extraits, puis en comparant avec le produit et sa fiche. Prenez l'article en main, mesurez-le, suivez la notice. Si les avis décrivent ce que vous constatez, la correction est claire. Sinon, attendez d'autres mentions."
+      "reponse": "Un sujet repéré dans les avis se vérifie en ouvrant les extraits, puis en comparant avec le produit et sa fiche. Prenez l'article en main, mesurez-le, suivez la notice. Si les avis décrivent ce que vous constatez, la correction est claire. Sinon, attendez d'autres mentions."
     },
     {
-      "question": "L'outil modifie-t-il la boutique après lecture ?",
-      "reponse": "Non, l'outil lit les avis et ne modifie rien sur la boutique. Il prépare un résumé par produit avec des extraits. Le responsable produit décide des corrections de fiche ou de notice, et la personne qui tient la boutique les met en ligne."
+      "question": "L'IA modifie-t-elle la boutique après lecture des avis ?",
+      "reponse": "Non, l'IA lit les avis et ne modifie rien sur la boutique. Elle prépare un résumé par produit avec des extraits. Le responsable produit décide des corrections de fiche ou de notice, et la personne qui tient la boutique les met en ligne."
     },
     {
       "question": "Que faire avec des avis rédigés en plusieurs langues ?",

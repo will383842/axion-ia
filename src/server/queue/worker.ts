@@ -26,6 +26,7 @@ import {
   startAlertesClientsCronsWorker,
   rattraperRecapSiManque,
 } from "./workers/alertes-clients-crons-worker";
+import { remplirCiblesAuDemarrage } from "@/server/content-gen/keywords-cibles";
 import { startContentGenWorker } from "./workers/content-gen-worker";
 import { startOrchestratorWorker } from "./workers/content-orchestrator-worker";
 import { startQualityImproverWorker } from "./workers/content-quality-improver-worker";
@@ -269,6 +270,9 @@ async function main() {
           // P-bing-5 : relevé élargi, éteint par `BING_RELEVE_ELARGI_ENABLED` (lu dans la tâche).
           elargi: async (pages) =>
             (await import("@/server/seo-pilotage/bing/brancher-elargi")).brancherBingElargi(pages),
+          // P-bing-6 : éteint par `BING_MEDECIN_ENABLED` (lu dans la tâche).
+          medecin: async () =>
+            (await import("@/server/seo-pilotage/bing/brancher-elargi")).brancherBingMedecin(),
         },
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         // P-mesure-8 : la mesure des PR de code SEO suit, dans le même passage ; éteinte par
@@ -395,6 +399,9 @@ async function main() {
   // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
   // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
   void rattraperRecapSiManque();
+  // SUJ-S1 — colonnes cible des mots-clés : passage borné et rejouable au démarrage, ÉTEINT par
+  // défaut (`SUJETS_CIBLES_ENABLED="true"`). En arrière-plan : un échec ne gêne pas le démarrage.
+  void remplirCiblesAuDemarrage();
   // INT-T02 — même verrou : drapeau fermé, aucune file `partners-sync` n'est créée.
   if (canalPartnersOuvert()) await programmerRelaisPartners();
 

@@ -10,8 +10,11 @@ const garde =
   )?.[1];
 
 describe("coolify-drapeau.yml : tri des sujets", () => {
-  it.each(["SUJETS_VOLUME_PRIORITAIRE_ENABLED"])("%s : liste fermée, « worker » seul", (cle) => {
-    expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))).toHaveLength(1);
-    expect(garde?.split("|")).toContain(cle);
-  });
+  it.each(["SUJETS_CIBLES_ENABLED", "SUJETS_VOLUME_PRIORITAIRE_ENABLED"])(
+    "%s : liste fermée, « worker » seul",
+    (cle) => {
+      expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))).toHaveLength(1);
+      expect(garde?.split("|")).toContain(cle);
+    },
+  );
 });

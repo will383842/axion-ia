@@ -74,7 +74,7 @@
     },
     {
       "intertitre": "Contrôler la banque et la paie sans tout repointer",
-      "texte": "Pointer chaque ligne prend du temps et cache les vraies anomalies. Laissez associer les lignes évidentes et concentrez-vous sur les lignes douteuses.\n\nPour la paie, réunissez absences, heures et primes avant de les transmettre. Chaque écart va à la personne qui peut l'expliquer, pas à vous par défaut.",
+      "texte": "Pointer chaque ligne prend du temps et cache les vraies anomalies. Laissez l'IA associer les lignes de banque évidentes et concentrez-vous sur les lignes douteuses.\n\nPour la paie, réunissez absences, heures et primes avant de les transmettre. Chaque écart va à la personne qui peut l'expliquer, pas à vous par défaut.",
       "cas": [
         {
           "id": "AA-30",

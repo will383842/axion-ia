@@ -46,14 +46,14 @@
     "Un moyen de saisir le ticket à la bascule, même sans réseau."
   ],
   "limites": [
-    "Un ticket taché ou une dictée dans le bruit peut donner un chiffre faux, à comparer avec le bon papier.",
+    "Un ticket taché ou une dictée dans le bruit peut donner un chiffre faux, à comparer avec le ticket papier.",
     "Un apport rattaché au mauvais adhérent fausse deux décomptes tant que personne ne relit la saisie.",
     "Le suivi applique le barème fourni, mais ne juge ni la qualité de la récolte ni un désaccord."
   ],
   "questions_longues": [
     {
       "question": "Le pont-bascule peut-il transmettre le poids sans ressaisie ?",
-      "reponse": "Le pont-bascule peut transmettre le poids sans ressaisie si son équipement le permet, ce qui se vérifie avant la saison. Sinon, la personne à la pesée saisit ou photographie le ticket. Le poids enregistré reste comparable au bon papier, utile quand un adhérent demande à revoir une ligne."
+      "reponse": "Le pont-bascule peut transmettre le poids sans ressaisie si son équipement le permet, ce qui se vérifie avant la saison. Sinon, la personne à la pesée saisit ou photographie le ticket. Le poids enregistré reste comparable au ticket papier, utile quand un adhérent demande à revoir une ligne."
     },
     {
       "question": "Comment traiter un apport sans mesure de qualité ?",

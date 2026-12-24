@@ -66,7 +66,7 @@
       "reponse": "Non, le remboursement est préparé, mais il ne part pas tout seul. La personne désignée vérifie la commande, le montant et ce que contient le colis, puis donne son accord. Un cas inhabituel, comme un article manquant, reste en attente jusqu'à son examen."
     },
     {
-      "question": "Faut-il changer de logiciel de boutique pour ce suivi ?",
+      "question": "Faut-il changer de logiciel de boutique pour suivre les retours ?",
       "reponse": "Pas forcément : le suivi des retours s'appuie sur les commandes que votre boutique enregistre déjà. La possibilité de les lire et de créer des étiquettes dépend de vos outils et de votre transporteur. Ce point se vérifie avant la mise en place, avec un retour d'essai."
     }
   ],

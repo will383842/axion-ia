@@ -68,7 +68,14 @@ export async function passerRelancesApresEchange(
       entityId: { not: null },
       OR: [{ jobId: null }, { NOT: { jobId: { startsWith: PREFIXE_JOB_RAPPEL_APRES_ECHANGE } } }],
     },
-    select: { id: true, entityId: true, sentAt: true, jobId: true, bounceType: true },
+    select: {
+      id: true,
+      entityId: true,
+      sentAt: true,
+      jobId: true,
+      bounceType: true,
+      contenu: { select: { attachmentNames: true } },
+    },
     orderBy: { sentAt: "desc" },
   });
   if (envois.length === 0) return { personnes: 0, envoyees, ecartees };
@@ -178,7 +185,13 @@ export async function passerRelancesApresEchange(
       "apporteur-apres-echange",
       (email as string).trim(),
       "fr",
-      { contactName: nom ?? "", demandeUrl, rappel },
+      {
+        contactName: nom ?? "",
+        demandeUrl,
+        rappel,
+        // Sans copie conservée, on ne sait pas : le rappel ne parle alors d'aucun document.
+        premierSansPieces: !envoi.contenu?.attachmentNames?.length,
+      },
       { entityType: "Submission", entityId: ligne.id, jobId },
     );
     if (res.enqueued || res.garePourValidation) envoyees[rappel === 1 ? "j3" : "j5"] += 1;

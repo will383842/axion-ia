@@ -93,7 +93,7 @@
     "titre": "Les mêmes règles de remise dans chaque agence",
     "resume_court": "La règle de prix est rappelée au moment du devis, et toute exception attend un accord avant l'envoi.",
     "ce_que_ca_change": "Vous voyez quelles remises sortent de la règle avant qu'elles partent, et vous choisissez de les accorder ou non, au lieu de les découvrir après coup en relisant les factures du mois.",
-    "situation_depart": "Une société de location de matériel a trois agences. Un client régulier obtient une remise à la première, davantage à la deuxième, aucune caution à la troisième. Il appelle désormais la plus généreuse, avant que le dirigeant s'en aperçoive.",
+    "situation_depart": "Une société de location de matériel a trois agences. Un client régulier obtient une remise à la première, davantage à la deuxième, aucune caution à la troisième. Il appelle désormais la plus généreuse, sans que le dirigeant s'en aperçoive.",
     "moyen": "Vos règles de prix, de remise et de gestes sont écrites une seule fois et rappelées pendant la préparation du devis. Les remises sont ensuite comparées chaque mois, agence par agence.",
     "etapes": [
       "Vous écrivez les règles avec les responsables d'agence",

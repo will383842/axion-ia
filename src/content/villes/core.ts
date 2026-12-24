@@ -33,6 +33,7 @@
 import type { VilleData } from "./data/types";
 import { PREMIUM_REWRITE_SLUGS } from "./premium-rewrite-slugs";
 import { VILLES_INDEXEES, estCitableDansLeMaillage } from "./villes-indexees";
+import { VILLES_RETIREES } from "./villes-retirees";
 import { REGIONS, type Region } from "@/content/regions";
 import { VILLE_SLUGS_WITH_COPY } from "@/generated/villes-slugs-with-copy";
 
@@ -72,7 +73,7 @@ export const VILLES_CORE: ReadonlyArray<VilleData> = [
   ...VILLES_BOURGOGNE_FRANCHE_COMTE,
   ...VILLES_CENTRE_VAL_DE_LOIRE,
   ...VILLES_CORSE,
-];
+].filter((v) => !VILLES_RETIREES.has(v.slug));
 
 const CORE_BY_SLUG = new Map(VILLES_CORE.map((v) => [v.slug, v] as const));
 const CORE_BY_INSEE = new Map(VILLES_CORE.map((v) => [v.inseeCode, v] as const));

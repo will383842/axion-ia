@@ -3,7 +3,7 @@
   "requete_principale": "temps passé par dossier",
   "titre_question": "Noter le temps passé par dossier avec l'IA ?",
   "meta_description": "Noter le temps passé par dossier avec l'IA : quelques mots dictés, un état prêt à relire avant facturation. Exemple sur données fictives.",
-  "reponse_directe": "L'IA peut tenir le temps passé par dossier à partir de quelques mots dictés, puis préparer l'état à facturer avec les honoraires convenus. Axion-IA.com met en place cette saisie avec les TPE et les PME ; un associé du cabinet relit et décide de la facturation.",
+  "reponse_directe": "L'IA peut tenir le temps passé par dossier à partir de quelques mots dictés, puis préparer l'état à facturer avec les honoraires convenus. Axion-IA.com met en place cette saisie avec les TPE et les PME ; un associé relit et décide de la facturation.",
   "definition": "Le temps passé par dossier est le total des minutes et des heures consacrées à un client ou à une mission, appels et relectures compris.",
   "intertitres": {
     "gain": "Voir les appels et relectures du soir",
@@ -61,7 +61,7 @@
     },
     {
       "question": "Que faire d'un temps noté au-delà de ce qui était convenu ?",
-      "reponse": "Un dépassement de temps se signale dans l'état, et l'associé décide de la suite. Rien n'est ajouté à la facture sans son accord. Vous pouvez parler du dépassement avec lui, proposer un complément pour la suite ou le prendre à votre charge."
+      "reponse": "Un dépassement de temps se signale dans l'état, et l'associé décide de la suite. Rien n'est ajouté à la facture sans son accord. Vous pouvez parler du dépassement avec le client, proposer un complément pour la suite ou le prendre à votre charge."
     },
     {
       "question": "Que se passe-t-il quand une note ne cite aucun dossier ?",

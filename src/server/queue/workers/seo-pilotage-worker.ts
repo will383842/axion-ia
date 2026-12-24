@@ -147,6 +147,12 @@ export const TACHES_SEO_PILOTAGE = [
   // G6 : pages témoins comparées à chaque mise en ligne, À LA FIN (un ancien worker l'ignore).
   // Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
   "pages-temoins",
+  // P-gsc-2 : relevé « IA générative » de la Search Console, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteint par `SEO_GSC_IA_GENERATIVE_ENABLED`.
+  "gsc-ia-generative",
+  // P-mesure-10 : rapport mensuel d'une page, À LA FIN (un ancien worker l'ignore : tâche inconnue).
+  // Éteint par `SEO_RAPPORT_MENSUEL_ENABLED`.
+  "rapport-mensuel",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -389,6 +395,16 @@ export async function runSeoPilotageJob(
           `${b.semainesEnAttente} en attente, ${b.joursSupprimes} ligne(s) de jour supprimée(s), ` +
           `${b.semainesSupprimees} ligne(s) de semaine supprimée(s), ${b.requetesRetirees} requête(s) retirée(s)`,
       );
+      // P-mesure-7 : cumul mensuel puis purge des mesures techniques, chacun sous son interrupteur.
+      const { tacheConservation } = await import("@/server/seo-pilotage/series/conservation");
+      const c = await tacheConservation({ prisma });
+      if (c.issue === "fait") {
+        (c.erreurs + c.anomalies > 0 ? console.warn : console.log)(
+          `[seo-pilotage-worker] conservation (${c.mode}) : ${c.cumules} mois cumulé(s), ` +
+            `${c.purgeables} ligne(s) purgeable(s), ${c.supprimees} supprimée(s), ` +
+            `${c.anomalies} anomalie(s), ${c.erreurs} erreur(s)`,
+        );
+      }
       return { issue: "fait", tache };
     }
     if (tache === "robots-ia") {
@@ -626,6 +642,19 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "gsc-ia-generative") {
+      const { tacheIaGenerativeApi } =
+        await import("@/server/seo-pilotage/ingestion/ia-generative-api");
+      const b = await tacheIaGenerativeApi({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] gsc-ia-generative sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] gsc-ia-generative (${mode}) : ${b.sections} coupe(s) lue(s), ${b.indisponibles} indisponible(s)`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "apparences-gsc") {
       const b = await ingestion.tacheApparences({ prisma });
       if (b.issue === "saute") {
@@ -726,6 +755,20 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] alertes (${mode}) : ${b.detectees} détectée(s), ${b.envoyees} envoyée(s)`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "rapport-mensuel") {
+      // Interrupteur propre `SEO_RAPPORT_MENSUEL_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { tacheRapportMensuel, rapportMensuelActif } =
+        await import("@/server/seo-pilotage/rapport-mensuel");
+      if (!rapportMensuelActif()) return { issue: "saute", motif: "rapport_mensuel_eteint" };
+      const { sendEmail } = await import("@/lib/email/client");
+      const b = await tacheRapportMensuel({ prisma, envoyer: sendEmail });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] rapport-mensuel sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] rapport-mensuel (${mode}) : envoyé`);
       return { issue: "fait", tache };
     }
     if (tache === "coherence-plan") {
@@ -1108,6 +1151,22 @@ export async function runSeoPilotageJob(
       } catch (e) {
         console.error(
           `[seo-pilotage-worker] controle-images/poids en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
+      }
+      // R4 : aperçus de partage, une page par gabarit. Même interrupteur, panne isolée.
+      try {
+        const { tacheApercus } = await import("@/server/seo-pilotage/apercus/tache");
+        const a = await tacheApercus({ prisma });
+        if (a.issue === "saute") {
+          console.log(`[seo-pilotage-worker] controle-images/apercus sauté : ${a.motif}`);
+        } else {
+          (a.enDefaut > 0 ? console.warn : console.log)(
+            `[seo-pilotage-worker] controle-images/apercus (${mode}) : ${a.pages} gabarit(s), ${a.enDefaut} en défaut, ${a.nonMesurees} non mesuré(s)`,
+          );
+        }
+      } catch (e) {
+        console.error(
+          `[seo-pilotage-worker] controle-images/apercus en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
       }
       // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.

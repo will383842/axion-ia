@@ -1108,6 +1108,10 @@ describe("newsletter_optout depuis tous les chemins", () => {
     const entrant = readFileSync("src/server/crm-sync/inbound.ts", "utf-8");
     expect(entrant).not.toMatch(/import[^;]*sync\w+ToCrm/);
     expect(entrant).not.toMatch(/from "\.\/(index|enqueue|lettre-guide)"/);
+    // Même garde pour les retours du réseau d'apporteurs.
+    const reseau = readFileSync("src/server/crm-sync/retour-reseau.ts", "utf-8");
+    expect(reseau).not.toMatch(/import[^;]*sync\w+ToCrm|sync\w+ToCrm\(/);
+    expect(reseau).not.toMatch(/from "\.\/(index|enqueue|lettre-guide)"/);
   });
 });
 

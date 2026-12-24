@@ -260,7 +260,7 @@ describe("tâche robots-ia", () => {
     expect(JSON.stringify(r)).toContain("Analytics:Read");
   });
 
-  it("disponible : écrit, puis ménage au-delà de 400 jours", async () => {
+  it("disponible : écrit, sans rien supprimer d'ancien (P-mesure-7)", async () => {
     const tx = { robotIaJour: { deleteMany: vi.fn(), createMany: vi.fn() } };
     const prisma = {
       $transaction: vi.fn(async (fn: (t: typeof tx) => unknown) => fn(tx)),
@@ -274,9 +274,6 @@ describe("tâche robots-ia", () => {
       maintenant: NOW,
     });
     expect(r).toMatchObject({ tache: "robots-ia", issue: "fait", lignes: 0 });
-    const arg = prisma.robotIaJour.deleteMany.mock.calls[0] as unknown as [
-      { where: { date: { lt: Date } } },
-    ];
-    expect(arg[0].where.date.lt.toISOString().slice(0, 10)).toBe("2025-10-24");
+    expect(prisma.robotIaJour.deleteMany).not.toHaveBeenCalled();
   });
 });

@@ -3,7 +3,7 @@
   "requete_principale": "pièces des sous-traitants",
   "titre_question": "Bâtiment : suivre les pièces des sous-traitants avec l'IA ?",
   "meta_description": "Bâtiment : suivre les pièces des sous-traitants avec l'IA, date de fin, état et rappel avant l'arrivée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider une entreprise du bâtiment à suivre les pièces des sous-traitants et les dates écrites dessus, à partir de votre liste. Axion-IA.com met en place ce suivi avec vous ; le responsable des achats vérifie et décide seul de l'admission.",
+  "reponse_directe": "L'IA peut aider une entreprise du bâtiment à suivre les pièces des sous-traitants et les dates écrites dessus, à partir de votre liste. Axion-IA.com met en place ce suivi avec vous ; le responsable des achats vérifie et décide seul de l'admission sur chantier.",
   "definition": "Suivre les pièces des sous-traitants consiste à réunir les documents que vous leur demandez, à relever leurs dates de fin et à préparer les rappels.",
   "intertitres": {
     "gain": "Retrouver la pièce avant lundi",
@@ -67,7 +67,7 @@
     },
     {
       "question": "La conduite de travaux voit-elle les dossiers ?",
-      "reponse": "La conduite de travaux peut voir l'état des dossiers, sans avoir à ouvrir chaque document. Choisissez qui consulte et qui modifie. Sur le chantier, une liste simple montre les entreprises et leurs points en attente, avec le nom de la personne à appeler au bureau."
+      "reponse": "La conduite de travaux peut voir l'état des dossiers des sous-traitants, sans avoir à ouvrir chaque document. Choisissez qui consulte et qui modifie. Sur le chantier, une liste simple montre les entreprises et leurs points en attente, avec le nom de la personne à appeler au bureau."
     }
   ],
   "chiffre_public": null,

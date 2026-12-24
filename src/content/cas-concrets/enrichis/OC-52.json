@@ -55,7 +55,7 @@
     },
     {
       "question": "Comment ajouter des images aux fiches ?",
-      "reponse": "Des photos ou des captures d'écran prises chez vous illustrent les étapes où un geste se voit mieux qu'il ne se lit. Évitez d'y montrer des personnes ou des informations de clients. Chaque image se place à côté de sa consigne, et se remplace quand le matériel change."
+      "reponse": "Des photos ou des captures d'écran prises chez vous illustrent les étapes d'une fiche de poste où un geste se voit mieux qu'il ne se lit. Évitez d'y montrer des personnes ou des informations de clients. Chaque image se place à côté de sa consigne, et se remplace quand le matériel change."
     },
     {
       "question": "Comment savoir que le nouvel arrivant a compris ?",
@@ -63,11 +63,11 @@
     },
     {
       "question": "Peut-on partir d'un document long ou désordonné ?",
-      "reponse": "Oui, un document long peut servir de point de départ s'il décrit réellement le travail. Le découpage propose un plan par étapes et met de côté les passages hors sujet. Vous vérifiez qu'aucune consigne utile n'a disparu en comparant la fiche au texte d'origine."
+      "reponse": "Oui, un document long peut servir de point de départ à des fiches de poste s'il décrit réellement le travail. Le découpage propose un plan par étapes et met de côté les passages hors sujet. Vous vérifiez qu'aucune consigne utile n'a disparu en comparant la fiche au texte d'origine."
     },
     {
       "question": "Qui met à jour la fiche quand le logiciel change ?",
-      "reponse": "La mise à jour revient à la personne que vous désignez pour le sujet, dès que l'écran ou le geste change. Elle corrige d'abord la procédure, puis relit la fiche préparée à nouveau. La date de version, écrite sur la fiche, aide à retirer les anciennes feuilles."
+      "reponse": "La mise à jour de la fiche revient à la personne que vous désignez pour le sujet, dès que l'écran ou le geste change. Elle corrige d'abord la procédure, puis relit la fiche préparée à nouveau. La date de version, écrite sur la fiche, aide à retirer les anciennes feuilles."
     }
   ],
   "chiffre_public": null,

@@ -52,11 +52,11 @@
   "questions_longues": [
     {
       "question": "Quels documents apporter pour parler de son découvert ?",
-      "reponse": "Apportez des relevés récents, les soldes les plus bas, les encaissements attendus et les grosses dépenses à venir. Ajoutez vos derniers comptes et le détail des frais bancaires. Demandez aussi à votre conseiller, avant la rencontre, la liste des pièces qu'il souhaite voir."
+      "reponse": "Pour parler de votre découvert avec la banque, apportez des relevés récents, les soldes les plus bas, les encaissements attendus et les grosses dépenses à venir. Ajoutez vos derniers comptes et le détail des frais bancaires. Demandez aussi à votre conseiller, avant la rencontre, la liste des pièces qu'il souhaite voir."
     },
     {
       "question": "Comment présenter des chiffres récents qui sont mauvais ?",
-      "reponse": "Présentez les mauvais chiffres tels quels, avec leur explication et ce que vous faites pour y répondre. Dans l'exemple, un règlement arrivé en décembre éclaire le creux de novembre. Ne gonflez aucune prévision : un chiffre qui se révèle faux complique les échanges suivants."
+      "reponse": "Présentez au banquier les mauvais chiffres tels quels, avec leur explication et ce que vous faites pour y répondre. Un règlement client arrivé en retard peut, par exemple, éclairer un mois creux. Ne gonflez aucune prévision : un chiffre qui se révèle faux complique les échanges suivants."
     },
     {
       "question": "Faut-il envoyer la fiche à la banque avant la rencontre ?",
@@ -64,7 +64,7 @@
     },
     {
       "question": "Que noter à la sortie du rendez-vous avec la banque ?",
-      "reponse": "Notez ce que chacun a promis, pour quand, et les points restés sans réponse. L'IA met vos notes au propre dans un court résumé que vous relisez. Envoyez-le à votre conseiller si vous souhaitez confirmer, et retrouvez-le avant la rencontre suivante."
+      "reponse": "À la sortie du rendez-vous à la banque, notez ce que chacun a promis, pour quand, et les points restés sans réponse. L'IA met vos notes au propre dans un court résumé que vous relisez. Envoyez-le à votre conseiller si vous souhaitez confirmer, et retrouvez-le avant la rencontre suivante."
     },
     {
       "question": "Peut-on confier ses relevés bancaires à une IA ?",

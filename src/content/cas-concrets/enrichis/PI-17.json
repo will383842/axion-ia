@@ -11,7 +11,7 @@
     "situation": "La demi-journée d'assemblage",
     "moyen": "Des exports au texte",
     "conditions": "Quand le rapport trompe",
-    "validation": "Qui signale la vraie cause ?",
+    "validation": "Qui relit et complète avant l'envoi ?",
     "questions": "Vos questions sur le rapport mensuel"
   },
   "forme": "chiffres",
@@ -48,7 +48,7 @@
   "limites": [
     "Des factures saisies en retard donnent un mois flatteur ou sombre, sans rapport avec la réalité.",
     "L'IA peut proposer une cause plausible mais fausse : seule l'équipe sait ce qui s'est passé.",
-    "Ce rapport ne remplace ni les comptes établis ni l'avis de votre expert-comptable."
+    "Le rapport mensuel pour la banque ne remplace ni les comptes établis ni l'avis de votre expert-comptable."
   ],
   "questions_longues": [
     {
@@ -69,7 +69,7 @@
     },
     {
       "question": "Qui peut voir les chiffres avant l'envoi ?",
-      "reponse": "Seules les personnes que vous désignez doivent voir les chiffres avant l'envoi. Les accès se règlent au départ, outil par outil. Évitez les pièces jointes transférées de boîte en boîte. Pour les données de salaires, préférez des totaux plutôt que des montants par personne."
+      "reponse": "Seules les personnes que vous désignez doivent voir les chiffres avant l'envoi. Les accès se règlent au départ, outil par outil. Évitez les pièces jointes transférées de boîte en boîte. Pour les données de salaires, préférez des totaux aux montants par personne."
     }
   ],
   "chiffre_public": null,

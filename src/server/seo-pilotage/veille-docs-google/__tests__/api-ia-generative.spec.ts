@@ -1,22 +1,47 @@
 // P-gsc-2-veille : la veille mensuelle (G2-2) regarde aussi si l'API Search Console propose l'IA générative.
 import { describe, expect, it, vi } from "vitest";
-import { apiIaGenerativeDisponible, tablesTouchees, tacheVeilleDocsGoogle } from "../index";
+import {
+  ajoutsApi,
+  apiIaGenerativeDisponible,
+  tablesTouchees,
+  tacheVeilleDocsGoogle,
+} from "../index";
 
 const ENV = { SEO_VEILLE_GOOGLE_ENABLED: "true" };
 const MAINTENANT = () => new Date("2027-01-01T07:22:00Z");
 
-const document = (valeurs: string[] | null) =>
+const CONNUS = [
+  "startDate",
+  "endDate",
+  "dimensions",
+  "searchType",
+  "type",
+  "dimensionFilterGroups",
+  "aggregationType",
+  "rowLimit",
+  "startRow",
+  "dataState",
+  "scope",
+];
+const document = (valeurs: string[] | null, autres: string[] = []) =>
   JSON.stringify({
     schemas: {
       SearchAnalyticsQueryRequest: {
-        properties: valeurs
-          ? { type: { type: "string" }, scope: { type: "string", enum: valeurs } }
-          : { type: { type: "string" } },
+        properties: Object.fromEntries(
+          [...CONNUS.filter((c) => valeurs || c !== "scope"), ...autres].map((c) => [
+            c,
+            c === "scope" ? { type: "string", enum: valeurs } : { type: "string" },
+          ]),
+        ),
       },
     },
   });
 const AVEC = document(["SCOPE_UNSPECIFIED", "OVERALL", "GENERATIVE_AI"]);
 const SANS = document(null);
+const PLUS = document(
+  ["SCOPE_UNSPECIFIED", "OVERALL", "GENERATIVE_AI", "AI_MODE"],
+  ["nouveauChamp"],
+);
 
 const reseau = (api: string, statut = 200) =>
   vi.fn(async (u: string | URL | Request) =>
@@ -47,28 +72,44 @@ describe("apiIaGenerativeDisponible", () => {
   });
 });
 
+describe("ajouts de l'API", () => {
+  it("tout ce qui est déjà branché est connu ; seuls les ajouts sont rendus", () => {
+    expect(ajoutsApi(AVEC)).toEqual([]);
+    expect(ajoutsApi(PLUS)).toEqual(["scope AI_MODE", "champ nouveauChamp"]);
+    expect(ajoutsApi("<html>")).toEqual([]);
+  });
+});
+
 describe("entrées de la documentation", () => {
-  it("une annonce sur l'API Search Console et l'IA générative est à relire", () => {
+  it("l'annonce de l'IA générative, déjà branchée, n'est plus à relire", () => {
     expect(
       tablesTouchees({
         titre: "Search Console API",
         texte: "Generative AI performance data is now available.",
       }),
-    ).toEqual(["api-ia-generative"]);
-    expect(tablesTouchees({ titre: "Generative AI", texte: "Guidance for content." })).toEqual([]);
+    ).toEqual([]);
   });
 });
 
 describe("tâche mensuelle", () => {
-  it("API publiée : un ticket et une alerte, une seule fois", async () => {
+  it("périmètre déjà branché : aucun ticket, aucune alerte", async () => {
+    const alerter = vi.fn(async () => true);
+    expect(
+      await tacheVeilleDocsGoogle({
+        prisma: prismaFactice(),
+        alerter,
+        env: ENV,
+        fetcher: reseau(AVEC),
+        maintenant: MAINTENANT,
+      }),
+    ).toMatchObject({ issue: "fait", apiIaGenerative: "publiee", touchent: 0 });
+    expect(alerter).not.toHaveBeenCalled();
+  });
+  it("ajout suivant : un ticket par ajout et une alerte, une seule fois", async () => {
     const prisma = prismaFactice();
     const alerter = vi.fn(async () => true);
-    const deps = { prisma, alerter, env: ENV, fetcher: reseau(AVEC), maintenant: MAINTENANT };
-    expect(await tacheVeilleDocsGoogle(deps)).toMatchObject({
-      issue: "fait",
-      apiIaGenerative: "publiee",
-      touchent: 1,
-    });
+    const deps = { prisma, alerter, env: ENV, fetcher: reseau(PLUS), maintenant: MAINTENANT };
+    expect(await tacheVeilleDocsGoogle(deps)).toMatchObject({ touchent: 2 });
     expect(await tacheVeilleDocsGoogle(deps)).toMatchObject({ touchent: 0 });
     expect(alerter).toHaveBeenCalledTimes(1);
   });

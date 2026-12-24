@@ -56,20 +56,20 @@
       "reponse": "Les logiciels du magasin peuvent être reliés quand ils le permettent, ce qui se vérifie un par un au départ. Certains permettent une connexion, d'autres seulement un export de fichier. Quand rien n'est possible, la rubrique concernée reste saisie à la main, et la page l'indique clairement."
     },
     {
-      "question": "Que montre la page quand une donnée manque ?",
-      "reponse": "La page signale la donnée manquante au lieu de la remplacer par une supposition. Une rubrique vide avec la mention « à vérifier » vaut mieux qu'un horaire inventé. Vous consultez alors la source habituelle, puis vous corrigez la saisie pour que la page du lendemain soit complète."
+      "question": "Que montre le point du matin quand une donnée manque ?",
+      "reponse": "Le point du matin en magasin signale la donnée manquante au lieu de la remplacer par une supposition. Une rubrique vide avec la mention « à vérifier » vaut mieux qu'un horaire inventé. Vous consultez alors la source habituelle, puis vous corrigez la saisie pour que la page du lendemain soit complète."
     },
     {
       "question": "Comment choisir les rubriques à afficher le matin ?",
       "reponse": "Choisissez les rubriques qui vous font agir avant l'ouverture : présence, arrivées, rendez-vous, promesses aux clients et tâches restées ouvertes. Retirez celles que vous lisez sans jamais rien décider. Revoyez la liste après quelques semaines d'usage, avec les personnes qui ouvrent le magasin."
     },
     {
-      "question": "La page peut-elle accueillir une consigne écrite à la main ?",
-      "reponse": "Oui, vous pouvez ajouter une consigne à la main, comme une clé à récupérer ou un client à rappeler. La note reste visible tant que vous ne l'avez pas close. Précisez qui peut écrire sur la page, pour éviter des messages contradictoires le même matin."
+      "question": "Le point du matin peut-il accueillir une consigne écrite à la main ?",
+      "reponse": "Oui, vous pouvez ajouter au point du matin une consigne à la main, comme une clé à récupérer ou un client à rappeler. La note reste visible tant que vous ne l'avez pas close. Précisez qui peut écrire sur la page, pour éviter des messages contradictoires le même matin."
     },
     {
-      "question": "Qui lit la page en l'absence du responsable ?",
-      "reponse": "La personne que vous désignez pour l'ouverture lit la page quand le responsable est absent. Décidez à l'avance ce qu'elle peut réorganiser seule et ce qui demande un appel. Les informations sensibles sur l'équipe peuvent rester réservées à la direction."
+      "question": "Qui lit le point du matin en l'absence du responsable ?",
+      "reponse": "La personne que vous désignez pour l'ouverture lit le point du matin en magasin quand le responsable est absent. Décidez à l'avance ce qu'elle peut réorganiser seule et ce qui demande un appel. Les informations sensibles sur l'équipe peuvent rester réservées à la direction."
     }
   ],
   "chiffre_public": null,
@@ -96,7 +96,7 @@
     "titre": "Votre journée de magasin réunie sur une page avant l'ouverture",
     "resume_court": "Équipe présente, livraisons, rendez-vous, alertes et tâches ouvertes tiennent sur une page prête avant votre arrivée.",
     "ce_que_ca_change": "Une absence ou une commande en retard se traite avant l'ouverture, au lieu d'être découverte quand le client est déjà là.",
-    "situation_depart": "Chaque matin, le responsable ouvre trois logiciels et un cahier. À 9 h 20, il découvre qu'il manque une vendeuse, un camion arrivant à 9 h 30. La commande promise hier à un client attend toujours, sans avoir été signalée.",
+    "situation_depart": "Chaque matin, le responsable ouvre trois logiciels et un cahier. À 9 h 20, il découvre qu'il manque une vendeuse ; un camion arrive à 9 h 30. La commande promise hier à un client attend toujours, sans avoir été signalée.",
     "moyen": "Les informations viennent de vos logiciels et de vos notes. Elles sont réunies avant votre arrivée sur une page unique, alertes en tête. Ce qui ne peut pas être lu automatiquement est saisi à la main ou signalé manquant.",
     "etapes": [
       "Vous choisissez les points à afficher",

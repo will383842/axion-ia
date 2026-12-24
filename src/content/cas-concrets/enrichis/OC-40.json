@@ -48,7 +48,7 @@
   "limites": [
     "Une tâche décidée dans un couloir et jamais saisie n'apparaît dans aucune liste, même si elle presse.",
     "Si personne ne coche ce qui est terminé, des retards fictifs s'affichent et la liste perd son crédit.",
-    "La liste dit quoi faire, mais ne tranche pas une surcharge ni un désaccord sur les priorités."
+    "La liste de tâches dit quoi faire, mais ne tranche pas une surcharge ni un désaccord sur les priorités."
   ],
   "questions_longues": [
     {
@@ -61,7 +61,7 @@
     },
     {
       "question": "La liste sert-elle à surveiller chaque salarié ?",
-      "reponse": "Non, la liste sert à savoir quoi faire et quoi débloquer, pas à noter les personnes. Dites à l'équipe qui voit quelle liste et dans quel but. Par défaut, chacun reçoit la sienne ; le responsable consulte l'ensemble pour répartir le travail et aider."
+      "reponse": "Non, la liste de tâches sert à savoir quoi faire et quoi débloquer, pas à noter les personnes. Dites à l'équipe qui voit quelle liste et dans quel but. Par défaut, chacun reçoit la sienne ; le responsable consulte l'ensemble pour répartir le travail et aider."
     },
     {
       "question": "Et si une priorité change le mardi matin ?",

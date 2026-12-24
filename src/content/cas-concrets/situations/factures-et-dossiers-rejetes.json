@@ -61,7 +61,7 @@
     },
     {
       "intertitre": "Retracer le matériel confié à un patient",
-      "texte": "Chez un prestataire de santé ou un loueur de matériel médical, un appareil passe de la livraison aux contrôles, puis à la reprise. Si ces dates sont notées à des endroits différents, répondre à une contestation devient long.\n\nTenez une fiche par appareil, mise à jour à chaque passage.",
+      "texte": "Chez un prestataire de santé ou un loueur de matériel médical, un appareil passe de la livraison aux contrôles, puis à la reprise. Si ces dates sont notées à des endroits différents, répondre à une contestation de facture devient long.\n\nTenez une fiche par appareil, mise à jour à chaque passage.",
       "cas": [
         {
           "id": "SA-29",
@@ -102,7 +102,7 @@
     },
     {
       "question": "Comment savoir qu'une facture est bloquée avant l'échéance ?",
-      "reponse": "Contactez le service comptable du client quelques jours après l'envoi, pour les montants importants ou les nouveaux clients. Demandez simplement si la facture est bien reçue et complète. Lorsqu'un portail de dépôt existe, consultez son statut à jour fixe. Notez la réponse, le nom de votre interlocuteur et la suite attendue."
+      "reponse": "Contactez le service comptable du client quelques jours après l'envoi de la facture, pour les montants importants ou les nouveaux clients. Demandez simplement si la facture est bien reçue et complète. Lorsqu'un portail de dépôt existe, consultez son statut à jour fixe. Notez la réponse, le nom de votre interlocuteur et la suite attendue."
     },
     {
       "question": "Que faire si le client ne donne aucun motif ?",
@@ -110,15 +110,15 @@
     },
     {
       "question": "Faut-il refaire la facture ou seulement ajouter la pièce ?",
-      "reponse": "La réponse dépend du motif, et la façon de corriger une facture relève de votre expert-comptable. Lorsqu'il manque seulement un document joint, demandez au client s'il peut le recevoir séparément. Dans les deux cas, vérifiez toutes les autres exigences avant de renvoyer, pour éviter un second aller-retour."
+      "reponse": "Refaire la facture ou ajouter la pièce dépend du motif du refus, et la façon de corriger une facture relève de votre expert-comptable. Lorsqu'il manque seulement un document joint, demandez au client s'il peut le recevoir séparément. Dans les deux cas, vérifiez toutes les autres exigences avant de renvoyer, pour éviter un second aller-retour."
     },
     {
       "question": "Comment éviter qu'un dossier d'aide reparte incomplet ?",
-      "reponse": "Partez de la liste des pièces demandées par l'organisme, vérifiée au moment du dépôt. Associez à chaque pièce une personne et un état : demandée, reçue, relue. Contrôlez la concordance des noms, des adresses et des montants entre les documents. Ne déposez qu'après une relecture complète par un responsable."
+      "reponse": "Pour un dossier d'aide, partez de la liste des pièces demandées par l'organisme, vérifiée au moment du dépôt. Associez à chaque pièce une personne et un état : demandée, reçue, relue. Contrôlez la concordance des noms, des adresses et des montants entre les documents. Ne déposez qu'après une relecture complète par un responsable."
     },
     {
-      "question": "Une petite équipe peut-elle tenir ce contrôle ?",
-      "reponse": "Une petite équipe peut tenir ce contrôle avec une fiche courte par client et une vérification au moment de facturer. Commencez par les clients qui refusent le plus d'envois. Les personnes de terrain transmettent le bon signé dès la fin de l'intervention, pendant que chacun s'en souvient encore."
+      "question": "Une petite équipe peut-elle contrôler ses factures avant envoi ?",
+      "reponse": "Une petite équipe peut contrôler ses factures avant envoi avec une fiche courte par client et une vérification au moment de facturer. Commencez par les clients qui refusent le plus d'envois. Les personnes de terrain transmettent le bon signé dès la fin de l'intervention, pendant que chacun s'en souvient encore."
     }
   ],
   "image": {

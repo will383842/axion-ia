@@ -55,15 +55,15 @@
     },
     {
       "question": "Comment remettre le vrai nom dans la réponse ?",
-      "reponse": "Le vrai nom se remet après le travail de l'outil, à partir d'une correspondance gardée dans l'entreprise. Le projet revient avec les repères, que vous remplacez à la main ou par un réglage. Relisez la réponse entière avant de l'envoyer, pour ne laisser aucun repère entre crochets."
+      "reponse": "Le vrai nom du client se remet après le travail de l'outil, à partir d'une correspondance gardée dans l'entreprise. Le projet revient avec les repères, que vous remplacez à la main ou par un réglage. Relisez la réponse entière avant de l'envoyer, pour ne laisser aucun repère entre crochets."
     },
     {
-      "question": "Que mettre dans une règle qui tient sur une page ?",
-      "reponse": "La règle d'une page dit quels outils sont autorisés, ce qui se masque, ce qui ne sort pas et qui relit. C'est un choix de votre entreprise, à écrire avec des exemples tirés de vos messages ordinaires. Elle tient sur une feuille pour être lue avant de coller un texte."
+      "question": "Que mettre dans une règle d'une page sur l'usage de l'IA ?",
+      "reponse": "La règle d'une page sur l'usage de l'IA dit quels outils sont autorisés, ce qui se masque, ce qui ne sort pas et qui relit. C'est un choix de votre entreprise, à écrire avec des exemples tirés de vos messages ordinaires. Elle tient sur une feuille pour être lue avant de coller un texte."
     },
     {
       "question": "Que faire des outils gratuits déjà utilisés ?",
-      "reponse": "Les outils gratuits déjà utilisés se recensent d'abord, en demandant à chacun sans reproche à quoi ils servent. Proposez ensuite un outil choisi qui rend le même service. Une interdiction sans solution de remplacement pousse souvent les usages à continuer en cachette, hors de toute règle commune."
+      "reponse": "Les outils d'IA gratuits déjà utilisés se recensent d'abord, en demandant à chacun sans reproche à quoi ils servent. Proposez ensuite un outil choisi qui rend le même service. Une interdiction sans solution de remplacement pousse souvent les usages à continuer en cachette, hors de toute règle commune."
     },
     {
       "question": "Faut-il aussi masquer les prix et les dimensions ?",

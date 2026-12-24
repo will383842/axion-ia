@@ -67,8 +67,8 @@
       "reponse": "Une décision sans responsable reste dans la liste avec la mention « À compléter ». L'organisateur choisit un nom avant l'envoi, ou la reporte à la réunion suivante. Évitez d'attribuer une tâche à toute l'équipe : chacun risque de penser qu'un collègue s'en charge."
     },
     {
-      "question": "La liste convient-elle aux personnes absentes ce jour-là ?",
-      "reponse": "Oui, la liste convient aux personnes absentes, car elle montre ce qui a été décidé, qui agit et pour quand. Elle ne restitue pas les discussions. Si une absence concerne le responsable d'une tâche, prévenez-le directement avant de lui confirmer l'échéance."
+      "question": "La liste convient-elle aux personnes absentes de la réunion ?",
+      "reponse": "Oui, la liste convient aux personnes absentes de la réunion, car elle montre ce qui a été décidé, qui agit et pour quand. Elle ne restitue pas les discussions. Si une absence concerne le responsable d'une tâche, prévenez-le directement avant de lui confirmer l'échéance."
     }
   ],
   "chiffre_public": null,

@@ -448,3 +448,20 @@ export async function coutCumuleJobUsd(jobId: string): Promise<number> {
   }
   return total;
 }
+
+/**
+ * AUD-L5b-4 : coût d'un job HORS réservations de la vérification web élargie, pour le budget de
+ * rédaction. Le `OR` est nécessaire : un simple `not` écarterait aussi les rôles NULL. Ces
+ * réservations restent comptées par les plafonds par contenu, du jour et du mois.
+ */
+export async function coutHorsVerificationWebJobUsd(jobId: string): Promise<number> {
+  const agg = await prisma.costLedger.aggregate({
+    where: { jobId, OR: [{ role: null }, { role: { not: "verification-web" } }] },
+    _sum: { costUsd: true },
+  });
+  const total = enNombre(agg._sum.costUsd ?? 0);
+  if (!Number.isFinite(total) || total < 0) {
+    throw new BlogClaudeRefusError("Coût cumulé du job illisible", "base_indisponible");
+  }
+  return total;
+}

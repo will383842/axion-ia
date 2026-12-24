@@ -56,11 +56,11 @@
     },
     {
       "question": "Le client doit-il créer un compte pour suivre ?",
-      "reponse": "Non, le client n'a pas besoin de créer un compte : un court message à chaque étape peut suffire. Il indique ce qui a été fait et ce qui vient ensuite. Choisissez le canal que vos clients lisent vraiment, puis gardez le même ton pour tous."
+      "reponse": "Non, le client n'a pas besoin de créer un compte pour suivre sa réparation : un court message à chaque étape peut suffire. Il indique ce qui a été fait et ce qui vient ensuite. Choisissez le canal que vos clients lisent vraiment, puis gardez le même ton pour tous."
     },
     {
       "question": "Qui décide de la prise en charge d'une réparation ?",
-      "reponse": "Le responsable du service décide seul de la prise en charge. La fiche lui présente le produit, la demande et les échanges réunis, sans proposer de réponse sur ce point. Sa décision est ensuite notée sur la fiche, pour que l'équipe donne au client une information identique."
+      "reponse": "Le responsable du service décide seul de la prise en charge d'une réparation. La fiche lui présente le produit, la demande et les échanges réunis, sans proposer de réponse sur ce point. Sa décision est ensuite notée sur la fiche, pour que l'équipe donne au client une information identique."
     },
     {
       "question": "Que voit un collègue quand le client rappelle ?",

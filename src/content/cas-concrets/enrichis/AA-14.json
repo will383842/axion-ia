@@ -55,7 +55,7 @@
   "questions_longues": [
     {
       "question": "Un bon client recevra-t-il la même relance qu'un autre ?",
-      "reponse": "Non, vous réglez le ton selon la relation que vous avez avec chacun. Un client fidèle peut recevoir un mot plus souple, ou rester hors du circuit pour que vous l'appeliez. Ces choix sont notés dans sa fiche et modifiables à tout moment."
+      "reponse": "Non, vous réglez le ton de chaque relance selon votre relation avec le client. Un client fidèle peut recevoir un mot plus souple, ou rester hors du circuit pour que vous l'appeliez. Ces choix sont notés dans sa fiche et modifiables à tout moment."
     },
     {
       "question": "Que se passe-t-il si la facture est contestée ?",
@@ -63,7 +63,7 @@
     },
     {
       "question": "Les messages de relance partent-ils sous notre nom ?",
-      "reponse": "Oui, les messages partent avec vos textes et votre signature. Vous les validez au départ, pour chaque niveau de fermeté. Les premières relances partent ensuite seules ; les relances fermes et les cas sensibles attendent l'accord du responsable avant tout envoi."
+      "reponse": "Oui, les messages de relance partent avec vos textes et votre signature. Vous les validez au départ, pour chaque niveau de fermeté. Les premières relances partent ensuite seules ; les relances fermes et les cas sensibles attendent l'accord du responsable avant tout envoi."
     },
     {
       "question": "Comment éviter de relancer un client qui a déjà payé ?",
@@ -71,7 +71,7 @@
     },
     {
       "question": "Que faire après une relance ferme restée sans réponse ?",
-      "reponse": "Appelez le client pour comprendre ce qui bloque et notez sa réponse dans sa fiche. Vous pouvez convenir d'une date ou d'un règlement en plusieurs fois. Si rien n'avance après cet échange, demandez conseil à votre expert-comptable avant de choisir la suite."
+      "reponse": "Après une relance ferme sans réponse, appelez le client pour comprendre ce qui bloque et notez sa réponse dans sa fiche. Vous pouvez convenir d'une date ou d'un règlement en plusieurs fois. Si rien n'avance après cet échange, demandez conseil à votre expert-comptable avant de choisir la suite."
     }
   ],
   "chiffre_public": {

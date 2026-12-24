@@ -38,6 +38,7 @@ import {
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_GSC_HORAIRE,
+  PATTERN_SEO_GSC_IA_GENERATIVE,
   PATTERN_SEO_APPARENCES,
   PATTERN_SEO_APPARENCES_QUOTIDIEN,
   PATTERN_SEO_ECHANTILLON_FAMILLES,
@@ -49,6 +50,7 @@ import {
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
   PATTERN_SEO_ENTITE,
+  PATTERN_SEO_RAPPORT_MENSUEL,
   PATTERN_SEO_SONDES,
   PATTERN_CHAINE_ANALYSE,
   PATTERN_CHAINE_SUIVI,
@@ -2162,6 +2164,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "sondes", pattern: PATTERN_SEO_SONDES, tz: FUSEAU_SEO_PILOTAGE },
       // P-ia-13 : mensuelle, à la fin (un ancien worker ignore le nom). Éteinte par `ENTITE_SONDE_ENABLED`.
       { tache: "entite", pattern: PATTERN_SEO_ENTITE, tz: FUSEAU_SEO_PILOTAGE },
+      // P-mesure-10 : à la fin (un ancien worker ignore le nom). Éteint par `SEO_RAPPORT_MENSUEL_ENABLED`.
+      { tache: "rapport-mensuel", pattern: PATTERN_SEO_RAPPORT_MENSUEL, tz: FUSEAU_SEO_PILOTAGE },
       { tache: "liens", pattern: PATTERN_SEO_LIENS, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 24 : à la FIN (un ancien worker ignore les noms). Éteintes par défaut.
       { tache: "ingestion-gsc-types", pattern: PATTERN_SEO_GSC_TYPES, tz: FUSEAU_SEO_PILOTAGE },
@@ -2260,6 +2264,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       },
       // G6 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
       { tache: "pages-temoins", pattern: PATTERN_SEO_PAGES_TEMOINS, tz: FUSEAU_SEO_PILOTAGE },
+      // P-gsc-2 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_GSC_IA_GENERATIVE_ENABLED`.
+      {
+        tache: "gsc-ia-generative",
+        pattern: PATTERN_SEO_GSC_IA_GENERATIVE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

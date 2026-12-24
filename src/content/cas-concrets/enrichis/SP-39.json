@@ -45,7 +45,7 @@
   ],
   "limites": [
     "Les heures reconstituées de mémoire en fin de saison rendent la comparaison entre parcelles très fragile.",
-    "L'usure du matériel et les frais généraux ne figurent pas dans l'exemple : ajoutez-les selon votre règle.",
+    "L'usure du matériel et les frais généraux ne figurent pas dans le coût par parcelle : ajoutez-les selon votre règle.",
     "Une récolte touchée par la météo ne suffit pas à juger une culture ou un terrain."
   ],
   "questions_longues": [

@@ -66,8 +66,8 @@
       "reponse": "Le suivi n'empêche pas à lui seul de manquer une date limite : il affiche chaque appel retenu avec sa date et des rappels. Encore faut-il que quelqu'un les lise et agisse. Fixez une date interne plus tôt que la date officielle, pour absorber les imprévus."
     },
     {
-      "question": "L'outil peut-il déposer le dossier à notre place ?",
-      "reponse": "Non, l'outil ne dépose pas le dossier à la place de l'association : il prépare un premier texte que l'équipe complète et relit. Le dépôt se fait ensuite par la personne prévue selon vos règles internes, sur le portail ou par le moyen indiqué dans l'appel."
+      "question": "L'IA peut-elle déposer le dossier de subvention à notre place ?",
+      "reponse": "Non, l'IA ne dépose pas le dossier de subvention à la place de l'association : elle prépare un premier texte que l'équipe complète et relit. Le dépôt se fait ensuite par la personne prévue selon vos règles internes, sur le portail ou par le moyen indiqué dans l'appel."
     }
   ],
   "chiffre_public": null,
