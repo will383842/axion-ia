@@ -8,9 +8,11 @@
  * `emis_le` est écrit AVANT le premier essai et réutilisé ensuite : même contenu, même corps,
  * même clé d'idempotence.
  *
- * Ne part qu'une prise de contact dont l'e-mail est réellement parti depuis une heure. Juste avant
- * chaque envoi : la ligne est relue avec les mêmes filtres, puis réservée dans le suivi (deux
- * passages simultanés n'envoient qu'une fois).
+ * Ne part qu'une prise de contact dont l'e-mail est parti (accepté par le relais) depuis une heure,
+ * vers une adresse sans rebond dur. Juste avant chaque envoi : la ligne est relue avec les mêmes
+ * filtres, puis réservée dans le suivi. Deux passages qui ont lu le même suivi n'envoient qu'une
+ * fois ; sinon, ou après un essai sans réponse, le même corps peut repartir avec la même clé, que
+ * le CRM dédoublonne.
  *
  * Passe APRÈS la photo et l'effacement (`reseau-apporteur.ts`). Ne lève JAMAIS. Journal et
  * alertes : compteurs et codes seulement, jamais une valeur, un identifiant ni le secret.
@@ -21,6 +23,7 @@
 import { adresseEnOpposition } from "@/features/apporteurs-reseau/opposition-adresse";
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import {
+  adresseEnRebondDur,
   idsPriseDeContactPartie,
   idsPriseDeContactRebondie,
 } from "@/features/apporteurs-reseau/rebonds";
@@ -232,7 +235,8 @@ async function candidats(
         if (!connus.has(ligne.apporteurId) || ecartes.has(ligne.apporteurId)) continue;
         if (rebonds.has(ligne.id) || !horsEssai.has(ligne.apporteurId)) continue;
         if (!parties.has(ligne.id)) {
-          if (bilan) bilan.enAttente += 1;
+          // Une adresse morte n'attend rien : la prise de contact ne partira pas.
+          if (bilan && !(await adresseDeLigneMorte(ligne))) bilan.enAttente += 1;
           continue;
         }
         file.push({
@@ -290,6 +294,26 @@ async function estOpposee(contenu: ContenuDeclaration): Promise<boolean> {
   }
 }
 
+/** Lecture en échec : même arrêt du passage que pour le registre d'opposition. */
+async function estEnRebondDur(email: string): Promise<boolean> {
+  try {
+    return await adresseEnRebondDur(email);
+  } catch {
+    throw new OppositionsIllisibles();
+  }
+}
+
+/** Adresse indéchiffrable : on ne sait pas, donc `false`. */
+async function adresseDeLigneMorte(ligne: Ligne): Promise<boolean> {
+  let email: string | null;
+  try {
+    email = decryptPii(ligne.personneEmail);
+  } catch {
+    return false;
+  }
+  return !!email && (await estEnRebondDur(email.trim()));
+}
+
 /**
  * Juste avant l'envoi, sans rien écrire : la présentation est-elle toujours à envoyer, avec le
  * même corps ? Sinon le passage suivant la reprendra. Une lecture en échec lève.
@@ -302,6 +326,7 @@ async function toujoursAEnvoyer(pret: Pret, depuis: Date, maintenant: Date): Pro
   if (!contenu || "anomalie" in contenu || contenu.corpsJson !== pret.contenu.corpsJson) {
     return false;
   }
+  if (await estEnRebondDur(contenu.corps.contact.email)) return false;
   return !(await estOpposee(contenu));
 }
 
@@ -357,10 +382,12 @@ async function preparer(
     const emisLe = c.suivi?.emisLe ?? maintenant;
     const contenu = entree && instantaneDeclaration(entree, emisLe);
     if (!contenu || "anomalie" in contenu) {
-      bilan.anomalies += 1;
+      // Un effacement est définitif : noté au suivi, sans alerte (elle reviendrait chaque jour).
+      if (contenu?.anomalie.motif !== "effacee") bilan.anomalies += 1;
       await noterAnomalie(c, contenu ? contenu.anomalie.motif : "illisible");
       continue;
     }
+    if (await estEnRebondDur(contenu.corps.contact.email)) continue;
     if (!(await estOpposee(contenu))) {
       prets.push({ id: c.ligne.id, emisLe, contenu, suivi: c.suivi });
     }
