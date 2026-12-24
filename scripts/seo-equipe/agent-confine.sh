@@ -439,8 +439,10 @@ verifier() {
 }
 
 # git dans la copie de l'agent : TOUJOURS sous son uid (sa config peut lancer des commandes), sans environnement.
+# Aucun protocole : un objet manquant et un dépôt « partiel » (remote ext::…) feraient sinon lancer un programme.
 git_agent() {
   "${COMME_AGENT[@]}" /usr/bin/env -i PATH=/usr/bin:/bin HOME="$HOME_AGENT" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
+    GIT_ALLOW_PROTOCOL=aucun GIT_NO_LAZY_FETCH=1 \
     /usr/bin/timeout -k 10 300 /usr/bin/git -C "$DEPOT" -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@" 2>/dev/null
 }
 
@@ -462,7 +464,7 @@ paquet() {
   }
   [ -n "$vu" ] || return 3
   ( umask 077; : > "$dest" ) || return 1
-  git_agent bundle create - '--branches=seo-equipe/*' "^$GITHUB_SHA" | head -c "$((PAQUET_MAX + 1))" > "$dest"
+  git_agent bundle create - '--branches=seo-equipe/*' "^$GITHUB_SHA" | /usr/bin/timeout -k 10 330 head -c "$((PAQUET_MAX + 1))" > "$dest"
   local rc=("${PIPESTATUS[@]}")
   # Un processus lancé par la config git de l'agent ne survit pas à cette étape.
   if ! tuer; then

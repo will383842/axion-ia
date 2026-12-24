@@ -3,7 +3,8 @@
 # aucun texte de réponse dans le journal, aucun artefact. Le job est en lecture seule (contents: read) et
 # l'agent n'a aucun jeton : il ne pousse rien. Il fait des commits locaux sur des branches
 # seo-equipe/<semaine>-<chantier> et écrit le corps de PR dans .pr/<branche>.md.
-# POUSSÉE CONTRÔLÉE (P-AUTONOMIE-3), ÉTEINTE PAR DÉFAUT : tant que vars.SEO_EQUIPE_POUSSEE n'est pas « true », le
+# POUSSÉE CONTRÔLÉE (P-AUTONOMIE-3), ÉTEINTE PAR DÉFAUT : tant que vars.SEO_EQUIPE_POUSSEE et
+# vars.SEO_EQUIPE_BAC_A_SABLE ne sont pas « true », le
 # secours ne livre QUE le rapport (un passage dépense des crédits sans laisser de branche). Allumée, les commits de
 # l'agent sortent en paquet chiffré ; le job « pousser », SEUL à avoir contents: write, sans agent, sans clé d'API et
 # sans code de la branche, contrôle tout l'historique et pousse 3 branches seo-equipe/* au plus
@@ -395,7 +396,7 @@ jobs:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           # Normalisé : « == » de GitHub ignore la casse, pas le shell (« TRUE » lancerait l'agent SANS bac à sable).
           BAC_A_SABLE: ${{ vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && 'true' || 'false' }}
-          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}
+          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}
         run: &script_passage |
           # Dépense posée à 0 dès la première ligne : toute sortie anticipée laisse un fichier lisible.
           printf '0' > "$RUNNER_TEMP/cout-passage"
@@ -466,7 +467,7 @@ jobs:
           # Ce que l'agent doit savoir de sa livraison. Éteint : consigne inchangée.
           livraison="Ne compte pas sur des branches déjà poussées : seul ton rapport est livré."
           if [ "${POUSSEE:-}" = "true" ]; then
-            livraison="Après toi, un job séparé contrôle et pousse tes branches : 3 au plus, nommées seo-equipe/<semaine>-<chantier> en minuscules, chiffres et tirets, parties de main, sans commit de fusion. Une branche dont UN SEUL commit, même annulé ensuite, touche un fichier hors de src/ et messages/, un test, proxy.ts, robots ou journee-ia est refusée : ne committe jamais .pr/ et mets le corps de PR dans le message du dernier commit de la branche (texte public : aucune requête de recherche, aucun chiffre de trafic)."
+            livraison="Après toi, un job séparé contrôle et pousse tes branches : 3 au plus, nommées seo-equipe/<semaine>-<chantier> en minuscules, chiffres et tirets, parties de main, sans commit de fusion. Une branche dont UN SEUL commit, même annulé ensuite, touche un fichier hors de src/ et messages/, un test, proxy.ts, robots ou journee-ia, un fichier caché ou un CLAUDE.md est refusée, comme une branche dont le nom, un message ou une ligne ajoutée reprend mot pour mot une requête (deux mots ou plus) ou un nombre (trois chiffres ou plus) du dossier ; garde l'identité git déjà réglée : ne committe jamais .pr/ et mets le corps de PR dans le message du dernier commit de la branche (texte public : aucune requête de recherche, aucun chiffre de trafic)."
           fi
           # Copie de claude en EXÉCUTION SEULE (root, 0711) : processus « non vidable », donc /proc/<pid>/environ
           # (où est ANTHROPIC_API_KEY) illisible par l'agent, pourtant sous le même uid. Absente ou lisible = échec.
@@ -575,13 +576,14 @@ jobs:
       - &paquet
         name: Sortir les branches de l'agent (paquet chiffré)
         id: paquet
-        if: steps.passage.outcome == 'success' && steps.passage.outputs.epuise != 'true' && vars.SEO_EQUIPE_POUSSEE == 'true' && inputs.a_blanc != true
+        if: steps.passage.outcome == 'success' && steps.passage.outputs.epuise != 'true' && vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && inputs.a_blanc != true
         continue-on-error: true
+        timeout-minutes: 15 # jamais de quoi priver le rapport et le solde de leur temps
         shell: /usr/bin/env -u BASH_ENV -u ENV -u LD_PRELOAD -u LD_LIBRARY_PATH PATH=/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/bash --noprofile --norc -eo pipefail {0}
         env:
           BASH_ENV: ""
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
-          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && 'true' || 'false' }}
+          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && 'true' || 'false' }}
           A_BLANC: ${{ inputs.a_blanc == true && 'true' || 'false' }}
         run: bash scripts/seo-equipe/pousser.sh sortir
 
@@ -621,7 +623,7 @@ jobs:
               | map({key: .[0].key, value: ((map(.value.costUSD // 0) | add) * 10000 | round / 10000)}) | from_entries)}' "$RUNNER_TEMP"/solde-[ABC].json 2>/dev/null)" ||
               blanc='{"a_blanc":true,"cout_par_modele":{}}'
           fi
-          jq -c --arg s "$SEMAINE" --argjson c "$COUT" --argjson b "$blanc" '{semaine: $s, mode: "secours", rapport: (. + {cout_usd: $c} + $b)}' "$f" > "$corps"
+          jq -c --arg s "$SEMAINE" --argjson c "$COUT" --argjson b "$blanc" '{semaine: $s, mode: "secours", rapport: (del(.a_blanc, .cout_par_modele) + {cout_usd: $c} + $b)}' "$f" > "$corps"
           code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
             curl -q -sS -o /dev/null -w '%{http_code}' --max-time 30 -K - -H "content-type: application/json" \
               --data @"$corps" "$SITE_URL/api/admin/seo-equipe/rapport" 2>/dev/null)" || code=000
@@ -764,14 +766,14 @@ jobs:
   pousser:
     needs: [secours, compte-a, compte-b, compte-c]
     if: >-
-      !cancelled() && vars.SEO_EQUIPE_SECOURS == 'true' && vars.SEO_EQUIPE_POUSSEE == 'true' && inputs.a_blanc != true && github.ref == 'refs/heads/main'
+      !cancelled() && vars.SEO_EQUIPE_SECOURS == 'true' && vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && inputs.a_blanc != true && github.ref == 'refs/heads/main'
       && (needs.secours.outputs.livraison == 'oui' || needs.compte-a.outputs.livraison == 'oui' || needs.compte-b.outputs.livraison == 'oui' || needs.compte-c.outputs.livraison == 'oui')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write # pousser des branches seo-equipe/*, rien d'autre
     env:
-      POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && 'true' || 'false' }}
+      POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && 'true' || 'false' }}
       A_BLANC: ${{ inputs.a_blanc == true && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v6
@@ -947,7 +949,7 @@ jobs:
           PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           BAC_A_SABLE: ${{ vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && 'true' || 'false' }}
-          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}
+          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}
         run: *script_passage
       - *paquet
       - &cumul
@@ -1061,7 +1063,7 @@ jobs:
           PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           BAC_A_SABLE: ${{ vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && 'true' || 'false' }}
-          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}
+          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}
         run: *script_passage
       - *paquet
       - *cumul
@@ -1127,7 +1129,7 @@ jobs:
           PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
           BAC_A_SABLE: ${{ vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && 'true' || 'false' }}
-          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}
+          POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}
         run: *script_passage
       - *paquet
       - *cumul

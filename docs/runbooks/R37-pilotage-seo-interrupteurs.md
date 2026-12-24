@@ -227,6 +227,17 @@ Un journal « sauté : eteinte » (ou `controle_images_eteint`) veut dire interr
 Éteindre l'interrupteur concerné (`valeur=false`, même cible). Pour tout arrêter d'un coup :
 `CONTENT_PILOTAGE_SEO=false` sur `les-deux`.
 
+## Poussée des branches du secours (variable GitHub, pas Coolify)
+
+`SEO_EQUIPE_POUSSEE` (variable du dépôt, `true` exact, absente = éteint) : le job `pousser` de `seo-equipe-api.yml`
+contrôle puis pousse 3 branches `seo-equipe/*` au plus. Sans effet si `SEO_EQUIPE_BAC_A_SABLE` n'est pas `true` aussi.
+À poser après la relecture sécurité et un passage à blanc. Éteindre : supprimer la variable.
+
+- Une branche poussée est **publique tout de suite**. Le contrôle refuse une requête (deux mots ou plus) ou un nombre
+  (trois chiffres ou plus) du dossier privé recopié tel quel ; il ne voit ni la paraphrase, ni l'arrondi, ni l'encodage.
+- La CI ne part pas seule : **lire tout le diff, puis** ouvrir la PR à la main. Ouvrir la PR fait exécuter le code de
+  l'agent par la CI.
+
 ## Plafonds de dépenses de l'équipe SEO (deux sources à tenir identiques)
 
 Le workflow `seo-equipe-api.yml` applique les plafonds des **secrets GitHub**. La console (jauges,

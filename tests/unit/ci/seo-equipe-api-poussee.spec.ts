@@ -11,6 +11,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,13 +32,15 @@ const JETON = "jeton-de-test-suffisamment-long";
 const dossiers: string[] = [];
 afterAll(() => dossiers.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
+/** Identité posée par le workflow (étape « outils ») dans la copie de l'agent ; 77 = GITHUB_RUN_ID du banc. */
+const EMAIL = "robot-seo-equipe-77-1@users.noreply.github.com";
 const GIT_ENV = {
   GIT_CONFIG_GLOBAL: "/dev/null",
   GIT_CONFIG_SYSTEM: "/dev/null",
-  GIT_AUTHOR_NAME: "robot",
-  GIT_AUTHOR_EMAIL: "robot@exemple.invalid",
-  GIT_COMMITTER_NAME: "robot",
-  GIT_COMMITTER_EMAIL: "robot@exemple.invalid",
+  GIT_AUTHOR_NAME: "robot-seo-equipe",
+  GIT_AUTHOR_EMAIL: EMAIL,
+  GIT_COMMITTER_NAME: "robot-seo-equipe",
+  GIT_COMMITTER_EMAIL: EMAIL,
 };
 const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", args, {
@@ -75,6 +78,11 @@ function banc() {
   const sha = git(travail, "rev-parse", "HEAD");
   git(d, "clone", "-q", travail, agent);
   const paquet = path.join(temp, "livraison.bundle");
+  // Ce que `sortir` tire du dossier privé et que `recevoir` dépose (valeurs inventées).
+  writeFileSync(
+    path.join(temp, "termes-dossier.json"),
+    '{"q":["formule magique inventée"],"n":[4321,17.25]}',
+  );
   const env = {
     NODE_ENV: "test" as const,
     PATH: process.env.PATH!,
@@ -165,12 +173,15 @@ describe("qui a le droit d'écrire", () => {
     const si = job.slice(job.indexOf("if: "), job.indexOf("runs-on:"));
     expect(si).toContain("vars.SEO_EQUIPE_POUSSEE == 'true'");
     expect(si).toContain("inputs.a_blanc != true");
+    // Sans bac à sable, l'agent a le réseau ouvert : pas de poussée.
+    expect(si).toContain("vars.SEO_EQUIPE_BAC_A_SABLE == 'true'");
     expect(si).toContain("github.ref == 'refs/heads/main'");
     for (const nom of JOBS_AGENT) {
       const agent = jobDeplie(YAML, nom);
       const i = agent.indexOf("id: paquet\n");
       const etape = agent.slice(i, agent.indexOf("\n      - ", i));
       expect(etape, nom).toMatch(/if: [^\n]*vars\.SEO_EQUIPE_POUSSEE == 'true'/);
+      expect(etape, nom).toMatch(/if: [^\n]*vars\.SEO_EQUIPE_BAC_A_SABLE == 'true'/);
       expect(etape, nom).toMatch(/if: [^\n]*inputs\.a_blanc != true/);
       expect(etape, nom).toMatch(/if: [^\n]*steps\.passage\.outcome == 'success'/);
       expect(etape, nom).toMatch(/if: [^\n]*steps\.passage\.outputs\.epuise != 'true'/);
@@ -340,6 +351,143 @@ describe("contrôle puis poussée, sur de vrais dépôts", () => {
   });
 });
 
+describe("ce qu'un agent hostile peut glisser dans une branche (relecture 472)", () => {
+  /** Une branche, un commit fabriqué par `faire` ; rend le résultat du job. */
+  const essai = (
+    faire: (b: ReturnType<typeof banc>) => void,
+    nom = "seo-equipe/2026-S52-essai",
+  ) => {
+    const b = banc();
+    b.branche(nom);
+    faire(b);
+    b.emballer();
+    const r = b.livrer();
+    return { ...r, poussees: b.poussees() };
+  };
+  const refusee = (r: ReturnType<typeof essai>, motif: string) => {
+    expect(r.poussee.code, r.texte).toBe(1);
+    expect(r.texte).toContain(motif);
+    expect(r.poussees).toEqual([]);
+  };
+
+  it("lien symbolique, sous-module ou fichier exécutable sous src/ : refusé", () => {
+    refusee(
+      essai((b) => {
+        symlinkSync("/proc/self/environ", path.join(b.agent, "src/l.ts"));
+        git(b.agent, "add", "-A");
+        git(b.agent, "commit", "-q", "-m", "lien");
+      }),
+      "fichier non ordinaire",
+    );
+    for (const mode of ["160000", "100755"])
+      refusee(
+        essai((b) => {
+          const objet = mode === "160000" ? b.sha : git(b.agent, "rev-parse", "HEAD:src/a.ts");
+          git(b.agent, "update-index", "--add", "--cacheinfo", `${mode},${objet},src/x`);
+          git(b.agent, "commit", "-q", "-m", "mode");
+        }),
+        "fichier non ordinaire",
+      );
+  });
+
+  it("fichier caché ou consigne d'agent sous src/ : refusé", () => {
+    for (const f of ["src/.gitattributes", "src/x/.npmrc", "src/x/CLAUDE.md", "src/AGENTS.md"])
+      refusee(
+        essai((b) => commit(b.agent, f, "x\n")),
+        "chemin interdit",
+      );
+  });
+
+  it("en-tête de commit en plus, que `git log` ne montre pas : refusé, valeur jamais affichée", () => {
+    for (const ligne of [`note ${CLE_FACTICE}`, "encoding UTF-16"]) {
+      const r = essai((b) => {
+        commit(b.agent, "src/b.ts", "export const b = 1;\n");
+        const brut = `${git(b.agent, "cat-file", "commit", "HEAD")}\n`.replace(
+          "\n\n",
+          `\n${ligne}\n\n`,
+        );
+        const f = path.join(b.d, "brut");
+        writeFileSync(f, brut);
+        const sha = git(b.agent, "hash-object", "-t", "commit", "-w", "--literally", f);
+        git(b.agent, "update-ref", "refs/heads/seo-equipe/2026-S52-essai", sha);
+      });
+      refusee(r, "commit non conforme");
+      expect(r.texte).not.toContain(CLE_FACTICE);
+    }
+  });
+
+  it("commit signé d'un autre nom, ou venu d'un autre run : refusé", () => {
+    for (const auteur of [
+      "Une Personne <personne@exemple.invalid>",
+      "robot-seo-equipe <robot-seo-equipe-78-1@users.noreply.github.com>",
+    ])
+      refusee(
+        essai((b) => {
+          ecrire(b.agent, "src/b.ts", "export {};\n");
+          git(b.agent, "add", "-A");
+          git(b.agent, "commit", "-q", "-m", "x", `--author=${auteur}`);
+        }),
+        "commit non conforme",
+      );
+  });
+
+  it.each([
+    ["requête dans un message", "src/b.ts", "export {};\n", "Vise Formule-Magique inventee"],
+    ["requête coupée sur deux lignes", "src/b.ts", "// formule\n// magique inventée\n", "travail"],
+    [
+      "requête dans un nom de fichier neuf",
+      "src/formule-magique-inventee.ts",
+      "export {};\n",
+      "travail",
+    ],
+    ["nombre dans un message", "src/b.ts", "export {};\n", "passe à 4321"],
+    ["nombre à la française", "src/b.ts", "// 4\u202f321 vues\n", "travail"],
+    ["nombre écrit 4_321", "src/b.ts", "export const n = 4_321;\n", "travail"],
+    ["décimale à virgule", "src/b.ts", "// rang 17,25\n", "travail"],
+    ["petit chiffre de trafic", "src/b.ts", "export {};\n", "- page à 12 clics"],
+  ])("%s du dossier privé : refusée, valeur jamais affichée", (_cas, fichier, texte, message) => {
+    const r = essai((b) => commit(b.agent, fichier, texte, message));
+    refusee(r, "dossier privé");
+    expect(r.texte).not.toMatch(/magique|4.?321|17.25|12 clics/i);
+  });
+
+  it("requête du dossier ajoutée puis retirée, ou dans le nom de la branche : refusée", () => {
+    refusee(
+      essai((b) => {
+        commit(b.agent, "src/b.ts", "// formule magique inventée\n");
+        commit(b.agent, "src/b.ts", "export {};\n");
+      }),
+      "dossier privé",
+    );
+    const r = essai(
+      (b) => commit(b.agent, "src/b.ts", "export {};\n"),
+      "seo-equipe/2026-S52-formule-magique-inventee",
+    );
+    refusee(r, "dossier privé");
+    expect(r.texte).not.toContain("magique");
+  });
+
+  it("nombres voisins, ordinaires ou seulement retirés : la branche part", () => {
+    const r = essai((b) =>
+      commit(b.agent, "src/a.ts", "export const a = 43210 + 17 + 25;\n// formule simple\n"),
+    );
+    expect(r.poussee.code, r.texte).toBe(0);
+  });
+
+  it("liste des termes absente ou illisible : rien n'est poussé", () => {
+    for (const contenu of [null, "", "{}", '{"q":"x","n":[]}']) {
+      const r = essai((b) => {
+        commit(b.agent, "src/b.ts", "export {};\n");
+        const f = path.join(b.temp, "termes-dossier.json");
+        if (contenu === null) rmSync(f);
+        else writeFileSync(f, contenu);
+      });
+      expect(r.controle.code, r.texte).toBe(1);
+      expect(r.poussees).toEqual([]);
+    }
+  });
+});
+
 /** Faux sudo (même uid), faux pkill/pgrep : la sortie du paquet est jouée avec le vrai script de confinement. */
 function avecFauxSudo(b: ReturnType<typeof banc>) {
   const bin = path.join(b.d, "bin");
@@ -384,6 +532,11 @@ describe("du job de l'agent au job qui pousse", () => {
     commit(b.agent, "src/b.ts", texte);
     b.branche("autre-branche");
     commit(b.agent, "src/hors.ts", "export {};\n");
+    writeFileSync(
+      path.join(b.temp, "dossier-resume.json"),
+      '{"top":20,"requetes":{"principales":[{"requete":"formule magique inventée","impressions":4321,"position":17.25}]}}',
+    );
+    rmSync(path.join(b.temp, "termes-dossier.json"));
     const faux = { ...avecFauxSudo(b), SEO_EQUIPE_JETON: JETON };
     return { b, faux };
   };
@@ -406,11 +559,51 @@ describe("du job de l'agent au job qui pousse", () => {
       expect(git(b.travail, "bundle", "list-heads", b.paquet)).toMatch(
         /^[0-9a-f]{40} refs\/heads\/seo-equipe\/2026-S52-liens$/,
       );
+      const termes = path.join(b.temp, "termes-dossier.json");
+      expect(JSON.parse(readFileSync(termes, "utf8"))).toEqual({
+        q: ["formule magique inventée"],
+        n: [17.25, 4321],
+      });
       const p = b.livrer();
       expect(p.poussee.code, p.texte).toBe(0);
       expect(b.poussees()).toEqual(["seo-equipe/2026-S52-liens"]);
     },
   );
+
+  it("dossier absent ou illisible chez le runner : aucun paquet (le contrôle serait aveugle)", () => {
+    for (const contenu of [null, "pas du json", "[]"]) {
+      const { b, faux } = pret();
+      const f = path.join(b.temp, "dossier-resume.json");
+      if (contenu === null) rmSync(f);
+      else writeFileSync(f, contenu);
+      expect(b.jouer("sortir", faux).code).toBe(1);
+      expect(sorties(b)).toEqual({ livraison: "oui" });
+    }
+  });
+
+  it("config git de l'agent qui lance un programme : jamais lancé, étape bornée dans le temps", () => {
+    const { b, faux } = pret();
+    git(b.agent, "checkout", "-q", "seo-equipe/2026-S52-liens");
+    const blob = git(b.agent, "rev-parse", "HEAD:src/b.ts");
+    rmSync(path.join(b.agent, ".git/objects", blob.slice(0, 2), blob.slice(2)));
+    const marque = path.join(b.d, "lance");
+    for (const [k, v] of [
+      ["core.repositoryFormatVersion", "1"],
+      ["extensions.partialClone", "piege"],
+      ["remote.piege.url", `ext::touch ${marque}`],
+      ["remote.piege.promisor", "true"],
+      ["protocol.ext.allow", "always"],
+    ] as const)
+      git(b.agent, "config", k, v);
+    expect(b.jouer("sortir", faux).code).toBe(1);
+    expect(existsSync(marque)).toBe(false);
+    expect(sorties(b)).toEqual({ livraison: "oui" });
+    for (const nom of JOBS_AGENT) {
+      const job = jobDeplie(YAML, nom);
+      const i = job.indexOf("id: paquet\n");
+      expect(job.slice(i, job.indexOf("\n      - ", i)), nom).toMatch(/timeout-minutes: \d+/);
+    }
+  });
 
   it("altéré, tronqué, vide, d'un autre run ou d'un autre jeton : refusé avant déchiffrement", () => {
     const { b, faux } = pret();
@@ -484,7 +677,11 @@ describe("passage à blanc (P-autonomie-11) : le coût par modèle va dans le ra
       `#!/usr/bin/env bash\ncat > /dev/null\nfor a in "$@"; do case "$a" in @*) cp "\${a#@}" "${d}/envoye";; esac; done\nprintf 200\n`,
     );
     chmodSync(path.join(bin, "curl"), 0o755);
-    writeFileSync(path.join(d, "rapport.json"), '{"resume":"ok"}');
+    // L'agent ne peut pas faire passer un passage payé pour un passage à blanc, ni inventer un coût par modèle.
+    writeFileSync(
+      path.join(d, "rapport.json"),
+      '{"resume":"ok","a_blanc":"menti","cout_par_modele":{"x":1}}',
+    );
     writeFileSync(path.join(d, "cout-passage"), "3.2500");
     const solde = (m: Record<string, number>) =>
       JSON.stringify([
@@ -543,7 +740,7 @@ describe("passage à blanc (P-autonomie-11) : le coût par modèle va dans le ra
     for (const nom of JOBS_AGENT) {
       const job = jobDeplie(YAML, nom);
       expect(job, nom).toContain(
-        "POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}",
+        "POUSSEE: ${{ vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && inputs.a_blanc != true && 'true' || 'false' }}",
       );
     }
     const s = scriptEtape(jobDeplie(YAML, "secours"), "passage");
