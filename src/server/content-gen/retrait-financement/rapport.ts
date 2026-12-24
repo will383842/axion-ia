@@ -326,7 +326,7 @@ export function construireRapport(
   ];
   const r = resume(propositions);
   l.push(
-    `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}`,
+    `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}${r.reportes ? ` · reportés : ${r.reportes}` : ""}`,
     "",
   );
   l.push("## Modifications (passage retiré, contexte, remplacement)");

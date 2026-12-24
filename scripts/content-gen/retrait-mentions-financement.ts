@@ -37,6 +37,7 @@ import {
   proposerTraduction,
   rapportRestauration,
   resume,
+  sectionReportes,
   sectionTermesGardes,
 } from "../../src/server/content-gen/retrait-financement/plan";
 import {
@@ -260,9 +261,7 @@ function ecrireRapport(
   ignores: string[],
   sha: string,
 ): void {
-  const gardes = sectionTermesGardes(p)
-    .map((x) => `${x}\n`)
-    .join("");
+  const gardes = [...sectionTermesGardes(p), ...sectionReportes(p)].map((x) => `${x}\n`).join("");
   fs.writeFileSync(fichier, construireRapport(o.mode, p, ignores, sha) + gardes);
 }
 
@@ -286,7 +285,7 @@ async function main() {
   const sha = empreintePlan(propositions);
   const r = resume(propositions);
   console.log(
-    `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}`,
+    `Contenus concernés : ${r.total} · à réécrire : ${r.a_reecrire}${r.partiels > 0 ? ` + ${r.partiels} partiels` : ""} · ambigus : ${r.ambigus}${r.reportes ? ` · reportés : ${r.reportes}` : ""}`,
   );
   console.log(`PLAN_SHA=${sha}`);
   for (const i of ignores) console.log(`⚠ override ignoré : ${i}`);
@@ -296,6 +295,9 @@ async function main() {
   for (const p of propositions)
     for (const [champ, termes] of Object.entries(p.termesGardes ?? {}))
       console.log(`✔ termes gardés : ${p.cle}.${champ} (${termes.join(", ")})`);
+  for (const p of propositions)
+    for (const champ of Object.keys(p.reportes ?? {}))
+      console.log(`⏸ reporté (encore à traiter) : ${p.cle}.${champ}`);
   for (const x of ambigusNonCouverts(propositions))
     console.log(`⛔ ambigu non couvert : ${x.cle}.${x.champ}`);
   if (o.rapport) ecrireRapport(o.rapport, o, propositions, ignores, sha);
