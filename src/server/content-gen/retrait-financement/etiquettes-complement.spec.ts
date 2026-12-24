@@ -17,7 +17,7 @@ const NOM = "financement formation";
 const SLUG = "formation-ia-gonesse";
 const article = (etiquettes: Etiquette[]): ArticleAvecEtiquettes => ({
   id: "a",
-  translations: [{ locale: "fr", slug: SLUG }],
+  translations: [{ id: "tr-a", locale: "fr", slug: SLUG }],
   etiquettes,
 });
 const etats = (etiquettes: Etiquette[]) =>

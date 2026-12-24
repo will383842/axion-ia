@@ -14,6 +14,9 @@
  * seuls articles listés. Seul le lien article ↔ étiquette est retiré, jamais l'étiquette ; `--restore`
  * le remet.
  *
+ * `--apply` exige `--only` ; l'essai à blanc et `--restore` non. Une étiquette est retenue par l'id de
+ * l'article ou par celui de sa traduction française.
+ *
  * Options : --only=<id,id,…> (ids de lignes) · --report=<fichier> · --overrides=<fichier.json>.
  *
  * Sauvegarde : une ligne `ContentGenAuditLog` par contenu (action « retrait-financement-2026-11 »,
@@ -47,6 +50,7 @@ import {
 import {
   type Depot,
   appliquer,
+  refusApplySansOnly,
   restaurer,
 } from "../../src/server/content-gen/retrait-financement/ecriture";
 import {
@@ -138,6 +142,7 @@ async function construirePlan(o: Options): Promise<{
   ignores: string[];
   urls: string[];
   etiquettes: EtatEtiquette[];
+  detachementsSeuls: Set<string>;
 }> {
   const overrides: Overrides =
     o.overrides && fs.existsSync(o.overrides)
@@ -148,6 +153,7 @@ async function construirePlan(o: Options): Promise<{
   const ignores: string[] = [];
   const urls: string[] = [];
   const vus = new Set<string>();
+  const detachementsSeuls = new Set<string>();
   const ajouter = (
     p: Proposition | null,
     cle: string,
@@ -185,7 +191,7 @@ async function construirePlan(o: Options): Promise<{
       expertQuoteText: true,
       featuredImageAltFr: true,
       featuredImageAltEn: true,
-      translations: { select: { locale: true, slug: true } },
+      translations: { select: { id: true, locale: true, slug: true } },
       tags: { select: { tag: { select: { id: true, nameFr: true } } } },
     },
   });
@@ -200,11 +206,20 @@ async function construirePlan(o: Options): Promise<{
     o.only,
   );
   for (const a of articles) {
-    if (!garde(a.id)) continue;
-    const p = proposerArticle({ ...a, faqJson: json(a.faqJson) });
-    const finale = ajouter(p, `article:${a.id}`, a as unknown as Champs, null, (x) =>
-      ajouterDetachements(x, a.id, etiquettes),
-    );
+    let finale: Proposition | null;
+    if (garde(a.id)) {
+      const p = proposerArticle({ ...a, faqJson: json(a.faqJson) });
+      finale = ajouter(p, `article:${a.id}`, a as unknown as Champs, null, (x) =>
+        ajouterDetachements(x, a.id, etiquettes),
+      );
+    } else {
+      // Retenu par l'id de sa traduction française : l'étiquette seule, pas les textes de l'article.
+      finale = ajouterDetachements(null, a.id, etiquettes);
+      if (finale) {
+        propositions.push(finale);
+        detachementsSeuls.add(finale.cle);
+      }
+    }
     // Toutes les pages de l'article écrit (texte, override ou étiquette) sont à purger.
     if (estModifie(finale))
       for (const t of a.translations) urls.push(`/${t.locale}/blog/${t.slug}`);
@@ -229,7 +244,13 @@ async function construirePlan(o: Options): Promise<{
   for (const cle of Object.keys(overrides))
     if (!vus.has(cle) && garde(cle.slice(cle.indexOf(":") + 1)))
       ignores.push(`${cle} : contenu introuvable (ou hors périmètre), override ignoré`);
-  return { propositions, ignores, urls: listeAPurger(urls), etiquettes };
+  return {
+    propositions,
+    ignores,
+    urls: listeAPurger(urls),
+    etiquettes,
+    detachementsSeuls,
+  };
 }
 
 // ───────────────────────────── écriture ─────────────────────────────
@@ -349,10 +370,19 @@ function ecrireRapport(
 
 async function main() {
   const o = lireOptions(process.argv.slice(2));
+  // Avant toute lecture ou écriture en base.
+  const refus = refusApplySansOnly(o.mode, o.only);
+  if (refus) throw new Error(refus);
   console.log(`── Retrait des mentions de financement : mode ${o.mode} ──`);
 
   if (o.mode === "restore") {
-    const r = await restaurer(depot, o.only, urlsDe);
+    const traductions = o.only
+      ? await prisma.articleTranslation.findMany({
+          where: { id: { in: [...o.only] }, locale: "fr" },
+          select: { articleId: true },
+        })
+      : [];
+    const r = await restaurer(depot, o.only, urlsDe, new Set(traductions.map((t) => t.articleId)));
     console.log(`Restaurés : ${r.restaures}`);
     for (const d of r.divergences) console.log(`⚠ ${d}`);
     // Le workflow purge le cache et notifie IndexNow à partir de ces fichiers, aussi en restore.
@@ -361,7 +391,7 @@ async function main() {
     return;
   }
 
-  const { propositions, ignores, urls, etiquettes } = await construirePlan(o);
+  const { propositions, ignores, urls, etiquettes, detachementsSeuls } = await construirePlan(o);
   const sha = empreinteAvecEtiquettes(empreintePlan(propositions), etiquettes);
   const r = resume(propositions);
   console.log(
@@ -394,7 +424,7 @@ async function main() {
     throw new Error(
       `Empreinte du plan différente (essai à blanc ${o.planSha}, maintenant ${sha}) : refus. Relancer l'essai à blanc.`,
     );
-  const e = await appliquer(depot, propositions);
+  const e = await appliquer(depot, propositions, detachementsSeuls);
   console.log(
     `Écrits : ${e.ecrits} · déjà traités (sauvegarde existante, non écrasée) : ${e.deja.length}`,
   );
