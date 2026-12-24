@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   bingMedecinActif,
   CLE_MEDECIN_BING,
+  EXPLORATIONS_PAR_JOUR,
   pageSaineHttp,
+  PLANS_PAR_JOUR,
   tacheBingMedecin,
   type DepsMedecin,
 } from "../medecin";
@@ -132,5 +134,25 @@ describe("médecin Bing (P-bing-6)", () => {
     autre.deps.plansBing.mockResolvedValue(null as never);
     await passer(autre.deps, "04");
     expect(autre.deps.soumettrePlan).not.toHaveBeenCalled();
+  });
+
+  it("plafonds par JOUR : un relevé rejoué le même jour ne les dépasse pas", async () => {
+    const { deps } = monde();
+    const n = (k: number) => Array.from({ length: k }, (_, i) => i);
+    deps.plansDuSite.mockResolvedValue(
+      n(8).map((p) => ({
+        plan: `/sitemap-${p}.xml`,
+        urls: p === 0 ? n(18).map((i) => `${S}/fr/p${i}`) : [],
+      })),
+    );
+    deps.plansBing.mockResolvedValue([{ url: index }]);
+    await passer(deps, "04");
+    await passer(deps, "04");
+    expect(deps.soumettrePlan).toHaveBeenCalledTimes(PLANS_PAR_JOUR);
+    await passer(deps, "05");
+    await passer(deps, "05");
+    expect(deps.fetchUrl).toHaveBeenCalledTimes(EXPLORATIONS_PAR_JOUR);
+    await passer(deps, "06");
+    expect(deps.fetchUrl).toHaveBeenCalledTimes(18);
   });
 });

@@ -75,6 +75,10 @@ export interface DepsMedecin {
 
 const sansBarre = (u: string) => u.replace(/\/+$/, "").toLowerCase();
 
+/** Demandes déjà faites ce jour : les plafonds tiennent même si le relevé est rejoué. */
+const faitsLe = (jour: string, dates: ReadonlyArray<string | undefined>) =>
+  dates.filter((d) => d === jour).length;
+
 function lireEtat(brut: unknown): Etat {
   const v = (brut ?? {}) as Partial<Etat>;
   return { curseur: v.curseur ?? 0, pages: v.pages ?? {}, plans: v.plans ?? {} };
@@ -123,7 +127,7 @@ export async function tacheBingMedecin(deps: DepsMedecin): Promise<void> {
       .filter((p) => p.plan !== "/sitemap.xml")
       .map((p) => `${site}${p.plan}`)
       .filter((u) => !chezBing.has(sansBarre(u)) && !((etat.plans[u] ?? "") >= perime))
-      .slice(0, PLANS_PAR_JOUR);
+      .slice(0, Math.max(0, PLANS_PAR_JOUR - faitsLe(jour, Object.values(etat.plans))));
     for (const u of manquants) {
       etat.plans[u] = jour;
       await sauver();
@@ -134,11 +138,17 @@ export async function tacheBingMedecin(deps: DepsMedecin): Promise<void> {
   }
 
   // J+1 et après : les pages vues inconnues un jour précédent.
+  const resteDuJour =
+    EXPLORATIONS_PAR_JOUR -
+    faitsLe(
+      jour,
+      Object.values(etat.pages).map((p) => p.demandeLe),
+    );
   const aDemander: string[] = [];
   let echecs = 0;
   for (const [u, p] of Object.entries(etat.pages)) {
     if (p.demandeLe || p.vueLe >= jour) continue;
-    if (aDemander.length >= EXPLORATIONS_PAR_JOUR || echecs >= ECHECS_MAX) break;
+    if (aDemander.length >= resteDuJour || echecs >= ECHECS_MAX) break;
     const info = await deps.infoUrl(u);
     if (info === null) {
       echecs++;
