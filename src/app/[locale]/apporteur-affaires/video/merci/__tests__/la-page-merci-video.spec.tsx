@@ -232,7 +232,7 @@ describe("la page de merci des apporteurs — réservation du site", () => {
     expect(t).toContain("Si vous ne réservez pas maintenant, le lien vous est envoyé par e-mail");
     expect(t).toContain("Répondez à notre e-mail");
     expect(t).toContain("Le catalogue des prestations");
-    expect(t).toMatch(/15 minutes/);
+    expect(t).not.toMatch(/15\s?min/i);
     expect(t).not.toMatch(/(?:\+33|0)\s?[1-9](?:[\s.-]?\d{2}){4}/);
     expect(t).not.toMatch(/sous\s+\d+\s?h|qualiopi|parrain/i);
   });
@@ -248,7 +248,7 @@ describe("la page de merci des apporteurs — réservation du site", () => {
       expect(t).toContain("Choisir mon créneau");
       // Un lead ordinaire garde le texte d'origine.
       const t2 = texte(await rendre({ j: creerJeton({ lead: "lead-1", suspect: false }) }));
-      expect(t2).toContain("Choisissez maintenant le créneau de 15 minutes qui vous convient.");
+      expect(t2).toContain("Choisissez maintenant le créneau qui vous convient.");
       expect(t2).toContain("le lien vous est envoyé par e-mail");
     } finally {
       connue.ids = new Set();
