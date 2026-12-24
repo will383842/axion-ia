@@ -57,6 +57,7 @@ import {
   normaliserLignesPourActivite,
   construireLignesAvoir,
   calculerStatutEncaissement,
+  dateDeSolde,
   htPourTtcAvoir,
 } from "@/server/qualiopi/financements/facture-libre-pur";
 
@@ -714,6 +715,11 @@ const MODE_TO_LOW_LEVEL: Record<ModePaiementManuel, string> = {
  * CRM et recalcule son statut. Paiement partiel accepté. Miroir de
  * `markInvoicePaidManuallyAction` (booking) — même modèle `Payment`, SSOT
  * commun des encaissements.
+ *
+ * `paidAt` de la facture = date de SOLDE (`dateDeSolde`), pas la date du dernier paiement
+ * saisi. Une facture déjà `payee` est GELÉE : le paiement est enregistré et transmis, la
+ * facture n'est plus touchée.
+ * ⚠️ Une future annulation d'encaissement devra lever ce gel et recalculer `statut` et `paidAt`.
  */
 export async function enregistrerPaiementFacture(
   input: EnregistrerPaiementInput,
@@ -726,6 +732,12 @@ export async function enregistrerPaiementFacture(
   }
 
   const result = await prisma.$transaction(async (tx) => {
+    // 🔒 PREMIÈRE instruction : deux encaissements (ou un avoir) sur la même facture passent
+    // l'un après l'autre, et chaque lecture qui suit voit ce que le précédent a validé.
+    // `FOR UPDATE` et pas `NO KEY UPDATE` : l'insertion d'un paiement ou d'un avoir prend
+    // `KEY SHARE` sur la facture. Et AVANT `payment.create` : `emettreFaitPaiement` reprend ce
+    // verrou plus tard, deux transactions tenant chacune `KEY SHARE` s'interbloqueraient.
+    await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ${input.factureId}::uuid FOR UPDATE`;
     const facture = await tx.factureFormation.findUniqueOrThrow({
       where: { id: input.factureId },
       select: {
@@ -773,11 +785,11 @@ export async function enregistrerPaiementFacture(
     // INT-T05 : `paiement.recu`, dans la transaction de l'encaissement (REQ-INT-005).
     await emettreFaitPaiement(tx, payment.id);
 
-    const agg = await tx.payment.aggregate({
+    const paiements = await tx.payment.findMany({
       where: { factureFormationId: facture.id, status: "succeeded" },
-      _sum: { amountCents: true },
+      select: { amountCents: true, paidAt: true },
     });
-    const totalEncaisse = agg._sum.amountCents ?? 0;
+    const totalEncaisse = paiements.reduce((somme, p) => somme + p.amountCents, 0);
     // Montant dû = TTC net des avoirs (repli HT pour les anciennes factures).
     const montantDu = (facture.montantTtcCents ?? facture.montantHtCents) + avoirsTtcCents;
     const statut = calculerStatutEncaissement(montantDu, totalEncaisse);
@@ -786,20 +798,42 @@ export async function enregistrerPaiementFacture(
       throw new Error("Encaissement non pris en compte.");
     }
 
-    await tx.factureFormation.update({
-      where: { id: facture.id },
-      // En littéraux : le cliquet des écrivains (INT-T05) lit l'état posé. Ni l'un ni l'autre
-      // n'est un fait du contrat — l'encaissement l'est, émis ci-dessus.
-      data:
-        statut === "payee"
-          ? { statut: "payee", paidAt: input.paidAt }
-          : { statut: "partiellement_payee" },
-    });
+    // Facture déjà soldée : gelée (statut et `paidAt` restent ceux du premier solde).
+    const dejaPayee = facture.statut === "payee";
+    if (!dejaPayee) {
+      // LIMITE : dès qu'un avoir non annulé réduit le dû, le dû d'aujourd'hui n'était pas celui
+      // des paiements antérieurs à l'avoir : un cumul pourrait « solder » à une date où la
+      // facture ne l'était pas. On garde la plus TARDIVE de la date de solde calculée et de la
+      // date saisie, pour ne pas antidater le solde quand la saisie est en désordre.
+      const solde = dateDeSolde(paiements, montantDu);
+      const paidAtSolde =
+        avoirsTtcCents !== 0
+          ? solde !== null && solde > input.paidAt
+            ? solde
+            : input.paidAt
+          : (solde ??
+            // Repli (des paiements sans date) : la plus tardive des dates connues.
+            paiements.reduce<Date | null>(
+              (max, p) => (p.paidAt !== null && (max === null || p.paidAt > max) ? p.paidAt : max),
+              null,
+            ) ??
+            input.paidAt);
+
+      await tx.factureFormation.update({
+        where: { id: facture.id },
+        // En littéraux : le cliquet des écrivains (INT-T05) lit l'état posé. Ni l'un ni l'autre
+        // n'est un fait du contrat — l'encaissement l'est, émis ci-dessus.
+        data:
+          statut === "payee"
+            ? { statut: "payee", paidAt: paidAtSolde }
+            : { statut: "partiellement_payee" },
+      });
+    }
 
     return {
       paymentId: payment.id,
-      statut,
-      resteACents: Math.max(0, montantDu - totalEncaisse),
+      statut: dejaPayee ? ("payee" as const) : statut,
+      resteACents: dejaPayee ? 0 : Math.max(0, montantDu - totalEncaisse),
       dossierFinancementId: facture.dossierFinancementId,
     };
   });

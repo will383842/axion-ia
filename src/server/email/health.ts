@@ -56,8 +56,7 @@ import {
   type EtatTacheOutbox,
 } from "./outbox-en-cours";
 import { marquerAnnule } from "./email-log";
-import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
-import { MOTIF_ENVOI_TROP_LONG } from "./motif-issue-inconnue";
+import { clausesMotifDouteux, horsIssueDouteuse } from "./motif-issue-inconnue";
 import { masquerLienSignaturePayload } from "./masquer-lien-signature-payload";
 import { lireDernierAppelRecu, lireDernierAppelWebhook } from "./webhook-battement";
 import {
@@ -240,17 +239,7 @@ export function whereEnvoisBloques(avant: Date): {
   return {
     status: EmailLogStatus.pending,
     OR: [{ dueAt: { lt: avant } }, { dueAt: null, createdAt: { lt: avant } }],
-    AND: [
-      {
-        OR: [
-          { error: null },
-          {
-            error: { not: MOTIF_ENVOI_TROP_LONG },
-            NOT: { error: { startsWith: PREFIXE_ISSUE_INCONNUE } },
-          },
-        ],
-      },
-    ],
+    AND: [horsIssueDouteuse()],
   };
 }
 
@@ -265,15 +254,8 @@ export function whereIssueInconnue(depuis: Date): Prisma.EmailLogWhereInput {
   return {
     status: EmailLogStatus.pending,
     OR: [{ dueAt: { gte: depuis } }, { dueAt: null, createdAt: { gte: depuis } }],
-    AND: [
-      {
-        OR: [
-          { error: { startsWith: PREFIXE_ISSUE_INCONNUE } },
-          // Lignes écrites avant le marqueur.
-          { error: MOTIF_ENVOI_TROP_LONG },
-        ],
-      },
-    ],
+    // Marqueur, et motifs écrits avant lui : la même liste que la console.
+    AND: [{ OR: clausesMotifDouteux() }],
   };
 }
 
