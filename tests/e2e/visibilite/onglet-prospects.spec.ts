@@ -29,7 +29,7 @@ async function connecter(page: import("@playwright/test").Page) {
 }
 
 test.describe("Visibilité : onglet Prospects", () => {
-  test("état vide : aucun instantané → indisponible, suivi des rendez-vous pas allumé", async ({
+  test("état vide : aucun instantané → « pas encore de relevé », suivi des rendez-vous pas allumé", async ({
     page,
   }) => {
     const avant = await prisma.contentGenConfig.findUnique({ where: { key: CLE } });
@@ -41,7 +41,9 @@ test.describe("Visibilité : onglet Prospects", () => {
       const bloc = page.getByTestId("prospects");
       await expect(bloc).toBeVisible();
       await expect(bloc.getByText("Suivi pas encore allumé")).toBeVisible();
-      await expect(bloc.getByText("indisponible").first()).toBeVisible();
+      await expect(bloc.getByText("Pas encore de relevé").first()).toBeVisible();
+      // Jamais relevé n'est pas une panne : l'écran ne doit pas dire « pas pu être lue ».
+      await expect(bloc.getByText("pas pu être lue")).toHaveCount(0);
     } finally {
       if (avant) {
         await prisma.contentGenConfig.create({
