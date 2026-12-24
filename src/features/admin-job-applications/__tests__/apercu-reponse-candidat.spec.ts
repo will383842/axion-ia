@@ -19,6 +19,9 @@ const d = vi.hoisted(() => ({
   enqueue: vi.fn(),
   lien: vi.fn(),
   sentry: vi.fn(),
+  journal: [] as Array<{ replyId: string; body: string; meta: { empreinte_saisie?: string } }>,
+  questions: null as unknown,
+  jetons: 0,
 }));
 
 vi.mock("@/auth", () => ({
@@ -53,13 +56,34 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     $executeRaw: async () => 1,
     jobApplicationReply: {
-      findMany: async () => [],
+      findMany: async (q: { where: { applicationId: string; subject: string } }) =>
+        d.creations
+          .map((c, i) => ({ id: `r${i + 1}`, ...c.data }))
+          .filter(
+            (c) => c.applicationId === q.where.applicationId && c.subject === q.where.subject,
+          ),
       create: async (a: (typeof d.creations)[number]) => {
         d.creations.push(a);
         return { id: `r${d.creations.length}` };
       },
     },
-    jobApplicationEvent: { findFirst: async () => null },
+    jobApplicationEvent: {
+      findFirst: async (q: {
+        where: {
+          replyId: { in: string[] };
+          body?: string;
+          OR?: [{ meta: { equals: string } }, { body: string }];
+        };
+      }) =>
+        d.journal.find(
+          (e) =>
+            q.where.replyId.in.includes(e.replyId) &&
+            (q.where.OR
+              ? e.meta.empreinte_saisie === q.where.OR[0].meta.equals ||
+                e.body === q.where.OR[1].body
+              : e.body === q.where.body),
+        ) ?? null,
+    },
     jobApplication: { update: async () => ({}) },
   };
   const dossiers = () =>
@@ -75,7 +99,7 @@ vi.mock("@/lib/prisma", () => {
       locale: "fr",
       status: "reviewing",
       offerTitleSnap: "Monteur",
-      offer: null,
+      offer: d.questions ? { id: "offre-1", screeningQuestions: d.questions } : null,
     }));
   return {
     prisma: {
@@ -95,13 +119,21 @@ vi.mock("@/lib/prisma", () => {
   };
 });
 vi.mock("@/features/admin-job-applications/journal", () => ({
-  consignerEvenement: async () => {},
+  consignerEvenement: async (e: (typeof d.journal)[number]) => {
+    d.journal.push(e);
+  },
 }));
 vi.mock("@/server/queue/queues", () => ({
   enqueueEmail: async (...a: unknown[]) => {
     d.enqueue(...a);
     return { enqueued: true };
   },
+}));
+
+// Le jeton de complément change à chaque signature, comme en vrai.
+vi.mock("@/server/recrutement/jeton-complement", () => ({
+  signerJetonComplement: async (id: string) => `JETONCOMPLEMENT-${++d.jetons}-${id}`,
+  verifierJetonComplement: async () => ({ ok: false, reason: "test" }),
 }));
 
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
@@ -139,6 +171,8 @@ const formulaire = (): FormData => {
 beforeEach(() => {
   d.role = "admin";
   d.creations.length = 0;
+  d.journal.length = 0;
+  d.questions = null;
   d.lire.mockClear();
   d.enqueue.mockClear();
   d.lien.mockClear();
@@ -238,6 +272,64 @@ describe("envoi groupé", () => {
       expect(envoye.bodyHtml).not.toContain(`JETONSECRET-${id === A ? B : A}`);
       expect(JSON.stringify(vu)).not.toContain("JETONSECRET");
     }
+  });
+
+  it("🔴 nomme les candidats écartés de l'aperçu, avec le motif que l'envoi donnerait", async () => {
+    const inconnu = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const vu = await apercuReponseEnMasseAction({ ...GROUPE, ids: [A, B, C, inconnu] });
+    if (!vu.ok) throw new Error(vu.error);
+    expect(vu.nombre).toBe(2);
+    expect(vu.ecartes).toEqual([
+      { id: inconnu, motif: "dossier_introuvable", variables: [] },
+      { id: C, motif: "destinataire_injoignable", variables: [] },
+    ]);
+    // Variable sans valeur : personne ne reçoit, et chacun est nommé avec la variable en cause.
+    const sans = await apercuReponseEnMasseAction({
+      ...GROUPE,
+      ids: [A],
+      bodyMarkdown: "Voici {lien_complement}",
+    });
+    expect(sans).toMatchObject({
+      ok: true,
+      nombre: 0,
+      apercu: null,
+      ecartes: [{ id: A, motif: "variable_non_resolue", variables: ["lien_complement"] }],
+    });
+  });
+
+  it("🔴 {lien_complement} : l'aperçu montre jeton=[masqué], jamais le jeton", async () => {
+    d.questions = [{ id: "prix", labelFr: "Votre prix ?", type: "text" }];
+    const vu = await apercuReponseEnMasseAction({
+      ...GROUPE,
+      bodyMarkdown: "Complétez : {lien_complement}",
+    });
+    if (!vu.ok || !vu.apercu) throw new Error("aperçu attendu");
+    expect(vu.apercu.html).toContain("/completer-ma-candidature?jeton=[masqué]");
+    expect(JSON.stringify(vu)).not.toContain("JETONCOMPLEMENT");
+  });
+
+  it("🔴 donne l'adresse du candidat regardé, et elle seule", async () => {
+    const vu = await apercuReponseEnMasseAction({ ...GROUPE, voir: B });
+    if (!vu.ok || !vu.apercu) throw new Error("aperçu attendu");
+    expect(vu.apercu.destinataire).toBe("b@exemple.test");
+    expect(JSON.stringify(vu)).not.toContain("a@exemple.test");
+  });
+
+  it.each([
+    ["un texte simple", GROUPE.bodyMarkdown],
+    ["un lien au jeton différent à chaque fois", "{prenom}, complétez : {lien_complement}"],
+  ])("🔴 le même envoi répété ne repart pas — %s", async (_nom, corps) => {
+    d.questions = [{ id: "prix", labelFr: "Votre prix ?", type: "text" }];
+    const f = formulaire();
+    f.set("bodyMarkdown", corps);
+    const premier = await repondreEnMasseAction({ ok: false, error: "" }, f);
+    expect(premier).toMatchObject({ ok: true, envoyees: 2, dejaEnFile: 0 });
+    const second = await repondreEnMasseAction({ ok: false, error: "" }, f);
+    // Les deux sont retenus, sans être comptés comme envoyés ni comme un échec technique.
+    expect(second).toMatchObject({ ok: true, envoyees: 0, echouees: 0, dejaEnFile: 2 });
+    expect(second.ok && second.ecartees).toBe(1);
+    expect(d.creations).toHaveLength(2);
+    expect(d.enqueue).toHaveBeenCalledTimes(2);
   });
 
   it("🔴 (4) même contrôle d'accès que l'envoi", async () => {

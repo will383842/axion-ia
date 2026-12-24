@@ -103,6 +103,9 @@ ${data.bodyMarkdown}`.includes("{lien_complement}");
   return { dossiers, envois, ecartes };
 }
 
+/** Compte rendu de l'envoi, plus les messages identiques que la garde contre le doublon a retenus. */
+export type EtatEnvoiGroupe = EtatReponseEnMasse & { dejaEnFile?: number };
+
 /**
  * Répond à une sélection de candidatures — un message par personne.
  *
@@ -137,9 +140,9 @@ ${data.bodyMarkdown}`.includes("{lien_complement}");
  * envois séquentiels tiennent largement dans le budget d'une Server Action.
  */
 export async function repondreEnMasseAction(
-  _prev: EtatReponseEnMasse,
+  _prev: EtatEnvoiGroupe,
   formData: FormData,
-): Promise<EtatReponseEnMasse> {
+): Promise<EtatEnvoiGroupe> {
   let acteur: { userId: string; nom: string };
   try {
     acteur = await requireEcritureCandidature();
@@ -179,17 +182,33 @@ export async function repondreEnMasseAction(
   }
   let envoyees = 0;
   let echouees = 0;
+  let dejaEnFile = 0;
 
   for (const envoi of envois) {
     const dossier = parId.get(envoi.id);
     if (!dossier) continue;
 
-    const issue = await ecrireEtEnfilerReponse(dossier, acteur, {
-      subject: envoi.objet,
-      bodyMarkdown: envoi.corps,
-      modele: parsed.data.modele,
-    });
+    // 🔴 La même garde que l'envoi unitaire. Elle compare le texte AVANT le remplacement de
+    // `{lien_complement}`, dont le jeton change à chaque appel.
+    const issue = await ecrireEtEnfilerReponse(
+      dossier,
+      acteur,
+      {
+        subject: envoi.objet,
+        bodyMarkdown: envoi.corps,
+        texteSaisi: remplirModele(parsed.data.bodyMarkdown, {
+          prenom: prenomLisible(dossier.firstName),
+          poste: dossier.offerTitleSnap,
+        }),
+        modele: parsed.data.modele,
+      },
+      { garderContreDoublon: true },
+    );
 
+    if (!issue.ecrit && issue.error === "doublon") {
+      dejaEnFile += 1;
+      continue;
+    }
     if (!issue.ecrit) {
       // Rien n'a été écrit pour cette personne. Elle rejoint les écartées, avec
       // SON motif — « adresse illisible » et « variable non résolue » appellent
@@ -216,6 +235,7 @@ export async function repondreEnMasseAction(
     ecartees: details.length,
     echouees,
     details,
+    dejaEnFile,
   };
 }
 
@@ -227,7 +247,9 @@ export type EtatApercuEnMasse =
       /** Ces personnes, pour choisir laquelle regarder. */
       choix: readonly { id: string; libelle: string }[];
       /** `null` quand personne ne recevrait rien. */
-      apercu: (ApercuReponseCandidat & { id: string }) | null;
+      apercu: (ApercuReponseCandidat & { id: string; destinataire: string }) | null;
+      /** Les dossiers cochés qui ne recevront rien, avec le motif que l'envoi donnerait. */
+      ecartes: readonly EcartPrepare[];
     }
   | { ok: false; error: string };
 
@@ -253,22 +275,38 @@ export async function apercuReponseEnMasseAction(
 
   const parId = new Map(prepare.dossiers.map((d) => [d.id, d]));
   // Même tri que l'envoi : une adresse illisible n'est pas comptée.
+  const ecartes: EcartPrepare[] = [...prepare.ecartes];
+  for (const id of parsed.data.ids) {
+    if (!parId.has(id)) ecartes.push({ id, motif: "dossier_introuvable", variables: [] });
+  }
   const recoivent = prepare.envois.flatMap((envoi) => {
     const dossier = parId.get(envoi.id);
-    return dossier && isDecryptedEmailUsable(decryptPii(dossier.email)) ? [{ envoi, dossier }] : [];
+    if (!dossier) return [];
+    const destinataire = decryptPii(dossier.email);
+    if (!isDecryptedEmailUsable(destinataire)) {
+      ecartes.push({ id: envoi.id, motif: "destinataire_injoignable", variables: [] });
+      return [];
+    }
+    return [{ envoi, dossier, destinataire }];
   });
   const choix = recoivent.map(({ dossier }) => ({
     id: dossier.id,
     libelle: `${prenomLisible(dossier.firstName) ?? "Sans prénom"} (${dossier.id.slice(0, 8)})`,
   }));
   const vu = recoivent.find((r) => r.envoi.id === parsed.data.voir) ?? recoivent[0];
-  if (!vu) return { ok: true, nombre: 0, choix, apercu: null };
+  if (!vu) return { ok: true, nombre: 0, choix, apercu: null, ecartes };
   try {
     const apercu = await apercevoirReponseCandidat(vu.dossier, {
       subject: vu.envoi.objet,
       bodyMarkdown: vu.envoi.corps,
     });
-    return { ok: true, nombre: recoivent.length, choix, apercu: { id: vu.envoi.id, ...apercu } };
+    return {
+      ok: true,
+      nombre: recoivent.length,
+      choix,
+      apercu: { id: vu.envoi.id, destinataire: vu.destinataire, ...apercu },
+      ecartes,
+    };
   } catch {
     return { ok: false, error: "L’aperçu n’a pas pu être rendu." };
   }
