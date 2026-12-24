@@ -136,14 +136,15 @@ const MOTIFS: ReadonlyArray<{
     dette: [],
   },
   {
-    // V2-6 (plan K) : les empreintes par page. Lues seulement par le suivi (qui compare) ; le lecteur du
-    // plan du site (K8 : `lecture-unique/lastmod-reel.ts`) s'ajoutera à cette liste.
+    // V2-6 (plan K) : les empreintes par page. Lues par le suivi (qui compare) et par les plans du site (K8).
     nom: "empreintes de pages (seoPageEmpreinte.findMany)",
     re: /seoPageEmpreinte\.findMany\b/,
     canoniques: [
       "src/server/seo-pilotage/empreintes/suivi.ts",
       // R22 : compteur hebdomadaire (lecture seule, ne garde que des nombres, jamais une empreinte).
       "src/server/seo-pilotage/empreintes/compteur-equipe.ts",
+      // K8 : `<lastmod>` des plans du site (chemin et date seulement).
+      "src/lib/seo/lastmod-reel.ts",
     ],
     dette: [],
   },
