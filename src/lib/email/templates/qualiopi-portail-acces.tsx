@@ -68,6 +68,7 @@ export function QualiopiPortailAccesEmail({
       cta={{ label: "Accéder à mon espace", href: ctaHref }}
       /* Accès personnel : on ne le recopie pas en clair. */
       ctaSecret
+      piedNeutre={parOrganisme}
       locale={locale}
     >
       {parOrganisme ? (

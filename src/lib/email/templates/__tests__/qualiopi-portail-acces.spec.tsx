@@ -43,6 +43,20 @@ describe("e-mail d'accès à l'espace stagiaire", () => {
     expect(text).toContain("valable 1 jour.");
   });
 
+  it("accès ouvert par l'organisme : pied neutre", async () => {
+    const { text } = await rendre({ ouvertParOrganisme: true });
+    expect(text).toContain("Cet e-mail vous a été envoyé automatiquement.");
+    expect(text).toContain("Une question ? Écrivez-nous :");
+    expect(text).not.toContain("suite à une action sur votre compte");
+    expect(text).not.toContain("à l'origine de cette demande");
+  });
+
+  it("lien redemandé par le stagiaire : pied inchangé", async () => {
+    const { text } = await rendre({});
+    expect(text).toContain("suite à une action sur votre compte");
+    expect(text).toContain("Vous n'êtes pas à l'origine de cette demande ?");
+  });
+
   it("écrit « cet e-mail »", async () => {
     const { text } = await rendre({});
     expect(text).toContain("ignorer cet e-mail.");
