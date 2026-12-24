@@ -186,11 +186,18 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
     }
     // Ne lève pas.
     const dem = await balayerDementisReseau(new Date());
-    if (dem.envoyes > 0 || dem.expires > 0 || dem.anomalies > 0 || dem.arret !== null) {
+    if (
+      dem.envoyes > 0 ||
+      dem.expires > 0 ||
+      dem.anomalies > 0 ||
+      dem.bloques > 0 ||
+      dem.arret !== null
+    ) {
       console.warn(
         `[crm-reseau] démentis : ${dem.acquittes} acquitté(s) sur ${dem.envoyes} envoi(s), ` +
           `${dem.figes} figé(s), ${dem.expires} expiré(s), ${dem.enAttente} en attente, ` +
           `${dem.inattendus} réponse(s) inattendue(s), ${dem.anomalies} anomalie(s), ` +
+          `${dem.bloques} bloqué(s), ` +
           `arrêt ${dem.arret ?? "aucun"}`,
       );
     }
