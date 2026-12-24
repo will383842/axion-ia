@@ -37,6 +37,8 @@ interface Payload {
    * stagiaire. Absent = re-demande self-service (comportement historique).
    */
   ouvertParOrganisme?: boolean;
+  /** Durée réelle du lien, en jours. Facultatif (anciennes charges : 90). */
+  joursValidite?: number;
 }
 
 export const qualiopiPortailAccesSubject = (locale: Locale): string =>
@@ -53,36 +55,43 @@ export function QualiopiPortailAccesEmail({
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   const ctaHref = p.lienPortail ?? `${baseUrl}/fr/portail/mon-espace`;
   const parOrganisme = p.ouvertParOrganisme === true;
+  const jours =
+    typeof p.joursValidite === "number" && Number.isInteger(p.joursValidite) && p.joursValidite > 0
+      ? p.joursValidite
+      : 90;
+  const duree = `${jours} ${jours === 1 ? "jour" : "jours"}`;
   return (
     <EmailLayout
       famille="A"
-      preview="Personnel, valable 90 jours — vos attestations et vos questionnaires."
+      preview={`Personnel, valable ${duree} — vos attestations et vos questionnaires.`}
       title="Votre lien d'accès"
       cta={{ label: "Accéder à mon espace", href: ctaHref }}
-      /* Accès personnel de 90 jours : on ne le recopie pas en clair. */
+      /* Accès personnel : on ne le recopie pas en clair. */
       ctaSecret
       locale={locale}
     >
       {parOrganisme ? (
         <>
           <Text style={emailStyles.paragraphStyle}>
-            Nous vous avons ouvert un accès à votre espace stagiaire, où vous retrouvez vos{" "}
-            <strong>attestations</strong> et vos <strong>questionnaires</strong>.
+            {salutation({ prenom: p.prenom }, "fr")} nous vous avons ouvert un accès à votre espace
+            stagiaire, où vous retrouvez vos <strong>attestations</strong> et vos{" "}
+            <strong>questionnaires</strong>.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
-            {salutation({ prenom: p.prenom }, "fr")} ce lien est personnel et valable 90 jours.
-            Conservez-le : il vous servira tout au long de votre parcours.
+            Ce lien est personnel et valable {duree}. Conservez-le : il vous servira tout au long de
+            votre parcours.
           </Text>
         </>
       ) : (
         <>
           <Text style={emailStyles.paragraphStyle}>
-            Vous avez demandé un nouveau lien d&apos;accès à votre espace stagiaire, où vous
-            retrouvez vos <strong>attestations</strong> et vos <strong>questionnaires</strong>.
+            {salutation({ prenom: p.prenom }, "fr")} vous avez demandé un nouveau lien d&apos;accès
+            à votre espace stagiaire, où vous retrouvez vos <strong>attestations</strong> et vos{" "}
+            <strong>questionnaires</strong>.
           </Text>
           <Text style={emailStyles.paragraphStyle}>
-            {salutation({ prenom: p.prenom }, "fr")} ce lien est personnel et valable 90 jours. Si
-            vous n&apos;êtes pas à l&apos;origine de cette demande, vous pouvez ignorer cet email.
+            Ce lien est personnel et valable {duree}. Si vous n&apos;êtes pas à l&apos;origine de
+            cette demande, vous pouvez ignorer cet e-mail.
           </Text>
         </>
       )}
