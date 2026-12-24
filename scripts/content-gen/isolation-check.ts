@@ -819,6 +819,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "prisma/seeds/image-bank/publier-photos-fondateur.run.ts",
   "prisma/seeds/image-bank/retirer-mise-en-situation.run.ts",
   "scripts/contenu/essai-chaine-souple.ts",
+  // Mesure à blanc du contrôle « chiffre dans l'extrait » (lecture seule, lancée à la main).
+  "scripts/contenu/mesure-chiffre-dans-extrait.ts",
   "scripts/seo/liens-kb-fact-retirees.ts",
   "scripts/seo/notifier-offres-google.ts",
   // Tests : ils importent le domaine pour le vérifier ou le simuler, rien ne part en production.
