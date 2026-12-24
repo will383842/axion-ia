@@ -203,9 +203,14 @@ async function candidats(
     if (ouvertes.length > 0) {
       const ids = ouvertes.map((l) => l.id);
       const apporteurs = [...new Set(ouvertes.map((l) => l.apporteurId))];
-      // La photo de l'apporteur doit être connue du CRM, et non refusée depuis.
+      // La photo de l'apporteur doit être connue du CRM, et non refusée depuis. « Ignorée » n'est
+      // pas un refus : le CRM garde la fiche qu'il a déjà.
       const photos = await prisma.crmReseauSynchro.findMany({
-        where: { apporteurId: { in: apporteurs }, acquitteLe: { not: null }, refuseLe: null },
+        where: {
+          apporteurId: { in: apporteurs },
+          acquitteLe: { not: null },
+          OR: [{ refuseLe: null }, { dernierCode: "200_ignore" }],
+        },
         select: { apporteurId: true },
       });
       const connus = new Set(photos.map((p) => p.apporteurId));

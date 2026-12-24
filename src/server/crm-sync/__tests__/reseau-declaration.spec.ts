@@ -852,3 +852,29 @@ describe("présentation effacée", () => {
     expect(alertes().map((a) => a.nature)).toContain("declaration_anomalie");
   });
 });
+
+describe("photo de l'apporteur « ignorée » par le CRM", () => {
+  const ignoree = (acquitteLe: Date | null) => {
+    h.etat.photos = [
+      { apporteurId: APPORTEUR, acquitteLe, refuseLe: CONTACT, dernierCode: "200_ignore" },
+    ];
+  };
+
+  it("déjà acquittée : le CRM connaît la fiche, la déclaration part", async () => {
+    ignoree(CONTACT);
+    expect((await passage()).acquittes).toBe(1);
+  });
+
+  it("jamais acquittée : rien ne part", async () => {
+    ignoree(null);
+    expect((await passage()).envoyes).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("acquittée puis refusée (422) : rien ne part", async () => {
+    ignoree(CONTACT);
+    h.etat.photos[0]!["dernierCode"] = "422";
+    expect((await passage()).envoyes).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
