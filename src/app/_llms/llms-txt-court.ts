@@ -152,7 +152,7 @@ ${ligneMentionsLegalesLlms(SITE_URL)}
 ${sectionCollaborateurs}${sectionBlog}${sectionVideos}
 ## Optional
 
-- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie.
+- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie, versions texte (Markdown).
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA.com face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
 - [Rejoindre l'équipe Axion-IA.com](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}

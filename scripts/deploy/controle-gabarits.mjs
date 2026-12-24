@@ -4,6 +4,8 @@
  * préchauffe), relève par GABARIT le code HTTP, le noindex et `cf-cache-status`, écrit un
  * JSON de comptes, compare au JSON du déploiement précédent et alerte la console. Contrôle aussi le
  * favicon (200, image, carré, 48 px ou plus, non bloqué) et garde le relevé au journal en base.
+ * Poids par gabarit (R3) : HTML décompressé et position de `</head>`, compression, Vary,
+ * Content-Type, sur les mêmes lectures.
  *
  * Usage : node controle-gabarits.mjs --urls pages.txt --sortie controle.json [--precedent avant.json]
  * Env   : SITE (défaut https://axion-ia.com), GITHUB_SHA, REVALIDATE_SECRET,
@@ -42,6 +44,78 @@ export function porteNoindex(html, enTeteRobots) {
   );
 }
 
+// ── Poids des pages (R3) ───────────────────────────────────────────────────
+// Mesure seulement, sur les pages que le contrôle lit déjà : aucune requête de plus.
+
+/** Plafonds en octets : HTML lu par Googlebot (2 Mo), `</head>` lu par les aperçus (300 Ko). */
+export const PLAFOND_HTML = 2_000_000;
+export const PLAFOND_TETE = 300_000;
+const PART_INFO = 0.6;
+const PART_ALERTE = 0.8;
+
+function peser(octets, entetes) {
+  const fin = octets.indexOf("</head>");
+  return {
+    html: octets.length,
+    tete: fin < 0 ? null : fin + "</head>".length,
+    compresse: /^(br|gzip|zstd|deflate)$/i.test(entetes.get("content-encoding") ?? ""),
+    vary: /(^|,)\s*accept-encoding\s*(,|$)/i.test(entetes.get("vary") ?? ""),
+    type: /^text\/html\s*;\s*charset\s*=\s*"?utf-8"?$/i.test(entetes.get("content-type") ?? ""),
+  };
+}
+
+/** Une page illisible est « non mesurée » : elle ne compte jamais comme bonne. */
+function cumuler(poids, nom, p) {
+  const c = (poids[nom] ??= {
+    mesurees: 0,
+    nonMesurees: 0,
+    htmlMax: null,
+    teteMax: null,
+    sansCompression: 0,
+    sansVary: 0,
+    mauvaisType: 0,
+  });
+  if (!p) return void (c.nonMesurees += 1);
+  c.mesurees += 1;
+  c.htmlMax = Math.max(c.htmlMax ?? 0, p.html);
+  if (p.tete !== null) c.teteMax = Math.max(c.teteMax ?? 0, p.tete);
+  if (!p.compresse) c.sansCompression += 1;
+  if (!p.vary) c.sansVary += 1;
+  if (!p.type) c.mauvaisType += 1;
+}
+
+/** Constats par gabarit : info à 60 % d'un plafond, alerte à 80 %, « depasse » au-delà. */
+export function evaluerPoids(poids) {
+  const constats = [];
+  for (const [gabarit, c] of Object.entries(poids)) {
+    for (const [mesure, valeur, plafond] of [
+      ["html", c.htmlMax, PLAFOND_HTML],
+      ["head", c.teteMax, PLAFOND_TETE],
+    ]) {
+      if (valeur === null || valeur < plafond * PART_INFO) continue;
+      const niveau =
+        valeur > plafond ? "depasse" : valeur >= plafond * PART_ALERTE ? "alerte" : "info";
+      constats.push({ gabarit, mesure, niveau, valeur, plafond });
+    }
+    for (const [mesure, valeur] of [
+      ["compression", c.sansCompression],
+      ["vary", c.sansVary],
+      ["content-type", c.mauvaisType],
+    ]) {
+      if (valeur) constats.push({ gabarit, mesure, niveau: "alerte", valeur, plafond: 0 });
+    }
+    if (c.nonMesurees)
+      constats.push({
+        gabarit,
+        mesure: "non_mesure",
+        niveau: "info",
+        valeur: c.nonMesurees,
+        plafond: 0,
+      });
+  }
+  return constats;
+}
+
 async function lire(url, fetchImpl) {
   try {
     const r = await fetchImpl(url, {
@@ -49,14 +123,17 @@ async function lire(url, fetchImpl) {
       headers: { "User-Agent": "AxionIA-CacheWarmer/1.0" },
       signal: AbortSignal.timeout(25_000),
     });
-    const html = await r.text();
+    // Octets APRÈS décompression (`fetch` décompresse) : c'est ce que compte Googlebot.
+    const octets = Buffer.from(await r.arrayBuffer());
+    const html = octets.toString("utf8");
     return {
       code: r.status,
       noindex: r.status === 200 && porteNoindex(html, r.headers.get("x-robots-tag")),
       cache: r.headers.get("cf-cache-status") ?? "absent",
+      poids: r.status === 200 ? peser(octets, r.headers) : null,
     };
   } catch {
-    return { code: 0, noindex: false, cache: "absent" };
+    return { code: 0, noindex: false, cache: "absent", poids: null };
   }
 }
 
@@ -75,6 +152,7 @@ export async function controler(
     secondsEssaisMax = 100,
     dureeMaxMs = 10 * 60_000,
     horloge = Date.now,
+    poids = /** @type {Record<string, object> | undefined} */ (undefined),
   } = {},
 ) {
   const gabarits = {};
@@ -102,6 +180,7 @@ export async function controler(
       if (r.noindex) c.noindex += 1;
       c.codes[r.code] = (c.codes[r.code] ?? 0) + 1;
       c.cache[r.cache] = (c.cache[r.cache] ?? 0) + 1;
+      if (poids) cumuler(poids, gabarit(url), r.poids);
     }
   };
   await Promise.all(Array.from({ length: concurrence }, ouvrier));
@@ -282,13 +361,14 @@ function envoyer(chemin, corps, env, fetchImpl) {
 }
 
 /** Alerte par la route existante. Le suffixe « -warm » l'exclut du journal des déploiements. */
-async function alerter(ecarts, defauts, sha, env, fetchImpl) {
+async function alerter(ecarts, defauts, lourds, sha, env, fetchImpl) {
   const detail = [
     ...ecarts.map(
       (e) =>
         `${e.gabarit}${e.nouveau ? " (nouveau)" : ""} ${e.mesure} ${e.avant}→${e.apres} % de ${e.total}`,
     ),
     ...defauts.map((d) => `favicon ${d}`),
+    ...lourds.map((l) => `poids ${l.gabarit} ${l.mesure} ${l.niveau} (${l.valeur})`),
   ].join(" ; ");
   const res = await envoyer(
     "/api/internal/deploy-notify",
@@ -297,7 +377,7 @@ async function alerter(ecarts, defauts, sha, env, fetchImpl) {
       sha: `${sha}-gab-warm`,
       subject: `Site EN LIGNE, contrôle après mise en ligne : ${detail}`.slice(0, 300),
       buildResult: "success",
-      deployResult: `contrôle : ${ecarts.length + defauts.length} écart(s)`,
+      deployResult: `contrôle : ${ecarts.length + defauts.length + lourds.length} écart(s)`,
     },
     env,
     fetchImpl,
@@ -321,8 +401,9 @@ export async function executer({
   } catch {
     log("::warning::Relevé précédent illisible : pas de comparaison.");
   }
+  const poids = {};
   const [gabarits, favicon] = await Promise.all([
-    controler(liste, { fetchImpl, pauseMs }),
+    controler(liste, { fetchImpl, pauseMs, poids }),
     controlerFavicon({
       site: env.SITE || "https://axion-ia.com",
       fetchImpl,
@@ -333,22 +414,53 @@ export async function executer({
   const ecarts = comparer(gabarits, avant?.gabarits);
   const lues = Object.values(gabarits).reduce((n, c) => n + c.total, 0);
   if (lues < liste.length) log(`::warning::Relevé partiel : ${lues} URL lues sur ${liste.length}.`);
+  const constats = evaluerPoids(poids);
+  // On n'alerte qu'à l'ENTRÉE d'un gabarit en alerte, pas à chaque mise en ligne.
+  const fort = (c) => c.niveau !== "info";
+  const cle = (c) => `${c.gabarit} ${c.mesure}`;
+  // Mémoire des défauts déjà annoncés : une famille non mesurée, ou un accueil illisible, ne les
+  // efface pas, sinon ils réalerteraient à la mise en ligne suivante.
+  const avantAlerte = avant?.enAlerte ?? (avant?.constats ?? []).filter(fort);
+  const deja = new Set(avantAlerte.map(cle));
+  const lourds = constats.filter((c) => fort(c) && !deja.has(cle(c)));
+  const enAlerte = [
+    ...constats.filter(fort),
+    ...avantAlerte.filter((c) => !poids[c.gabarit]?.mesurees),
+  ].map(({ gabarit, mesure }) => ({ gabarit, mesure }));
+  const connus = new Set(avant?.faviconConnus ?? avant?.favicon?.ecarts ?? []);
+  // `urls` vide : accueil illisible, le favicon n'a pas été contrôlé.
+  const faviconConnus = favicon.urls.length ? favicon.ecarts : [...connus, ...favicon.ecarts];
   writeFileSync(
     sortie,
-    JSON.stringify({ sha, shaPrecedent: avant?.sha ?? null, gabarits, ecarts, favicon }, null, 2),
+    JSON.stringify(
+      {
+        sha,
+        shaPrecedent: avant?.sha ?? null,
+        gabarits,
+        ecarts,
+        favicon,
+        poids,
+        constats,
+        enAlerte,
+        faviconConnus: [...new Set(faviconConnus)],
+      },
+      null,
+      2,
+    ),
   );
   for (const [nom, c] of Object.entries(gabarits))
     log(`${nom} : ${c.total} URL, ${c.non200} non 200, ${c.noindex} noindex`);
   log(`Contrôle : ${ecarts.length} écart(s)${avant ? "" : " (aucun relevé précédent)"}.`);
+  for (const c of constats) log(`Poids : ${c.gabarit} ${c.mesure} ${c.niveau} (${c.valeur})`);
   for (const d of favicon.ecarts) log(`Favicon : ${d}`);
   if (favicon.changee) log("Favicon : adresse changée depuis le relevé précédent.");
   if (env.CONTROLE_MISE_EN_LIGNE_ENABLED === "true" && env.REVALIDATE_SECRET) {
     // Un défaut de favicon déjà au relevé précédent a déjà alerté : pas de rappel à chaque mise en ligne.
-    const connus = new Set(avant?.favicon?.ecarts ?? []);
     const defauts = favicon.ecarts.filter((d) => !connus.has(d));
-    if (ecarts.length || defauts.length) {
+    if (ecarts.length || defauts.length || lourds.length) {
       try {
-        log(`Alerte console : HTTP ${await alerter(ecarts, defauts, sha, env, fetchImpl)}`);
+        const code = await alerter(ecarts, defauts, lourds, sha, env, fetchImpl);
+        log(`Alerte console : HTTP ${code}`);
       } catch {
         log("::warning::Alerte console non envoyée.");
       }
@@ -362,7 +474,15 @@ export async function executer({
       );
       const res = await envoyer(
         "/api/internal/controle-mise-en-ligne",
-        { sha, shaPrecedent: avant?.sha ?? null, gabarits: comptes, ecarts, favicon },
+        {
+          sha,
+          shaPrecedent: avant?.sha ?? null,
+          gabarits: comptes,
+          ecarts,
+          favicon,
+          poids,
+          constats,
+        },
         env,
         fetchImpl,
       );
@@ -371,7 +491,7 @@ export async function executer({
       log("::warning::Relevé non gardé au journal en base.");
     }
   }
-  return { gabarits, ecarts, favicon };
+  return { gabarits, ecarts, favicon, poids, constats };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

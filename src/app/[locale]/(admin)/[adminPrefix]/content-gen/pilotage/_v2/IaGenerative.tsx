@@ -1,5 +1,5 @@
 // Onglet « IA et Bing » : ce que Google (« IA générative », Search Console) et Bing (« AI Performance »)
-// disent de la présence du site dans leurs réponses d'IA. Aucune des deux n'a d'API : le fichier est
+// disent de la présence du site dans leurs réponses d'IA. Ces blocs lisent un fichier
 // déposé à la main, une fois par mois. Composants serveur, courbes SVG rendues côté serveur.
 // Rien déposé = « pas encore de dépôt » ; dépôt ancien = « périmé » ; illisible = « indisponible » :
 // jamais un zéro.
@@ -30,7 +30,7 @@ const TITRES = {
 } as const;
 const AIDE = {
   google:
-    "Rapport « IA générative » de la Search Console : exporter le fichier CSV, puis le déposer ici. Google ne fournit pas d'accès automatique.",
+    "Rapport « IA générative » de la Search Console : exporter le fichier CSV, puis le déposer ici. Simple contrôle : le relevé automatique est dans le bloc au-dessus.",
   bing: "Rapport « AI Performance » de Bing Webmaster Tools : télécharger le fichier CSV, puis le déposer ici. Les phrases de recherche éventuelles du fichier sont ignorées et jamais conservées.",
 } as const;
 
