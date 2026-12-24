@@ -22,12 +22,14 @@ const fetchMock = vi.fn();
 const redisSetMock = vi.fn();
 const redisIncrMock = vi.fn();
 const redisExpireMock = vi.fn();
+const redisDelMock = vi.fn();
 
 vi.mock("@/lib/redis", () => ({
   redis: {
     set: (...args: unknown[]) => redisSetMock(...args),
     incr: (...args: unknown[]) => redisIncrMock(...args),
     expire: (...args: unknown[]) => redisExpireMock(...args),
+    del: (...args: unknown[]) => redisDelMock(...args),
   },
 }));
 
@@ -139,6 +141,19 @@ describe("notify()", () => {
       payload: { email: "x@y.com" },
     });
     expect(result.channels.telegram).toBe("failed");
+  });
+
+  it("plafond horaire atteint : la clé anti-doublon est libérée, le rejeu n'est pas avalé", async () => {
+    redisIncrMock.mockResolvedValue(999);
+    redisDelMock.mockReset().mockResolvedValue(1);
+    const r = await notify({
+      category: "MONITORING_ALERT",
+      payload: { kind: "k", details: {} },
+      dedupKey: "cle-plafond",
+    });
+    expect(r.rateLimited).toBe(true);
+    expect(redisDelMock).toHaveBeenCalledWith("notif:dedup:MONITORING_ALERT:cle-plafond");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("force=true bypass le rate-limit", async () => {

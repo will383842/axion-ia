@@ -283,6 +283,8 @@ export async function notify(input: NotifyInput): Promise<NotifyResult> {
   if (!input.force && routing.rateLimitPerHour && routing.rateLimitPerHour > 0) {
     const allowed = await checkCategoryRateLimit(input.category, routing.rateLimitPerHour);
     if (!allowed) {
+      // Rien n'est parti : la clé posée plus haut avalerait le rejeu pendant tout son TTL.
+      if (input.dedupKey) await libererDedup(input.category, input.dedupKey);
       return { ok: true, rateLimited: true, channels: {} };
     }
   }

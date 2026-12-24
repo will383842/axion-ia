@@ -176,10 +176,10 @@ export function LieuFieldset({
                 onChange={(e) => onChange({ lieuSalle: e.target.value })}
                 disabled={disabled}
                 maxLength={120}
-                // Les documents PRÉFIXENT « Salle » (cf. `formatLieu`). Sans
-                // exemple, on saisit « Salle Vercors » et la convention imprime
-                // « Salle Salle Vercors ». Vu en recette le 2026-09-03.
-                placeholder="Ex. : Vercors, 2e étage"
+                // Les documents ajoutent « Salle » devant le nom, sauf s'il commence
+                // déjà par ce mot (cf. `formatLieu`) : « Vercors » et « Salle Vercors »
+                // s'impriment tous les deux « Salle Vercors ».
+                placeholder="Ex. : Salle Vercors, 2e étage"
                 className={inputCls}
               />
             </div>

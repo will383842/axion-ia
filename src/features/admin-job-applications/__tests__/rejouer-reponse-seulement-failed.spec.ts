@@ -41,6 +41,7 @@ vi.mock("@/server/qualiopi/formateurs-independants/etats-entree", () => ({
 }));
 
 import { rejouerReponseEchoueeAction } from "../reply-actions";
+import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 const JOUR = 24 * 3600 * 1000;
 function ligne(statut: string, extra: { bodyText?: string; ageJours?: number } = {}) {
@@ -49,6 +50,7 @@ function ligne(statut: string, extra: { bodyText?: string; ageJours?: number } =
     applicationId: "a1",
     subject: "S",
     deliveryStatus: statut,
+    retryCount: 0,
     bodyText: extra.bodyText ?? "Bonjour",
     repliedAt: new Date(Date.now() - (extra.ageJours ?? 0) * JOUR),
   };
@@ -85,9 +87,17 @@ describe("rejouerReponseEchoueeAction", () => {
     const r = await rejouerReponseEchoueeAction("r1");
     expect(r).toEqual({ ok: true, replyId: "r1" });
     expect(replyUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: "r1", deliveryStatus: "failed" } }),
+      expect.objectContaining({ where: { id: "r1", deliveryStatus: "failed", retryCount: 0 } }),
     );
     expect(enqueue).toHaveBeenCalledTimes(1);
+  });
+
+  it("le rejeu compte un essai et date la dernière tentative (jamais `failedAt: null`)", async () => {
+    replyFind.mockResolvedValue(ligne("failed"));
+    await rejouerReponseEchoueeAction("r1");
+    expect(replyUpdateMany.mock.calls[0]?.[0]).toMatchObject({
+      data: { deliveryStatus: "pending", retryCount: { increment: 1 }, failedAt: expect.any(Date) },
+    });
   });
 
   it("🔴 deux rejeux simultanés : le second ne trouve plus `failed` et ne met rien en file", async () => {
@@ -95,6 +105,16 @@ describe("rejouerReponseEchoueeAction", () => {
     replyUpdateMany.mockResolvedValue({ count: 0 });
     const r = await rejouerReponseEchoueeAction("r1");
     expect(r).toEqual({ ok: false, error: "not_retryable" });
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
+  it("🔴 rejouée et de nouveau échouée depuis la lecture : la prise ne la reprend pas", async () => {
+    replyFind.mockResolvedValue(ligne("failed"));
+    // En base, un autre rejeu a déjà avancé le compteur : la ligne est `failed`, essai 1.
+    replyUpdateMany.mockImplementation(async (a: { where: { retryCount?: number } }) => ({
+      count: a.where.retryCount === undefined || a.where.retryCount === 1 ? 1 : 0,
+    }));
+    expect(await rejouerReponseEchoueeAction("r1")).toEqual({ ok: false, error: "not_retryable" });
     expect(enqueue).not.toHaveBeenCalled();
   });
 
@@ -144,6 +164,21 @@ describe("rejouerReponseEchoueeAction — lien de complément", () => {
   it("A4 : pas de lien et 90 jours : la ligne est mise en file", async () => {
     replyFind.mockResolvedValue(ligne("failed", { ageJours: 90 }));
     expect(await rejouerReponseEchoueeAction("r1")).toEqual({ ok: true, replyId: "r1" });
+    expect(enqueue).toHaveBeenCalledTimes(1);
+  });
+
+  it("issue inconnue : refusée sans la confirmation de vérification dans ZeptoMail", async () => {
+    replyFind.mockResolvedValue({ ...ligne("failed"), errorMsg: MOTIF_ISSUE_INCONNUE });
+    expect(await rejouerReponseEchoueeAction("r1")).toEqual({
+      ok: false,
+      error: "verification_requise",
+    });
+    expect(replyUpdateMany).not.toHaveBeenCalled();
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(await rejouerReponseEchoueeAction("r1", { confirmeVerification: true })).toEqual({
+      ok: true,
+      replyId: "r1",
+    });
     expect(enqueue).toHaveBeenCalledTimes(1);
   });
 });

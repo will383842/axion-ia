@@ -175,7 +175,7 @@ function mentionsInterdites(texte: string): string[] {
   });
   for (const i of interdits) p.push(`interdit de publication : ${i.code}`);
   if (GAIN_GARANTI.test(texte)) p.push("« Aucun gain garanti » interdit");
-  if (WILLIAMS_SEUL.test(texte)) p.push("Axion-IA est une start-up avec collaborateurs");
+  if (WILLIAMS_SEUL.test(texte)) p.push("Axion-IA.com est une entreprise avec collaborateurs");
   if (MENTION_IA.test(normaliserPourControle(texte))) {
     p.push("mention « généré ou rédigé par une IA » interdite");
   }

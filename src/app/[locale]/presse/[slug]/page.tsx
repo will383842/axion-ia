@@ -382,16 +382,16 @@ export default async function PressReleaseDetailPage({ params }: Props) {
         titleTail="."
         description={
           isFr
-            ? "Visuels pour illustrer cet article, réutilisables sous licence CC BY 4.0, hors logos et images réservées."
-            : "Visuals to illustrate this article, reusable under the CC BY 4.0 license, excluding logos and reserved-rights images."
+            ? "Visuels pour illustrer cet article, réutilisables sous licence CC BY 4.0, hors logos et images réservées. Les images faites par IA n'annoncent aucune licence."
+            : "Visuals to illustrate this article, reusable under the CC BY 4.0 license, excluding logos and reserved-rights images. AI-made images carry no announced license."
         }
       >
         <PressImageBank
           labels={{
             primaryCta: isFr ? "Voir la banque d'images" : "View the image bank",
             licenseNote: isFr
-              ? "Licence CC BY 4.0, hors logos et images réservées. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
-              : "CC BY 4.0 license, excluding logos and reserved-rights images. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
+              ? "Licence CC BY 4.0, hors logos et images réservées. Les images faites par IA n'annoncent aucune licence. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
+              : "CC BY 4.0 license, excluding logos and reserved-rights images. AI-made images carry no announced license. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
             categories: [
               {
                 id: "ia-operationnelle",

@@ -53,6 +53,8 @@ export default async function DonnerAvisParLienPage({ params, searchParams }: Pr
   if (!lecture.ok) {
     const message = MESSAGES_ETAT[lecture.etat];
     const remercie = lecture.etat === "utilisee" && merci === "1";
+    // Lien à refaire : le texte propose de nous écrire, le lien suit (même règle que `CorpsEtatJeton2027`).
+    const aRefaire = lecture.etat === "invalide" || lecture.etat === "expiree";
     if (nouvelle) {
       const { CorpsEtatJeton2027 } = await import("../../../_v2027/CorpsDonner");
       return (
@@ -84,6 +86,16 @@ export default async function DonnerAvisParLienPage({ params, searchParams }: Pr
             : message.texte
         }
       >
+        {aRefaire ? (
+          // Balise simple : la page suivante se charge en entier et ne reçoit pas l'adresse à jeton.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
+          <a
+            href="/fr/contact"
+            className="bg-terracotta text-paper hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 items-center rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            Nous écrire
+          </a>
+        ) : null}
         {remercie ? <BoutonGoogleAvis lien={await lireLienGoogle()} /> : null}
       </Section>
     );
