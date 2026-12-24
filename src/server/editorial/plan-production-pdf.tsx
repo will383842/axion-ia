@@ -614,7 +614,7 @@ export function PlanProductionPdf({
   return (
     <Document
       title={contexte.titre}
-      author="Axion-IA"
+      author="Axion-IA.com"
       subject={`Plan de production — ${contexte.periode}`}
     >
       {/* ── Couverture : de quoi décider quoi produire avant de tourner les

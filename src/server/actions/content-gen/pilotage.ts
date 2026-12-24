@@ -47,6 +47,7 @@ import {
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import { lireSuiviBing, type ResumeSuiviBing } from "@/server/seo-pilotage/bing/temoin";
 import {
   lireSourcesEcran,
   type SourcesEcran,
@@ -257,6 +258,8 @@ export interface DonneesIaBing {
   readonly releveBing?: ReleveBingEcran | null;
   /** R18 : absent tant que `SOURCES_TRAFIC_ENABLED` est éteint ; `null` = illisible. */
   readonly sources?: SourcesEcran | null;
+  /** P-bing-6 : demandes à Bing face au témoin (`null` = illisible). L'interrupteur est au worker. */
+  readonly temoinBing?: ResumeSuiviBing | null;
 }
 
 /** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
@@ -337,6 +340,7 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
         }
       : {}),
     iaGoogleApi,
+    temoinBing: await lireSuiviBing(prisma),
   };
 }
 
