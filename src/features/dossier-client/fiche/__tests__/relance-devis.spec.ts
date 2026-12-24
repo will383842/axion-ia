@@ -359,7 +359,7 @@ describe("relance de devis (lot B9)", () => {
 
   it("B3 — la clé du marqueur copiée ici est celle du module à l'envoi", () => {
     // Lu en texte : importer le module du domaine ici violerait le cloisonnement.
-    const src = readFileSync("src/server/qualiopi/documents/signature/lien-a-l-envoi.ts", "utf8");
+    const src = readFileSync("src/server/qualiopi/documents/signature/cle-marqueur.ts", "utf8");
     expect(/export const CLE_MARQUEUR = "([^"]+)"/.exec(src)?.[1]).toBe(CLE_MARQUEUR_LIEN);
   });
 
