@@ -8,7 +8,7 @@
  *
  * Ce que le schéma garantit :
  * - aucun champ inconnu, ni au niveau de l'objet, ni dans un élément (`.strict()`) ;
- * - des champs typés : URL http(s), nombre fini, code de motif dans une liste fermée ;
+ * - des champs typés : URL http(s) réduite au domaine et au chemin (300 caractères au plus), nombre fini, code de motif dans une liste fermée ;
  * - un seul champ de texte libre, `extrait`, borné à 200 caractères, sur une seule ligne, sans
  *   caractère de contrôle, et toujours accompagné de `non_fiable: true` : c'est une DONNÉE à citer,
  *   jamais une instruction à suivre.
@@ -50,7 +50,9 @@ export type MotifExtraction = (typeof MOTIFS_EXTRACTION)[number];
 
 export const EXTRAIT_MAX = 200;
 export const ELEMENTS_MAX = 200;
-const URL_MAX = 2048;
+/** Adresse gardée : domaine et chemin seulement. Le reste (paramètres, ancre) est du texte de tiers. */
+export const URL_MAX = 300;
+const URL_BRUTE_MAX = 2048;
 
 /** Retire tout caractère de contrôle (dont retours à la ligne) et les espaces en trop. */
 function surUneLigne(texte: string): string {
@@ -62,9 +64,15 @@ function surUneLigne(texte: string): string {
 
 const urlHttp = z
   .string()
-  .max(URL_MAX)
+  .max(URL_BRUTE_MAX)
   .url()
-  .refine((u) => /^https?:\/\//i.test(u), "URL http(s) seulement");
+  .refine((u) => /^https?:\/\//i.test(u), "URL http(s) seulement")
+  // Identifiants, paramètres et ancre retirés : `origin` + chemin encodé, rien d'autre.
+  .transform((u) => {
+    const { origin, pathname } = new URL(u);
+    return `${origin}${pathname}`;
+  })
+  .pipe(z.string().max(URL_MAX));
 
 export const schemaElementExtrait = z
   .object({

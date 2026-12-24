@@ -921,3 +921,39 @@ export function alertesCloudflareDerive(s: DeriveCloudflareLue | null, maintenan
     },
   ];
 }
+
+/** R8 : seuls les écarts NOUVEAUX du relevé des redirections ; un écart qui dure n'alerte qu'une fois. */
+export function alertesRedirections(valeur: unknown, maintenant: Date): Alerte[] {
+  const v = valeur as {
+    releveLe?: unknown;
+    redirectionsDeclarees?: { nouveaux?: unknown };
+  } | null;
+  if (!v || typeof v !== "object" || typeof v.releveLe !== "string") return [];
+  const t = Date.parse(v.releveLe);
+  if (!Number.isFinite(t) || maintenant.getTime() - t > FRAICHEUR_RENDU_JOURS * 86_400_000) {
+    return [];
+  }
+  const n = v.redirectionsDeclarees?.nouveaux;
+  if (!Array.isArray(n)) return [];
+  const ecarts = n.filter(
+    (e): e is { source: string; motif: string } =>
+      !!e && typeof e.source === "string" && typeof e.motif === "string",
+  );
+  if (ecarts.length === 0) return [];
+  const cles = ecarts.map((e) => `${e.source}|${e.motif}`).sort();
+  // Clé stable et courte (djb2) : même liste, même clé, tant que le relevé n'est pas refait.
+  let h = 5381;
+  for (const c of cles.join("\n")) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return [
+    {
+      cle: `redirections:${h.toString(36)}`,
+      titre: "Des redirections du site ne répondent plus comme prévu",
+      quoi: `${ecarts.length} nouvel(s) écart(s), par exemple ${ecarts
+        .slice(0, 3)
+        .map((e) => `${e.source} (${e.motif})`)
+        .join(", ")}.`,
+      action: "Ouvrir la console, onglet Exploration, « Redirections en écart ».",
+      repetitionS: 14 * 24 * 3600,
+    },
+  ];
+}

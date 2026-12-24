@@ -1,6 +1,8 @@
 // Lecture d'une invitation d'avis à partir de son lien (`/avis/donner/<id>/<jeton>` et
 // `/avis/collaborateur/<id>/<jeton>`). Vérifie, dans cet ordre : forme de l'identifiant,
 // signature du jeton, existence, public visé, utilisée, révoquée, expirée.
+// Une signature fausse est toujours « invalide ». Une signature JUSTE dont l'échéance est passée n'ouvre
+// jamais le formulaire : la ligne est lue seulement pour dire l'état réel (utilisée, révoquée, expirée).
 // Aucune donnée de personne n'est écrite dans un journal.
 
 import { prisma } from "@/lib/prisma";
@@ -32,12 +34,20 @@ export type InvitationLue = Prisma.ReviewInvitationGetPayload<{ select: typeof S
 export type LectureInvitation =
   { ok: true; invitation: InvitationLue } | { ok: false; etat: EtatInvitation };
 
+/**
+ * La signature seule, sans l'échéance : même calcul et même comparaison à temps constant, à l'instant 0 où
+ * aucune échéance n'est passée. Ne donne AUCUN droit : sert à dire « expiré » plutôt qu'« invalide ».
+ */
+const signatureJuste = (id: string, jeton: string): boolean => verifierInvitation(id, jeton, 0);
+
 export async function lireInvitation(
   id: string,
   jeton: string,
   publicAttendu: PublicInvitation,
 ): Promise<LectureInvitation> {
-  if (!UUID.test(id) || !verifierInvitation(id, jeton)) return { ok: false, etat: "invalide" };
+  if (!UUID.test(id)) return { ok: false, etat: "invalide" };
+  const valable = verifierInvitation(id, jeton);
+  if (!valable && !signatureJuste(id, jeton)) return { ok: false, etat: "invalide" };
   let ligne: InvitationLue | null;
   try {
     ligne = await prisma.reviewInvitation.findUnique({
@@ -52,7 +62,7 @@ export async function lireInvitation(
   if (!ligne || ligne.publicCible !== publicAttendu) return { ok: false, etat: "invalide" };
   if (ligne.utiliseeAt) return { ok: false, etat: "utilisee" };
   if (ligne.revoqueeAt) return { ok: false, etat: "revoquee" };
-  if (ligne.expireAt.getTime() <= Date.now()) return { ok: false, etat: "expiree" };
+  if (!valable || ligne.expireAt.getTime() <= Date.now()) return { ok: false, etat: "expiree" };
   return { ok: true, invitation: ligne };
 }
 

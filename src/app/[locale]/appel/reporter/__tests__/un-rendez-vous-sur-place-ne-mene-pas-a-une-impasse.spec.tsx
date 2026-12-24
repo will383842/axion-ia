@@ -130,6 +130,10 @@ describe("la page « déplacer » d'un rendez-vous sur place", () => {
 
     const sans = renderToStaticMarkup(<ReportSurPlace lienCalendly={null} />);
     expect(sans).not.toContain("calendly.com");
+    // La phrase et le bouton disent la même chose.
+    expect(avec).toContain("Déplacer depuis notre agenda en ligne");
+    expect(avec).not.toContain("ne se déplace pas");
+    expect(sans).toContain("ne se déplace pas depuis cette page");
     expect(sans).toContain("mailto:contact@axion-ia.com");
 
     // Jamais une URL arbitraire dans le bouton.

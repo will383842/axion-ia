@@ -6,13 +6,13 @@ import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { WILLIAMS_CITATIONS } from "@/content/equipe/williams";
 import { FOUNDER } from "@/lib/brand";
 
-// Kit média (G9-10d) : « start-up française » avec ses collaborateurs, aucun prix,
+// Kit média (G9-10d) : « entreprise française » avec ses collaborateurs, aucun prix,
 // aucun résultat chiffré ou promis. Les faits viennent de `content/equipe/williams.ts`.
 function pressReleaseLaunchBody(loc: "fr" | "en"): string {
   if (loc === "fr") {
-    return `Axion-IA.com, start-up française d'intelligence artificielle appliquée à l'entreprise, annonce le lancement de sa plateforme axion-ia.com. Le site présente ce que ses collaborateurs proposent aux dirigeants : des formations, du coaching individuel, des audits IA, la mise en place de solutions sur les outils de l'entreprise et des sites web. La démarche avance pas à pas, sur les dossiers de l'entreprise, et le dirigeant décide à chaque étape. Les données sont hébergées dans l'Union européenne.`;
+    return `Axion-IA.com, entreprise française d'intelligence artificielle appliquée à l'entreprise, annonce le lancement de sa plateforme axion-ia.com. Le site présente ce que ses collaborateurs proposent aux dirigeants : des formations, du coaching individuel, des audits IA, la mise en place de solutions sur les outils de l'entreprise et des sites web. La démarche avance pas à pas, sur les dossiers de l'entreprise, et le dirigeant décide à chaque étape. Les données sont hébergées dans l'Union européenne.`;
   }
-  return `Axion-IA.com, a French start-up working on artificial intelligence applied to business, announces the launch of its platform axion-ia.com. The site presents what its people offer to business leaders: training, individual coaching, AI audits, solutions set up on the company's own tools and websites. The approach moves step by step, on real files, and the business leader decides at every stage. Data is hosted in the European Union.`;
+  return `Axion-IA.com, a French company working on artificial intelligence applied to business, announces the launch of its platform axion-ia.com. The site presents what its people offer to business leaders: training, individual coaching, AI audits, solutions set up on the company's own tools and websites. The approach moves step by step, on real files, and the business leader decides at every stage. Data is hosted in the European Union.`;
 }
 
 export type PressReleaseTag = "launch" | "partnership" | "study" | "product" | "milestone";
@@ -115,16 +115,16 @@ export const PRESS_PITCH: { fr: PressPitchLocale; en: PressPitchLocale } = {
   fr: {
     eyebrow: "Pitch presse",
     short:
-      "Axion-IA.com (AXION IA SAS) est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur les dossiers de l'entreprise, puis installent ce que le dirigeant décide de garder, partout en France.",
+      "Axion-IA.com (AXION IA SAS) est une entreprise française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur les dossiers de l'entreprise, puis installent ce que le dirigeant décide de garder, partout en France.",
     boilerplate:
-      "Axion-IA.com (AXION IA SAS) est une start-up française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
+      "Axion-IA.com (AXION IA SAS) est une entreprise française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
   },
   en: {
     eyebrow: "Press pitch",
     short:
-      "Axion-IA.com (AXION IA SAS) is a French start-up that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people cost out each task, try on a small scale with real files, then install what the business leader decides to keep, anywhere in France.",
+      "Axion-IA.com (AXION IA SAS) is a French company that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people cost out each task, try on a small scale with real files, then install what the business leader decides to keep, anywhere in France.",
     boilerplate:
-      "Axion-IA.com (AXION IA SAS) is a French start-up working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: cost, try, decide. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
+      "Axion-IA.com (AXION IA SAS) is a French company working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: cost, try, decide. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
   },
 };
 
@@ -368,12 +368,12 @@ export const PRESS_RELEASES: ReadonlyArray<PressRelease> = [
     tag: "launch",
     fr: {
       title: "Axion-IA.com lance sa plateforme axion-ia.com",
-      dek: "La start-up française ouvre axion-ia.com, un point d'entrée pour les dirigeants qui veulent mettre l'IA en place dans leur entreprise.",
+      dek: "L’entreprise française ouvre axion-ia.com, un point d'entrée pour les dirigeants qui veulent mettre l'IA en place dans leur entreprise.",
       body: pressReleaseLaunchBody("fr"),
     },
     en: {
       title: "Axion-IA.com launches its platform axion-ia.com",
-      dek: "The French start-up opens axion-ia.com, an entry point for business leaders who want to put AI to work in their company.",
+      dek: "The French company opens axion-ia.com, an entry point for business leaders who want to put AI to work in their company.",
       body: pressReleaseLaunchBody("en"),
     },
   },
@@ -439,13 +439,13 @@ export const PRESS_SPOKESPERSONS: ReadonlyArray<PressSpokesperson> = [
       // promet plus que Williams intervient lui-même sur chaque mission.
       role: FOUNDER.roleLineFr,
       // Biographie courte du kit média.
-      bio: "Williams Jullin est le fondateur et dirigeant d'Axion-IA.com, start-up française. Après plus de trente ans de direction d'entreprises, il se consacre à l'intelligence artificielle appliquée à l'entreprise.",
+      bio: "Williams Jullin est le fondateur et dirigeant d'Axion-IA.com, entreprise française. Après plus de trente ans de direction d'entreprises, il se consacre à l'intelligence artificielle appliquée à l'entreprise.",
       quote: CITATION_PRINCIPALE,
     },
     en: {
       name: FOUNDER.fullName,
       role: FOUNDER.roleLineEn,
-      bio: "Williams Jullin is the founder and CEO of Axion-IA.com, a French start-up. After more than thirty years running companies, he has focused on artificial intelligence applied to business.",
+      bio: "Williams Jullin is the founder and CEO of Axion-IA.com, a French company. After more than thirty years running companies, he has focused on artificial intelligence applied to business.",
       // EN = miroir FR (locale EN désactivée, aucun travail de traduction — Will).
       quote: CITATION_PRINCIPALE,
     },
@@ -460,7 +460,7 @@ export const PRESS_SPOKESPERSONS: ReadonlyArray<PressSpokesperson> = [
 export const PRESS_KIT_MEDIA = {
   titres: ["Expert IA", "Architecte IA", "Spécialiste de l'IA appliquée à l'entreprise"],
   biographieLongue: [
-    "Williams Jullin est le fondateur et dirigeant d'Axion-IA.com, start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place dans leur entreprise.",
+    "Williams Jullin est le fondateur et dirigeant d'Axion-IA.com, entreprise française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place dans leur entreprise.",
     "Il dirige des entreprises depuis plus de trente ans. Il a dirigé plusieurs entités et de grandes équipes, en France et à l'international. Il connaît de l'intérieur les contraintes d'un dirigeant : la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer.",
     "Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
     "Il a fondé Axion-IA.com pour donner aux TPE et PME ce qu'il aurait voulu avoir comme dirigeant : des collaborateurs qui disent où l'IA est utile, puis s'occupent de la mettre en place. La méthode tient en trois temps : Chiffrer, Essayer, Trancher.",
@@ -470,7 +470,7 @@ export const PRESS_KIT_MEDIA = {
     {
       titre: "Axion-IA.com en une phrase",
       texte:
-        "Axion-IA.com est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà.",
+        "Axion-IA.com est une entreprise française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà.",
     },
     { titre: "Présentation complète", texte: PRESS_PITCH.fr.boilerplate },
   ],

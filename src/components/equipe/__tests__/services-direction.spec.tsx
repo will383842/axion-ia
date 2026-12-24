@@ -93,7 +93,7 @@ describe("ServicesEtDirection (GAB-6)", () => {
     expect(img?.getAttribute("loading")).toBe("lazy");
     // Maquettes : le titre, une phrase, trois liens (le rôle détaillé et les blocs de parcours n'y sont plus).
     expect(carte?.querySelector("p")?.textContent).toBe(
-      `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. Start-up française, elle aide les entreprises à gagner en rentabilité avec l'IA : la Journée IA, puis l'intégration de l'IA dans leurs outils.`,
+      `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. Entreprise française, elle aide les entreprises à gagner en rentabilité avec l'IA : la Journée IA, puis l'intégration de l'IA dans leurs outils.`,
     );
     expect(carte?.querySelector("ul")).toBeNull();
     expect(motsInterdits(carte?.querySelector("p")?.textContent ?? "", "public")).toEqual([]);

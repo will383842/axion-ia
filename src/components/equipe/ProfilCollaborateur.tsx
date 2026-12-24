@@ -53,7 +53,7 @@ const SILHOUETTES: Readonly<Record<string, 1 | 2 | 3>> = {
 /** L'unique pastille sous « X en bref » (maquette v4) : texte commun, valable pour toute fiche v2. */
 const PREUVES_COLLABORATEUR = [
   {
-    libelle: "Axion-IA.com, start-up française dirigée par Williams Jullin",
+    libelle: "Axion-IA.com, entreprise française dirigée par Williams Jullin",
     icone: "personne",
     sprite: "i-usr",
     href: "#qui-dirige-titre",
