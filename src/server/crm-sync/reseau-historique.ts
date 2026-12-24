@@ -32,6 +32,7 @@ import { prisma } from "@/lib/prisma";
 import { alertCrmSync } from "./alerts";
 import {
   EVENEMENT_HISTORIQUE,
+  MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE,
   dateHistoriqueDepuis,
   isCrmSyncReseauHistoriqueEnabled,
 } from "./config";
@@ -138,17 +139,18 @@ export function etatsDe(p: PresentationHistorique): EtatAtteint[] {
   }
   if (e?.etendueAt) ajouter("etendue", "etendue", e.etendueAt);
   if (p.statut !== "terminee") return etats;
+  // Le CRM trie par date : une fin datée avant un état atteint laisserait la période ouverte.
+  const finir = (etape: Etape, fin: Date | null) =>
+    ajouter(etape, "echue", fin && etats.reduce((t, x) => (x.le > t ? x.le : t), fin));
   if (p.confirmeeAt) {
     const fin = p.protegeeJusquAt ?? r?.reserveeJusquAt ?? null;
-    // Jamais avant la validation envoyée.
-    const validee = etats.find((x) => x.etape === "validee")?.le;
-    ajouter("echue-protection", "echue", fin && validee && validee > fin ? validee : fin);
+    finir("echue-protection", fin);
   } else if (!p.forcee && r && !r.valideeAt && r.reserveeJusquAt >= p.recueAt) {
     let fin = r.reserveeJusquAt;
     // Retenue au-delà de son terme : elle finit à l'échéance constatée, sinon à la résiliation.
     if (r.retenue && r.echueAt) fin = r.echueAt;
     else if (r.retenue && p.resilieAt && p.resilieAt > fin) fin = p.resilieAt;
-    ajouter("echue-reservation", "echue", fin);
+    finir("echue-reservation", fin);
   }
   return etats;
 }
@@ -365,8 +367,17 @@ export async function balayerHistoriqueReseau(maintenant: Date): Promise<BilanHi
       await alertCrmSync({ kind: "reseau_canal", nature: "historique_date", detail: bilan.arret });
       return bilan;
     }
+    // Un historique retenu pour dossier illisible n'arrête pas la mise en file des autres.
+    // OR explicite : un NOT sur `lastError` nullable écarterait les lignes neuves.
     const attente = await prisma.crmSyncOutbox.count({
-      where: { status: { in: ["pending", "failed"] } },
+      where: {
+        status: { in: ["pending", "failed"] },
+        OR: [
+          { eventType: { not: EVENEMENT_HISTORIQUE } },
+          { lastError: null },
+          { lastError: { not: MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE } },
+        ],
+      },
     });
     const places = Math.min(PLAFOND_HISTORIQUE, FILE_MAX_HISTORIQUE - attente);
 

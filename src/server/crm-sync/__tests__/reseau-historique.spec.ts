@@ -23,7 +23,9 @@ const h = vi.hoisted(() => {
   function vrai(valeur: unknown, filtre: unknown): boolean {
     if (filtre === null || typeof filtre !== "object") return valeur === filtre;
     const f = filtre as Record<string, unknown>;
-    if ("not" in f) return (valeur ?? null) !== f["not"];
+    // Comme en SQL : « différent de x » écarte les valeurs nulles.
+    if ("not" in f)
+      return f["not"] === null ? valeur != null : valeur != null && valeur !== f["not"];
     if ("in" in f) return (f["in"] as unknown[]).includes(valeur);
     if ("gte" in f) return valeur != null && (valeur as Date) >= (f["gte"] as Date);
     if ("lt" in f) return valeur != null && (valeur as Date) < (f["lt"] as Date);
@@ -122,6 +124,7 @@ vi.mock("../reseau-apporteur", () => ({
 }));
 
 import { purgerOutboxCrm } from "@/server/newsletter/retention";
+import { MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE } from "../config";
 import { emitOutboxRow } from "../emit";
 import { eventIdDeterministe } from "../event-id";
 import {
@@ -245,6 +248,53 @@ describe("etatsDe", () => {
       protegeeJusquAt: d("2027-01-20T10:00:00+01:00"),
     }).at(-1)!;
     expect(fin).toMatchObject({ etape: "echue-protection", le: confirmee });
+  });
+
+  describe("une fin n'est jamais datée avant un état déjà atteint", () => {
+    const APRES = d("2027-04-10T10:00:00+02:00");
+    const etendu = (etendueAt: Date) => ({
+      siret: "10000000000017",
+      entreprise: true,
+      etendueAt,
+    });
+    const confirmee = d("2027-02-01T10:00:00+01:00");
+
+    it.each([
+      ["echue-reservation", {}],
+      ["echue-protection", { confirmeeAt: confirmee }],
+    ])("%s : extension après le terme, fin à l'instant de l'extension, sans SIRET", (etape, p) => {
+      const fin = etatsDe({
+        ...base,
+        ...p,
+        statut: "terminee",
+        etablissement: etendu(APRES),
+      }).at(-1)!;
+      expect(fin).toEqual({ etape, etat: "echue", le: APRES });
+    });
+
+    it("affectation forcée après la fin : fin à sa date", () => {
+      const etats = etatsDe({
+        ...base,
+        forcee: true,
+        statut: "terminee",
+        recueAt: APRES,
+        confirmeeAt: APRES,
+        protegeeJusquAt: TERME,
+      });
+      expect(etats.map((e) => [e.etape, e.le])).toEqual([
+        ["forcee", APRES],
+        ["echue-protection", APRES],
+      ]);
+    });
+
+    it("extension avant le terme : date de fin inchangée", () => {
+      const fin = etatsDe({
+        ...base,
+        statut: "terminee",
+        etablissement: etendu(d("2027-02-15T10:00:00+01:00")),
+      }).at(-1)!;
+      expect(fin).toEqual({ etape: "echue-reservation", etat: "echue", le: TERME });
+    });
   });
 
   it("extension : sans SIRET ; le SIRET reste sur ce qui la précède", () => {
@@ -458,6 +508,19 @@ describe("balayerHistoriqueReseau", () => {
       await balayerHistoriqueReseau(MAINTENANT);
       expect(envoiDe("declaree")).toBeDefined();
       expect(envoiDe("reservee")).toBeDefined();
+    });
+
+    it("terminée non confirmée : rien, puis début et fin ensemble, sans constat", async () => {
+      presentation({ statut: "terminee", contactEnvoyeAt: avant(59) });
+      h.etat.reservations.push(reservation());
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox).toEqual([]);
+      await balayerHistoriqueReseau(new Date(MAINTENANT.getTime() + 60 * 60_000));
+      expect(h.etat.outbox.map((o) => o["eventId"])).toEqual(
+        (["declaree", "reservee", "echue-reservation"] as const).map((e) =>
+          eventIdHistorique(ID, e),
+        ),
+      );
     });
 
     it("confirmée avec contact récent : les états partent", async () => {
@@ -746,6 +809,36 @@ describe("balayerHistoriqueReseau", () => {
     expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
   });
 
+  describe("attente de la file", () => {
+    const remplir = (ligne: Record<string, unknown>) => {
+      for (let i = 0; i < 40; i++)
+        h.etat.outbox.push({ id: `f${i}`, eventId: `f${i}`, status: "failed", ...ligne });
+      presentation();
+    };
+
+    it("40 lignes d'historique retenues pour dossier illisible ne comptent pas", async () => {
+      remplir({
+        eventType: "reseau_attribution_historique",
+        lastError: MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE,
+      });
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(2);
+    });
+
+    it.each([
+      ["historique neuf", { eventType: "reseau_attribution_historique", lastError: null }],
+      ["historique, autre motif", { eventType: "reseau_attribution_historique", lastError: "x" }],
+      ["autre type, neuf", { eventType: "autre", lastError: null }],
+      ["autre type, même motif", { eventType: "autre", lastError: "MOTIF" }],
+    ])("%s : compte toujours", async (_n, ligne) => {
+      remplir({
+        ...ligne,
+        lastError:
+          ligne.lastError === "MOTIF" ? MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE : ligne.lastError,
+      });
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+    });
+  });
+
   it.each(["P2021", "P1001"])("panne %s : ne lève pas", async (code) => {
     h.etat.panne = Object.assign(new Error("x"), { code });
     expect((await balayerHistoriqueReseau(MAINTENANT)).arret).not.toBeNull();
@@ -815,7 +908,12 @@ describe("envoi d'une ligne d'historique", () => {
     h.etat.panneEssai = true;
     expect((await emitOutboxRow(ligne["id"] as string)).status).toBe("skipped");
     expect(appel).not.toHaveBeenCalled();
-    expect(ligne).toMatchObject({ status: "failed", attempts: 0 });
+    expect(ligne).toMatchObject({
+      status: "failed",
+      attempts: 0,
+      lastError: "caractère d'essai illisible",
+    });
+    expect(h.alerte).not.toHaveBeenCalled();
   });
 
   it("dossier illisible : reportée sans essai consommé, puis envoyée une fois lisible", async () => {
@@ -828,7 +926,12 @@ describe("envoi d'une ligne d'historique", () => {
     expect(ligne).toMatchObject({
       status: "failed",
       attempts: 0,
-      lastError: "caractère d'essai illisible",
+      lastError: MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE,
+    });
+    expect(h.alerte).toHaveBeenCalledWith({
+      kind: "reseau_canal",
+      nature: "historique_illisible",
+      detail: "dossier_illisible",
     });
     h.etat.illisibles.clear();
     expect((await emitOutboxRow(ligne["id"] as string)).status).toBe("sent");
