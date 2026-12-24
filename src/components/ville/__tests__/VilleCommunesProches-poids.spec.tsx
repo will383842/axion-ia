@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/i18n/navigation", () => ({
+  // `LienSimple` (lien serveur) calcule son adresse avec `getPathname`.
+  getPathname: ({ href }: { href: string }) => href,
   Link: ({ href, children, ...reste }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...reste}>
       {children}
