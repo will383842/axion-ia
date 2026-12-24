@@ -41,6 +41,7 @@ import type {
   ServiceSector,
 } from "../../../../../../../../prisma/generated/client";
 import { perimetreCampagneAvecVillesLabelFr } from "@/server/content-gen/shared/campaign-labels";
+import { montantUsd } from "@/lib/montant-usd";
 
 const STATUS_LABELS_FR: Record<string, string> = {
   draft: "Brouillon",
@@ -231,7 +232,7 @@ export async function CoverageListV2({
     {
       key: "cost",
       header: "Coût est.",
-      cell: (r) => (r.estimatedCostUsd ? `$${Number(r.estimatedCostUsd).toFixed(2)}` : "—"),
+      cell: (r) => (r.estimatedCostUsd ? montantUsd(Number(r.estimatedCostUsd)) : "—"),
     },
     {
       key: "createdAt",

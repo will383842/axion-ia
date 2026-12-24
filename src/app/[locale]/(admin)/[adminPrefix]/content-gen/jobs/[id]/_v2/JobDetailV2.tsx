@@ -31,6 +31,7 @@ import {
   jobStatusLabelFr,
   searchIntentLabelFr,
 } from "@/server/content-gen/shared/admin-labels";
+import { montantUsd } from "@/lib/montant-usd";
 
 // Heure seule (Europe/Paris) avec secondes — la table des logs horodate des
 // étapes d'un même job, la date complète serait répétée sur chaque ligne.
@@ -284,7 +285,7 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
             {job.tokensOutput ?? 0} en sortie
           </li>
           <li>
-            <strong>Coût :</strong> {job.costUsd ? `$${Number(job.costUsd).toFixed(4)}` : "—"}
+            <strong>Coût :</strong> {job.costUsd ? montantUsd(Number(job.costUsd), 4) : "—"}
           </li>
         </ul>
       </AdminCard>
