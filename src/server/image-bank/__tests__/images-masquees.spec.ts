@@ -216,7 +216,7 @@ describe("images-fr.xml", () => {
   });
 });
 
-describe("G9-11 : 26 images ajoutées encore masquées (BILAN-235, §4.1)", () => {
+describe("G9-11 : images ajoutées encore masquées (BILAN-235, §4.1)", () => {
   const AJOUTEES = [
     "axion-ia-audit-ia-votre-avance-concurrents-benchmark-carre",
     "axion-ia-cas-concret-classement-automatique-documents-carre",
@@ -226,23 +226,7 @@ describe("G9-11 : 26 images ajoutées encore masquées (BILAN-235, §4.1)", () =
     "axion-ia-formation-ia-benefices-premier-jour-formateur-photo-carre",
     "axion-ia-graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz",
     "axion-ia-graphique-ia-imperatif-performance-fosse-concurrentiel-dataviz",
-    "axion-ia-hero-ville-lille-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-lyon-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-marseille-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-montpellier-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-nantes-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-nice-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-paris-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-reims-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-rennes-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-romans-sur-isere-consultant-ia-pme",
-    "axion-ia-hero-ville-saint-etienne-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-saint-marcellin-consultant-ia-pme",
-    "axion-ia-hero-ville-strasbourg-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-toulon-consultant-ia-formation-pme",
-    "axion-ia-hero-ville-villeurbanne-consultant-ia-formation-pme",
     "axion-ia-marches-publics-score-opportunites-dossier-prepare-ia-banniere",
-    "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
     "axion-ia-photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans",
   ];
   const EXCLUES = [
@@ -256,9 +240,18 @@ describe("G9-11 : 26 images ajoutées encore masquées (BILAN-235, §4.1)", () =
     "axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere",
   ];
 
-  it("26 slugs distincts, tous masqués, aucun motif hors liste", () => {
-    expect(new Set(AJOUTEES).size).toBe(26);
+  it("10 slugs distincts, tous masqués, aucun motif hors liste", () => {
+    expect(new Set(AJOUTEES).size).toBe(10);
     for (const s of AJOUTEES) expect(imageEstMasquee(s), s).toBe(true);
+  });
+
+  it("les deux bannières au visuel redevenu entier sont visibles", () => {
+    for (const s of [
+      "axion-ia-catalogue-services-ia-b2b-consulting-formation-france-banniere",
+      "axion-ia-methode-intervention-sur-mesure-objectifs-mesurables-banniere",
+    ]) {
+      expect(imageEstMasquee(s), s).toBe(false);
+    }
   });
 
   it("les cas douteux, modérés et « chiffres seuls » ne sont pas masqués", () => {
@@ -343,5 +336,43 @@ describe("remise en ligne du 22/12/2026 : 20 des 23 images (3 recachées le 23/1
 
   it("les lignes sorties de l'inventaire hors charte ne sont plus masquées", () => {
     for (const slug of CSV_REMISES) expect(imageEstMasquee(slug), slug).toBe(false);
+  });
+});
+
+describe("18 villes remises en ligne : leur nouveau visuel ne porte plus « 100 % gagnant »", () => {
+  const VILLES = [
+    "bordeaux",
+    "cannes",
+    "le-havre",
+    "lille",
+    "lyon",
+    "marseille",
+    "montpellier",
+    "nantes",
+    "nice",
+    "paris",
+    "reims",
+    "rennes",
+    "romans-sur-isere",
+    "saint-etienne",
+    "saint-marcellin",
+    "strasbourg",
+    "toulon",
+    "villeurbanne",
+  ].map((v) =>
+    ["romans-sur-isere", "saint-marcellin"].includes(v)
+      ? `axion-ia-hero-ville-${v}-consultant-ia-pme`
+      : `axion-ia-hero-ville-${v}-consultant-ia-formation-pme`,
+  );
+
+  it("18 slugs du dépôt, aucun masqué, tous indexables", () => {
+    expect(new Set(VILLES).size).toBe(18);
+    for (const slug of VILLES) {
+      expect(existsSync(path.join("public/images", `${slug}.webp`)), slug).toBe(true);
+      expect(imageEstMasquee(slug), slug).toBe(false);
+      expect(isGalleryPageIndexable("fr", { slug, description: LONG }, HORS_VILLE), slug).toBe(
+        true,
+      );
+    }
   });
 });

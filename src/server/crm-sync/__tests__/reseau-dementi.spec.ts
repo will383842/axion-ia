@@ -326,18 +326,52 @@ describe("l'envoi", () => {
     expect(entetes(2)["Idempotency-Key"]).toBe(entetes(0)["Idempotency-Key"]);
   });
 
-  it("declaration_inconnue plus de 14 jours après emis_le : figé sans envoi, alerte", async () => {
+  it("declaration_inconnue plus de 14 jours après emis_le : figé sur la réponse, pas avant", async () => {
     cas(1);
     fetchMock.mockImplementation(async () => inconnue());
     await passage();
     await passage(14 * JOUR);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     h.alerte.mockClear();
-    expect(await passage(14 * JOUR + 1)).toMatchObject({ expires: 1, envoyes: 0 });
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // Passé le délai, l'attente de 24 h vaut toujours : ni envoi, ni figement.
+    expect(await passage(14 * JOUR + 1)).toMatchObject({ expires: 0, envoyes: 0 });
+    expect(ligne()["refuseLe"]).toBeNull();
+    expect(await passage(15 * JOUR)).toMatchObject({ expires: 1, envoyes: 1 });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(ligne()).toMatchObject({ resultat: "delai_depasse" });
     expect(ligne()["refuseLe"]).toBeInstanceOf(Date);
     expect(natures()).toEqual(["dementi_delai"]);
+  });
+
+  it.each([
+    ["2xx : acquitté", () => ok(), { acquittes: 1, expires: 0 }, "acquitte"],
+    ["encore inconnu : figé", inconnue, { acquittes: 0, expires: 1 }, "delai_depasse"],
+  ])(
+    "essayé une fois, inconnu, éteint plus de 14 jours : un nouvel essai part ; %s, sans boucle",
+    async (_nom, reponse, bilan, resultat) => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => inconnue());
+      await passage();
+      vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "false");
+      await passage(10 * JOUR);
+      vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "true");
+      fetchMock.mockImplementation(async () => reponse());
+      expect(await passage(30 * JOUR)).toMatchObject({ envoyes: 1, ...bilan });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(corpsBrut(1)).toBe(corpsBrut(0));
+      expect(ligne()).toMatchObject({ resultat, essais: 2 });
+      await passage(31 * JOUR);
+      await passage(60 * JOUR);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("jamais essayé, envoi resté éteint plus de 14 jours : il part", async () => {
+    cas(1);
+    vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "false");
+    await passage();
+    vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "true");
+    expect(await passage(30 * JOUR)).toMatchObject({ acquittes: 1, expires: 0 });
   });
 
   it("declaration_inconnue reçue après les 14 jours : figé aussitôt", async () => {
@@ -356,6 +390,52 @@ describe("l'envoi", () => {
     expect(natures()).toEqual(["dementi_inattendu"]);
   });
 });
+
+describe.each(["declaration_inconnue", "apporteur_inconnu", "apporteur_inactif"])(
+  "422 « %s » : attente",
+  (code) => {
+    const refus = () => json(422, { erreur: code });
+
+    it("même corps et même clé après 24 h, puis acquitté", async () => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => refus());
+      expect(await passage()).toMatchObject({ enAttente: 1, figes: 0, arret: null });
+      expect(ligne()).toMatchObject({ dernierCode: code, refuseLe: null });
+      expect(natures()).toEqual([]);
+      await passage(JOUR - MINUTE);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect((await passage(JOUR)).acquittes).toBe(1);
+      expect(corpsBrut(1)).toBe(corpsBrut(0));
+      expect(entetes(1)["Idempotency-Key"]).toBe(entetes(0)["Idempotency-Key"]);
+    });
+
+    it("un arrêt du canal garde le code et l'attente", async () => {
+      cas(1);
+      fetchMock.mockImplementationOnce(async () => refus());
+      await passage();
+      fetchMock.mockImplementationOnce(async () => statut(503));
+      expect((await passage(JOUR)).arret).toBe("503");
+      expect(ligne()).toMatchObject({ dernierCode: code, refuseLe: null });
+      await passage(JOUR + HEURE);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("plus de 14 jours après emis_le : figé, alerté avec un libellé vrai", async () => {
+      cas(1);
+      fetchMock.mockImplementation(async () => refus());
+      await passage();
+      expect(await passage(15 * JOUR)).toMatchObject({ expires: 1, envoyes: 1 });
+      expect(ligne()).toMatchObject({ dernierCode: code, resultat: "delai_depasse" });
+      expect(ligne()["refuseLe"]).toBeInstanceOf(Date);
+      expect(h.alerte).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          nature: "dementi_delai",
+          detail: "démentis figés (toujours refusés après 14 jours) : 1",
+        }),
+      );
+    });
+  },
+);
 
 describe("attente avant un nouvel essai", () => {
   it("503 sur une ligne inconnue : le code et l'attente sont gardés, l'alerte porte le 503", async () => {

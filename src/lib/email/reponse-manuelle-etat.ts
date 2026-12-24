@@ -34,3 +34,6 @@ export const cleMarqueurEnvoiReponse = (g: GabaritReponse, id: string): string =
 export function estIssueInconnue(errorMsg: string | null | undefined): boolean {
   return (errorMsg ?? "").startsWith(PREFIXE_ISSUE_INCONNUE);
 }
+
+/** `cibleType` de l'alerte récapitulative des réponses interrompues (liste dans ses métadonnées). */
+export const CIBLE_LOT_REPONSES = "ReponsesEcritesLot";

@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import {
+  estSansLicenceAnnoncee,
   estSousLicenceLibre,
   libelleDroitsReserves,
   licenceAffichee,
@@ -44,15 +45,19 @@ export function codeIntegration({
   alt,
   image,
 }: Omit<EmbedCodeButtonProps, "label">): string {
+  const affichee = licenceAffichee(image);
+  // Image faite par IA : le crédit seul, sans licence.
   const licence = estSousLicenceLibre(image)
-    ? "CC BY 4.0"
-    : libelleDroitsReserves(licenceAffichee(image), "fr");
+    ? " — CC BY 4.0"
+    : estSansLicenceAnnoncee({ licenseType: affichee })
+      ? ""
+      : ` — ${libelleDroitsReserves(affichee, "fr")}`;
   return [
     `<a href="${pageUrl}" rel="noopener">`,
     `<img src="${imageUrl}" alt="${escapeHtmlAttr(alt)}" loading="lazy" />`,
     `</a>`,
     `<br>`,
-    `<small>Image: <a href="${pageUrl}">Axion-IA.com</a> — ${licence}</small>`,
+    `<small>Image: <a href="${pageUrl}">Axion-IA.com</a>${licence}</small>`,
   ].join("");
 }
 

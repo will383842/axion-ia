@@ -11,6 +11,8 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PrismaClient } from "../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
 import { listerRedirectionsServies } from "@/server/seo-redirections/liste";
+import { lireDisjoncteur } from "@/server/seo-pilotage/equipe/disjoncteur";
+import { tacheRegistreRecettes } from "@/server/seo-pilotage/registre-recettes/tache";
 import { tacheMesureEffets } from "@/server/seo-pilotage/actions/mesure-tache";
 import {
   annulerRedirection,
@@ -181,6 +183,61 @@ describe.skipIf(!URL_BASE)("fusion d'article (Postgres)", () => {
       recette: "fusion_article",
       indicateur: "clics",
     });
+  });
+
+  it("registre des recettes : une ligne par page malgré deux passages, fermée par la fusion, comptée une fois", async () => {
+    const entree = {
+      cause: "absente_du_plan",
+      pages: [SOURCE, CIBLE],
+      pr: 5001,
+      misEnLigneLe: "2026-12-01",
+    };
+    const passer = (registre: unknown = [entree]) =>
+      tacheRegistreRecettes({
+        prisma: db,
+        registre,
+        env: { SEO_REGISTRE_RECETTES_ENABLED: "true" },
+        maintenant: () => T,
+      });
+    const lignes = () =>
+      db.seoModification.findMany({
+        where: { cibleType: "page_corrigee", url: { in: [SOURCE, CIBLE] } },
+        orderBy: { url: "asc" },
+      });
+    await Promise.all([passer(), passer(), passer()]);
+    expect(await lignes()).toHaveLength(2);
+
+    await fusionner();
+    const apres = new Map((await lignes()).map((l) => [l.url, l]));
+    expect(apres.get(SOURCE)).toMatchObject({
+      verdict: "non_concluant",
+      mesureApres: { final: true, fermee: "fusion" },
+    });
+    expect(apres.get(CIBLE)).toMatchObject({ verdict: null, mesureApres: null });
+    // Une autre cause sur la page partie en 301 : pas de mesure neuve.
+    expect(
+      await passer([{ ...entree, pages: [SOURCE], cause: "page_orpheline", pr: 5002 }]),
+    ).toMatchObject({ creees: 0, enMesure: 1 });
+
+    const disjoncte = async () => {
+      const r = await lireDisjoncteur({
+        prisma: db,
+        maintenant: T,
+        plafonds: null,
+        env: {},
+        alerter: async () => {},
+      });
+      await db.contentGenConfig.deleteMany({ where: { key: "seo_equipe_disjoncteur" } });
+      return r;
+    };
+    const perte = {
+      mesureApres: { final: true, verdict: "degradation_confirmee", mesureeLe: T.toISOString() },
+    };
+    const ou = { cibleType: "page_corrigee", url: { in: [SOURCE, CIBLE] } };
+    await db.seoModification.updateMany({ where: ou, data: perte });
+    expect(await disjoncte()).toEqual({ declenche: false });
+    await db.seoModification.updateMany({ where: { ...ou, url: CIBLE }, data: { prNumero: 5002 } });
+    expect(await disjoncte()).toEqual({ declenche: true, raison: "nuisibles" });
   });
 
   it("mesure du worker à la seconde de la fusion : la fermeture n'est jamais écrasée", async () => {

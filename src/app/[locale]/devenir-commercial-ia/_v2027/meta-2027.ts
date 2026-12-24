@@ -6,6 +6,7 @@
 import type { Metadata } from "next";
 
 import { buildCommercialKeywords } from "@/content/recrutement/commercial-offer";
+import { TUNNEL_FACEBOOK_META } from "@/content/recrutement/tunnel-facebook";
 import { buildProductMetadata } from "@/lib/seo";
 
 import { ANNEXES, type Annexe } from "./annexes-2027";
@@ -26,24 +27,26 @@ export async function metaLandingApporteurs2027(financementAffichable: boolean):
 }
 
 /**
- * Métadonnées d'une page annexe (`annexes-2027.ts`) : titre et description de la maquette, `noindex, follow` comme
- * l'ancienne page (la page principale garde seule le référencement). La page « indépendant » garde sa canonique vers
- * elle-même ; la page Facebook n'en posait pas et n'en pose toujours pas. Aucun mot-clé (pages non indexées).
+ * Métadonnées d'une page annexe (`annexes-2027.ts`), canonique vers elle-même.
+ *  - `facebook` (`/apporteur-affaires`) : visible des moteurs de recherche, décision du dirigeant du 24/12/2026.
+ *    Son titre et sa description restent ceux de l'ancienne page (`TUNNEL_FACEBOOK_META`), DISTINCTS de ceux de
+ *    `/devenir-commercial-ia` : deux pages indexables ne portent jamais le même titre ni la même description.
+ *  - `independant` : titre de la maquette, reste en `noindex, follow` (copie de la page principale).
  */
 export async function metaAnnexeApporteurs2027(annexe: Annexe): Promise<Metadata> {
-  const propres: Metadata = {
-    title: { absolute: TITRE_META },
-    description: DESCRIPTION_META,
-    robots: { index: false, follow: true },
-  };
-  if (annexe === "facebook") return propres;
+  const { title, description } =
+    annexe === "facebook"
+      ? TUNNEL_FACEBOOK_META
+      : { title: TITRE_META, description: DESCRIPTION_META };
   return {
     ...(await buildProductMetadata({
       locale: "fr",
       path: ANNEXES[annexe].chemin,
-      title: TITRE_META,
-      description: DESCRIPTION_META,
+      title,
+      description,
     })),
-    ...propres,
+    title: { absolute: title },
+    description,
+    ...(annexe === "independant" ? { robots: { index: false, follow: true } } : {}),
   };
 }

@@ -13,7 +13,7 @@ export const CARTE_PARTAGE = { largeur: 1200, hauteur: 630 } as const;
 const PERTE_TOLEREE = 0.02;
 
 /** À augmenter à chaque changement de rendu : les adresses changent, donc les caches aussi. */
-const RENDU = "1";
+const RENDU = "2";
 
 /** Vrai si les réseaux couperaient cette image. Taille inconnue : vrai, la carte ne coupe jamais rien. */
 export function seraitRecadree(largeur?: number | null, hauteur?: number | null): boolean {

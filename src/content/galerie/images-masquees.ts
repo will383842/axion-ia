@@ -23,6 +23,11 @@
  * La fiche `recrutement-ia-8-semaines-…-80-pourcent-…` est cachée depuis que le fichier montre le
  * visuel entier (#4555) : son « 80 % » y est désormais lisible.
  *
+ * Deux bannières (catalogue de services, méthode d'intervention) remises en ligne le 23/12/2026 :
+ * leur visuel est entier depuis #4555 et sans bleu.
+ *
+ * 18 villes remises en ligne le 23/12/2026 : leur nouveau visuel ne porte plus « 100 % gagnant ».
+ *
  * 23 images remises en ligne le 22/12/2026 par décision du propriétaire ; trois d'entre elles
  * (personnalisation « 2847 visiteurs », veille des marchés publics, recrutement « 80 % ») sont
  * recachées le 23/12.
@@ -75,25 +80,10 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     motif: "promesse-garantie",
     detail: "« 100 % gagnant »",
   },
-  {
-    slug: `${A}hero-ville-bordeaux-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: "« 100 % gagnant »",
-  },
-  {
-    slug: `${A}hero-ville-cannes-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: "« 100 % gagnant »",
-  },
   // Grenoble : entrée retirée le 2026-12-03. Image ouverte et relue : ses seuls textes sont
   // « Gagnez du temps », « Réduisez vos coûts », « Maximisez vos résultats » et « Moins de
   // complexité, plus de performance » (slogans, ni garantie ni « 100 % gagnant »). La fiche
   // galerie de Grenoble redevient indexable ; le hub /galerie garde son exclusion.
-  {
-    slug: `${A}hero-ville-le-havre-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: "« 100 % gagnant »",
-  },
   {
     slug: `${A}cas-concret-saisie-commandes-unique-zero-erreur-carre`,
     motif: "promesse-garantie",
@@ -119,12 +109,6 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: "Maquette de couverture du magazine « TIME »",
   },
 
-  // — Image coupée ou illisible —
-  {
-    slug: `${A}catalogue-services-ia-b2b-consulting-formation-france-banniere`,
-    motif: "image-coupee",
-    detail: "Titre et cartes tronqués à gauche et à droite",
-  },
   // — G9-11 (BILAN-235, §4.1) : 38 images supplémentaires, hors « douteux » et « modéré » —
   {
     slug: `${A}audit-ia-votre-avance-concurrents-benchmark-carre`,
@@ -157,6 +141,11 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: `« impact mesurable dès le premier jour », « transformez vos résultats dès demain »`,
   },
   {
+    slug: `${A}formation-ia-intelligence-collective-equipe-innovation-carre`,
+    motif: "promesse-garantie",
+    detail: `copie identique de formation-ia-benefices-premier-jour-formateur-photo-carre : « impact mesurable dès le premier jour », « transformez vos résultats dès demain »`,
+  },
+  {
     slug: `${A}graphique-adoption-ia-72-pourcent-2024-mckinsey-dataviz`,
     motif: "marque-tiers",
     detail: `« McKinsey – The State of AI 2024 », PwC 2024, BCG 2023 ; série 2017-2023 et projections (« ≈ 80 % en 2025 », « ROI en 1 à 2 ans ») présentées comme réelles ; courbe incohérente avec l'étiquette 72 % [chiffres-sans-source + marque-tiers]`,
@@ -167,89 +156,9 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     detail: `sources McKinsey, PwC, BCG ; « 72% », « ROI rapide 1 à 2 ans » [marque-tiers + chiffres-sans-source]`,
   },
   {
-    slug: `${A}hero-ville-lille-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-lyon-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-marseille-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-montpellier-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-nantes-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-nice-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-paris-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-reims-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-rennes-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-romans-sur-isere-consultant-ia-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-saint-etienne-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-saint-marcellin-consultant-ia-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-strasbourg-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-toulon-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
-    slug: `${A}hero-ville-villeurbanne-consultant-ia-formation-pme`,
-    motif: "promesse-garantie",
-    detail: `« 100% GAGNANT »`,
-  },
-  {
     slug: `${A}marches-publics-score-opportunites-dossier-prepare-ia-banniere`,
     motif: "fausse-equipe",
     detail: `« 47,000 sources », « ROI moyen 380% », « Taux de succès +43% » ; clients cités (Mairie de Lyon, CHU de Bordeaux, Région PACA) ; « Aucun appel d'offres manqué » [chiffres-sans-source + fausse-equipe]`,
-  },
-  {
-    slug: `${A}methode-intervention-sur-mesure-objectifs-mesurables-banniere`,
-    motif: "image-coupee",
-    detail: `texte tronqué aux bords gauche et droit, logo coupé`,
   },
   {
     slug: `${A}photo-atelier-ia-groupe-collaborateurs-ordinateurs-ecrans`,

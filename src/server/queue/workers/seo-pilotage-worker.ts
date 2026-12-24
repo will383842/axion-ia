@@ -528,6 +528,10 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] meta-statiques (${mode}) : ${b.creees} créée(s), ${b.dejaLa} déjà là, ${b.ignorees} ignorée(s)`,
       );
+      // Registre des recettes (même tâche, même forme) : éteint par défaut, journal en nombres.
+      const { tacheRegistreRecettes } =
+        await import("@/server/seo-pilotage/registre-recettes/tache");
+      await tacheRegistreRecettes({ prisma });
       return { issue: "fait", tache };
     }
     if (tache === "exploration") {

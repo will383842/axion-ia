@@ -6,6 +6,22 @@
  * et des nombres. Jamais une URL complète ni un texte d'alternative dans ce qui sort d'ici.
  */
 
+import {
+  estFichierFaitParIa,
+  imageEstFaiteParIa,
+} from "../adaptateur/axion-content-galerie-images-ia";
+
+/**
+ * Image faite par IA (liste fermée) : aucune licence, aucune page de licence ni « © » annoncés. Cette
+ * absence est voulue, ce n'est pas un défaut.
+ */
+function sansLicenceVoulue(src: string): boolean {
+  const chemin = (src.split(/[?#]/)[0] ?? "").replace(/^https?:\/\/[^/]+/, "");
+  if (estFichierFaitParIa(chemin)) return true;
+  const galerie = /^\/images\/([a-z0-9-]+?)(?:-thumb)?\.(?:webp|avif|jpg|png)$/.exec(chemin);
+  return imageEstFaiteParIa(galerie?.[1]);
+}
+
 export const DEFAUTS_IMAGE = [
   "alt_absent",
   "alt_vide",
@@ -379,10 +395,11 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
     }
     if (!obj) d.push("imageobject_absent");
     else {
-      if (!obj.cles.has("license")) d.push("licence_absente");
-      if (!obj.cles.has("acquireLicensePage")) d.push("licence_page_absente");
+      const voulue = sansLicenceVoulue(srcReel(b.src));
+      if (!voulue && !obj.cles.has("license")) d.push("licence_absente");
+      if (!voulue && !obj.cles.has("acquireLicensePage")) d.push("licence_page_absente");
       if (!obj.cles.has("creditText")) d.push("auteur_absent");
-      if (!obj.cles.has("copyrightNotice")) d.push("copyright_absent");
+      if (!voulue && !obj.cles.has("copyrightNotice")) d.push("copyright_absent");
     }
     if (!attr(b.balise, "width") || !attr(b.balise, "height")) d.push("dimensions_absentes");
     if (formatModerne(srcReel(b.src)) === false) d.push("format_non_moderne");

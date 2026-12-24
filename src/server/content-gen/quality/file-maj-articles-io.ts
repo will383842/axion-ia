@@ -139,7 +139,7 @@ export const INTERDITS_FORME_MAJ =
 
 export function systemeMajArticle(intention: IntentionRecherche): string {
   return (
-    "Tu es rédacteur pour Axion-IA, une start-up avec des collaborateurs. Tu METS À JOUR pour 2027 un article déjà publié : " +
+    "Tu es rédacteur pour Axion-IA.com, une entreprise française avec des collaborateurs. Tu METS À JOUR pour 2027 un article déjà publié : " +
     "le fond est refait, pas un simple remplacement de 2026 par 2027. Vouvoie le lecteur, phrases de 20 mots au plus. " +
     `INTENTION DE RECHERCHE (déjà déterminée, tu la sers dès les premières lignes) : ${intention}. ${GUIDE_INTENTION[intention] ?? GUIDE_INTENTION["informational"]} ` +
     "STRUCTURE POUR LES MOTEURS ET LES IA : 1) sous le titre, une réponse directe de 45 à 55 mots dans le premier paragraphe ; " +

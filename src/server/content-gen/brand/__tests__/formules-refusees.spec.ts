@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   CONSIGNE_FORMULES_REFUSEES,
@@ -47,5 +49,22 @@ describe("formules refusées", () => {
   it("ne nomme aucun homme seul : entreprise avec des équipes", () => {
     expect(CONSIGNE_CONVICTION).toContain("entreprise française avec ses équipes");
     expect(CONSIGNE_CONVICTION).not.toMatch(/start-up française/);
+  });
+});
+
+describe("désignation d'Axion-IA.com : entreprise française, plus start-up", () => {
+  it.each([
+    "pages-collaborateurs/examen/consignes.ts",
+    "generators/landing-ville-secteurs.ts",
+    "generators/landing-ville-ecosystem.ts",
+    "generators/landing-ville-cas-usage.ts",
+    "generators/landing-ville-faq-extended.ts",
+    "pages-collaborateurs/consigne.ts",
+    "pages-collaborateurs/analyse-locale/consigne.ts",
+    "quality/file-maj-articles.ts",
+    "quality/file-maj-articles-io.ts",
+  ])("%s ne contient plus « start-up »", (fichier) => {
+    const source = readFileSync(join(process.cwd(), "src/server/content-gen", fichier), "utf8");
+    expect(source).not.toMatch(/start-?up/i);
   });
 });

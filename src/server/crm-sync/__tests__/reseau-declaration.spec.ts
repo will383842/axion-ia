@@ -12,6 +12,7 @@ const h = vi.hoisted(() => {
     oppositions: [] as Ligne[],
     photos: [] as Ligne[],
     suivis: [] as Ligne[],
+    dementis: [] as Ligne[],
     rebonds: [] as Ligne[],
     lectures: 0,
     /** Panne d'une table : lève à la lecture. */
@@ -79,7 +80,12 @@ const h = vi.hoisted(() => {
     apporteurChangementEmail: table("changements", "apporteurId"),
     crmReseauSynchro: table("photos", "apporteurId"),
     emailLog: {
-      ...table("rebonds", "entityId"),
+      findMany: vi.fn(async (a: Record<string, unknown>) => {
+        // Lecture par adresses : même panne que la lecture d'une seule adresse.
+        if (etat.panneRebond && "recipient" in (a["where"] as Ligne))
+          throw new Error("base indisponible");
+        return lire("rebonds", etat.rebonds, a, "entityId");
+      }),
       // Lecture « rebond dur » d'une adresse (`lireRebondDur`).
       findFirst: vi.fn(async (a: { where: Ligne }) => {
         etat.lectures += 1;
@@ -95,6 +101,19 @@ const h = vi.hoisted(() => {
         if (etat.panneOpposition) throw new Error("base indisponible");
         const l = etat.oppositions.find((o) => o["emailHash"] === a.where.emailHash);
         return l ? { id: "x" } : null;
+      }),
+    },
+    // Pour l'enchaînement jusqu'au démenti.
+    crmReseauDementi: {
+      ...table("dementis", "presentationId"),
+      updateMany: vi.fn(async (a: { where: Ligne; data: Ligne }) => {
+        const cibles = etat.dementis.filter((d) => correspond(d, a.where));
+        for (const l of cibles) {
+          const { essais, ...reste } = a.data;
+          Object.assign(l, reste);
+          if (essais) l["essais"] = (l["essais"] as number) + 1;
+        }
+        return { count: cibles.length };
       }),
     },
     crmReseauDeclarationSynchro: {
@@ -147,6 +166,7 @@ import {
   PLAFOND_DECLARATIONS,
   balayerDeclarationsReseau,
 } from "../reseau-declaration";
+import { balayerDementisReseau } from "../reseau-dementi";
 import { CHEMIN_RESEAU_DECLARATION, signatureReseau } from "../reseau-signature";
 
 const SECRET = "x".repeat(40);
@@ -242,6 +262,7 @@ beforeEach(() => {
   h.etat.oppositions = [];
   h.etat.photos = [{ apporteurId: APPORTEUR, acquitteLe: CONTACT, refuseLe: null }];
   h.etat.suivis = [];
+  h.etat.dementis = [];
   h.etat.rebonds = Array.from({ length: 501 }, (_, i) => courriel(i + 1));
   h.etat.lectures = 0;
   h.etat.panne = null;
@@ -423,6 +444,27 @@ describe("envoi", () => {
     });
   });
 
+  it("422 « apporteur_inactif » : réessai après 24 h à l'identique, sans alerte", async () => {
+    fetchMock.mockResolvedValueOnce(json(422, { erreur: "apporteur_inactif" }));
+    expect(await passage()).toMatchObject({ envoyes: 1, refus: 0, inactifs: 1, arret: null });
+    expect(suivi(1)).toMatchObject({ dernierCode: "422" });
+    expect(alertes()).toEqual([]);
+    expect(await passage(23 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(await passage(25 * HEURE)).toMatchObject({ acquittes: 1 });
+    expect(appel(1).corps).toBe(appel(0).corps);
+    expect(appel(1).entetes["Idempotency-Key"]).toBe(appel(0).entetes["Idempotency-Key"]);
+  });
+
+  it.each([
+    ["apporteur_inconnu", { erreur: "apporteur_inconnu" }],
+    ["champ « error »", { error: "apporteur_inactif" }],
+    ["sans code", {}],
+  ])("422 %s : toujours signalé", async (_nom, corps) => {
+    fetchMock.mockResolvedValueOnce(json(422, corps));
+    expect(await passage()).toMatchObject({ refus: 1, inactifs: 0 });
+    expect(alertes().map((a) => a.nature)).toEqual(["declaration_refus"]);
+  });
+
   it("409 : figée, alerte, plus aucun essai même si la fiche change", async () => {
     fetchMock.mockResolvedValueOnce(json(409, { erreur: "cle_reutilisee" }));
     expect(await passage()).toMatchObject({ envoyes: 1, conflits: 1, arret: null });
@@ -519,6 +561,72 @@ describe("envoi", () => {
       presentation(i + 1, i < 500 ? { siren: "552100554" } : {}),
     );
     expect((await passage()).envoyes).toBe(1);
+  });
+});
+
+describe("nouvel essai après un refus : l'ancien refus est effacé", () => {
+  const refus = () => json(422, {});
+  const perdue = () => Promise.reject(Object.assign(new Error("x"), { name: "TimeoutError" }));
+
+  async function dementir() {
+    h.etat.presentations[0]!["statut"] = "dementie";
+    h.etat.dementis = [
+      {
+        presentationId: id(1),
+        dementiPar: "entreprise",
+        confirmeLe: T0,
+        emisLe: null,
+        acquitteLe: null,
+        refuseLe: null,
+        dernierCode: null,
+        dernierEssaiLe: null,
+        essais: 0,
+      },
+    ];
+    vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "true");
+    fetchMock.mockImplementation(async () =>
+      json(200, { ok: true, resultat: "presentation_dementie" }),
+    );
+    return balayerDementisReseau(new Date());
+  }
+
+  it("422, puis réponse perdue : le démenti part", async () => {
+    fetchMock.mockImplementationOnce(async () => refus()).mockImplementationOnce(perdue);
+    await passage();
+    expect((await passage(25 * HEURE)).arret).toBe("delai");
+    expect(await dementir()).toMatchObject({ envoyes: 1, acquittes: 1 });
+  });
+
+  it("422 puis 422 : le refus est reposé, même délai, et le démenti ne part pas", async () => {
+    fetchMock.mockImplementation(async () => refus());
+    await passage();
+    expect(await passage(25 * HEURE)).toMatchObject({ refus: 1 });
+    expect(suivi(1)["refuseLe"]).toEqual(new Date(T0.getTime() + 25 * HEURE));
+    expect(await passage(48 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(await passage(50 * HEURE)).toMatchObject({ envoyes: 1 });
+    expect(await dementir()).toMatchObject({ envoyes: 0 });
+  });
+
+  it("422, réponse perdue, puis réussite : même corps et même clé", async () => {
+    fetchMock.mockImplementationOnce(async () => refus()).mockImplementationOnce(perdue);
+    await passage();
+    await passage(25 * HEURE);
+    expect(suivi(1)["refuseLe"]).toBeNull();
+    expect(await passage(26 * HEURE)).toMatchObject({ envoyes: 1, acquittes: 1 });
+    expect(appel(2).corps).toBe(appel(0).corps);
+    expect(appel(2).entetes["Idempotency-Key"]).toBe(appel(0).entetes["Idempotency-Key"]);
+    expect(await passage(60 * HEURE)).toMatchObject({ envoyes: 0 });
+  });
+
+  it("422 puis 409 : figée", async () => {
+    fetchMock
+      .mockImplementationOnce(async () => refus())
+      .mockImplementationOnce(async () => json(409, {}));
+    await passage();
+    expect(await passage(25 * HEURE)).toMatchObject({ conflits: 1 });
+    expect(suivi(1)["refuseLe"]).toBeInstanceOf(Date);
+    expect(await passage(30 * 24 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(await dementir()).toMatchObject({ envoyes: 0 });
   });
 });
 
@@ -810,11 +918,46 @@ describe("adresse en rebond dur, quel que soit l'envoi", () => {
     expect(suivi(2)).toBeUndefined();
   });
 
-  it("lecture du rebond en échec : arrêt du passage, aucun envoi", async () => {
-    h.etat.panneRebond = true;
-    expect((await passage()).arret).toBe("oppositions_illisibles");
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(h.etat.suivis).toEqual([]);
+  it.each([
+    ["partie", [courriel(1)]],
+    ["jamais partie", []],
+  ])(
+    "lecture du rebond en échec (prise de contact %s) : motif propre, aucun envoi",
+    async (_n, l) => {
+      h.etat.rebonds = l;
+      h.etat.panneRebond = true;
+      expect((await passage()).arret).toBe("rebonds_illisibles");
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(h.etat.suivis).toEqual([]);
+      expect(alertes()).toEqual([
+        { kind: "reseau_canal", nature: "declarations_rebonds", detail: "rebonds_illisibles" },
+      ]);
+    },
+  );
+
+  it("vingt adresses mortes rangées devant n'empêchent pas la suivante de partir", async () => {
+    const mortes = Array.from({ length: PLAFOND_DECLARATIONS }, (_, i) => i + 1);
+    const saine = PLAFOND_DECLARATIONS + 1;
+    h.etat.presentations = [...mortes, saine].map((n) => presentation(n));
+    // Rebond relevé sur un AUTRE envoi : seul le contrôle par adresse l'écarte.
+    h.etat.rebonds = [
+      ...[...mortes, saine].map((n) => courriel(n)),
+      ...mortes.map((n) => autreEnvoi(n)),
+    ];
+    expect(await passage()).toMatchObject({ envoyes: 1, acquittes: 1 });
+    expect(appel(0).corps).toContain(id(saine));
+  });
+
+  it("comptage « en attente » : une lecture des rebonds par page, pas une par ligne", async () => {
+    h.etat.presentations = Array.from({ length: 30 }, (_, i) => presentation(i + 1));
+    h.etat.rebonds = [autreEnvoi(2), autreEnvoi(3)];
+    h.prisma.emailLog.findFirst.mockClear();
+    h.prisma.emailLog.findMany.mockClear();
+    const bilan = await passage();
+    expect(bilan.enAttente).toBe(28);
+    expect(h.prisma.emailLog.findFirst).not.toHaveBeenCalled();
+    // Rebond de prise de contact, prise de contact partie, rebonds par adresse.
+    expect(h.prisma.emailLog.findMany).toHaveBeenCalledTimes(3);
   });
 
   it.each(["soft", "hard_leve"])("rebond « %s » : la déclaration part", async (bounceType) => {
@@ -844,6 +987,13 @@ describe("présentation effacée", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(alertes()).toEqual([]);
     expect(suivi(1)).toMatchObject({ dernierCode: "anomalie_effacee", emisLe: T0, essais: 1 });
+  });
+
+  it("effacée et jamais partie : pas « en attente »", async () => {
+    h.etat.presentations[0]!["personneEmail"] = MARQUE_EFFACEMENT;
+    h.etat.rebonds = [];
+    expect(await passage()).toMatchObject({ envoyes: 0, enAttente: 0 });
+    expect(h.etat.suivis).toEqual([]);
   });
 
   it("une autre anomalie (« invalide ») alerte toujours", async () => {

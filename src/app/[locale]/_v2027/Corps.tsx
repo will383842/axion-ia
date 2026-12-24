@@ -135,7 +135,7 @@ export async function CorpsAccueil2027() {
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
       <SpriteAccueil />
-      {/* 1. Premier écran : le public en surtitre, le gain en gros, l'entreprise en coupe, un bouton. L'étiquette de prix chevauche le visuel. */}
+      {/* 1. Premier écran : le public en surtitre, le gain en gros, l'entreprise en coupe, un bouton. L'étiquette « offre phare » chevauche le visuel. */}
       <section className="hx" aria-labelledby="hero-heading">
         <div className="in hx-g">
           <div className="hx-tx">
@@ -207,9 +207,8 @@ export async function CorpsAccueil2027() {
               />
             </picture>
             <Link className="hx-prix" href="/fr/journee-ia" prefetch={false}>
-              <span className="hx-prix-s">Pour commencer</span>
+              <span className="hx-prix-s">Notre offre phare</span>
               <b>La Journée IA</b>
-              <span className="hx-prix-n">{PRIX}</span>
               <svg aria-hidden="true" focusable="false">
                 <use href="#i-arrow" />
               </svg>
@@ -239,7 +238,10 @@ export async function CorpsAccueil2027() {
           <h2 className="h2 petit" id="t-offre">
             Ce que nous faisons <em className="acc">pour vous</em>
           </h2>
-          <p className="f-seul">Chaque offre se prend seule, ou avec les autres.</p>
+          <p className="f-seul">
+            Chaque offre se prend seule, ou avec les autres. Vous pouvez aussi commencer directement
+            par un audit, une formation ou une automatisation.
+          </p>
           <ul className="bento" role="list" aria-label="Nos 5 offres">
             {CARTES_OFFRE.map((c, k) => (
               <li
@@ -247,7 +249,7 @@ export async function CorpsAccueil2027() {
                 className={k === 0 ? "pc ved" : `pc pc-${c.cle}`}
                 style={{ "--k": k } as CSSProperties}
               >
-                {k === 0 ? <span className="pc-tag">Pour commencer</span> : null}
+                {k === 0 ? <span className="pc-tag">Notre offre phare</span> : null}
                 <img
                   className="pc-img"
                   src={`/refonte/pages/accueil/visuels/dir-a/carte-${c.image ?? c.cle}.svg`}
@@ -264,7 +266,6 @@ export async function CorpsAccueil2027() {
                     </Link>
                   </h3>
                   <p>{c.texte}</p>
-                  {k === 0 ? <p className="pc-prix">{PRIX}</p> : null}
                   {c.devis ? <p className="pc-devis">{c.devis}</p> : null}
                   <span className="pc-va" aria-hidden="true">
                     <svg aria-hidden="true" focusable="false">
@@ -1862,8 +1863,9 @@ export async function CorpsAccueil2027() {
             <p className="bref reponse" data-en-bref>
               <b>En bref.</b> Axion-IA.com met l’IA au travail dans les entreprises, associations,
               collectivités et administrations, partout en France. Audit IA approfondi, formations,
-              automatisations et mise en place de l’IA{"\u202f"}; la Journée IA est le point de
-              départ{"\u202f"}: {PRIX}, dans vos locaux.
+              automatisations et mise en place de l’IA{"\u202f"}; la Journée IA est notre offre
+              phare{"\u202f"}: {PRIX}, dans vos locaux. Le premier pas{"\u202f"}: un échange
+              gratuit.
             </p>
           </div>
           <div className="b12-l">
