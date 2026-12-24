@@ -43,12 +43,12 @@ describe("sansGrenobleHorsSaFiche", () => {
   });
 });
 
-describe("exclureGrenobleDuHub", () => {
-  it("le hub applique la même règle que la fiche (une seule source)", () => {
+describe("hub /galerie", () => {
+  it("n'applique pas ce filtre : Grenoble y est listée comme les autres villes", () => {
     const page = readFileSync(
       path.join(process.cwd(), "src/app/[locale]/galerie/page.tsx"),
       "utf8",
     );
-    expect(page).toContain("exclureGrenobleDuHub()");
+    expect(page).not.toContain("sans-grenoble");
   });
 });

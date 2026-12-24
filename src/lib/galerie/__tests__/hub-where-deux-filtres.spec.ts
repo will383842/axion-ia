@@ -14,11 +14,12 @@ describe("buildWhere du hub /galerie", () => {
     expect(buildWhere.match(/^\s*AND\s*:/gm) ?? []).toHaveLength(1);
   });
 
-  it("exige À LA FOIS les images retirées et l'exclusion de Grenoble", () => {
-    // Le même AND porte aussi les images masquées et les filtres thème / région.
+  it("exige À LA FOIS les images retirées et les images masquées, sans écarter Grenoble", () => {
+    // Le même AND porte aussi les fiches noindex et les filtres thème / région.
     const and = buildWhere.slice(buildWhere.search(/^\s*AND\s*:/m));
     expect(and).toContain("SANS_IMAGES_RETIREES");
-    expect(and).toContain("...exclureGrenobleDuHub()");
+    expect(and).toContain("SANS_IMAGES_MASQUEES");
+    expect(buildWhere).not.toMatch(/grenobl/i);
   });
 
   it("liste, total (count) et métadonnées passent par ce même where", () => {
