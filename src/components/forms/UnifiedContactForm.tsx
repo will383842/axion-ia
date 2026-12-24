@@ -1398,6 +1398,8 @@ function UnifiedContactFormBody({
       <div className="border-border bg-bg flex items-start gap-3 rounded-2xl border p-4">
         <Checkbox
           id="unified-consent"
+          // Contour des champs du socle (3:1 au moins sur l'ivoire) ; cochée : brique, jamais le bleu.
+          className="before:border-border-field data-[state=checked]:before:border-terracotta data-[state=checked]:before:bg-terracotta before:border-2"
           aria-required="true"
           checked={!!consent}
           onCheckedChange={(c) =>

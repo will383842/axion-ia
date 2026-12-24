@@ -427,26 +427,29 @@ export default async function FacturationHubPage({
     const resteDuCents = ttcCents(f) + avoirsTtc - encaisse;
     // Encaissement et avoir partiel qui se complètent : plus rien à réclamer non plus.
     const annuleeParAvoir = f.statut === "en_retard" && factureEteinteParAvoir(f);
-    const soldee = f.statut === "en_retard" && !annuleeParAvoir && resteReclamableCents(f) <= 0;
+    const rienAReclamer =
+      f.statut === "en_retard" && !annuleeParAvoir && resteReclamableCents(f) <= 0;
     // « Encaisser » : factures OUVERTES seulement (pas les brouillons ni les
     // avoirs), et uniquement si le rôle peut écrire — les actions throw sinon.
+    // Comme la fiche : jamais sans reste à réclamer (nul pour une facture
+    // éteinte par avoir), quel que soit le statut.
     const encaissable =
       peutEcrire &&
       f.avoirDeId === null &&
       estFactureOuverte(f.statut) &&
-      !factureEteinteParAvoir(f) &&
-      !soldee;
+      resteReclamableCents(f) > 0;
     return {
       id: f.id,
       detailHref: `${base}/${f.id}`,
       numero: f.numero,
       estAvoir: f.avoirDeId !== null,
       // Le statut stocké reste « en_retard » ; l'affichage ne le réclame plus.
-      statut: annuleeParAvoir ? "annulee" : soldee ? "payee" : f.statut,
+      // « brouillon » : la clé de ton neutre, pour ne pas passer pour « payee ».
+      statut: annuleeParAvoir ? "annulee" : rienAReclamer ? "brouillon" : f.statut,
       statutLibelle: annuleeParAvoir
         ? "Annulée par avoir"
-        : soldee
-          ? "Soldée"
+        : rienAReclamer
+          ? "Rien à réclamer"
           : STATUT_LABELS[f.statut],
       activite: f.activite !== null ? ACTIVITE_LABELS[f.activite] : null,
       client: f.destinataireNom,

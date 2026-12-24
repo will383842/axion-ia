@@ -32,8 +32,12 @@ export async function metaLandingApporteurs2027(financementAffichable: boolean):
  *    Son titre et sa description restent ceux de l'ancienne page (`TUNNEL_FACEBOOK_META`), DISTINCTS de ceux de
  *    `/devenir-commercial-ia` : deux pages indexables ne portent jamais le même titre ni la même description.
  *  - `independant` : titre de la maquette, reste en `noindex, follow` (copie de la page principale).
+ * Hors français, toujours `noindex, follow` : le texte n'existe qu'en français.
  */
-export async function metaAnnexeApporteurs2027(annexe: Annexe): Promise<Metadata> {
+export async function metaAnnexeApporteurs2027(
+  annexe: Annexe,
+  locale: string = "fr",
+): Promise<Metadata> {
   const { title, description } =
     annexe === "facebook"
       ? TUNNEL_FACEBOOK_META
@@ -47,6 +51,8 @@ export async function metaAnnexeApporteurs2027(annexe: Annexe): Promise<Metadata
     })),
     title: { absolute: title },
     description,
-    ...(annexe === "independant" ? { robots: { index: false, follow: true } } : {}),
+    ...(annexe === "independant" || locale !== "fr"
+      ? { robots: { index: false, follow: true } }
+      : {}),
   };
 }

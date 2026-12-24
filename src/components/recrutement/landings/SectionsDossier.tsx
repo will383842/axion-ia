@@ -73,10 +73,7 @@ export function SectionsDossier({ p, formulaire }: { p: Chiffres; formulaire?: R
               </span>
               <div>
                 <h3>Un e-mail de confirmation</h3>
-                <p>
-                  Avec le bouton pour réserver votre échange de 15 minutes, et nos formations et
-                  prestations.
-                </p>
+                <p>Avec le bouton pour réserver votre échange, et nos formations et prestations.</p>
                 <span className="qui">Tout de suite</span>
               </div>
             </li>
@@ -85,7 +82,7 @@ export function SectionsDossier({ p, formulaire }: { p: Chiffres; formulaire?: R
                 2
               </span>
               <div>
-                <h3>Un échange de 15 minutes</h3>
+                <h3>Un court échange</h3>
                 <p>
                   En visio, à réserver depuis l’e-mail de confirmation, pour répondre à vos
                   questions.
