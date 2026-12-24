@@ -27,6 +27,11 @@
  *      qui porte « © » retiré).
  * Chaque fichier est décodé avant et après : au moindre écart de pixels, il n'est pas remplacé.
  *
+ * Le workflow `galerie-textes-images.yml` embarque ce script en UN fichier CommonJS, joué hors de
+ * tout `node_modules`. Donc : aucun `await` au premier niveau, et `sharp` (module natif, impossible
+ * à embarquer) n'est chargé que par `--retouche`, depuis le dossier courant ou `--app` (« /app »,
+ * l'application dans le conteneur, par défaut). Garde : tests/unit/ci/ecrire-xmp-embarque.spec.ts.
+ *
  * ⚠️ Réécrire un fichier change SON contenu donc, à terme, son `fileHash` et le `?v=` de toutes ses
  * URLs. Ce script ne touche pas la base : le recalcul des empreintes est une étape à part, à faire
  * UNE SEULE FOIS, en un seul lot, avec l'accord de Will.
@@ -43,8 +48,9 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative } from "node:path";
-import sharp from "sharp";
+import type sharp from "sharp";
 import { imageEstUnLogo } from "../../src/content/galerie/classement";
 import { imageEstFaiteParIa } from "../../src/content/galerie/images-ia";
 import { estPhotoDuFondateur } from "../../src/content/galerie/photos-fondateur";
@@ -118,8 +124,24 @@ function remplacer(chemin: string, sortie: Buffer): void {
   renameSync(tmp, chemin);
 }
 
-async function pixels(fichier: Buffer): Promise<string> {
-  const { data, info } = await sharp(fichier)
+/** `sharp` de l'application : jamais importé en tête, le crédit ordinaire doit marcher sans lui. */
+function chargerSharp(): typeof sharp {
+  const dossiers = [process.cwd(), args.get("app") ?? "/app"];
+  for (const dossier of dossiers) {
+    const requerir = createRequire(join(dossier, "package.json"));
+    try {
+      requerir.resolve("sharp");
+    } catch {
+      continue; // absent de ce dossier : on essaie le suivant
+    }
+    const charge = requerir("sharp") as typeof sharp & { default?: typeof sharp };
+    return charge.default ?? charge;
+  }
+  throw new Error(`--retouche exige sharp, introuvable depuis ${dossiers.join(" et ")}.`);
+}
+
+async function pixels(lire: typeof sharp, fichier: Buffer): Promise<string> {
+  const { data, info } = await lire(fichier)
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -127,10 +149,14 @@ async function pixels(fichier: Buffer): Promise<string> {
 }
 
 /** Le fichier corrigé, ou `null` s'il n'y a rien à corriger. */
-async function retoucher(fichier: Buffer, slug: string): Promise<Buffer | null> {
+async function retoucher(
+  lire: typeof sharp,
+  fichier: Buffer,
+  slug: string,
+): Promise<Buffer | null> {
   const xmp = lireXmpWebp(fichier);
   if (imageEstFaiteParIa(slug)) {
-    const { exif } = await sharp(fichier).metadata();
+    const { exif } = await lire(fichier).metadata();
     const exifAvecDroits = /©|\(C\)/.test(exif?.toString("utf8") ?? "");
     if (!exifAvecDroits && !/creativecommons|©|CopyrightOwner/.test(xmp ?? "")) return null;
     const lu = (motif: RegExp) => motif.exec(xmp ?? "")?.[1];
@@ -154,94 +180,105 @@ async function retoucher(fichier: Buffer, slug: string): Promise<Buffer | null> 
   );
 }
 
-const bilan = {
-  sansLicence: 0,
-  aEcrire: 0,
-  ecrits: 0,
-  avif: 0,
-  sansSlug: 0,
-  erreurs: 0,
-  ignores: 0,
-  reserves: 0,
-};
-for (const chemin of parcourir(dir)) {
-  const rel = relative(dir, chemin).split("\\").join("/");
-  if (/\.avif$/i.test(rel)) {
-    bilan.avif++;
-    continue;
-  }
-  if (!/\.webp$/i.test(rel)) {
-    bilan.ignores++;
-    continue;
-  }
-  const slugBrut = manifeste
-    ? manifeste[rel]
-    : (rel.split("/").pop() ?? "").replace(/\.webp$/i, "").replace(/-thumb$/, "");
-  if (!slugBrut) {
-    bilan.sansSlug++;
-    continue;
-  }
-  if (retouche) {
-    try {
-      const source = readFileSync(chemin);
-      const sortie = await retoucher(source, slugBrut);
-      if (!sortie) continue;
-      bilan.aEcrire++;
-      if (!appliquer) continue;
-      if ((await pixels(source)) !== (await pixels(sortie))) {
-        throw new Error("pixels ou dimensions différents : non remplacé");
+async function main(dossier: string): Promise<number> {
+  const bilan = {
+    sansLicence: 0,
+    aEcrire: 0,
+    ecrits: 0,
+    avif: 0,
+    sansSlug: 0,
+    erreurs: 0,
+    ignores: 0,
+    reserves: 0,
+  };
+  const lire = retouche ? chargerSharp() : null;
+  for (const chemin of parcourir(dossier)) {
+    const rel = relative(dossier, chemin).split("\\").join("/");
+    if (/\.avif$/i.test(rel)) {
+      bilan.avif++;
+      continue;
+    }
+    if (!/\.webp$/i.test(rel)) {
+      bilan.ignores++;
+      continue;
+    }
+    const slugBrut = manifeste
+      ? manifeste[rel]
+      : (rel.split("/").pop() ?? "").replace(/\.webp$/i, "").replace(/-thumb$/, "");
+    if (!slugBrut) {
+      bilan.sansSlug++;
+      continue;
+    }
+    if (lire) {
+      try {
+        const source = readFileSync(chemin);
+        const sortie = await retoucher(lire, source, slugBrut);
+        if (!sortie) continue;
+        bilan.aEcrire++;
+        if (!appliquer) continue;
+        if ((await pixels(lire, source)) !== (await pixels(lire, sortie))) {
+          throw new Error("pixels ou dimensions différents : non remplacé");
+        }
+        remplacer(chemin, sortie);
+        bilan.ecrits++;
+      } catch (e) {
+        bilan.erreurs++;
+        console.error(`ÉCHEC ${rel} : ${e instanceof Error ? e.message : String(e)}`);
       }
-      remplacer(chemin, sortie);
+      continue;
+    }
+    // Un ancien slug redirigé en 301 pointe vers la fiche juste : le lien du crédit suit la cible.
+    const slug = cibleSlugGalerie(slugBrut) ?? slugBrut;
+    if (
+      imageEstUnLogo({ slug }) ||
+      estPhotoDuFondateur({ slug, slugCanonique: slugBrut }) ||
+      /(^|-)(logo|icone-app)(-|$)/.test(slug) ||
+      slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR)
+    ) {
+      bilan.reserves++;
+      continue;
+    }
+    if (imageEstFaiteParIa(slugBrut) || imageEstFaiteParIa(slug)) {
+      bilan.sansLicence++;
+      continue;
+    }
+    const fiche = ficheDe.get(slug);
+    const xmp = xmpBanque({
+      creditText: CREDIT,
+      createur: fiche?.credit ?? TITULAIRE,
+      titulaire: fiche?.copyright ?? TITULAIRE,
+      copyrightNotice: copyrightNoticeBanque(fiche?.copyright ?? TITULAIRE, anneeAffichee),
+      licenseUrl: LICENCE_URL,
+      ficheUrl: `${SITE}/fr/galerie/${slug}`,
+    });
+    bilan.aEcrire++;
+    if (!appliquer) continue;
+    try {
+      remplacer(chemin, ajouterXmpWebp(readFileSync(chemin), xmp));
       bilan.ecrits++;
     } catch (e) {
       bilan.erreurs++;
       console.error(`ÉCHEC ${rel} : ${e instanceof Error ? e.message : String(e)}`);
     }
-    continue;
   }
-  // Un ancien slug redirigé en 301 pointe vers la fiche juste : le lien du crédit suit la cible.
-  const slug = cibleSlugGalerie(slugBrut) ?? slugBrut;
-  if (
-    imageEstUnLogo({ slug }) ||
-    estPhotoDuFondateur({ slug, slugCanonique: slugBrut }) ||
-    /(^|-)(logo|icone-app)(-|$)/.test(slug) ||
-    slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR)
-  ) {
-    bilan.reserves++;
-    continue;
+
+  console.log(
+    `${appliquer ? "APPLIQUÉ" : "ESSAI (rien n'est écrit)"} : ${bilan.aEcrire} WebP à écrire` +
+      `${appliquer ? `, ${bilan.ecrits} écrits` : ""}, ${bilan.avif} AVIF ignorés (non gérés),` +
+      ` ${bilan.reserves} réservés non touchés, ${bilan.sansLicence} faites par IA non créditées en CC BY, ${bilan.sansSlug} sans slug, ${bilan.ignores} autres fichiers, ${bilan.erreurs} échecs.`,
+  );
+  if (!appliquer) {
+    console.log(
+      "Pour écrire : ajouter --appliquer --annee=<AAAA>. Lire l'en-tête du script d'abord.",
+    );
   }
-  if (imageEstFaiteParIa(slugBrut) || imageEstFaiteParIa(slug)) {
-    bilan.sansLicence++;
-    continue;
-  }
-  const fiche = ficheDe.get(slug);
-  const xmp = xmpBanque({
-    creditText: CREDIT,
-    createur: fiche?.credit ?? TITULAIRE,
-    titulaire: fiche?.copyright ?? TITULAIRE,
-    copyrightNotice: copyrightNoticeBanque(fiche?.copyright ?? TITULAIRE, anneeAffichee),
-    licenseUrl: LICENCE_URL,
-    ficheUrl: `${SITE}/fr/galerie/${slug}`,
-  });
-  bilan.aEcrire++;
-  if (!appliquer) continue;
-  try {
-    remplacer(chemin, ajouterXmpWebp(readFileSync(chemin), xmp));
-    bilan.ecrits++;
-  } catch (e) {
-    bilan.erreurs++;
-    console.error(`ÉCHEC ${rel} : ${e instanceof Error ? e.message : String(e)}`);
-  }
+  return bilan.erreurs > 0 ? 1 : 0;
 }
 
-console.log(
-  `${appliquer ? "APPLIQUÉ" : "ESSAI (rien n'est écrit)"} : ${bilan.aEcrire} WebP à écrire` +
-    `${appliquer ? `, ${bilan.ecrits} écrits` : ""}, ${bilan.avif} AVIF ignorés (non gérés),` +
-    ` ${bilan.reserves} réservés non touchés, ${bilan.sansLicence} faites par IA non créditées en CC BY, ${bilan.sansSlug} sans slug, ${bilan.ignores} autres fichiers, ${bilan.erreurs} échecs.`,
+main(dir).then(
+  (code) => process.exit(code),
+  (e: unknown) => {
+    console.error(`ÉCHEC : ${e instanceof Error ? e.message : String(e)}`);
+    process.exit(1);
+  },
 );
-if (!appliquer) {
-  console.log(
-    "Pour écrire : ajouter --appliquer --annee=<AAAA>. Lire l'en-tête du script d'abord.",
-  );
-}
-process.exit(bilan.erreurs > 0 ? 1 : 0);
