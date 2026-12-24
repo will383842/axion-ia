@@ -34,6 +34,10 @@ import { lireFaitsDUnClient, TEXTE_ILLISIBLE } from "@/features/dossier-client/l
 import { preparationEchouee } from "@/features/dossier-client/questionnaire-etat";
 import { ORDRE_QUI_REPOND } from "@/server/visio/questionnaire-en-ligne/constantes";
 import { urlQuestionnaire } from "@/server/visio/questionnaire-en-ligne/jeton";
+import {
+  ADRESSES_UTILISABLES,
+  adresseDeLAccuse,
+} from "@/server/visio/questionnaire-en-ligne/destinataire";
 import { versionRemplacable } from "@/server/visio/questionnaire-en-ligne/regles";
 import {
   etatsDesEmailsSuivi,
@@ -450,6 +454,14 @@ export interface QuestionnaireDuProjet {
   readonly repondant: string | null;
   /** L'URL publique du questionnaire, montrée à Will (`null` hors `en_ligne`). */
   readonly lienEnLigne: string | null;
+  /** La personne désignée pour l'accusé de réception, ou `null`. */
+  readonly contactDestinataireId: string | null;
+  /** Les personnes de la fiche qui peuvent le recevoir : nom et adresse. */
+  readonly destinataires: ReadonlyArray<{
+    readonly id: string;
+    readonly nom: string;
+    readonly email: string;
+  }>;
   /** « Écrire mes questions » remplacerait-il cette version (`versionRemplacable`) ? */
   readonly remplacable: boolean;
   readonly questions: ReadonlyArray<QuestionDuQuestionnaire>;
@@ -470,6 +482,8 @@ export async function lireQuestionnaireDuProjet(
       genereLe: true,
       mode: true,
       reponseRecueLe: true,
+      clientId: true,
+      contactDestinataireId: true,
       questions: {
         orderBy: { ordre: "asc" },
         select: {
@@ -501,10 +515,20 @@ export async function lireQuestionnaireDuProjet(
         select: { statut: true },
       })
     : [];
+  const personnes = await prisma.clientContact.findMany({
+    where: { clientId: q.clientId, statut: "actif" },
+    orderBy: { nom: "asc" },
+    select: { id: true, nom: true, adresses: ADRESSES_UTILISABLES },
+  });
   return {
     id: q.id,
     version: q.version,
     statut: q.statut,
+    contactDestinataireId: q.contactDestinataireId,
+    destinataires: personnes.flatMap((c) => {
+      const email = adresseDeLAccuse(c.adresses);
+      return email === null ? [] : [{ id: c.id, nom: c.nom, email }];
+    }),
     enPreparation,
     preparationEchouee: preparationEchouee(
       enPreparation,

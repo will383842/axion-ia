@@ -302,7 +302,7 @@ export type EmailJobName =
   // Questionnaire de cadrage EN LIGNE (2026-10-01) — e-mail INTERNE : un client
   // a envoyé ses réponses. Aucune réponse dans le message, un lien vers la console.
   | "questionnaire-reponses-recues"
-  // L5c, temps 1 — accusé au CLIENT de ses réponses de cadrage. Aucun émetteur pour l'instant.
+  // L5c, temps 1 — accusé au CLIENT de ses réponses de cadrage, enfilé par l'action de la page publique.
   | "questionnaire-cadrage-recu"
   // Devis signé par le client (2026-11-04) — e-mail INTERNE (numéro + lien console, aucune donnée
   // personnelle), enfilé après la signature par lien (`notification-interne-devis.ts`).

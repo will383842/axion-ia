@@ -76,6 +76,39 @@ export function VueQuestionnaire({
   const enLigneOuvert = pret && q !== null && q.mode === "en_ligne" && q.statut === "copie";
   const peutOuvrirLien =
     pret && q !== null && (q.statut === "brouillon" || q.statut === "copie") && !enLigneOuvert;
+  // La personne désignée est présélectionnée ; personne d'autre ne l'est à sa place.
+  const designe =
+    q !== null && q.destinataires.some((d) => d.id === q.contactDestinataireId)
+      ? (q.contactDestinataireId ?? "")
+      : "";
+  const choixDuDestinataire =
+    q === null ? null : (
+      <div className="mb-[var(--space-admin-2)]">
+        <label className={`block ${discret}`} htmlFor="questionnaire-destinataire">
+          Accusé de réception à envoyer à
+        </label>
+        <select
+          id="questionnaire-destinataire"
+          name="contactId"
+          className={champ}
+          defaultValue={designe}
+          aria-describedby="questionnaire-destinataire-aide"
+        >
+          <option value="">
+            {q.contactDestinataireId === null ? "Personne (aucun accusé)" : "Ne rien changer"}
+          </option>
+          {q.destinataires.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.nom} — {d.email}
+            </option>
+          ))}
+        </select>
+        <p id="questionnaire-destinataire-aide" className={discret}>
+          Cette personne recevra un accusé de réception. Si ses données sont effacées un jour, les
+          réponses du questionnaire le seront aussi.
+        </p>
+      </div>
+    );
   return (
     <section className={carte} aria-labelledby="questionnaire-titre">
       <h2 id="questionnaire-titre" className={titre}>
@@ -161,6 +194,7 @@ export function VueQuestionnaire({
         <form action={gesteSuiviAction} className="mb-[var(--space-admin-4)]">
           {cache("questionnaire_lien")}
           <input type="hidden" name="questionnaireId" value={q.id} />
+          {choixDuDestinataire}
           <BoutonGeste className={bouton}>Lien du questionnaire en ligne</BoutonGeste>
         </form>
       ) : null}
@@ -182,6 +216,12 @@ export function VueQuestionnaire({
               Le lien ne peut pas être fabriqué : le secret du serveur (AUTH_SECRET) manque.
             </p>
           )}
+          <form action={gesteSuiviAction} className="mt-[var(--space-admin-3)]">
+            {cache("questionnaire_lien")}
+            <input type="hidden" name="questionnaireId" value={q.id} />
+            {choixDuDestinataire}
+            <BoutonGeste className={bouton}>Enregistrer la personne choisie</BoutonGeste>
+          </form>
         </div>
       ) : null}
 
