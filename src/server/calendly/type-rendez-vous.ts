@@ -166,12 +166,16 @@ const MOTS_ECHANGE_PROJET = ["discutons de votre projet", "echange projet", "pre
 const MOTS_APPEL_GRATUIT = ["appel gratuit", "premier echange"];
 
 /**
- * Classement par le NOM seul — repli, et règle de la reprise SQL.
+ * Classement par le NOM seul — repli quand l'URI du type n'est pas connue.
  *
- * Ordre : apporteur, salon (sans apporteur), Tour France IA, diagnostic, échange
- * projet, appel gratuit (→ diagnostic), autre.
- * Les deux premiers réutilisent les règles existantes (`estAppelApporteur`,
- * `estRdvSalon`) pour qu'il n'existe qu'une définition de chaque mot-clé.
+ * La première règle qui reconnaît le nom l'emporte, dans cet ordre : apporteur,
+ * salon, Tour France IA, « diagnostic », échange projet, appel gratuit ou premier
+ * échange (→ `diagnostic`). Nom absent, vide ou non reconnu : `autre`.
+ * Les trois premières passent par `estAppelApporteur`, `estRdvSalon` et
+ * `estVisioTourDeFranceIa`, seules définitions de ces mots-clés.
+ *
+ * La reprise SQL (migration `20261004230000_calendly_type_rendez_vous`) suit le même
+ * ordre, mais ne connaît ni le Tour France IA ni l'appel gratuit, ajoutés ici depuis.
  */
 export function classerParNom(nom: string | null | undefined): TypeRendezVous {
   if (!nom || !nom.trim()) return "autre";

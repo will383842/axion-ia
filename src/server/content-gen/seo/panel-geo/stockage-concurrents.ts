@@ -14,7 +14,7 @@ import {
 
 export const PREFIXE_REPONSES = "seo:geo-reponses:";
 export const MOIS_CONSERVES = 3;
-/** Réponses gardées au plus par mois (4 moteurs × 3 questions × ~22 jours ouvrés = 264 : large marge). */
+/** Réponses gardées au plus par mois (4 moteurs × 90 tirages du panel v2 = 360 : large marge). */
 export const REPONSES_MAX_PAR_MOIS = 1500;
 
 type Base = Pick<PrismaClient, "contentGenConfig">;

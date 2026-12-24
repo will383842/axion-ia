@@ -37,13 +37,12 @@ const REPERES: ReadonlyArray<{ picto: NomPicto; texte: string }> = [
 const ENSUITE = [
   {
     titre: "Un e-mail de confirmation",
-    texte:
-      "Avec le bouton pour réserver votre échange de 15 minutes, et nos formations et prestations.",
+    texte: "Avec le bouton pour réserver votre échange, et nos formations et prestations.",
     qui: "Tout de suite",
     picto: "courrier",
   },
   {
-    titre: "Un échange de 15 minutes",
+    titre: "Un court échange",
     texte: "En visio, à réserver depuis l’e-mail de confirmation, pour répondre à vos questions.",
     qui: "Axion-IA.com",
     picto: "camera",
