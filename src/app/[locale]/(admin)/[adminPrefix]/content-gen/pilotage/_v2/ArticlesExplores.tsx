@@ -194,7 +194,12 @@ function Gestes({
           ) : null}
         </>
       ) : null}
-      {a.action === "fusionner" && a.cible && d.redirectionsActives ? (
+      {a.fusionAnnulee ? (
+        <p className="text-sm">
+          Fusion déjà annulée pour cette adresse : plus possible d&apos;ici.
+        </p>
+      ) : null}
+      {a.action === "fusionner" && a.cible && d.redirectionsActives && !a.fusionAnnulee ? (
         <ConfirmerAction
           libelle="Fusionner"
           question={`Retirer « ${a.titre} » et envoyer ses visiteurs vers « ${a.cible.titre} » ? Lire les deux pages et reprendre d'abord les bons passages. Effet sous une heure. Annulable une fois ; ensuite, cette adresse ne pourra plus être fusionnée d'ici.`}
