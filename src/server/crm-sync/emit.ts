@@ -260,8 +260,11 @@ async function retenirHistorique(outboxId: string, payload: unknown): Promise<Em
   try {
     const { idsApporteursHorsEssai } =
       await import("@/features/apporteurs-reseau/dossiers-essai-lecture");
-    if (!(await idsApporteursHorsEssai([id])).has(id))
-      return solder("bloquée : dossier d'essai", "dossier d'essai");
+    const illisibles = new Set<string>();
+    const admis = await idsApporteursHorsEssai([id], illisibles);
+    // Illisible n'est pas « essai » : la solder perdrait l'événement sous un faux motif.
+    if (illisibles.has(id)) return reporter("caractère d'essai illisible");
+    if (!admis.has(id)) return solder("bloquée : dossier d'essai", "dossier d'essai");
   } catch {
     return reporter("caractère d'essai illisible");
   }

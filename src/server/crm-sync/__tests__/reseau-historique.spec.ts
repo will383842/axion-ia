@@ -15,6 +15,7 @@ const h = vi.hoisted(() => {
     outbox: [] as Ligne[],
     ecartes: new Set<string>(),
     essais: new Set<string>(),
+    illisibles: new Set<string>(),
     panneEssai: false,
     lectures: 0,
     panne: null as unknown,
@@ -105,9 +106,10 @@ vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("@/lib/redis", () => ({ redis: {} }));
 vi.mock("../alerts", () => ({ alertCrmSync: h.alerte }));
 vi.mock("@/features/apporteurs-reseau/dossiers-essai-lecture", () => ({
-  idsApporteursHorsEssai: vi.fn(async (ids: string[]) => {
+  idsApporteursHorsEssai: vi.fn(async (ids: string[], illisibles?: Set<string>) => {
     if (h.etat.panneEssai) throw new Error("x");
-    return new Set(ids.filter((id) => !h.etat.essais.has(id)));
+    for (const id of ids) if (h.etat.illisibles.has(id)) illisibles?.add(id);
+    return new Set(ids.filter((id) => !h.etat.essais.has(id) && !h.etat.illisibles.has(id)));
   }),
 }));
 vi.mock("@/features/apporteurs-reseau/occupation", () => ({
@@ -302,6 +304,7 @@ beforeEach(() => {
     outbox: [],
     ecartes: new Set(),
     essais: new Set(),
+    illisibles: new Set(),
     panneEssai: false,
     lectures: 0,
     panne: null,
@@ -747,6 +750,22 @@ describe("envoi d'une ligne d'historique", () => {
     expect((await emitOutboxRow(ligne["id"] as string)).status).toBe("skipped");
     expect(appel).not.toHaveBeenCalled();
     expect(ligne).toMatchObject({ status: "failed", attempts: 0 });
+  });
+
+  it("dossier illisible : reportée sans essai consommé, puis envoyée une fois lisible", async () => {
+    const ligne = await enFile();
+    const appel = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", appel);
+    h.etat.illisibles.add(APPORTEUR);
+    expect((await emitOutboxRow(ligne["id"] as string)).status).toBe("skipped");
+    expect(appel).not.toHaveBeenCalled();
+    expect(ligne).toMatchObject({
+      status: "failed",
+      attempts: 0,
+      lastError: "caractère d'essai illisible",
+    });
+    h.etat.illisibles.clear();
+    expect((await emitOutboxRow(ligne["id"] as string)).status).toBe("sent");
   });
 
   it("503 : attendre, sans essai consommé", async () => {
