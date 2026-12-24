@@ -268,8 +268,10 @@ export async function balayerIndicateursReseau(maintenant: Date): Promise<BilanI
       return bilan;
     }
 
+    const prets = await preparer(maintenant, bilan);
+    // Après la préparation : une préparation lente ne mange pas le budget des envois.
     const debut = Date.now();
-    for (const pret of await preparer(maintenant, bilan)) {
+    for (const pret of prets) {
       if (bilan.envoyes >= PLAFOND_INDICATEURS) break;
       // Pas d'envoi qui pourrait dépasser le budget : le reste part au passage suivant.
       if (Date.now() - debut + DELAI_INDICATEURS_MS > BUDGET_INDICATEURS_MS) break;

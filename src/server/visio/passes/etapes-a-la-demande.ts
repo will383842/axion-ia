@@ -91,6 +91,9 @@ export interface DonneesEmailSuivi {
   readonly contact: {
     readonly id: string;
     readonly nom: string;
+    readonly civilite?: string | null;
+    readonly prenom?: string | null;
+    readonly nomFamille?: string | null;
     readonly origine: string;
     readonly adresses: ReadonlyArray<{ readonly email: string; readonly nature: "pro" | "perso" }>;
   };
@@ -347,6 +350,9 @@ export function payloadEmailSuivi(
   const informationArt14 = d.contact.origine === "mention" && d.premierMessage;
   return {
     contactName: d.contact.nom,
+    ...(d.contact.civilite ? { civilite: d.contact.civilite } : {}),
+    ...(d.contact.prenom ? { prenom: d.contact.prenom } : {}),
+    ...(d.contact.nomFamille ? { nomFamille: d.contact.nomFamille } : {}),
     objet: email.objet,
     paragraphes: [...email.paragraphes],
     ...(informationArt14 ? { informationArt14: true } : {}),
@@ -586,6 +592,9 @@ export async function lireDonneesEmailSuivi(
     select: {
       id: true,
       nom: true,
+      civilite: true,
+      prenom: true,
+      nomFamille: true,
       origine: true,
       statut: true,
       clientId: true,
@@ -620,6 +629,9 @@ export async function lireDonneesEmailSuivi(
       contact: {
         id: contact.id,
         nom: contact.nom,
+        civilite: contact.civilite,
+        prenom: contact.prenom,
+        nomFamille: contact.nomFamille,
         origine: contact.origine,
         adresses: contact.adresses.map((a) => ({ email: a.email, nature: a.nature })),
       },

@@ -1,5 +1,5 @@
 /**
- * Corps d'un DÉMENTI de présentation destiné au CRM (non branché : rien n'est envoyé).
+ * Corps d'un DÉMENTI de présentation destiné au CRM (envoi : `reseau-dementi.ts`).
  *
  * Module PUR : ni base, ni environnement, ni réseau, ni journal. Quatre clés FERMÉES, dans un
  * ordre stable : la clé d'idempotence porte sur la chaîne exacte à signer et à envoyer.
