@@ -33,7 +33,10 @@ vi.mock("@/lib/email/client", () => ({
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: vi.fn(), isDecryptedEmailUsable: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { emailOpposition: { findFirst: async () => null } },
+  prisma: {
+    emailOpposition: { findFirst: async () => null },
+    documentSignatureToken: { findUnique: async () => null },
+  },
 }));
 vi.mock("@/lib/r2-storage", () => ({ isR2Configured: () => false, getObjectBufferR2: vi.fn() }));
 vi.mock("@/server/email/email-log", () => ({

@@ -73,6 +73,11 @@ import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
 import { corpsPorteLienDeDesabonnement } from "@/lib/email/v2027/regles";
 import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
 import {
+  MOTIF_LIEN_RETIRE_AU_DEPART,
+  porteUnLienRetire,
+  revoquerLiensNonPartis,
+} from "@/server/email/lien-signature-echec";
+import {
   MOTIF_ECHEC_SANS_ENVOI,
   MOTIF_ISSUE_INCONNUE,
   MOTIF_REDIS_INDISPONIBLE,
@@ -482,6 +487,31 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       }
       if (retenu) return { retenu: motifRetenu };
 
+      // W1-S5 — lien de signature déjà retiré (échec précédent, puis « Renvoyer » ; ou lien
+      // remplacé) : rien ne part. Après les retenues ci-dessus, qui closent « annulé ».
+      let lienRetire = false;
+      try {
+        lienRetire = await porteUnLienRetire(payload);
+      } catch (err) {
+        return echecAuDepart(err);
+      }
+      if (lienRetire) {
+        await cloturerJournal({
+          template,
+          recipient: to,
+          locale,
+          marketing: marketing === true,
+          attempts,
+          status: EmailLogStatus.failed,
+          error: MOTIF_LIEN_RETIRE_AU_DEPART,
+          failedAt: new Date(),
+          ...(entityType ? { entityType } : {}),
+          ...(entityId ? { entityId } : {}),
+          ...(jobId ? { jobId } : {}),
+        });
+        throw new UnrecoverableError(MOTIF_LIEN_RETIRE_AU_DEPART);
+      }
+
       // Garde du lien de signature AU RENDU : un lien que ce serveur refuserait masquerait le
       // bouton, l'e-mail partirait sans lien alors que l'ancien est révoqué. Échec définitif visible.
       if (lienSignatureRefuseAuRendu(template, payload)) {
@@ -784,6 +814,26 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
     );
     // Sprint Final P1-2 (audit final 2026-05-22) — Sentry capture email-worker.
     captureWorkerError("email", "emails", job, err);
+    // W1-S5 — échec FINAL d'un e-mail qui n'est pas parti : son lien de signature est retiré.
+    // Issue douteuse (dont le blocage BullMQ, `MESSAGE_BLOCAGE_BULLMQ`, que `classerEchecEnvoi`
+    // ne reconnaît pas comme « rien parti ») : le lien reste, la personne l'a peut-être reçu.
+    if (
+      job &&
+      typeof job.finishedOn === "number" &&
+      job.data?.template !== "submission-reply" &&
+      job.data?.template !== "candidature-reponse" &&
+      classerEchecEnvoi(err) === "rien_parti"
+    ) {
+      // Message fixe : l'erreur de la base n'est pas reprise (jamais de lien ni de jeton).
+      revoquerLiensNonPartis(job.data.payload).catch(() =>
+        captureWorkerError(
+          "email",
+          "emails",
+          job,
+          new Error("lien de signature non retiré après un échec définitif"),
+        ),
+      );
+    }
     // Échec FINAL d'une réponse (plus aucun essai) ou job tué deux fois : BullMQ ne rappelle pas
     // le processeur, la ligne resterait `pending`. `finishedOn` n'est posé que si le job ne sera
     // plus réessayé (bullmq `job.js` moveToFailed) ; le texte de BullMQ reste un second signal.

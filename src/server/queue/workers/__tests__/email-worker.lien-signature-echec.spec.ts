@@ -1,0 +1,236 @@
+// W1-S5 — un lien de signature porté par un e-mail jamais parti ne reste pas utilisable.
+// La base est simulée ; `lien-signature-echec.ts` et le worker sont réels.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+const d = vi.hoisted(() => ({
+  ctor: vi.fn(),
+  on: new Map<string, (...a: unknown[]) => void>(),
+  sendEmail: vi.fn(),
+  cloturer: vi.fn(),
+  noter: vi.fn(),
+  capture: vi.fn(),
+  rendre: vi.fn(),
+  ligne: vi.fn(),
+  updateMany: vi.fn(),
+}));
+
+vi.mock("bullmq", async () => {
+  class DelayedError extends Error {}
+  class UnrecoverableError extends Error {
+    override name = "UnrecoverableError";
+  }
+  return {
+    DelayedError,
+    UnrecoverableError,
+    Worker: class {
+      constructor(...args: unknown[]) {
+        d.ctor(...args);
+      }
+      on(evenement: string, f: (...a: unknown[]) => void): this {
+        d.on.set(evenement, f);
+        return this;
+      }
+    },
+  };
+});
+vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
+vi.mock("@/lib/telegram", () => ({ sendTelegram: vi.fn() }));
+vi.mock("../../connection", () => ({ getBullConnectionOrThrow: () => ({ host: "doublure" }) }));
+vi.mock("../../lib/sentry-worker", () => ({
+  captureWorkerError: (...a: unknown[]) => d.capture(...a),
+}));
+vi.mock("@/lib/email/client", () => ({
+  sendEmail: (...a: unknown[]) => d.sendEmail(...a),
+  verifyTransport: vi.fn().mockResolvedValue({ ok: true }),
+}));
+vi.mock("@/lib/email/templates", () => ({
+  renderEmailTemplate: async () => ({ subject: "s", html: "<p>h</p>", text: "t" }),
+  estGabaritConnu: () => true,
+}));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: vi.fn(), isDecryptedEmailUsable: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    emailOpposition: { findFirst: async () => null, findUnique: async () => null },
+    emailLog: { findFirst: async () => null },
+    documentSignatureToken: { updateMany: (...a: unknown[]) => d.updateMany(...a) },
+  },
+}));
+vi.mock("@/lib/r2-storage", () => ({ isR2Configured: () => false, getObjectBufferR2: vi.fn() }));
+vi.mock("@/server/email/email-log", () => ({
+  cloturerJournal: (...a: unknown[]) => d.cloturer(...a),
+  noterTentativeEchouee: (...a: unknown[]) => d.noter(...a),
+  noterIssueInconnue: vi.fn(),
+  marquerAnnule: vi.fn(),
+}));
+vi.mock("@/server/email/verdict-envoi", () => ({
+  dateDeMiseAEcart: async () => null,
+  estSollicitationSoumiseAOpposition: () => false,
+  verdictAvantEnvoi: async () => ({ retenu: false }),
+}));
+vi.mock("@/server/email/rebond-dur", () => ({ rebondDurDepuis: async () => null }));
+vi.mock("@/server/email/relecture-au-depart", () => ({ RELECTURES_AU_DEPART: new Map() }));
+// Le module des jetons : seules ses lectures et son échange sont simulés.
+vi.mock("@/server/qualiopi/documents/signature/lien-precedent", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  rendreLienPrecedent: (...a: unknown[]) => d.rendre(...a),
+  ligneDuLien: (...a: unknown[]) => d.ligne(...a),
+}));
+
+import { startEmailWorker } from "../email-worker";
+import {
+  MOTIF_LIEN_NON_PARTI,
+  MOTIF_LIEN_RETIRE_AU_DEPART,
+} from "@/server/email/lien-signature-echec";
+
+const LIEN = "https://axion-ia.com/fr/portail/signer/SECRETJETON.ABC";
+
+type Processeur = (job: Record<string, unknown>) => Promise<unknown>;
+function processeur(): Processeur {
+  startEmailWorker();
+  return d.ctor.mock.calls[0]?.[1] as Processeur;
+}
+
+function job(template: string, payload: Record<string, unknown>, finishedOn?: number) {
+  return {
+    id: "job-1",
+    name: template,
+    timestamp: Date.now(),
+    data: { template, to: "client@exemple.test", locale: "fr", payload },
+    attemptsMade: 4,
+    opts: { attempts: 5 },
+    ...(finishedOn === undefined ? {} : { finishedOn }),
+    updateData: vi.fn(),
+    moveToDelayed: vi.fn(),
+  };
+}
+
+const refusConnexion = () =>
+  Object.assign(new Error("connect ECONNREFUSED"), { code: "ESOCKET", syscall: "connect" });
+
+/** Déclenche `failed` et laisse finir le retrait lancé sans attente. */
+async function echec(j: ReturnType<typeof job>, erreur: Error): Promise<void> {
+  processeur();
+  d.on.get("failed")!(j, erreur);
+  await new Promise((r) => setTimeout(r, 0));
+}
+
+const consoles: unknown[][] = [];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  d.on.clear();
+  consoles.length = 0;
+  for (const m of ["log", "warn", "error", "info"] as const) {
+    vi.spyOn(console, m).mockImplementation((...a: unknown[]) => void consoles.push(a));
+  }
+  d.sendEmail.mockResolvedValue({ ok: true, messageId: "m1" });
+  d.rendre.mockResolvedValue(true);
+  d.ligne.mockResolvedValue({ id: "jeton-1", revokedAt: null });
+  d.updateMany.mockResolvedValue({ count: 1 });
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe("W1-S5 — échec final", () => {
+  it("T1 — devis-envoi, connexion refusée : le lien est retiré, le précédent rendu", async () => {
+    await echec(job("devis-envoi", { signatureUrl: LIEN }, 1), refusConnexion());
+    expect(d.rendre).toHaveBeenCalledTimes(1);
+    expect(d.rendre).toHaveBeenCalledWith(LIEN, "revoquer");
+    // Déjà retiré par l'échange : pas de seconde révocation.
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("T1b — premier envoi (aucun lien précédent) : le lien neuf est retiré quand même", async () => {
+    d.rendre.mockResolvedValue(false);
+    await echec(job("devis-envoi", { signatureUrl: LIEN }, 1), refusConnexion());
+    expect(d.updateMany).toHaveBeenCalledTimes(1);
+    expect(d.updateMany).toHaveBeenCalledWith({
+      where: { id: "jeton-1", revokedAt: null, usedAt: null },
+      data: { revokedAt: expect.any(Date), revokedMotif: MOTIF_LIEN_NON_PARTI },
+    });
+  });
+
+  it("T2 — issue douteuse : le lien reste vivant", async () => {
+    await echec(job("devis-envoi", { signatureUrl: LIEN }, 1), new Error("Timeout"));
+    expect(d.rendre).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("T2b — blocage BullMQ : issue inconnue, le lien reste vivant", async () => {
+    await echec(
+      job("devis-envoi", { signatureUrl: LIEN }, 1),
+      new Error("job stalled more than allowable limit"),
+    );
+    expect(d.rendre).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("T3 — essai non final : rien n'est retiré", async () => {
+    await echec(job("devis-envoi", { signatureUrl: LIEN }), refusConnexion());
+    expect(d.rendre).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("T4 — `lien` d'une relance du contrat-cadre : retiré", async () => {
+    await echec(job("formateur-contrat-relance", { lien: LIEN }, 1), refusConnexion());
+    expect(d.rendre).toHaveBeenCalledTimes(1);
+    expect(d.rendre).toHaveBeenCalledWith(LIEN, "revoquer");
+  });
+
+  it("T5 — payload sans lien de signature (lien de connexion) : rien", async () => {
+    await echec(
+      job("formateur-invitation", { lien: "https://axion-ia.com/fr/connexion/abc" }, 1),
+      refusConnexion(),
+    );
+    expect(d.rendre).not.toHaveBeenCalled();
+    expect(d.ligne).not.toHaveBeenCalled();
+    expect(d.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("W1-S5 — départ", () => {
+  it("T6 — lien déjà révoqué (« Renvoyer ») : rien ne part, journal clos en échec", async () => {
+    d.ligne.mockResolvedValue({ id: "jeton-1", revokedAt: new Date() });
+    await expect(processeur()(job("devis-envoi", { signatureUrl: LIEN }))).rejects.toMatchObject({
+      name: "UnrecoverableError",
+      message: MOTIF_LIEN_RETIRE_AU_DEPART,
+    });
+    expect(d.sendEmail).not.toHaveBeenCalled();
+    expect(d.cloturer).toHaveBeenCalledTimes(1);
+    expect(d.cloturer).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "failed", error: MOTIF_LIEN_RETIRE_AU_DEPART }),
+    );
+  });
+
+  it("T6b — base muette au contrôle du lien : rien ne part, réessai", async () => {
+    d.ligne.mockRejectedValue(new Error("base muette"));
+    const j = { ...job("devis-envoi", { signatureUrl: LIEN }), attemptsMade: 0 };
+    await expect(processeur()(j)).rejects.toThrow("base muette");
+    expect(d.sendEmail).not.toHaveBeenCalled();
+    expect(d.noter).toHaveBeenCalledTimes(1);
+  });
+
+  it("T6c — lien vivant : l'e-mail part", async () => {
+    await processeur()(job("devis-envoi", { signatureUrl: LIEN }));
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("W1-S5 — aucune sortie ne porte le lien", () => {
+  it("T7 — échec, retrait qui lève, départ refusé : ni console ni Sentry ni journal", async () => {
+    d.rendre.mockRejectedValue(new Error(`base muette ${LIEN}`));
+    const j = job("devis-envoi", { signatureUrl: LIEN }, 1);
+    await echec(j, refusConnexion());
+    d.ligne.mockResolvedValue({ id: "jeton-1", revokedAt: new Date() });
+    await processeur()(job("devis-envoi", { signatureUrl: LIEN })).catch(() => {});
+    // Le retrait en échec est signalé, par un message fixe.
+    expect(d.capture).toHaveBeenCalledTimes(2);
+    // Le `job` passé à Sentry est assaini par `captureWorkerError` : seules les erreurs comptent.
+    const sorties = JSON.stringify([
+      consoles,
+      d.capture.mock.calls.map((c) => String((c[3] as Error).stack)),
+      d.cloturer.mock.calls.map(([c]) => c.error),
+    ]);
+    expect(sorties).not.toContain("portail/signer");
+    expect(sorties).not.toContain("SECRETJETON");
+  });
+});

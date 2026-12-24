@@ -60,6 +60,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     emailOpposition: { findFirst: async () => null, findUnique: async () => null },
     emailLog: { findFirst: async () => null },
+    documentSignatureToken: { findUnique: async () => null },
     emailOutbox: {
       findFirst: (...a: unknown[]) => d.findFirst(...a),
       updateMany: (...a: unknown[]) => d.updateMany(...a),
