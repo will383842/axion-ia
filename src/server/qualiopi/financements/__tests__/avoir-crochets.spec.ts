@@ -355,6 +355,51 @@ describe("genererAvoirFacture : l'avoir éteint le reste dû (AU32)", () => {
     });
   });
 
+  it("remboursement relié par la mission seule (sans devis) : un avoir ordinaire ne la solde pas", async () => {
+    passe({});
+    h.tx.factureFormation.findUniqueOrThrow.mockResolvedValue({
+      statut: "partiellement_payee",
+      montantTtcCents: 178_800,
+      montantHtCents: 149_000,
+      devisId: null,
+      auditMissionId: "mis-1",
+    } as never);
+    h.tx.factureFormation.findMany.mockResolvedValue([{ id: "avoir-0", ...AVOIR }] as never);
+    h.tx.garantieJourneeIa.findFirst.mockResolvedValueOnce({ id: "g-1" });
+    await emettre();
+    expect(h.tx.factureFormation.update).not.toHaveBeenCalled();
+    expect(h.tx.garantieJourneeIa.findFirst).toHaveBeenCalledWith({
+      where: {
+        decision: "remboursement",
+        avoirId: { not: null },
+        OR: [{ avoirId: { in: ["avoir-0"] } }, { factureId: "fac-1" }, { auditMissionId: "mis-1" }],
+      },
+      select: { id: true },
+    });
+  });
+
+  it("ni devis ni mission : aucune facture étrangère n'est rapprochée", async () => {
+    passe({});
+    h.tx.factureFormation.findUniqueOrThrow.mockResolvedValue({
+      statut: "partiellement_payee",
+      montantTtcCents: 178_800,
+      montantHtCents: 149_000,
+      devisId: null,
+      auditMissionId: null,
+    } as never);
+    h.tx.factureFormation.findMany.mockResolvedValue([{ id: "avoir-0", ...AVOIR }] as never);
+    await emettre();
+    expect(h.tx.garantieJourneeIa.findFirst).toHaveBeenCalledWith({
+      where: {
+        decision: "remboursement",
+        avoirId: { not: null },
+        OR: [{ avoirId: { in: ["avoir-0"] } }, { factureId: "fac-1" }],
+      },
+      select: { id: true },
+    });
+    expect(h.tx.factureFormation.update).toHaveBeenCalledTimes(1);
+  });
+
   it("TTC non renseigné (facture et avoirs) : le repli est HT + TVA", async () => {
     passe({});
     const sansTtc = { statut: "partiellement_payee", montantTtcCents: null };

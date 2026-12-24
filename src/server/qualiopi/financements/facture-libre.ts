@@ -389,7 +389,8 @@ function ttcCents(piece: {
  * passe `payee`. Rien si elle n'a jamais été encaissée, si tout est rendu (dû net nul), s'il
  * reste dû, ou si un geste commercial (cet avoir ou un précédent) est posé sur elle.
  * Rien non plus si un remboursement de garantie la concerne (l'un de ses avoirs, elle-même, ou
- * une facture du même devis) : de l'argent a été rendu, ce n'est pas un solde.
+ * une facture du même devis ou de la même mission) : de l'argent a été rendu, ce n'est pas un
+ * solde. Le dossier ne retient que son premier avoir ; sans devis, seule la mission relie les autres.
  * `paidAt` = la plus TARDIVE de la date de solde calculée et de la date de l'avoir.
  * À appeler dans la transaction de l'avoir, facture d'origine verrouillée. Aucune reprise du passé.
  */
@@ -406,6 +407,7 @@ async function solderParAvoir(
       montantHtCents: true,
       montantTvaCents: true,
       devisId: true,
+      auditMissionId: true,
     },
   });
   if (!STATUTS_OUVERTS.has(facture.statut)) return false;
@@ -430,6 +432,7 @@ async function solderParAvoir(
         { avoirId: { in: avoirs.map((a) => a.id) } },
         { factureId },
         ...(facture.devisId ? [{ facture: { devisId: facture.devisId } }] : []),
+        ...(facture.auditMissionId ? [{ auditMissionId: facture.auditMissionId }] : []),
       ],
     },
     select: { id: true },
