@@ -20,7 +20,7 @@ const sha = (t: string) => createHash("sha256").update(t).digest("hex");
 describe("consigne v3", () => {
   const v3 = construireConsigneRedaction(fiche, VERSION_CONSIGNE_V3);
   it("version, positionnement et ordre", () => {
-    expect(VERSION_CONSIGNE_V3).toBe("pc-redaction-v3");
+    expect(VERSION_CONSIGNE_V3).toBe("pc-redaction-v3.1");
     expect(v3).not.toBe(construireConsigneRedaction(fiche, VERSION_CONSIGNE_V2));
     expect(v3).not.toMatch(/\{[a-z_]+\}/);
     expect(v3).toContain("La Journée IA d'abord");
@@ -49,7 +49,7 @@ describe("consigne v3", () => {
     expect(v3.split(GARANTIE_PHRASE).length - 1).toBe(2);
   });
   it("empreinte figée", () => {
-    expect(sha(v3)).toBe("bc8af09e4c9d861541bf08ceaa83d6e2fe85e9bfb50e12218a602a2cf9fde563");
+    expect(sha(v3)).toBe("7a36edeff3e6b2e55e13e34edc387094a891067d1402842efccd738fda0fc162");
   });
 });
 

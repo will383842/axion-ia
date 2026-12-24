@@ -68,7 +68,7 @@
     },
     {
       "question": "Que faire si le client demande une modification après envoi ?",
-      "reponse": "Une modification demandée après envoi donne lieu à une nouvelle version, préparée à partir de la précédente et de la liste à jour. Numérotez les versions et datez chacune. Le commercial relit les lignes changées et le total avant de renvoyer l'offre au client."
+      "reponse": "Une modification d'offre demandée après envoi donne lieu à une nouvelle version, préparée à partir de la précédente et de la liste à jour. Numérotez les versions et datez chacune. Le commercial relit les lignes changées et le total avant de renvoyer l'offre au client."
     }
   ],
   "chiffre_public": null,

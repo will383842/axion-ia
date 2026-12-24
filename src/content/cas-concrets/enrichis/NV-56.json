@@ -48,12 +48,12 @@
   "limites": [
     "Un livre mis de côté pour un client, mais non noté, paraît disponible au retour.",
     "Une date de retour mal saisie fausse le classement de tous les titres concernés.",
-    "La liste ignore qu'un auteur local est invité ou qu'une vitrine est prévue, sauf si vous le notez."
+    "La liste des retours ignore qu'un auteur local est invité ou qu'une vitrine est prévue, sauf si vous le notez."
   ],
   "questions_longues": [
     {
       "question": "Comment la liste sait-elle quels livres renvoyer ?",
-      "reponse": "La liste repère les titres peu vendus à partir de vos réceptions et de vos ventes en caisse, puis les classe selon les dates que vous avez saisies. Elle propose sans décider. Vous pouvez régler le seuil qui fait apparaître un titre, et l'adapter pour les rayons à rotation lente."
+      "reponse": "La liste des retours repère les titres peu vendus à partir de vos réceptions et de vos ventes en caisse, puis les classe selon les dates que vous avez saisies. Elle propose sans décider. Vous pouvez régler le seuil qui fait apparaître un titre, et l'adapter pour les rayons à rotation lente."
     },
     {
       "question": "Peut-on garder un livre signalé comme invendu ?",

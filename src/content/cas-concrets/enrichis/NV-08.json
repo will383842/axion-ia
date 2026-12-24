@@ -20,7 +20,7 @@
     "entree": [
       "Pisciniste, trimestre fictif. Ventes HT : construction 180 000 €, entretien 90 000 €, magasin 60 000 €.",
       "Achats HT, même ordre : 95 000 €, 18 000 €, 36 000 €.",
-      "Salaires (selon les heures du planning), véhicules, charges communes : 85 000 €, 51 000 €, 21 000 €."
+      "Autres charges (salaires selon les heures du planning, véhicules, charges communes), même ordre : 85 000 €, 51 000 €, 21 000 €."
     ],
     "traitement": [
       "Reste = ventes − achats − autres charges rattachées.",
@@ -61,8 +61,8 @@
       "reponse": "Oui, vous pouvez tester dix contrats d'entretien de plus en indiquant leur prix, leurs achats et les heures qu'ils demandent. Le tableau recalcule le reste de cette activité. Vérifiez aussi que l'équipe a le temps disponible, car un essai sur le papier ne recrute personne."
     },
     {
-      "question": "Ce tableau remplace-t-il la comptabilité de l'entreprise ?",
-      "reponse": "Non, ce tableau par métier ne remplace pas la comptabilité : il la découpe pour vous aider à décider. Comparez son total avec les chiffres de votre expert-comptable à chaque clôture. Un écart signale souvent une facture non rattachée, une période différente ou une charge oubliée."
+      "question": "Le tableau par métier remplace-t-il la comptabilité de l'entreprise ?",
+      "reponse": "Non, le tableau par métier ne remplace pas la comptabilité : il la découpe pour vous aider à décider. Comparez son total avec les chiffres de votre expert-comptable à chaque clôture. Un écart signale souvent une facture non rattachée, une période différente ou une charge oubliée."
     },
     {
       "question": "Le résultat par métier montre-t-il la trésorerie mobilisée ?",

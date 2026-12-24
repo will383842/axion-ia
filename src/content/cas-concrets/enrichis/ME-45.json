@@ -51,8 +51,8 @@
   ],
   "questions_longues": [
     {
-      "question": "Ce suivi permet-il de prévoir la prochaine panne ?",
-      "reponse": "Non, ce suivi ne prévoit pas la prochaine panne : il montre ce qui s'est déjà produit et les entretiens attendus. Une répétition attire l'attention sur une machine ou une pièce. Le technicien cherche ensuite la cause et décide s'il faut intervenir avant le prochain arrêt."
+      "question": "Le suivi des arrêts de machine permet-il de prévoir la prochaine panne ?",
+      "reponse": "Non, le suivi des arrêts de machine ne prévoit pas la prochaine panne : il montre ce qui s'est déjà produit et les entretiens attendus. Une répétition attire l'attention sur une machine ou une pièce. Le technicien cherche ensuite la cause et décide s'il faut intervenir avant le prochain arrêt."
     },
     {
       "question": "L'opérateur aura-t-il le temps de noter chaque arrêt ?",

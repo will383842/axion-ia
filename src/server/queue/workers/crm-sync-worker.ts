@@ -32,6 +32,7 @@ import { emitOutboxRow } from "@/server/crm-sync/emit";
 import { balayerReseauApporteurs } from "@/server/crm-sync/reseau-apporteur";
 import { balayerDeclarationsReseau } from "@/server/crm-sync/reseau-declaration";
 import { balayerIndicateursReseau } from "@/server/crm-sync/reseau-indicateurs";
+import { balayerDementisReseau } from "@/server/crm-sync/reseau-dementi";
 import { runCrmSyncReconciliation } from "@/server/crm-sync/reconcile";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
@@ -48,8 +49,8 @@ export const CRM_SYNC_QUEUE_NAME = "crm-sync";
  * l'outbox : sans `outboxId`, il tombe dans la branche `sweep`. Inoffensif.
  *
  * `reseau` (V2-24) : la photo des apporteurs contresignés, puis les déclarations d'entreprise
- * puis les indicateurs (déclarations et indicateurs éteints par défaut). Même repli pour un ancien
- * worker.
+ * puis les indicateurs, puis les démentis (déclarations, indicateurs et démentis éteints par
+ * défaut). Même repli pour un ancien worker.
  */
 export type CrmSyncJobType = "emit" | "sweep" | "reconcile" | "dossiers" | "reseau";
 
@@ -171,7 +172,7 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
           `arrêt ${dec.arret ?? "aucun"}`,
       );
     }
-    // En dernier. Ne lève pas.
+    // Ne lève pas.
     const ind = await balayerIndicateursReseau(new Date());
     if (ind.envoyes > 0 || ind.anomalies > 0 || ind.arret !== null) {
       console.warn(
@@ -179,6 +180,16 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
           `${ind.ignores} ignoré(s), ${ind.inconnus} réponse(s) inconnue(s), ` +
           `${ind.refus} refus, ${ind.conflits} conflit(s), ${ind.anomalies} anomalie(s), ` +
           `arrêt ${ind.arret ?? "aucun"}`,
+      );
+    }
+    // En dernier. Ne lève pas.
+    const dem = await balayerDementisReseau(new Date());
+    if (dem.envoyes > 0 || dem.expires > 0 || dem.anomalies > 0 || dem.arret !== null) {
+      console.warn(
+        `[crm-reseau] démentis : ${dem.acquittes} acquitté(s) sur ${dem.envoyes} envoi(s), ` +
+          `${dem.figes} figé(s), ${dem.expires} expiré(s), ${dem.enAttente} en attente, ` +
+          `${dem.inattendus} réponse(s) inattendue(s), ${dem.anomalies} anomalie(s), ` +
+          `arrêt ${dem.arret ?? "aucun"}`,
       );
     }
     return;

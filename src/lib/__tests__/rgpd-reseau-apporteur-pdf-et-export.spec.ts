@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   appUpdate: vi.fn(),
   presUpdateMany: vi.fn(),
   presFindMany: vi.fn(),
+  dementiFindMany: vi.fn(),
   contenuDeleteMany: vi.fn(),
   pieceUpdateMany: vi.fn(),
   pieceFindMany: vi.fn(),
@@ -21,6 +22,7 @@ const h = vi.hoisted(() => ({
   brouillonFind: vi.fn(),
   refusFind: vi.fn(),
   annoncesFindMany: vi.fn(),
+  oppositionFindUnique: vi.fn(),
   changementFindMany: vi.fn(),
   changementFindFirst: vi.fn(),
   blocagesFindMany: vi.fn(),
@@ -37,6 +39,9 @@ vi.mock("@/lib/prisma", () => ({
     crmReseauSynchro: { findUnique: async () => null },
     // Primes de challenge (lot I, #2464) : aucune dans ces scénarios.
     challengePrime: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    apporteurReseauOpposition: {
+      findUnique: (...a: unknown[]) => h.oppositionFindUnique(...a),
+    },
     challengeAnnonce: { findMany: (...a: unknown[]) => h.annoncesFindMany(...a) },
     teamMember: { findMany: async () => [] },
     teamMemberPhoto: { findMany: async () => [] },
@@ -71,6 +76,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async () => [],
       updateMany: async () => ({ count: 0 }),
     },
+    crmReseauDementi: { findMany: (...a: unknown[]) => h.dementiFindMany(...a) },
     presentationEntreprise: {
       updateMany: (...a: unknown[]) => h.presUpdateMany(...a),
       findMany: (...a: unknown[]) => h.presFindMany(...a),
@@ -112,6 +118,8 @@ beforeEach(() => {
   h.absencesFindMany.mockResolvedValue([]);
   h.presUpdateMany.mockResolvedValue({ count: 0 });
   h.presFindMany.mockResolvedValue([]);
+  h.dementiFindMany.mockReset();
+  h.dementiFindMany.mockResolvedValue([]);
   h.pieceFindMany.mockResolvedValue([]);
   h.commissionFindMany.mockResolvedValue([]);
   h.fileUpdateMany.mockResolvedValue({ count: 0 });
@@ -120,6 +128,8 @@ beforeEach(() => {
   h.brouillonFind.mockResolvedValue(null);
   h.refusFind.mockResolvedValue(null);
   h.annoncesFindMany.mockResolvedValue([]);
+  h.oppositionFindUnique.mockReset();
+  h.oppositionFindUnique.mockResolvedValue(null);
   h.changementFindMany.mockReset();
   h.changementFindFirst.mockReset();
   h.changementUpdateMany.mockReset();
@@ -322,6 +332,20 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
     ]);
   });
 
+  it("ses entreprises présentées ne disent rien d'un démenti : qui l'a démenti est la donnée d'un tiers", async () => {
+    // Présentée par personne ; la seconde lecture rend les présentations de l'apporteur.
+    h.presFindMany.mockImplementation(async (q: { where: { apporteurId?: string } }) =>
+      q.where.apporteurId
+        ? [{ denomination: "Entreprise fictive", recueAt: new Date(0), statut: "dementie" }]
+        : [],
+    );
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(h.dementiFindMany).not.toHaveBeenCalled();
+    expect(r.apporteur!.entreprisesPresentees).toEqual([
+      { entreprise: "Entreprise fictive", presenteeLe: new Date(0), statut: "dementie" },
+    ]);
+  });
+
   it("inclut e-mail et IBAN déchiffrés, les commissions et la preuve de signature", async () => {
     const r = await exporterReseauApporteurPour("claire@exemple.fr");
     const a = r.apporteur!;
@@ -431,6 +455,32 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
     expect(r.apporteur!.annoncesChallenge).toEqual([
       { issue: "envoyee", creeLe: new Date("2027-01-02T08:00:00Z") },
     ]);
+  });
+
+  it("opposition « réseau » : date et source exportées, filtrées sur l'apporteur", async () => {
+    h.oppositionFindUnique.mockResolvedValue({
+      opposeeLe: new Date("2026-12-20T10:00:00Z"),
+      source: "crm_optout",
+      eventId: "ne-sort-pas",
+    });
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(h.oppositionFindUnique.mock.calls[0]![0]).toEqual({
+      where: { apporteurId: ID },
+      select: { opposeeLe: true, source: true },
+    });
+    expect(r.apporteur!.oppositionReseau).toEqual({
+      opposeeLe: new Date("2026-12-20T10:00:00Z"),
+      source: "crm_optout",
+    });
+    expect(JSON.stringify(r)).not.toContain("ne-sort-pas");
+  });
+
+  it("opposition « réseau » : table absente (P2021) → null, l'export aboutit", async () => {
+    h.oppositionFindUnique.mockRejectedValue(
+      Object.assign(new Error("absente"), { code: "P2021" }),
+    );
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(r.apporteur!.oppositionReseau).toBeNull();
   });
 
   it("blocages de déclaration : dates et motif exportés, jamais le SIREN ni l'empreinte d'e-mail", async () => {

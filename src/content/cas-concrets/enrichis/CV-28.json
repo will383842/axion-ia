@@ -52,8 +52,8 @@
   ],
   "questions_longues": [
     {
-      "question": "Les appels téléphoniques entrent-ils dans le même planning ?",
-      "reponse": "Les appels entrent dans le même planning quand la personne qui décroche les saisit aussitôt. L'IA ne décroche pas dans cet exemple : elle traite les demandes écrites. Prévoyez un écran ou un téléphone de salle pour noter le nom, l'heure et le nombre de personnes pendant l'appel."
+      "question": "Les appels téléphoniques entrent-ils dans le planning des réservations ?",
+      "reponse": "Les appels entrent dans le planning des réservations quand la personne qui décroche les saisit aussitôt. L'IA ne décroche pas le téléphone : elle traite les demandes écrites. Prévoyez un écran ou un téléphone de salle pour noter le nom, l'heure et le nombre de personnes pendant l'appel."
     },
     {
       "question": "Que reçoit le client quand le créneau est complet ?",
@@ -61,7 +61,7 @@
     },
     {
       "question": "Comment garder des tables pour les clients de passage ?",
-      "reponse": "Les tables des clients de passage se gardent en n'ouvrant à la réservation qu'une partie de la salle. Dans l'exemple, 24 places sont ouvertes le samedi à 20 h. Vous changez ce nombre selon le jour, la météo pour la terrasse ou un événement près de chez vous."
+      "reponse": "Les tables des clients de passage se gardent en n'ouvrant à la réservation qu'une partie de la salle. Vous pouvez, par exemple, ouvrir 24 places le samedi à 20 h. Vous changez ce nombre selon le jour, la météo pour la terrasse ou un événement près de chez vous."
     },
     {
       "question": "Comment une annulation reçue par message est-elle traitée ?",

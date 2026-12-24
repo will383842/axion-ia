@@ -235,3 +235,15 @@ describe("compte rendu", () => {
     expect(r.ecartees["non-enfile"]).toBe(1);
   });
 });
+
+describe("le rappel sait si le premier e-mail portait des pièces (D26)", () => {
+  it.each([
+    [{ attachmentNames: ["fiche.pdf"] }, false],
+    [{ attachmentNames: [] }, true],
+    [null, true],
+  ])("copie %o → premierSansPieces %s", async (contenu, attendu) => {
+    db.journal = [envoi({ contenu })];
+    await passerRelancesApresEchange(apres(3));
+    expect(enqueue.appel.mock.calls[0]![3]).toMatchObject({ premierSansPieces: attendu });
+  });
+});

@@ -67,6 +67,15 @@ export function isCrmInboundDossierEnabled(): boolean {
 }
 
 /**
+ * Retour du CRM pour le réseau d'apporteurs (CRM12) : l'opposition « réseau ». FERMÉ par défaut :
+ * fermé, les routes répondent 503 et rien n'est écrit. La LECTURE des oppositions déjà posées n'en
+ * dépend pas.
+ */
+export function isCrmInboundReseauEnabled(): boolean {
+  return process.env.CRM_INBOUND_RESEAU_ENABLED === "true";
+}
+
+/**
  * Sixième verrou (lot V2-24) : la photo des apporteurs contresignés (`reseau-apporteur.ts`).
  * FERMÉ par défaut. Soumis au drapeau MAÎTRE.
  */
@@ -142,6 +151,25 @@ const SEGMENT_INDICATEURS = "reseau-apporteur-indicateurs";
 export function configReseauIndicateurs(): ConfigReseau | null {
   const config = configReseau();
   return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_INDICATEURS) };
+}
+
+/**
+ * Neuvième verrou : l'envoi des DÉMENTIS de présentation (`reseau-dementi.ts`). FERMÉ par défaut.
+ * Soumis au drapeau MAÎTRE, à celui du réseau apporteurs et à celui des déclarations.
+ */
+export function isCrmSyncReseauDementisEnabled(): boolean {
+  return (
+    isCrmSyncReseauDeclarationsEnabled() && process.env.CRM_SYNC_RESEAU_DEMENTIS_ENABLED === "true"
+  );
+}
+
+/** Dernier segment du chemin des démentis. */
+const SEGMENT_DEMENTI = "reseau-apporteur-dementi";
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauDementi(): ConfigReseau | null {
+  const config = configReseau();
+  return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_DEMENTI) };
 }
 
 /** Aucun contact antérieur ne part, quelle que soit la date réglée. */

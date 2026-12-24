@@ -36,6 +36,8 @@ interface Payload {
   rappel?: number;
   /** Quelques mots de Williams, en haut du message. Facultatif. */
   motPersonnel?: string;
+  /** Rappel 1 : vrai si aucune pièce jointe au premier envoi n'est connue. Facultatif. */
+  premierSansPieces?: boolean;
   /** Pièces RÉELLEMENT jointes (identifiants). La phrase ne promet que celles-là. */
   piecesJointes?: string[];
 }
@@ -56,8 +58,7 @@ export const COPY_APRES_ECHANGE = {
     premier: {
       subject: "Merci pour notre échange : tout pour la suite, à votre rythme",
       title: "Merci pour notre échange",
-      preview:
-        "Comment ça se passe, votre statut d'apporteur et les challenges du mois, en pièces jointes.",
+      preview: "Quelques documents utiles, en pièces jointes.",
       previewSansPieces: "Le principe en une phrase, et un clic pour recevoir votre contrat.",
       // Collés à la salutation (« Bonjour Camille, merci… ») : jamais de salutation seule sur sa ligne.
       merci:
@@ -75,6 +76,9 @@ export const COPY_APRES_ECHANGE = {
       preview: "Un clic suffit pour recevoir votre contrat, à signer en ligne.",
       corps:
         "je reviens vers vous après notre échange. Avez-vous pu parcourir les documents joints à mon premier e-mail ? Si vous souhaitez rejoindre le réseau Axion-IA.com, cliquez ci-dessous : votre contrat vous sera envoyé, à signer en ligne.",
+      // Le premier e-mail est parti sans pièce jointe (`premierSansPieces`).
+      corpsSansPieces:
+        "je reviens vers vous après notre échange. Si vous souhaitez rejoindre le réseau Axion-IA.com, cliquez ci-dessous : votre contrat vous sera envoyé, à signer en ligne.",
       question:
         "Une question avant de vous décider ? Répondez à cet e-mail, je vous réponds personnellement.",
     },
@@ -182,7 +186,14 @@ export function ApporteurApresEchangeEmail({ locale, payload }: Props) {
       signature="fondateur-court"
       {...(demandeUrl ? { cta: { label: t.cta, href: demandeUrl }, ctaSecret: true } : {})}
     >
-      {ouverture(p, v === "premier" ? t.premier.merci : t[v].corps)}
+      {ouverture(
+        p,
+        v === "premier"
+          ? t.premier.merci
+          : v === "rappel1" && p.premierSansPieces === true
+            ? t.rappel1.corpsSansPieces
+            : t[v].corps,
+      )}
       {v === "premier" ? (
         <>
           {jointes.length > 0 ? (

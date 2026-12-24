@@ -19,6 +19,8 @@ const findFirst = vi.fn();
 const oppositionFindUnique = vi.fn();
 const oppositionFindFirst = vi.fn();
 const abonneFindUnique = vi.fn();
+const apporteurFindUnique = vi.fn();
+const reseauFindUnique = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -28,6 +30,8 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: (...a: unknown[]) => oppositionFindUnique(...a),
       findFirst: (...a: unknown[]) => oppositionFindFirst(...a),
     },
+    apporteurReseau: { findUnique: (...a: unknown[]) => apporteurFindUnique(...a) },
+    apporteurReseauOpposition: { findUnique: (...a: unknown[]) => reseauFindUnique(...a) },
   },
 }));
 
@@ -49,6 +53,8 @@ beforeEach(() => {
   oppositionFindUnique.mockReset().mockResolvedValue(null);
   oppositionFindFirst.mockReset().mockResolvedValue(null);
   abonneFindUnique.mockReset().mockResolvedValue(null);
+  apporteurFindUnique.mockReset().mockResolvedValue(null);
+  reseauFindUnique.mockReset().mockResolvedValue(null);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -113,6 +119,34 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       sollicitation: estSollicitationSoumiseAOpposition("apporteur-challenge-annonce", {}),
     });
     expect(v.retenu).toBe(false);
+    // La lecture de l'opposition « réseau » est bien jouée, pas avalée par le repli.
+    expect(apporteurFindUnique).toHaveBeenCalledTimes(1);
+  });
+
+  it("opposition « réseau » : l'annonce d'un challenge est retenue au départ", async () => {
+    const LE = new Date("2026-12-20T10:00:00Z");
+    apporteurFindUnique.mockResolvedValue({ id: "app-1" });
+    reseauFindUnique.mockResolvedValue({ opposeeLe: LE });
+    const v = await verdictAvantEnvoi("oppose@exemple.fr", {
+      template: "apporteur-challenge-annonce",
+      marketing: false,
+      auDepart: true,
+    });
+    expect(v).toEqual({ retenu: true, motif: "oppose", depuis: LE });
+    expect(reseauFindUnique).toHaveBeenCalledTimes(1);
+  });
+
+  it("opposition « réseau » : un autre gabarit apporteur n'est ni lu ni retenu", async () => {
+    apporteurFindUnique.mockResolvedValue({ id: "app-1" });
+    reseauFindUnique.mockResolvedValue({ opposeeLe: new Date("2026-12-20T10:00:00Z") });
+    const v = await verdictAvantEnvoi("oppose@exemple.fr", {
+      template: "apporteur-releve-mensuel",
+      marketing: false,
+      auDepart: true,
+    });
+    expect(v).toEqual({ retenu: false });
+    expect(apporteurFindUnique).not.toHaveBeenCalled();
+    expect(reseauFindUnique).not.toHaveBeenCalled();
   });
 
   it("l'ensemble des sollicitations n'a pas bougé", () => {

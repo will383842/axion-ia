@@ -99,7 +99,7 @@
         ["Interphone en panne", "lundi 10", "0", "Proposer un passage"]
       ]
     },
-    "lecture": "Deux demandes attendent depuis cinq jours ou davantage : le tableau et l'atelier passent d'abord. L'interphone, arrivé ce matin, est en panne : vous pouvez décider de le faire remonter."
+    "lecture": "Deux demandes attendent depuis cinq jours ou davantage : le tableau à remplacer et l'éclairage d'atelier passent d'abord. L'interphone, arrivé ce matin, est en panne : vous pouvez décider de le faire remonter."
   },
   "premier_pas": "Lundi, prenez une feuille. Relevez les demandes de devis des deux dernières semaines, reçues par appel, message, courriel ou formulaire. Écrivez une ligne par demande : nom, besoin, date de réception, réponse déjà faite.\n\nEntourez les lignes sans réponse. Rappelez ou écrivez à chacune, de la plus ancienne à la plus récente. Annoncez une date de suite que vous pouvez tenir, puis inscrivez-la dans votre agenda.\n\nLe vendredi, relisez la feuille. Choisissez qui tiendra la liste la semaine suivante et à quelle heure, même si vous travaillez seul.",
   "limites": [
@@ -112,7 +112,7 @@
   "questions": [
     {
       "question": "Que répondre quand on ne peut pas encore chiffrer ?",
-      "reponse": "Envoyez un accusé de réception qui dit ce que vous avez compris, ce qu'il vous manque et la date à laquelle vous reviendrez. Demandez des photos, des mesures ou un créneau d'appel. La personne sait que sa demande avance, et vous chiffrez ensuite sur des éléments solides."
+      "reponse": "Si vous ne pouvez pas encore chiffrer, envoyez un accusé de réception qui dit ce que vous avez compris, ce qu'il vous manque et la date à laquelle vous reviendrez. Demandez des photos, des mesures ou un créneau d'appel. La personne sait que sa demande avance, et vous chiffrez ensuite sur des éléments solides."
     },
     {
       "question": "Comment noter une demande de devis reçue pendant un chantier ?",
@@ -124,7 +124,7 @@
     },
     {
       "question": "Faut-il un nouveau logiciel pour suivre les demandes de devis ?",
-      "reponse": "Un tableur partagé suffit souvent pour commencer. Cinq colonnes font l'affaire : nom, besoin, date reçue, prochaine action et responsable. L'essentiel est que chacun écrive au même endroit. Si la saisie devient lourde après quelques semaines, regardez alors ce que vos outils actuels savent déjà faire."
+      "reponse": "Un tableur partagé suffit souvent pour commencer à suivre les demandes de devis. Cinq colonnes font l'affaire : nom, besoin, date reçue, prochaine action et responsable. L'essentiel est que chacun écrive au même endroit. Si la saisie devient lourde après quelques semaines, regardez alors ce que vos outils actuels savent déjà faire."
     },
     {
       "question": "Comment savoir si mon formulaire de site fonctionne ?",

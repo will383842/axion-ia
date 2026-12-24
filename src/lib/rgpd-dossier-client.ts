@@ -296,12 +296,12 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "ApporteurReseauOpposition",
     motif:
-      "opposition d'un apporteur reçue du CRM : table encore vide, aucun code ne la lit ni ne l'écrit ; son export (art. 15) est à brancher avec le code qui l'écrira ; réponse manuelle d'ici là (contact@axion-ia.com).",
+      "opposition d'un apporteur à l'animation du réseau, reçue du CRM : exportée avec son dossier d'apporteur (`rgpd-reseau-apporteur.ts`, champ `oppositionReseau`), pas avec le dossier client.",
   },
   {
     modele: "CrmReseauDementi",
     motif:
-      "démenti d'une présentation : table encore vide, aucun code ne la lit ni ne l'écrit ; son export (art. 15) est à brancher avec le code qui l'écrira ; réponse manuelle d'ici là (contact@axion-ia.com).",
+      "démenti d'une présentation : pas dans la partie « dossier client » ; si vous êtes la personne présentée, il est rendu à part une fois confirmé, dans la partie « reseauApporteurs » de cet export (`presenteePar`, champ `dementi`), retrouvé par l'empreinte de votre adresse.",
   },
 ];
 

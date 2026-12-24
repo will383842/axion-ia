@@ -58,7 +58,7 @@
     },
     {
       "question": "Que se passe-t-il quand un point reste ouvert ?",
-      "reponse": "Un point resté ouvert demeure visible sur la liste, avec son responsable et sa date dépassée. Une fois la liste relue, un rappel est envoyé à ce responsable au rythme que vous choisissez. Si la difficulté persiste, la personne qui suit le départ prend le relais et décide quoi faire."
+      "reponse": "Un point resté ouvert demeure visible sur la liste de départ, avec son responsable et sa date dépassée. Une fois la liste relue, un rappel est envoyé à ce responsable au rythme que vous choisissez. Si la difficulté persiste, la personne qui suit le départ prend le relais et décide quoi faire."
     },
     {
       "question": "Comment organiser la passation des dossiers clients ?",
@@ -66,7 +66,7 @@
     },
     {
       "question": "La même liste convient-elle à tous les postes ?",
-      "reponse": "Non, la même liste ne convient pas à tous les postes : un commercial, un cuisinier et un comptable n'ont ni le même matériel ni les mêmes accès. Préparez un modèle court par poste, à partir d'un tronc commun, puis complétez-le à chaque départ."
+      "reponse": "Non, la même liste de départ ne convient pas à tous les postes : un commercial, un cuisinier et un comptable n'ont ni le même matériel ni les mêmes accès. Préparez un modèle court par poste, à partir d'un tronc commun, puis complétez-le à chaque départ."
     },
     {
       "question": "Quand faut-il lancer la liste de départ ?",

@@ -45,8 +45,8 @@
   ],
   "limites": [
     "Une dépense jamais saisie n'apparaît pas, et le solde prévu paraît meilleur qu'il n'est.",
-    "Un client attendu peut payer plus tard que la date retenue dans la page.",
-    "La page montre les deux situations, mais le choix de chaque action vous revient."
+    "Un client attendu peut payer plus tard que la date retenue dans la page de trésorerie.",
+    "La page montre la trésorerie des deux sociétés, mais le choix de chaque action vous revient."
   ],
   "questions_longues": [
     {
@@ -62,8 +62,8 @@
       "reponse": "Quand une société passe sous zéro dans la prévision, regardez ses propres leviers : relancer une facture échue, décaler un achat qui peut attendre, appeler sa banque avant la date. Vérifiez aussi que les dates saisies sont justes. Votre expert-comptable peut vous aider à choisir."
     },
     {
-      "question": "À quelle fréquence la page est-elle remise à jour ?",
-      "reponse": "La page peut être remise à jour chaque matin avec les soldes bancaires disponibles. Les entrées et les sorties attendues, elles, dépendent de votre saisie : prévoyez un moment fixe dans la semaine pour les revoir. La date de dernière mise à jour est affichée sur la page."
+      "question": "À quelle fréquence la page de trésorerie est-elle remise à jour ?",
+      "reponse": "La page de trésorerie peut être remise à jour chaque matin avec les soldes bancaires disponibles. Les entrées et les sorties attendues, elles, dépendent de votre saisie : prévoyez un moment fixe dans la semaine pour les revoir. La date de dernière mise à jour est affichée sur la page."
     },
     {
       "question": "Que se passe-t-il quand un client paie plus tard ?",
@@ -94,7 +94,7 @@
     "ce_que_ca_change": "Une tension dans l'une des sociétés peut se voir avant la date des paiements. Vous agissez alors sur ses propres échéances, sans ouvrir deux banques pour reconstituer vous-même la situation.",
     "ligne_des_comptes": "Trésorerie et frais bancaires",
     "situation_depart": "Vous dirigez une entreprise de travaux et une petite société de location. Vous consultez leurs banques l'une après l'autre, seulement quand vous y pensez. Le 28, la première est à découvert, et vous l'apprenez trop tard pour relancer un client.",
-    "moyen": "Les relevés et les échéances de chaque société alimentent une page unique à deux colonnes. Le solde prévu est calculé séparément. Une alerte signale la société qui risque de manquer, et vous choisissez l'action qui la concerne.",
+    "moyen": "Les relevés et les échéances de chaque société alimentent une page unique à deux colonnes. Le solde prévu est calculé séparément. Une alerte signale la société qui risque de manquer d'argent, et vous choisissez l'action qui la concerne.",
     "etapes": [
       "Vous ouvrez l'accès aux relevés",
       "La page et les alertes sont réglées",

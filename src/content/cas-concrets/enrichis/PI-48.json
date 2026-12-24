@@ -58,8 +58,8 @@
   ],
   "questions_longues": [
     {
-      "question": "Quels incidents faut-il noter dans ce registre ?",
-      "reponse": "Ce registre reçoit les incidents matériels et de service : colis abîmé, panne, commande incomplète, retour d'une pièce. Précisez ce périmètre dès le départ, avec deux ou trois exemples tirés de votre activité, pour que chacun sache quoi écrire et ce qui reste hors du registre."
+      "question": "Quels incidents faut-il noter dans le registre de casse et de pannes ?",
+      "reponse": "Le registre de casse et de pannes reçoit les incidents matériels et de service : colis abîmé, panne, commande incomplète, retour d'une pièce. Précisez ce périmètre dès le départ, avec deux ou trois exemples tirés de votre activité, pour que chacun sache quoi écrire et ce qui reste hors du registre."
     },
     {
       "question": "Comment rendre la déclaration rapide pour l'équipe ?",
@@ -74,7 +74,7 @@
       "reponse": "Une mesure se vérifie en regardant si la même cause revient après sa mise en place. Fixez une date de relecture sur la ligne. Si l'incident réapparaît, rouvrez la question avec l'équipe concernée, vérifiez que la mesure a bien été appliquée, puis ajustez."
     },
     {
-      "question": "Ce registre remplace-t-il les discussions d'atelier ?",
+      "question": "Le registre de casse et de pannes remplace-t-il les discussions d'atelier ?",
       "reponse": "Non, le registre ne remplace pas les discussions d'atelier, il leur donne une base écrite. Un point régulier sur les lignes ouvertes suffit souvent : ce qui revient, ce qui est fait, ce qui bloque. Les décisions prises sont ensuite notées en face de chaque incident."
     }
   ],

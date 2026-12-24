@@ -728,6 +728,12 @@ export interface EmailLayoutProps {
    * dans ce cas rare, le destinataire dispose du contact du pied de page.
    */
   ctaSecret?: boolean;
+  /**
+   * Pied famille A NEUTRE : l'envoi ne suit aucune action du destinataire (accès ouvert par
+   * l'organisme). Le pied ne dit alors ni « suite à une action sur votre compte » ni « vous
+   * n'êtes pas à l'origine de cette demande ? ».
+   */
+  piedNeutre?: boolean;
   /** Surtitre (terracotta) au-dessus du titre. */
   eyebrow?: string;
   /** Bandeau confiance (Qualiopi + avis). Ignoré hors familles B et D. */
@@ -866,6 +872,8 @@ const TXT = {
     /** Pied de page réduit famille A — §6.3. Remplace tout le reste. */
     autoNotice: "Cet e-mail vous a été envoyé automatiquement suite à une action sur votre compte.",
     autoNoticeAsk: "Vous n'êtes pas à l'origine de cette demande ? Écrivez-nous :",
+    autoNoticeNeutre: "Cet e-mail vous a été envoyé automatiquement.",
+    autoNoticeAskNeutre: "Une question ? Écrivez-nous :",
   },
   en: {
     tagline: SLOGAN_AXION_COURT_EN,
@@ -899,6 +907,8 @@ const TXT = {
     opposition: "Stop receiving commercial messages from Axion-IA.com",
     autoNotice: "This email was sent automatically following an action on your account.",
     autoNoticeAsk: "Didn't request this? Write to us:",
+    autoNoticeNeutre: "This email was sent automatically.",
+    autoNoticeAskNeutre: "Any question? Write to us:",
   },
 } as const;
 
@@ -914,6 +924,7 @@ function EmailLayoutActuel({
   children,
   cta,
   ctaSecret,
+  piedNeutre,
   eyebrow,
   trust,
   snowball,
@@ -1243,9 +1254,9 @@ function EmailLayoutActuel({
               <br />
               {famille === "A" ? (
                 <>
-                  {t.autoNotice}
+                  {piedNeutre === true ? t.autoNoticeNeutre : t.autoNotice}
                   <br />
-                  {t.autoNoticeAsk}{" "}
+                  {piedNeutre === true ? t.autoNoticeAskNeutre : t.autoNoticeAsk}{" "}
                   <Link
                     href={`mailto:${CONTACT_EMAIL}`}
                     style={{ color: C.orangeDeep, fontWeight: 600 }}

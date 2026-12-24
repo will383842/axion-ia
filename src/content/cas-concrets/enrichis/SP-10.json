@@ -64,8 +64,8 @@
       "reponse": "Non, le logiciel actuel peut rester en place s'il permet d'exporter les fabrications et les livraisons. Le rapprochement se fait à partir de ces fichiers et des réceptions notées. Une reprise à la main est à prévoir pour les fiches encore tenues sur papier."
     },
     {
-      "question": "L'outil décide-t-il de retirer un produit ?",
-      "reponse": "Non, l'outil ne décide d'aucun retrait. Il prépare la liste des fabrications et des clients reliés au lot, et marque ce qui reste incertain. La direction qualité contrôle cette liste, puis décide elle-même de la suite à donner selon vos procédures."
+      "question": "L'IA décide-t-elle de retirer un produit ?",
+      "reponse": "Non, l'IA ne décide d'aucun retrait. Elle prépare la liste des fabrications et des clients reliés au lot, et marque ce qui reste incertain. La direction qualité contrôle cette liste, puis décide elle-même de la suite à donner selon vos procédures."
     }
   ],
   "chiffre_public": null,

@@ -254,6 +254,9 @@ function genererTokenPortail(): string {
 // resté en clair un jour de plus faute de pouvoir la réutiliser. Elle est
 // désormais dans `qualiopi/tokens/hacher-token.ts` — cf. l'import en tête.
 
+/** Durée par défaut d'un lien d'accès, en jours. */
+const JOURS_VALIDITE_ACCES = 90;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // creerAcces
 // ─────────────────────────────────────────────────────────────────────────────
@@ -267,7 +270,10 @@ function genererTokenPortail(): string {
  *
  * Stub-aware : lève si DATABASE_URL contient "stub.invalid".
  */
-export async function creerAcces(traineeId: string, joursValidite = 90): Promise<CreerAccesResult> {
+export async function creerAcces(
+  traineeId: string,
+  joursValidite = JOURS_VALIDITE_ACCES,
+): Promise<CreerAccesResult> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     throw new Error("creerAcces: stub DB — non disponible au build");
   }
@@ -317,7 +323,7 @@ export async function demanderAccesParEmail(email: string): Promise<void> {
   });
   if (!trainee) return; // silencieux — anti-énumération
 
-  const { id: accesId, token } = await creerAcces(trainee.id);
+  const { id: accesId, token } = await creerAcces(trainee.id, JOURS_VALIDITE_ACCES);
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   const lienPortail = `${baseUrl}/fr/portail/acces/${token}`;
 
@@ -342,6 +348,7 @@ export async function demanderAccesParEmail(email: string): Promise<void> {
       stagiairePrenomNom: `${trainee.prenom} ${trainee.nom}`.trim(),
       prenom: trainee.prenom,
       lienPortail,
+      joursValidite: JOURS_VALIDITE_ACCES,
     },
     {
       // Rattache l'e-mail au dossier : sans entité, il restait introuvable depuis la session.

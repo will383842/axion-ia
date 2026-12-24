@@ -112,6 +112,7 @@ describe("worker seo-pilotage", () => {
       "gsc-horaire",
       "echantillon-familles",
       "sources-trafic",
+      "gsc-ia-generative",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",

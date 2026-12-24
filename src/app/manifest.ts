@@ -67,19 +67,19 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: "Réserver un appel",
         short_name: "Appel",
-        description: `Réserver un appel ${BRAND.name}`,
+        description: `Réserver un appel ${NOM_PUBLIC}`,
         url: `/fr${ROUTES.appel}`,
       },
       {
         name: "Demander un audit",
         short_name: "Audit",
-        description: `Demande d'audit IA ${BRAND.name}`,
+        description: `Demande d'audit IA ${NOM_PUBLIC}`,
         url: `/fr${ROUTES.audit}`,
       },
       {
         name: "Stack IA",
         short_name: "Stack",
-        description: `Catalogue des outils IA ${BRAND.name}`,
+        description: `Catalogue des outils IA ${NOM_PUBLIC}`,
         url: `/fr${ROUTES.stackIa}`,
       },
     ],

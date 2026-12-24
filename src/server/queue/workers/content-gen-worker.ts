@@ -135,7 +135,11 @@ import {
 import { barrieresAPersister } from "@/server/content-gen/approbation-forcee";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
-import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
+import {
+  coutCumuleJobUsd,
+  coutHorsVerificationWebJobUsd,
+} from "@/server/content-gen/providers/blog-claude-ledger";
+import { verificationWebActive } from "@/server/content-gen/fact-check/verification-web-elargie";
 import {
   BudgetJobEpuiseError,
   CLE_CONTEXTE_GENERATION,
@@ -941,6 +945,8 @@ async function processJobInterne(
   try {
     // 3. Status → running + dedup pre-IA
     const debut = new Date();
+    // AUD-L5b-4 — ce qu'il reste du délai maximal du job (compté depuis sa prise).
+    const tempsRestantMs = (): number => delaiJobMs() - (Date.now() - debut.getTime());
     await ecrireSiProprietaire(contentGenJobId, jeton, { status: "running", startedAt: debut });
     jeton = debut;
     if (porteur) porteur.jeton = debut;
@@ -1946,7 +1952,9 @@ async function processJobInterne(
         try {
           await verifierBudgetJob(
             contentGenJobId,
-            coutCumuleJobUsd,
+            // AUD-L5b-4 — vérification web active : ses réservations ne mangent pas le budget de
+            // rédaction. Éteinte : le cumul d'avant.
+            verificationWebActive(contentType) ? coutHorsVerificationWebJobUsd : coutCumuleJobUsd,
             plafondJobUsd(process.env, plancherUsd),
           );
         } catch (err) {
@@ -2012,6 +2020,45 @@ async function processJobInterne(
         },
         jeton,
       );
+    }
+
+    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
+    // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
+    if (
+      verificationWebActive(contentType) &&
+      !parChaine &&
+      output.verificationWeb === undefined &&
+      output.verificationWebAbandonnee === undefined
+    ) {
+      await leverSiAnnule(contentGenJobId, jeton);
+      try {
+        const { verifierSortie } =
+          await import("@/server/content-gen/fact-check/verification-web-elargie");
+        output = await verifierSortie(
+          output,
+          { jobId: contentGenJobId, contentType },
+          {
+            tempsRestantMs,
+            estAnnule: async () => (await etatExecution(contentGenJobId, jeton)) !== "a_nous",
+          },
+        );
+        sortieEcrite = output;
+        // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
+        if (improvementFeedback === undefined) {
+          await sauvegarderBrouillon(prisma, contentGenJobId, output, contexteBrouillon, jeton);
+        }
+      } catch (err) {
+        const raison = err instanceof Error ? err.message : String(err);
+        console.warn(
+          JSON.stringify({ event: "verification_web.abandon", jobId: contentGenJobId, raison }),
+        );
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Vérification web élargie non faite, article gardé : ${raison}`,
+          {},
+        );
+      }
     }
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).

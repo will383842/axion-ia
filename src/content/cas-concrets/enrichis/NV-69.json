@@ -36,7 +36,7 @@
         ["Total du bilan", "25", "Une en hausse, une stable, une en baisse", "À relire"]
       ]
     },
-    "lecture": "Seule la dernière ligne passe dans la page diffusée : 25 chèques utilisés et trois avis différents. Le détail par boutique reste chez le bénévole qui prépare le bilan."
+    "lecture": "Seul le total du bilan passe dans la page diffusée : 25 chèques utilisés et trois avis différents. Le détail par boutique reste chez le bénévole qui prépare le bilan."
   },
   "prerequis": [
     "Le nombre de chèques utilisés, noté par chaque boutique participante.",
@@ -50,7 +50,7 @@
   ],
   "questions_longues": [
     {
-      "question": "Sans salarié, qui va tenir ce suivi ?",
+      "question": "Sans salarié, qui va tenir le suivi de l'animation commerciale ?",
       "reponse": "Sans salarié, le suivi repose sur chaque boutique, qui indique son nombre de chèques utilisés, et sur un bénévole qui relit le bilan. L'IA assemble les réponses et rédige la page. Choisissez une date limite simple pour éviter que les retours traînent."
     },
     {

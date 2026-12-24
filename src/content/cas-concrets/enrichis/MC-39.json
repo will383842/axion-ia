@@ -48,12 +48,12 @@
   ],
   "limites": [
     "Une commande prise au comptoir et jamais saisie n'apparaît ni à l'atelier ni dans la tournée.",
-    "L'ordre proposé ne voit pas une rue fermée ni un destinataire absent au moment du passage."
+    "L'ordre de tournée proposé ne tient pas compte d'une rue fermée ni d'un destinataire absent au moment du passage."
   ],
   "questions_longues": [
     {
       "question": "Les commandes d'une plateforme peuvent-elles entrer dans la liste ?",
-      "reponse": "Les commandes d'une plateforme peuvent entrer dans la liste si elle permet un export ou une connexion, ce qui se vérifie avant le jour de fête. Sinon, vous les saisissez à la main dès réception, avec la carte, l'adresse et le créneau, comme un appel téléphonique."
+      "reponse": "Les commandes d'une plateforme peuvent entrer dans la liste de tournée si elle permet un export ou une connexion, ce qui se vérifie avant le jour de fête. Sinon, vous les saisissez à la main dès réception, avec la carte, l'adresse et le créneau, comme un appel téléphonique."
     },
     {
       "question": "Le livreur doit-il suivre l'ordre proposé ?",
@@ -65,7 +65,7 @@
     },
     {
       "question": "Comment éviter d'accepter trop de bouquets le même jour ?",
-      "reponse": "Vous fixez à l'avance un nombre maximal de livraisons par créneau, selon l'atelier et le nombre de livreurs. La saisie indique quand un créneau approche de cette limite. Vous restez libre d'en proposer un autre, un retrait en boutique, ou de refuser."
+      "reponse": "Pour ne pas accepter trop de bouquets le même jour, vous fixez à l'avance un nombre maximal de livraisons par créneau, selon l'atelier et le nombre de livreurs. La saisie indique quand un créneau approche de cette limite. Vous restez libre d'en proposer un autre, un retrait en boutique, ou de refuser."
     },
     {
       "question": "Que contient le message envoyé après la livraison ?",

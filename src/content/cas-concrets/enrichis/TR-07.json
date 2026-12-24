@@ -46,12 +46,12 @@
   "limites": [
     "Un poids saisi à l'estime sera recopié tel quel : pesez le colis avant de valider le dossier.",
     "Une liste de pièces non mise à jour par le déclarant laisse passer un dossier jugé complet.",
-    "L'outil vérifie qu'une pièce est présente, pas que son contenu est juste."
+    "L'outil vérifie qu'une pièce du dossier d'envoi est présente, pas que son contenu est juste."
   ],
   "questions_longues": [
     {
-      "question": "Cela remplace-t-il le déclarant en douane ?",
-      "reponse": "Non, cette préparation ne remplace pas le déclarant en douane. L'outil reprend les informations déjà saisies et signale les pièces absentes de sa liste. Le déclarant choisit les codes, contrôle les documents et les envoie. Ses remarques servent ensuite à compléter la préparation."
+      "question": "L'IA remplace-t-elle le déclarant en douane ?",
+      "reponse": "Non, la préparation du colis avec l'IA ne remplace pas le déclarant en douane. L'outil reprend les informations déjà saisies et signale les pièces absentes de sa liste. Le déclarant choisit les codes, contrôle les documents et les envoie. Ses remarques servent ensuite à compléter la préparation."
     },
     {
       "question": "Comment tenir compte de destinations différentes ?",

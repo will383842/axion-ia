@@ -62,8 +62,8 @@
       "reponse": "Oui, la direction peut changer l'objectif en cours d'année, par exemple après un départ ou un nouveau marché. Notez la date et la raison du changement. L'ancien plan reste lisible à côté du nouveau, pour ne pas confondre un retard rattrapé avec une cible abaissée."
     },
     {
-      "question": "Un tableur suffit-il pour suivre ces étapes ?",
-      "reponse": "Un tableur suffit pour suivre trois étapes si quelqu'un le remplit et le relit chaque mois. L'intérêt de l'outil est de reprendre les chiffres de votre suivi habituel et de prévenir sans attendre qu'on ouvre le fichier. Commencez simplement si vos saisies sont encore irrégulières."
+      "question": "Un tableur suffit-il pour suivre visites, devis et signatures ?",
+      "reponse": "Un tableur suffit pour suivre les visites, les devis et les signatures si quelqu'un le remplit et le relit chaque mois. L'intérêt de l'outil est de reprendre les chiffres de votre suivi habituel et de prévenir sans attendre qu'on ouvre le fichier. Commencez simplement si vos saisies sont encore irrégulières."
     },
     {
       "question": "Comment compter un devis refait pour le même client ?",

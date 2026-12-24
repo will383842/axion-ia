@@ -66,8 +66,8 @@
       "reponse": "Deux modifications du même fichier se voient mieux quand l'équipe travaille sur un document partagé, avec un historique. Selon vos outils, les deux copies peuvent aussi être comparées ligne par ligne. Les écarts vous sont listés ; le choix entre deux prix vous revient."
     },
     {
-      "question": "L'IA supprime-t-elle les anciennes versions ?",
-      "reponse": "L'IA ne supprime pas les anciennes versions dans ce fonctionnement : elle les compare et propose leur rangement. Vous gardez ainsi la trace des prix proposés auparavant. Si vous souhaitez faire du ménage plus tard, fixez d'abord avec votre équipe ce qui doit rester consultable."
+      "question": "L'IA supprime-t-elle les anciennes versions d'un devis ?",
+      "reponse": "L'IA ne supprime pas les anciennes versions d'un devis : elle les compare et propose leur rangement. Vous gardez ainsi la trace des prix proposés auparavant. Si vous souhaitez faire du ménage plus tard, fixez d'abord avec votre équipe ce qui doit rester consultable."
     }
   ],
   "chiffre_public": null,

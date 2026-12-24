@@ -47,11 +47,16 @@ import {
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import { lireSuiviBing, type ResumeSuiviBing } from "@/server/seo-pilotage/bing/temoin";
 import {
   lireSourcesEcran,
   type SourcesEcran,
 } from "@/server/seo-pilotage/sources-trafic/historique";
 import { CLE_INSTANTANE_SOURCES_TRAFIC } from "@/server/seo-pilotage/sources-trafic/tache";
+import {
+  lireIaApi,
+  type LectureIaApi,
+} from "@/server/seo-pilotage/lecture-unique/ia-generative-api";
 import {
   lireProspectsObjectifs,
   type ProspectsObjectifs,
@@ -240,6 +245,8 @@ export async function chargerAujourdhui(
 export interface DonneesIaBing {
   /** G7 : imports « IA générative » (Google) et « AI Performance » (Bing). */
   readonly iaGenerative?: IaGenerative;
+  /** P-gsc-2 : relevé « IA générative » par l'API Search Console (`null` = illisible). */
+  readonly iaGoogleApi?: LectureIaApi | null;
   /** G8 : concurrents dans les réponses d'IA (`null` = illisible). */
   readonly geoConcurrents?: GeoConcurrents | null;
   /** G8 : liste saisie, pour le formulaire (`null` = illisible). */
@@ -251,6 +258,8 @@ export interface DonneesIaBing {
   readonly releveBing?: ReleveBingEcran | null;
   /** R18 : absent tant que `SOURCES_TRAFIC_ENABLED` est éteint ; `null` = illisible. */
   readonly sources?: SourcesEcran | null;
+  /** P-bing-6 : demandes à Bing face au témoin (`null` = illisible). L'interrupteur est au worker. */
+  readonly temoinBing?: ResumeSuiviBing | null;
 }
 
 /** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
@@ -301,7 +310,7 @@ export async function chargerObjectifs(): Promise<VueObjectifs> {
 export async function chargerIaBing(): Promise<DonneesIaBing> {
   await requireAdmin();
   const maintenant = new Date();
-  const [robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents] =
+  const [robots, bing, indexNow, iaGenerative, geoConcurrents, saisieConcurrents, iaGoogleApi] =
     await Promise.all([
       lireRobotsIa(prisma, maintenant),
       lireBingSemaines(prisma, maintenant),
@@ -309,6 +318,7 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
       lireIaGenerative(prisma, maintenant),
       lireGeoConcurrents(prisma, maintenant),
       lireSaisieConcurrents(prisma),
+      lireIaApi(prisma, maintenant),
     ]);
   return {
     robots,
@@ -329,6 +339,8 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
           ),
         }
       : {}),
+    iaGoogleApi,
+    temoinBing: await lireSuiviBing(prisma),
   };
 }
 

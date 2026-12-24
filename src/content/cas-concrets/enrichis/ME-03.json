@@ -47,12 +47,12 @@
   "limites": [
     "Une photo prise de loin ou sous un mauvais angle ne montre pas toujours que le défaut est corrigé.",
     "Une réserve ajoutée oralement par le client, sans être saisie, n'apparaît pas dans le suivi.",
-    "Le suivi ne règle pas un désaccord avec le client ou un sous-traitant : l'échange reste à mener."
+    "Le suivi des réserves ne règle pas un désaccord avec le client ou un sous-traitant : l'échange reste à mener."
   ],
   "questions_longues": [
     {
       "question": "Que faire si le client n'est pas d'accord avec une levée ?",
-      "reponse": "Si le client n'est pas d'accord avec une levée, repassez la ligne en « À confirmer » et notez sa remarque. Comparez ensuite les deux photos avec lui, sur place si c'est utile. Fixez une nouvelle date quand une reprise reste à faire."
+      "reponse": "Si le client n'est pas d'accord avec une levée, repassez la réserve de chantier en « À confirmer » et notez sa remarque. Comparez ensuite les deux photos avec lui, sur place si c'est utile. Fixez une nouvelle date quand une reprise reste à faire."
     },
     {
       "question": "Et si un sous-traitant ne vient pas reprendre ?",
@@ -60,7 +60,7 @@
     },
     {
       "question": "Comment savoir ce qui reste avant de réclamer le solde ?",
-      "reponse": "Ce qui reste avant de réclamer le solde se lit dans la colonne « État » : réserves prévues, en retard, à confirmer ou levées. Traitez d'abord les retards, puis relisez les photos en attente de votre confirmation. Vous appelez ensuite le client avec une liste datée."
+      "reponse": "Ce qui reste avant de réclamer le solde se lit dans la colonne « État » du suivi des réserves : réserves prévues, en retard, à confirmer ou levées. Traitez d'abord les retards, puis relisez les photos en attente de votre confirmation. Vous appelez ensuite le client avec une liste datée."
     },
     {
       "question": "Comment saisir les réserves pendant la visite de réception ?",
@@ -68,7 +68,7 @@
     },
     {
       "question": "Que faire si le réseau manque sur le chantier ?",
-      "reponse": "Sans réseau sur le chantier, la saisie dépend de l'outil choisi : certains enregistrent sur le téléphone puis transmettent plus tard, d'autres non. Ce point se vérifie avant la mise en place. Une solution de repli reste simple : photos prises normalement, puis ajoutées au retour."
+      "reponse": "Sans réseau sur le chantier, la saisie des réserves dépend de l'outil choisi : certains enregistrent sur le téléphone puis transmettent plus tard, d'autres non. Ce point se vérifie avant la mise en place. Une solution de repli reste simple : photos prises normalement, puis ajoutées au retour."
     }
   ],
   "chiffre_public": null,

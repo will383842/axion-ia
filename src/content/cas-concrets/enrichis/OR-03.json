@@ -54,7 +54,7 @@
   "questions_longues": [
     {
       "question": "Un adhérent peut-il recevoir un brouillon non relu ?",
-      "reponse": "Non, un brouillon non relu ne part pas vers l'adhérent dans ce fonctionnement. Il reste dans la file du juriste, qui le corrige, le complète ou l'écarte. L'envoi vient après cette lecture, avec le nom et le ton que votre organisation a choisis."
+      "reponse": "Non, un brouillon non relu ne part pas vers l'adhérent. Il reste dans la file du juriste, qui le corrige, le complète ou l'écarte. L'envoi vient après cette lecture, avec le nom et le ton que votre organisation a choisis."
     },
     {
       "question": "Que se passe-t-il pour une question jamais posée ?",

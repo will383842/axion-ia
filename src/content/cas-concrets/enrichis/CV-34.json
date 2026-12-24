@@ -60,7 +60,7 @@
     },
     {
       "question": "Pourquoi ne pas classer seulement par marge ?",
-      "reponse": "Un classement fondé seulement sur la marge peut mettre en avant un article sans rapport avec le besoin du client. L'exemple part donc des achats communs, puis classe par marge. Vous pouvez fixer un minimum de tickets partagés avant qu'un article puisse apparaître à l'écran."
+      "reponse": "Un classement fondé seulement sur la marge peut mettre en avant un article sans rapport avec le besoin du client. On part donc des achats communs, puis on classe par marge. Vous pouvez fixer un minimum de tickets partagés avant qu'un article puisse apparaître à l'écran."
     },
     {
       "question": "Peut-on aussi proposer des compléments sur un devis ?",

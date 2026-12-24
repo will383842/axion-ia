@@ -146,7 +146,7 @@
     },
     {
       "question": "Que faire quand le dépassement est déjà là ?",
-      "reponse": "Cherchez d'abord le poste qui crée l'écart et ce qui peut encore changer : ordre des travaux, composition de l'équipe, achats restants, location à rendre. Vérifiez si des ajouts demandés par le client ont été notés et acceptés. Informez-le tôt d'un changement qui le concerne."
+      "reponse": "Cherchez d'abord le poste du chantier qui crée l'écart et ce qui peut encore changer : ordre des travaux, composition de l'équipe, achats restants, location à rendre. Vérifiez si des ajouts demandés par le client ont été notés et acceptés. Informez-le tôt d'un changement qui le concerne."
     },
     {
       "question": "Mes chefs de chantier doivent-ils remplir un rapport chaque soir ?",
