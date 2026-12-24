@@ -27,4 +27,8 @@ describe("Visibilité : défauts relevés à l'écran", () => {
     expect(source).not.toMatch(/<h3[^>]*>\{titre\}<\/h3>/);
     expect(source).toMatch(/<h2[^>]*>\{titre\}<\/h2>/);
   });
+
+  it("redirection créée : le délai annoncé compte l'ancien 404 gardé une heure par Cloudflare", () => {
+    expect(lire("PilotageV2.tsx")).toMatch(/redirection_creee:\s+"[^"]*sous une heure/);
+  });
 });

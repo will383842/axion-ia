@@ -260,6 +260,10 @@ on:
           - "BING_RELEVE_ELARGI_ENABLED"
           - "ACTUALITES_PART_PROPRE_ENABLED"
           - "SEO_VALIDER_CORRECTION_ENABLED"
+          # K10 : 301 validées à l'écran, lues par le proxy du SITE : cible « site ». ÉTEINT par défaut.
+          - "SEO_REDIRECTIONS_ENABLED"
+          # O8 : essai « articles explorés, non indexés », lu par la console du SITE. ÉTEINT par défaut.
+          - "SEO_EXPLOREES_ENABLED"
           - "SEO_FICHE_EQUIPE4_ENABLED"
           - "SEO_PLANS_DECOUPAGE_ENABLED"
           - "OG_ARTICLE_CARTE_ENABLED"
@@ -541,6 +545,12 @@ jobs:
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "SEO_VALIDER_CORRECTION_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SEO_REDIRECTIONS_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SEO_EXPLOREES_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "SEO_FICHE_EQUIPE4_ENABLED" ] && [ "$CIBLE" != "site" ]; then
