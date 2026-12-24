@@ -57,7 +57,9 @@ const h = vi.hoisted(() => {
   );
   const logActivity = vi.fn(async () => undefined);
   const ficheUpdateMany = vi.fn(async (_a: unknown) => ({ count: 1 }));
+  const getJob = vi.fn(async (_id: string) => null);
   return {
+    getJob,
     ficheUpdateMany,
     etat,
     campaignUpdateMany,
@@ -90,7 +92,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({
-    getJob: vi.fn(async () => null),
+    getJob: h.getJob,
     add: vi.fn(),
     removeRepeatable: vi.fn(),
   })),
@@ -169,6 +171,24 @@ describe("cancelCampaign — écritures gardées", () => {
     };
     await cancelCampaign(ID, "all");
     expect(libererSujets).toHaveBeenCalledWith(["j-queued", "j-running"]);
+  });
+
+  it("relecture des jobs annulés en panne : l'annulation va au bout (purge et journal)", async () => {
+    const avertir = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const lecture = h.jobFindMany.getMockImplementation()!;
+    h.jobFindMany
+      .mockImplementationOnce(lecture)
+      .mockImplementationOnce(async () => Promise.reject(new Error("base coupée")));
+    const r = await cancelCampaign(ID, "running_only");
+    expect(r.cancelledJobs).toBe(2);
+    expect(libererSujets).not.toHaveBeenCalled();
+    expect(h.getJob).toHaveBeenCalledWith("gen-j-queued");
+    expect(h.getJob).toHaveBeenCalledWith("gen-j-running");
+    expect(h.logActivity).toHaveBeenCalledTimes(1);
+    expect(avertir).toHaveBeenCalledWith(
+      expect.stringContaining("content_gen.liberation_apres_annulation_campagne_echouee"),
+    );
+    avertir.mockRestore();
   });
 
   it("aucun job réellement annulé : aucune fiche touchée", async () => {

@@ -384,11 +384,19 @@ async function rendreIntentions(jobIds: ReadonlyArray<string>): Promise<void> {
 /**
  * B05 : jobs annulés ou fiches écartées à la MAIN (hors rejet de relecture, voir plus bas) : leurs
  * sujets réservés redeviennent libres. Ne lève jamais ; ne touche pas une intention couverte.
+ * Un job qui a un article rattaché garde son sujet, quel que soit son statut : la vérification des
+ * faits peut passer en quarantaine le job d'un article déjà en ligne.
  */
 export async function libererIntentionsDeJobsEcartes(jobIds: ReadonlyArray<string>): Promise<void> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return;
   try {
-    await rendreIntentions(jobIds);
+    if (jobIds.length === 0) return;
+    const articles = await prisma.article.findMany({
+      where: { generatedByJobId: { in: [...jobIds] } },
+      select: { generatedByJobId: true },
+    });
+    const avecArticle = new Set(articles.map((a) => a.generatedByJobId));
+    await rendreIntentions(jobIds.filter((id) => !avecArticle.has(id)));
   } catch (e) {
     console.warn(
       JSON.stringify({

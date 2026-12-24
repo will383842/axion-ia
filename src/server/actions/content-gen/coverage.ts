@@ -869,11 +869,22 @@ export async function cancelCampaign(
     if (count > 0) {
       await rendreFichesDesJobsAnnules(jobsToCancel.map((j) => j.id));
       // Les sujets réservés par les jobs réellement annulés (pas ceux publiés entre-temps).
-      const annules = await prisma.contentGenJob.findMany({
-        where: { id: { in: jobsToCancel.map((j) => j.id) }, status: "cancelled" },
-        select: { id: true },
-      });
-      await libererIntentionsDeJobsEcartes(annules.map((j) => j.id));
+      // La campagne est déjà annulée : une panne ici ne doit empêcher ni la purge ni le journal.
+      try {
+        const annules = await prisma.contentGenJob.findMany({
+          where: { id: { in: jobsToCancel.map((j) => j.id) }, status: "cancelled" },
+          select: { id: true },
+        });
+        await libererIntentionsDeJobsEcartes(annules.map((j) => j.id));
+      } catch (e) {
+        console.warn(
+          JSON.stringify({
+            event: "content_gen.liberation_apres_annulation_campagne_echouee",
+            campagne: id,
+            erreur: e instanceof Error ? e.message.slice(0, 160) : "inconnue",
+          }),
+        );
+      }
     }
   }
 

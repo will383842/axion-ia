@@ -6,11 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const jobFindMany = vi.fn();
 const intentionUpdateMany = vi.fn();
+const articleFindMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     contentGenJob: { findMany: (a: unknown) => jobFindMany(a) },
     contentIntention: { updateMany: (a: unknown) => intentionUpdateMany(a) },
+    article: { findMany: (a: unknown) => articleFindMany(a) },
   },
 }));
 
@@ -33,6 +35,7 @@ beforeEach(() => {
     { cle: "d", etat: "couverte", source: "carte_requetes" },
   ];
   jobFindMany.mockResolvedValue([{ id: "job-1" }]);
+  articleFindMany.mockResolvedValue([]);
   intentionUpdateMany.mockImplementation(
     async (a: { where: { etat: string; source: { in: string[] } }; data: { etat: string } }) => {
       const cibles = registre.filter(
@@ -112,5 +115,21 @@ describe("libererIntentionsDeJobsEcartes (annulation ou écartement à la main)"
     vi.stubEnv("DATABASE_URL", "postgresql://u:p@localhost:5432/db");
     intentionUpdateMany.mockRejectedValueOnce(new Error("base coupée"));
     await expect(libererIntentionsDeJobsEcartes(["job-1"])).resolves.toBeUndefined();
+  });
+
+  it("job avec un article rattaché : son sujet reste réservé, les autres sont rendus", async () => {
+    articleFindMany.mockResolvedValue([{ generatedByJobId: "job-1" }]);
+    await libererIntentionsDeJobsEcartes(["job-1", "job-2"]);
+    expect(articleFindMany).toHaveBeenCalledWith({
+      where: { generatedByJobId: { in: ["job-1", "job-2"] } },
+      select: { generatedByJobId: true },
+    });
+    expect(registre.map((i) => i.etat)).toEqual(["reservee", "couverte", "libre", "couverte"]);
+  });
+
+  it("lecture des articles en panne : rien n'est rendu, ne lève jamais", async () => {
+    articleFindMany.mockRejectedValueOnce(new Error("base coupée"));
+    await expect(libererIntentionsDeJobsEcartes(["job-1"])).resolves.toBeUndefined();
+    expect(intentionUpdateMany).not.toHaveBeenCalled();
   });
 });
