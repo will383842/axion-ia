@@ -73,7 +73,7 @@ describe("frontière moteur / site (P-produit-4)", () => {
     ]);
   }, 60_000);
 
-  it("laisse passer les autorisés, l'adaptateur, les paquets et les chemins relatifs", async () => {
+  it("laisse passer les autorisés, l'adaptateur, les paquets et les chemins relatifs internes", async () => {
     const code = [
       'import { prisma } from "@/lib/prisma";',
       'import { q } from "@/server/queue";',
@@ -82,6 +82,37 @@ describe("frontière moteur / site (P-produit-4)", () => {
       'import { SITE_URL } from "../adaptateur/axion-lib-seo";',
       "export const x = [prisma, q, c, Prisma, SITE_URL];",
       'export const y = () => [import("@/lib/prisma"), import("@/server/queue/x"), import("./z")];',
+    ].join("\n");
+    expect(await erreursFrontiere(code, "zz-essai/fichier.ts")).toEqual([]);
+  }, 60_000);
+
+  it("refuse un chemin RELATIF qui sort du moteur, sous toutes ses formes", async () => {
+    const code = [
+      'import { SITE_URL } from "../../../lib/seo";',
+      'export * from "../../../lib/telegram";',
+      'export { a } from "../../content-gen/seo/gsc-client";',
+      'export type T = typeof import("../../../lib/seo");',
+      "export async function f() {",
+      '  return import("../../../app/robots");',
+      "}",
+      "export async function g() {",
+      "  return import(`../../../lib/telegram`);",
+      "}",
+      "export const x = [SITE_URL] as unknown as T;",
+    ].join("\n");
+    expect(await erreursFrontiere(code, "zz-essai/fichier.ts")).toEqual(
+      [1, 2, 3, 4, 6, 9].map((l) => `${l}:frontiere/relatif`),
+    );
+  }, 60_000);
+
+  it("laisse passer en relatif le moteur lui-même, prisma et la file", async () => {
+    const code = [
+      'import { prisma } from "../../../lib/prisma";',
+      'import type { Prisma } from "../../../../prisma/generated/client";',
+      'import { q } from "../../queue/connection";',
+      'import { SITE_URL } from "../adaptateur/axion-lib-seo";',
+      'export * from "./voisin";',
+      "export const x = [prisma, q, SITE_URL] as unknown as Prisma.JsonValue;",
     ].join("\n");
     expect(await erreursFrontiere(code, "zz-essai/fichier.ts")).toEqual([]);
   }, 60_000);
@@ -101,9 +132,20 @@ describe("frontière moteur / site (P-produit-4)", () => {
           if (nom !== "__tests__" && nom !== "adaptateur") parcourir(chemin);
         } else if (/\.tsx?$/.test(nom)) {
           const code = readFileSync(chemin, "utf8");
-          for (const m of code.matchAll(/(?:from\s+|import\(\s*)"(@\/[^"]+)"/g)) {
-            if (!/^@\/(lib\/prisma|server\/queue(\/.+)?)$/.test(m[1] ?? "")) {
-              fautifs.push(`${path.relative(RACINE, chemin)} → ${m[1]}`);
+          const imports = /(?:from\s+|import\s+|import\(\s*)["'`]((?:@\/|\.\.?\/)[^"'`]+)["'`]/g;
+          for (const m of code.matchAll(imports)) {
+            const spec = m[1] ?? "";
+            const cible = spec.startsWith("@/")
+              ? path.join(RACINE, "src", spec.slice(2))
+              : path.resolve(path.dirname(chemin), spec);
+            const interne = !spec.startsWith("@/") && cible.startsWith(DOSSIER + path.sep);
+            const depuisSrc = path.relative(path.join(RACINE, "src"), cible).replace(/\\/g, "/");
+            // `prisma/generated/` : client Prisma généré (une dépendance, pas le site).
+            if (
+              !interne &&
+              !/^(lib\/prisma|server\/queue(\/.+)?|\.\.\/prisma\/generated\/.+)$/.test(depuisSrc)
+            ) {
+              fautifs.push(`${path.relative(RACINE, chemin)} → ${spec}`);
             }
           }
         }

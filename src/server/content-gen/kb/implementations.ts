@@ -94,7 +94,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-009",
-    text: "Automatisation de workflow IA Axion-IA.com — sur devis selon le périmètre, selon le nombre d'étapes et d'intégrations — gains opérationnels mesurables dès la mise en production (généralement sous 4 à 8 semaines), ROI complet sous quelques mois. Notre approche par défaut est le code custom (Node.js, Python, infrastructures cloud-native) pour la souveraineté des données et zéro lock-in éditeur. Plateformes no-code (Make, Zapier, n8n) disponibles uniquement sur demande client explicite.",
+    text: "Automatisation de workflow IA Axion-IA.com — sur devis selon le périmètre, le nombre d'étapes et d'intégrations. Les gains se mesurent avec vous après la mise en production. Notre approche par défaut est le code custom (Node.js, Python, infrastructures cloud-native) pour la souveraineté des données et zéro lock-in éditeur. Plateformes no-code (Make, Zapier, n8n) disponibles uniquement sur demande client explicite.",
     source: "Axion-IA — Offre implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",

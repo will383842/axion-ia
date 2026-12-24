@@ -165,19 +165,6 @@ export interface KeywordInjection {
   readonly h2Variants?: readonly string[];
 }
 
-export interface KeywordVariables {
-  /** Processus métier ciblé (ex: "facturation", "tri CV", "relance clients"). */
-  readonly process?: string;
-  /** Résultat condensé (ex: "+20% encaissements, 0 oubli"). */
-  readonly resultat?: string;
-  /** Nombre seul pour injection template (string pour préserver formats "3-8"). */
-  readonly chiffre?: string;
-  /** Unité associée (ex: "heures/semaine", "%", "€/mois"). */
-  readonly unite?: string;
-  /** Délai de matérialisation (ex: "dès le 1er mois", "en 4 semaines"). */
-  readonly delai?: string;
-}
-
 export interface KeywordSeed {
   /** Mot-clé exact, naturel, en français (≥ 10 caractères). */
   readonly keyword: string;
@@ -199,8 +186,6 @@ export interface KeywordSeed {
   readonly volume?: number;
   /** Injection dans le contenu (H1, meta, H2). */
   readonly injection?: KeywordInjection;
-  /** Variables d'injection bénéfice (chiffres défendables). */
-  readonly variables?: KeywordVariables;
   /** URL page destination, doit commencer par `/fr/`. */
   readonly urlCible: string;
   /** URL parent pour hiérarchie sémantique (canonical group). */

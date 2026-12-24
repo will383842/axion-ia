@@ -8,7 +8,7 @@
  *
  * ⚠️ En-têtes à ALIGNER sur un export réel (fixture à fournir par Will).
  */
-import { parseCsvRows } from "../../qualiopi/presence/_csv-utils";
+import { parseCsvRows } from "../adaptateur/axion-server-qualiopi-presence-csv-utils";
 import type { FichierCsv, LectureExport, PointSerie, Refus } from "./lecture";
 
 export const POINTS_MAX_ENRICHI = 120;

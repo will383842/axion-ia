@@ -25,3 +25,10 @@ describe("textes des villes", () => {
     expect(texte).not.toContain("sur leurs propres dossiers, sans aide");
   });
 });
+
+describe("messages français", () => {
+  it("disent « vos propres cas », pas « vrais cas »", () => {
+    const messages = readFileSync(join(process.cwd(), "src/messages/fr.json"), "utf8");
+    expect(messages).not.toMatch(/vrais (?:cas|dossiers)(?![\p{L}])/iu);
+  });
+});
