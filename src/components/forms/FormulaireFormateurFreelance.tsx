@@ -103,7 +103,7 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
         <p className="font-serif text-2xl font-semibold">C&apos;est noté</p>
         <p className="text-fg mt-3 text-lg">
           {invitationAuto
-            ? "Nous vous écrivons dans quelques minutes pour vous proposer un échange de 20 minutes."
+            ? "Nous vous écrivons dans quelques minutes pour vous proposer un échange."
             : "Nous revenons vers vous pour vous proposer un échange."}
         </p>
         <p className="text-fg-muted mt-2 text-sm">Vous pouvez fermer cette page.</p>

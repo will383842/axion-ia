@@ -103,7 +103,7 @@ describe("second temps — le rappel téléphonique", () => {
     renderForm();
     await envoyer(user);
 
-    expect(await screen.findByText(/Quinze minutes/)).toBeInTheDocument();
+    expect(await screen.findByText(/Un appel sur votre plan/)).toBeInTheDocument();
     expect(screen.getByText(/jamais de relance automatique/)).toBeInTheDocument();
   });
 
