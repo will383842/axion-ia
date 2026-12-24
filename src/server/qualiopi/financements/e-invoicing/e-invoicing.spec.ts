@@ -8,6 +8,7 @@ import { describe, it, expect } from "vitest";
 import { XMLParser } from "fast-xml-parser";
 import { classifierCanalReglementaire } from "./canal";
 import { genererXmlCII, type FactureCIIInput } from "./cii";
+import { computeTotauxFacture } from "@/server/qualiopi/legal/tva";
 import { resolvePaAdapter } from "./pa-adapter";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -223,6 +224,19 @@ describe("genererXmlCII", () => {
       381,
     );
     expect(xml).toContain("-1900.00");
+  });
+
+  it("avoir à un demi-centime de TVA : mêmes montants que computeTotauxFacture", () => {
+    const lignes = [
+      { designation: "Avoir", quantite: 1, prixUnitaireHtCents: -100_005, tauxTvaPercent: 10 },
+    ];
+    const totaux = computeTotauxFacture(lignes, "assujetti", 20);
+    expect(totaux.totalTvaCents).toBe(-10_001);
+    const xml = genererXmlCII({ ...FACTURE_TAXABLE, estAvoir: true, lignes });
+    // La ventilation par taux et le total de TVA disent la même chose.
+    expect(xml).toContain("<ram:CalculatedAmount>-100.01</ram:CalculatedAmount>");
+    expect(xml).toContain('<ram:TaxTotalAmount currencyID="EUR">-100.01</ram:TaxTotalAmount>');
+    expect(xml).toContain("<ram:GrandTotalAmount>-1100.06</ram:GrandTotalAmount>");
   });
 });
 

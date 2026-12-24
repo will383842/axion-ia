@@ -251,3 +251,13 @@ body:has(.p27[data-page="journee-ia"]) .pd-appel {
     margin-top: 8px;
   }
 }
+/* « Tout ce que vous recevez » : la ponctuation qui relie le texte fort au détail garde l'allure du texte fort, et
+   disparaît au téléphone avec le détail. */
+.p27 .ligne p b .liaison {
+  font-size: inherit;
+}
+@media (max-width: 767px) {
+  .p27 .ligne p b .liaison {
+    display: none;
+  }
+}

@@ -1,8 +1,8 @@
 // Page MERCI de la page VSL apporteurs — `/fr/apporteur-affaires/video/merci`.
 //
 // La personne vient de laisser son e-mail, son téléphone et sa réponse : elle est
-// au maximum de son attention, et l'étape utile est UNE : choisir son créneau de
-// 15 minutes (décision du plan 03 : « Calendly tout de suite après l'étape 2 »,
+// au maximum de son attention, et l'étape utile est UNE : choisir son créneau
+// (décision du plan 03 : « Calendly tout de suite après l'étape 2 »,
 // jamais après la seule étape 1).
 //
 // ── La réservation du SITE, plus la page Calendly (Will, 2026-10-07) ────────

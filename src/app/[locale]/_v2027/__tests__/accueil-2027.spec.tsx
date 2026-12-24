@@ -75,6 +75,10 @@ const texteVisible = (html: string) =>
     )
     .replace(/<[^>]+>/g, "\n")
     .replace(/&nbsp;|[\u00a0\u202f]/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    // « & » en dernier : « &amp;quot; » reste le texte « &quot; », il n'est pas décodé deux fois.
+    .replace(/&amp;/g, "&")
     .replace(/[ \t]+/g, " ")
     .replace(/ ?\n ?/g, "\n");
 /** Le prix écrit en dur est interdit dans les SOURCES ; rendu, il vient de pricing.ts et doit être là. */
