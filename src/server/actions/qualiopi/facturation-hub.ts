@@ -64,6 +64,7 @@ import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
 import { enqueueEmail } from "@/server/queue/queues";
 import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import {
+  factureEteinteParAvoir,
   factureEteinteSansPaiement,
   SELECT_FACTURE_LIEE_DEVIS,
 } from "@/server/qualiopi/financements/facture-vivante";
@@ -158,6 +159,8 @@ const DepuisDevisSchema = z.object({
    * devis MOINS les acomptes déjà facturés (déduits au taux facturé).
    */
   acomptePercent: z.number().int().min(1).max(90).optional(),
+  /** Rang du palier affiché à l'écran (devis à formules). Absent = ancien onglet. */
+  palierRang: z.number().int().positive().optional(),
 });
 
 /**
@@ -299,6 +302,17 @@ export async function genererFactureDepuisDevisAction(
       nbFacturesEmises: comptees.length,
     });
     if (!lecture.ok) return { error: lecture.motif };
+    // Écran périmé : deux paliers peuvent porter le même pourcentage, seul le rang les distingue.
+    // Lu sur les mêmes factures que l'empreinte relue sous verrou dans `avant`.
+    const rangAffiche = parsed.data.palierRang;
+    if (rangAffiche !== undefined && lecture.palier !== null) {
+      const p = lecture.palier;
+      if (p.rang !== rangAffiche) {
+        return {
+          error: `Facturation refusée : le palier affiché (${rangAffiche}) n'est plus le palier suivant de l'échéancier (${p.rang}/${p.nbPaliers} — ${p.libelle}) : rechargez la page avant de facturer.`,
+        };
+      }
+    }
     // Le « solde » ne saute pas les paliers intermédiaires : tant que le palier suivant n'est
     // pas le dernier, il faut facturer l'acompte correspondant.
     if (
@@ -1151,6 +1165,7 @@ export async function envoyerRelanceAction(
       statut: true,
       avoirDeId: true,
       montantHtCents: true,
+      montantTvaCents: true,
       montantTtcCents: true,
       echeanceAt: true,
       destinataire: true,
@@ -1181,7 +1196,14 @@ export async function envoyerRelanceAction(
         },
       },
       payments: { select: { amountCents: true, status: true } },
-      avoirs: { select: { montantHtCents: true, montantTtcCents: true, statut: true } },
+      avoirs: {
+        select: {
+          montantHtCents: true,
+          montantTvaCents: true,
+          montantTtcCents: true,
+          statut: true,
+        },
+      },
     },
   });
   if (facture === null) return { error: "Facture introuvable." };
@@ -1227,7 +1249,7 @@ export async function envoyerRelanceAction(
     payments: facture.payments,
     avoirs: facture.avoirs,
   });
-  if (resteDuCents <= 0) {
+  if (resteDuCents <= 0 || factureEteinteParAvoir(facture)) {
     return {
       error: `La facture ${facture.numero} est soldée (reste dû nul) : aucune relance à envoyer. Marquez cette proposition « ignorée ».`,
     };

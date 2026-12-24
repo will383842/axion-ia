@@ -37,7 +37,11 @@ describe("FacturerDevisButtons — palier suivant", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Facturer l'acompte" }));
     await screen.findByText("Facture F-TEST-1 émise.");
-    expect(h.generer).toHaveBeenLastCalledWith({ devisId: "d-1", acomptePercent: 20 });
+    expect(h.generer).toHaveBeenLastCalledWith({
+      devisId: "d-1",
+      acomptePercent: 20,
+      palierRang: 2,
+    });
   });
 
   it("sans palier : la saisie libre est gardée", () => {

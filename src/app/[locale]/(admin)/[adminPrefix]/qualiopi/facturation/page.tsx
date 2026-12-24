@@ -40,7 +40,7 @@ import {
   STATUTS_FACTURE_OUVERTE,
   estFactureOuverte,
 } from "@/server/qualiopi/financements/statuts-facture";
-import { factureEteinteParAvoir } from "@/server/qualiopi/financements/facture-vivante";
+import { factureEteinteParAvoir, ttcCents } from "@/server/qualiopi/financements/facture-vivante";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
@@ -225,11 +225,12 @@ export default async function FacturationHubPage({
           statut: true,
           montantTtcCents: true,
           montantHtCents: true,
+          montantTvaCents: true,
           echeanceAt: true,
           payments: { where: { status: "succeeded" }, select: { amountCents: true } },
           avoirs: {
             where: { statut: { not: "annulee" } },
-            select: { montantTtcCents: true, montantHtCents: true },
+            select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
           },
         },
       }),
@@ -281,8 +282,8 @@ export default async function FacturationHubPage({
   let retardCents = 0;
   for (const f of ouvertes) {
     const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
-    const avoirsTtc = f.avoirs.reduce((acc, a) => acc + (a.montantTtcCents ?? a.montantHtCents), 0);
-    const montant = (f.montantTtcCents ?? f.montantHtCents) + avoirsTtc - encaisse;
+    const avoirsTtc = f.avoirs.reduce((acc, a) => acc + ttcCents(a), 0);
+    const montant = ttcCents(f) + avoirsTtc - encaisse;
     if (montant <= 0) continue;
     if (f.statut === "en_retard") {
       retardCount++;
@@ -410,8 +411,8 @@ export default async function FacturationHubPage({
   const cartes: CarteFactureProps[] = factures.map((f) => {
     // Reste dû NET de la ligne — même formule que la balance âgée plus haut.
     const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
-    const avoirsTtc = f.avoirs.reduce((acc, a) => acc + (a.montantTtcCents ?? a.montantHtCents), 0);
-    const resteDuCents = (f.montantTtcCents ?? f.montantHtCents) + avoirsTtc - encaisse;
+    const avoirsTtc = f.avoirs.reduce((acc, a) => acc + ttcCents(a), 0);
+    const resteDuCents = ttcCents(f) + avoirsTtc - encaisse;
     // « Encaisser » : factures OUVERTES seulement (pas les brouillons ni les
     // avoirs), et uniquement si le rôle peut écrire — les actions throw sinon.
     const encaissable =
@@ -430,7 +431,7 @@ export default async function FacturationHubPage({
       client: f.destinataireNom,
       chorusPro: f.client?.estPublic === true,
       refClient: f.refClient,
-      montant: fmtEur(f.montantTtcCents ?? f.montantHtCents),
+      montant: fmtEur(ttcCents(f)),
       // Canal réglementaire (réforme 2026/2027) : PA / Chorus / e-reporting / hors champ.
       canal:
         CANAL_LABELS[

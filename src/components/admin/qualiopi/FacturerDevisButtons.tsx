@@ -47,6 +47,7 @@ export function FacturerDevisButtons({
       const res = await genererFactureDepuisDevisAction({
         devisId,
         ...(avecAcompte ? { acomptePercent } : {}),
+        ...(palierSuivant !== undefined ? { palierRang: palierSuivant.rang } : {}),
       });
       if ("error" in res) {
         setMessage(res.error);
