@@ -26,17 +26,11 @@ export async function metaLandingApporteurs2027(financementAffichable: boolean):
 }
 
 /**
- * Métadonnées d'une page annexe (`annexes-2027.ts`) : titre et description de la maquette, `noindex, follow` comme
- * l'ancienne page (la page principale garde seule le référencement). La page « indépendant » garde sa canonique vers
- * elle-même ; la page Facebook n'en posait pas et n'en pose toujours pas. Aucun mot-clé (pages non indexées).
+ * Métadonnées d'une page annexe (`annexes-2027.ts`) : titre et description de la maquette, canonique vers elle-même.
+ *  - `facebook` (`/apporteur-affaires`) : visible des moteurs de recherche, décision du dirigeant du 24/12/2026 ;
+ *  - `independant` : reste en `noindex, follow` (copie de la page principale).
  */
 export async function metaAnnexeApporteurs2027(annexe: Annexe): Promise<Metadata> {
-  const propres: Metadata = {
-    title: { absolute: TITRE_META },
-    description: DESCRIPTION_META,
-    robots: { index: false, follow: true },
-  };
-  if (annexe === "facebook") return propres;
   return {
     ...(await buildProductMetadata({
       locale: "fr",
@@ -44,6 +38,8 @@ export async function metaAnnexeApporteurs2027(annexe: Annexe): Promise<Metadata
       title: TITRE_META,
       description: DESCRIPTION_META,
     })),
-    ...propres,
+    title: { absolute: TITRE_META },
+    description: DESCRIPTION_META,
+    ...(annexe === "independant" ? { robots: { index: false, follow: true } } : {}),
   };
 }
