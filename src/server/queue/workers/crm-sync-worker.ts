@@ -163,7 +163,7 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
     if (dec.envoyes > 0 || dec.anomalies > 0 || dec.arret !== null) {
       console.warn(
         `[crm-reseau] déclarations : ${dec.acquittes} acquittée(s) sur ${dec.envoyes} envoi(s), ` +
-          `${dec.refus} refus, ${dec.ignores} ignorée(s), ${dec.conflits} conflit(s), ` +
+          `${dec.refus} refus, ${dec.conflits} conflit(s), ` +
           `${dec.anomalies} anomalie(s), ` +
           `arrêt ${dec.arret ?? "aucun"}`,
       );

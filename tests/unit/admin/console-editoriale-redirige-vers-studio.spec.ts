@@ -2,7 +2,6 @@
  * AX-2 — l'ancienne console éditoriale n'a plus d'interface : chaque page
  * redirige (308) vers le Studio. L'export des données `Ed*` reste.
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -43,16 +42,12 @@ describe("console éditoriale → Studio (AX-2)", () => {
     expect(existsSync(join(RACINE, "export/route.ts"))).toBe(true);
   });
 
-  it("aucun fichier prisma/** n'a changé dans la PR", () => {
-    const base = "origin/main";
-    try {
-      execFileSync("git", ["rev-parse", "--verify", base], { stdio: "ignore" });
-    } catch {
-      return; // pas d'origine disponible (copie sans historique)
-    }
-    const noms = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`, "--", "prisma"], {
-      encoding: "utf8",
-    }).trim();
-    expect(noms).toBe("");
+  // Remplace « aucun fichier prisma/** n'a changé dans la PR » : ce contrôle ne visait que #2919, rougissait
+  // pour toute PR touchant un seed, et s'arrêtait sans rien vérifier en CI (pas d'`origin/main`).
+  it("retirer l'interface n'a retiré aucune donnée : les 25 modèles `Ed*` et leurs semis restent", () => {
+    const schema = readFileSync(resolve(process.cwd(), "prisma/schema.prisma"), "utf8");
+    expect((schema.match(/^model Ed[A-Z]\w* \{/gm) ?? []).length).toBeGreaterThanOrEqual(25);
+    for (const f of ["index.ts", "import-linkedin.ts", "import-production.ts"])
+      expect(existsSync(resolve(process.cwd(), "prisma/seeds/editorial", f)), f).toBe(true);
   });
 });

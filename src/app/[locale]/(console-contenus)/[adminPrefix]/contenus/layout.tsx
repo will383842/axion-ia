@@ -25,6 +25,8 @@ import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import { metadataConsole } from "@/lib/titre-console";
 import { peutConsulter } from "@/server/auth/habilitations";
 import { racineConsole } from "@/features/console-contenus/liens";
+// H7 L2 : la console charge la feuille complète, en plus de `public.css` du layout `[locale]`.
+import "@/app/globals.css";
 import "@/app/admin.css"; // jetons de l'écran « accès refusé » (AccesRefuse)
 import "@/features/console-contenus/contenus.css";
 

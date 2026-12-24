@@ -20,6 +20,9 @@ import type { JobOffer } from "../../../../../../prisma/generated/client";
 import { CLE_WIDGET, marqueComplete } from "../../_v2027/cles";
 import { Picto, VignetteMetier } from "../../_v2027/pictos";
 
+/** Logo officiel rectangle de la charte (§ 3), le même fichier que l'en-tête du site (`HeaderV2027`). */
+const SRC_LOGO = "/images/axion-ia-logo-vectoriel-couleur.svg";
+
 /** Même ligne de repères que l'ancien widget : lieu, mode, contrat, rémunération. */
 function reperes(o: JobOffer): string {
   const parts: string[] = [o.city ?? workModeLabel(o.workMode, true)];
@@ -63,7 +66,8 @@ export function CorpsWidgetOffres2027({
         <div className="axion-offers-embed cwi" data-variant={variante} data-theme={theme}>
           <header className="cwi-tete">
             <a href={hub} target="_blank" rel="noopener" aria-label="Axion-IA.com, carrières">
-              <b>Axion-IA.com</b>
+              {/* eslint-disable-next-line @next/next/no-img-element -- embed autonome, SVG statique à dimensions fixes */}
+              <img src={SRC_LOGO} alt="" width={104} height={44} decoding="async" />
               <span>{ville ? `Recrute à ${ville}` : "Nous recrutons"}</span>
             </a>
             {total > 0 ? (

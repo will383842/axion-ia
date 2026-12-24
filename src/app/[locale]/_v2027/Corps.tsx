@@ -58,9 +58,11 @@ const GAINS_HERO: ReadonlyArray<{ titre: string; texte: string; baisse?: boolean
 /**
  * Les cinq offres de la grille bento, dans l'ordre décidé par le dirigeant : La Journée IA, Audit IA approfondi,
  * Formations IA, Automatisations, Mise en place de l'IA. Le coaching et les sites web ne sont jamais présentés comme
- * une offre (leurs pages restent en ligne). `cle` = classe de la carte et fichier de l'image ; `image` = fichier
- * d'un visuel existant quand la carte n'a pas le sien (les rouages pour les automatisations ; l'accompagnement
- * en tête-à-tête pour la mise en place, pour ne pas montrer deux fois la même image). Chaque carte se lit seule : son gain, son lien. `devis` = la ligne de prix d'une offre chiffrée sur devis.
+ * une offre (leurs pages restent en ligne). `cle` = classe de la carte et, par défaut, fichier de l'image
+ * (`carte-<cle>.svg`) ; `image` = nom du fichier quand il diffère de la clé (la mise en place : `carte-mise-en-place-ia.svg`).
+ * Chaque carte a son propre visuel, dessiné pour elle : la chaîne qui trie seule le courrier et les factures pour les
+ * automatisations ; l'IA branchée sur la messagerie, l'agenda, le tableur et les dossiers, avec l'équipe au bureau,
+ * pour la mise en place. Chaque carte se lit seule : son gain, son lien. `devis` = la ligne de prix d'une offre chiffrée sur devis.
  * L'audit IA approfondi est une offre à part : ni montant, ni durée, ni délai ; la Journée IA n'est pas cet audit.
  */
 const CARTES_OFFRE: ReadonlyArray<{
@@ -95,14 +97,13 @@ const CARTES_OFFRE: ReadonlyArray<{
     href: "/fr/implementation/par-fonction",
     titre: "Automatisations",
     texte: "Vos tâches répétitives faites par l’IA, fonction par fonction.",
-    image: "mise-en-place",
   },
   {
     cle: "mise-en-place",
     href: "/fr/implementation",
     titre: "Mise en place de l’IA",
     texte: "L’IA branchée sur vos outils, vos équipes accompagnées.",
-    image: "coaching-ia",
+    image: "mise-en-place-ia",
   },
 ];
 

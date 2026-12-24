@@ -2,7 +2,7 @@
  * Déclarations d'entreprise vers le CRM : les filtres (dont la relation apporteur) et l'écriture
  * du suivi joués contre un vrai Postgres. Le réseau (`fetch`) est une doublure.
  *
- *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/reseau-declaration-postgres.spec.ts
+ *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/partners-sync/reseau-declaration-postgres.spec.ts
  *
  * Sème ses propres lignes et les laisse en base jetable. Sans `DATABASE_URL` jetable, il est sauté.
  */
@@ -52,7 +52,12 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
       "fetch",
       vi.fn(async (_url: string, init: RequestInit) => {
         envoyes.push(init.body as string);
-        return new Response(JSON.stringify({ ok: true, resultat: "cree" }), { status: 200 });
+        return new Response(
+          JSON.stringify({ ok: true, resultat: "entreprise_creee:contact_cree" }),
+          {
+            status: 200,
+          },
+        );
       }),
     );
     ({ prisma } = await import("@/lib/prisma"));
@@ -129,7 +134,8 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
     const suivi = await prisma.crmReseauDeclarationSynchro.findUnique({
       where: { presentationId: attendue },
     });
-    expect(suivi).toMatchObject({ emisLe: T0, essais: 1, resultat: "cree", dernierCode: "200" });
+    expect(suivi).toMatchObject({ emisLe: T0, essais: 1, dernierCode: "200" });
+    expect(suivi?.resultat).toBe("entreprise_creee:contact_cree");
     expect(suivi?.acquitteLe).toBeInstanceOf(Date);
   });
 });

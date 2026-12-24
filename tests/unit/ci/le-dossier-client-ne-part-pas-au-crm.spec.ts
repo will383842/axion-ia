@@ -110,6 +110,52 @@ function horsExceptionDeclarations(texte: string): string[] {
 }
 
 /**
+ * QUATRIÈME EXCEPTION : le propriétaire a demandé par écrit que les ventes par apporteur aillent au
+ * CRM pour segmenter, sans IBAN ni commission. Ce fichier CALCULE, il n'envoie rien. Il lit la fiche
+ * `ApporteurReseau` par deux `findMany` figés (identifiant et adresse, dont seul le département
+ * sort ; parrain des filleuls), et par le client Prisma aucune table hors les quatre nommées.
+ */
+const FICHIER_DES_VENTES = "src/server/crm-sync/ventes-reseau.ts";
+const APPELS_ATTENDUS = [
+  "prisma.apporteurReseau.findMany({where:{id:{in:ids}},select:SELECT_IDENTITE_VENTES,})",
+  'prisma.apporteurReseau.findMany({where:{parrainId:{in:ids},statut:{in:["signe","resilie"]},signeParSocieteAt:{not:null},},select:SELECT_FILLEUL_VENTES,})',
+];
+const CONSTANTES_ATTENDUES = {
+  SELECT_IDENTITE_VENTES: "={id:true,adresse:true}asconst;",
+  SELECT_FILLEUL_VENTES: "={parrainId:true}asconst;",
+};
+
+/** Ce qui sort de la quatrième exception (vide = conforme). Source sans commentaires. */
+function horsExceptionVentes(source: string): string[] {
+  const code = source.replace(/\s+/g, "");
+  const fois = (s: string) => code.split(s).length - 1;
+  const fautes: string[] = [];
+  if (fois("apporteurReseau") !== 2) fautes.push("apporteurReseau cité autrement que 2 fois");
+  for (const appel of APPELS_ATTENDUS) if (fois(appel) !== 1) fautes.push(`appel : ${appel}`);
+  for (const [nom, valeur] of Object.entries(CONSTANTES_ATTENDUES))
+    if (fois(nom) !== 2 || fois(`const${nom}${valeur}`) !== 1) fautes.push(`constante : ${nom}`);
+  for (const interdit of [
+    /include(?!s)/,
+    /\$queryRaw/,
+    /\$executeRaw/,
+    /prisma\[/,
+    /apporteur:(\{|true)/,
+    /parrain:/,
+    /filleuls:(\{|true)/,
+  ])
+    if (interdit.test(code)) fautes.push(`interdit : ${interdit.source}`);
+  // Toute mention de `prisma` hors l'import exact et les lectures permises (alias,
+  // déstructuration…) est refusée.
+  const sansImport = code.replace('import{prisma}from"@/lib/prisma";', "");
+  const permis =
+    /^prisma\.(apporteurReseau|commissionApporteur|factureFormation|devis)\.findMany\(/;
+  for (const m of sansImport.matchAll(/prisma/g))
+    if (!permis.test(sansImport.slice(m.index)))
+      fautes.push(`prisma : ${sansImport.slice(m.index, m.index + 40)}`);
+  return fautes;
+}
+
+/**
  * La liste fermée doit être CELLE d'`instantane-apporteur` : importée, jamais redéclarée ni
  * remplacée sur place par une liste plus large du même nom.
  */
@@ -183,7 +229,8 @@ describe("le dossier client ne part pas au CRM", () => {
         (f) =>
           f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER &&
           f !== FICHIER_DU_RESEAU_APPORTEURS &&
-          f !== FICHIER_DES_DECLARATIONS,
+          f !== FICHIER_DES_DECLARATIONS &&
+          f !== FICHIER_DES_VENTES,
       )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
@@ -257,6 +304,44 @@ describe("le dossier client ne part pas au CRM", () => {
     const sqlBrut = /\$(?:queryRaw|executeRaw)/;
     expect(sqlBrut.test(source)).toBe(false);
     expect(sqlBrut.test("await prisma.$queryRaw`SELECT 1`")).toBe(true);
+  });
+
+  it("l'exception des ventes : deux lectures de la fiche, figées mot pour mot", () => {
+    const source = sansCommentaires(lire(FICHIER_DES_VENTES));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionVentes(source)).toEqual([]);
+    // Contre-témoins : chaque faute, greffée sur le vrai fichier, doit être refusée.
+    const remplacer = (avant: string | RegExp, apres: string) => {
+      const faute = source.replace(avant, apres);
+      expect(faute, `greffe sans effet : ${apres}`).not.toBe(source);
+      return faute;
+    };
+    const ajouter = (code: string) => `${source}\n${code}`;
+    const appel = "apporteurReseau.findMany";
+    const select = "select: SELECT_IDENTITE_VENTES";
+    const relation = "prisma.commissionApporteur.findMany({ select: { apporteur:";
+    for (const faute of [
+      remplacer(appel, "apporteurReseau.findFirst"),
+      remplacer(appel, "apporteurReseau.update"),
+      remplacer(select, "select: { iban: true }"),
+      remplacer(select, "select: { ...x }"),
+      remplacer(select, `include: { pieces: true }, ${select}`),
+      remplacer("id: { in: ids } }", "id: { in: ids }, ...x }"),
+      remplacer("adresse: true }", "adresse: true, iban: true }"),
+      remplacer("{ parrainId: true }", "{ parrainId: true, ...x }"),
+      remplacer(/signeParSocieteAt: \{ not: null \},/, ""),
+      ajouter("prisma.apporteurReseau.findMany({ select: SELECT_IDENTITE_VENTES });"),
+      ajouter("prisma.compteRendu.findMany({});"),
+      ajouter(`${relation} { select: { iban: true } } } });`),
+      ajouter(`${relation} true } });`),
+      ajouter("const { compteRendu } = prisma;"),
+      ajouter("const p = prisma;"),
+      ajouter('prisma["compteRendu"].findMany({});'),
+      ajouter("prisma.$queryRaw`SELECT iban`;"),
+      ajouter("prisma.$executeRaw`DELETE`;"),
+      ajouter("Object.assign(SELECT_IDENTITE_VENTES, { iban: true });"),
+    ])
+      expect(horsExceptionVentes(faute), faute.slice(-200)).not.toEqual([]);
   });
 
   it("l'exception : un seul fichier, des tables nommées, aucune colonne de contenu", () => {

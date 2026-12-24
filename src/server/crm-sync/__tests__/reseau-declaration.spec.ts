@@ -198,7 +198,8 @@ function apporteur(x: Record<string, unknown> = {}) {
 }
 
 const json = (status: number, corps: unknown) => new Response(JSON.stringify(corps), { status });
-const cree = () => json(200, { ok: true, resultat: "cree" });
+const RESULTAT = "entreprise_creee:contact_cree";
+const cree = () => json(200, { ok: true, resultat: RESULTAT });
 
 const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
 const appel = (i: number) => {
@@ -350,7 +351,7 @@ describe("envoi", () => {
     );
     expect(suivi(1)).toMatchObject({
       emisLe: T0,
-      resultat: "cree",
+      resultat: RESULTAT,
       dernierCode: "200",
       essais: 1,
     });
@@ -408,7 +409,7 @@ describe("envoi", () => {
   });
 
   it("409 : figée, alerte, plus aucun essai même si la fiche change", async () => {
-    fetchMock.mockResolvedValueOnce(json(409, { error: "cle_reutilisee" }));
+    fetchMock.mockResolvedValueOnce(json(409, { erreur: "cle_reutilisee" }));
     expect(await passage()).toMatchObject({ envoyes: 1, conflits: 1, arret: null });
     expect(suivi(1)).toMatchObject({ dernierCode: "409" });
     expect(suivi(1)["refuseLe"]).toBeInstanceOf(Date);
@@ -431,13 +432,11 @@ describe("envoi", () => {
     expect(await passage(HEURE)).toMatchObject({ envoyes: 2, acquittes: 2 });
   });
 
-  it("200 non conforme : pas d'acquittement ; résultat inconnu : code fermé", async () => {
+  it("200 non conforme : pas d'acquittement, reprise ensuite", async () => {
     fetchMock.mockResolvedValueOnce(new Response("<html>", { status: 200 }));
     expect((await passage()).arret).toBe("200_non_conforme");
     expect(suivi(1)["acquitteLe"]).toBeUndefined();
-    fetchMock.mockResolvedValueOnce(json(200, { ok: true, resultat: "texte libre du CRM" }));
     expect((await passage(HEURE)).acquittes).toBe(1);
-    expect(suivi(1)).toMatchObject({ resultat: "autre" });
   });
 
   it("la jamais essayée part avant celle qui a échoué", async () => {
@@ -449,24 +448,39 @@ describe("envoi", () => {
     expect(appel(2).corps).toContain(id(1));
   });
 
-  it("réponse « ignore » : pas d'acquittement, nouvel essai après 24 h, une alerte", async () => {
-    fetchMock.mockResolvedValueOnce(json(200, { ok: true, resultat: "ignore" }));
-    expect(await passage()).toMatchObject({ envoyes: 1, acquittes: 0, ignores: 1, arret: null });
-    expect(suivi(1)).toMatchObject({ dernierCode: "200_ignore", resultat: null });
-    expect(suivi(1)["acquitteLe"]).toBeUndefined();
-    expect(suivi(1)["refuseLe"]).toBeInstanceOf(Date);
-    expect(alertes()).toEqual([
-      {
-        kind: "reseau_refus",
-        nature: "declaration_ignore",
-        count: 1,
-        detail: "déclarations ignorées par le CRM : 1",
-      },
-    ]);
-    expect(await passage(23 * HEURE)).toMatchObject({ envoyes: 0 });
-    expect(await passage(25 * HEURE)).toMatchObject({ envoyes: 1, acquittes: 1 });
-    expect(suivi(1)).toMatchObject({ emisLe: T0, refuseLe: null });
+  it.each([
+    "fiche_a_la_corbeille",
+    "entreprise_creee:sans_contact",
+    "entreprise_creee:contact_cree",
+    "entreprise_creee:contact_rapproche",
+    "entreprise_creee:contact_oppose",
+    "entreprise_creee:contact_a_la_corbeille",
+    "entreprise_creee:contact_sans_nom",
+    "entreprise_rapprochee:sans_contact",
+    "entreprise_rapprochee:contact_cree",
+    "entreprise_rapprochee:contact_rapproche",
+    "entreprise_rapprochee:contact_oppose",
+    "entreprise_rapprochee:contact_a_la_corbeille",
+    "entreprise_rapprochee:contact_sans_nom",
+  ])("200 « %s » : acquittée, définitif", async (resultat) => {
+    fetchMock.mockResolvedValueOnce(json(200, { ok: true, resultat }));
+    expect(await passage()).toMatchObject({ envoyes: 1, acquittes: 1, arret: null });
+    expect(suivi(1)).toMatchObject({ resultat, dernierCode: "200" });
+    expect(await passage(25 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(alertes()).toEqual([]);
   });
+
+  it.each(["ignore", "cree", "entreprise_creee", "texte libre du CRM", null])(
+    "200 au résultat inconnu (%s) : « autre », acquittée, jamais renvoyée",
+    async (resultat) => {
+      fetchMock.mockResolvedValueOnce(json(200, { ok: true, resultat }));
+      expect(await passage()).toMatchObject({ envoyes: 1, acquittes: 1, arret: null });
+      expect(suivi(1)).toMatchObject({ resultat: "autre", dernierCode: "200" });
+      expect(suivi(1)["acquitteLe"]).toBeInstanceOf(Date);
+      expect(await passage(25 * HEURE)).toMatchObject({ envoyes: 0 });
+      expect(alertes()).toEqual([]);
+    },
+  );
 
   it("20 envois au plus par passage, les jamais essayées d'abord", async () => {
     h.etat.presentations = Array.from({ length: 25 }, (_, i) => presentation(i + 1));

@@ -66,7 +66,8 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
       take: LIMITE,
     })) as LigneBrute[];
     const appliquees = (await prisma.seoModification.findMany({
-      where: { etat: { in: ["appliquee", "mesuree"] } },
+      // Les retraits du plan (K10-auto) ne sont ni mesurés ni annulables ici (« Écarter »).
+      where: { etat: { in: ["appliquee", "mesuree"] }, cibleType: { not: "plan_du_site" } },
       orderBy: { appliqueeLe: "desc" },
       take: LIMITE,
     })) as LigneBrute[];

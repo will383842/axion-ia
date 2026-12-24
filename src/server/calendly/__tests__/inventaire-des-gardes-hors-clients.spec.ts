@@ -61,6 +61,8 @@ const BASCULES = [
   "src/server/calendly/rappels-appel.ts",
   "src/server/crm-sync/index.ts",
   "src/server/crm-sync/reconcile.ts",
+  // P-mesure-9 : la valeur par page d'arrivée ne compte que des clients possibles.
+  "src/server/seo-pilotage/lecture-unique/prospects.ts",
   "src/server/visio/liste-blanche-types.ts",
 ].sort();
 

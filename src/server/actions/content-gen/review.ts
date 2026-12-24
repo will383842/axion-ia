@@ -44,6 +44,7 @@ import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import type { ResultatAction } from "./_roles";
 import { porteABlancPourFiche } from "@/server/content-gen/porte-qualite-a-blanc-io";
+import { libererIntentionsApresRejet } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import {
   compterPubliesAujourdhuiBrut,
   lirePlafondSecuriteJour,
@@ -1162,7 +1163,7 @@ export async function bulkRejectReviews(
     if (candidates.length === 0) return { rejected: 0 };
     const ids = candidates.map((c) => c.id);
     const reviewedAt = new Date();
-    const rejected = await prisma.$transaction(async (tx) => {
+    const { rejected, idsRejetes } = await prisma.$transaction(async (tx) => {
       const res = await tx.reviewQueue.updateMany({
         where: {
           id: { in: ids },
@@ -1176,7 +1177,7 @@ export async function bulkRejectReviews(
           reviewedAt,
         },
       });
-      if (res.count === 0) return 0;
+      if (res.count === 0) return { rejected: 0, idsRejetes: [] };
       const rejetees = await tx.reviewQueue.findMany({
         where: { id: { in: ids }, status: "rejected", reviewedBy: session.userId, reviewedAt },
         select: { id: true },
@@ -1188,8 +1189,10 @@ export async function bulkRejectReviews(
         },
         data: { status: "cancelled", errorMessage: "review_rejected", completedAt: reviewedAt },
       });
-      return res.count;
+      return { rejected: res.count, idsRejetes: rejetees.map((r) => r.id) };
     });
+    // AUD-L35c — hors transaction : les sujets réservés par ces jobs redeviennent libres.
+    await libererIntentionsApresRejet(idsRejetes);
     await logActivity({
       session,
       action: "content-gen.review.bulk-reject",
@@ -1237,6 +1240,8 @@ export async function rejectReview(id: string, notes: string): Promise<ResultatA
       return true;
     });
     if (!rejetee) return ficheDejaTraitee();
+    // AUD-L35c — hors transaction : le sujet réservé par ce job redevient libre.
+    await libererIntentionsApresRejet([id]);
     await logActivity({
       session,
       action: "content-gen.review.reject",

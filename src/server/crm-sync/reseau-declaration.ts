@@ -3,8 +3,8 @@
  *
  * Contenu : `instantane-declaration.ts` (clés fermées ; ni besoin, ni note, ni montant). Suivi :
  * `crm_reseau_declaration_synchro`, une ligne par présentation. Une déclaration acquittée n'est
- * JAMAIS renvoyée ; une clé refusée en 409 est figée ; un 422 ou un « ignore » du CRM n'est
- * retenté qu'après 24 h.
+ * JAMAIS renvoyée ; une clé refusée en 409 est figée ; un 422 n'est retenté qu'après 24 h. Tout
+ * 200 `ok` est définitif.
  * `emis_le` est écrit AVANT le premier essai et réutilisé ensuite : même contenu, même corps,
  * même clé d'idempotence.
  *
@@ -50,15 +50,25 @@ export const DELAI_APRES_PRISE_DE_CONTACT_MS = 60 * 60 * 1000;
 const PAGE = 500;
 const NOUVEL_ESSAI_REFUS_MS = 24 * 60 * 60 * 1000;
 
-const RESULTATS = ["cree", "mis_a_jour"];
+/** Liste fermée des `resultat` d'une déclaration. */
+const CONTACTS = [
+  "sans_contact",
+  "contact_cree",
+  "contact_rapproche",
+  "contact_oppose",
+  "contact_a_la_corbeille",
+  "contact_sans_nom",
+];
+const RESULTATS = [
+  "fiche_a_la_corbeille",
+  ...["entreprise_creee", "entreprise_rapprochee"].flatMap((e) => CONTACTS.map((c) => `${e}:${c}`)),
+];
 const STATUTS_CONNUS = [401, 403, 404, 413, 429, 500, 502, 503, 504];
 
 export interface BilanDeclarations {
   envoyes: number;
   acquittes: number;
   refus: number;
-  /** 200 avec `ignore` : rien n'est acquis, nouvel essai après 24 h. */
-  ignores: number;
   conflits: number;
   anomalies: number;
   /** Code de l'arrêt du passage, ou `null`. */
@@ -111,19 +121,17 @@ interface Pret {
 type Issue =
   | { genre: "acquitte"; resultat: string }
   | { genre: "refus" }
-  | { genre: "ignore" }
   | { genre: "conflit" }
   | { genre: "canal"; code: string };
 
-/** Acquittée, figée (409), ou refusée (422) / ignorée depuis moins de 24 h : rien à faire. */
+/** Acquittée, figée (409), ou refusée (422) depuis moins de 24 h : rien à faire. */
 function close(s: Suivi | undefined, maintenant: Date): boolean {
   if (!s) return false;
   if (s.acquitteLe) return true;
   if (!s.refuseLe) return false;
   if (s.dernierCode === "409") return true;
   return (
-    (s.dernierCode === "422" || s.dernierCode === "200_ignore") &&
-    maintenant.getTime() - s.refuseLe.getTime() < NOUVEL_ESSAI_REFUS_MS
+    s.dernierCode === "422" && maintenant.getTime() - s.refuseLe.getTime() < NOUVEL_ESSAI_REFUS_MS
   );
 }
 
@@ -381,7 +389,6 @@ async function envoyer(config: ConfigReseau, contenu: ContenuDeclaration): Promi
       resultat?: unknown;
     } | null;
     if (lu?.ok !== true) return { genre: "canal", code: "200_non_conforme" };
-    if (lu.resultat === "ignore") return { genre: "ignore" };
     // Le texte du CRM n'est jamais recopié : liste fermée.
     const resultat = RESULTATS.find((r) => r === lu.resultat) ?? "autre";
     return { genre: "acquitte", resultat };
@@ -406,7 +413,6 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
     envoyes: 0,
     acquittes: 0,
     refus: 0,
-    ignores: 0,
     conflits: 0,
     anomalies: 0,
     arret: null,
@@ -446,9 +452,6 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
       } else if (issue.genre === "refus") {
         await noter(pret.id, { refuseLe: new Date(), resultat: null, dernierCode: "422" });
         bilan.refus += 1;
-      } else if (issue.genre === "ignore") {
-        await noter(pret.id, { refuseLe: new Date(), resultat: null, dernierCode: "200_ignore" });
-        bilan.ignores += 1;
       } else if (issue.genre === "conflit") {
         await noter(pret.id, { refuseLe: new Date(), resultat: null, dernierCode: "409" });
         bilan.conflits += 1;
@@ -480,7 +483,6 @@ export async function balayerDeclarationsReseau(maintenant: Date): Promise<Bilan
   } finally {
     for (const [nature, libelle, nombre] of [
       ["declaration_refus", "déclarations refusées (422)", bilan.refus],
-      ["declaration_ignore", "déclarations ignorées par le CRM", bilan.ignores],
       ["declaration_conflit", "déclarations figées (409)", bilan.conflits],
       ["declaration_anomalie", "déclarations en anomalie", bilan.anomalies],
     ] as const) {

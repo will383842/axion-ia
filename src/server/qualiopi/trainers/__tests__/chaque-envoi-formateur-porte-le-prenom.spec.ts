@@ -1,15 +1,13 @@
 /**
  * Chaque envoi à un formateur porte `prenom` dans sa charge : sans lui, le
  * gabarit écrit « Bonjour, » même quand la fiche connaît le prénom.
- *
- * La fiche d'adaptation (`remises.ts`) n'est pas encore du nombre : elle écrit
- * « Bonjour, » tant que sa charge ne porte pas le champ.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const EMETTEURS: ReadonlyArray<readonly [string, string]> = [
+  ["qualiopi/adaptation/automatique/remises.ts", "          prenom: f.prenom,\n"],
   ["qualiopi/trainers/mission-formateur.ts", "      prenom: trainer.prenom,\n"],
   ["qualiopi/trainers/convocation-formateur.ts", "      prenom: sf.trainer.prenom,\n"],
   ["qualiopi/emargement/demande-contresignature.ts", "            prenom: trainer.prenom,\n"],

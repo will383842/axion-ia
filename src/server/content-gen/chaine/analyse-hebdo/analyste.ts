@@ -47,7 +47,7 @@ export const PROMPT_ANALYSTE_SYSTEME = [
   "- assouplir ou retirer une règle de marque, la doctrine ou un interdit ;",
   "- relever un plafond de coût ou de budget ;",
   "- baisser un seuil ou une note minimale de la porte qualité ;",
-  "- citer une ville d'implantation d'Axion-IA.com (la formule « partout en France » est permise) ;",
+  "- présenter une ville comme seule zone d'action d'Axion-IA.com, ou inventer une agence locale (Axion-IA.com intervient partout en France) ;",
   "- promettre un résultat chiffré, inventer un témoignage ou nommer un client ou un partenaire ;",
   "- mentionner un prix, des frais de déplacement, un avocat, Calendly ou une réservation en ligne.",
   "",

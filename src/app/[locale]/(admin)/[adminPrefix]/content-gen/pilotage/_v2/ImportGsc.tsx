@@ -1,9 +1,11 @@
 // Onglet « Google » : dépôt d'un export « Pages » de la Search Console (V2-5).
-// Composant serveur ; le seul formulaire est un <form action={actionServeur}> natif : +0 Ko de JavaScript client.
+// Composant serveur ; le formulaire est un <form action={actionServeur}> natif. Seul le champ fichier
+// (`ChampFichierBorne`) est un composant client : il refuse un fichier trop lourd avant l'envoi.
 import { AdminCard } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { importerExportGsc } from "@/server/actions/content-gen/pilotage-import-gsc";
 import { libelleMotif } from "@/server/seo-pilotage/motifs";
+import { OCTETS_MAX } from "@/server/seo-pilotage/import-gsc/lecture";
 import { importGscActif } from "@/server/seo-pilotage/import-gsc/executer";
 import { LIBELLES_ENRICHIS } from "@/server/seo-pilotage/import-gsc/ameliorations";
 import {
@@ -12,6 +14,7 @@ import {
 } from "@/server/seo-pilotage/lecture-unique/enrichis-google";
 import { lireDernierImport, type DernierImport } from "@/server/seo-pilotage/import-gsc/dernier";
 import { familles404Actif, lireFamilles404 } from "@/server/seo-pilotage/familles-404";
+import { ChampFichierBorne } from "./ChampFichierBorne";
 import { Familles404Vue } from "./Familles404";
 
 const LIBELLES_TYPE: Readonly<Record<string, string>> = {
@@ -99,7 +102,13 @@ export function ImportGscVue({
             <label className="text-sm" htmlFor="import-gsc-fichier">
               Fichier
             </label>
-            <input id="import-gsc-fichier" name="fichier" type="file" accept=".zip,.csv" required />
+            <ChampFichierBorne
+              id="import-gsc-fichier"
+              name="fichier"
+              accept=".zip,.csv"
+              required
+              maxOctets={OCTETS_MAX}
+            />
             <button type="submit" className="admin-button">
               Importer
             </button>

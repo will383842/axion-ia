@@ -99,7 +99,7 @@ describe("signature visible", () => {
 });
 
 describe("301 de l'ancienne URL d'auteur du personnage", () => {
-  const config = lire("next.config.ts");
+  const config = lire("src/lib/redirections/regles-next.ts");
   it.each(["/:locale(fr|en)/blog/auteur/manon", "/:locale(fr|en)/blog/author/manon"])(
     "%s → fiche de Williams Jullin",
     (source) => {

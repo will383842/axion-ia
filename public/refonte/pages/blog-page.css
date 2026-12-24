@@ -212,6 +212,19 @@
 .p27 .bgp.bp .bp-card .b-kick::before {
   content: none;
 }
+/* À 320 px, un mot long (rubrique, titre) ne doit pas élargir la colonne de texte. */
+.p27 .bgp.bp .bp-card .b-txt {
+  min-width: 0;
+}
+.p27 .bgp.bp .bp-card .b-kick,
+.p27 .bgp.bp .bp-card .b-ct {
+  overflow-wrap: anywhere;
+}
+/* Le numéro de rang, lui, ne se coupe jamais. */
+.p27 .bgp.bp .bp-card .bp-rang {
+  flex: none;
+  overflow-wrap: normal;
+}
 .p27 .bgp.bp .bp-card:has(a:focus-visible) .b-img {
   transform: translateY(-3px);
   box-shadow: var(--ombre-2);

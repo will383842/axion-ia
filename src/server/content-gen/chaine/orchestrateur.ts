@@ -876,6 +876,33 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           else if (demandeur !== "redacteur") auPorte = true;
           continue;
         }
+        // AUD-L33d : sources en désaccord, phrase hors section réécrivable (avant le premier
+        // intertitre) : listée pour la relecture humaine, jamais un abandon.
+        if (desaccord && demandeur === "verificateur") {
+          const horsSection = aCorriger.filter(
+            (c) => !peutSeReecrire(c) && estCorrectionGrave(c, demandeur),
+          );
+          if (horsSection.length > 0) {
+            for (const c of horsSection) {
+              if (
+                !avertissements.some((a) => a.section === c.section && a.probleme === c.probleme)
+              ) {
+                avertissements.push({ ...c, demandeePar: demandeur });
+              }
+            }
+            await journal(
+              etat,
+              `sources en désaccord, hors section réécrivable, à relire : ${horsSection.map((c) => codeDeCorrection(c)).join(", ")}`,
+            );
+            aCorriger = aCorriger.filter((c) => !horsSection.includes(c));
+            if (aCorriger.length === 0) {
+              article = articleMarqueNormalisee(article);
+              articleCourant = article;
+              auPorte = true;
+              continue;
+            }
+          }
+        }
         // Sources en désaccord : le vérificateur au plafond ne fait jamais perdre l'article.
         if (
           desaccord &&
