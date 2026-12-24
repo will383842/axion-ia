@@ -64,4 +64,32 @@ describe("⛔ une fusion se défait et rend chaque élément à sa fiche", () =>
       "annule",
     ]);
   });
+
+  it.each([
+    ["une personne restée désignée sur un questionnaire à rendre", true],
+    ["une personne à rendre désignée sur un questionnaire resté", false],
+  ])("refus en clair : %s", async (_cas, questionnaireRendu) => {
+    const s = sceneFusion();
+    const r = await fusionnerFiches(s.base.client as never, {
+      absorbeeId: s.absorbeeId,
+      absorbanteId: s.absorbanteId,
+      motif: MOTIF,
+      reporterSiren: false,
+      parAdminId: ADMIN,
+    });
+    (s.base.tables["questionnaireCadrage"] ??= []).push({
+      id: id(20),
+      clientId: s.absorbanteId,
+      projetId: questionnaireRendu ? s.projetId : id(21),
+      contactDestinataireId: questionnaireRendu ? id(22) : s.contactId,
+    });
+
+    await expect(
+      defaireFusion(s.base.client as never, {
+        fusionId: r.fusionId,
+        motif: "Ce n'était pas le même client finalement.",
+        parAdminId: ADMIN,
+      }),
+    ).rejects.toThrow("reçoit l'accusé d'un questionnaire");
+  });
 });

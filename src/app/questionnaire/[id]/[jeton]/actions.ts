@@ -36,6 +36,10 @@ import {
   MAX_QUI_REPOND,
   MAX_REPONSE,
 } from "@/server/visio/questionnaire-en-ligne/constantes";
+import {
+  ADRESSES_UTILISABLES,
+  adresseDeLAccuse,
+} from "@/server/visio/questionnaire-en-ligne/destinataire";
 import { enregistrerReponsesEnLigne } from "@/server/visio/questionnaire-en-ligne/reponses";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -126,8 +130,9 @@ function tracerSansAccuse(questionnaireId: string, motif: string): void {
  * questionnaire. Rien ici ne fait échouer un envoi déjà écrit.
  *
  * Avec `clientId` : un réglage « à valider » posé pour ce client s'applique.
- * La liste de suppression et la garde d'essai sont celles d'`enqueueEmail`,
- * comme pour l'alerte interne.
+ * La liste de suppression est celle d'`enqueueEmail`. Sa garde d'essai ne
+ * reconnaît PAS l'entité `QuestionnaireCadrage` : elle ne retient pas cet envoi
+ * (un recueil lancé depuis une session d'essai écrirait à l'adresse de la fiche).
  */
 async function accuserReception(questionnaireId: string, clientId: string) {
   try {
@@ -146,18 +151,12 @@ async function accuserReception(questionnaireId: string, clientId: string) {
         civilite: true,
         prenom: true,
         nomFamille: true,
-        adresses: {
-          where: { effaceLe: null },
-          orderBy: { ajouteeLe: "asc" },
-          select: { email: true, nature: true },
-        },
+        adresses: ADRESSES_UTILISABLES,
       },
     });
     if (!contact) return tracerSansAccuse(questionnaireId, "contact introuvable chez ce client");
     if (contact.statut !== "actif") return tracerSansAccuse(questionnaireId, "contact parti");
-    // Adresse professionnelle de préférence.
-    const adresse = (contact.adresses.find((a) => a.nature === "pro") ?? contact.adresses[0])
-      ?.email;
+    const adresse = adresseDeLAccuse(contact.adresses);
     if (!adresse) return tracerSansAccuse(questionnaireId, "contact sans adresse");
 
     const issue = await enqueueEmail(
@@ -184,7 +183,9 @@ async function accuserReception(questionnaireId: string, clientId: string) {
           ? `adresse retenue : ${issue.retenu}`
           : issue.essaiBloque
             ? "essai"
-            : "file indisponible",
+            : issue.corbeilleIndisponible
+              ? "corbeille indisponible"
+              : "file indisponible",
       );
     }
   } catch (e) {

@@ -104,6 +104,11 @@ describe("accusé du questionnaire de cadrage", () => {
     ]);
   });
 
+  it("les adresses effacées ne sont jamais lues", async () => {
+    await expect(envoyer()).rejects.toThrow(RETOUR);
+    expect(d.contact.mock.calls[0]?.[0].select.adresses.where).toEqual({ effaceLe: null });
+  });
+
   it("rejeu ou double clic : un seul accusé", async () => {
     d.enregistrer
       .mockResolvedValueOnce({ issue: "enregistre", clientId: CLIENT, projetId: "p" })

@@ -211,7 +211,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "contact-confirmed": {
     categorie: "rendez-vous",
     quand:
-      "Formulaire /contact envoyé, toute demande sauf audit, mise en place et devis (Journée IA, formation, presse, candidature…)",
+      "Formulaire /contact envoyé, toute demande sauf audit, mise en place et devis (Journée IA, formation, presse, candidature…), et toute demande adressée à un membre de l'équipe",
     destinataire: "le demandeur",
     source: "features/unified-contact/traiter.ts",
   },

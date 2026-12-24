@@ -74,7 +74,13 @@ const GESTES: Readonly<Record<string, Geste>> = {
       texte: String(fd.get("questions") ?? "").slice(0, 40_000),
       parAdminId: adminId,
     }),
-  questionnaire_lien: (fd) => ouvrirLienEnLigne(prisma, id(fd, "questionnaireId")),
+  questionnaire_lien: (fd) =>
+    ouvrirLienEnLigne(
+      prisma,
+      id(fd, "questionnaireId"),
+      // Choix facultatif (liste « Accusé de réception ») : vide = aucun choix.
+      fd.get("contactId") ? id(fd, "contactId") : null,
+    ),
   questionnaire_vive_voix: (fd) =>
     marquerPoseeDeViveVoix(prisma, id(fd, "questionId"), fd.get("valeur") === "oui"),
   questionnaire_reponses: (fd) => {

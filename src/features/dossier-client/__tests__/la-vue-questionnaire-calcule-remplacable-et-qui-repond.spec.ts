@@ -23,6 +23,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     questionnaireCadrage: { findFirst: vi.fn(async () => lignes.courante) },
     traitementVisio: { findMany: vi.fn(async () => []) },
+    clientContact: { findMany: vi.fn(async () => []) },
   },
 }));
 vi.mock("@/lib/chiffrer-parole", () => ({ dechiffrerParole: (v: string) => v }));
