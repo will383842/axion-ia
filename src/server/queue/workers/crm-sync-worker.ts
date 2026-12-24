@@ -191,6 +191,7 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
         `[crm-reseau] démentis : ${dem.acquittes} acquitté(s) sur ${dem.envoyes} envoi(s), ` +
           `${dem.figes} figé(s), ${dem.expires} expiré(s), ${dem.enAttente} en attente, ` +
           `${dem.inattendus} réponse(s) inattendue(s), ${dem.anomalies} anomalie(s), ` +
+          `${dem.bloques} bloqué(s), ` +
           `arrêt ${dem.arret ?? "aucun"}`,
       );
     }
