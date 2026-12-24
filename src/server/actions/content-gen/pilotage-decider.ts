@@ -54,8 +54,9 @@ const conforme = async (texte: string): Promise<boolean> =>
   detecterInterdits(texte, { actualite: false, financementPublicAutorise: false }).length === 0;
 
 /**
- * Double clic : le second envoi trouve la ligne déjà traitée PAR LA MÊME PERSONNE. L'écran redit
- * alors le résultat du premier au lieu de « déjà traitée ». Lecture impossible = « déjà traitée ».
+ * Double clic : le second envoi trouve la ligne déjà traitée PAR LA MÊME PERSONNE, dans l'état que
+ * cette action produit. L'écran redit alors le résultat du premier, sans rien rejouer. Autre
+ * personne, autre décision ou lecture impossible : le motif d'origine est gardé.
  */
 async function dejaFaitParMoi(
   id: string,
@@ -74,6 +75,18 @@ async function dejaFaitParMoi(
   }
 }
 
+/**
+ * Motifs qu'un second envoi peut recevoir à cause du premier. Parti APRÈS lui : `deja_traitee`. Parti
+ * EN MÊME TEMPS, il a lu la ligne avant l'écriture du premier et bute plus loin : texte déjà changé
+ * (`conflit`), article tout juste modifié (`verrou`), journal déjà écrit (`slug_modifie`).
+ */
+const MOTIFS_DOUBLE_ENVOI: ReadonlyArray<string> = [
+  "deja_traitee",
+  "conflit",
+  "verrou",
+  "slug_modifie",
+];
+
 /** Les mêmes chemins pour Valider et Annuler : la page publique (ISR 1 h) ne garde pas l'ancien texte. */
 function revaliderChemins(chemins: ReadonlyArray<string>): void {
   for (const chemin of chemins) {
@@ -85,12 +98,13 @@ export async function validerPropositionSeo(formData: FormData): Promise<void> {
   const session = await requireAdminWriteRateLimited("seo-decider");
   const id = lireId(formData);
   if (!id) return retour("propositions", "introuvable");
+  const moi = session.userId.slice(0, 80);
   let resultat: string;
   try {
     const r = await prisma.$transaction((tx) =>
       appliquerProposition(tx as unknown as TxApplication, {
         modificationId: id,
-        decidePar: session.userId.slice(0, 80),
+        decidePar: moi,
         maintenant: new Date(),
         killSwitchActif: arretUrgenceActif,
         conforme,
@@ -100,16 +114,17 @@ export async function validerPropositionSeo(formData: FormData): Promise<void> {
       revaliderChemins(r.cheminsARevalider);
       resultat = "valide";
     } else {
-      const moi = session.userId.slice(0, 80);
-      resultat =
-        r.motif === "deja_traitee" &&
-        (await dejaFaitParMoi(id, "decidePar", ["appliquee", "mesuree"], moi))
-          ? "valide"
-          : r.motif;
+      resultat = r.motif;
     }
   } catch (e) {
     if (!(e instanceof SlugModifieError)) throw e;
     resultat = "slug_modifie";
+  }
+  if (
+    MOTIFS_DOUBLE_ENVOI.includes(resultat) &&
+    (await dejaFaitParMoi(id, "decidePar", ["appliquee", "mesuree"], moi))
+  ) {
+    resultat = "valide";
   }
   return retour("propositions", resultat);
 }
@@ -141,6 +156,7 @@ export async function annulerEnMesureSeo(formData: FormData): Promise<void> {
   if (r.ok) return retour("en_mesure", "annule");
   const moi = session.userId.slice(0, 80);
   const parMoi =
-    r.motif === "deja_traitee" && (await dejaFaitParMoi(id, "annulePar", ["annulee"], moi));
+    MOTIFS_DOUBLE_ENVOI.includes(r.motif) &&
+    (await dejaFaitParMoi(id, "annulePar", ["annulee"], moi));
   return retour("en_mesure", parMoi ? "annule" : r.motif);
 }
