@@ -8,7 +8,7 @@ import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
 
 /** Phrase de confiance commune (texte fixe, montré à Will avant allumage). */
 export const PHRASE_CONFIANCE_DIRIGEANT =
-  "Axion-IA.com est une start-up française (SAS). Son dirigeant est identifié et joignable : vous savez à qui vous parlez.";
+  "Axion-IA.com est une entreprise française (SAS). Son dirigeant est identifié et joignable : vous savez à qui vous parlez.";
 
 const BOUTON =
   "border-border-strong bg-paper text-fg hover:text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border px-5 text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 md:w-auto";

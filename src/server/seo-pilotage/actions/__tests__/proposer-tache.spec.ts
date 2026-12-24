@@ -40,6 +40,7 @@ function faux(o: { mode?: unknown; opportunites?: unknown[]; traductions?: unkno
       }),
     },
     seoModification: {
+      findMany: vi.fn(async () => []),
       count: vi.fn().mockResolvedValue(0),
       create,
       updateMany: vi.fn().mockResolvedValue({ count: 0 }),

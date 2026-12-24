@@ -14,6 +14,7 @@
  * Fichiers des PR : API publique de GitHub (dépôt public). Journaux : des nombres seulement.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { exigerColonnesRegistre } from "../actions/registre";
 import { lireDeploiementsEntre } from "../adaptateur/axion-server-deploiement-journal";
 import { tirerGroupe, verdict, type Fenetre, type Releve } from "../actions/mesure";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
@@ -136,6 +137,10 @@ async function creerLignes(deps: DepsMesurePr, maintenant: Date): Promise<number
           origine: "deploiement",
           etat: "appliquee",
           appliqueeLe: d.creeLe,
+          prNumero: pr,
+          shaDeploye: d.sha.slice(0, 40),
+          pool: champ,
+          indicateur: "clics",
         })),
       });
       creees += gabarits.length;
@@ -260,7 +265,7 @@ async function mesurer(deps: DepsMesurePr, maintenant: Date): Promise<number> {
     const stocke: MesurePr = { releves: tous, verdict: v, final };
     await prisma.seoModification.update({
       where: { id: l.id },
-      data: { mesureApres: stocke as never, ...(final ? { etat: "mesuree" } : {}) },
+      data: { mesureApres: stocke as never, ...(final ? { etat: "mesuree", verdict: v } : {}) },
     });
   }
   return releves;
@@ -271,6 +276,7 @@ export async function tacheMesurePr(
 ): Promise<{ issue: "saute"; motif: string } | { issue: "fait" }> {
   if (!mesurePrActive(deps.env)) return { issue: "saute", motif: "interrupteur_eteint" };
   const maintenant = (deps.maintenant ?? (() => new Date()))();
+  await exigerColonnesRegistre(deps.prisma);
   const creees = await creerLignes(deps, maintenant);
   const releves = await mesurer(deps, maintenant);
   // eslint-disable-next-line no-console -- des nombres seulement

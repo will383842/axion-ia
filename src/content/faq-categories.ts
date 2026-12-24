@@ -30,7 +30,7 @@ export const FAQ_CATEGORIES: ReadonlyArray<FaqCategoryDef> = [
       "Qui est Axion-IA.com, où intervient-on, comment se passe une collaboration ? Les réponses aux questions générales sur l’IA en entreprise, en mots simples.",
     h1: "Questions générales : qui est Axion-IA.com, comment ça marche",
     reponseDirecte:
-      "Axion-IA.com est une start-up française. Cette page répond aux questions générales : qui nous sommes, où nos collaborateurs interviennent (partout en France) et comment se déroule une collaboration, de la première prise de contact à la remise du rapport. Chaque réponse tient en quelques lignes.",
+      "Axion-IA.com est une entreprise française. Cette page répond aux questions générales : qui nous sommes, où nos collaborateurs interviennent (partout en France) et comment se déroule une collaboration, de la première prise de contact à la remise du rapport. Chaque réponse tient en quelques lignes.",
   },
   {
     slug: "interventions",
