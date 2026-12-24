@@ -61,8 +61,8 @@
       "reponse": "Des heures en retard sont remplacées par une estimation visible, fondée sur le planning ou le mois précédent. La demande part à date fixe, puis un rappel suit. Quand les heures arrivent, la ligne est recalculée. Si le retard revient souvent, revoyez la date de la demande."
     },
     {
-      "question": "Faut-il un comptable en interne pour ce suivi ?",
-      "reponse": "Non, ce suivi ne demande pas de comptable en interne. Vous pouvez relire les estimations vous-même ou les confier à votre cabinet, selon votre organisation. Convenez avec lui de la façon de compter les lignes, pour que les mois se comparent entre eux."
+      "question": "Faut-il un comptable en interne pour estimer le résultat du mois ?",
+      "reponse": "Non, estimer le résultat du mois ne demande pas de comptable en interne. Vous pouvez relire les estimations vous-même ou les confier à votre cabinet, selon votre organisation. Convenez avec lui de la façon de compter les lignes, pour que les mois se comparent entre eux."
     },
     {
       "question": "Comment estimer une facture de sous-traitant pas encore reçue ?",
@@ -70,7 +70,7 @@
     },
     {
       "question": "À quelle date la page du mois peut-elle être prête ?",
-      "reponse": "La page du mois est prête à la date que vous fixez avec les personnes qui envoient les pièces. Une date trop proche de la fin du mois laisse beaucoup de montants à estimer. Une date trop tardive laisse passer le temps d'agir. Ajustez après quelques mois d'usage."
+      "reponse": "La page du résultat provisoire du mois est prête à la date que vous fixez avec les personnes qui envoient les pièces. Une date trop proche de la fin du mois laisse beaucoup de montants à estimer. Une date trop tardive laisse passer le temps d'agir. Ajustez après quelques mois d'usage."
     }
   ],
   "chiffre_public": null,

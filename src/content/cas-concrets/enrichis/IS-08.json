@@ -38,7 +38,7 @@
         ["Trois clients", "9 novembre", "Nadia", "À préparer"]
       ]
     },
-    "lecture": "La banque passe la veille du départ. Les clients sont à préparer pour le 9 : Nadia peut les reprendre avec Lucas avant son départ, le vendredi 13."
+    "lecture": "L'accès bancaire est retiré la veille du départ. Les clients sont à préparer pour le 9 : Nadia peut les reprendre avec Lucas avant son départ, le vendredi 13."
   },
   "prerequis": [
     "La date de départ, connue et notée dès que possible.",
@@ -47,17 +47,17 @@
   ],
   "limites": [
     "Un compte ouvert par le salarié avec sa seule adresse peut manquer à la liste.",
-    "La liste ne ferme rien toute seule : chaque retrait reste à faire et à vérifier.",
+    "La liste de départ ne ferme rien toute seule : chaque retrait reste à faire et à vérifier.",
     "Un mot de passe commun non changé laisse un accès ouvert, même si tout est coché."
   ],
   "questions_longues": [
     {
       "question": "Comment retrouver les outils auxquels la personne avait accès ?",
-      "reponse": "Les outils d'une personne se retrouvent à partir des droits notés à son arrivée, des comptes liés à son adresse et des licences payées. L'équipe complète ce qui manque avant le départ. Demandez aussi à la personne concernée quels services elle utilise, y compris les plus petits."
+      "reponse": "Les outils d'une personne qui part se retrouvent à partir des droits notés à son arrivée, des comptes liés à son adresse et des licences payées. L'équipe complète ce qui manque avant le départ. Demandez aussi à la personne concernée quels services elle utilise, y compris les plus petits."
     },
     {
       "question": "Et si le départ est annoncé le jour même ?",
-      "reponse": "Un départ annoncé le jour même se traite avec la même liste, lancée aussitôt, les accès sensibles en tête. Commencez par la banque en ligne, la messagerie et les mots de passe partagés. La liste est d'autant plus utile que les comptes de chacun étaient notés à l'avance."
+      "reponse": "Un départ annoncé le jour même se traite avec la même liste de retraits, lancée aussitôt, les accès sensibles en tête. Commencez par la banque en ligne, la messagerie et les mots de passe partagés. La liste est d'autant plus utile que les comptes de chacun étaient notés à l'avance."
     },
     {
       "question": "Que faire des mots de passe partagés par l'équipe ?",

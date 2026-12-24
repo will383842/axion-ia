@@ -59,16 +59,16 @@
       "reponse": "Le rappel peut être envoyé à une personne désignée et à un remplaçant, selon votre organisation. Convenez de ce second destinataire dès le départ. La liste partagée reste consultable, de sorte qu'un collègue voit ce qui est à réserver sans attendre un retour."
     },
     {
-      "question": "L'outil dit-il qui peut occuper un poste ?",
-      "reponse": "Non, l'outil rappelle les dates et ne juge jamais si une personne peut occuper un poste. Cette question se traite en dehors de l'outil, avec vos conseils habituels. La liste sert seulement à ne pas découvrir une date le matin où il faut agir."
+      "question": "L'IA dit-elle qui peut occuper un poste ?",
+      "reponse": "Non, l'IA rappelle les dates et ne juge jamais si une personne peut occuper un poste. Cette question se traite avec vos conseils habituels. La liste sert seulement à ne pas découvrir une date le matin où il faut agir."
     },
     {
       "question": "Peut-on regrouper plusieurs stages à réserver ?",
       "reponse": "Oui, plusieurs stages à réserver peuvent être regroupés en une seule demande à l'organisme, quand les dates sont proches. La liste les affiche par sorte et par mois. Vous choisissez le créneau qui gêne le moins l'activité, puis notez la réservation."
     },
     {
-      "question": "D'où viennent les dates suivies par l'outil ?",
-      "reponse": "Les dates suivies viennent de votre entreprise : attestations de stage, factures de matériel, notices et carnets. L'outil peut aider à les lire sur une pièce, mais une personne vérifie chaque date avant de la retenir. Il n'en calcule aucune de lui-même."
+      "question": "D'où viennent les dates suivies par l'IA ?",
+      "reponse": "Les dates suivies viennent de votre entreprise : attestations de stage, factures de matériel, notices et carnets. L'IA peut aider à les lire sur une pièce, mais une personne vérifie chaque date avant de la retenir. Elle n'en calcule aucune d'elle-même."
     }
   ],
   "chiffre_public": null,
@@ -103,7 +103,7 @@
       "Le responsable réserve les stages",
       "L'équipe note chaque action faite"
     ],
-    "validation_humaine": "Le responsable décide des réservations ; l'outil ne juge jamais si une personne peut occuper un poste.",
+    "validation_humaine": "Le responsable décide des réservations ; l'IA ne juge jamais si une personne peut occuper un poste.",
     "formation_associee": "Votre équipe apprend à tenir les dates de formations et de matériel.",
     "secteurs": ["BTP", "industrie", "transport", "restauration", "agriculture"]
   },

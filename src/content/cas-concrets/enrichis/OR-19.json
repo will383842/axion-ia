@@ -55,15 +55,15 @@
     },
     {
       "question": "Comment choisir l'avance des dates d'alerte ?",
-      "reponse": "L'avance des alertes se choisit selon le temps dont votre organisation a besoin pour s'en occuper. Partez de vos habitudes de réunion et de la charge du secrétariat. Vous pouvez la régler différemment d'une fonction à l'autre, puis la revoir après une première année."
+      "reponse": "L'avance des alertes de fin de mandat se choisit selon le temps dont votre organisation a besoin pour s'en occuper. Partez de vos habitudes de réunion et de la charge du secrétariat. Vous pouvez la régler différemment d'une fonction à l'autre, puis la revoir après une première année."
     },
     {
-      "question": "Et les représentants envoyés dans d'autres structures ?",
-      "reponse": "Les représentants envoyés dans d'autres structures figurent dans le même registre, avec leur fonction et leur date de fin. Ce sont souvent les plus oubliés, car leurs réunions se tiennent ailleurs. Précisez la structure dans le libellé de la fonction pour les reconnaître."
+      "question": "Les représentants dans d'autres structures figurent-ils au registre des mandats ?",
+      "reponse": "Les représentants envoyés dans d'autres structures figurent dans le registre des mandats, avec leur fonction et leur date de fin. Ce sont souvent les plus oubliés, car leurs réunions se tiennent ailleurs. Précisez la structure dans le libellé de la fonction pour les reconnaître."
     },
     {
       "question": "Qui reçoit l'alerte quand une date approche ?",
-      "reponse": "L'alerte arrive à la personne que vous désignez, par exemple le secrétaire général. Choisissez aussi un remplaçant pour les périodes d'absence. Le message rappelle le nom, la fonction et la date de fin, ce qui permet d'inscrire le sujet à la prochaine réunion."
+      "reponse": "L'alerte de fin de mandat arrive à la personne que vous désignez, par exemple le secrétaire général. Choisissez aussi un remplaçant pour les périodes d'absence. Le message rappelle le nom, la fonction et la date de fin, ce qui permet d'inscrire le sujet à la prochaine réunion."
     },
     {
       "question": "Comment reprendre des dates éparpillées dans plusieurs fichiers ?",

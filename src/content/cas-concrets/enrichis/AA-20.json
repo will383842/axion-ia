@@ -54,7 +54,7 @@
   "questions_longues": [
     {
       "question": "Peut-on retirer une facture du lot avant de signer ?",
-      "reponse": "Oui, vous pouvez retirer toute ligne avant de signer, par exemple en cas de litige ou de trésorerie tendue. La facture reste en attente avec sa date et son motif. Elle vous est présentée de nouveau au lot suivant, pour que vous décidiez."
+      "reponse": "Oui, vous pouvez retirer toute ligne du lot de paiements avant de signer, par exemple en cas de litige ou de trésorerie tendue. La facture reste en attente avec sa date et son motif. Elle vous est présentée de nouveau au lot suivant, pour que vous décidiez."
     },
     {
       "question": "Que faire d'une facture urgente en dehors des dates prévues ?",

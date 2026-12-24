@@ -4,7 +4,7 @@
   "titre_question": "Suivre les demandes de reprise après chantier avec l'IA ?",
   "meta_description": "Suivre les demandes de reprise après chantier avec l'IA : photo, artisan, date de visite et état de chaque reprise. Exemple sur données fictives.",
   "reponse_directe": "L'IA aide à suivre les demandes de reprise après chantier en réunissant la demande du client, la photo, l'artisan intervenu, la visite et l'état. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide et valide chaque message.",
-  "definition": "Les demandes de reprise après chantier sont les retouches ou réglages qu'un client signale après la remise des clés, suivis jusqu'à la visite et à la fin.",
+  "definition": "Les demandes de reprise après chantier sont les retouches ou réglages qu'un client signale après la remise des clés, suivis jusqu'à la visite et à la fin de la reprise.",
   "intertitres": {
     "gain": "Retrouver chaque demande sans fouiller",
     "demonstration": "Trois petites reprises et leur suite",
@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "Comment ajouter les chantiers livrés avant la mise en place ?",
-      "reponse": "Les chantiers déjà livrés peuvent être ajoutés à partir de vos devis, plannings et dossiers existants. Commencez par les plus récents et par ceux qui ont une demande en cours. Une fiche incomplète reste utile si le nom du client, l'adresse et les intervenants sont justes."
+      "reponse": "Les chantiers déjà livrés peuvent être ajoutés au suivi des reprises à partir de vos devis, plannings et dossiers existants. Commencez par les plus récents et par ceux qui ont une demande en cours. Une fiche incomplète reste utile si le nom du client, l'adresse et les intervenants sont justes."
     },
     {
       "question": "Le client reçoit-il des nouvelles de sa demande ?",

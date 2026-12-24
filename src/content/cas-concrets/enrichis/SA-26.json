@@ -54,8 +54,8 @@
       "reponse": "Les patients qui attendent une date plus proche se repèrent dès la prise de rendez-vous : l'accueil leur demande s'ils souhaitent être appelés quand une place se libère et quels jours leur conviennent. Cette liste sert ensuite de réserve. Retirez une demande dès que le patient a obtenu une place ou renonce."
     },
     {
-      "question": "Les soins urgents passent-ils par cette liste ?",
-      "reponse": "Non, les soins urgents ne passent pas par cette liste, qui ne sert qu'à proposer des places libres à des patients déjà en attente. Le centre garde son circuit habituel pour les urgences. Une demande qui inquiète l'accueil va directement à un soignant, sans attendre."
+      "question": "Les soins urgents passent-ils par la liste d'appels ?",
+      "reponse": "Non, les soins urgents ne passent pas par la liste d'appels, qui ne sert qu'à proposer des places libres à des patients déjà en attente. Le centre garde son circuit habituel pour les urgences. Une demande qui inquiète l'accueil va directement à un soignant, sans attendre."
     },
     {
       "question": "Que faire quand un créneau reste toujours vide ?",

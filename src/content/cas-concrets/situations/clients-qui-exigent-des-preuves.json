@@ -106,7 +106,7 @@
   "questions": [
     {
       "question": "Que répondre quand une exigence n'est pas encore remplie ?",
-      "reponse": "Dites clairement que le point n'est pas encore en place, puis décrivez ce que vous faites aujourd'hui. Proposez une action, un responsable et une date que vous pouvez tenir. Demandez au client s'il accepte cette réponse en attendant. Une déclaration inexacte peut vous mettre en difficulté lors de la visite."
+      "reponse": "Dites clairement que l'exigence du client n'est pas encore remplie, puis décrivez ce que vous faites aujourd'hui. Proposez une action, un responsable et une date que vous pouvez tenir. Demandez au client s'il accepte cette réponse en attendant. Une déclaration inexacte peut vous mettre en difficulté lors de la visite."
     },
     {
       "question": "Par quoi commencer quand le questionnaire est très long ?",
@@ -122,7 +122,7 @@
     },
     {
       "question": "Que faire si une seule personne connaît toutes les réponses ?",
-      "reponse": "Demandez à cette personne de noter ses réponses et l'endroit où se trouvent les preuves, à partir du dernier dossier envoyé. Faites relire ce classement par un collègue, qui tente ensuite de répondre seul à quelques questions. Chaque blocage montre une information à écrire. Cela protège aussi ses congés."
+      "reponse": "Demandez à la personne qui connaît les réponses de les noter, avec l'endroit où se trouvent les preuves, à partir du dernier dossier envoyé. Faites relire ce classement par un collègue, qui tente ensuite de répondre seul à quelques questions. Chaque blocage montre une information à écrire. Cela protège aussi ses congés."
     },
     {
       "question": "Faut-il accepter toutes les demandes du client ?",

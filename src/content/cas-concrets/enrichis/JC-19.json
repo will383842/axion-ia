@@ -51,7 +51,7 @@
   ],
   "limites": [
     "Une date annoncée au téléphone et jamais notée reste absente du tableau, même si elle approche.",
-    "Le tableau réunit des faits et des montants, sans juger vos chances de l'emporter ou de perdre."
+    "Le tableau des litiges réunit des faits et des montants, sans juger vos chances de l'emporter ou de perdre."
   ],
   "questions_longues": [
     {
@@ -64,7 +64,7 @@
     },
     {
       "question": "Que transmettre au comptable à la clôture ?",
-      "reponse": "Le comptable reçoit du tableau les montants en jeu, les honoraires payés et l'avis daté de chaque avocat. Le tableau ne calcule aucune provision : il affiche seulement le montant que le comptable a noté. Vérifiez avec vos avocats que chaque ligne est à jour avant de l'envoyer."
+      "reponse": "Le comptable reçoit du tableau des litiges les montants en jeu, les honoraires payés et l'avis daté de chaque avocat. Le tableau ne calcule aucune provision : il affiche seulement le montant que le comptable a noté. Vérifiez avec vos avocats que chaque ligne est à jour avant de l'envoyer."
     },
     {
       "question": "Comment noter un montant qui change en cours d'affaire ?",

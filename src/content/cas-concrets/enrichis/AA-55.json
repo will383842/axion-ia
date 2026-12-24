@@ -50,15 +50,15 @@
   "questions_longues": [
     {
       "question": "Que faire quand la différence du jour reste inexpliquée ?",
-      "reponse": "Quand la différence reste inexpliquée, notez-la telle quelle avec la date. Vérifiez la saisie de la remise, puis les tickets et les reçus de la journée. Ne forcez aucune explication : une différence isolée peut venir d'une simple erreur de rendu de monnaie."
+      "reponse": "Quand la différence de caisse reste inexpliquée, notez-la telle quelle avec la date. Vérifiez la saisie de la remise, puis les tickets et les reçus de la journée. Ne forcez aucune explication : une différence isolée peut venir d'une simple erreur de rendu de monnaie."
     },
     {
-      "question": "Les paiements par carte entrent-ils dans ce calcul ?",
-      "reponse": "Les paiements par carte n'entrent pas dans ce calcul, qui porte sur les espèces. Ils peuvent faire l'objet d'une seconde comparaison avec les versements de la banque. Les dates diffèrent souvent, ce qui demande de rapprocher plusieurs jours à la fois."
+      "question": "Les paiements par carte entrent-ils dans le calcul de l'écart de caisse ?",
+      "reponse": "Les paiements par carte n'entrent pas dans le calcul de l'écart de caisse, qui porte sur les espèces. Ils peuvent faire l'objet d'une seconde comparaison avec les versements de la banque. Les dates diffèrent souvent, ce qui demande de rapprocher plusieurs jours à la fois."
     },
     {
-      "question": "La caisse est-elle modifiée par l'outil ?",
-      "reponse": "Non, la caisse n'est pas modifiée : l'outil lit les totaux et les compare aux sorties et aux remises saisies. Les ventes enregistrées restent telles quelles. Si une saisie de sortie est fausse, vous la corrigez dans votre tableau, et le calcul se refait."
+      "question": "L'IA modifie-t-elle la caisse du magasin ?",
+      "reponse": "Non, la caisse n'est pas modifiée : l'IA lit les totaux et les compare aux sorties et aux remises saisies. Les ventes enregistrées restent telles quelles. Si une saisie de sortie est fausse, vous la corrigez dans votre tableau, et le calcul se refait."
     },
     {
       "question": "Comment noter les petites sorties d'espèces ?",

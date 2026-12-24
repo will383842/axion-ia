@@ -67,7 +67,7 @@
     },
     {
       "question": "Et si une personne modifie ses dates après votre réponse ?",
-      "reponse": "Une modification de dates repart comme une nouvelle demande, à côté de l'ancienne. La présence est recomptée en retirant les jours abandonnés. Vous voyez si le changement libère une semaine ou crée un nouveau conflit, puis vous répondez à la personne concernée."
+      "reponse": "Une modification de dates de congés repart comme une nouvelle demande, à côté de l'ancienne. La présence est recomptée en retirant les jours abandonnés. Vous voyez si le changement libère une semaine ou crée un nouveau conflit, puis vous répondez à la personne concernée."
     }
   ],
   "chiffre_public": null,

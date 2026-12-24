@@ -65,7 +65,7 @@
     },
     {
       "intertitre": "Lire vos chiffres chaque semaine",
-      "texte": "Des ventes en hausse peuvent cacher un compte qui se vide. Regardez au même moment ce qui est entré, ce qui est sorti et ce qui tombera bientôt.\n\nNotez une seule décision après cette lecture : relancer un client, reporter un achat ou revoir un prix. La semaine suivante, vérifiez qu'elle a été appliquée.\n\nGardez une question en tête : puis-je payer les prochaines échéances ? Si la réponse hésite, parlez-en tôt à votre expert-comptable.",
+      "texte": "Des ventes en hausse peuvent cacher un compte qui se vide. Regardez au même moment ce qui est entré, ce qui est sorti et ce qui tombera bientôt.\n\nNotez une seule décision après cette lecture : relancer un client, reporter un achat ou revoir un prix. La semaine suivante, vérifiez qu'elle a été appliquée.\n\nGardez une question en tête : puis-je payer les prochaines échéances ? Si vous hésitez à répondre oui, parlez-en tôt à votre expert-comptable.",
       "cas": [
         {
           "id": "MV-02",
@@ -108,11 +108,11 @@
     },
     {
       "question": "Comment fixer son prix sans connaître son marché ?",
-      "reponse": "Calculez d'abord le minimum hors taxes qui couvre vos dépenses, cotisations comprises, et votre revenu, à partir des jours que vous pourrez facturer. Comparez ensuite avec les réactions de vos premiers clients. Si tous acceptent sans discuter, revoyez le montant. Si tous refusent, regardez aussi votre offre et votre façon de la présenter."
+      "reponse": "Pour fixer votre prix, calculez d'abord le minimum hors taxes qui couvre vos dépenses, cotisations comprises, et votre revenu, à partir des jours que vous pourrez facturer. Comparez ensuite avec les réactions de vos premiers clients. Si tous acceptent sans discuter, revoyez le montant. Si tous refusent, regardez aussi votre offre et votre façon de la présenter."
     },
     {
       "question": "Faut-il acheter un logiciel dès le premier mois ?",
-      "reponse": "Un logiciel acheté trop tôt n'organise pas le travail à votre place. Listez d'abord vos tâches de la semaine et les informations qu'elles demandent. Un agenda, un tableur et un dossier bien nommé peuvent suffire au départ. Pour la facturation, demandez à votre expert-comptable quel outil retenir, factures électroniques comprises."
+      "reponse": "Un logiciel acheté dès le premier mois n'organise pas le travail à votre place. Listez d'abord vos tâches de la semaine et les informations qu'elles demandent. Un agenda, un tableur et un dossier bien nommé peuvent suffire au départ. Pour la facturation, demandez à votre expert-comptable quel outil retenir, factures électroniques comprises."
     },
     {
       "question": "Comment trouver ses premiers clients quand on démarre ?",

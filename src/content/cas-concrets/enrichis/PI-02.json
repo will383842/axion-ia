@@ -63,8 +63,8 @@
       "reponse": "Deux fiches du même client se reconnaissent en croisant plusieurs indices : nom, adresse électronique, téléphone, ville. Une orthographe différente ne suffit pas à les séparer, un nom identique ne suffit pas à les réunir. Les rapprochements douteux sont listés pour que vous décidiez."
     },
     {
-      "question": "Faut-il acheter un nouveau logiciel ?",
-      "reponse": "Un nouveau logiciel n'est pas forcément nécessaire : un classeur bien organisé peut suffire quand peu de personnes le modifient. Regardez qui saisit, qui consulte et ce que chacun doit voir. Si ces besoins dépassent le tableur, le choix d'un outil se discute ensuite, sur la base du fichier nettoyé."
+      "question": "Faut-il un nouveau logiciel pour fusionner des fichiers clients ?",
+      "reponse": "Un nouveau logiciel n'est pas forcément nécessaire pour fusionner des fichiers clients : un classeur bien organisé peut suffire quand peu de personnes le modifient. Regardez qui saisit, qui consulte et ce que chacun doit voir. Si ces besoins dépassent le tableur, le choix d'un outil se discute ensuite, sur la base du fichier nettoyé."
     },
     {
       "question": "Comment éviter que les copies réapparaissent ensuite ?",

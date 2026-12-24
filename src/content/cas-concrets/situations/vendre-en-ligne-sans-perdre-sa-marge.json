@@ -140,7 +140,7 @@
   "questions": [
     {
       "question": "Comment calculer ce que rapporte vraiment une commande en ligne ?",
-      "reponse": "Partez du prix payé, puis retirez le coût du produit, la commission, les frais de paiement, l'emballage, l'envoi, la publicité et une moyenne des retours. Faites le calcul pour chaque canal. Demandez à votre expert-comptable comment traiter les taxes et les frais communs pour comparer des montants cohérents."
+      "reponse": "Pour une commande en ligne, partez du prix payé, puis retirez le coût du produit, la commission, les frais de paiement, l'emballage, l'envoi, la publicité et une moyenne des retours. Faites le calcul pour chaque canal. Demandez à votre expert-comptable comment traiter les taxes et les frais communs pour comparer des montants cohérents."
     },
     {
       "question": "Faut-il quitter une plateforme qui prend une forte commission ?",
@@ -152,7 +152,7 @@
     },
     {
       "question": "L'IA peut-elle rédiger toutes mes fiches produit seule ?",
-      "reponse": "L'IA rédige vite un premier texte à partir de vos informations, mais elle ne doit pas publier seule. Elle peut inventer une matière ou une dimension absente du fichier. Relisez les produits sensibles un par un, les autres par échantillon, et corrigez la consigne dès qu'une erreur revient."
+      "reponse": "L'IA rédige vite un premier texte de fiche produit à partir de vos informations, mais elle ne doit pas publier seule. Elle peut inventer une matière ou une dimension absente du fichier. Relisez les produits sensibles un par un, les autres par échantillon, et corrigez la consigne dès qu'une erreur revient."
     },
     {
       "question": "Comment réduire les retours qui mangent la marge ?",

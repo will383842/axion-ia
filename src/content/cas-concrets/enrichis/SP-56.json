@@ -71,8 +71,8 @@
       "reponse": "Un changement réservé à certains clients est marqué comme tel dans la liste, avant la rédaction. La phrase préparée précise qui y accède, ou reste de côté jusqu'à l'ouverture générale. Le responsable produit choisit, pour éviter d'annoncer à tous une fonction qu'ils ne trouveront pas."
     },
     {
-      "question": "Le support peut-il réutiliser ces textes ?",
-      "reponse": "Oui, le support peut réutiliser les notes relues pour répondre aux questions sur la nouveauté, avec un lien vers la page d'aide à jour. Attendez que la version soit en ligne. Les questions qui reviennent ensuite montrent quelles phrases ou quelles pages méritent d'être précisées."
+      "question": "Le support peut-il réutiliser les notes de version ?",
+      "reponse": "Oui, le support peut réutiliser les notes de version relues pour répondre aux questions sur la nouveauté, avec un lien vers la page d'aide à jour. Attendez que la version soit en ligne. Les questions qui reviennent ensuite montrent quelles phrases ou quelles pages méritent d'être précisées."
     }
   ],
   "chiffre_public": null,

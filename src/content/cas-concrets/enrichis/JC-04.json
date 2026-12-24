@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "L'IA calcule-t-elle seule les délais d'un dossier ?",
-      "reponse": "Non, l'IA ne fixe seule aucun délai dans cette organisation. Elle relève les dates écrites dans les actes et signale celles qui manquent. Quand une date doit être déduite d'un jugement ou d'une décision, l'avocat la calcule, puis le second relecteur la contrôle sur la pièce."
+      "reponse": "Non, l'IA ne fixe seule aucun délai de procédure dans le calendrier du cabinet. Elle relève les dates écrites dans les actes et signale celles qui manquent. Quand une date doit être déduite d'un jugement ou d'une décision, l'avocat la calcule, puis le second relecteur la contrôle sur la pièce."
     },
     {
       "question": "Que faire si une date est mal lue sur un acte ?",

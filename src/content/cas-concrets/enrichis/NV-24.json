@@ -59,7 +59,7 @@
       "reponse": "Un numéro que l'acheteur ne donne pas se réclame par écrit, avec la date de la commande, le lieu et la nature des travaux. Relancez le service qui a commandé, puis le service financier. La facture reste notée « Incomplète » et vous en êtes prévenu."
     },
     {
-      "question": "Le portail public est-il modifié par ce suivi ?",
+      "question": "Le portail public est-il modifié par le suivi des factures avec l'IA ?",
       "reponse": "Le portail public reste tel quel : vos factures y sont déposées comme avant. Le changement se passe chez vous, avec la fiche par acheteur, la comparaison avant dépôt et une liste des statuts. Si ces statuts ne peuvent pas être lus automatiquement, ils sont relevés à la main."
     },
     {

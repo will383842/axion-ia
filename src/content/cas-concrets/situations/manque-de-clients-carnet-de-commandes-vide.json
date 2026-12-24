@@ -58,7 +58,7 @@
         {
           "id": "MV-28",
           "slug": "salon-prepare-rendez-vous-pris-avant",
-          "phrase": "Vous arrivez au salon avec des objectifs, des invitations parties, des rendez-vous pris, un planning d'équipe et des argumentaires relus par le commercial."
+          "phrase": "Vous préparez le salon avec des objectifs, des invitations à relire, des créneaux proposés, un planning d'équipe et des arguments que le commercial ajuste."
         },
         {
           "id": "MV-29",
@@ -135,13 +135,13 @@
     "L'IA ne crée pas la demande : si votre offre ne correspond plus au besoin, un meilleur suivi ne suffira pas.",
     "L'IA ne décide ni vos prix ni les clients à relancer : une personne valide les messages et les dépenses.",
     "L'IA dépend de vos fiches : des contacts anciens ou des origines non notées donnent des conclusions fragiles.",
-    "Si le creux menace déjà vos paiements, parlez-en sans attendre à votre expert-comptable et à votre banque."
+    "Si le creux d'activité menace déjà vos paiements, parlez-en sans attendre à votre expert-comptable et à votre banque."
   ],
   "chiffres_publics": [],
   "questions": [
     {
       "question": "Par qui commencer quand le planning est presque vide ?",
-      "reponse": "Commencez par les devis restés sans réponse, puis par les clients satisfaits de vos derniers travaux. Ils connaissent déjà votre nom. Préparez pour chacun une raison précise de reprendre contact : une question sur le projet, un entretien à prévoir ou une période où vous êtes disponible."
+      "reponse": "Quand le planning est presque vide, commencez par les devis restés sans réponse, puis par les clients satisfaits de vos derniers travaux. Ils connaissent déjà votre nom. Préparez pour chacun une raison précise de reprendre contact : une question sur le projet, un entretien à prévoir ou une période où vous êtes disponible."
     },
     {
       "question": "Faut-il baisser ses prix pour remplir le planning ?",
@@ -153,11 +153,11 @@
     },
     {
       "question": "Comment prospecter quand on travaille toute la journée ?",
-      "reponse": "Réservez une plage courte et fixe dans la semaine, traitée comme un rendez-vous avec un client. Préparez la liste la veille. L'IA peut proposer les messages et rappeler les suites à donner. Les appels importants restent les vôtres, car votre interlocuteur attend souvent de vous entendre."
+      "reponse": "Pour prospecter malgré des journées pleines, réservez une plage courte et fixe dans la semaine, traitée comme un rendez-vous avec un client. Préparez la liste la veille. L'IA peut proposer les messages et rappeler les suites à donner. Les appels importants restent les vôtres, car votre interlocuteur attend souvent de vous entendre."
     },
     {
       "question": "Que dire à un ancien client sans paraître insistant ?",
-      "reponse": "Rappelez le travail déjà fait, demandez si tout va bien et proposez une seule chose utile pour lui. Un message court suffit. Laissez-lui la possibilité de dire non ou de ne plus recevoir vos nouvelles, puis notez sa réponse pour ne pas le solliciter à tort."
+      "reponse": "Pour reprendre contact avec un ancien client, rappelez le travail déjà fait, demandez si tout va bien et proposez une seule chose utile pour lui. Un message court suffit. Laissez-lui la possibilité de dire non ou de ne plus recevoir vos nouvelles, puis notez sa réponse pour ne pas le solliciter à tort."
     },
     {
       "question": "Quand faut-il demander de l'aide extérieure ?",

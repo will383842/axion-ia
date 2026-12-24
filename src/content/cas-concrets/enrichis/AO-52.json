@@ -94,7 +94,7 @@
     "resume_court": "Pièces demandées, date écrite par l'acheteur, responsable et état tiennent sur une seule liste.",
     "ce_que_ca_change": "Vous voyez quelles pièces manquent, qui s'en charge et la date écrite par l'acheteur, même quand la personne qui a reçu son message est absente et que son suppléant doit prendre la suite.",
     "ligne_des_comptes": "Chiffre d'affaires",
-    "situation_depart": "Bonne nouvelle : votre offre est retenue. L'acheteur demande trois documents à lui transmettre avant une date précise. Son message arrive chez Hugo, parti en congé. Au bureau, personne ne sait qu'il est là, ni quelles pièces réunir.",
+    "situation_depart": "Bonne nouvelle : votre offre est retenue. L'acheteur demande trois documents à lui transmettre avant une date précise. Son message arrive chez Hugo, parti en congé. Au bureau, personne ne sait que ce message est là, ni quelles pièces réunir.",
     "moyen": "Le message de l'acheteur est lu sur une adresse partagée. Les pièces demandées deviennent une liste avec la date écrite, un responsable et un état. Si le responsable est absent, son suppléant est alerté et reprend la suite.",
     "etapes": [
       "Vous désignez responsables et suppléants",

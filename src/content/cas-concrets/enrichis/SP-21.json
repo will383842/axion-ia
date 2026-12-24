@@ -58,7 +58,7 @@
   "questions_longues": [
     {
       "question": "L'IA peut-elle inventer une caractéristique absente du fichier ?",
-      "reponse": "L'IA peut inventer une caractéristique absente du fichier : la consigne le lui interdit, mais une relecture reste nécessaire. Quand une donnée manque, la fiche est marquée à compléter. Vous interrogez le fournisseur ou vous mesurez l'article. Relisez surtout les premiers lots pour repérer un ajout non demandé."
+      "reponse": "La consigne interdit à l'IA d'ajouter une caractéristique absente du fichier, mais une erreur reste possible : une relecture est nécessaire. Quand une donnée manque, la fiche est marquée à compléter. Vous interrogez le fournisseur ou vous mesurez l'article. Relisez surtout les premiers lots pour repérer un ajout non demandé."
     },
     {
       "question": "Toutes les fiches doivent-elles être relues une par une ?",

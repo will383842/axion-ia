@@ -68,8 +68,8 @@
       "reponse": "Des références renommées par le fournisseur apparaissent comme inconnues tant que la correspondance n'est pas faite. Une désignation proche peut être proposée, jamais tenue pour certaine. Vous reliez l'ancienne et la nouvelle référence après avoir comparé le conditionnement, l'unité et la qualité du produit."
     },
     {
-      "question": "Le même principe vaut-il pour le coût d'un plat ?",
-      "reponse": "Le même principe peut servir au coût d'un plat, à condition de connaître sa recette et les quantités. Un nouveau prix d'ingrédient recalcule alors le coût des plats concernés. Les pertes et les portions réelles restent à vérifier en cuisine avant de toucher à la carte."
+      "question": "Une hausse fournisseur se répercute-t-elle aussi sur le coût d'un plat ?",
+      "reponse": "Une hausse fournisseur peut aussi se répercuter sur le coût d'un plat, à condition de connaître sa recette et les quantités. Un nouveau prix d'ingrédient recalcule alors le coût des plats concernés. Les pertes et les portions réelles restent à vérifier en cuisine avant de toucher à la carte."
     }
   ],
   "chiffre_public": null,

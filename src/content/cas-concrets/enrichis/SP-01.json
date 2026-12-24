@@ -67,8 +67,8 @@
       "reponse": "Un engin en panne est retiré du parc disponible dès que quelqu'un le signale dans le planning. Les chantiers qui l'attendaient ressortent comme à réorganiser. Convenez d'une règle simple : la personne qui constate la panne la note le jour même, avec la date de retour espérée."
     },
     {
-      "question": "Faut-il un nouveau logiciel pour ce planning ?",
-      "reponse": "Un nouveau logiciel n'est pas forcément nécessaire pour ce planning : un fichier partagé, que vos conducteurs savent ouvrir, peut suffire. L'important est que chaque besoin soit saisi au même endroit, sous le même nom de matériel. Le choix de l'outil se fait après avoir regardé vos fichiers et vos habitudes."
+      "question": "Faut-il un nouveau logiciel pour le planning commun ?",
+      "reponse": "Un nouveau logiciel n'est pas forcément nécessaire pour le planning commun : un fichier partagé, que vos conducteurs savent ouvrir, peut suffire. L'important est que chaque besoin soit saisi au même endroit, sous le même nom de matériel. Le choix de l'outil se fait après avoir regardé vos fichiers et vos habitudes."
     }
   ],
   "chiffre_public": null,

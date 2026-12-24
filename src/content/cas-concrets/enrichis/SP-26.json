@@ -64,11 +64,11 @@
     },
     {
       "question": "Un rappel peut-il partir sans relecture ?",
-      "reponse": "Non, un rappel ne part pas sans relecture dans cette mise en place. Le message est préparé à partir de la fiche, avec la date et le menu envisagé. Le responsable le corrige au besoin, puis l'envoie. Il peut aussi choisir d'appeler à la place."
+      "reponse": "Non, un rappel ne part pas sans relecture. Le message est préparé à partir de la fiche, avec la date et le menu envisagé. Le responsable le corrige au besoin, puis l'envoie. Il peut aussi choisir d'appeler à la place."
     },
     {
       "question": "Les réservations ordinaires entrent-elles dans le suivi ?",
-      "reponse": "Les réservations ordinaires peuvent rester dans votre outil habituel. Le suivi vise surtout les repas de groupe, qui demandent une proposition, un menu et plusieurs échanges. Vous fixez avec nous le nombre de convives à partir duquel une demande ouvre sa propre fiche."
+      "reponse": "Les réservations ordinaires peuvent rester dans votre outil habituel. Le suivi vise surtout les repas de groupe, qui demandent une proposition, un menu et plusieurs échanges. Vous fixez avec Axion-IA.com le nombre de convives à partir duquel une demande ouvre sa propre fiche."
     }
   ],
   "chiffre_public": null,

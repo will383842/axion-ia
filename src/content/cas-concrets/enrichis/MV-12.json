@@ -44,7 +44,7 @@
     "La liste des associés destinataires, tenue par le dirigeant."
   ],
   "limites": [
-    "Des chiffres provisoires peuvent bouger ensuite : indiquez sur la page ceux qui restent à confirmer.",
+    "Des chiffres provisoires peuvent bouger après l'envoi aux associés : indiquez ceux qui restent à confirmer.",
     "L'outil calcule un recul, mais ne connaît pas sa cause si personne ne l'a notée.",
     "Une page envoyée sans un mot de votre main peut inquiéter davantage qu'un appel."
   ],
@@ -66,8 +66,8 @@
       "reponse": "Les questions probables sont des suggestions tirées des écarts, et non une prévision de ce que diront vos associés. Vous les lisez pour préparer vos réponses, gardez les utiles et écartez les autres. Vous connaissez leurs préoccupations mieux qu'un outil ne peut le faire."
     },
     {
-      "question": "Peut-on joindre une annexe plus détaillée à la page ?",
-      "reponse": "Oui, une annexe plus détaillée peut accompagner la page, par exemple avec les ventes par activité. Reprenez les mêmes chiffres dans les deux documents, pour éviter deux versions différentes. Fixez le plan de l'annexe une fois, puis gardez-le à chaque point : la comparaison reste facile."
+      "question": "Peut-on joindre une annexe plus détaillée à la page envoyée aux associés ?",
+      "reponse": "Oui, une annexe plus détaillée peut accompagner la page envoyée aux associés, par exemple avec les ventes par activité. Reprenez les mêmes chiffres dans les deux documents, pour éviter deux versions différentes. Fixez le plan de l'annexe une fois, puis gardez-le à chaque point : la comparaison reste facile."
     }
   ],
   "chiffre_public": null,

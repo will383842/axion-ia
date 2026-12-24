@@ -68,8 +68,8 @@
       "reponse": "La personne qui rappelle a sous les yeux la réponse du client, la date de l'intervention et ce qui a été posé ou réparé. Elle évite ainsi de faire répéter toute l'histoire. Après l'appel, elle note la suite décidée : conseil donné, passage prévu ou rien à faire."
     },
     {
-      "question": "Cela convient-il à un artisan qui travaille seul ?",
-      "reponse": "Un artisan qui travaille seul peut utiliser ce suivi, à condition de regarder les alertes chaque jour. Les réponses sans problème se parcourent d'un coup d'œil. Celles qui signalent un souci se traitent entre deux chantiers, avec une réponse courte annonçant quand vous rappellerez."
+      "question": "Le suivi après chantier convient-il à un artisan seul ?",
+      "reponse": "Un artisan qui travaille seul peut utiliser le suivi après chantier, à condition de regarder les alertes chaque jour. Les réponses sans problème se parcourent d'un coup d'œil. Celles qui signalent un souci se traitent entre deux chantiers, avec une réponse courte annonçant quand vous rappellerez."
     }
   ],
   "chiffre_public": null,

@@ -61,11 +61,11 @@
       "reponse": "Le total d'heures de chaque action se demande à son responsable, sur une période choisie avec le bureau, sans nom ni détail par personne. Une estimation expliquée vaut pour un premier calcul. Comparez la somme des actions au total connu avant de répartir les charges communes."
     },
     {
-      "question": "Comment préparer une demande de financement avec ces chiffres ?",
+      "question": "Comment préparer une demande de financement avec le coût de chaque action ?",
       "reponse": "Une demande de financement se prépare en reprenant le coût et les ressources de l'action concernée, saisis une seule fois. Le brouillon suit la trame du financeur que vous fournissez. Vous ajoutez le projet, ses publics et ses objectifs, puis relisez chaque montant avant l'envoi."
     },
     {
-      "question": "Les bénévoles du bureau pourront-ils lire ce tableau ?",
+      "question": "Les bénévoles du bureau pourront-ils lire le tableau des actions ?",
       "reponse": "Les bénévoles du bureau peuvent lire un tableau d'une ligne par action, avec des mots courants : ce qui rentre, ce qui sort, ce qui manque. Le directeur et le trésorier présentent la règle de répartition en premier, puis les hypothèses du budget à discuter."
     }
   ],

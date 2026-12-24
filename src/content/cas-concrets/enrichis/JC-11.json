@@ -48,12 +48,12 @@
   "limites": [
     "Une échéance mal saisie place un acte urgent en fin de liste, sans que rien ne l'indique.",
     "Le regroupement par secteur ignore la circulation, les horaires de présence et les accès difficiles à une adresse.",
-    "Le suivi prépare la sortie ; il ne dit rien sur la validité d'un acte ou de sa remise."
+    "Le suivi de tournée prépare la sortie ; il ne dit rien sur la validité d'un acte ou de sa remise."
   ],
   "questions_longues": [
     {
       "question": "L'IA calcule-t-elle l'échéance d'un acte ?",
-      "reponse": "Non, l'IA ne calcule pas l'échéance d'un acte dans ce suivi : elle reprend la date saisie par l'étude. La détermination de cette date reste entièrement chez vous. La liste sert à la garder sous les yeux pendant la préparation, et à placer les dates proches en tête."
+      "reponse": "Non, l'IA ne calcule pas l'échéance d'un acte à signifier : elle reprend la date saisie par l'étude. La détermination de cette date reste entièrement chez vous. La liste sert à la garder sous les yeux pendant la préparation, et à placer les dates proches en tête."
     },
     {
       "question": "Comment sont traitées les adresses incomplètes ?",

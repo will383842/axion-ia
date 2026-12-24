@@ -48,7 +48,7 @@
   ],
   "limites": [
     "Une rupture de l'an passé fait paraître la demande plus faible qu'elle ne l'était.",
-    "Une météo inhabituelle ou un nouveau concurrent change les ventes sans prévenir la prévision.",
+    "Une météo inhabituelle ou un nouveau concurrent change les ventes sans que la prévision le voie.",
     "Un produit sans historique demande votre propre estimation, à partir d'un modèle voisin."
   ],
   "questions_longues": [
@@ -65,12 +65,12 @@
       "reponse": "Non, la prévision propose des quantités et des dates, mais aucune commande ne part sans votre validation. Vous ajustez avec ce que les chiffres ignorent : travaux dans la rue, arrivée d'un concurrent, nouveau gros client. La commande est ensuite passée par votre moyen habituel."
     },
     {
-      "question": "Comment décider des renforts à partir des mêmes chiffres ?",
-      "reponse": "Les renforts se raisonnent à partir des semaines où les ventes et les réparations attendues montent. Comparez cette charge avec l'équipe présente, puis fixez une date de recherche assez tôt pour former la personne. La prévision éclaire la décision ; elle ne dit pas qui recruter."
+      "question": "Comment décider des renforts à partir des ventes attendues ?",
+      "reponse": "Les renforts de saison se décident à partir des semaines où les ventes et les réparations attendues montent. Comparez cette charge avec l'équipe présente, puis fixez une date de recherche assez tôt pour former la personne. La prévision éclaire la décision ; elle ne dit pas qui recruter."
     },
     {
-      "question": "Que faire quand le réel s'écarte de la prévision ?",
-      "reponse": "Un écart entre le réel et la prévision se regarde chaque mois, famille par famille. Cherchez d'abord la cause : rupture, météo, promotion ou erreur de stock. Corrigez ensuite les quantités restant à commander, et notez l'explication pour la saison suivante, où elle servira."
+      "question": "Que faire quand les ventes réelles s'écartent de la prévision ?",
+      "reponse": "Un écart entre les ventes réelles et les ventes prévues se regarde chaque mois, famille par famille. Cherchez d'abord la cause : rupture, météo, promotion ou erreur de stock. Corrigez ensuite les quantités restant à commander, et notez l'explication pour la saison suivante, où elle servira."
     }
   ],
   "chiffre_public": null,

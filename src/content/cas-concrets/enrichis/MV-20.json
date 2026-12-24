@@ -60,7 +60,7 @@
     },
     {
       "question": "Comment garder les mêmes réponses pour chaque candidat ?",
-      "reponse": "Les mêmes réponses se gardent dans une liste commune, avec la question, la réponse, sa date et la pièce citée. Avant de répondre, cherchez si la question a déjà été posée. Quand une information change, mettez la référence à jour et prévenez les candidats concernés."
+      "reponse": "Les réponses aux candidats restent les mêmes grâce à une liste commune, avec la question, la réponse, sa date et la pièce citée. Avant de répondre, cherchez si la question a déjà été posée. Quand une information change, mettez la référence à jour et prévenez les candidats concernés."
     },
     {
       "question": "Que faire d'un chiffre présent sous deux versions ?",

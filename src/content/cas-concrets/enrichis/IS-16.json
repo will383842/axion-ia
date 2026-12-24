@@ -58,7 +58,7 @@
     },
     {
       "question": "Faut-il changer d'adresse pour envoyer les devis ?",
-      "reponse": "Changer d'adresse n'est généralement pas nécessaire quand elle porte le nom de votre entreprise, car le réglage s'applique à ce nom. Une adresse gratuite mérite en revanche d'être remplacée. Prévenez alors vos clients réguliers et gardez l'ancienne boîte ouverte un certain temps."
+      "reponse": "Changer l'adresse d'envoi des devis n'est généralement pas nécessaire quand elle porte le nom de votre entreprise, car le réglage s'applique à ce nom. Une adresse gratuite mérite en revanche d'être remplacée. Prévenez alors vos clients réguliers et gardez l'ancienne boîte ouverte un certain temps."
     },
     {
       "question": "L'IA peut-elle voir la boîte de réception du client ?",
@@ -69,7 +69,7 @@
       "reponse": "Au téléphone, demandez simplement au client s'il a bien reçu votre devis, sans parler de relance. S'il ne le trouve pas, proposez de regarder dans ses indésirables avec lui ou de le renvoyer pendant l'appel. Vérifiez l'adresse à voix haute avant de raccrocher."
     },
     {
-      "question": "Ce réglage empêche-t-il un escroc d'imiter mon adresse ?",
+      "question": "Le réglage de la messagerie empêche-t-il un escroc d'imiter mon adresse ?",
       "reponse": "Le réglage de la messagerie rend plus difficile l'imitation exacte de votre adresse, sans l'écarter entièrement. Un escroc peut utiliser une adresse qui ressemble à la vôtre, avec une lettre changée. Votre équipe et vos clients doivent vérifier tout changement de compte bancaire par téléphone."
     }
   ],
