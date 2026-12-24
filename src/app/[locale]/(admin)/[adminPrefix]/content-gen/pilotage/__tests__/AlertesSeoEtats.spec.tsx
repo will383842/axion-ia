@@ -54,3 +54,15 @@ describe("AlertesSeoEtats", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 });
+
+describe("double clic", () => {
+  it("un double clic sur « Réglée » ne vaut pas confirmation : rien n'est envoyé", () => {
+    marquer.mockClear();
+    render(<AlertesSeoEtats lignes={lignes} />);
+    const bouton = screen.getByRole("button", { name: "Réglée" });
+    fireEvent.click(bouton, { detail: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Confirmer : réglée" }), { detail: 2 });
+    expect(marquer).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Confirmer : réglée" })).toBeDefined();
+  });
+});

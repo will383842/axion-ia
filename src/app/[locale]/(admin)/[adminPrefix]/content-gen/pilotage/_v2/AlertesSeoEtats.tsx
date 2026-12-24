@@ -103,7 +103,10 @@ export function AlertesSeoEtats({ lignes }: { readonly lignes: ReadonlyArray<Lig
                       type="button"
                       className={BOUTON_PLEIN}
                       disabled={attente}
-                      onClick={() => poser(l.cle, a.etat)}
+                      // Le second clic d'un double clic (`detail` 2) n'est pas une confirmation.
+                      onClick={(ev) => {
+                        if (ev.detail <= 1) poser(l.cle, a.etat);
+                      }}
                     >
                       Confirmer : {a.libelle.toLowerCase()}
                     </button>
