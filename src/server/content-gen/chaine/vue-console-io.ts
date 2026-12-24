@@ -4,6 +4,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireCoutsParJobEtRole } from "@/server/seo-pilotage/lecture-unique/depenses";
 import {
   construireVueChaine,
   type LigneCout,
@@ -132,12 +133,8 @@ export async function lireVueChaine(periodeJours = 30): Promise<VueChaine> {
     ),
   );
   const couts = await lire<ReadonlyArray<LigneCout>>(async () => {
-    const rows = await prisma.costLedger.findMany({
-      where: { timestamp: { gte: depuis }, role: { not: null } },
-      select: { jobId: true, role: true, costUsd: true },
-      take: MAX_LIGNES + 1,
-    });
-    return borner(rows).map((r) => ({ jobId: r.jobId, role: r.role, costUsd: Number(r.costUsd) }));
+    const rows = await lireCoutsParJobEtRole(prisma, { depuis, limite: MAX_LIGNES + 1 });
+    return borner(rows);
   });
   const nbResultats = await lire(() => prisma.contenuResultat.count());
   const nbPropositions = await lire(() => prisma.contenuProposition.count());

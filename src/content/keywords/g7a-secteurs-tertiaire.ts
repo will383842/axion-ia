@@ -25,12 +25,12 @@ const KW_BANQUE_FINANCE: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA B2B de référence pour les banques françaises",
-      metaTitle: "Cabinet IA pour banque France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA B2B de référence pour les banques françaises",
+      metaTitle: "Spécialiste IA pour banque France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les banques dans l'adoption de l'IA : conformité, relation client, back-office. Audit, formation et implémentation clé en main.",
+        "Axion-IA.com accompagne les banques dans l'adoption de l'IA : conformité, relation client, back-office. Audit, formation et implémentation clé en main.",
       h2Variants: [
-        "Pourquoi confier votre projet IA bancaire à un cabinet spécialisé ?",
+        "Pourquoi confier votre projet IA bancaire à un spécialiste ?",
         "Nos services IA pour banques : du diagnostic à la production",
         "Références secteur bancaire France",
       ],
@@ -52,9 +52,9 @@ const KW_BANQUE_FINANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Déployer l'IA en banque sans compromis sur la conformité RGPD et ACPR",
-      metaTitle: "Prestataire IA banque conformité — Axion-IA",
+      metaTitle: "Prestataire IA banque conformité — Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie des solutions IA conformes RGPD, ACPR et DORA pour les établissements bancaires. Gouvernance des données intégrée by design.",
+        "Axion-IA.com déploie des solutions IA conformes RGPD, ACPR et DORA pour les établissements bancaires. Gouvernance des données intégrée by design.",
       h2Variants: [
         "Conformité réglementaire et IA bancaire : RGPD, ACPR, DORA",
         "Architecture IA bancaire souveraine : données restent en Europe",
@@ -85,9 +85,9 @@ const KW_BANQUE_FINANCE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Comment les banques de détail économisent 12 h/semaine/conseiller avec l'IA",
-      metaTitle: "IA banque de détail France | Axion-IA",
+      metaTitle: "IA banque de détail France | Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie l'IA en banque : conformité, relation client, back-office. ROI mesurable sous 6 semaines. Devis gratuit.",
+        "Axion-IA.com déploie l'IA en banque : conformité, relation client, back-office. ROI mesurable sous 6 semaines. Devis gratuit.",
       h2Variants: [
         "Quels cas d'usage IA pour une banque de détail ?",
         "ROI de l'IA en banque : benchmarks 2026",
@@ -118,7 +118,7 @@ const KW_BANQUE_FINANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser le KYC bancaire avec l'IA : vérification 10× plus rapide",
-      metaTitle: "Automatisation KYC IA banque — Axion-IA",
+      metaTitle: "Automatisation KYC IA banque — Axion-IA.com",
       metaDescription:
         "Pipeline IA KYC pour banques et fintech : vérification d'identité, scoring risque, détection fraude documentaire. Conformité LCB-FT intégrée.",
       h2Variants: [
@@ -150,7 +150,7 @@ const KW_BANQUE_FINANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire les coûts du back-office bancaire de 35 % grâce à l'IA : méthode et résultats",
-      metaTitle: "Réduire coûts back-office bancaire IA — Axion-IA",
+      metaTitle: "Réduire coûts back-office bancaire IA — Axion-IA.com",
       metaDescription:
         "Saisie, réconciliation, reporting réglementaire : l'IA réduit les coûts back-office bancaire de 30 à 40 %. Calculateur ROI et benchmarks 2026.",
       h2Variants: [
@@ -182,7 +182,7 @@ const KW_BANQUE_FINANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Conseillers bancaires : +25 % de productivité grâce à l'IA en 8 semaines",
-      metaTitle: "Productivité conseiller bancaire IA — Axion-IA",
+      metaTitle: "Productivité conseiller bancaire IA — Axion-IA.com",
       metaDescription:
         "Formation et outils IA pour conseillers bancaires : préparation entretiens, synthèse dossiers, relances automatiques. +25 % de productivité mesurée.",
       h2Variants: [
@@ -214,7 +214,7 @@ const KW_BANQUE_FINANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA améliore-t-elle la relation client en banque ? 6 usages prouvés",
-      metaTitle: "IA relation client banque : comment ça marche ? — Axion-IA",
+      metaTitle: "IA relation client banque : comment ça marche ?",
       metaDescription:
         "Personnalisation, chatbot, préparation entretiens, détection churns : 6 façons prouvées dont l'IA améliore la relation client bancaire en 2026.",
       h2Variants: [
@@ -240,7 +240,7 @@ const KW_BANQUE_FINANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quels risques l'IA fait-elle peser sur une banque ? Analyse et garde-fous",
-      metaTitle: "Risques IA pour une banque — réponse Axion-IA",
+      metaTitle: "Risques IA pour une banque — réponse Axion-IA.com",
       metaDescription:
         "Risques réglementaires ACPR/DORA, biais algorithmiques, cybersécurité, explicabilité : tour complet des risques IA bancaires et comment les maîtriser.",
       h2Variants: [
@@ -273,12 +273,12 @@ const KW_ASSURANCE: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA spécialisé assurance et mutuelles en France",
-      metaTitle: "Cabinet IA assurance mutuelle France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA de l'assurance et des mutuelles en France",
+      metaTitle: "Spécialiste IA assurance mutuelle France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les compagnies d'assurance et mutuelles dans l'IA : sinistres, souscription, conformité Solvabilité II. Devis gratuit.",
+        "Axion-IA.com accompagne les compagnies d'assurance et mutuelles dans l'IA : sinistres, souscription, conformité Solvabilité II. Devis gratuit.",
       h2Variants: [
-        "Pourquoi les assureurs font confiance à Axion-IA ?",
+        "Pourquoi les assureurs font confiance à Axion-IA.com ?",
         "Nos services IA pour assureurs et mutuelles",
         "Conformité Solvabilité II et IA : notre approche",
       ],
@@ -300,9 +300,9 @@ const KW_ASSURANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrateur IA pour insurtech : de l'API LLM au produit en production en 4 semaines",
-      metaTitle: "Intégrateur IA insurtech France — Axion-IA",
+      metaTitle: "Intégrateur IA insurtech France — Axion-IA.com",
       metaDescription:
-        "Axion-IA intègre les LLM dans les produits insurtech : scoring, chatbot assurance, génération de polices. Architecture souveraine RGPD by design.",
+        "Axion-IA.com intègre les LLM dans les produits insurtech : scoring, chatbot assurance, génération de polices. Architecture souveraine RGPD by design.",
       h2Variants: [
         "Stack IA recommandée pour les insurtech françaises",
         "Sécurité et données assurance : architecture souveraine",
@@ -332,7 +332,7 @@ const KW_ASSURANCE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Traitement des sinistres 5× plus rapide grâce à l'IA : pipeline complet",
-      metaTitle: "IA traitement sinistres assurance — Axion-IA",
+      metaTitle: "IA traitement sinistres assurance — Axion-IA.com",
       metaDescription:
         "Pipeline IA pour le traitement des sinistres : lecture documents, scoring, proposition d'indemnisation, détection fraude. ROI en 8 semaines.",
       h2Variants: [
@@ -365,9 +365,9 @@ const KW_ASSURANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser la souscription assurance avec l'IA : devis en 90 secondes",
-      metaTitle: "Automatisation souscription assurance IA — Axion-IA",
+      metaTitle: "Automatisation souscription assurance IA — Axion-IA.com",
       metaDescription:
-        "L'IA génère un devis d'assurance personnalisé en 90 s : collecte données, scoring risque, tarification, édition police. Déployé par Axion-IA.",
+        "L'IA génère un devis d'assurance personnalisé en 90 s : collecte données, scoring risque, tarification, édition police. Déployé par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA automatise l'analyse du risque à la souscription",
         "Personnalisation tarifaire avec les LLM : au-delà des grilles fixes",
@@ -397,7 +397,7 @@ const KW_ASSURANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire le délai d'indemnisation de 60 % avec l'IA : chiffres réels assurance",
-      metaTitle: "Réduire délai indemnisation IA assurance — Axion-IA",
+      metaTitle: "Réduire délai indemnisation IA assurance — Axion-IA.com",
       metaDescription:
         "De 15 jours à 6 jours de délai moyen d'indemnisation grâce à l'IA. Benchmarks réels et calculateur ROI pour compagnies d'assurance et mutuelles.",
       h2Variants: [
@@ -429,9 +429,9 @@ const KW_ASSURANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Détection fraude assurance : +40 % de cas détectés grâce à l'IA",
-      metaTitle: "Détection fraude assurance IA résultats — Axion-IA",
+      metaTitle: "Détection fraude assurance IA résultats — Axion-IA.com",
       metaDescription:
-        "L'IA augmente le taux de détection fraude assurance de 40 % tout en réduisant les faux positifs. Cas d'usage réels et benchmarks 2026 par Axion-IA.",
+        "L'IA augmente le taux de détection fraude assurance de 40 % tout en réduisant les faux positifs. Cas d'usage réels et benchmarks 2026 par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA repère les patterns de fraude invisibles aux humains",
         "Faux positifs et IA anti-fraude : comment préserver l'expérience client",
@@ -461,9 +461,9 @@ const KW_ASSURANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA détecte-t-elle la fraude en assurance ? Mécanismes et résultats",
-      metaTitle: "Comment l'IA détecte la fraude assurance ? — Axion-IA",
+      metaTitle: "Comment l'IA détecte la fraude assurance ? — Axion-IA.com",
       metaDescription:
-        "Analyse documentaire, détection d'anomalies, NLP sur déclarations : 5 mécanismes IA pour détecter la fraude assurance. Guide Axion-IA 2026.",
+        "Analyse documentaire, détection d'anomalies, NLP sur déclarations : 5 mécanismes IA pour détecter la fraude assurance. Guide Axion-IA.com 2026.",
       h2Variants: [
         "Analyse documentaire IA pour repérer les faux sinistres",
         "NLP sur déclarations : détecter les incohérences narratives",
@@ -487,7 +487,7 @@ const KW_ASSURANCE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA peut-elle remplacer un gestionnaire sinistres ? La vraie réponse",
-      metaTitle: "IA remplace gestionnaire sinistres ? — Axion-IA",
+      metaTitle: "IA remplace gestionnaire sinistres ? — Axion-IA.com",
       metaDescription:
         "Non : l'IA augmente le gestionnaire sinistres, elle ne le remplace pas. Découvrez ce que l'IA automatise vs ce qui reste humain en assurance.",
       h2Variants: [
@@ -520,10 +520,10 @@ const KW_IMMOBILIER_PRO: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert de l'immobilier professionnel en France",
-      metaTitle: "Cabinet IA immobilier pro France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA de l'immobilier professionnel en France",
+      metaTitle: "Spécialiste IA immobilier pro France — Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie l'IA dans la promotion immobilière, les foncières et le property management. Audit, formation et implémentation clé en main.",
+        "Axion-IA.com déploie l'IA dans la promotion immobilière, les foncières et le property management. Audit, formation et implémentation clé en main.",
       h2Variants: [
         "Quels services IA pour les acteurs de l'immobilier professionnel ?",
         "Nos déploiements IA en immobilier d'entreprise",
@@ -547,9 +547,9 @@ const KW_IMMOBILIER_PRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrer l'IA dans votre proptech : de l'API au produit en 4 semaines",
-      metaTitle: "Prestataire IA proptech France — Axion-IA",
+      metaTitle: "Prestataire IA proptech France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les proptech françaises dans l'intégration des LLM : valuation, matching, documentation automatique. RGPD by design.",
+        "Axion-IA.com accompagne les proptech françaises dans l'intégration des LLM : valuation, matching, documentation automatique. RGPD by design.",
       h2Variants: [
         "Stack IA recommandée pour les proptech françaises",
         "Cas d'usage IA proptech : valorisation, search, génération de docs",
@@ -579,7 +579,7 @@ const KW_IMMOBILIER_PRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser le property management avec l'IA : -40 % de tâches répétitives",
-      metaTitle: "IA property management automatisation — Axion-IA",
+      metaTitle: "IA property management automatisation — Axion-IA.com",
       metaDescription:
         "Appels locataires, quittances, états des lieux, relances charges : l'IA prend en charge 40 % des tâches répétitives en property management.",
       h2Variants: [
@@ -611,9 +611,9 @@ const KW_IMMOBILIER_PRO: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "IA et promotion immobilière : accélérer les ventes et réduire les coûts en 2026",
-      metaTitle: "IA promotion immobilière France 2026 — Axion-IA",
+      metaTitle: "IA promotion immobilière France 2026 — Axion-IA.com",
       metaDescription:
-        "Comment les promoteurs immobiliers utilisent l'IA : génération de contenus marketing, qualification leads, analyse faisabilité. Guide Axion-IA.",
+        "Comment les promoteurs immobiliers utilisent l'IA : génération de contenus marketing, qualification leads, analyse faisabilité. Guide Axion-IA.com.",
       h2Variants: [
         "Génération automatique de fiches et brochures commerciales IA",
         "Qualification des leads acquéreurs avec l'IA",
@@ -636,7 +636,7 @@ const KW_IMMOBILIER_PRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Gestion locative : économisez 10 h/semaine grâce à l'IA dès le 1er mois",
-      metaTitle: "Gain de temps gestion locative IA — Axion-IA",
+      metaTitle: "Gain de temps gestion locative IA — Axion-IA.com",
       metaDescription:
         "Quittances, relances, états des lieux, questions locataires : l'IA libère 10 h/semaine en gestion locative. Calculateur ROI et benchmarks 2026.",
       h2Variants: [
@@ -668,7 +668,7 @@ const KW_IMMOBILIER_PRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Multiplier par 2 vos leads acquéreurs qualifiés grâce à l'IA immobilière",
-      metaTitle: "Augmenter leads acquéreurs IA immobilier — Axion-IA",
+      metaTitle: "Augmenter leads acquéreurs IA immobilier — Axion-IA.com",
       metaDescription:
         "Chatbot de qualification, scoring propension achat, relances personnalisées : l'IA double les leads acquéreurs qualifiés pour les promoteurs immobiliers.",
       h2Variants: [
@@ -700,9 +700,9 @@ const KW_IMMOBILIER_PRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quels sont les usages de l'IA en immobilier professionnel ? 8 cas concrets",
-      metaTitle: "Usages IA immobilier professionnel — Axion-IA",
+      metaTitle: "Usages IA immobilier professionnel — Axion-IA.com",
       metaDescription:
-        "Valorisation, gestion locative, leads, documents, compliance : 8 cas d'usage IA prouvés en immobilier professionnel. Guide Axion-IA 2026.",
+        "Valorisation, gestion locative, leads, documents, compliance : 8 cas d'usage IA prouvés en immobilier professionnel. Guide Axion-IA.com 2026.",
       h2Variants: [
         "1. Automatiser la génération de documents immobiliers",
         "5. IA et valorisation d'actifs immobiliers",
@@ -726,7 +726,7 @@ const KW_IMMOBILIER_PRO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA est-elle vraiment utile pour un promoteur immobilier ? Réponse honnête",
-      metaTitle: "IA utile pour promoteur immobilier ? — Axion-IA",
+      metaTitle: "IA utile pour promoteur immobilier ? — Axion-IA.com",
       metaDescription:
         "Oui, à condition de cibler les bons usages. Découvrez quels processus d'un promoteur immobilier bénéficient réellement de l'IA en 2026.",
       h2Variants: [
@@ -759,12 +759,12 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA partenaire des MSSP et intégrateurs cybersécurité",
-      metaTitle: "Cabinet IA cybersécurité France MSSP — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA partenaire des MSSP et intégrateurs cybersécurité",
+      metaTitle: "Spécialiste IA cybersécurité France MSSP — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les MSSP et intégrateurs sécu dans l'IA : SOC augmenté, tri alertes, réponse incidents. Audit et déploiement clé en main.",
+        "Axion-IA.com accompagne les MSSP et intégrateurs sécu dans l'IA : SOC augmenté, tri alertes, réponse incidents. Audit et déploiement clé en main.",
       h2Variants: [
-        "Pourquoi les MSSP choisissent Axion-IA pour leur projet IA ?",
+        "Pourquoi les MSSP choisissent Axion-IA.com pour leur projet IA ?",
         "Nos services IA pour les acteurs de la cybersécurité",
         "SOC augmenté IA : cas d'usage et résultats",
       ],
@@ -786,9 +786,9 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser le tri des alertes SOC avec l'IA : zéro alerte critique manquée",
-      metaTitle: "Prestataire IA SOC automatisation — Axion-IA",
+      metaTitle: "Prestataire IA SOC automatisation — Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie l'IA dans vos opérations SOC : tri alertes, contexte incident, playbook automatique. Analystes focalisés sur les vraies menaces.",
+        "Axion-IA.com déploie l'IA dans vos opérations SOC : tri alertes, contexte incident, playbook automatique. Analystes focalisés sur les vraies menaces.",
       h2Variants: [
         "Comment l'IA réduit la fatigue alertes SOC",
         "Playbook IA automatique : réponse aux incidents de niveau 1",
@@ -818,7 +818,7 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA au service des analystes SOC : traiter 3× plus d'incidents sans burnout",
-      metaTitle: "IA pour SOC analyste sécurité — Axion-IA",
+      metaTitle: "IA pour SOC analyste sécurité — Axion-IA.com",
       metaDescription:
         "Contexte automatique, playbook IA, corrélation SIEM : comment l'IA permet aux analystes SOC de traiter 3× plus d'incidents en gardant la maîtrise.",
       h2Variants: [
@@ -850,9 +850,9 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour équipes cybersécurité : de la théorie aux usages opérationnels en 1 jour",
-      metaTitle: "Formation IA équipe cybersécurité — Axion-IA",
+      metaTitle: "Formation IA équipe cybersécurité — Axion-IA.com",
       metaDescription:
-        "Axion-IA forme vos équipes cyber à l'IA : analyse de logs, threat intel, reporting, playbooks. 1 jour sur site avec cas pratiques réels.",
+        "Axion-IA.com forme vos équipes cyber à l'IA : analyse de logs, threat intel, reporting, playbooks. 1 jour sur site avec cas pratiques réels.",
       h2Variants: [
         "Programme formation IA pour analystes et RSSI",
         "IA et threat intelligence : usages concrets en formation",
@@ -860,7 +860,7 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     },
     variables: {
       process: "montée en compétence IA cyber",
-      resultat: "équipe opérationnelle dès J+1",
+      resultat: "équipe opérationnelle",
       chiffre: "1",
       unite: "jour",
       delai: "dès la formation",
@@ -881,7 +881,7 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire les faux positifs de 70 % dans votre SOC grâce à l'IA",
-      metaTitle: "Réduire faux positifs alertes SOC IA — Axion-IA",
+      metaTitle: "Réduire faux positifs alertes SOC IA — Axion-IA.com",
       metaDescription:
         "L'IA contextualise et filtre les alertes SIEM : -70 % faux positifs, analystes focalisés sur les vraies menaces. Calculateur ROI et benchmarks.",
       h2Variants: [
@@ -913,7 +913,7 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "MTTD et MTTR divisés par 2 avec l'IA : résultats mesurés en cybersécurité",
-      metaTitle: "MTTD MTTR amélioration IA cybersécurité — Axion-IA",
+      metaTitle: "MTTD MTTR amélioration IA cybersécurité — Axion-IA.com",
       metaDescription:
         "L'IA divise par 2 les temps de détection (MTTD) et de réponse (MTTR) aux incidents cyber. Benchmarks sectoriels et cas d'usage réels 2026.",
       h2Variants: [
@@ -945,7 +945,7 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA aide-t-elle les équipes cybersécurité au quotidien ? 7 usages",
-      metaTitle: "Comment l'IA aide la cybersécurité ? — Axion-IA",
+      metaTitle: "Comment l'IA aide la cybersécurité ? — Axion-IA.com",
       metaDescription:
         "Tri alertes, threat intel, réponse incidents, rapports RSSI, détection vulnérabilités : 7 façons dont l'IA aide les équipes cyber en 2026.",
       h2Variants: [
@@ -971,9 +971,9 @@ const KW_CYBERSECURITE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA peut-elle défendre contre les cyberattaques ? Ce que dit la pratique",
-      metaTitle: "IA contre cyberattaques : est-ce efficace ? — Axion-IA",
+      metaTitle: "IA contre cyberattaques : est-ce efficace ? — Axion-IA.com",
       metaDescription:
-        "Oui, l'IA détecte les menaces plus vite et automatise la réponse. Mais elle crée aussi de nouvelles menaces. Tour d'horizon honnête par Axion-IA.",
+        "Oui, l'IA détecte les menaces plus vite et automatise la réponse. Mais elle crée aussi de nouvelles menaces. Tour d'horizon honnête par Axion-IA.com.",
       h2Variants: [
         "L'IA défensive : détection, containment, réponse automatique",
         "L'IA offensive : nouvelles menaces que l'IA crée pour les attaquants",
@@ -1004,12 +1004,12 @@ const KW_COMMUNICATION_MEDIAS: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA pour agences de communication et médias numériques",
-      metaTitle: "Cabinet IA agence communication France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA pour agences de communication et médias numériques",
+      metaTitle: "Spécialiste IA agence communication France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les agences de communication dans l'IA : création de contenus, RP automatisées, veille médias. Audit et déploiement clé en main.",
+        "Axion-IA.com accompagne les agences de communication dans l'IA : création de contenus, RP automatisées, veille médias. Audit et déploiement clé en main.",
       h2Variants: [
-        "Pourquoi les agences de communication adoptent l'IA avec Axion-IA ?",
+        "Pourquoi les agences de communication adoptent l'IA avec Axion-IA.com ?",
         "Services IA pour agences comm, presse et RP",
         "L'IA change-t-elle les métiers de la communication ?",
       ],
@@ -1031,9 +1031,9 @@ const KW_COMMUNICATION_MEDIAS: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Pipeline IA de production de contenus pour agences : 5× plus de livrables",
-      metaTitle: "Prestataire IA production contenus agence — Axion-IA",
+      metaTitle: "Prestataire IA production contenus agence — Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie un pipeline IA de création de contenus pour agences : articles, posts, visuels, newsletters. +5× de productivité éditoriale.",
+        "Axion-IA.com déploie un pipeline IA de création de contenus pour agences : articles, posts, visuels, newsletters. +5× de productivité éditoriale.",
       h2Variants: [
         "Architecture IA éditoriale pour agences de communication",
         "Contrôle qualité et voix de marque dans un pipeline IA",
@@ -1063,7 +1063,7 @@ const KW_COMMUNICATION_MEDIAS: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Rédiger 10× plus de contenus marketing grâce à l'IA sans perdre la voix de marque",
-      metaTitle: "IA rédaction contenu marketing agence — Axion-IA",
+      metaTitle: "IA rédaction contenu marketing agence — Axion-IA.com",
       metaDescription:
         "Pipeline IA de rédaction pour agences : articles de blog, posts réseaux, newsletters, scripts vidéo. Voix de marque préservée, livrables x10.",
       h2Variants: [
@@ -1095,9 +1095,9 @@ const KW_COMMUNICATION_MEDIAS: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser la veille médias avec l'IA : synthèse quotidienne en 5 minutes",
-      metaTitle: "Veille médias automatisée IA — Axion-IA France",
+      metaTitle: "Veille médias automatisée IA — Axion-IA.com France",
       metaDescription:
-        "Pipeline IA de veille médias : agrégation sources, résumé automatique, alertes mentions marque, rapport quotidien. Déployé par Axion-IA en 3 semaines.",
+        "Pipeline IA de veille médias : agrégation sources, résumé automatique, alertes mentions marque, rapport quotidien. Déployé par Axion-IA.com en 3 semaines.",
       h2Variants: [
         "De la veille manuelle à la veille IA : ce qui change",
         "Alertes et sentiments marque automatisés avec l'IA",
@@ -1127,7 +1127,7 @@ const KW_COMMUNICATION_MEDIAS: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Multiplier par 5 la productivité de votre équipe rédaction grâce à l'IA",
-      metaTitle: "Productivité équipe rédaction IA — Axion-IA",
+      metaTitle: "Productivité équipe rédaction IA — Axion-IA.com",
       metaDescription:
         "De 2 à 10 articles par rédacteur et par semaine grâce à l'IA. Calculateur ROI et benchmarks sectoriels pour agences de communication en 2026.",
       h2Variants: [
@@ -1159,7 +1159,7 @@ const KW_COMMUNICATION_MEDIAS: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire de 50 % les coûts de production de contenus avec l'IA : guide agence",
-      metaTitle: "Réduire coûts production contenus IA agence — Axion-IA",
+      metaTitle: "Réduire coûts production contenus IA agence — Axion-IA.com",
       metaDescription:
         "Moins de freelances, plus de livrables : l'IA réduit de 50 % les coûts de production contenus pour les agences de communication. Chiffres réels 2026.",
       h2Variants: [
@@ -1191,7 +1191,7 @@ const KW_COMMUNICATION_MEDIAS: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment utiliser l'IA dans une agence de communication ? Guide pratique 2026",
-      metaTitle: "IA dans agence communication : comment ? — Axion-IA",
+      metaTitle: "IA dans agence communication : comment ? — Axion-IA.com",
       metaDescription:
         "Rédaction, veille, RP, reportings, idéation : guide pratique 2026 pour intégrer l'IA dans une agence de communication sans perdre la créativité.",
       h2Variants: [
@@ -1217,9 +1217,9 @@ const KW_COMMUNICATION_MEDIAS: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA va-t-elle remplacer les journalistes ? Réponse honnête en 2026",
-      metaTitle: "IA va-t-elle remplacer les journalistes ? — Axion-IA",
+      metaTitle: "IA va-t-elle remplacer les journalistes ? — Axion-IA.com",
       metaDescription:
-        "Non, mais elle transforme profondément le métier. Ce que l'IA fait déjà en journalisme, ce qui reste irrémédiablement humain. Analyse Axion-IA.",
+        "Non, mais elle transforme profondément le métier. Ce que l'IA fait déjà en journalisme, ce qui reste irrémédiablement humain. Analyse Axion-IA.com.",
       h2Variants: [
         "Ce que l'IA fait déjà dans les rédactions en 2026",
         "Le journalisme d'enquête : le dernier bastion non automatisable ?",
@@ -1250,10 +1250,10 @@ const KW_ENERGIE_CLEANTECH: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert de l'énergie et de la transition énergétique",
-      metaTitle: "Cabinet IA énergie transition France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA de l'énergie et de la transition énergétique",
+      metaTitle: "Spécialiste IA énergie transition France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les acteurs de l'énergie dans l'IA : optimisation réseau, maintenance prédictive, reporting RSE. Déploiement en 4 semaines.",
+        "Axion-IA.com accompagne les acteurs de l'énergie dans l'IA : optimisation réseau, maintenance prédictive, reporting RSE. Déploiement en 4 semaines.",
       h2Variants: [
         "Nos services IA pour utilities, ENR et cleantech",
         "Pourquoi l'énergie a besoin d'une IA spécialisée",
@@ -1277,9 +1277,9 @@ const KW_ENERGIE_CLEANTECH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Optimiser votre smart grid avec l'IA : prédiction charge et réduction pertes",
-      metaTitle: "Prestataire IA smart grid optimisation — Axion-IA",
+      metaTitle: "Prestataire IA smart grid optimisation — Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie des solutions IA pour l'optimisation des smart grids : prédiction de charge, détection anomalies, réduction des pertes réseau.",
+        "Axion-IA.com déploie des solutions IA pour l'optimisation des smart grids : prédiction de charge, détection anomalies, réduction des pertes réseau.",
       h2Variants: [
         "Comment l'IA prédit la charge et anticipe les pics réseau",
         "Détection d'anomalies réseau en temps réel avec l'IA",
@@ -1309,9 +1309,9 @@ const KW_ENERGIE_CLEANTECH: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Maintenance prédictive IA pour éoliennes et panneaux solaires : -30 % pannes",
-      metaTitle: "IA maintenance prédictive ENR — Axion-IA France",
+      metaTitle: "IA maintenance prédictive ENR — Axion-IA.com France",
       metaDescription:
-        "L'IA analyse les données capteurs de vos ENR pour anticiper les pannes : -30 % d'arrêts non planifiés, +15 % de production annuelle. Axion-IA.",
+        "L'IA analyse les données capteurs de vos ENR pour anticiper les pannes : -30 % d'arrêts non planifiés, +15 % de production annuelle. Axion-IA.com.",
       h2Variants: [
         "Comment l'IA analyse les données capteurs d'une éolienne",
         "Maintenance prédictive IA vs maintenance préventive : comparaison ROI",
@@ -1342,7 +1342,7 @@ const KW_ENERGIE_CLEANTECH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser le reporting RSE et CSRD dans l'énergie avec l'IA : -80 % de temps",
-      metaTitle: "Automatiser reporting RSE énergie IA — Axion-IA",
+      metaTitle: "Automatiser reporting RSE énergie IA — Axion-IA.com",
       metaDescription:
         "L'IA collecte, structure et rédige votre reporting RSE et CSRD : émissions, consommations, indicateurs extra-financiers. -80 % de temps de production.",
       h2Variants: [
@@ -1374,7 +1374,7 @@ const KW_ENERGIE_CLEANTECH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA et utilities : réduire les coûts opex de 20 % en 12 mois, chiffres réels",
-      metaTitle: "Économies IA utilities réseau énergie — Axion-IA",
+      metaTitle: "Économies IA utilities réseau énergie — Axion-IA.com",
       metaDescription:
         "Maintenance, optimisation réseau, reporting : l'IA réduit de 20 % les coûts opex des utilities en 12 mois. Calculateur ROI et benchmarks 2026.",
       h2Variants: [
@@ -1406,7 +1406,7 @@ const KW_ENERGIE_CLEANTECH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Prévision de production ENR : +40 % de précision grâce à l'IA météo-énergétique",
-      metaTitle: "Améliorer prévision production ENR IA — Axion-IA",
+      metaTitle: "Améliorer prévision production ENR IA — Axion-IA.com",
       metaDescription:
         "L'IA combine données météo, historiques et capteurs pour prévoir la production ENR avec +40 % de précision. Meilleure valorisation sur les marchés.",
       h2Variants: [
@@ -1438,7 +1438,7 @@ const KW_ENERGIE_CLEANTECH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA optimise-t-elle la consommation énergétique ? 5 mécanismes",
-      metaTitle: "Comment l'IA optimise la consommation énergie ? Axion-IA",
+      metaTitle: "Comment l'IA optimise la consommation énergie ? Axion-IA.com",
       metaDescription:
         "Analyse en temps réel, prédiction de charge, effacement, bâtiments intelligents : 5 mécanismes par lesquels l'IA réduit la consommation énergétique.",
       h2Variants: [
@@ -1464,7 +1464,7 @@ const KW_ENERGIE_CLEANTECH: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quels usages de l'IA dans la transition énergétique ? Tour d'horizon 2026",
-      metaTitle: "Usages IA transition énergétique 2026 — Axion-IA",
+      metaTitle: "Usages IA transition énergétique 2026 — Axion-IA.com",
       metaDescription:
         "ENR, smart grids, efficacité énergétique, mobilité électrique, CSRD : panorama complet des usages de l'IA dans la transition énergétique en France.",
       h2Variants: [
@@ -1497,12 +1497,12 @@ const KW_MARITIME_PORTUAIRE: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert du maritime, de la logistique et des ports",
-      metaTitle: "Cabinet IA maritime ship management France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du maritime, de la logistique et des ports",
+      metaTitle: "Spécialiste IA maritime ship management France",
       metaDescription:
-        "Axion-IA accompagne les armateurs, ship managers et opérateurs portuaires dans l'IA. Audit, formation et déploiement opérationnel en 4 semaines.",
+        "Axion-IA.com accompagne les armateurs, ship managers et opérateurs portuaires dans l'IA. Audit, formation et déploiement opérationnel en 4 semaines.",
       h2Variants: [
-        "Pourquoi le secteur maritime choisit Axion-IA ?",
+        "Pourquoi le secteur maritime choisit Axion-IA.com ?",
         "Nos services IA pour armateurs, ports et ship managers",
         "Conformité OMI et IA maritime : notre approche",
       ],
@@ -1524,9 +1524,9 @@ const KW_MARITIME_PORTUAIRE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Optimiser les opérations portuaires avec l'IA : -20 % de temps d'escale",
-      metaTitle: "Prestataire IA logistique portuaire — Axion-IA",
+      metaTitle: "Prestataire IA logistique portuaire — Axion-IA.com",
       metaDescription:
-        "Axion-IA déploie des solutions IA pour les ports : prédiction escales, optimisation quais, documentation automatique. ROI mesuré dès 3 mois.",
+        "Axion-IA.com déploie des solutions IA pour les ports : prédiction escales, optimisation quais, documentation automatique. ROI mesuré dès 3 mois.",
       h2Variants: [
         "IA et gestion des escales : prédiction et optimisation quais",
         "Documentation portuaire automatisée avec les LLM",
@@ -1556,7 +1556,7 @@ const KW_MARITIME_PORTUAIRE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Maintenance prédictive navire avec l'IA : -25 % d'arrêts techniques imprévus",
-      metaTitle: "IA maintenance navire prédictive armateur — Axion-IA",
+      metaTitle: "IA maintenance navire prédictive armateur — Axion-IA.com",
       metaDescription:
         "L'IA analyse les données moteur, coque et équipements pour anticiper les pannes navire. -25 % d'immobilisations, ROI positif dès 6 mois.",
       h2Variants: [
@@ -1588,7 +1588,7 @@ const KW_MARITIME_PORTUAIRE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser la documentation maritime avec l'IA : connaissements, manifestes et rapports",
-      metaTitle: "Automatisation documentation maritime IA — Axion-IA",
+      metaTitle: "Automatisation documentation maritime IA — Axion-IA.com",
       metaDescription:
         "Pipeline IA pour la documentation maritime : connaissements, manifestes, certificats, rapports capitaine. -70 % de saisie manuelle, conformité OMI.",
       h2Variants: [
@@ -1620,9 +1620,9 @@ const KW_MARITIME_PORTUAIRE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire les coûts d'exploitation navire de 15 % grâce à l'IA : méthode et résultats",
-      metaTitle: "Réduire coûts exploitation navire IA — Axion-IA",
+      metaTitle: "Réduire coûts exploitation navire IA — Axion-IA.com",
       metaDescription:
-        "Carburant, maintenance, équipage, documentation : l'IA réduit les coûts d'exploitation navire de 10 à 20 %. Calculateur ROI maritime par Axion-IA.",
+        "Carburant, maintenance, équipage, documentation : l'IA réduit les coûts d'exploitation navire de 10 à 20 %. Calculateur ROI maritime par Axion-IA.com.",
       h2Variants: [
         "Les postes de coût navire les plus réductibles avec l'IA",
         "Optimisation de la consommation carburant avec l'IA",
@@ -1652,7 +1652,7 @@ const KW_MARITIME_PORTUAIRE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire la consommation carburant navire de 10 % avec l'IA : résultats prouvés",
-      metaTitle: "Optimiser carburant navire IA — Axion-IA France",
+      metaTitle: "Optimiser carburant navire IA — Axion-IA.com France",
       metaDescription:
         "L'IA optimise la vitesse, le trim et la route des navires pour réduire la conso carburant de 10 %. Économies et réduction CO₂ simultanées.",
       h2Variants: [
@@ -1685,7 +1685,7 @@ const KW_MARITIME_PORTUAIRE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA est-elle utilisée dans le transport maritime ? 6 usages 2026",
-      metaTitle: "IA dans le transport maritime : usages 2026 — Axion-IA",
+      metaTitle: "IA dans le transport maritime : usages 2026 — Axion-IA.com",
       metaDescription:
         "Maintenance prédictive, optimisation route, documentation, ports intelligents : 6 usages prouvés de l'IA dans le transport maritime en 2026.",
       h2Variants: [
@@ -1711,7 +1711,7 @@ const KW_MARITIME_PORTUAIRE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA peut-elle améliorer la sécurité maritime ? Ce que dit la pratique en 2026",
-      metaTitle: "IA améliore sécurité maritime ? — Axion-IA",
+      metaTitle: "IA améliore sécurité maritime ? — Axion-IA.com",
       metaDescription:
         "Détection anomalies, alertes équipage, analyse météo, veille COLREG : comment l'IA renforce la sécurité maritime. Limites et bonnes pratiques.",
       h2Variants: [

@@ -210,6 +210,16 @@ export const THEME_DES_IMAGES: Readonly<Record<string, string>> = {
     "tableaux-de-bord-suivi",
   [`${A}reporting-executif-ca-1248000-euros-marge-leads-ia-banniere`]: "tableaux-de-bord-suivi",
   [`${A}williams-jullin-presentation-ia-controle-qualite-industrie`]: "tableaux-de-bord-suivi",
+  // — 9 fiches de la banque 2026-12 (décembre 2026), regardées avant d'être rangées —
+  [`${A}appels-offres-reponses-preparees-ia`]: "veille-marches-publics",
+  [`${A}automatisation-devis-entreprise`]: "devis-factures-relances",
+  [`${A}automatisation-publication-contenus`]: "clients-ventes-service-client",
+  [`${A}commande-vocale-outils-entreprise-ia`]: "tableaux-de-bord-suivi",
+  [`${A}crm-ia-suivi-clients-banniere`]: "clients-ventes-service-client",
+  [`${A}sous-titrage-automatique-videos-ia`]: "reunions-comptes-rendus",
+  [`${A}tri-traitement-emails-ia`]: "emails-courrier",
+  [`${A}chatbot-ia-site-web-visiteurs`]: "clients-ventes-service-client",
+  [`${A}referencement-seo-geo-visible-google-ia`]: "clients-ventes-service-client",
 };
 
 /** Slugs publiés qui ne sont pas dans la graine (cibles de 301 G9-3, fiches renommées). */
@@ -417,6 +427,42 @@ export const FAMILLE_DES_IMAGES_2027: Readonly<Record<string, string>> = {
   [`${A}architecte-ia-cap-rentabilite-feuille-de-route-carre`]: "architecture-ia",
 };
 
+/**
+ * Familles des 27 fiches hors « mise en place » des lots banque-2026-12 et banque-services-2026-12
+ * (décembre 2026) : la clé est celle d'un thème de `THEMES` (rubrique entière), pas une nouvelle
+ * vue. Les 9 fiches « mise en place » de ces lots sont dans `THEME_DES_IMAGES`.
+ * Chaque image a été rangée d'après ce qu'elle montre (test : classement.lots-2026-12.spec.ts).
+ */
+export const FAMILLE_DES_IMAGES_BANQUE_2026_12: Readonly<Record<string, string>> = {
+  [`${A}assistant-ia-bras-droit-dirigeant`]: "propositions",
+  [`${A}journee-ia-audit-formation-entreprise`]: "propositions",
+  [`${A}audit-ia-gains-productivite-rentabilite`]: "audit-ia",
+  [`${A}maitrise-couts-entreprise-ia`]: "audit-ia",
+  [`${A}formation-intelligence-artificielle-equipes`]: "formations-ateliers",
+  [`${A}coaching-ia-dirigeants-entreprise`]: "coaching-individuel",
+  [`${A}associations-benevoles-ia-banniere`]: "infographies",
+  [`${A}associations-benevoles-ia-carre`]: "infographies",
+  [`${A}batiment-devis-chantier-ia-banniere`]: "infographies",
+  [`${A}batiment-devis-chantier-ia-carre`]: "infographies",
+  [`${A}bras-droit-ia-assistant-banniere`]: "infographies",
+  [`${A}bras-droit-ia-assistant-carre`]: "infographies",
+  [`${A}conseil-ia-taches-avant-logiciels-banniere`]: "infographies",
+  [`${A}conseil-ia-taches-avant-logiciels-carre`]: "infographies",
+  [`${A}devenir-apporteur-affaires-banniere`]: "infographies",
+  [`${A}devenir-apporteur-affaires-carre`]: "infographies",
+  [`${A}salaries-heures-rendues-ia-banniere`]: "infographies",
+  [`${A}salaries-heures-rendues-ia-carre`]: "infographies",
+  [`${A}espace-travail-ia-tableau-de-bord-banniere`]: "propositions",
+  [`${A}journee-ia-audit-matin-formation-apres-midi-banniere`]: "propositions",
+  [`${A}journee-ia-rapport-chiffre-plan-action-banniere`]: "propositions",
+  [`${A}journee-ia-journee-deduite-mise-en-place-banniere`]: "propositions",
+  [`${A}transformation-ia-entreprise-audit-formation-integration-banniere`]: "infographies",
+  [`${A}transformation-ia-plus-de-chiffre-affaires-prospection-banniere`]: "infographies",
+  [`${A}transformation-ia-plus-de-rentabilite-tache-par-tache-banniere`]: "infographies",
+  [`${A}transformation-ia-plus-de-productivite-emails-relances-banniere`]: "infographies",
+  [`${A}transformation-ia-charges-de-personnel-allegees-banniere`]: "infographies",
+};
+
 /** Phrase affichée à la place de toute licence sur un logo d'Axion IA (décision du propriétaire). */
 export const MENTION_LOGO_DROITS_RESERVES =
   "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.";
@@ -448,5 +494,10 @@ export function imageEstUnLogo(image: {
  */
 export function groupeDeProximite(slug: string | null | undefined): string | null {
   if (!slug) return null;
-  return FAMILLE_DES_IMAGES_2027[slug] ?? THEME_DES_IMAGES[slug] ?? null;
+  return (
+    FAMILLE_DES_IMAGES_2027[slug] ??
+    FAMILLE_DES_IMAGES_BANQUE_2026_12[slug] ??
+    THEME_DES_IMAGES[slug] ??
+    null
+  );
 }
