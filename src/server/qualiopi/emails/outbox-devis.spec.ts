@@ -42,6 +42,7 @@ describe("classement des gabarits « devis »", () => {
       expect(echangesExigesPar(n, {})).toBeNull();
     }
     expect(echangesExigesPar("visio-email-suivi", {})).toBe("suivi-rendez-vous");
+    expect(echangesExigesPar("piece-exemplaire-signe", {})).toBe("exemplaire-signe");
     expect(echangesExigesPar("contact-confirmed", {})).toBeNull();
   });
 });

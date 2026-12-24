@@ -7,9 +7,11 @@ const h = vi.hoisted(() => ({
     contentType: string;
   } | null,
   resolu: null as unknown,
+  role: "admin",
+  relu: 0,
 }));
 
-vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: "ADMIN" } }) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u1", role: h.role } }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: { activityLog: { create: vi.fn() } } }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "127.0.0.1" }));
 vi.mock("@/server/auth/garde-route-console", () => ({ refuserSiHorsConsole: async () => null }));
@@ -17,6 +19,7 @@ vi.mock("@/server/auth/habilitations", () => ({ peutConsulter: () => true }));
 vi.mock("@/server/email/pieces-jointes-apercu", () => ({ pieceDeLaReference: () => h.piece }));
 vi.mock("@/server/email/pieces-jointes", () => ({
   resoudrePiecesJointes: async () => {
+    h.relu += 1;
     if (h.resolu instanceof Error) throw h.resolu;
     return h.resolu;
   },
@@ -38,6 +41,8 @@ function avec(contentType: string): void {
 }
 
 beforeEach(() => {
+  h.role = "admin";
+  h.relu = 0;
   h.piece = { filename: "Contrat.pdf", r2Key: "k", contentType: "application/pdf" };
 });
 
@@ -72,5 +77,56 @@ describe("route piece-jointe : en-têtes", () => {
     const r = await appeler();
     expect(r.status).toBe(404);
     expect(await r.text()).toMatch(/introuvable/);
+  });
+});
+
+describe("route piece-jointe : PDF Qualiopi d'un `facture-envoi`, même règle que documents/[id]", () => {
+  const FACTURE = {
+    filename: "FAC-2026-001.pdf",
+    r2Key: "documents/2026/facture/FAC-2026-001.pdf",
+    contentType: "application/pdf",
+  };
+
+  it.each(["super_admin", "admin"])("%s : ouvre", async (role) => {
+    h.role = role;
+    h.piece = { ...FACTURE };
+    avec("application/pdf");
+    expect((await appeler()).status).toBe(200);
+  });
+
+  it.each(["responsable_qualite", "secretaire", "editor", "reader", "inconnu"])(
+    "%s : 403, le stockage n'est jamais relu",
+    async (role) => {
+      h.role = role;
+      h.piece = { ...FACTURE };
+      avec("application/pdf");
+      expect((await appeler()).status).toBe(403);
+      expect(h.relu).toBe(0);
+    },
+  );
+
+  it.each([
+    "documents/2026/devis/DEV-1-signe.pdf",
+    "documents/2026/devis-signes-papier/1.pdf",
+    "opco-suivi/d1/accord-m1.pdf",
+  ])("%s : réservé aussi", async (r2Key) => {
+    h.role = "editor";
+    h.piece = { ...FACTURE, r2Key };
+    avec("application/pdf");
+    expect((await appeler()).status).toBe(403);
+  });
+
+  it.each([
+    ["documents/cgv/CGV-2026.pdf", "application/pdf"],
+    ["supports-client/v1/abc/fiche.pdf", "application/pdf"],
+    ["documents-apporteurs/generes/a-0123.pdf", "application/pdf"],
+    ["apporteurs/releves/a/1.pdf", "application/pdf"],
+    ["contrats-signes/apporteurs/a/contrat.pdf", "application/pdf"],
+    ["agenda-formateur/x.ics", "text/calendar"],
+  ])("%s n'est pas un PDF Qualiopi : règle inchangée", async (r2Key, contentType) => {
+    h.role = "reader";
+    h.piece = { filename: "f", r2Key, contentType };
+    avec(contentType);
+    expect((await appeler()).status).toBe(200);
   });
 });

@@ -48,7 +48,7 @@ describe("piecesJointesPourApercu : la même liste que l'envoi", () => {
     const attachments = [CONTRAT, FICHE, LIVRET];
 
     const envoi = await resoudrePiecesJointes(attachments);
-    const apercu = await piecesJointesPourApercu(attachments, "adm");
+    const apercu = await piecesJointesPourApercu(attachments, "adm", "admin");
 
     // Ce qui part = ce que l'aperçu liste comme joint, dans le même ordre, au même poids.
     const jointesApercu = apercu.filter((p) => typeof p.taille === "number");
@@ -68,7 +68,7 @@ describe("piecesJointesPourApercu : la même liste que l'envoi", () => {
 
   it("une pièce facultative trop lourde pour le plafond est écartée comme à l'envoi", async () => {
     h.objets = { [CONTRAT.r2Key]: TAILLE_MAX_PJ_OCTETS - 10, [FICHE.r2Key]: 100 };
-    const apercu = await piecesJointesPourApercu([CONTRAT, FICHE], "adm");
+    const apercu = await piecesJointesPourApercu([CONTRAT, FICHE], "adm", "admin");
     expect(apercu[1]).toMatchObject({
       nom: "Fiche.pdf",
       remarque: expect.stringContaining("trop lourd"),
@@ -76,13 +76,13 @@ describe("piecesJointesPourApercu : la même liste que l'envoi", () => {
   });
 
   it("aucune pièce : liste vide (l'écran écrit « Aucune pièce jointe »)", async () => {
-    expect(await piecesJointesPourApercu(undefined, "adm")).toEqual([]);
-    expect(await piecesJointesPourApercu([], "adm")).toEqual([]);
+    expect(await piecesJointesPourApercu(undefined, "adm", "admin")).toEqual([]);
+    expect(await piecesJointesPourApercu([], "adm", "admin")).toEqual([]);
   });
 
   it("une pièce exigée introuvable : l'aperçu le dit, comme l'envoi échouerait", async () => {
     h.objets = {};
-    const apercu = await piecesJointesPourApercu([CONTRAT], "adm");
+    const apercu = await piecesJointesPourApercu([CONTRAT], "adm", "admin");
     expect(apercu).toHaveLength(1);
     expect(apercu[0]?.remarque).toMatch(/l'envoi échouerait/);
     expect(apercu[0]?.href).toBeUndefined();
@@ -90,7 +90,7 @@ describe("piecesJointesPourApercu : la même liste que l'envoi", () => {
 
   it("le lien « Ouvrir » passe par la route admin et ne contient jamais la clé de stockage", async () => {
     h.objets = { [CONTRAT.r2Key]: 10 };
-    const [p] = await piecesJointesPourApercu([CONTRAT], "adm");
+    const [p] = await piecesJointesPourApercu([CONTRAT], "adm", "admin");
     expect(p?.href).toMatch(/^\/fr\/adm\/emails\/piece-jointe\/[^/]+$/);
     expect(p?.href).not.toContain("abc-secret");
     expect(decodeURIComponent(p?.href ?? "")).not.toContain("abc-secret");
@@ -98,14 +98,14 @@ describe("piecesJointesPourApercu : la même liste que l'envoi", () => {
 
   it("préfixe admin vide : pas de lien (jamais /fr//emails/…)", async () => {
     h.objets = { [CONTRAT.r2Key]: 10 };
-    const [p] = await piecesJointesPourApercu([CONTRAT], "");
+    const [p] = await piecesJointesPourApercu([CONTRAT], "", "admin");
     expect(p?.href).toBeNull();
     expect(p?.taille).toBe(10);
   });
 
   it("une pièce facultative écartée à l'aperçu ne déclenche aucune alerte « worker »", async () => {
     h.objets = { [CONTRAT.r2Key]: 10, [FICHE.r2Key]: null };
-    await piecesJointesPourApercu([CONTRAT, FICHE], "adm");
+    await piecesJointesPourApercu([CONTRAT, FICHE], "adm", "admin");
     expect(captureWorkerError).not.toHaveBeenCalled();
     // Le worker, lui, continue d'alerter (comportement inchangé).
     await resoudrePiecesJointes([CONTRAT, FICHE]);
@@ -143,5 +143,37 @@ describe("référence signée", () => {
     expect(pieceDeLaReference("n'importe quoi")).toBeNull();
     expect(pieceDeLaReference(ref, Date.now() + 31 * 60_000)).toBeNull();
     expect(pieceDeLaReference(ref, Date.now() + 29 * 60_000)).toEqual(CONTRAT);
+  });
+});
+
+describe("lien d'ouverture d'un PDF Qualiopi (`facture-envoi`), rôle par rôle", () => {
+  const FACTURE = { filename: "FAC-1.pdf", r2Key: "documents/2026/facture/FAC-1.pdf" };
+
+  it.each([
+    ["super_admin", true],
+    ["admin", true],
+    ["responsable_qualite", false],
+    ["secretaire", false],
+    ["editor", false],
+    ["reader", false],
+  ])("%s : lien %s, nom et poids toujours montrés", async (role, lien) => {
+    h.objets = { [FACTURE.r2Key]: 2048 };
+    const [p] = await piecesJointesPourApercu([FACTURE], "adm", role as string);
+    expect(p).toMatchObject({ nom: "FAC-1.pdf", taille: 2048 });
+    expect(typeof p?.href === "string").toBe(lien);
+    if (!lien) expect(p?.href).toBeNull();
+  });
+});
+
+describe("pièces des apporteurs (aperçu sans rôle) : règle inchangée, le lien reste", () => {
+  it.each([
+    "documents-apporteurs/generes/a-0123.pdf",
+    "apporteurs/releves/a/1.pdf",
+    "contrats-signes/apporteurs/a/contrat.pdf",
+    "supports-client/v1/abc/fiche.pdf",
+  ])("%s", async (r2Key) => {
+    h.objets = { [r2Key]: 10 };
+    const [p] = await piecesJointesPourApercu([{ filename: "f.pdf", r2Key }], "adm", null);
+    expect(typeof p?.href).toBe("string");
   });
 });

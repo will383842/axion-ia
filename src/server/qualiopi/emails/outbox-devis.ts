@@ -1,7 +1,8 @@
 /**
  * Les e-mails de la corbeille qui exigent, en plus des droits de la file, l'accès aux échanges
- * du dossier client (B3-S1, I2-3) : les devis, et le suivi d'un rendez-vous (texte tiré du compte
- * rendu, réservé par `roles-echanges.ts`). Une seule règle pour l'aperçu et l'approbation.
+ * du dossier client (B3-S1, I2-3) : les devis, la remise d'un exemplaire signé et le suivi d'un
+ * rendez-vous (texte tiré du compte rendu). Une seule règle pour l'aperçu, l'approbation, le
+ * refus et les réglages d'envoi.
  * Module pur.
  */
 import { CLE_MARQUEUR } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
@@ -23,7 +24,14 @@ export const GABARITS_DEVIS_SANS_GARDE: Readonly<Record<string, string>> = {
   "devis-signe-a-contresigner": "notification interne : numéro du devis seulement",
 };
 
-export type EchangesExigesPar = "devis" | "suivi-rendez-vous";
+export type EchangesExigesPar = "devis" | "suivi-rendez-vous" | "exemplaire-signe";
+
+/** Comment un refus nomme l'e-mail gardé. */
+export const NATURE_EMAIL_GARDE: Readonly<Record<EchangesExigesPar, string>> = {
+  devis: "de devis",
+  "suivi-rendez-vous": "de suivi de rendez-vous",
+  "exemplaire-signe": "de remise d'un exemplaire signé",
+};
 
 function commeObjet(payload: unknown): Record<string, unknown> {
   return payload !== null && typeof payload === "object" && !Array.isArray(payload)
@@ -37,5 +45,7 @@ export function echangesExigesPar(template: string, payload: unknown): EchangesE
   if (GABARITS_EMAIL_DEVIS.includes(template) || commeObjet(payload)[CLE_MARQUEUR] !== undefined) {
     return "devis";
   }
+  // La pièce signée du client : gabarit entier, quelle que soit la pièce.
+  if (template === "piece-exemplaire-signe") return "exemplaire-signe";
   return template === "visio-email-suivi" ? "suivi-rendez-vous" : null;
 }

@@ -27,6 +27,8 @@ import {
   rendreLiensInertes,
   type ApercuLecteur,
 } from "@/lib/email/apercu-lecteur";
+import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
+import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
 import { enveloppeExpedition } from "@/lib/email/enveloppe";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import {
@@ -35,9 +37,10 @@ import {
 } from "@/lib/email/templates/_annexes-jointes";
 import { publicUrl } from "@/lib/public-url";
 import { prefixeAdminAttendu } from "@/server/auth/garde-route-console";
+import { estSuperAdmin } from "@/server/auth/habilitations";
 import { codeDuPayload, masquerCode, payloadPourRendu } from "@/server/email/code-en-file";
 import { chargeApprouvee, objetApprouve } from "@/server/qualiopi/emails/outbox-charge";
-import { echangesExigesPar } from "@/server/qualiopi/emails/outbox-devis";
+import { echangesExigesPar, NATURE_EMAIL_GARDE } from "@/server/qualiopi/emails/outbox-devis";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { gabaritLitLeMessage, refusGabaritFormateur } from "@/server/email/outbox-policy";
 import {
@@ -61,7 +64,7 @@ type Resultat =
 
 export async function preparerApercuOutbox(
   input: z.infer<typeof apercuSchema>,
-  superAdmin: boolean,
+  role: string,
 ): Promise<Resultat> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     return { error: "Indisponible pendant le build" };
@@ -89,7 +92,7 @@ export async function preparerApercuOutbox(
   // rendez-vous porte un texte tiré du compte rendu.
   const exige = echangesExigesPar(email.template, email.payload);
   if (exige !== null) {
-    const nature = exige === "devis" ? "de devis" : "de suivi de rendez-vous";
+    const nature = NATURE_EMAIL_GARDE[exige];
     try {
       await exigerAccesEchanges(
         () => `L'aperçu d'un e-mail ${nature} est réservé à Williams et aux administrateurs.`,
@@ -100,7 +103,7 @@ export async function preparerApercuOutbox(
     }
   }
   if (gabaritEnSommeil(email.template)) return { error: MESSAGE_EMAIL_EN_SOMMEIL };
-  const refusFormateur = refusGabaritFormateur(email.template, superAdmin);
+  const refusFormateur = refusGabaritFormateur(email.template, estSuperAdmin(role));
   if (refusFormateur) return { error: refusFormateur };
   if (email.statut !== "a_valider") {
     return { error: `Cet email a déjà été traité (statut : ${email.statut}).` };
@@ -130,6 +133,7 @@ export async function preparerApercuOutbox(
       ? (email.attachments as unknown as EmailJobData["attachments"])
       : undefined,
     prefixeAdminAttendu() ?? "",
+    role,
   );
 
   let rendu: Awaited<ReturnType<typeof renderEmailTemplate>>;
@@ -137,6 +141,14 @@ export async function preparerApercuOutbox(
     let chargeDuRendu =
       marqueur === null ? charge : payloadPourEnvoi(charge, publicUrl(CHEMIN_FACTICE).toString());
     chargeDuRendu = payloadPourRendu(email.template, chargeDuRendu);
+    // Même refus que le worker : ne pas montrer un e-mail qui ne partirait pas.
+    if (lienSignatureRefuseAuRendu(email.template, chargeDuRendu)) {
+      return {
+        error:
+          "Cet e-mail ne partirait pas : son lien de signature n'est pas à l'adresse du site. " +
+          "Refusez-le et préparez-en un nouveau depuis le devis.",
+      };
+    }
     // Comme le worker : une annexe écartée n'est pas promise dans le texte.
     if (GABARITS_A_PHRASE_PIECES_JOINTES.has(email.template)) {
       chargeDuRendu = payloadSansAnnexesOmises(
@@ -156,10 +168,14 @@ export async function preparerApercuOutbox(
   }
 
   const code = codeDuPayload(email.template, charge);
+  // Comme la copie d'envoi : le masque « six chiffres » ne vaut que pour les gabarits à code.
+  const masquer = GABARITS_A_CODE_UNIQUE.has(email.template)
+    ? (t: string) => masquerCode(t, code)
+    : (t: string) => t;
   const masque = masquerSecretsEmail({
-    subject: masquerCode(objetImpose?.trim() || rendu.subject, code),
-    html: masquerCode(rendu.html, code),
-    text: masquerCode(rendu.text, code),
+    subject: masquer(objetImpose?.trim() || rendu.subject),
+    html: masquer(rendu.html),
+    text: masquer(rendu.text),
   });
   const html = rendreLiensInertes(masque.html);
   const enveloppe = enveloppeExpedition();

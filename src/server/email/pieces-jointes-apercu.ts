@@ -16,6 +16,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 import type { PieceJointeApercu } from "@/lib/email/apercu-lecteur";
 import { fabriqueLienSigne } from "@/lib/security/lien-signe";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
+import { peutOuvrirPieceJointe } from "@/server/qualiopi/documents/acces-piece";
 import type { EmailJobData } from "@/server/queue/types";
 
 export type PiecesAJoindre = NonNullable<EmailJobData["attachments"]>;
@@ -128,6 +129,7 @@ export type PieceApercue = PieceJointeApercu & { ecartee?: boolean };
 export async function piecesJointesPourApercu(
   attachments: EmailJobData["attachments"],
   prefixeAdmin: string,
+  role: string | null | undefined,
 ): Promise<PieceApercue[]> {
   if (!attachments || attachments.length === 0) return [];
   let r;
@@ -156,7 +158,8 @@ export async function piecesJointesPourApercu(
     }
     const piece = jointes.shift();
     if (!piece) continue;
-    const ref = referencePieceJointe(a);
+    // Pas de lien pour un rôle qui ne peut pas ouvrir la pièce : nom et poids restent.
+    const ref = peutOuvrirPieceJointe(role, a) ? referencePieceJointe(a) : null;
     liste.push({
       nom: piece.filename,
       taille: Buffer.byteLength(piece.content),

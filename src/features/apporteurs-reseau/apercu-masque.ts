@@ -63,7 +63,8 @@ export async function apercuMasque(
       repondreA: enveloppe.replyTo,
       preEntete: extrairePreEntete(html),
       // Les pièces que l'envoi joindra (même fonction que le worker) ; `[]` = « Aucune pièce jointe ».
-      piecesJointes: await piecesJointesPourApercu(attachments, prefixeAdminAttendu() ?? ""),
+      // `null` : les pièces des apporteurs gardent leur règle ; un PDF Qualiopi n'aurait pas de lien.
+      piecesJointes: await piecesJointesPourApercu(attachments, prefixeAdminAttendu() ?? "", null),
     },
   };
 }

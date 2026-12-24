@@ -31,6 +31,14 @@ const h = vi.hoisted(() => ({
   jeton: vi.fn(),
 }));
 
+// Adresse publique réelle : la garde du lien de signature est alors active, comme en production.
+vi.mock("@/lib/site-url", () => ({ SITE_URL: "https://axion-ia.com" }));
+// Ouverture du code scellé : sans clé ici. Le masque (`masquerCode`) reste le vrai.
+vi.mock("@/server/email/code-en-file", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/email/code-en-file")>()),
+  payloadPourRendu: (_t: string, p: Record<string, unknown>) => p,
+  codeDuPayload: () => null,
+}));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u-1", role: h.role.v } }) }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
@@ -219,7 +227,7 @@ describe("apercuEmailEnAttenteAction", () => {
   });
 
   it("code à six chiffres : masqué dans l'objet, le HTML et le texte", async () => {
-    h.findUnique.mockResolvedValue(ligne({ template: NE_LIT_PAS }));
+    h.findUnique.mockResolvedValue(ligne({ template: "devis-code-signature", payload: {} }));
     h.render.mockResolvedValue({
       subject: "Votre code 482913",
       html: "<p>Code : 482913</p>",
@@ -228,6 +236,44 @@ describe("apercuEmailEnAttenteAction", () => {
     const r = await apercuOutboxAction({ id: ID });
     if (!("data" in r)) throw new Error("aperçu attendu");
     expect(JSON.stringify(r.data)).not.toContain("482913");
+  });
+
+  it("six chiffres hors gabarit à code (référence, montant) : laissés tels quels", async () => {
+    h.findUnique.mockResolvedValue(ligne({ template: NE_LIT_PAS }));
+    h.render.mockResolvedValue({
+      subject: "Dossier 482913",
+      html: "<p>Référence 482913</p>",
+      text: "Référence 482913",
+    });
+    const r = await apercuOutboxAction({ id: ID });
+    if (!("data" in r)) throw new Error("aperçu attendu");
+    expect(r.data.objet).toBe("Dossier 482913");
+    expect(r.data.texte).toContain("482913");
+    expect(r.data.html).toContain("482913");
+  });
+
+  it.each(["devis-envoi", "relance-devis-client"])(
+    "%s : lien de signature que le worker refuserait, erreur claire et aucun rendu",
+    async (template) => {
+      h.findUnique.mockResolvedValue(
+        ligne({
+          template,
+          payload: { signatureUrl: "https://ailleurs.test/fr/portail/signer/a.b" },
+        }),
+      );
+      const r = await apercuOutboxAction({ id: ID });
+      expect(r).toEqual({ error: expect.stringContaining("ne partirait pas") });
+      expect(h.render).not.toHaveBeenCalled();
+    },
+  );
+
+  it("le rôle de la session commande le lien des pièces jointes", async () => {
+    h.findUnique.mockResolvedValue(ligne({ template: NE_LIT_PAS }));
+    for (const role of ["editor", "admin"]) {
+      h.garde.mockResolvedValue({ userId: "u-1", role });
+      await apercuOutboxAction({ id: ID });
+      expect(h.pieces).toHaveBeenLastCalledWith(expect.anything(), expect.any(String), role);
+    }
   });
 
   it("annexe écartée : le rendu ne la promet pas (champ `ecartee`, pas le texte de la remarque)", async () => {
@@ -276,6 +322,7 @@ describe("apercuEmailEnAttenteAction", () => {
     ["relance-devis-client", "aperçu d'un e-mail de devis"],
     ["devis-commande-confirmation", "aperçu d'un e-mail de devis"],
     ["visio-email-suivi", "aperçu d'un e-mail de suivi de rendez-vous"],
+    ["piece-exemplaire-signe", "aperçu d'un e-mail de remise d'un exemplaire signé"],
   ])("%s : refusé sans rendu ni écriture hors accès aux échanges", async (template, refus) => {
     h.findUnique.mockResolvedValue(ligne({ template }));
     for (const role of ["editor", "secretaire", "responsable_qualite", "reader"]) {
@@ -288,7 +335,7 @@ describe("apercuEmailEnAttenteAction", () => {
     expect(h.updateMany).not.toHaveBeenCalled();
   });
 
-  it.each(["devis-commande-confirmation", "visio-email-suivi"])(
+  it.each(["devis-commande-confirmation", "visio-email-suivi", "piece-exemplaire-signe"])(
     "%s : rendu pour super_admin et admin",
     async (template) => {
       h.findUnique.mockResolvedValue(ligne({ template }));
