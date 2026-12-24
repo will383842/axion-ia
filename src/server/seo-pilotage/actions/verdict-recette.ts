@@ -21,7 +21,12 @@ import { normaliserChemin } from "../donnees/chemins";
 import { MISES_A_JOUR_GOOGLE, type MiseAJourGoogle } from "../donnees/mises-a-jour-google";
 import { typePageDepuisChemin, type TypePage } from "../donnees/types-page";
 import { ajouterJours, enJour } from "../ingestion/dates";
-import { JOURS_ATTENTE_REEXPLORATION, NON_REEXPLOREE, TYPES_MESURES } from "./types-mesures";
+import {
+  JOURS_ATTENTE_REEXPLORATION,
+  NON_REEXPLOREE,
+  TYPE_PAGE_CORRIGEE,
+  TYPES_HORS_REGISTRE_RECETTES,
+} from "./types-mesures";
 
 export const PREFIXE_ORIGINE_RECETTE = "recette:";
 export const SANS_RECETTE = "sans_recette";
@@ -360,17 +365,31 @@ export async function lireVerdictsParRecette(
   maintenant: Date,
 ): Promise<VerdictRecette[]> {
   const depuis = new Date(maintenant.getTime() - HISTORIQUE_JOURS * MS_JOUR);
-  const modifications = await prisma.seoModification.findMany({
-    where: {
-      cibleType: { in: [...TYPES_MESURES] },
-      etat: { in: ["appliquee", "mesuree", "annulee"] },
-      appliqueeLe: { not: null, gte: depuis },
-      url: { not: null },
-    },
-    orderBy: { appliqueeLe: "desc" },
-    take: MODIFICATIONS_MAX,
-    select: { url: true, origine: true, appliqueeLe: true, annuleeLe: true, mesureApres: true },
-  });
+  const lire = (cibleType: string | { in: string[] }) =>
+    prisma.seoModification.findMany({
+      where: {
+        cibleType,
+        etat: { in: ["appliquee", "mesuree", "annulee"] },
+        appliqueeLe: { not: null, gte: depuis },
+        url: { not: null },
+      },
+      orderBy: { appliqueeLe: "desc" },
+      take: MODIFICATIONS_MAX,
+      select: {
+        id: true,
+        url: true,
+        origine: true,
+        appliqueeLe: true,
+        annuleeLe: true,
+        mesureApres: true,
+      },
+    });
+  // Lues à part : les lignes du registre des recettes n'évincent aucun autre type.
+  const historiques = await lire({ in: [...TYPES_HORS_REGISTRE_RECETTES] });
+  const corrigees = await lire(TYPE_PAGE_CORRIGEE);
+  const modifications = [
+    ...new Map([...historiques, ...corrigees].map((m) => [m.id ?? m, m])).values(),
+  ];
   const chemins = [
     ...new Set(
       modifications

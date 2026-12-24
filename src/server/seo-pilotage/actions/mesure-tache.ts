@@ -36,6 +36,8 @@ import {
   estAnnulable,
   JOURS_ATTENTE_REEXPLORATION,
   NON_REEXPLOREE,
+  TYPE_PAGE_CORRIGEE,
+  TYPES_HORS_REGISTRE_RECETTES,
   TYPES_MESURES,
 } from "./types-mesures";
 import {
@@ -231,24 +233,29 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   const retourAuto = retourAutoDepuisValeur(config?.value);
 
   const plusTot = new Date(maintenant.getTime() - HISTORIQUE_JOURS * 24 * 3600 * 1000);
-  const mods = await prisma.seoModification.findMany({
-    where: {
-      cibleType: { in: [...TYPES_MESURES] },
-      etat: { in: ["appliquee", "mesuree"] },
-      appliqueeLe: { not: null, gte: plusTot },
-    },
-    orderBy: { appliqueeLe: "asc" },
-    take: MODIFICATIONS_MAX * 4,
-    select: {
-      id: true,
-      cibleType: true,
-      champ: true,
-      url: true,
-      appliqueeLe: true,
-      mesureAvant: true,
-      mesureApres: true,
-    },
-  });
+  const lireMods = (cibleType: string | { in: string[] }) =>
+    prisma.seoModification.findMany({
+      where: {
+        cibleType,
+        etat: { in: ["appliquee", "mesuree"] },
+        appliqueeLe: { not: null, gte: plusTot },
+      },
+      orderBy: { appliqueeLe: "asc" },
+      take: MODIFICATIONS_MAX * 4,
+      select: {
+        id: true,
+        cibleType: true,
+        champ: true,
+        url: true,
+        appliqueeLe: true,
+        mesureAvant: true,
+        mesureApres: true,
+      },
+    });
+  // Les lignes du registre des recettes passent APRÈS : elles ne retardent aucun autre type.
+  const historiques = await lireMods({ in: [...TYPES_HORS_REGISTRE_RECETTES] });
+  const corrigees = await lireMods(TYPE_PAGE_CORRIGEE);
+  const mods = [...new Map([...historiques, ...corrigees].map((m) => [m.id, m])).values()];
 
   // Pages modifiées récemment (toutes causes) : jamais des témoins.
   const recentes = await prisma.seoModification.findMany({

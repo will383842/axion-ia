@@ -5,6 +5,9 @@
  * Les autres types vivent dans le code (ou sont rendus depuis lui) : ils sont mesurés, puis une
  * perte confirmée est marquée « à revenir » et signalée. Jamais d'annulation.
  */
+/** Page corrigée par une recette (registre des recettes) : mesurée, jamais annulée. */
+export const TYPE_PAGE_CORRIGEE = "page_corrigee";
+
 export const TYPES_MESURES = [
   "article",
   "page_statique",
@@ -13,8 +16,17 @@ export const TYPES_MESURES = [
   "glossaire",
   "ville",
   "offre_emploi",
+  TYPE_PAGE_CORRIGEE,
 ] as const;
 export type TypeMesure = (typeof TYPES_MESURES)[number];
+
+/**
+ * Les types d'avant le registre des recettes. Ils sont lus À PART de `page_corrigee` : les lignes du
+ * registre ne prennent jamais leur place dans une lecture bornée.
+ */
+export const TYPES_HORS_REGISTRE_RECETTES: ReadonlyArray<string> = TYPES_MESURES.filter(
+  (t) => t !== TYPE_PAGE_CORRIGEE,
+);
 
 export const TYPES_ANNULABLES: ReadonlyArray<string> = ["article"];
 
