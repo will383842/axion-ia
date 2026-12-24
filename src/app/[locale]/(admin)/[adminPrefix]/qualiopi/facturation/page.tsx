@@ -437,13 +437,15 @@ export default async function FacturationHubPage({
       f.avoirDeId === null &&
       estFactureOuverte(f.statut) &&
       !factureEteinteParAvoir(f);
+    // Le statut stocké reste « en_retard » ; l'affichage ne le réclame plus.
+    const annuleeParAvoir = f.statut === "en_retard" && factureEteinteParAvoir(f);
     return {
       id: f.id,
       detailHref: `${base}/${f.id}`,
       numero: f.numero,
       estAvoir: f.avoirDeId !== null,
-      statut: f.statut,
-      statutLibelle: STATUT_LABELS[f.statut],
+      statut: annuleeParAvoir ? "annulee" : f.statut,
+      statutLibelle: annuleeParAvoir ? "Annulée par avoir" : STATUT_LABELS[f.statut],
       activite: f.activite !== null ? ACTIVITE_LABELS[f.activite] : null,
       client: f.destinataireNom,
       chorusPro: f.client?.estPublic === true,

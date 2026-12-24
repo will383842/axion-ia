@@ -71,7 +71,7 @@ import FacturationHubPage from "../page";
 
 afterEach(cleanup);
 
-const facture = (id: string, avoirTtcCents: number | null) => ({
+const facture = (id: string, avoirTtcCents: number | null, avoirHtCents = -100_000) => ({
   id,
   numero: `AXI-FAC-${id}`,
   statut: "en_retard",
@@ -91,8 +91,17 @@ const facture = (id: string, avoirTtcCents: number | null) => ({
   avoirs:
     avoirTtcCents === null
       ? []
-      : [{ montantHtCents: -100_000, montantTvaCents: -20_000, montantTtcCents: avoirTtcCents }],
+      : [
+          {
+            montantHtCents: avoirHtCents,
+            montantTvaCents: avoirHtCents / 5,
+            montantTtcCents: avoirTtcCents,
+          },
+        ],
 });
+
+const cartes = () =>
+  [...document.querySelectorAll("li[data-statut]")].map((li) => li.getAttribute("data-statut"));
 
 const afficher = async (searchParams: Record<string, string>) => {
   const { container } = render(
@@ -117,6 +126,21 @@ describe("facturation — factures éteintes par avoir", () => {
     const page = await afficher({});
     expect(page).toContain("En retard (1)");
     expect(page).toContain("AXI-FAC-CENTIME");
+  });
+
+  it("la liste complète dit « Annulée par avoir », jamais « En retard », d'une facture éteinte", async () => {
+    etat.factures = [facture("ANNULEE", -120_000), facture("CENTIME", -119_999)];
+    const page = await afficher({});
+    expect(page.match(/Annulée par avoir/g)).toHaveLength(2);
+    expect(cartes()).toEqual(["annulee", "annulee"]);
+  });
+
+  it("une facture partiellement créditée reste « En retard »", async () => {
+    etat.factures = [facture("PARTIELLE", -60_000, -50_000)];
+    const page = await afficher({});
+    expect(page).not.toContain("Annulée par avoir");
+    expect(page).toContain("En retard (1)");
+    expect(cartes()).toEqual(["en_retard"]);
   });
 
   it("la liste filtrée « En retard » dit la même chose que le compteur", async () => {

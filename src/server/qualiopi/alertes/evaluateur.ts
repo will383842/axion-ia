@@ -2295,14 +2295,9 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
       numero: true,
       echeanceAt: true,
       statut: true,
-      montantHtCents: true,
-      montantTvaCents: true,
-      montantTtcCents: true,
+      ...SELECT_MONTANTS,
       payments: { where: { status: "succeeded" }, select: { amountCents: true } },
-      avoirs: {
-        where: { statut: { not: "annulee" } },
-        select: { montantHtCents: true, montantTvaCents: true, montantTtcCents: true },
-      },
+      avoirs: SELECT_AVOIRS_ACTIFS,
     },
   });
 
@@ -2311,10 +2306,9 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
     // Garde applicative doublant le `where` : le filtre SQL est l'autorité, mais
     // la règle ne doit jamais dépendre de lui seul pour rester juste.
     if (f.echeanceAt > j60) continue;
-    // Reste à payer = TTC − paiements − avoirs. Une facture éteinte par avoir n'alerte pas.
-    const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
-    const resteCents = f.avoirs.reduce((acc, a) => acc + ttcCents(a), ttcCents(f)) - encaisse;
-    if (resteCents <= 0 || factureEteinteParAvoir(f)) continue;
+    // Une facture éteinte par avoir ou soldée n'alerte pas.
+    const resteCents = resteReclamableCents(f);
+    if (resteCents <= 0) continue;
     const reste = (resteCents / 100).toLocaleString("fr-FR", {
       style: "currency",
       currency: "EUR",
@@ -2330,6 +2324,28 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
   }
 
   return alertes;
+}
+
+/** Montants lus avec une facture pour savoir ce qu'il reste à réclamer. */
+const SELECT_MONTANTS = {
+  montantHtCents: true,
+  montantTvaCents: true,
+  montantTtcCents: true,
+} as const;
+const SELECT_AVOIRS_ACTIFS = {
+  where: { statut: { not: "annulee" } },
+  select: SELECT_MONTANTS,
+} as const;
+
+/** Reste à payer = TTC − paiements − avoirs ; 0 pour une facture éteinte par avoir. */
+function resteReclamableCents(
+  f: Parameters<typeof factureEteinteParAvoir>[0] & {
+    payments: ReadonlyArray<{ amountCents: number }>;
+  },
+): number {
+  if (factureEteinteParAvoir(f)) return 0;
+  const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
+  return f.avoirs.reduce((acc, a) => acc + ttcCents(a), ttcCents(f)) - encaisse;
 }
 
 /**
@@ -2362,7 +2378,15 @@ async function regleFactureSansEcheance(): Promise<AlerteCandidate[]> {
       // rien. L'y attendre produirait une alerte permanente et insoluble.
       avoirDeId: null,
     },
-    select: { id: true, numero: true, emiseAt: true, echeanceAt: true },
+    select: {
+      id: true,
+      numero: true,
+      emiseAt: true,
+      echeanceAt: true,
+      ...SELECT_MONTANTS,
+      payments: { where: { status: "succeeded" }, select: { amountCents: true } },
+      avoirs: SELECT_AVOIRS_ACTIFS,
+    },
   });
 
   return (
@@ -2370,6 +2394,8 @@ async function regleFactureSansEcheance(): Promise<AlerteCandidate[]> {
       // Garde applicative doublant le `where` : le filtre SQL est l'autorité, mais
       // une règle qui n'en dépend QUE de lui n'est vérifiable par aucun test.
       .filter((f) => f.echeanceAt === null)
+      // Éteinte par avoir ou soldée : plus rien à réclamer, donc rien à dater.
+      .filter((f) => resteReclamableCents(f) > 0)
       .map((f) => ({
         code: "facture_sans_echeance",
         niveau: "important" as AlerteNiveau,
@@ -2420,7 +2446,12 @@ async function regleRelanceSansEffet(now: Date): Promise<AlerteCandidate[]> {
         select: {
           id: true,
           numero: true,
-          payments: { where: { status: "succeeded" }, select: { paidAt: true } },
+          ...SELECT_MONTANTS,
+          payments: {
+            where: { status: "succeeded" },
+            select: { paidAt: true, amountCents: true },
+          },
+          avoirs: SELECT_AVOIRS_ACTIFS,
         },
       },
     },
@@ -2436,6 +2467,8 @@ async function regleRelanceSansEffet(now: Date): Promise<AlerteCandidate[]> {
     // Une seule alerte par facture — `orderBy traiteeAt desc` garantit qu'on
     // retient la relance la PLUS RÉCENTE, celle dont l'absence d'effet compte.
     if (vues.has(f.id)) continue;
+    // Éteinte par avoir ou soldée : la relance n'a plus rien à obtenir.
+    if (resteReclamableCents(f) <= 0) continue;
 
     const encaissementDepuis = f.payments.some(
       (p) => p.paidAt !== null && p.paidAt >= (r.traiteeAt as Date),

@@ -1299,6 +1299,11 @@ describe("evaluerAlertes — facture émise sans échéance", () => {
     mp.factureFormation.findMany.mockResolvedValue([
       {
         id: "fac-sans-echeance",
+        montantHtCents: 100_000,
+        montantTvaCents: 20_000,
+        montantTtcCents: 120_000,
+        avoirs: [],
+        payments: [],
         numero: "AXI-FACT-2026-001",
         statut: "emise",
         emiseAt: new Date("2026-08-01T09:00:00Z"),
@@ -1321,6 +1326,11 @@ describe("evaluerAlertes — facture émise sans échéance", () => {
     mp.factureFormation.findMany.mockResolvedValue([
       {
         id: "fac-ok",
+        montantHtCents: 100_000,
+        montantTvaCents: 20_000,
+        montantTtcCents: 120_000,
+        avoirs: [],
+        payments: [],
         numero: "AXI-FACT-2026-002",
         statut: "en_retard",
         emiseAt: new Date("2026-06-01T09:00:00Z"),
@@ -1356,7 +1366,15 @@ describe("evaluerAlertes — relance envoyée sans effet", () => {
         palier: "j30",
         traiteeAt: ilYA(20),
         factureFormationId: "fac-010",
-        factureFormation: { id: "fac-010", numero: "AXI-FACT-2026-010", payments: [] },
+        factureFormation: {
+          id: "fac-010",
+          numero: "AXI-FACT-2026-010",
+          montantHtCents: 100_000,
+          montantTvaCents: 20_000,
+          montantTtcCents: 120_000,
+          avoirs: [],
+          payments: [],
+        },
       },
     ]);
 
@@ -1380,6 +1398,10 @@ describe("evaluerAlertes — relance envoyée sans effet", () => {
         factureFormation: {
           id: "fac-011",
           numero: "AXI-FACT-2026-011",
+          montantHtCents: 100_000,
+          montantTvaCents: 20_000,
+          montantTtcCents: 120_000,
+          avoirs: [],
           payments: [{ paidAt: ilYA(5) }],
         },
       },
@@ -1398,6 +1420,10 @@ describe("evaluerAlertes — relance envoyée sans effet", () => {
         factureFormation: {
           id: "fac-012",
           numero: "AXI-FACT-2026-012",
+          montantHtCents: 100_000,
+          montantTvaCents: 20_000,
+          montantTtcCents: 120_000,
+          avoirs: [],
           payments: [{ paidAt: ilYA(40) }],
         },
       },
@@ -1413,13 +1439,29 @@ describe("evaluerAlertes — relance envoyée sans effet", () => {
         palier: "j30",
         traiteeAt: ilYA(18),
         factureFormationId: "fac-013",
-        factureFormation: { id: "fac-013", numero: "AXI-FACT-2026-013", payments: [] },
+        factureFormation: {
+          id: "fac-013",
+          numero: "AXI-FACT-2026-013",
+          montantHtCents: 100_000,
+          montantTvaCents: 20_000,
+          montantTtcCents: 120_000,
+          avoirs: [],
+          payments: [],
+        },
       },
       {
         palier: "j15",
         traiteeAt: ilYA(40),
         factureFormationId: "fac-013",
-        factureFormation: { id: "fac-013", numero: "AXI-FACT-2026-013", payments: [] },
+        factureFormation: {
+          id: "fac-013",
+          numero: "AXI-FACT-2026-013",
+          montantHtCents: 100_000,
+          montantTvaCents: 20_000,
+          montantTtcCents: 120_000,
+          avoirs: [],
+          payments: [],
+        },
       },
     ]);
 
@@ -1436,7 +1478,15 @@ describe("evaluerAlertes — relance envoyée sans effet", () => {
         palier: "j1",
         traiteeAt: ilYA(3),
         factureFormationId: "fac-014",
-        factureFormation: { id: "fac-014", numero: "AXI-FACT-2026-014", payments: [] },
+        factureFormation: {
+          id: "fac-014",
+          numero: "AXI-FACT-2026-014",
+          montantHtCents: 100_000,
+          montantTvaCents: 20_000,
+          montantTtcCents: 120_000,
+          avoirs: [],
+          payments: [],
+        },
       },
     ]);
 
@@ -5442,5 +5492,74 @@ describe("la fabrique de mocks couvre TOUS les modeles lus par l'evaluateur", ()
         "Les ajouter aux TROIS endroits tenus a la main : la fabrique " +
         "`vi.mock`, le cast `mp`, et `setupEmptyMocks()`.",
     ).toEqual([]);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Factures éteintes ou soldées par avoir : sans échéance et relance sans effet
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe("evaluerAlertes — factures éteintes par avoir : ni relance, ni échéance", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setupEmptyMocks();
+  });
+
+  const montants = (ht: number) => ({
+    montantHtCents: ht,
+    montantTvaCents: ht / 5,
+    montantTtcCents: ht + ht / 5,
+  });
+  const cas = [
+    { nom: "éteinte par un avoir total", avoirs: [montants(-100_000)], paye: 0, alerte: false },
+    {
+      nom: "HT annulé, 1 centime de TTC laissé par l'arrondi",
+      avoirs: [{ montantHtCents: -100_000, montantTvaCents: -19_999, montantTtcCents: -119_999 }],
+      paye: 0,
+      alerte: false,
+    },
+    {
+      nom: "reste nul (avoir partiel + encaissement)",
+      avoirs: [montants(-50_000)],
+      paye: 60_000,
+      alerte: false,
+    },
+    {
+      nom: "partiellement créditée, reste positif",
+      avoirs: [montants(-50_000)],
+      paye: 0,
+      alerte: true,
+    },
+    { nom: "geste commercial sans avoir", avoirs: [], paye: 0, alerte: true },
+  ];
+  const facture = (c: (typeof cas)[number]) => ({
+    id: "fac-av",
+    numero: "AXI-FACT-2026-090",
+    statut: "emise",
+    emiseAt: null,
+    echeanceAt: null,
+    ...montants(100_000),
+    avoirs: c.avoirs,
+    // Encaissement antérieur à la relance : il ne compte pas comme une réponse.
+    payments: c.paye > 0 ? [{ amountCents: c.paye, paidAt: new Date("2020-01-01") }] : [],
+  });
+
+  it.each(cas)("sans échéance — $nom", async (c) => {
+    mp.factureFormation.findMany.mockResolvedValue([facture(c)]);
+    const alertes = await evaluerAlertes();
+    expect(alertes.some((a) => a.code === "facture_sans_echeance")).toBe(c.alerte);
+  });
+
+  it.each(cas)("relance sans effet — $nom", async (c) => {
+    mp.relanceProposee.findMany.mockResolvedValue([
+      {
+        palier: "j30",
+        traiteeAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+        factureFormationId: "fac-av",
+        factureFormation: facture(c),
+      },
+    ]);
+    const alertes = await evaluerAlertes();
+    expect(alertes.some((a) => a.code === "relance_sans_effet")).toBe(c.alerte);
   });
 });

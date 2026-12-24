@@ -453,6 +453,37 @@ describe("lecture du dossier : fiche complète", () => {
     }
   });
 
+  it.each([
+    ["éteinte par avoir", -100_000, "bonne"],
+    ["partiellement créditée", -50_000, "a_surveiller"],
+  ])(
+    "facture échue %s : le niveau de santé suit, aucun montant transmis",
+    async (_nom, ht, sante) => {
+      const piece = (h: number) => ({
+        montantHtCents: h,
+        montantTvaCents: h / 5,
+        montantTtcCents: h + h / 5,
+      });
+      p.factureFormation.findMany.mockImplementation(
+        async (a: { select?: { echeanceAt?: boolean } }) =>
+          a.select?.echeanceAt
+            ? [
+                {
+                  statut: "en_retard",
+                  avoirDeId: null,
+                  echeanceAt: new Date("2026-09-01T00:00:00Z"),
+                  ...piece(100_000),
+                  avoirs: [{ statut: "emise", ...piece(ht) }],
+                },
+              ]
+            : [],
+      );
+      const d = await dossier();
+      expect(d.sante === "bonne" ? "bonne" : "a_surveiller").toBe(sante);
+      expect(JSON.stringify(d)).not.toMatch(/120000|100000|montantT|montantH|avoir/);
+    },
+  );
+
   it("une tâche en retard met le compte à surveiller", async () => {
     p.clientTache.count.mockResolvedValue(2);
     const d = await dossier();
