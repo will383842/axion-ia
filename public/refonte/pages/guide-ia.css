@@ -59,7 +59,7 @@
 .p27 ul,.p27 ol{padding:0;list-style:none}
 .p27 .h1{font:800 clamp(3rem,.6rem + 14.5vw,6.5rem)/.96 var(--font-sans);letter-spacing:-.055em;text-wrap:balance;margin:0}
 @media(min-width:900px){.p27 .h1{font-size:min(8.4vw,7.25rem)}}
-.p27 .h2{overflow-wrap:anywhere;font:800 var(--fs-h2)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
+.p27 .h2{overflow-wrap:anywhere;font:800 clamp(1.85rem,1rem + 4vw,4.5rem)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
 .p27 .h2.large{max-width:20ch}
 .p27 .acc{font-family:"Fraunces","Fraunces Fallback",Georgia,serif;font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em;position:relative;top:.02em;color:var(--color-terracotta)}
 .p27 .mocha .acc,.p27 .encre .acc{color:var(--color-pep-safran)}
@@ -257,7 +257,7 @@
 .p27 .g-hero .g-couv img{width:100%}
 .p27 .g-hero .g-couv .g-badge{display:none}
 .p27 .g-hero .g-f{grid-column:1/-1}.p27 .g-hero .k-fil{margin-bottom:0}.p27 .g-hero .g-sous{margin-top:2px}
-.p27 .g-hero .k-h1{font-size:2.125rem;max-width:none}
+.p27 .g-hero .k-h1{font-size:1.75rem;max-width:none}
 .p27 .g-sous{font-size:1rem;margin-top:6px}
 .p27 .g-form{margin-top:var(--s-3)}
 .p27 .g-prev{display:flex;grid-template-columns:none;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:4px 16px 16px;scroll-padding-inline:16px;scrollbar-width:none}
@@ -549,7 +549,7 @@
     width: 72px;
   }
   .p27 .k-pg .g-hero h1.k-h1 {
-    font-size: clamp(2.125rem, 1.25rem + 3vw, 2.75rem);
+    font-size: clamp(2rem, 1rem + 4.2vw, 2.75rem);
     line-height: 1.05;
   }
   .p27 .g-hero .g-form {

@@ -67,7 +67,7 @@
 .p27 .sc-pg figure{margin:0}
 .p27 .sc-pg ul,
 .p27 .sc-pg ol{padding:0;list-style:none}
-.p27 .sc-pg .h2{overflow-wrap:anywhere;font:800 var(--fs-h2)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
+.p27 .sc-pg .h2{overflow-wrap:anywhere;font:800 clamp(1.85rem,1rem + 4vw,4.5rem)/1.04 var(--font-sans);letter-spacing:-.04em;max-width:16ch;text-wrap:balance}
 .p27 .sc-pg .h2.large{max-width:20ch}
 .p27 .sc-pg .acc{font-family:"Fraunces Italique 2027",var(--font-serif);font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em;position:relative;top:.02em;color:var(--color-terracotta)}
 .p27 .sc-pg .mocha .acc,

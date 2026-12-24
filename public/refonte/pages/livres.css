@@ -321,12 +321,6 @@
   line-height: 1;
   letter-spacing: -0.04em;
 }
-/* Téléphone : le titre d'un livre reste sous le h2 (29,6 px). */
-@media (max-width: 767px) {
-  .p27 .lvh-carte-h {
-    font-size: 1.75rem;
-  }
-}
 .p27 .lvh-carte-s {
   font-family: var(--font-serif);
   font-style: italic;

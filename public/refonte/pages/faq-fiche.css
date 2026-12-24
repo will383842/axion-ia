@@ -26,10 +26,6 @@
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
-/* h2 à l'échelle du socle : `faq.css` monte à 72 px, au-dessus du h1 de la fiche. */
-.p27 .p27-h--2 {
-  font-size: var(--fs-h2);
-}
 .p27 .ff-v {
   position: relative;
   padding-top: 18px;
