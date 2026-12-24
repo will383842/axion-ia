@@ -9,6 +9,7 @@ const h = vi.hoisted(() => {
     reservations: [] as Ligne[],
     etablissements: [] as Ligne[],
     forcees: [] as Ligne[],
+    dementis: [] as Ligne[],
     attentes: [] as Ligne[],
     photos: [] as Ligne[],
     outbox: [] as Ligne[],
@@ -22,16 +23,28 @@ const h = vi.hoisted(() => {
     if ("not" in f) return (valeur ?? null) !== f["not"];
     if ("in" in f) return (f["in"] as unknown[]).includes(valeur);
     if ("gte" in f) return valeur != null && (valeur as Date) >= (f["gte"] as Date);
+    if ("lt" in f) return valeur != null && (valeur as Date) < (f["lt"] as Date);
     if ("gt" in f) return valeur != null && (valeur as string) > (f["gt"] as string);
     return correspond((valeur ?? {}) as Ligne, f);
   }
   function correspond(l: Ligne, where: Ligne): boolean {
     return Object.entries(where).every(([k, f]) =>
-      k === "OR" ? (f as Ligne[]).some((w) => correspond(l, w)) : vrai(l[k] ?? null, f),
+      k === "OR"
+        ? (f as Ligne[]).some((w) => correspond(l, w))
+        : k === "NOT"
+          ? !correspond(l, f as Ligne)
+          : vrai(l[k] ?? null, f),
     );
   }
   const table = (
-    nom: "presentations" | "reservations" | "etablissements" | "forcees" | "attentes" | "photos",
+    nom:
+      | "presentations"
+      | "reservations"
+      | "etablissements"
+      | "forcees"
+      | "dementis"
+      | "attentes"
+      | "photos",
   ) => ({
     findMany: vi.fn(async (a: { where?: Ligne }) => {
       etat.lectures += 1;
@@ -48,8 +61,14 @@ const h = vi.hoisted(() => {
       apporteurAffectationForcee: table("forcees"),
       declarationEnAttente: table("attentes"),
       crmReseauSynchro: table("photos"),
+      crmReseauDementi: table("dementis"),
       propositionRendezVousPresentation: { findMany: vi.fn(async () => []) },
       crmSyncOutbox: {
+        deleteMany: vi.fn(async (a: { where: Ligne }) => {
+          const avant = etat.outbox.length;
+          etat.outbox = etat.outbox.filter((l) => !correspond(l, a.where));
+          return { count: avant - etat.outbox.length };
+        }),
         count: vi.fn(async (a: { where: Ligne }) => {
           etat.lectures += 1;
           return etat.outbox.filter((l) => correspond(l, a.where)).length;
@@ -95,6 +114,7 @@ vi.mock("../reseau-apporteur", () => ({
   lireBorne: vi.fn(),
 }));
 
+import { purgerOutboxCrm } from "@/server/newsletter/retention";
 import { emitOutboxRow } from "../emit";
 import { eventIdDeterministe } from "../event-id";
 import {
@@ -130,13 +150,10 @@ describe("etatsDe", () => {
     ]);
   });
 
-  it("déjà connue et hors champ : rien ; démentie : la déclaration seule", () => {
+  it("déjà connue et hors champ : rien ; démentie : aucune étape déduite de la ligne", () => {
     expect(etapes({ statut: "deja_connue" })).toEqual([]);
     expect(etapes({ statut: "hors_champ" })).toEqual([]);
-    expect(etapes({ statut: "dementie", confirmeeAt: MAINTENANT })).toEqual([
-      "declaree",
-      "reservee",
-    ]);
+    expect(etapes({ statut: "dementie", confirmeeAt: MAINTENANT })).toEqual([]);
   });
 
   it("validée : confirmeeAt, ou valideeAt en cas de rattrapage", () => {
@@ -236,6 +253,7 @@ beforeEach(() => {
     reservations: [],
     etablissements: [],
     forcees: [],
+    dementis: [],
     attentes: [],
     photos: [{ apporteurId: APPORTEUR, acquitteLe: RECUE, refuseLe: null }],
     outbox: [],
@@ -363,6 +381,167 @@ describe("balayerHistoriqueReseau", () => {
     await balayerHistoriqueReseau(MAINTENANT);
     expect(h.etat.outbox).toHaveLength(3);
     expect(h.etat.outbox[2]!["eventId"]).toBe(eventIdHistorique(ID, "echue-reservation"));
+  });
+
+  describe("purge de la file", () => {
+    const envoyees = () => {
+      for (const o of h.etat.outbox)
+        Object.assign(o, { status: "sent", sentAt: d("2027-02-01T10:00:00Z") });
+    };
+
+    it("début envoyé il y a plus de 30 jours, apporteur résilié : la fin part", async () => {
+      const ligne = presentation();
+      await balayerHistoriqueReseau(MAINTENANT);
+      envoyees();
+      await purgerOutboxCrm(MAINTENANT, 30);
+      ligne.statut = "terminee";
+      ligne.apporteur.statut = "resilie";
+      h.etat.reservations.push({
+        presentationId: ID,
+        reserveeJusquAt: TERME,
+        echueAt: null,
+        valideeAt: null,
+        rendezVousPrisAt: null,
+      });
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(1);
+      expect(h.etat.outbox.at(-1)!["eventId"]).toBe(eventIdHistorique(ID, "echue-reservation"));
+    });
+
+    it("une étape déjà envoyée n'est pas remise en file", async () => {
+      presentation();
+      await balayerHistoriqueReseau(MAINTENANT);
+      envoyees();
+      await purgerOutboxCrm(MAINTENANT, 30);
+      expect((await balayerHistoriqueReseau(MAINTENANT)).ecrites).toBe(0);
+    });
+  });
+
+  describe("présentation démentie", () => {
+    const CONFIRME = d("2027-02-05T15:00:00+01:00");
+    const FIN = eventIdDeterministe(
+      `reseau-historique:${"00000000-0000-4000-8000-000000000001"}:echue-dementi`,
+    );
+    const fin = () => h.etat.outbox.find((o) => o["eventId"] === FIN);
+    const contenu = () => (fin()!["payload"] as { payload: Record<string, unknown> }).payload;
+    const dementi = (confirmeLe: Date | null) =>
+      h.etat.dementis.push({ presentationId: ID, confirmeLe });
+
+    async function commencee() {
+      const ligne = presentation();
+      await balayerHistoriqueReseau(MAINTENANT);
+      ligne.statut = "dementie";
+      return ligne;
+    }
+
+    it("sans début en file : rien du tout", async () => {
+      presentation({ statut: "dementie" });
+      dementi(CONFIRME);
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox).toEqual([]);
+    });
+
+    it("début en file : une seule fin « echue », datée du démenti confirmé", async () => {
+      await commencee();
+      dementi(CONFIRME);
+      await balayerHistoriqueReseau(MAINTENANT);
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox).toHaveLength(3);
+      expect(contenu()).toMatchObject({ etat: "echue", le: CONFIRME.toISOString() });
+    });
+
+    it.each([
+      ["sans ligne de démenti", undefined],
+      ["non confirmé", null],
+      ["confirmé à venir", d("2027-06-01T10:00:00Z")],
+    ])("%s : datée du passage, puis figée", async (_n, confirmeLe) => {
+      await commencee();
+      if (confirmeLe !== undefined) dementi(confirmeLe);
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(contenu()["le"]).toBe(MAINTENANT.toISOString());
+      await balayerHistoriqueReseau(d("2027-05-02T08:00:00Z"));
+      expect(contenu()["le"]).toBe(MAINTENANT.toISOString());
+    });
+
+    it("jamais avant la réception", async () => {
+      await commencee();
+      dementi(d("2027-01-01T10:00:00Z"));
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(contenu()["le"]).toBe(RECUE.toISOString());
+    });
+
+    it("aucune étape intermédiaire, et rien si une fin est déjà en file", async () => {
+      const ligne = presentation({
+        statut: "terminee",
+        confirmeeAt: d("2027-02-01T10:00:00+01:00"),
+        protegeeJusquAt: d("2027-04-01T10:00:00+02:00"),
+      });
+      await balayerHistoriqueReseau(MAINTENANT);
+      const avant = h.etat.outbox.length;
+      ligne.statut = "dementie";
+      h.etat.etablissements.push({
+        presentationId: ID,
+        siret: "10000000000017",
+        entreprise: true,
+        etendueAt: d("2027-02-15T10:00:00Z"),
+      });
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox).toHaveLength(avant);
+    });
+
+    it("résilié : la fin part si le début est envoyé, pas s'il attend", async () => {
+      const ligne = await commencee();
+      ligne.apporteur.statut = "resilie";
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(fin()).toBeUndefined();
+      for (const o of h.etat.outbox) o["status"] = "sent";
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(contenu()["etat"]).toBe("echue");
+    });
+  });
+
+  describe("réservation qui n'a jamais existé (entreprise occupée à la réception)", () => {
+    function occupee(extra: Record<string, unknown> = {}, r: Record<string, unknown> = {}) {
+      presentation({ statut: "terminee", contactEnvoyeAt: null, ...extra });
+      h.etat.presentations.push({
+        id: "00000000-0000-4000-8000-000000000000",
+        apporteurId: "autre",
+        siren: "100000000",
+        statut: "reservee",
+        recueAt: d("2027-01-02T10:00:00Z"),
+        apporteur: {},
+      });
+      h.etat.reservations.push({
+        presentationId: ID,
+        reserveeJusquAt: TERME,
+        echueAt: d("2027-03-11T06:00:00+01:00"),
+        valideeAt: null,
+        rendezVousPrisAt: null,
+        ...r,
+      });
+    }
+
+    it("terminée sans contact, confirmation ni validation : rien", async () => {
+      occupee();
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox).toEqual([]);
+    });
+
+    it.each([
+      ["contactée", { contactEnvoyeAt: RECUE }, {}],
+      ["confirmée", { confirmeeAt: d("2027-02-01T10:00:00Z") }, {}],
+      ["validée", {}, { valideeAt: d("2027-02-01T10:00:00Z") }],
+    ])("%s : l'historique reste", async (_n, extra, r) => {
+      occupee(extra, r);
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox.length).toBeGreaterThan(0);
+    });
+
+    it("forcée : l'historique reste", async () => {
+      occupee();
+      h.etat.forcees.push({ presentationId: ID });
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(h.etat.outbox.length).toBeGreaterThan(0);
+    });
   });
 
   it("20 lignes par passage, et plus rien au-delà de 40 en attente", async () => {

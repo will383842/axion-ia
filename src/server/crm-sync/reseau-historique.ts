@@ -7,6 +7,12 @@
  * réécrit, même si une date change ensuite sur la ligne. Le balayage de la file l'envoie ; le
  * drapeau et la mise à l'écart de l'apporteur sont relus juste avant (`emit.ts`).
  *
+ * Présentation démentie : aucune étape. Seule exception, si un début est déjà en file ou envoyé et
+ * qu'aucune fin n'y est : une fin `echue` (étape `echue-dementi`), qui ferme la période.
+ *
+ * Un état abandonné après le nombre maximal d'essais (`gave_up`) n'est pas recréé : il se rejoue
+ * depuis la console, et l'abandon est alerté.
+ *
  * Contenu fermé : SIREN, SIRET éventuel, état, date avec heure, référence d'apporteur. Ni nom, ni
  * coordonnée, ni besoin, ni note, ni montant.
  *
@@ -42,7 +48,10 @@ export type Etape =
   | "etendue"
   | "forcee"
   | "echue-reservation"
-  | "echue-protection";
+  | "echue-protection"
+  | "echue-dementi";
+
+const FINS: readonly Etape[] = ["echue-reservation", "echue-protection", "echue-dementi"];
 
 export interface EtatAtteint {
   /** Nom de l'étape : entre dans l'identifiant de l'événement. */
@@ -69,23 +78,37 @@ export interface PresentationHistorique {
   forcee: boolean;
 }
 
-/** Les états atteints, d'après la ligne. L'appelant écarte les dates à venir. */
+/**
+ * Le SIRET vaut pour ce qui est daté AVANT l'extension à toute l'entreprise : le contenu reste le
+ * même que l'événement parte avant ou après elle. L'extension elle-même n'en porte pas.
+ */
+function etatDate(
+  p: Pick<PresentationHistorique, "siren" | "etablissement">,
+  etape: Etape,
+  etat: EtatAtteint["etat"],
+  le: Date,
+): EtatAtteint {
+  const e = p.etablissement;
+  const vise =
+    !!e &&
+    etape !== "etendue" &&
+    /^\d{14}$/.test(e.siret) &&
+    e.siret.startsWith(p.siren) &&
+    (e.etendueAt ? le < e.etendueAt : !e.entreprise);
+  return { etape, etat, le, ...(vise ? { siret: e.siret } : {}) };
+}
+
+/**
+ * Les états atteints, d'après la ligne. L'appelant écarte les dates à venir. Une présentation
+ * démentie n'en a aucun : sa seule fin dépend de la file (`traiterPage`).
+ */
 export function etatsDe(p: PresentationHistorique): EtatAtteint[] {
-  if (p.statut === "deja_connue" || p.statut === "hors_champ") return [];
+  if (["deja_connue", "hors_champ", "dementie"].includes(p.statut)) return [];
   const e = p.etablissement;
   const r = p.reservation;
   const etats: EtatAtteint[] = [];
   const ajouter = (etape: Etape, etat: EtatAtteint["etat"], le: Date | null) => {
-    if (!le) return;
-    // Le SIRET vaut pour ce qui est daté AVANT l'extension à toute l'entreprise : le contenu reste
-    // le même que l'événement parte avant ou après elle. L'extension elle-même n'en porte pas.
-    const vise =
-      !!e &&
-      etape !== "etendue" &&
-      /^\d{14}$/.test(e.siret) &&
-      e.siret.startsWith(p.siren) &&
-      (e.etendueAt ? le < e.etendueAt : !e.entreprise);
-    etats.push({ etape, etat, le, ...(vise ? { siret: e.siret } : {}) });
+    if (le) etats.push(etatDate(p, etape, etat, le));
   };
 
   if (p.forcee) ajouter("forcee", "forcee", p.recueAt);
@@ -93,9 +116,6 @@ export function etatsDe(p: PresentationHistorique): EtatAtteint[] {
     ajouter("declaree", "declaree", p.recueAt);
     ajouter("reservee", "reservee", p.recueAt);
   }
-  // Démentie : rien de plus que la déclaration (le démenti part par son propre canal).
-  if (p.statut === "dementie") return etats;
-
   if (!p.forcee && p.confirmeeAt) {
     // Rattrapage après échéance : la validation est datée du jour où elle est constatée.
     ajouter("validee", "validee", r?.echueAt && r.valideeAt ? r.valideeAt : p.confirmeeAt);
@@ -175,9 +195,16 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
       })
     ).map((f) => f.presentationId),
   );
-  // Sans réponse encore, sur une entreprise qu'un autre occupe : rien n'est réservé.
+  // Jamais contactée, confirmée ni validée, sur une entreprise qu'un autre occupe à la réception :
+  // rien n'a été réservé, que la ligne soit encore `reservee` ou déjà `terminee`.
   const occupees = await lireOccupees(
-    lignes.filter((l) => l.statut === "reservee" && !l.contactEnvoyeAt && !forcees.has(l.id)),
+    lignes.filter(
+      (l) =>
+        !l.contactEnvoyeAt &&
+        !forcees.has(l.id) &&
+        (l.statut === "reservee" ||
+          (l.statut === "terminee" && !l.confirmeeAt && !reservations.get(l.id)?.valideeAt)),
+    ),
     new Map(
       [...etablissements].map(([id, e]) => [
         id,
@@ -186,30 +213,58 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
     ),
   );
 
+  // Démentis : l'instant confirmé date la fin.
+  const dementies = lignes.filter((l) => l.statut === "dementie").map((l) => l.id);
+  const confirmes = new Map(
+    dementies.length === 0
+      ? []
+      : (
+          await prisma.crmReseauDementi.findMany({
+            where: { presentationId: { in: dementies } },
+            select: { presentationId: true, confirmeLe: true },
+          })
+        ).map((d) => [d.presentationId, d.confirmeLe]),
+  );
+  const finDementi = (l: Ligne): EtatAtteint => {
+    const confirme = confirmes.get(l.id);
+    const su = confirme && confirme <= maintenant ? confirme : maintenant;
+    return etatDate(
+      { siren: l.siren, etablissement: etablissements.get(l.id) ?? null },
+      "echue-dementi",
+      "echue",
+      su < l.recueAt ? l.recueAt : su,
+    );
+  };
+
   const prevus = lignes.flatMap((l) => {
     if (!connus.has(l.apporteurId) || ecartes.has(l.apporteurId)) return [];
     if (!horsEssai.has(l.apporteurId) || l.apporteur.siren === l.siren) return [];
-    if (!/^\d{9}$/.test(l.siren) || enAttente.has(l.id) || occupees.has(l.id)) return [];
+    // Une démentie ne fait que fermer une période déjà ouverte : l'attente ne la retient pas.
+    const dementie = l.statut === "dementie";
+    if (!/^\d{9}$/.test(l.siren) || (!dementie && enAttente.has(l.id)) || occupees.has(l.id))
+      return [];
     const r = reservations.get(l.id);
-    return etatsDe({
-      ...l,
-      reservation: r ? { ...r, retenue: retenues.has(l.id) } : null,
-      etablissement: etablissements.get(l.id) ?? null,
-      forcee: forcees.has(l.id),
-    })
+    const etats = dementie
+      ? [finDementi(l)]
+      : etatsDe({
+          ...l,
+          reservation: r ? { ...r, retenue: retenues.has(l.id) } : null,
+          etablissement: etablissements.get(l.id) ?? null,
+          forcee: forcees.has(l.id),
+        });
+    return etats
       .filter((e) => e.le <= maintenant)
       .map((e) => ({ ligne: l, ...e, eventId: eventIdHistorique(l.id, e.etape) }));
   });
   if (prevus.length === 0) return 0;
 
-  const debuts = lignes.flatMap((l) => [
-    eventIdHistorique(l.id, "declaree"),
-    eventIdHistorique(l.id, "forcee"),
-  ]);
+  const bornes = lignes.flatMap((l) =>
+    (["declaree", "forcee", ...FINS] as const).map((etape) => eventIdHistorique(l.id, etape)),
+  );
   const enFile = new Map(
     (
       await prisma.crmSyncOutbox.findMany({
-        where: { eventId: { in: [...debuts, ...prevus.map((p) => p.eventId)] } },
+        where: { eventId: { in: [...bornes, ...prevus.map((p) => p.eventId)] } },
         select: { eventId: true, status: true },
       })
     ).map((o) => [o.eventId, o.status]),
@@ -219,9 +274,18 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
   for (const p of prevus) {
     if (ecrites >= places) break;
     if (enFile.has(p.eventId)) continue;
+    const statutDe = (etape: Etape) => enFile.get(eventIdHistorique(p.ligne.id, etape));
+    if (p.etape === "echue-dementi") {
+      // Un début en file ou envoyé (pas abandonné), et aucune fin.
+      const ouvert = (["declaree", "forcee"] as const).some((e) => {
+        const s = statutDe(e);
+        return !!s && s !== "gave_up";
+      });
+      if (!ouvert || FINS.some((e) => statutDe(e))) continue;
+    }
     // Contrat résilié : seulement la fin d'une histoire dont le début est parti.
     if (p.ligne.apporteur.statut !== "signe") {
-      const parti = (etape: Etape) => enFile.get(eventIdHistorique(p.ligne.id, etape)) === "sent";
+      const parti = (etape: Etape) => statutDe(etape) === "sent";
       if (p.etat !== "echue" || !(parti("declaree") || parti("forcee"))) continue;
     }
     const le = p.le.toISOString();
