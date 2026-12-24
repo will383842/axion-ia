@@ -224,6 +224,15 @@ export const REPORTS_GABARIT_INCONNU_MAX = 9;
 export const DELAI_REPORT_GABARIT_INCONNU_MS = 10 * 60_000;
 
 /**
+ * S3-S1 — jamais un repli : une réponse écrite à la main a son propre circuit (ligne en base,
+ * verrou, marqueur d'envoi), qu'un repli contournerait.
+ */
+export const GABARITS_INTERDITS_EN_REPLI: readonly string[] = [
+  "submission-reply",
+  "candidature-reponse",
+];
+
+/**
  * Lot S3 — ce worker connaît-il ce gabarit ? Tolérant : si le contrôle lui-même est indisponible
  * (export absent), on rend « connu » et le chemin historique s'applique inchangé.
  */
@@ -310,14 +319,20 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           throw new DelayedError();
         }
         const repli = (payload as { gabaritRepli?: unknown } | null | undefined)?.gabaritRepli;
-        if (typeof repli === "string" && gabaritConnu(repli)) {
+        // Le contrôle du sommeil plus haut ne voit que le gabarit d'origine : il se redit ici.
+        if (
+          typeof repli === "string" &&
+          gabaritConnu(repli) &&
+          !GABARITS_INTERDITS_EN_REPLI.includes(repli) &&
+          !gabaritEnSommeil(repli)
+        ) {
           console.warn(
             `[email-worker] rendu par repli : ${repli} (gabarit « ${template} » inconnu)`,
           );
           template = repli as EmailJobName;
           noteRepli = `rendu par le gabarit de repli ${repli}`;
         } else {
-          const motif = `gabarit inconnu de ce worker : « ${template} » (aucun gabarit de repli connu)`;
+          const motif = `gabarit inconnu de ce worker : « ${template} » (gabarit de repli absent ou refusé)`;
           await cloturerJournal({
             template,
             recipient: to,
