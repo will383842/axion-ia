@@ -386,6 +386,16 @@ export async function runSeoPilotageJob(
           `${b.semainesEnAttente} en attente, ${b.joursSupprimes} ligne(s) de jour supprimée(s), ` +
           `${b.semainesSupprimees} ligne(s) de semaine supprimée(s), ${b.requetesRetirees} requête(s) retirée(s)`,
       );
+      // P-mesure-7 : cumul mensuel puis purge des mesures techniques, chacun sous son interrupteur.
+      const { tacheConservation } = await import("@/server/seo-pilotage/series/conservation");
+      const c = await tacheConservation({ prisma });
+      if (c.issue === "fait") {
+        (c.erreurs + c.anomalies > 0 ? console.warn : console.log)(
+          `[seo-pilotage-worker] conservation (${c.mode}) : ${c.cumules} mois cumulé(s), ` +
+            `${c.purgeables} ligne(s) purgeable(s), ${c.supprimees} supprimée(s), ` +
+            `${c.anomalies} anomalie(s), ${c.erreurs} erreur(s)`,
+        );
+      }
       return { issue: "fait", tache };
     }
     if (tache === "robots-ia") {

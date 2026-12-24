@@ -6,6 +6,7 @@
  * Instantané dans `ContentGenConfig` (clé `seo:hote`). Journaux : des états fixes seulement,
  * jamais de chemin, d'URL ni de contenu de fichier.
  */
+import { enregistrerPoint, resumerHote } from "../series/ecrire";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { verifierConnexion, type EtatConnexion } from "./connexion";
 import { verifierDns, type EtatDns } from "./dns";
@@ -197,6 +198,7 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
       description: "Instantané de l'hôte : robots.txt, DNS, TLS, redirections, propriété (lot 25)",
     },
   });
+  await enregistrerPoint(deps.prisma, "hote", resumerHote(instantane), maintenant, env);
   // R17 : relevé mensuel, gardé à part ; sa panne ne change pas l'état de l'hôte et ne se dit pas.
   // Interrupteur propre, ÉTEINT par défaut : `HOTE_ENABLED` déjà allumé ne doit pas le déclencher.
   if (env["HOTE_SOUS_DOMAINES_ENABLED"] !== "true") return { issue: "fait", etat };

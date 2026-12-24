@@ -13,6 +13,7 @@
  * Alerte Telegram (technique, `MONITORING_ALERT`) à la fin du contrôle seulement : « nouvelle incohérence »
  * = écart absent du dernier contrôle terminé. Des motifs fixes et des chemins du site : aucune donnée perso.
  */
+import { enregistrerPoint, resumerCoherence } from "../series/ecrire";
 import { createHash } from "node:crypto";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
@@ -534,6 +535,13 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
       description: "Contrôle quotidien du plan du site : écarts et historique 14 jours (V2-1)",
     },
   });
+  await enregistrerPoint(
+    deps.prisma,
+    "coherence-plan",
+    resumerCoherence(suivant),
+    maintenant(),
+    env,
+  );
   return { issue: "fait", controlees, termine, nouveaux };
 }
 
