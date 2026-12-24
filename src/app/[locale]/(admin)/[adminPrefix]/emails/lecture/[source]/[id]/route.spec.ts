@@ -17,6 +17,7 @@ vi.mock("@/auth", () => ({ auth: h.auth }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     emailLogContent: { findUnique: h.findUnique },
+    emailLog: { findUnique: async () => ({ template: "contact-confirmed" }) },
     activityLog: { create: h.logCreate },
   },
 }));

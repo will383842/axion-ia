@@ -1,14 +1,29 @@
 /**
  * Admin — Qualiopi · E-mails à valider · Pose la « peau dossier » (même ambiance que la fiche client).
  *
- * Ce layout n'a qu'un rôle : porter la classe `admin-ton-dossier`, définie dans
- * `src/app/admin.css` (socle D0). Elle redéfinit les variables de la console
- * (bordures lisibles, textes plus grands, cibles de 44 px, anneau de focus bleu)
- * pour TOUT le sous-arbre, y compris la carte de message de la page.
+ * La classe `admin-ton-dossier`, définie dans `src/app/admin.css` (socle D0), redéfinit les
+ * variables de la console (bordures lisibles, textes plus grands, cibles de 44 px, anneau de focus
+ * bleu) pour TOUT le sous-arbre, y compris la carte de message de la page.
  *
- * Retour arrière : supprimer ce fichier. Composant serveur, aucun JavaScript
- * client, aucune requête.
+ * Il donne aussi aux composants de la page le droit du rôle sur les PDF réservés (factures,
+ * conventions). Affichage seulement : la garde de la page et celles des actions restent ailleurs.
+ *
+ * Composant serveur.
  */
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <div className="admin-ton-dossier">{children}</div>;
+import { auth } from "@/auth";
+import { DroitsPiecesEmails } from "@/components/admin/qualiopi/droits-pieces-emails";
+import { peutOuvrirPiecePdf } from "@/server/qualiopi/documents/acces-piece";
+
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}): Promise<React.ReactElement> {
+  const session = await auth();
+  const role = (session?.user as { role?: string | null } | undefined)?.role;
+  return (
+    <div className="admin-ton-dossier">
+      <DroitsPiecesEmails peutOuvrirPdf={peutOuvrirPiecePdf(role)}>{children}</DroitsPiecesEmails>
+    </div>
+  );
 }
