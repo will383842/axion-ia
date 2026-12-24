@@ -56,7 +56,8 @@ describe("CalendlySlotPicker — hauteur", () => {
     );
     expect(boite(container).style.height).toBe("");
     expect(boite(container).style.getPropertyValue("--axion-cal-h")).toBe("620px");
-    expect(boite(container).className).toContain("md:h-[var(--axion-cal-h)]");
+    expect(boite(container).classList.contains("md:h-[var(--axion-cal-h)]")).toBe(true);
+    expect(boite(container).classList.contains("shadow-lg")).toBe(true);
   });
 });
 

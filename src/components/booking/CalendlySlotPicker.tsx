@@ -300,7 +300,7 @@ export function CalendlySlotPicker({
   return (
     <div
       data-axion-cal=""
-      className={`border-border bg-paper mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-lg${
+      className={`border-border bg-paper mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-lg ${
         hauteurLibreMobile ? "md:h-[var(--axion-cal-h)]" : ""
       }`}
       style={box}
