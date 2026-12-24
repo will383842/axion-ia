@@ -271,17 +271,31 @@ describe("apercuEmailEnAttenteAction", () => {
     expect(options.sujetForce).toBe(r.data.objet);
   });
 
-  it.each(["devis-envoi", "relance-devis-client"])(
-    "%s : refusé sans rendu ni écriture hors accès aux échanges",
+  it.each([
+    ["devis-envoi", "aperçu d'un e-mail de devis"],
+    ["relance-devis-client", "aperçu d'un e-mail de devis"],
+    ["devis-commande-confirmation", "aperçu d'un e-mail de devis"],
+    ["visio-email-suivi", "aperçu d'un e-mail de suivi de rendez-vous"],
+  ])("%s : refusé sans rendu ni écriture hors accès aux échanges", async (template, refus) => {
+    h.findUnique.mockResolvedValue(ligne({ template }));
+    for (const role of ["editor", "secretaire", "responsable_qualite", "reader"]) {
+      h.role.v = role;
+      const r = await apercuOutboxAction({ id: ID });
+      expect(r).toEqual({ error: expect.stringContaining(refus) });
+    }
+    expect(h.render).not.toHaveBeenCalled();
+    expect(h.pieces).not.toHaveBeenCalled();
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+
+  it.each(["devis-commande-confirmation", "visio-email-suivi"])(
+    "%s : rendu pour super_admin et admin",
     async (template) => {
       h.findUnique.mockResolvedValue(ligne({ template }));
-      for (const role of ["editor", "secretaire", "responsable_qualite", "reader"]) {
+      for (const role of ["super_admin", "admin"]) {
         h.role.v = role;
-        const r = await apercuOutboxAction({ id: ID });
-        expect(r).toEqual({ error: expect.stringContaining("aperçu d'un e-mail de devis") });
+        expect("data" in (await apercuOutboxAction({ id: ID }))).toBe(true);
       }
-      expect(h.render).not.toHaveBeenCalled();
-      expect(h.updateMany).not.toHaveBeenCalled();
     },
   );
 

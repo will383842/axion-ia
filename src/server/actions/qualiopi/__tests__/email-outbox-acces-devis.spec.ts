@@ -62,6 +62,8 @@ const DEVIS: [string, Record<string, unknown>][] = [
   ["devis-envoi", { signatureUrl: LIEN }],
   ["relance-devis-client", MARQUEUR],
   ["relance-devis-client", { signatureUrl: LIEN }],
+  // Posé « à valider » sans marqueur (`confirmation-commande.ts`) : montants et devis signé joint.
+  ["devis-commande-confirmation", {}],
 ];
 
 beforeEach(() => {
@@ -101,5 +103,28 @@ describe("B3-S1 — accès aux échanges pour un e-mail de devis", () => {
     h.findUnique.mockResolvedValue(ligne(t, p));
     const r = await approuverEmailAction({ id: ID });
     expect(r).toEqual({ data: { id: ID, envoye: true } });
+  });
+});
+
+describe("I2-3 — e-mail de suivi d'un rendez-vous (texte tiré du compte rendu)", () => {
+  for (const role of ["editor", "secretaire", "responsable_qualite"]) {
+    it(`refuse au rôle ${role}, sans rien écrire`, async () => {
+      h.role.v = role;
+      h.findUnique.mockResolvedValue(ligne("visio-email-suivi", {}));
+      const r = await approuverEmailAction({ id: ID });
+      expect(r).toEqual({
+        error: expect.stringContaining("validation d'un e-mail de suivi de rendez-vous"),
+      });
+      expect(h.updateMany).not.toHaveBeenCalled();
+      expect(h.envoyer).not.toHaveBeenCalled();
+      expect(h.log).not.toHaveBeenCalled();
+    });
+  }
+
+  it.each(["super_admin", "admin"])("accorde au rôle %s", async (role) => {
+    h.role.v = role;
+    h.findUnique.mockResolvedValue(ligne("visio-email-suivi", {}));
+    expect(await approuverEmailAction({ id: ID })).toEqual({ data: { id: ID, envoye: true } });
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
   });
 });

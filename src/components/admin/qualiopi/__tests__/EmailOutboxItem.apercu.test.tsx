@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
 
-function monter() {
+function monter(approuverAction = vi.fn()) {
   const apercuAction = vi.fn(async () => ({
     data: {
       html: "<p>Bonjour</p>",
@@ -31,7 +31,7 @@ function monter() {
       apercu={[]}
       nbPiecesJointes={1}
       accepteMessagePersonnalise
-      approuverAction={vi.fn()}
+      approuverAction={approuverAction}
       refuserAction={vi.fn()}
       apercuAction={apercuAction}
     />,
@@ -64,6 +64,43 @@ describe("EmailOutboxItem — aperçu exact", () => {
     await waitFor(() => expect(caseRelu().disabled).toBe(false));
     // La confirmation donnée sur l'ancien aperçu ne vaut pas pour le nouveau.
     expect(caseRelu().checked).toBe(false);
+    expect((envoyer() as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("aperçu qui lève : message, saisie gardée, envoi reverrouillé", async () => {
+    const { apercuAction } = monter();
+    fireEvent.click(voir());
+    await waitFor(() => expect(caseRelu().disabled).toBe(false));
+    fireEvent.change(screen.getByLabelText("Objet"), { target: { value: "Objet saisi" } });
+    fireEvent.change(screen.getByPlaceholderText(/Comme convenu/), { target: { value: "Un mot" } });
+    apercuAction.mockRejectedValueOnce(new Error("unauthorized"));
+    fireEvent.click(voir());
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "L'aperçu n'a pas pu être chargé. Réessayez.",
+      ),
+    );
+    expect((screen.getByLabelText("Objet") as HTMLInputElement).value).toBe("Objet saisi");
+    expect((screen.getByPlaceholderText(/Comme convenu/) as HTMLTextAreaElement).value).toBe(
+      "Un mot",
+    );
+    expect(caseRelu().disabled).toBe(true);
+  });
+
+  it("approbation qui lève : ne dit pas que rien n'est parti, saisie gardée", async () => {
+    monter(vi.fn().mockRejectedValue(new Error("réseau")));
+    fireEvent.change(screen.getByLabelText("Objet"), { target: { value: "Objet saisi" } });
+    fireEvent.click(voir());
+    await waitFor(() => expect(caseRelu().disabled).toBe(false));
+    fireEvent.click(caseRelu());
+    fireEvent.click(envoyer());
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "La validation n'a pas pu être confirmée. Rechargez la page pour vérifier avant de recommencer.",
+      ),
+    );
+    expect((screen.getByLabelText("Objet") as HTMLInputElement).value).toBe("Objet saisi");
+    expect(caseRelu().disabled).toBe(true);
     expect((envoyer() as HTMLButtonElement).disabled).toBe(true);
   });
 

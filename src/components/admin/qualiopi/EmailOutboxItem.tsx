@@ -116,13 +116,24 @@ export function EmailOutboxItem({
   function approuver() {
     setErreur(null);
     startTransition(async () => {
-      const r = await approuverAction({
-        id,
-        ...(sujet.trim() !== sujetInitial ? { sujet: sujet.trim() } : {}),
-        ...(accepteMessagePersonnalise && message.trim() !== ""
-          ? { messagePersonnalise: message.trim() }
-          : {}),
-      });
+      let r: Awaited<ReturnType<typeof approuverAction>>;
+      try {
+        r = await approuverAction({
+          id,
+          ...(sujet.trim() !== sujetInitial ? { sujet: sujet.trim() } : {}),
+          ...(accepteMessagePersonnalise && message.trim() !== ""
+            ? { messagePersonnalise: message.trim() }
+            : {}),
+        });
+      } catch {
+        // Réponse perdue : l'e-mail est peut-être parti. La saisie reste, l'aperçu est à revoir.
+        setApercuLu(null);
+        setConfirmeEnvoi(false);
+        setErreur(
+          "La validation n'a pas pu être confirmée. Rechargez la page pour vérifier avant de recommencer.",
+        );
+        return;
+      }
       if ("error" in r) {
         setErreur(r.error);
         return;
@@ -146,11 +157,19 @@ export function EmailOutboxItem({
     setConfirmeEnvoi(false);
     const saisie = empreinte;
     startTransition(async () => {
-      const r = await apercuAction({
-        id,
-        ...(sujet.trim() !== sujetInitial ? { sujet: sujet.trim() } : {}),
-        ...(messageEnvoye !== "" ? { messagePersonnalise: messageEnvoye } : {}),
-      });
+      let r: Awaited<ReturnType<typeof apercuAction>>;
+      try {
+        r = await apercuAction({
+          id,
+          ...(sujet.trim() !== sujetInitial ? { sujet: sujet.trim() } : {}),
+          ...(messageEnvoye !== "" ? { messagePersonnalise: messageEnvoye } : {}),
+        });
+      } catch {
+        // Session expirée ou réseau : sans ce filet, la page d'erreur efface la saisie.
+        setApercuLu(null);
+        setErreur("L'aperçu n'a pas pu être chargé. Réessayez.");
+        return;
+      }
       if ("error" in r) {
         setApercuLu(null);
         setErreur(r.error);

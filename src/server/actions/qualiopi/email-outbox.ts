@@ -42,7 +42,7 @@ import {
 } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
 import * as Sentry from "@sentry/nextjs";
 import { AccesRefuse, exigerAccesEchanges } from "@/features/dossier-client/acces";
-import { estEmailDeDevis } from "@/server/qualiopi/emails/outbox-devis";
+import { echangesExigesPar } from "@/server/qualiopi/emails/outbox-devis";
 import type { Prisma } from "../../../../prisma/generated/client";
 
 type ActionResult<T> = { data: T } | { error: string };
@@ -62,7 +62,7 @@ const approuverSchema = z.object({
 /**
  * I2-3 — l'aperçu de la file « à valider ». Rien n'est écrit, mais il montre ce qui partira :
  * mêmes droits que l'approbation (droit d'écriture, gabarits formateur réservés au super-admin,
- * accès aux échanges pour un e-mail de devis). Le rendu est dans `email-outbox-apercu.ts`.
+ * accès aux échanges pour un devis ou un suivi de rendez-vous). Le rendu est dans `email-outbox-apercu.ts`.
  */
 export async function apercuEmailEnAttenteAction(
   input: Parameters<typeof preparerApercuOutbox>[0],
@@ -114,13 +114,15 @@ export async function approuverEmailAction(
     return { error: `Cet email a déjà été traité (statut : ${email.statut}).` };
   }
 
-  // B3-S1 — un e-mail de devis (avec ou sans lien) engage le dossier client : écrire dans la
-  // console ne suffit pas, il faut l'accès aux échanges, comme pour son aperçu.
-  // AVANT le verrou et avant tout jeton.
-  if (estEmailDeDevis(email.template, email.payload)) {
+  // B3-S1, I2-3 — un devis (avec ou sans lien) ou un suivi de rendez-vous engage le dossier
+  // client : écrire dans la console ne suffit pas, il faut l'accès aux échanges, comme pour
+  // l'aperçu. AVANT le verrou et avant tout jeton.
+  const exige = echangesExigesPar(email.template, email.payload);
+  if (exige !== null) {
+    const nature = exige === "devis" ? "de devis" : "de suivi de rendez-vous";
     try {
       await exigerAccesEchanges(
-        () => "La validation d'un e-mail de devis est réservée à Williams et aux administrateurs.",
+        () => `La validation d'un e-mail ${nature} est réservée à Williams et aux administrateurs.`,
       );
     } catch (err) {
       if (err instanceof AccesRefuse) return { error: err.message };

@@ -1,12 +1,29 @@
 /**
- * Ce qui fait d'une ligne de la corbeille un « e-mail de devis » (B3-S1, I2-3).
- *
- * Valider un e-mail de devis, avec ou sans lien, ou en lire l'aperçu, exige en plus des droits
- * de la file l'accès aux échanges du dossier client. Une seule règle pour les deux. Module pur.
+ * Les e-mails de la corbeille qui exigent, en plus des droits de la file, l'accès aux échanges
+ * du dossier client (B3-S1, I2-3) : les devis, et le suivi d'un rendez-vous (texte tiré du compte
+ * rendu, réservé par `roles-echanges.ts`). Une seule règle pour l'aperçu et l'approbation.
+ * Module pur.
  */
 import { CLE_MARQUEUR } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
 
-const GABARITS_EMAIL_DEVIS: readonly string[] = ["devis-envoi", "relance-devis-client"];
+/** Devis, montants ou pièce du client : gardés. */
+export const GABARITS_EMAIL_DEVIS: readonly string[] = [
+  "devis-envoi",
+  "relance-devis-client",
+  // Toujours mis en file « à valider », sans marqueur : montants et PDF du devis signé.
+  "devis-commande-confirmation",
+];
+
+/**
+ * Gabarits « devis » laissés à la règle de la file, avec la raison. Tout nouveau nom « devis »
+ * doit entrer dans l'une des deux listes (`outbox-devis.spec.ts`).
+ */
+export const GABARITS_DEVIS_SANS_GARDE: Readonly<Record<string, string>> = {
+  "devis-code-signature": "un numéro de devis et un code, masqué à l'aperçu : aucun montant",
+  "devis-signe-a-contresigner": "notification interne : numéro du devis seulement",
+};
+
+export type EchangesExigesPar = "devis" | "suivi-rendez-vous";
 
 function commeObjet(payload: unknown): Record<string, unknown> {
   return payload !== null && typeof payload === "object" && !Array.isArray(payload)
@@ -14,7 +31,11 @@ function commeObjet(payload: unknown): Record<string, unknown> {
     : {};
 }
 
-/** Courriel d'envoi, de renvoi ou de relance d'un devis (avec ou sans lien). */
-export function estEmailDeDevis(template: string, payload: unknown): boolean {
-  return GABARITS_EMAIL_DEVIS.includes(template) || commeObjet(payload)[CLE_MARQUEUR] !== undefined;
+/** Pourquoi cet e-mail exige l'accès aux échanges ; `null` s'il ne l'exige pas. */
+export function echangesExigesPar(template: string, payload: unknown): EchangesExigesPar | null {
+  // Envoi, renvoi ou relance d'un devis : reconnu au gabarit ou au marqueur de lien.
+  if (GABARITS_EMAIL_DEVIS.includes(template) || commeObjet(payload)[CLE_MARQUEUR] !== undefined) {
+    return "devis";
+  }
+  return template === "visio-email-suivi" ? "suivi-rendez-vous" : null;
 }

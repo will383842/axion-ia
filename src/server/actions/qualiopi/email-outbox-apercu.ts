@@ -14,7 +14,7 @@
  * (`email-outbox.ts`), qui exige la session avant de l'appeler.
  *
  * Droits : ceux de l'approbation (droit d'écriture, gabarits formateur réservés au super-admin,
- * accès aux échanges pour un e-mail de devis).
+ * accès aux échanges pour un devis ou un suivi de rendez-vous).
  * Lecture seule : rien n'est écrit, rien n'est mis en file, aucun lien n'est créé.
  * Jamais journalisé, jamais mis en cache : le HTML rendu porte des liens personnels.
  */
@@ -37,7 +37,7 @@ import { publicUrl } from "@/lib/public-url";
 import { prefixeAdminAttendu } from "@/server/auth/garde-route-console";
 import { codeDuPayload, masquerCode, payloadPourRendu } from "@/server/email/code-en-file";
 import { chargeApprouvee, objetApprouve } from "@/server/qualiopi/emails/outbox-charge";
-import { estEmailDeDevis } from "@/server/qualiopi/emails/outbox-devis";
+import { echangesExigesPar } from "@/server/qualiopi/emails/outbox-devis";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { gabaritLitLeMessage, refusGabaritFormateur } from "@/server/email/outbox-policy";
 import {
@@ -85,11 +85,14 @@ export async function preparerApercuOutbox(
   });
   if (!email || email.effaceLe) return { error: "Email introuvable" };
 
-  // Avant tout rendu : un e-mail de devis porte ce que le client a demandé et son lien.
-  if (estEmailDeDevis(email.template, email.payload)) {
+  // Avant tout rendu : un devis porte la demande du client et son lien, un suivi de
+  // rendez-vous porte un texte tiré du compte rendu.
+  const exige = echangesExigesPar(email.template, email.payload);
+  if (exige !== null) {
+    const nature = exige === "devis" ? "de devis" : "de suivi de rendez-vous";
     try {
       await exigerAccesEchanges(
-        () => "L'aperçu d'un e-mail de devis est réservé à Williams et aux administrateurs.",
+        () => `L'aperçu d'un e-mail ${nature} est réservé à Williams et aux administrateurs.`,
       );
     } catch (err) {
       if (err instanceof AccesRefuse) return { error: err.message };
