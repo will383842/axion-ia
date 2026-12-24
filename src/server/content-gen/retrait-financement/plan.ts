@@ -93,6 +93,11 @@ export interface Proposition {
    * qui le contiennent.
    */
   phrasesConservees?: Record<string, string[]>;
+  /**
+   * Champs RÉÉCRITS (ou déjà réécrits) par un override qui porte `termesGardes`, et ces termes : la porte 2
+   * les refuse, un humain les a gardés.
+   */
+  termesGardes?: Record<string, string[]>;
 }
 
 /** Valeurs de remplacement validées par un humain pour un cas ambigu. */
@@ -116,6 +121,12 @@ export type Overrides = Record<
        * (`refusDeConservation`).
        */
       admis?: string[];
+      /**
+       * Termes NON financiers que la valeur RÉÉCRITE garde et que la porte 2 refuse (« secteur financier »
+       * hors liste, « Ce dispositif de mesure »…). Sans ce champ, rien ne change. Avec lui, la valeur est
+       * acceptée seulement dans les conditions de `refusDeTermesGardes`. Jamais avec `admis`.
+       */
+      termesGardes?: string[];
     }
   >
 >;
@@ -742,6 +753,11 @@ function valeurSale(champ: string, valeur: unknown): string | null {
   const texte = normaliserPourPorte2(textesDe(valeur).join("\n"));
   const interdit = INTERDITS_PUBLICS.exec(texte);
   if (interdit) return `interdit public « ${interdit[0]} »`;
+  return refusDuMoteur(champ, valeur);
+}
+
+/** La part « moteur de réécriture » de `valeurSale`, sans la porte 2 : raison du refus, ou `null`. */
+function refusDuMoteur(champ: string, valeur: unknown): string | null {
   const langue: Langue = /En$/.test(champ) ? "en" : "fr";
   const r =
     champ === "perks"
@@ -776,6 +792,97 @@ function reecrireFaqs(
     ambigus.push(...r.ambigus);
   }
   return { valeur, modifie, ambigus };
+}
+
+/** Premier mot du lexique dur dans la valeur (texte visible et valeur brute) ou dans les termes listés. */
+function motDur(valeur: unknown, termes: readonly string[]): string | undefined {
+  // Contrôle en plus sur la valeur BRUTE : les attributs HTML (href, alt) et les clés (url, href, slug) ne
+  // figurent pas dans le texte visible.
+  const brut = normaliserPourPorte2(typeof valeur === "string" ? valeur : JSON.stringify(valeur));
+  return [...textesDe(valeur), ...termes]
+    .map((t) => normaliserPourPorte2(t))
+    .concat(brut)
+    .map((t) => LEXIQUE_DUR.exec(t)?.[0])
+    .find((x) => x !== undefined);
+}
+
+/**
+ * Termes que la porte 2 refuse dans la valeur et qui ne sont pas listés. Les deux lectures de la porte : le
+ * champ entier (celle des overrides) et phrase à phrase (celle du filet).
+ */
+function termesNonListes(valeur: unknown, listes: readonly string[]): string[] {
+  const textes = textesDe(valeur);
+  const refuses = new Set<string>(termesRefuses(textes.join("\n")));
+  for (const t of textes)
+    for (const ph of decouperPhrases(t)) for (const x of termesRefuses(ph)) refuses.add(x);
+  return [...refuses].filter((t) => !listes.includes(t));
+}
+
+/** Nombre d'emplois d'un terme (mot entier, casse ignorée) dans le texte visible d'une valeur. */
+function occurrences(valeur: unknown, terme: string): number {
+  const texte = normaliserPourPorte2(textesDe(valeur).join("\n"))
+    .replace(/[«»]/g, "")
+    .replace(/\s+/g, " ");
+  // Un terme coupé à 60 caractères par `termeRefuse` peut finir au milieu d'un mot.
+  const fin = terme.length >= 60 ? "" : "(?![\\p{L}\\p{N}])";
+  const motif = normaliserPourPorte2(terme).replace(/\s+/g, " ").trim();
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${echapperRegExp(motif)}${fin}`, "giu");
+  return texte.match(re)?.length ?? 0;
+}
+
+/** « en charge + frais » n'est pas écrit tel quel dans un texte : ses deux parties sont comptées. */
+const partiesDuTerme = (terme: string): string[] =>
+  terme.startsWith("en charge + ") ? ["en charge", terme.slice("en charge + ".length)] : [terme];
+
+/**
+ * « Termes gardés » : la valeur RÉÉCRITE est acceptée malgré la porte 2 seulement si la liste est bien
+ * formée, sans aucun mot du lexique dur (valeur et liste), si le moteur de réécriture ne vise rien dans la
+ * valeur, si chaque terme refusé par la porte 2 est listé, et, quand l'original est connu, si aucun terme
+ * gardé n'y est plus fréquent que dans lui. Rend la raison du refus, ou `null`.
+ */
+function refusDeTermesGardes(
+  champ: string,
+  valeur: unknown,
+  termes: unknown,
+  original: { valeur: unknown } | null,
+): string | null {
+  if (
+    !Array.isArray(termes) ||
+    termes.length === 0 ||
+    !termes.every((t): t is string => typeof t === "string" && t.trim() !== "")
+  )
+    return "termesGardes doit lister au moins un terme";
+  const dur = motDur(valeur, termes);
+  if (dur !== undefined) return `mot du lexique dur « ${dur} »`;
+  const moteur = refusDuMoteur(champ, valeur);
+  if (moteur) return `le moteur vise encore la valeur : ${moteur}`;
+  const manquants = termesNonListes(valeur, termes);
+  if (manquants.length > 0)
+    return `terme(s) refusé(s) par la porte 2 absent(s) de termesGardes (${manquants.join(", ")})`;
+  if (original) {
+    const ajoutes = termes.filter((t) =>
+      partiesDuTerme(t).some((x) => occurrences(valeur, x) > occurrences(original.valeur, x)),
+    );
+    if (ajoutes.length > 0)
+      return `terme(s) gardé(s) plus fréquent(s) que dans l'original (${ajoutes.join(", ")})`;
+  }
+  return null;
+}
+
+/** Section du rapport : les termes gardés, sous chaque champ. Vide sans `termesGardes`. */
+export function sectionTermesGardes(propositions: readonly Proposition[]): string[] {
+  const l = propositions.flatMap((p) =>
+    Object.entries(p.termesGardes ?? {}).map(
+      ([champ, termes]) => `- \`${p.cle}\` · ${champ} : termes gardés : ${termes.join(", ")}`,
+    ),
+  );
+  if (l.length === 0) return [];
+  return [
+    "",
+    "## Termes gardés par les overrides (refusés par la porte 2, sans rapport avec le financement)",
+    "",
+    ...l,
+  ];
 }
 
 /**
@@ -813,23 +920,9 @@ function refusDeConservation(
   if (duChamp.length === 0) return "aucun ambigu de porte 2 sur ce champ : rien à conserver";
   if (!duChamp.every((a) => a.startsWith(prefixe + MENTION_PORTE2)))
     return "un ambigu du moteur reste sur ce champ";
-  const textes = textesDe(o.valeur);
-  // Contrôle en plus sur la valeur BRUTE : les attributs HTML (href, alt) et les clés (url, href, slug) ne
-  // figurent pas dans le texte visible.
-  const brut = normaliserPourPorte2(
-    typeof o.valeur === "string" ? o.valeur : JSON.stringify(o.valeur),
-  );
-  const dur = [...textes, ...(admis as string[])]
-    .map((t) => normaliserPourPorte2(t))
-    .concat(brut)
-    .map((t) => LEXIQUE_DUR.exec(t)?.[0])
-    .find((x) => x !== undefined);
+  const dur = motDur(o.valeur, admis as string[]);
   if (dur !== undefined) return `mot du lexique dur « ${dur} »`;
-  // Les deux lectures de la porte 2 : le champ entier (celle des overrides) et phrase à phrase (celle du filet).
-  const refuses = new Set<string>(termesRefuses(textes.join("\n")));
-  for (const t of textes)
-    for (const ph of decouperPhrases(t)) for (const x of termesRefuses(ph)) refuses.add(x);
-  const manquants = [...refuses].filter((t) => !(admis as string[]).includes(t));
+  const manquants = termesNonListes(o.valeur, admis as string[]);
   if (manquants.length > 0)
     return `terme(s) refusé(s) par la porte 2 absent(s) de admis (${manquants.join(", ")})`;
   return null;
@@ -885,12 +978,19 @@ export function appliquerOverrides(
   const resynchro: string[] = [];
   const conserves: Record<string, string[]> = { ...(p.conservesSurDecision ?? {}) };
   const phrasesConservees: Record<string, string[]> = { ...(p.phrasesConservees ?? {}) };
+  const gardes: Record<string, string[]> = { ...(p.termesGardes ?? {}) };
+  // Texte brut DÉJÀ resynchronisé par un apply précédent : ses ambigus sont levés, rien n'est écrit.
+  const dejaResynchronises: string[] = [];
   for (const [champ, o] of Object.entries(surcharges)) {
     if (o.valeur === "" || o.valeur === null || o.valeur === undefined) {
       ignores.push(`${p.cle}.${champ} : valeur vide (gabarit non rempli), override ignoré`);
       continue;
     }
     // Voie « conservé sur décision » : une entrée qui porte `admis` ne passe JAMAIS par la voie ordinaire.
+    if (o.admis !== undefined && o.termesGardes !== undefined) {
+      ignores.push(`${p.cle}.${champ} : admis et termesGardes s'excluent, override ignoré`);
+      continue;
+    }
     if (o.admis !== undefined) {
       const refus = refusDeConservation(
         p,
@@ -908,14 +1008,41 @@ export function appliquerOverrides(
       }
       continue;
     }
-    const sale = valeurSale(champ, o.valeur);
-    if (sale) {
-      ignores.push(
-        `${p.cle}.${champ} : l'override contient encore une mention de financement (non propre : ${sale}), override ignoré`,
-      );
-      continue;
-    }
     const courant = champ in originaux ? originaux[champ] : undefined;
+    if (o.termesGardes !== undefined) {
+      // ÉTAT DÉJÀ APPLIQUÉ : la base porte la valeur écrite, l'empreinte d'origine ne correspond plus.
+      const dejaApplique =
+        empreinte(courant) !== o.origine && empreinte(courant) === empreinte(o.valeur);
+      const refus = refusDeTermesGardes(
+        champ,
+        o.valeur,
+        o.termesGardes,
+        dejaApplique || empreinte(courant) !== o.origine ? null : { valeur: courant },
+      );
+      if (refus) {
+        ignores.push(`${p.cle}.${champ} : termes gardés refusés (${refus}), override ignoré`);
+        continue;
+      }
+      if (dejaApplique) {
+        gardes[champ] = [...o.termesGardes];
+        const brut = CHAMP_TEXTE_DU_CORPS[champ];
+        if (
+          brut &&
+          typeof originaux[brut] === "string" &&
+          !refusDeTermesGardes(brut, originaux[brut], o.termesGardes, null)
+        )
+          dejaResynchronises.push(brut);
+        continue;
+      }
+    } else {
+      const sale = valeurSale(champ, o.valeur);
+      if (sale) {
+        ignores.push(
+          `${p.cle}.${champ} : l'override contient encore une mention de financement (non propre : ${sale}), override ignoré`,
+        );
+        continue;
+      }
+    }
     if (empreinte(courant) !== o.origine) {
       ignores.push(
         `${p.cle}.${champ} : l'empreinte de l'original ne correspond plus, override ignoré`,
@@ -935,6 +1062,7 @@ export function appliquerOverrides(
     avant[champ] = courant;
     apres[champ] = o.valeur;
     appliques.push(champ);
+    if (o.termesGardes !== undefined) gardes[champ] = [...o.termesGardes];
     if (perdus.length > 0) pertes[champ] = perdus;
     // Le corps réécrit à la main redevient la source du texte brut : le bodyText* STOCKÉ reçoit les
     // seuls passages modifiés (A1), sinon il garderait le passage ambigu (indexation, recherche).
@@ -945,7 +1073,15 @@ export function appliquerOverrides(
         typeof courant === "string" ? courant : "",
         o.valeur,
       );
-      if (nouveau === null) {
+      // Avec des termes gardés, le texte brut écrit doit tenir les mêmes conditions : sinon il redeviendrait
+      // ambigu à la relecture qui suit l'apply.
+      const refusBrut =
+        nouveau !== null && o.termesGardes !== undefined
+          ? refusDeTermesGardes(texte, nouveau, o.termesGardes, null)
+          : null;
+      if (refusBrut) {
+        resynchro.push(`${p.cle}.${texte} : bodyText à vérifier : ${refusBrut}`);
+      } else if (nouveau === null) {
         resynchro.push(
           `${p.cle}.${texte} : bodyText à resynchroniser : passage modifié par l'override introuvable, ou présent plusieurs fois, dans le texte brut stocké`,
         );
@@ -964,7 +1100,8 @@ export function appliquerOverrides(
             a.startsWith(`${p.cle}.${champ} :`) && !ignores.some((i) => i.includes(`.${champ} :`)),
         ) &&
         // Le bodyText resynchronisé par l'override n'est plus à resynchroniser.
-        !appliques.some((champ) => a.startsWith(`${p.cle}.${champ} :`)),
+        !appliques.some((champ) => a.startsWith(`${p.cle}.${champ} :`)) &&
+        !dejaResynchronises.some((champ) => a.startsWith(`${p.cle}.${champ} : ${MENTION_PORTE2}`)),
     ),
     ...resynchro,
   ];
@@ -978,6 +1115,7 @@ export function appliquerOverrides(
       ...(Object.keys(pertes).length > 0 ? { pertes } : {}),
       ...(Object.keys(conserves).length > 0 ? { conservesSurDecision: conserves } : {}),
       ...(Object.keys(phrasesConservees).length > 0 ? { phrasesConservees } : {}),
+      ...(Object.keys(gardes).length > 0 ? { termesGardes: gardes } : {}),
     },
     ignores,
   };
@@ -1064,7 +1202,7 @@ export function champsARestaurer(avant: Champs, apres: Champs): Champs {
  *
  * Deuxième relecture, remarque 3 : les champs « conservés sur décision » entrent dans l'empreinte, en paires
  * (clé, champs et termes admis) triées — une entrée `admis` ajoutée, retirée ou modifiée après l'essai à
- * blanc fait refuser l'apply. Sans aucune conservation, l'empreinte est EXACTEMENT celle d'avant (même
+ * blanc fait refuser l'apply. Les `termesGardes` y entrent de même. Sans aucune conservation ni terme gardé, l'empreinte est EXACTEMENT celle d'avant (même
  * valeur hachée) : un essai à blanc sans entrée `admis` garde son `PLAN_SHA`.
  */
 export function empreintePlan(propositions: readonly Proposition[]): string {
@@ -1073,15 +1211,19 @@ export function empreintePlan(propositions: readonly Proposition[]): string {
     .filter((p) => Object.keys(p.apres).length > 0)
     .sort((a, b) => a.cle.localeCompare(b.cle))
     .map((p) => [p.cle, p.apres]);
-  const conserves = propositions
-    .filter((p) => Object.keys(p.conservesSurDecision ?? {}).length > 0)
-    .map((p) => [
-      p.cle,
-      Object.entries(p.conservesSurDecision ?? {})
-        .map(([champ, termes]) => [champ, [...termes].sort(tri)] as [string, string[]])
-        .sort((a, b) => tri(a[0], b[0])),
-    ])
-    .sort((a, b) => tri(a[0] as string, b[0] as string));
+  const decisions = (champDe: (p: Proposition) => Record<string, string[]> | undefined) =>
+    propositions
+      .filter((p) => Object.keys(champDe(p) ?? {}).length > 0)
+      .map((p) => [
+        p.cle,
+        Object.entries(champDe(p) ?? {})
+          .map(([champ, termes]) => [champ, [...termes].sort(tri)] as [string, string[]])
+          .sort((a, b) => tri(a[0], b[0])),
+      ])
+      .sort((a, b) => tri(a[0] as string, b[0] as string));
+  const conserves = decisions((p) => p.conservesSurDecision);
+  const gardes = decisions((p) => p.termesGardes);
+  if (gardes.length > 0) return empreinte({ apres: stable, conserves, gardes });
   return conserves.length === 0 ? empreinte(stable) : empreinte({ apres: stable, conserves });
 }
 

@@ -1,7 +1,7 @@
 /**
  * Overrides du retrait du financement pour le lot de 26 articles : rejoue, sans base ni réseau, ce que
  * fait le script (propositions, puis `integrerOverrides`) à partir des valeurs d'origine des champs
- * surchargés (46 clés ; les 2 clés de dammarie sont couvertes par `overrides-dammarie.spec.ts`).
+ * surchargés (45 clés ; les 2 clés de dammarie sont couvertes par `overrides-dammarie.spec.ts`).
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,6 +12,7 @@ import {
   type Proposition,
   ambigusNonCouverts,
   empreinte,
+  empreintePlan,
   integrerOverrides,
   proposerArticle,
   proposerTraduction,
@@ -61,13 +62,13 @@ function proposer(cle: string): Proposition | null {
 }
 
 describe("overrides du lot de 26 articles", () => {
-  it("couvre exactement les champs d'origine (46 clés, hors dammarie)", () => {
+  it("couvre exactement les champs d'origine (45 clés, hors dammarie)", () => {
     const champs = (x: Record<string, object>) =>
       Object.entries(x)
         .flatMap(([cle, v]) => Object.keys(v).map((c) => `${cle}.${c}`))
         .sort();
     const lot = Object.fromEntries(Object.entries(overrides).filter(([cle]) => !(cle in dammarie)));
-    expect(cles).toHaveLength(46);
+    expect(cles).toHaveLength(45);
     expect(champs(lot)).toEqual(champs(origines));
   });
 
@@ -88,5 +89,33 @@ describe("overrides du lot de 26 articles", () => {
       expect(ambigusNonCouverts([p])).toEqual([]);
       expect(() => refuserSiAmbigus([p], null)).not.toThrow();
     });
+  });
+
+  it("les champs à termes gardés : apply simulé, puis plan vide pour eux", () => {
+    const avecTermes = cles.filter((cle) =>
+      Object.values(overrides[cle]!).some((o) => o.termesGardes),
+    );
+    expect(avecTermes.length).toBeGreaterThan(0);
+    for (const cle of avecTermes) {
+      const premier = integrerOverrides(proposer(cle), cle, origines[cle]!, overrides);
+      const base = { ...origines[cle]!, ...premier.proposition!.apres };
+      const sauve = origines[cle]!;
+      origines[cle] = base;
+      const second = integrerOverrides(proposer(cle), cle, base, overrides);
+      origines[cle] = sauve;
+      for (const [champ, o] of Object.entries(overrides[cle]!)) {
+        if (!o.termesGardes) continue;
+        expect(second.ignores.filter((i) => i.startsWith(`${cle}.${champ} `))).toEqual([]);
+        expect(
+          ambigusNonCouverts(second.proposition ? [second.proposition] : []).filter(
+            (a) => a.champ === champ,
+          ),
+        ).toEqual([]);
+        expect(second.proposition?.apres[champ]).toBeUndefined();
+      }
+      expect(empreintePlan([premier.proposition!])).not.toBe(
+        empreinte([[cle, premier.proposition!.apres]]),
+      );
+    }
   });
 });
