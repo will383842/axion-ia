@@ -296,6 +296,18 @@ export const GROUPE_G7 = {
       // Règle « appel réel » (lot S3, C2) : texte VALIDÉ mot pour mot (« Bonjour. [Prénom], collaborateur… ») : la
       // salutation ouvre la même ligne que la première information, comme pour les e-mails de la garde au client.
       "demande-appel-client-essai",
+      // 2026-12-24 (L8-4, D31) : les dix e-mails d'appel à l'apporteur entrent dans l'habillage commun de la famille, qui
+      // sépare la salutation : même dette que tout gabarit apporteur ci-dessus.
+      "demande-appel-offre",
+      "demande-appel-rappel-offre",
+      "demande-appel-coordonnees",
+      "demande-appel-rappeler",
+      "demande-appel-delai-fini",
+      "demande-appel-reservee",
+      "demande-appel-reponse",
+      "demande-appel-attribuee",
+      "demande-appel-question-declaration",
+      "demande-appel-decision-declaration",
     ],
     salutationNomComplet: [],
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
@@ -303,9 +315,12 @@ export const GROUPE_G7 = {
     // + avenant « option d'appel » : le CORPS porte la copie du texte contractuel figé (signataire de la Société, durées
     // contractuelles), pas une prose du gabarit.
     signatureDansLeCorps: [
-      "equipe-questionnaire-invitation",
-      "equipe-page-en-ligne",
       "apporteur-avenant-appel-enregistre",
+      // Invitation au questionnaire : « à très vite » (la signature en double est retirée, D22).
+      "equipe-questionnaire-invitation",
+      // 2026-12-24 (L8-4, D9) : « [Prénom], de l'équipe Axion-IA.com, a essayé de vous joindre » est la formule décidée ;
+      // elle désigne l'appelant et n'est pas une signature, mais le détecteur lit « l'équipe Axion ».
+      "demande-appel-client-essai",
     ],
     // E7a : « Une simple question ? Répondez à cet e-mail. » est le texte validé de la relance.
     repondezDansLeCorps: [
@@ -330,7 +345,6 @@ export const GROUPE_G7 = {
       "candidature-commercial-confirmee",
       "lead-apporteur-recu",
       "lead-apporteur-relance",
-      "entreprise-demande-page-relance",
     ],
     vocabulaire: [],
   },

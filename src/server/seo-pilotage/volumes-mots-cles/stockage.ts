@@ -7,7 +7,7 @@
  * Ne touche JAMAIS `usage_count` ni `last_used_at` (le sélecteur réserve par `FOR UPDATE SKIP LOCKED`).
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
+import { PLAN_COMPLET } from "../adaptateur/axion-server-content-gen-plan-365-plan-complet";
 import {
   CLE_CARTE_VOLUMES,
   normaliserRequete,

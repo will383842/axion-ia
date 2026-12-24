@@ -40,15 +40,19 @@ import {
   CATALOGUE,
   DORMANTS,
   LIBELLE_CATEGORIE,
+  NOMS_GABARITS,
+  etatGabarit,
   type CategorieEmail,
 } from "@/server/email/apercu/catalogue";
 import type { EmailJobName } from "@/server/queue/types";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import {
   cleDuTexte,
+  estTexteFormateurAValider,
   listeDesTextesAffichee,
   TEXTES_FORMATEURS_A_VALIDER,
 } from "@/server/email/textes-formateurs-a-valider";
+import { estTexteValide } from "@/server/email/textes-valides";
 import { lireEtatsTextes } from "@/server/email/textes-valides-lecture";
 import {
   COMPTEURS_VIDES,
@@ -100,26 +104,34 @@ export default async function GabaritsEmailPage({
   // L6b — UNE requête pour tous les gabarits ; `null` = lecture impossible (« — »).
   const compteurs = await lireCompteursGabarits();
 
-  const noms = Object.keys(CATALOGUE) as EmailJobName[];
+  const etatDe = (n: EmailJobName) =>
+    etatGabarit(n, estTexteFormateurAValider(n) ? estTexteValide(registre.valides, n) : null);
+  const nbActifs = NOMS_GABARITS.filter((n) => etatDe(n) === "actif").length;
+  const nbEnAttente = NOMS_GABARITS.filter((n) => etatDe(n) === "en-attente-de-validation").length;
   const groupes = ORDRE.map((cat) => ({
     cat,
-    items: noms.filter((n) => CATALOGUE[n].categorie === cat).sort(),
+    items: NOMS_GABARITS.filter((n) => CATALOGUE[n].categorie === cat),
   })).filter((g) => g.items.length > 0);
 
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Gabarits d'e-mail"
-        description={`Les ${noms.length} e-mails que le site peut envoyer, leur rendu réel, et ce qui déclenche chacun.`}
+        description={`Les ${NOMS_GABARITS.length} e-mails que le site peut envoyer, leur rendu réel, et ce qui déclenche chacun.`}
         meta={
           <>
-            <AdminBadge tone="neutral">{noms.length} gabarits</AdminBadge>
+            <AdminBadge tone="neutral">{NOMS_GABARITS.length} gabarits</AdminBadge>
             <AdminBadge tone="success" dot>
-              {noms.length - DORMANTS.length} actifs
+              {nbActifs} actifs
             </AdminBadge>
             {DORMANTS.length > 0 ? (
               <AdminBadge tone="warning" dot>
-                {DORMANTS.length} dormants
+                {DORMANTS.length} en sommeil
+              </AdminBadge>
+            ) : null}
+            {nbEnAttente > 0 ? (
+              <AdminBadge tone="warning" dot>
+                {nbEnAttente} en attente de validation
               </AdminBadge>
             ) : null}
           </>
@@ -147,11 +159,12 @@ export default async function GabaritsEmailPage({
         <div className="border-border bg-sand/40 mb-8 rounded-lg border p-4">
           <p className="text-fg-soft text-sm leading-relaxed">
             <strong className="text-fg font-semibold">
-              {DORMANTS.length} gabarits ne partent jamais.
+              {DORMANTS.length} gabarits ne partent pas.
             </strong>{" "}
-            Ils existent et se maintiennent, mais aucun code ne les envoie. Ce n&apos;est pas une
-            anomalie en soi — trois d&apos;entre eux attendent que Stripe soit rallumé — mais
-            c&apos;est une information que rien n&apos;affichait jusqu&apos;ici.
+            Ils existent et se maintiennent, mais aucun code ne les envoie, ou leur envoi est coupé
+            pour le moment. Ce n&apos;est pas une anomalie en soi — trois d&apos;entre eux attendent
+            que Stripe soit rallumé — mais c&apos;est une information que rien n&apos;affichait
+            jusqu&apos;ici.
           </p>
         </div>
       ) : null}
@@ -224,7 +237,9 @@ export default async function GabaritsEmailPage({
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {items.map((nom) => {
                 const fiche = CATALOGUE[nom];
-                const dormant = fiche.source === null;
+                const etat = etatDe(nom);
+                const dormant = etat === "en-sommeil";
+                const nePartPas = etat !== "actif";
                 return (
                   <Link
                     key={nom}
@@ -232,7 +247,7 @@ export default async function GabaritsEmailPage({
                     className={[
                       "group bg-paper relative flex flex-col rounded-lg border p-4",
                       "hover:border-border-strong transition hover:shadow-sm",
-                      dormant ? "border-border bg-sand/30" : "border-border",
+                      nePartPas ? "border-border bg-sand/30" : "border-border",
                     ].join(" ")}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -241,7 +256,7 @@ export default async function GabaritsEmailPage({
                         aria-hidden="true"
                         className={[
                           "mt-1 size-1.5 shrink-0 rounded-lg",
-                          dormant ? "bg-terracotta" : "bg-sage",
+                          nePartPas ? "bg-terracotta" : "bg-sage",
                         ].join(" ")}
                       />
                     </div>
@@ -263,6 +278,10 @@ export default async function GabaritsEmailPage({
                       {dormant ? (
                         <span className="text-terracotta-deep font-medium">
                           Rien ne l&apos;envoie
+                        </span>
+                      ) : nePartPas ? (
+                        <span className="text-terracotta-deep font-medium">
+                          En attente de validation — rien ne part
                         </span>
                       ) : (
                         <>Pour {fiche.destinataire}</>

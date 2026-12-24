@@ -68,7 +68,7 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
-    expect(h1).toContain("Axion-IA.com, start-up française de l’IA en entreprise");
+    expect(h1).toContain("Axion-IA.com, entreprise française de l’IA");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="a-propos"');
     expect(html).not.toContain("<main");
@@ -200,7 +200,9 @@ describe("liens finaux", () => {
     ]) {
       expect(html, h).toContain(`href="${h}"`);
     }
-    expect(html).toContain("/fr/appel?depuis=a-propos-hero");
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain("plausible-event-name=Appel+clic plausible-event-depuis=a-propos-hero");
   });
 });
 

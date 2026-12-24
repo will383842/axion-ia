@@ -34,7 +34,7 @@
       "colonnes": ["Client", "Encours TTC", "Dont en retard", "Promesse", "Qui appelle"],
       "lignes": [
         ["Bati Ouest", "2 000 €", "2 000 €", "Aucune", "Léa"],
-        ["Atelier Roux", "950 €", "0 €", "—", "Personne"],
+        ["Atelier Roux", "950 €", "0 €", "—", "Aucun appel"],
         ["Menuiserie Sol", "1 500 €", "1 500 €", "12 avril", "Marc"]
       ]
     },
@@ -49,7 +49,7 @@
   "limites": [
     "Un paiement arrivé mais pas encore saisi gonfle l'encours et peut vexer un bon payeur.",
     "Une promesse faite au comptoir et jamais notée n'apparaît pas sur la page du matin.",
-    "La page montre les sommes dues, mais ne juge pas la solidité financière d'un client."
+    "La page du matin montre les sommes dues, mais ne juge pas la solidité financière d'un client."
   ],
   "questions_longues": [
     {

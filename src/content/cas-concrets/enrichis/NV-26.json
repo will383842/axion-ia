@@ -60,15 +60,15 @@
     },
     {
       "question": "Que faire quand une pièce manque la veille de la pose ?",
-      "reponse": "Une pièce manquante la veille se cherche d'abord au dépôt et dans les véhicules, puis auprès du fournisseur. Si elle ne peut pas arriver à temps, prévenez le client et décidez : poser une partie ou déplacer la visite. La ligne reste marquée manquant tant qu'elle n'est pas pointée."
+      "reponse": "Une pièce manquante la veille de la pose se cherche d'abord au dépôt et dans les véhicules, puis auprès du fournisseur. Si elle ne peut pas arriver à temps, prévenez le client et décidez : poser une partie ou déplacer la visite. La ligne reste marquée « Manquant » tant qu'elle n'est pas pointée."
     },
     {
       "question": "Comment noter la cause d'un retour sans alourdir la journée ?",
       "reponse": "La cause d'un retour peut être notée en quelques mots dictés depuis le téléphone : cote, oubli à la commande, pièce restée au dépôt ou défaut reçu. Un relevé mensuel les classe. Le responsable de pose choisit alors un point à corriger, avec l'équipe concernée."
     },
     {
-      "question": "Cette méthode convient-elle aussi à un cuisiniste ?",
-      "reponse": "Oui, la méthode convient à un cuisiniste, à condition d'adapter la trame aux pièces du métier : murs, arrivées d'eau, prises, façades et poignées. Les contrôles de cotes changent également. Commencez par les oublis que vos équipes citent le plus, puis complétez la liste chantier après chantier."
+      "question": "Le contrôle avant la pose convient-il aussi à un cuisiniste ?",
+      "reponse": "Oui, le contrôle du métré et du chargement avant la pose convient à un cuisiniste, à condition d'adapter la trame aux pièces du métier : murs, arrivées d'eau, prises, façades et poignées. Les contrôles de cotes changent également. Commencez par les oublis que vos équipes citent le plus, puis complétez la liste chantier après chantier."
     }
   ],
   "chiffre_public": null,

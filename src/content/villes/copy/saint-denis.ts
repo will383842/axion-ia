@@ -32,7 +32,7 @@ const AUDIT_FR: VilleServiceCopyLocale = {
     "La Plaine Saint-Denis représente l'un des plus grands chantiers de reconversion d'Île-de-France : studios de tournage, sociétés de production, prestataires techniques, ESS en croissance — tous secteurs pour lesquels nous avons des cas d'usage déployés.",
     "Nos consultants se déplacent sur l'ensemble de la commune et de l'intercommunalité Plaine Commune : Plaine Saint-Denis, centre-ville, Saint-Ouen, Aubervilliers, Épinay-sur-Seine, Pierrefitte, Stains.",
     "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux dyonisiens, lecture du livrable avec votre direction, plan d'action remis en main propre.",
-    "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+    "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
     "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
   ],
   methodology: [
@@ -303,7 +303,7 @@ const IMPLEMENTATION_FR: VilleServiceCopyLocale = {
 
 // === UN-A-UN ===
 const UN_A_UN_FR: VilleServiceCopyLocale = {
-  hero: "L'accompagnement individuel IA Axion-IA.com à Saint-Denis s'adresse au dirigeant, au manager ou à l'indépendant qui veut monter en compétences IA à son rythme — sur ses vrais cas métier de la logistique, de l'audiovisuel, du BTP ou de l'ESS. Format flexible : une à plusieurs journées, sur site dans la Plaine Saint-Denis ou à distance selon votre emploi du temps.",
+  hero: "L'accompagnement individuel IA Axion-IA.com à Saint-Denis s'adresse au dirigeant, au manager ou à l'indépendant qui veut monter en compétences IA à son rythme — sur ses propres cas métier de la logistique, de l'audiovisuel, du BTP ou de l'ESS. Format flexible : une à plusieurs journées, sur site dans la Plaine Saint-Denis ou à distance selon votre emploi du temps.",
   whyHere: [
     "Le tissu dyonisien concentre des profils très variés — dirigeants de PME logistiques, producteurs audiovisuels, conducteurs de travaux, responsables ESS — pour lesquels un accompagnement individuel est plus efficace qu'un collectif générique.",
     "Chaque session est construite autour de VOS cas métier réels : bons de livraison, scripts, devis BTP, dossiers ESS, emails — pas de générique.",
@@ -531,7 +531,7 @@ export const SAINT_DENIS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Saint-Denis ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME).",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME).",
     },
     {
       q: "Pouvez-vous intervenir dans des entrepôts logistiques ou sur des chantiers Grand Paris ?",

@@ -94,7 +94,7 @@
         {
           "id": "OC-43",
           "slug": "idees-de-l-equipe-chiffrees-et-suivies",
-          "phrase": "Les idées de l'équipe pour jeter moins sont recueillies, chiffrées avec ce qu'elles évitent de dépenser, et reçoivent chacune une réponse."
+          "phrase": "Les idées de l'équipe pour jeter moins sont recueillies, chiffrées avec la dépense qu'elles visent à réduire, et reçoivent chacune une réponse."
         }
       ]
     }
@@ -125,11 +125,11 @@
   "questions": [
     {
       "question": "Comment savoir quelle quantité préparer demain ?",
-      "reponse": "Partez des ventes des mêmes jours passés, puis corrigez avec ce que vous savez de demain : réservations, commandes, temps annoncé, événement local. Notez l'heure à laquelle un produit vient à manquer. La quantité retenue reste un essai, à comparer le soir avec ce qui s'est réellement vendu."
+      "reponse": "Pour fixer la quantité de demain, partez des ventes des mêmes jours passés, puis corrigez avec ce que vous savez de demain : réservations, commandes, temps annoncé, événement local. Notez l'heure à laquelle un produit vient à manquer. La quantité retenue reste un essai, à comparer le soir avec ce qui s'est réellement vendu."
     },
     {
       "question": "Baisser les prix en fin de journée est-il une bonne idée ?",
-      "reponse": "Une baisse en fin de journée peut écouler des produits, si elle suit une règle décidée à l'avance. Fixez l'heure, les produits concernés et le nouveau prix. Observez ensuite si des clients attendent ce moment pour acheter. Dans ce cas, changez la règle ou préparez moins."
+      "reponse": "Une baisse de prix en fin de journée peut écouler des produits, si elle suit une règle décidée à l'avance. Fixez l'heure, les produits concernés et le nouveau prix. Observez ensuite si des clients attendent ce moment pour acheter. Dans ce cas, changez la règle ou préparez moins."
     },
     {
       "question": "Faut-il un logiciel de caisse pour suivre ses restes ?",
@@ -137,7 +137,7 @@
     },
     {
       "question": "Comment obtenir que l'équipe note les pertes chaque soir ?",
-      "reponse": "Rendez le relevé très court et expliquez à quoi il sert : préparer juste, pas chercher un coupable. Placez la feuille là où l'on jette. Montrez chaque semaine ce qui a changé grâce aux notes. Si personne ne les relit, l'habitude disparaît vite, même chez une équipe motivée."
+      "reponse": "Rendez le relevé des pertes très court et expliquez à quoi il sert : préparer juste, pas chercher un coupable. Placez la feuille là où l'on jette. Montrez chaque semaine ce qui a changé grâce aux notes. Si personne ne les relit, l'habitude disparaît vite, même chez une équipe motivée."
     },
     {
       "question": "Moins préparer ne risque-t-il pas de faire perdre des ventes ?",
@@ -145,7 +145,7 @@
     },
     {
       "question": "Que faire quand une date limite approche en réserve ?",
-      "reponse": "Sortez le produit, lisez quel type de date porte l'emballage et décidez vite de sa destination : mise en avant, baisse de prix ou retrait. En cas de doute, demandez l'avis d'un professionnel de l'hygiène. Notez ensuite pourquoi il est resté : commande trop large, mauvais rangement ou demande en baisse. C'est ce motif qui évite la répétition."
+      "reponse": "Sortez le produit, lisez quel type de date porte l'emballage et décidez vite de sa destination : mise en avant, baisse de prix ou retrait. En cas de doute, demandez l'avis d'un professionnel de l'hygiène. Notez ensuite pourquoi il est resté : commande trop large, mauvais rangement ou demande en baisse. Connaître ce motif aide à éviter la répétition."
     }
   ],
   "image": {

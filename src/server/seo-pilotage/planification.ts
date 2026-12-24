@@ -21,6 +21,8 @@ export const PATTERN_CHAINE_ANALYSE = "17 9 * * 1";
 export const PATTERN_SEO_PANEL_GEO = "17 8 * * 1-5";
 /** Relevé Bing (P17) : le lundi, 08 h 37 à Paris, hebdomadaire ; jamais sur la minute 0. Éteint par `BING_RELEVE_ENABLED`. */
 export const PATTERN_SEO_BING_RELEVE = "37 8 * * 1";
+/** Relevé Bing quotidien (P-bing-5) : 08 h 41 à Paris, jamais sur la minute 0. Éteint par `BING_RELEVE_ENABLED`. */
+export const PATTERN_SEO_BING_RELEVE_JOUR = "41 8 * * *";
 /** Cohortes de la porte qualité (Q12) : le lundi, 08 h 47 à Paris, après le suivi de 08 h 17. */
 export const PATTERN_PORTE_COHORTES = "47 8 * * 1";
 /** Opportunités (lot 1 SEO-GSC, P7) : le lundi, 10 h 07 à Paris, après la collecte, le recalcul et les relevés du lundi matin. */
@@ -46,8 +48,12 @@ export const PATTERN_SEO_SONDEUR_ROBOTS = "47 7 * * *";
 /** Sources du site (lot 31) : tous les jours, 09 h 57 à Paris, après la collecte et le recalcul ; jamais sur la minute 0. Éteinte par `SOURCES_SITE_ENABLED`. */
 export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
 
-/** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
-export const PATTERN_SEO_SONDES = "7 9 * * 2";
+/** Sondes hors API (lot 15) : tous les jours, 09 h 07 à Paris ; les sondes lentes ne sont refaites que le mardi. Éteintes par `SEO_SONDES_ENABLED`. */
+export const PATTERN_SEO_SONDES = "7 9 * * *";
+/** Sonde entité (P-ia-13) : le 1er du mois, 10 h 17 à Paris ; jamais sur la minute 0. Éteinte par `ENTITE_SONDE_ENABLED`. */
+export const PATTERN_SEO_ENTITE = "17 10 1 * *";
+/** Rapport mensuel (P-mesure-10) : passage quotidien à 09 h 27 à Paris ; l'envoi part au 1er lundi du mois. Éteint par `SEO_RAPPORT_MENSUEL_ENABLED`. */
+export const PATTERN_SEO_RAPPORT_MENSUEL = "27 9 * * *";
 /**
  * Maillage par lots tournants (R9) : à 0 h, 4 h, 8 h, 12 h, 16 h et 20 h, minute 37 (Paris), soit 6 passages par jour ;
  * jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. Chaque passage lit 300 pages : en 14 jours,
@@ -93,5 +99,24 @@ export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
 export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";
 /** Propositions de correction par motif (V2-8, K10) : le lundi à 11 h 17 à Paris, hebdomadaire, après les opportunités de 10 h 07 ; jamais sur la minute 0. Éteintes par `SEO_PROPOSITIONS_MOTIFS_ENABLED`. */
 export const PATTERN_SEO_PROPOSITIONS_MOTIFS = "17 11 * * 1";
-/** Relevé horaire Cloudflare (P-obs-6) : toutes les heures à la minute 17 (Paris), après la fin de l'heure ; jamais sur la minute 0. Éteint par `EXPLORATION_HORAIRE_ENABLED`. */
-export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "17 * * * *";
+/** Relevé horaire Cloudflare (P-obs-6) : toutes les heures à la minute 19 (Paris), après la fin de l'heure ; jamais sur la minute 0. Éteint par `EXPLORATION_HORAIRE_ENABLED`. */
+export const PATTERN_SEO_ANALYTIQUE_HORAIRE = "19 * * * *";
+/** Série quotidienne des résultats enrichis (N13) : tous les jours à 08 h 52 à Paris, après les deux inspections de 07 h ; jamais sur la minute 0. Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`. */
+export const PATTERN_SEO_ENRICHIS_SERIE = "52 8 * * *";
+/** Plans du site (P-sitemap-1) : tous les jours à 08 h 29 à Paris, après les plans régénérés ; jamais sur la minute 0. Éteinte par `SEO_PLANS_DU_SITE_ENABLED`. */
+export const PATTERN_SEO_PLANS_DU_SITE = "29 8 * * *";
+/** Autres moteurs et IA (R18) : le lundi, 10 h 57 à Paris ; jamais sur la minute 0. Éteint par `SOURCES_TRAFIC_ENABLED`. */
+export const PATTERN_SEO_SOURCES_TRAFIC = "57 10 * * 1";
+/** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
+export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";
+
+/** Veille documentaire de Google (G2-2) : le 1er de chaque mois à 08 h 22 à Paris. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
+export const PATTERN_SEO_VEILLE_DOCS_GOOGLE = "22 8 1 * *";
+
+/** Veille des incidents Google (G2-1) : tous les jours à 07 h 12 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
+export const PATTERN_SEO_VEILLE_GOOGLE = "12 7 * * *";
+/** Pages témoins (G6) : toutes les 20 min, une seule requête tant que la version servie ne change pas. Éteinte par `SEO_PAGES_TEMOINS_ENABLED`. */
+export const PATTERN_SEO_PAGES_TEMOINS = "9,29,49 * * * *";
+
+/** Performances dans l'IA générative (P-gsc-2) : tous les jours à 07 h 42 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_GSC_IA_GENERATIVE_ENABLED`. */
+export const PATTERN_SEO_GSC_IA_GENERATIVE = "42 7 * * *";

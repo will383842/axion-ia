@@ -29,7 +29,7 @@ export const mailto = (objet: string): string =>
 
 // ── Le pitch : la phrase citable, reprise à l'identique partout (page, texte à copier, JSON-LD) ─────────────────────
 
-export const PITCH = `Axion-IA.com est une start-up française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. Sa première prestation, la Journée IA : un spécialiste de l’équipe se rend dans les locaux de l’organisation, partout en France, pour auditer les tâches le matin et former les équipes l’après-midi. Prix : ${PRIX_HT}.`;
+export const PITCH = `Axion-IA.com est une entreprise française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations. Sa première prestation, la Journée IA : un spécialiste de l’équipe se rend dans les locaux de l’organisation, partout en France, pour auditer les tâches le matin et former les équipes l’après-midi. Prix : ${PRIX_HT}.`;
 export const NB_MOTS_PITCH = PITCH.split(/\s+/).length;
 
 // ── Salle de presse /fr/presse ──────────────────────────────────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@ export const SURTITRE = "Journalistes · rédactions · podcasts";
 
 /** « En bref » citable (norme N10 : 40 mots au plus). */
 export const EN_BREF =
-  "Axion-IA.com, start-up française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
+  "Axion-IA.com, entreprise française, met l’IA au travail dans les entreprises, associations, collectivités et organisations. Cette salle de presse réunit les faits à citer, les communiqués datés et le porte-parole.";
 
 export const TITRE_PITCH = { avant: `Axion-IA.com en ${NB_MOTS_PITCH} `, accent: "mots" } as const;
 export const NOTE_PITCH_AVANT =
@@ -94,6 +94,8 @@ export const FAITS: ReadonlyArray<Fait> = [
 ];
 
 export const TITRE_COMMUNIQUES = { avant: "Le communiqué de ", accent: "lancement" } as const;
+/** Aucun communiqué publié : le titre n'en promet pas un. */
+export const TITRE_COMMUNIQUES_VIDE = { avant: "Les ", accent: "communiqués" } as const;
 export const COMMUNIQUES_VIDE =
   "Aucun communiqué n’est publié pour le moment. Les prochains s’ajoutent ici, du plus récent au plus ancien.";
 export const COMMUNIQUES_SUITE =
@@ -141,7 +143,7 @@ export const FAQ: ReadonlyArray<QuestionPresse> = [
   {
     q: "Puis-je reprendre vos visuels et vos textes\u202f?",
     r: [
-      "Oui. Les logos en vectoriel, la charte couleur, le portrait du fondateur et les textes prêts à reprendre sont dans le ",
+      "Oui, sauf les photos du fondateur : tous droits réservés, reproduction sur accord écrit préalable. Les logos en vectoriel, la charte couleur et les textes prêts à reprendre sont dans le ",
       { href: CHEMIN_KIT, texte: "kit média" },
       ". Les images de la ",
       { href: "/galerie", texte: "galerie" },
@@ -200,6 +202,7 @@ export const HERO_NOTE = {
 } as const;
 export const ALT_LOGO_PREUVE = "Logos Axion-IA.com, à télécharger dans le kit média";
 export const LEGENDE_PREUVES = "Portrait du porte-parole, logo, communiqué et parutions";
+export const LEGENDE_PREUVES_SANS_COMMUNIQUE = "Portrait du porte-parole, logo et parutions";
 export const PREUVES = {
   communique: { cle: "Communiqué", valeur: "Lancement" },
   parutions: { cle: "Parutions", valeur: "FormaVerse" },
@@ -334,7 +337,7 @@ export const TITRE_PORTRAIT = { avant: "Le ", accent: "portrait" } as const;
 export const PORTRAIT = {
   fichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
   bouton: "Télécharger le portrait (JPG)",
-  note: "Mention : «\u00a0© Axion-IA.com\u00a0». Format carré, 2\u202f048\u00a0×\u00a02\u202f048\u00a0px.",
+  note: "Tous droits réservés : reproduction sur accord écrit préalable. Mention : «\u00a0© Axion-IA.com\u00a0». Format carré, 2\u202f048\u00a0×\u00a02\u202f048\u00a0px.",
 } as const;
 
 export const TITRE_TEXTES = {
@@ -343,10 +346,10 @@ export const TITRE_TEXTES = {
   apres: " sur Axion-IA.com",
 } as const;
 const PHRASE =
-  "Axion-IA.com est une start-up française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations.";
-const BIO_COURTE = `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, start-up française. Après plus de trente ans de direction d’entreprises, il se consacre à l’intelligence artificielle appliquée à l’entreprise.`;
+  "Axion-IA.com est une entreprise française qui met l’IA au travail dans les entreprises, associations, collectivités et organisations.";
+const BIO_COURTE = `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, entreprise française. Après plus de trente ans de direction d’entreprises, il se consacre à l’intelligence artificielle appliquée à l’entreprise.`;
 const BIO_LONGUE = [
-  `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, start-up française qui met l’intelligence artificielle au travail dans les entreprises, associations, collectivités et organisations.`,
+  `${FOUNDER.fullName} est le fondateur et dirigeant d’Axion-IA.com, entreprise française qui met l’intelligence artificielle au travail dans les entreprises, associations, collectivités et organisations.`,
   "Il dirige des entreprises depuis plus de trente ans, en France et à l’international. Il connaît de l’intérieur les contraintes d’un dirigeant : la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer.",
   "Il se consacre à l’intelligence artificielle appliquée à l’entreprise : des assistants qui prennent une tâche en charge du début à la fin, et l’IA branchée sur les outils existants. Axion-IA.com est une entreprise avec ses équipes : ses spécialistes interviennent dans les entreprises, dans leurs locaux.",
 ] as const;
@@ -387,7 +390,7 @@ export const TEXTES: ReadonlyArray<TexteACopier> = [
 ];
 export const RESUME_REPLI = "Lire le texte";
 
-export const TITRE_VISUELS = { avant: "Des visuels ", accent: "libres de droits" } as const;
+export const TITRE_VISUELS = { avant: "Des visuels ", accent: "réutilisables" } as const;
 export const LIENS_VISUELS: ReadonlyArray<{ href: string; titre: string; texte: string }> = [
   {
     href: "/galerie",
@@ -454,7 +457,8 @@ export const PORTE_PAROLE_PLUS = {
   linkedinUrl: "https://www.linkedin.com/in/williamsjullin/",
   telecharger: "Télécharger le portrait",
   portraitFichier: "/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg",
-  mention: "Portrait en haute résolution, libre pour un usage éditorial de presse.",
+  mention:
+    "Portrait en haute résolution. Tous droits réservés : reproduction sur accord écrit préalable.",
   langueCodes: ["FR", "EN"],
   expertises: [
     "IA opérationnelle",

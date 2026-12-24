@@ -438,7 +438,7 @@ export const DEMANDE = {
     titre: { avant: "Plutôt en ", accent: "parler" },
     k: "Au téléphone ou en visio",
     carte: "Réserver un appel",
-    href: "/fr/appel?depuis=audit-demande-alternative",
+    href: "/fr/appel",
   },
   faqTitre: { avant: "Avant ", accent: "d’envoyer" },
   faq: [

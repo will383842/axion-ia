@@ -30,6 +30,8 @@ describe("quelle grille pour quelle commande", () => {
     ["2.9", "v3"],
     // Signature directe du contrat 2.11 : même annexe 1 que la 2.9.
     ["2.11", "v3"],
+    // Contrat 2.12 : la 2.11 à un paragraphe près.
+    ["2.12", "v3"],
   ] as const)("contrat signé en %s, sans avenant : grille %s", (version, grille) => {
     expect(
       grilleDeLaCommande({
@@ -41,7 +43,7 @@ describe("quelle grille pour quelle commande", () => {
     ).toBe(grille);
   });
 
-  it.each([["2.7"], ["2.2"], ["2.1"], ["2"], ["2.12"], [" 2.6"], [""], [2.6], [null]])(
+  it.each([["2.7"], ["2.2"], ["2.1"], ["2"], ["2.13"], [" 2.6"], [""], [2.6], [null]])(
     "version %j : inconnue (escalade, jamais une grille devinée)",
     (version) => {
       expect(

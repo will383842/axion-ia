@@ -27,25 +27,23 @@ interface Payload {
 const COPY = {
   fr: {
     title: "Votre demande est bien transmise",
-    preview: "Une personne de l'équipe vous répond sous deux jours ouvrés.",
+    preview: "Une personne de l'équipe vous répondra.",
     intro: "Bonjour,",
     rappel:
-      "Vous avez demandé à être recontacté depuis notre assistant. Votre demande est arrivée et une personne de l'équipe vous répondra.",
+      "vous avez demandé à être recontacté depuis notre assistant. Votre demande est arrivée et une personne de l'équipe vous répondra.",
     question:
-      "Votre question a été transmise à une personne de l'équipe Axion-IA.com : l'assistant n'avait pas de réponse fiable à vous donner, et nous préférons vous répondre juste plutôt que vite.",
-    delai: "Nous répondons en général sous deux jours ouvrés.",
+      "votre question a été transmise à une personne de l'équipe Axion-IA.com : l'assistant n'avait pas de réponse fiable à vous donner, et nous préférons vous répondre juste plutôt que vite.",
     rappelExtrait: "Votre message :",
     contact: "Pour ajouter quelque chose, répondez simplement à ce message.",
   },
   en: {
     title: "Your request has been passed on",
-    preview: "Someone from the team replies within two working days.",
+    preview: "Someone from the team will reply.",
     intro: "Hello,",
     rappel:
-      "You asked to be contacted through our assistant. Your request has arrived and someone from the team will reply.",
+      "you asked to be contacted through our assistant. Your request has arrived and someone from the team will reply.",
     question:
-      "Your question has been passed to a member of the team: the assistant had no reliable answer, and we would rather answer you correctly than quickly.",
-    delai: "We usually reply within two working days.",
+      "your question has been passed to a member of the team: the assistant had no reliable answer, and we would rather answer you correctly than quickly.",
     rappelExtrait: "Your message:",
     contact: "To add anything, simply reply to this message.",
   },
@@ -68,12 +66,7 @@ export function ChatbotDemandeTransmiseEmail({
   return (
     <EmailLayout famille="B" preview={t.preview} title={t.title} locale={locale}>
       <Text style={emailStyles.paragraphStyle}>
-        {p.contexte === "question" ? t.question : t.rappel}
-      </Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {t.intro}
-        <br />
-        {t.delai}
+        {t.intro} {p.contexte === "question" ? t.question : t.rappel}
       </Text>
       {p.extrait ? (
         <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>

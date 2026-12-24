@@ -3,7 +3,7 @@
   "requete_principale": "liste des prestataires informatiques",
   "titre_question": "Dresser la liste des prestataires informatiques avec l'IA ?",
   "meta_description": "Dresser la liste des prestataires informatiques avec l'IA : service, informations vues, fin de contrat. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut dresser la liste des prestataires informatiques avec leur service, les informations vues, la date de fin du contrat et un responsable. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée pour un client.",
+  "reponse_directe": "L'IA peut dresser la liste des prestataires informatiques avec leur service, les informations vues, la date de fin du contrat et un responsable. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée quand un client vous interroge.",
   "definition": "La liste des prestataires informatiques réunit les entreprises qui fournissent vos outils et services numériques, avec leur service, les informations qu'elles voient et leur fin de contrat.",
   "intertitres": {
     "gain": "Savoir qui fournit quoi chez vous",
@@ -58,7 +58,7 @@
     },
     {
       "question": "Faut-il arrêter l'un des deux contrats semblables ?",
-      "reponse": "N'arrêtez aucun des deux contrats avant d'avoir vérifié ce que chacun sauvegarde vraiment, et depuis quand. Demandez aux deux responsables de comparer leurs outils. Vous décidez ensuite de garder les deux, d'en arrêter un ou de revoir l'offre avec le prestataire."
+      "reponse": "N'arrêtez aucun des deux contrats semblables avant d'avoir vérifié ce que chacun sauvegarde vraiment, et depuis quand. Demandez aux deux responsables de comparer leurs outils. Vous décidez ensuite de garder les deux, d'en arrêter un ou de revoir l'offre avec le prestataire."
     },
     {
       "question": "Qui met la liste à jour après un changement ?",

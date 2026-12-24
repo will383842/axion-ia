@@ -14,6 +14,15 @@ import type { KeywordSeed } from "./types";
 
 const M = "interventions-formations" as const;
 
+/** Le titre du catalogue porte-t-il déjà la marque (avec ou sans « .com ») ? */
+const MARQUE_DEJA_LA = /Axion-IA/;
+
+/** Ajoute la marque au titre, sauf si elle y est ou si le titre dépasserait 60 caractères. */
+function titreAvecMarque(titre: string): string {
+  const complet = `${titre} | Axion-IA.com`;
+  return MARQUE_DEJA_LA.test(titre) || complet.length > 60 ? titre : complet;
+}
+
 /** Mot-clé HEAD dérivé du titre (« IA pour les RH » → « formation ia pour les rh »). */
 function keywordFromTitre(titreFr: string): string {
   const base = titreFr
@@ -36,7 +45,7 @@ const catalogueSeeds: KeywordSeed[] = FORMATIONS_V2.map((f) => ({
   injection: {
     h1: f.h1Fr,
     // SEO méta V5a : le titre de la fiche porte déjà la marque (« · Axion-IA ») ; ne pas la doubler.
-    metaTitle: f.metaTitleFr.includes("Axion-IA") ? f.metaTitleFr : `${f.metaTitleFr} | Axion-IA`,
+    metaTitle: titreAvecMarque(f.metaTitleFr),
     metaDescription: f.metaDescriptionFr,
   },
 }));
@@ -54,7 +63,7 @@ export const KEYWORDS_FORMATIONS_V2: KeywordSeed[] = [
     urlCible: "/fr/formations/sur-mesure",
     injection: {
       h1: "Formation IA sur mesure pour votre entreprise",
-      metaTitle: "Formation IA sur mesure en entreprise | Axion-IA",
+      metaTitle: "Formation IA sur mesure en entreprise | Axion-IA.com",
       metaDescription:
         "Formation IA construite avec vous : theme, public et cas pratiques definis ensemble, en presentiel ou distanciel. Sur devis.",
     },

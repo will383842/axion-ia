@@ -108,7 +108,9 @@ describe("S11 : « Axion-IA.com » à l'écran, la raison sociale seulement dans
 
   it("accueil : « Qui est derrière Axion-IA.com ? » nomme la marque et le fondateur", async () => {
     const texte = texteVisible(await PAGES[0]!.rendre());
-    expect(texte).toContain("Axion-IA.com est une start-up française fondée par Williams Jullin.");
+    expect(texte).toContain(
+      "Axion-IA.com est une entreprise française fondée par Williams Jullin.",
+    );
   });
 
   it("à propos : la réponse renvoie aux mentions légales pour la raison sociale", async () => {

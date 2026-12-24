@@ -21,7 +21,7 @@ export const SURTITRE = "Des visages, partout en France";
 export const H1: TexteAccent = { avant: "L’", accent: "équipe", apres: " d’Axion-IA.com" };
 
 export const LEAD_COURT =
-  "Un interlocuteur Axion-IA.com qui vous répond et suit votre dossier, de la première rencontre à la mise en place.";
+  "Une équipe Axion-IA.com qui vous répond et suit votre dossier, de la première rencontre à la mise en place.";
 
 export const LIBELLE_APPEL = "Réserver un appel";
 export const LIBELLE_CARTE = "Voir la carte";
@@ -73,15 +73,15 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Qui a fondé Axion-IA.com ?",
-    r: "Axion-IA.com a été fondée par Williams Jullin, qui la dirige. C’est une start-up française qui aide les entreprises à gagner en rentabilité avec l’équipe qu’elles ont déjà.",
+    r: "Axion-IA.com a été fondée par Williams Jullin, qui la dirige. C’est une entreprise française qui aide les dirigeants à gagner en rentabilité avec l’équipe qu’elles ont déjà.",
   },
   {
     q: "Axion-IA.com intervient-elle partout en France ?",
     r: "Oui. L’équipe intervient auprès des entreprises partout en France. La Journée IA se passe toujours dans vos locaux ; les autres missions, sur place ou à distance selon le besoin.",
   },
   {
-    q: "Qui sera mon interlocuteur ?",
-    r: "Votre interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même, jusqu’à la mise en place. Derrière elle, l’équipe travaille sur votre dossier pour une qualité optimale.",
+    q: "Qui suivra mon dossier ?",
+    r: "L’équipe Axion-IA.com : celles et ceux qui travaillent sur votre dossier, du premier échange à la mise en place.",
   },
   {
     q: "Que fait un collaborateur d’Axion-IA.com ?",

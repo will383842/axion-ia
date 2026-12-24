@@ -95,7 +95,7 @@ export const NANTES_COPY: VilleCopy = {
           "Tissu B2B nantais dense : PME industrielles (aéronautique, composites, naval), PME agroalimentaires, scale-ups French Tech, cabinets de conseil Euronantes.",
           "Nos consultants se déplacent sur l'ensemble de la métropole nantaise — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — et dans le bassin élargi (Saint-Nazaire, Rennes, Angers).",
           "Restitutions toujours en présentiel dans vos locaux : atelier d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
-          "Aucun devis opaque : tarifs publics, vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -170,7 +170,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "Quelle différence avec un grand cabinet de conseil ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des profils généralistes. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée et focalisée sur votre secteur. Et surtout : aucun lock-in, votre plan est exécutable avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des profils généralistes. Devis clair, établi après un premier échange gratuit. Méthode condensée et focalisée sur votre secteur. Et surtout : aucun lock-in, votre plan est exécutable avec qui vous voulez.",
           },
           {
             q: "Faut-il déjà avoir une DSI ou une maturité IA pour nous solliciter ?",
@@ -667,7 +667,7 @@ export const NANTES_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4, outils métier), vos livrables réels et vos contraintes sectorielles nantaises.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents, vos prompts, votre workflow : lecture de bons de commande industriels, analyse qualité, génération de contenus produit, reporting agroalimentaire.",
           },
@@ -1012,7 +1012,7 @@ export const NANTES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Nantes ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre nantais.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre nantais.",
     },
     {
       q: "Avez-vous des cas clients dans la région nantaise ?",

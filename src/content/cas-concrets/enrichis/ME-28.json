@@ -58,11 +58,11 @@
     },
     {
       "question": "Comment servir un client qui n'a pas d'adresse électronique ?",
-      "reponse": "Le client sans adresse électronique reçoit son document sur papier. La préparation le place dans une liste à part, avec le brouillon à imprimer après contrôle. Votre équipe choisit la remise en main propre ou le courrier, puis coche la ligne une fois le document parti."
+      "reponse": "Le client sans adresse électronique reçoit son attestation annuelle sur papier. La préparation le place dans une liste à part, avec le brouillon à imprimer après contrôle. Votre équipe choisit la remise en main propre ou le courrier, puis coche la ligne une fois le document parti."
     },
     {
       "question": "Les envois peuvent-ils partir tous à la même date ?",
-      "reponse": "Oui, les envois peuvent partir tous à la même date, choisie par vous. Seuls les documents contrôlés sont inclus, avec un message court d'explication. Ceux qui attendent une vérification restent en attente et partent plus tard, une fois l'écart éclairci et le brouillon relu."
+      "reponse": "Oui, les envois d'attestations annuelles peuvent partir tous à la même date, choisie par vous. Seuls les documents contrôlés sont inclus, avec un message court d'explication. Ceux qui attendent une vérification restent en attente et partent plus tard, une fois l'écart éclairci et le brouillon relu."
     },
     {
       "question": "Faut-il attendre janvier pour contrôler les paiements ?",

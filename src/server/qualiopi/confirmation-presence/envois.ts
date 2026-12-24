@@ -24,6 +24,11 @@
  * l'entreprise peuvent partir au même passage : la règle est écrite ainsi, et assumée.
  */
 
+import {
+  identiteContact,
+  SELECT_CONTACT_CLIENT,
+  type ContactSalue,
+} from "@/server/qualiopi/notifications/identite-contact";
 import { prisma } from "@/lib/prisma";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
@@ -67,7 +72,7 @@ const BILAN_VIDE: BilanPresence = {
   echecs: [],
 };
 
-const SELECT_CLIENT = { raisonSociale: true, contactNom: true, contactEmail: true } as const;
+const SELECT_CLIENT = SELECT_CONTACT_CLIENT;
 
 /** Un jour de plus ou de moins sur un jour civil `YYYY-MM-DD`, rendu à minuit UTC. */
 function jourDecale(iso: string, jours: number): Date {
@@ -82,7 +87,7 @@ function reponseDepuisObjet(objet: string): ReponsePresence | null {
 
 type EnqueueEmail = (typeof import("@/server/queue/queues"))["enqueueEmail"];
 
-interface Client {
+interface Client extends ContactSalue {
   readonly raisonSociale: string;
   readonly contactNom: string | null;
   readonly contactEmail: string | null;
@@ -97,7 +102,10 @@ interface Contexte {
     readonly dateDebut: Date;
     readonly jours: ReadonlyArray<{ date: Date; heureDebut: string; heureFin: string }>;
   };
-  readonly inscription: { readonly id: string; readonly trainee: { readonly email: string } };
+  readonly inscription: {
+    readonly id: string;
+    readonly trainee: { readonly email: string; readonly prenom: string };
+  };
   readonly payeur: Client | null;
   readonly stagiaire: string;
   readonly dateDebutFormation: string;
@@ -116,6 +124,7 @@ async function envoyerEtape(etape: EtapePresence, c: Contexte): Promise<boolean>
       "fr",
       {
         contactNom: payeur.contactNom ?? "",
+        ...identiteContact(payeur),
         raisonSociale: payeur.raisonSociale,
         stagiairePrenomNom: c.stagiaire,
         titreFormation: s.titreSession,
@@ -159,6 +168,7 @@ async function envoyerEtape(etape: EtapePresence, c: Contexte): Promise<boolean>
     "fr",
     {
       stagiairePrenomNom: c.stagiaire,
+      prenom: e.trainee.prenom,
       titreFormation: s.titreSession,
       dateDebutFormation: c.dateDebutFormation,
       lienPresence: `${c.base}/fr/portail/presence/${jeton}`,

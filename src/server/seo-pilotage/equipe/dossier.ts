@@ -6,9 +6,13 @@
  * Contient des requêtes de recherche : ne jamais l'écrire dans le dépôt public.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { CIBLES_HORS_PAGE } from "../actions/registre";
 import { filtrerDonneesPersonnelles } from "../donnees/personnel";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { buildStub } from "../interrupteur";
+import { candidatsCorrecteur, correcteurActif, planifierPr } from "../correcteur/garde";
+import { lireEcartPlan } from "../inventaire/ecart-plan";
+import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import {
   CLE_FICHE_MENSUELLE,
@@ -37,8 +41,11 @@ import { CLE_CONFIG_SONDES } from "../sondes/tache";
 import { lireRum } from "../sources-site/rum";
 import { CLE_EXPLORATION } from "../exploration/tache";
 import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
+import { CLE_IA_GENERATIVE_API } from "../ingestion/ia-generative-api";
 import { lireObjectifs } from "../lecture-unique/objectifs";
 import { lireVerdictsParRecette } from "../actions/verdict-recette";
+import { CLES_IA } from "../ia-generative/stockage";
+import { construireLectureIa } from "../lecture-unique/ia-generative";
 
 export const TAILLE_MAX_DOSSIER = 1_500_000;
 const FENETRE_JOURS = 28;
@@ -78,6 +85,8 @@ export interface Dossier {
   modifications: unknown;
   /** P-autonomie-9 : verdict par recette × type de page (codes et nombres, aucun chemin). */
   recettes: unknown;
+  /** O5-r : PR de correction permises (`planifierPr`). Vide tant que l'interrupteur est éteint. */
+  correcteur: unknown;
   /** Lot 29 : relevés planifiés (sitemaps, tendances d'exclusion). */
   sitemaps: unknown;
   /** Lot 29 : résultats enrichis par type d'élément (dernière inspection de chaque page). */
@@ -111,6 +120,25 @@ async function lireConfig(prisma: Deps, key: string): Promise<unknown> {
   const l = await prisma.contentGenConfig.findUnique({ where: { key } });
   if (!l) throw new Error("absente");
   return l.value;
+}
+
+/** Interrupteur de la lecture « AI Performance » de Bing par R6 (site). ÉTEINT par défaut. */
+const dossierBingIaActif = () => process.env["SEO_DOSSIER_BING_IA_ENABLED"] === "true";
+
+/** Dernier dépôt « AI Performance » (P-bing-7) ; rien de lisible ⇒ exception ⇒ « indisponible ». */
+async function lireBingIa(prisma: Deps, maintenant: Date) {
+  const lu = construireLectureIa(await lireConfig(prisma, CLES_IA.bing), "bing", maintenant);
+  if (lu?.etat !== "ok") throw new Error("indisponible");
+  const i = lu.import;
+  // Seuls les chemins passent le contrôle e-mail/téléphone : une date ISO ressemble à un numéro.
+  return {
+    perime: lu.perime,
+    importeLe: i.importeLe,
+    debut: i.debut,
+    fin: i.fin,
+    citations: i.total.citations,
+    pages: assainir(i.pages.slice(0, 20).map((p) => ({ page: p.page, citations: p.citations }))),
+  };
 }
 
 /** Retire e-mails et téléphones d'une valeur JSON (dernier contrôle, comme pour les requêtes). */
@@ -162,6 +190,7 @@ export async function construireDossier(
     opportunites: "indisponible",
     modifications: "indisponible",
     recettes: "indisponible",
+    correcteur: "indisponible",
     sitemaps: "indisponible",
     ameliorations: "indisponible",
     sondes: "indisponible",
@@ -207,20 +236,14 @@ export async function construireDossier(
       return l.map((x) => ({ statut: x.statut, jours: x._count._all }));
     }),
     lire(async () => {
-      const l = await prisma.gscPageJour.groupBy({
-        by: ["chemin"],
-        where: { typeRecherche: "web", date: dates },
-        _sum: { clics: true, impressions: true, positionSum: true },
-      });
+      const l = await lireClicsGoogleParChemin(prisma, { debut: dates.gte, fin: dates.lte });
       const triees = l
         .map((x) => ({
           chemin: x.chemin,
-          clics: x._sum.clics ?? 0,
-          impressions: x._sum.impressions ?? 0,
+          clics: x.clics,
+          impressions: x.impressions,
           position:
-            (x._sum.impressions ?? 0) > 0
-              ? Math.round(((x._sum.positionSum ?? 0) / (x._sum.impressions ?? 1)) * 10) / 10
-              : null,
+            x.impressions > 0 ? Math.round((x.positionSum / x.impressions) * 10) / 10 : null,
         }))
         .filter((x) => !RE_E.test(x.chemin))
         .sort((a, b) => b.impressions - a.impressions);
@@ -294,6 +317,8 @@ export async function construireDossier(
     lire(async () => {
       const l = await prisma.seoModification.groupBy({
         by: ["champ", "etat"],
+        // Pour une PR, `champ` est un gabarit : compté ici, il se lirait comme un champ de page.
+        where: { cibleType: { notIn: [...CIBLES_HORS_PAGE] } },
         _count: { _all: true },
       });
       return l.map((x) => ({ champ: x.champ, etat: x.etat, nombre: x._count._all }));
@@ -344,7 +369,7 @@ export async function construireDossier(
     lire(() => lireConfig(prisma, CLE_EXPLORATION).then(assainir)),
     lire(() => lireConfig(prisma, CLE_CONFIG_HOTE).then(assainir)),
     (async () => {
-      const [panel, robotsIa, citabilite, bing] = await Promise.all([
+      const [panel, robotsIa, citabilite, bing, iaGenerativeGoogle] = await Promise.all([
         lire(async () => {
           const l = await prisma.geoPanelReponse.findMany({
             where: { date: dates },
@@ -441,8 +466,13 @@ export async function construireDossier(
             principales: l.slice(0, NB_BING_MAX),
           };
         }),
+        // P-gsc-2 : relevé « IA générative » (déjà compris dans les totaux Search Console).
+        lire(() => lireConfig(prisma, CLE_IA_GENERATIVE_API).then(assainir)),
       ]);
-      return { panel, robotsIa, citabilite, bing };
+      const bingIa = dossierBingIaActif()
+        ? { bingAiPerformance: await lire(() => lireBingIa(prisma, maintenant)) }
+        : {};
+      return { panel, robotsIa, citabilite, bing, ...bingIa, iaGenerativeGoogle };
     })(),
     lire(() => lireFiche(redis)),
     lire(async () => {
@@ -477,6 +507,15 @@ export async function construireDossier(
     }),
   ]);
 
+  // Sans verdicts ou sans relevé d'écart au plan : « indisponible », jamais « rien à corriger ».
+  const correcteur = await lire(async () => {
+    if (!correcteurActif()) return planifierPr([]);
+    if (recettes === "indisponible") throw new Error("verdicts illisibles");
+    const ecart = await lireEcartPlan(prisma);
+    if (!ecart) throw new Error("écart au plan jamais relevé");
+    return planifierPr(candidatsCorrecteur(ecart.horsPlan.chemins, recettes));
+  });
+
   const d: Dossier = {
     ...base,
     collecte,
@@ -486,6 +525,7 @@ export async function construireDossier(
     opportunites,
     modifications,
     recettes,
+    correcteur,
     sitemaps,
     ameliorations,
     sondes,
@@ -511,6 +551,7 @@ export async function construireDossier(
         "opportunites",
         "modifications",
         "recettes",
+        "correcteur",
         "sitemaps",
         "ameliorations",
         "sondes",

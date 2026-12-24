@@ -51,8 +51,8 @@
   ],
   "questions_longues": [
     {
-      "question": "L'outil connaît-il les pièces demandées par chaque financeur ?",
-      "reponse": "Non, l'outil ne connaît pas de lui-même les pièces demandées par chaque financeur. Votre organisme fournit ses modèles et sa liste pour chacun. La préparation suit cette liste, rien d'autre. Une personne désignée dans votre équipe tient cette liste et la relit avant de lancer un nouveau dossier."
+      "question": "L'IA connaît-elle les pièces demandées par chaque financeur ?",
+      "reponse": "Non, l'IA ne connaît pas d'elle-même les pièces demandées par chaque financeur. Votre organisme fournit ses modèles et sa liste pour chacun. La préparation suit cette liste, rien d'autre. Une personne désignée dans votre équipe tient cette liste et la relit avant de lancer un nouveau dossier."
     },
     {
       "question": "Que faire quand l'entreprise cliente tarde à répondre ?",

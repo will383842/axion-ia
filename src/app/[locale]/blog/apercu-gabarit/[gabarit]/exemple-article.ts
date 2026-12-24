@@ -90,9 +90,10 @@ export function propsExempleArticle(gabarit: GabaritArticle, locale: Locale): Ar
     chapo: "Un article d'exemple, figé, pour contrôler la mise en page sur téléphone.",
     titre: { lead: "Comment une petite équipe gagne du temps", em: "avec l'IA" },
     tldr: "Une tâche, un responsable, un outil : on commence petit et on mesure.",
+    // « Accueil » est ajouté par <Breadcrumbs> : même suite qu'un vrai article (Blog, titre).
     filAriane: [
-      { href: "/", label: "Accueil" },
       { href: "/blog", label: "Blog" },
+      { href: `/blog/${view.slug}`, label: view.title },
     ],
     auteurHref: "/equipe",
     bylineAuteur: bylineAuteurArticle("fr"),

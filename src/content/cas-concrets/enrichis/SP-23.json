@@ -54,7 +54,7 @@
     },
     {
       "question": "Peut-on tenir compte des prix vus ailleurs ?",
-      "reponse": "Oui, vous pouvez noter à la main quelques prix publics vus ailleurs, comme simple repère à côté de votre reste. Indiquez la date de chaque note et vérifiez que l'article est vraiment comparable. Le prix que vous affichez reste votre seule décision."
+      "reponse": "Oui, vous pouvez noter à la main quelques prix publics vus ailleurs, comme simple repère à côté de votre marge calculée. Indiquez la date de chaque note et vérifiez que l'article est vraiment comparable. Le prix que vous affichez reste votre seule décision."
     },
     {
       "question": "Le prix change-t-il tout seul sur la boutique ?",
@@ -66,7 +66,7 @@
     },
     {
       "question": "Le calcul de l'IA vaut-il une comptabilité ?",
-      "reponse": "Non, ce calcul de l'IA ne vaut pas une comptabilité. Il donne un reste par vente, sans loyer, salaires ni charges générales. Votre expert-comptable regarde le résultat d'ensemble. Ce tableau sert à décider quels articles examiner, à partir de montants que vous vérifiez."
+      "reponse": "Non, le calcul de marge de l'IA ne vaut pas une comptabilité. Il donne un reste par vente, sans loyer, salaires ni charges générales. Votre expert-comptable regarde le résultat d'ensemble. Ce tableau sert à décider quels articles examiner, à partir de montants que vous vérifiez."
     }
   ],
   "chiffre_public": null,

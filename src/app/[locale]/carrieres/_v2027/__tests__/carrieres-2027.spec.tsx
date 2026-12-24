@@ -154,7 +154,7 @@ describe("carrières et candidatures v2027", () => {
     expect(contenu.FAQ).toHaveLength(5);
     expect(
       `${contenu.H1.debut}${contenu.H1.insecable} ${contenu.H1.accent} ${contenu.H1.marque}`,
-    ).toBe("Emploi start-up IA\u00a0: rejoignez Axion-IA.com");
+    ).toBe("Emploi IA\u00a0: rejoignez Axion-IA.com");
   });
 
   it("marqueComplete écrit « Axion-IA.com » sans toucher une adresse ni une balise", () => {
@@ -258,13 +258,18 @@ describe("carrières et candidatures v2027", () => {
     expect(html).toContain('href="https://axion-ia.com/fr/carrieres/formateur-ia"');
     expect(html).not.toContain("/fr/carrieres/dev");
     expect(html).toContain('data-theme="dark"');
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toContain('<h1 class="sr-only">Offres d’emploi Axion-IA.com</h1>');
     const liens = html.match(/<a [^>]+>/g) ?? [];
     expect(liens.length).toBeGreaterThan(2);
     for (const a of liens) {
       expect(a).toContain('target="_blank"');
       expect(a).toContain('rel="noopener"');
     }
-    expect(html).not.toContain("<img");
+    // Aucune photo : la seule image du widget est le logo officiel de la charte.
+    const images = html.match(/<img [^>]+>/g) ?? [];
+    expect(images).toHaveLength(1);
+    expect(images[0]).toContain('src="/images/axion-ia-logo-vectoriel-couleur.svg"');
     sansInterdit(html);
   });
 

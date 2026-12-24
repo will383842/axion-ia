@@ -45,7 +45,7 @@
   "limites": [
     "Une grille qui n'a pas suivi la hausse des tarifs de vos fournisseurs donne un prix trop bas.",
     "Une pose compliquée, avec nacelle ou accès difficile, ne tient pas dans un forfait courant.",
-    "Le calcul applique vos règles, sans savoir ce que le client est prêt à payer."
+    "Le calcul du devis applique vos règles, sans savoir ce que le client est prêt à payer."
   ],
   "questions_longues": [
     {

@@ -125,8 +125,8 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
   {
     cle: "sondes",
     libelle: "Contrôles techniques du site",
-    cadence: "chaque mardi",
-    quotidienne: false,
+    cadence: "chaque jour",
+    quotidienne: true,
   },
   {
     cle: "liens",
@@ -226,6 +226,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "bing-releve-jour",
+    libelle: "Relevé Bing quotidien",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "etalonnage-marque",
     libelle: "Part marque selon le classement officiel de Google",
     cadence: "chaque mercredi",
@@ -250,6 +256,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "gsc-ia-generative",
+    libelle: "Présence dans les réponses d'IA de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "echantillon-familles",
     libelle: "Échantillon « Explorée, non indexée » par famille d'URL",
     cadence: "chaque jour",
@@ -260,6 +272,60 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     libelle: "Relevé heure par heure de Cloudflare (erreurs et cache)",
     cadence: "toutes les heures",
     quotidienne: true,
+  },
+  {
+    cle: "enrichis-serie",
+    libelle: "Courbe des résultats enrichis (estimation)",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "pages-temoins",
+    libelle: "Pages témoins comparées à chaque mise en ligne",
+    cadence: "toutes les 20 minutes",
+    quotidienne: true,
+  },
+  {
+    cle: "plans-du-site",
+    libelle: "Remplissage des plans du site (alerte à 60 % et 80 % des limites)",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "entite",
+    libelle: "Mêmes faits sur l'entreprise partout (registre, JSON-LD, llms, Wikidata)",
+    cadence: "le 1er de chaque mois",
+    quotidienne: false,
+  },
+  {
+    cle: "sources-trafic",
+    libelle: "Visites venues des autres moteurs et des IA",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
+    cle: "offres-google",
+    libelle: "Retraits des offres expirées auprès de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-google",
+    libelle: "Incidents signalés par la recherche Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "veille-docs-google",
+    libelle: "Nouveautés de la documentation Google à relire",
+    cadence: "chaque mois",
+    quotidienne: false,
+  },
+  {
+    cle: "rapport-mensuel",
+    libelle: "Rapport d'une page envoyé par e-mail chaque mois",
+    cadence: "à partir du 1er lundi du mois",
+    quotidienne: false,
   },
 ];
 
@@ -313,6 +379,8 @@ export interface EntreeAujourdhui {
     readonly titre: string;
     readonly quoi: string;
   }> | null;
+  /** P-mesure-2 : archive des apparences allumée, le relevé devient quotidien. */
+  readonly apparencesQuotidiennes?: boolean;
 }
 
 /** Libellés de `nonVerifie` lus par les feux de l'onglet Santé : constantes PARTAGÉES (un test les relie). */
@@ -513,7 +581,12 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
     nonVerifie.push("l'état des tâches automatiques");
   } else {
     const parCle = new Map(e.taches.map((t) => [t.cle, t.dernier]));
-    const lignes = CATALOGUE_TACHES.map<LigneTache>((t) => {
+    const catalogue = e.apparencesQuotidiennes
+      ? CATALOGUE_TACHES.map((t) =>
+          t.cle === "apparences-gsc" ? { ...t, cadence: "chaque jour", quotidienne: true } : t,
+        )
+      : CATALOGUE_TACHES;
+    const lignes = catalogue.map<LigneTache>((t) => {
       const dernier = parCle.get(t.cle) ?? null;
       const etat = etatDeTache(dernier);
       return {
@@ -526,7 +599,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       };
     });
     lignesTaches = { etat: "ok", lignes };
-    for (const t of CATALOGUE_TACHES) {
+    for (const t of catalogue) {
       const l = lignes.find((x) => x.cle === t.cle)!;
       if (
         l.etat === "echec" &&

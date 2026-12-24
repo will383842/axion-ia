@@ -65,7 +65,7 @@
     },
     {
       "question": "La liste montre-t-elle l'argent avancé par l'agence ?",
-      "reponse": "Oui, la liste peut montrer l'argent avancé par l'agence : le total des achats pas encore présentés au client, chantier par chantier. Vous voyez ainsi quel projet immobilise le plus d'argent de l'agence. C'est un repère pour choisir quand lui envoyer la liste, une fois chaque ligne relue."
+      "reponse": "Oui, la liste des achats peut montrer l'argent avancé par l'agence : le total des achats pas encore présentés au client, chantier par chantier. Vous voyez ainsi quel projet immobilise le plus d'argent de l'agence. C'est un repère pour choisir quand lui envoyer la liste, une fois chaque ligne relue."
     },
     {
       "question": "Les collaboratrices doivent-elles changer d'habitudes ?",

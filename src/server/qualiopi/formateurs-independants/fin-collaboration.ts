@@ -13,7 +13,8 @@
  * - **Conservation** (G5) : contrat et preuves de vigilance 5 ans après la fin de la
  *   relation, pièces comptables 10 ans. **Aucune purge.**
  *
- * Aucun import : sûr partout.
+ * Aucun import : sûr partout. L'écran de la console (« use client ») lit ce module : le
+ * texte F47, qui a besoin de tous les textes formateurs, vit dans `fin-collaboration-texte.ts`.
  */
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
@@ -173,37 +174,9 @@ export function conservationApresFin(dateEffet: Date): {
   };
 }
 
-// ── Textes F47 et F49 (validés par Will avant tout envoi) ────────────────
+// ── Valeurs de F49 (texte validé avant tout envoi) ───────────────────────
 
 const DATE_FR = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
-
-/**
- * Le texte F47 tel qu'il part : le texte soumis à Will porte une liste de motifs et deux
- * phrases au choix (avec ou sans préavis) ; on n'en garde que ce qui s'applique. `null` :
- * aucun e-mail (décès).
- */
-export function texteFinCollaboration(
-  motif: MotifFin,
-  dateEffet: Date,
-  preavis: 30 | 60 | 90,
-): string | null {
-  if (motif === "deces") return null;
-  const raison: Record<Exclude<MotifFin, "deces">, string> = {
-    initiative_formateur: "à votre demande",
-    initiative_axion: `à notre demande, avec un préavis de ${preavis} jours`,
-    siret_cesse: "entreprise ou numéro de déclaration devenus caducs",
-    nda_caduc: "entreprise ou numéro de déclaration devenus caducs",
-    manquement: "manquement grave",
-  };
-  const missions = avecPreavis(motif)
-    ? "Les missions déjà acceptées sont menées à terme et payées selon votre contrat."
-    : "Les journées déjà réalisées vous sont payées selon votre contrat ; les missions qui n'ont pas commencé sont retirées.";
-  return [
-    `Nous mettons fin à notre collaboration à compter du ${DATE_FR.format(dateEffet)}, ${raison[motif]}.`,
-    missions,
-    "Vos relevés et vos factures vous parviendront par e-mail. Vous pouvez retrouver votre espace avec votre adresse habituelle pour les consulter.",
-  ].join("\n\n");
-}
 
 /** Les valeurs des crochets de F49 : le fait écrit par Will, la date limite (+ 8 jours). */
 export function valeursAvertissement(fait: string, maintenant: Date): Record<string, string> {

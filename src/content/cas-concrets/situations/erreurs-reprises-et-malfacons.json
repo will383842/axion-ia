@@ -115,11 +115,11 @@
   "questions": [
     {
       "question": "Comment calculer ce que coûte une reprise ?",
-      "reponse": "Additionnez les heures passées à refaire, les fournitures consommées, les trajets ajoutés et l'avoir ou le geste accordé. Donnez à l'heure un coût simple, fixé avec votre expert-comptable. Le résultat reste un ordre de grandeur, suffisant pour comparer les causes entre elles et choisir la première à traiter."
+      "reponse": "Pour calculer le coût d'une reprise, additionnez les heures passées à refaire, les fournitures consommées, les trajets ajoutés et l'avoir ou le geste accordé. Donnez à l'heure un coût simple, fixé avec votre expert-comptable. Le résultat reste un ordre de grandeur, suffisant pour comparer les causes entre elles et choisir la première à traiter."
     },
     {
       "question": "Comment obtenir que l'équipe note ses erreurs ?",
-      "reponse": "Rendez la saisie très courte et dites clairement qu'elle sert à corriger l'organisation, pas à sanctionner. Montrez chaque semaine ce qui a été changé grâce aux notes. Si une ligne déclenche un reproche public, les suivantes ne seront plus écrites et le même défaut restera invisible."
+      "reponse": "Rendez la saisie des erreurs très courte et dites clairement qu'elle sert à corriger l'organisation, pas à sanctionner. Montrez chaque semaine ce qui a été changé grâce aux notes. Si une ligne déclenche un reproche public, les suivantes ne seront plus écrites et le même défaut restera invisible."
     },
     {
       "question": "Par quelle erreur faut-il commencer ?",

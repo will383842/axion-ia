@@ -51,6 +51,7 @@ export function CorpsFiche2027({
         <div className="ip-lecteur">
           <a
             className="ip-facade"
+            data-vignette={p.vignette ? "oui" : "non"}
             href={p.url}
             target="_blank"
             rel={relSource(p)}

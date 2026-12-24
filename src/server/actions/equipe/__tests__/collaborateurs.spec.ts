@@ -26,6 +26,7 @@ const m = vi.hoisted(() => ({
   envoyerPageEnLigne: vi.fn(),
   dossier: { findUnique: vi.fn() },
   typeHub: { findFirst: vi.fn() },
+  textes: { textesPersonne: [] as string[], textesPage: [] as string[] },
 }));
 vi.mock("@/lib/equipe/hubs-type-lecture", () => ({
   cheminsHubDeCategorie: async (c: string) =>
@@ -64,9 +65,16 @@ vi.mock("@/lib/pii-crypto", async (orig) => ({
   ...(await orig<typeof import("@/lib/pii-crypto")>()),
   decryptPii: (v: string) => v.replace(/^enc:/, ""),
 }));
+vi.mock("@/server/equipe/examen/dossier", () => ({
+  construireDossierPage: async () => ({
+    empreinte: "A",
+    etatGardes: { ...m.textes, villePropre: null },
+  }),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     apporteurReseau: m.dossier,
+    teamPageRefus: { findUnique: async () => null },
     teamMember: m.tm,
     teamMemberEvent: m.ev,
     city: m.city,
@@ -458,7 +466,7 @@ describe("modifierCollaborateur", () => {
       fiche({ firstName: "Juliette", consentPublication: true }),
       VERSION,
     );
-    expect(r).toEqual({ ok: true, slug: "julie" });
+    expect(r).toEqual({ ok: true, slug: "julie", version: expect.any(String) });
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/julie");
     const details = m.ev.create.mock.calls[0]![0].data.details;
@@ -541,7 +549,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     m.tm.findUnique.mockResolvedValue(enLigne());
     m.city.findUnique.mockResolvedValue(NANTES);
     const r = await modifierCollaborateur(ID, marie({ citySlug: "nantes" }), VERSION);
-    expect(r).toEqual({ ok: true, slug: "marie-nantes" });
+    expect(r).toEqual({ ok: true, slug: "marie-nantes", version: expect.any(String) });
     const data = m.tm.updateMany.mock.calls[0]![0].data;
     expect(data.slug).toBe("marie-nantes");
     expect(data.previousSlugs).toEqual({ push: "marie-lyon" });
@@ -576,7 +584,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
       );
       const saisie = marie({ citySlug: "lyon", slug: "marie-nouvelle" });
       const r = await modifierCollaborateur(ID, saisie, VERSION);
-      expect(r).toEqual({ ok: true, slug: "marie-nouvelle" });
+      expect(r).toEqual({ ok: true, slug: "marie-nouvelle", version: expect.any(String) });
       return m.tm.updateMany.mock.calls[0]![0].data;
     };
 
@@ -615,7 +623,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     m.tm.findUnique.mockResolvedValue(enLigne());
     m.city.findUnique.mockResolvedValue(LYON);
     const r = await modifierCollaborateur(ID, marie({ citySlug: "lyon" }), VERSION);
-    expect(r).toEqual({ ok: true, slug: "marie-lyon" });
+    expect(r).toEqual({ ok: true, slug: "marie-lyon", version: expect.any(String) });
     const data = m.tm.updateMany.mock.calls[0]![0].data;
     expect(data.slug).toBe("marie-lyon");
     expect(data.previousSlugs).toBeUndefined();
@@ -629,7 +637,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     ]);
     const r = await modifierCollaborateur(ID, marie({ departmentCode: "69" }), VERSION);
     // Même racine « marie-rhone » : pas de changement d'adresse.
-    expect(r).toEqual({ ok: true, slug: "marie-rhone" });
+    expect(r).toEqual({ ok: true, slug: "marie-rhone", version: expect.any(String) });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
   });
 
@@ -647,7 +655,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
       { departmentName: "Rhône", latitude: 45.7, longitude: 4.8 },
     ]);
     const r = await modifierCollaborateur(ID, marie({ departmentCode: "69" }), VERSION);
-    expect(r).toEqual({ ok: true, slug: "marie-rhone" });
+    expect(r).toEqual({ ok: true, slug: "marie-rhone", version: expect.any(String) });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({
       push: "marie-loire-atlantique",
     });
@@ -658,7 +666,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     m.city.findUnique.mockResolvedValue(NANTES);
     m.tm.findFirst.mockResolvedValueOnce({ id: "autre" }).mockResolvedValueOnce(null);
     const r = await modifierCollaborateur(ID, marie({ citySlug: "nantes" }), VERSION);
-    expect(r).toEqual({ ok: true, slug: "marie-nantes-2" });
+    expect(r).toEqual({ ok: true, slug: "marie-nantes-2", version: expect.any(String) });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({ push: "marie-lyon" });
   });
 
@@ -685,7 +693,7 @@ describe("D10 : changement de ville d'une page en ligne", () => {
       marie({ category: "developpeur", citySlug: "nantes" }),
       VERSION,
     );
-    expect(r).toEqual({ ok: true, slug: "marie-lyon" });
+    expect(r).toEqual({ ok: true, slug: "marie-lyon", version: expect.any(String) });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
   });
 
@@ -804,7 +812,16 @@ describe("publier : e-mail « Votre page est en ligne » (PUB-1b)", () => {
     m.modifieeSurLeFond.mockResolvedValue(true);
     m.tm.findUnique.mockResolvedValue(apporteur());
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "camille-lyon", lienRetrait: "email_page_en_ligne" });
+    expect(r).toEqual({
+      ok: true,
+      slug: "camille-lyon",
+      lienRetrait: "email_page_en_ligne",
+      moteurs: { indexnow: "non_tente", bing: "non_tente" },
+      annonceEteinte: true,
+      avis: [],
+      adresseCorrigee: false,
+      planDuSite: expect.any(Boolean),
+    });
     expect(m.envoyerPageEnLigne).toHaveBeenCalledTimes(1);
     const arg = m.envoyerPageEnLigne.mock.calls[0]![0];
     expect(arg).toMatchObject({
@@ -907,7 +924,16 @@ describe("publier / dépublier", () => {
       }),
     );
     const r = await publierCollaborateur(ID);
-    expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "sans_email" });
+    expect(r).toEqual({
+      ok: true,
+      slug: "julie",
+      lienRetrait: "sans_email",
+      moteurs: { indexnow: "non_tente", bing: "non_tente" },
+      annonceEteinte: true,
+      avis: [],
+      adresseCorrigee: false,
+      planDuSite: expect.any(Boolean),
+    });
     expect(m.tm.updateMany.mock.calls[0]![0]).toMatchObject({
       where: { id: ID, status: "a_valider" },
       data: { status: "publie", validatedByAdminId: ADMIN, withdrawnAt: null },
@@ -1316,5 +1342,66 @@ describe("G7 : modifierCollaborateur suit la case « Afficher ma ville »", () =
     const data = m.tm.updateMany.mock.calls[0]![0].data;
     expect(data.latitude).toBe(45.9);
     expect(data.longitude).toBe(6.13);
+  });
+});
+
+describe("AU27 A3 : enregistrer une fiche en ligne passe par les protections de la publication", () => {
+  const telephone = "Appelez-moi au 06 12 34 56 78";
+  const enLigne = () =>
+    existant({ status: "publie", publicationConsentAt: new Date(), updatedAt: new Date(VERSION) });
+  /** Les textes du dossier tels qu'ils sont APRÈS l'écriture de ce formulaire. */
+  const apresEcriture = (textesPage: string[]) =>
+    m.tm.updateMany.mockImplementation(async () => {
+      m.textes.textesPage = textesPage;
+      return { count: 1 };
+    });
+  beforeEach(() => {
+    connecte("admin");
+    m.textes.textesPage = [];
+    apresEcriture([telephone]);
+    return () => {
+      m.textes.textesPage = [];
+    };
+  });
+
+  it("fiche en ligne : refus, le message dit quoi corriger, rien n'est journalisé ni revalidé", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      existant({
+        status: "publie",
+        publicationConsentAt: new Date(),
+        updatedAt: new Date(VERSION),
+      }),
+    );
+    const r = await modifierCollaborateur(ID, fiche({ consentPublication: true }), VERSION);
+    expect(r).toEqual({
+      ok: false,
+      erreur:
+        "Rien n'a été enregistré. Un numéro SIREN, un e-mail ou un téléphone apparaît dans le champ « Texte de la page » : retirez-le, puis enregistrez.",
+    });
+    expect(m.ev.create).not.toHaveBeenCalled();
+    expect(m.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("fiche hors ligne : enregistrée librement", async () => {
+    m.tm.findUnique.mockResolvedValue(existant({ updatedAt: new Date(VERSION) }));
+    const r = await modifierCollaborateur(ID, fiche(), VERSION);
+    expect(r.ok).toBe(true);
+  });
+
+  it("numéro déjà en place, non modifié par ce formulaire : l'enregistrement passe", async () => {
+    m.textes.textesPage = [telephone];
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    const r = await modifierCollaborateur(ID, fiche({ consentPublication: true }), VERSION);
+    expect(r.ok).toBe(true);
+    expect(m.ev.create).toHaveBeenCalled();
+  });
+
+  it("numéro ajouté alors qu'un autre est déjà en place : refusé", async () => {
+    m.textes.textesPage = [telephone];
+    apresEcriture([telephone, "Écrivez à jean@exemple.invalid"]);
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    const r = await modifierCollaborateur(ID, fiche({ consentPublication: true }), VERSION);
+    expect(r.ok).toBe(false);
+    expect(m.ev.create).not.toHaveBeenCalled();
   });
 });

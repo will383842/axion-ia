@@ -32,6 +32,7 @@ import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL, buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 export const revalidate = 3600;
 
@@ -127,6 +128,7 @@ async function fetchPublishedNews(): Promise<NewsItem[]> {
       },
     });
     return rows
+      .map(sansPhotoCachee)
       .map((r) => {
         const t = r.translations[0];
         if (!t || !t.slug) return null;

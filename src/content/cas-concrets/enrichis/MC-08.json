@@ -37,7 +37,7 @@
         ["Yanis", "Non", "10 min", "Non envoyée", "Écarté"]
       ]
     },
-    "lecture": "Paul accepte le premier et attend votre confirmation. Yanis, pourtant le plus proche, n'a rien reçu faute d'habilitation. Le message au client Lenoir est prêt et partira ensuite."
+    "lecture": "Paul accepte le premier et attend la confirmation du chef de secteur. Yanis, pourtant le plus proche, n'a rien reçu faute d'habilitation. Le message au client Lenoir est prêt et partira ensuite."
   },
   "prerequis": [
     "Une liste à jour des habilitations demandées par chaque site.",
@@ -46,8 +46,8 @@
   ],
   "limites": [
     "Une habilitation non mise à jour peut écarter un agent capable ou proposer quelqu'un qui ne convient pas.",
-    "Très tôt le matin, des agents peuvent ne pas voir la proposition à temps : gardez un appel de secours.",
-    "La liste ne crée pas de personnel disponible : certains créneaux peuvent rester sans réponse."
+    "Très tôt le matin, des agents peuvent voir trop tard la proposition de remplacement : gardez un appel de secours.",
+    "La liste des remplaçants ne crée pas de personnel disponible : certains créneaux peuvent rester sans réponse."
   ],
   "questions_longues": [
     {
@@ -60,7 +60,7 @@
     },
     {
       "question": "Que se passe-t-il si aucun agent ne répond ?",
-      "reponse": "Sans réponse à l'heure limite que vous fixez, le chef de secteur est alerté et reprend la main. Il peut appeler un collègue, se rendre sur place ou proposer un autre horaire au client. Un message d'information au client peut être préparé, puis envoyé après sa décision."
+      "reponse": "Sans réponse d'un agent à l'heure limite que vous fixez, le chef de secteur est alerté et reprend la main. Il peut appeler un collègue, se rendre sur place ou proposer un autre horaire au client. Un message d'information au client peut être préparé, puis envoyé après sa décision."
     },
     {
       "question": "Que reçoit le client quand un remplaçant est confirmé ?",
@@ -96,7 +96,7 @@
     "ce_que_ca_change": "Le chef de secteur voit en un seul endroit qui peut venir et qui a répondu. Il garde son attention pour le choix du remplaçant et le suivi du site.",
     "ligne_des_comptes": "Charges de personnel, chiffre d'affaires",
     "situation_depart": "Il est très tôt. Un agent prévient qu'il est malade, et le site doit être propre avant l'arrivée des bureaux. Le chef de secteur appelle les collègues un par un, depuis sa voiture. Parfois personne ne décroche, le site attend.",
-    "moyen": "Quand une absence est saisie, les agents libres, habilités et proches sont listés. La même proposition leur est envoyée. La première acceptation attend votre confirmation, puis le message au client part.",
+    "moyen": "Quand une absence est saisie, les agents libres, habilités et proches sont listés. La même proposition leur est envoyée. La première acceptation attend la confirmation du chef de secteur, puis le message au client part.",
     "etapes": [
       "Vous précisez les habilitations de chaque site",
       "La liste et les propositions sont réglées avec vous",

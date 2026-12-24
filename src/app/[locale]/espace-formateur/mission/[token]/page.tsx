@@ -116,7 +116,7 @@ export default async function Page({
           {chiffree !== null ? (
             <div className="mt-6 space-y-3">
               <PropositionSixLignes proposition={chiffree} echeance={mission.echeanceReponseAt} />
-              <p className="text-mocha text-sm">{PHRASE_LIBERTE}</p>
+              {mission.delaiDepasse ? null : <p className="text-mocha text-sm">{PHRASE_LIBERTE}</p>}
             </div>
           ) : null}
 
@@ -214,7 +214,7 @@ export default async function Page({
                       : mission.statut === "acceptee" || mission.statut === "refusee"
                         ? SUITE_APRES_REPONSE[mission.statut].suite
                         : mission.delaiDepasse
-                          ? "La session a été libérée pour être confiée à quelqu'un d'autre. Nous ne l'avons peut-être pas encore fait."
+                          ? "La session peut être confiée à quelqu'un d'autre."
                           : "Pour revoir vos missions, connectez-vous à votre espace."}
                   </p>
                   <Link

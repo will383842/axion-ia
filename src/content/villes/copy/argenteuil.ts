@@ -41,7 +41,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
       en: "AI implementation in Argenteuil: we deploy AI into your existing tools (CRM, ERP, email, construction tools) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
-      fr: "Accompagnement individuel IA à Argenteuil : un consultant dédié pour le dirigeant, l'indépendant ou le manager qui veut monter en compétences IA à son rythme, sur ses vrais cas métier. Format flexible, présentiel ou distance.",
+      fr: "Accompagnement individuel IA à Argenteuil : un consultant dédié pour le dirigeant, l'indépendant ou le manager qui veut monter en compétences IA à son rythme, sur ses propres cas métier. Format flexible, présentiel ou distance.",
       en: "Individual AI coaching in Argenteuil: a dedicated consultant for the executive, freelancer or manager who wants to build AI skills at their own pace, on their real business cases. Flexible format, in-person or remote.",
     },
     sitesWeb: {
@@ -77,7 +77,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Argenteuil ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME).",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME).",
     },
     {
       q: "Avez-vous des clients dans le secteur BTP à Argenteuil ?",
@@ -113,7 +113,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
           "Tissu B2B local dense : commerce de gros et distribution, BTP et construction (23,6 % des établissements), services aux entreprises et TPE de services qui ont besoin d'automatiser pour rester compétitifs.",
           "Nos consultants se déplacent sur l'ensemble du bassin : Argenteuil, Bezons, Sartrouville, Colombes, Cormeilles-en-Parisis, Houilles, Sannois et jusqu'à La Défense pour les structures multi-sites.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux argenteuillais, lecture du livrable avec votre direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -655,7 +655,7 @@ export const ARGENTEUIL_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement individuel IA Axion-IA.com à Argenteuil s'adresse au dirigeant, au manager ou à l'indépendant qui veut monter en compétences IA à son rythme — sur ses vrais cas métier du commerce, du BTP ou des services. Format flexible : une à plusieurs journées, sur site dans le bassin argentin ou à distance selon votre emploi du temps.",
+        hero: "L'accompagnement individuel IA Axion-IA.com à Argenteuil s'adresse au dirigeant, au manager ou à l'indépendant qui veut monter en compétences IA à son rythme — sur ses propres cas métier du commerce, du BTP ou des services. Format flexible : une à plusieurs journées, sur site dans le bassin argentin ou à distance selon votre emploi du temps.",
         whyHere: [
           "Le tissu argentin est majoritairement composé de TPE et d'indépendants : un accompagnement individuel est souvent plus efficace qu'une session collective pour des profils isolés ou des dirigeants sans équipe dédiée.",
           "Chaque session est construite autour de VOS cas métier réels : devis, emails clients, qualification de chantiers, reporting, gestion administrative — pas de générique.",

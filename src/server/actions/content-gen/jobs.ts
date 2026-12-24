@@ -11,6 +11,7 @@
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
+import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import * as Sentry from "@sentry/nextjs";
 
 import { Queue } from "bullmq";
@@ -373,6 +374,8 @@ export async function cancelJob(id: string): Promise<ResultatAction> {
     }
     // Un texte à corriger ne reste pas bloqué en `needs_edits` derrière un job annulé.
     await rendreFicheSansEchec(id);
+    // Le sujet réservé par ce job redevient libre.
+    await libererIntentionsDeJobsEcartes([id]);
     // Best-effort : si un job BullMQ est encore waiting/delayed, on le purge.
     const queue = getContentGenQueue();
     if (queue) {

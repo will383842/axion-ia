@@ -66,6 +66,134 @@ export function isCrmInboundDossierEnabled(): boolean {
   return process.env.CRM_INBOUND_DOSSIER_ENABLED === "true";
 }
 
+/**
+ * Retour du CRM pour le réseau d'apporteurs (CRM12) : l'opposition « réseau ». FERMÉ par défaut :
+ * fermé, les routes répondent 503 et rien n'est écrit. La LECTURE des oppositions déjà posées n'en
+ * dépend pas.
+ */
+export function isCrmInboundReseauEnabled(): boolean {
+  return process.env.CRM_INBOUND_RESEAU_ENABLED === "true";
+}
+
+/**
+ * Sixième verrou (lot V2-24) : la photo des apporteurs contresignés (`reseau-apporteur.ts`).
+ * FERMÉ par défaut. Soumis au drapeau MAÎTRE.
+ */
+export function isCrmSyncReseauEnabled(): boolean {
+  return isCrmSyncEnabled() && process.env.CRM_SYNC_RESEAU_ENABLED === "true";
+}
+
+/**
+ * Le seul chemin accepté pour `CRM_RESEAU_URL`. Recopié de `reseau-signature.ts` (chemin signé) :
+ * ce module n'importe pas la signature ; un test vérifie l'égalité.
+ */
+export const CHEMIN_URL_RESEAU = "/api/internal/partners/v1/reseau-apporteur-synchro";
+
+export interface ConfigReseau {
+  url: string;
+  kid: string;
+  secret: string;
+}
+
+/** La configuration du canal réseau, ou `null` si une seule valeur manque ou n'est pas sûre. */
+export function configReseau(): ConfigReseau | null {
+  const url = process.env.CRM_RESEAU_URL?.trim();
+  const kid = process.env.CRM_RESEAU_KID?.trim();
+  const secret = process.env.CRM_RESEAU_SECRET?.trim();
+  if (!url || !kid || !secret) return null;
+  if (!/^[a-z0-9-]{1,32}$/.test(kid)) return null;
+  if (Buffer.byteLength(secret, "utf8") < 32) return null;
+  // Chaque canal a son secret : celui de l'autre n'est pas accepté.
+  if (secret === crmSyncSecret()) return null;
+  // `?` et `#` même vides : `URL` les efface de `search` et `hash`.
+  if (url.includes("?") || url.includes("#")) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.username || u.password) return null;
+  // Chemin BRUT : `URL` normalise « /a/.. » ou « \ », qui passeraient sur `pathname`.
+  if (url.replace(/^https:\/\/[^/\\]+/i, "") !== CHEMIN_URL_RESEAU) return null;
+  return { url: u.href, kid, secret };
+}
+
+/**
+ * Septième verrou : l'envoi des DÉCLARATIONS d'entreprise (`reseau-declaration.ts`). FERMÉ par
+ * défaut. Soumis au drapeau MAÎTRE et à celui du réseau apporteurs.
+ */
+export function isCrmSyncReseauDeclarationsEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED === "true";
+}
+
+/** Dernier segment du chemin des déclarations. */
+const SEGMENT_DECLARATION = "reseau-apporteur-declaration";
+
+/** Même canal que la photo (identifiant et secret), dernier segment de l'URL remplacé. */
+export function configReseauDeclaration(): ConfigReseau | null {
+  const config = configReseau();
+  return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_DECLARATION) };
+}
+
+/**
+ * Huitième verrou : l'envoi des INDICATEURS des apporteurs (`reseau-indicateurs.ts`). FERMÉ par
+ * défaut. Soumis au drapeau MAÎTRE et à celui du réseau apporteurs.
+ */
+export function isCrmSyncReseauIndicateursEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED === "true";
+}
+
+/** Dernier segment du chemin des indicateurs. */
+const SEGMENT_INDICATEURS = "reseau-apporteur-indicateurs";
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauIndicateurs(): ConfigReseau | null {
+  const config = configReseau();
+  return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_INDICATEURS) };
+}
+
+/**
+ * Neuvième verrou : l'envoi des DÉMENTIS de présentation (`reseau-dementi.ts`). FERMÉ par défaut.
+ * Soumis au drapeau MAÎTRE, à celui du réseau apporteurs et à celui des déclarations.
+ */
+export function isCrmSyncReseauDementisEnabled(): boolean {
+  return (
+    isCrmSyncReseauDeclarationsEnabled() && process.env.CRM_SYNC_RESEAU_DEMENTIS_ENABLED === "true"
+  );
+}
+
+/** Dernier segment du chemin des démentis. */
+const SEGMENT_DEMENTI = "reseau-apporteur-dementi";
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauDementi(): ConfigReseau | null {
+  const config = configReseau();
+  return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_DEMENTI) };
+}
+
+/** Aucun contact antérieur ne part, quelle que soit la date réglée. */
+export const PLANCHER_DECLARATIONS = new Date("2026-12-23T00:00:00+01:00");
+
+const DATE_AVEC_FUSEAU =
+  /^(\d{4})-(\d{2})-(\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * `CRM_RESEAU_DECLARATIONS_DEPUIS` : seuls les contacts envoyés à partir de cette date partent.
+ * `null` si elle est absente, illisible, sans fuseau ou antérieure au plancher.
+ */
+export function dateDeclarationsDepuis(): Date | null {
+  const brut = process.env.CRM_RESEAU_DECLARATIONS_DEPUIS?.trim() ?? "";
+  const m = DATE_AVEC_FUSEAU.exec(brut);
+  if (!m) return null;
+  // `Date` reporte le 30 février sur mars : le jour du calendrier est vérifié à part.
+  const jour = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (jour.toISOString().slice(0, 10) !== brut.slice(0, 10)) return null;
+  const date = new Date(brut);
+  if (Number.isNaN(date.getTime()) || date < PLANCHER_DECLARATIONS) return null;
+  return date;
+}
+
 /** URL de l'endpoint d'ingestion du CRM (`…/api/internal/site-sync`). */
 export function crmSyncUrl(): string | null {
   const url = process.env.CRM_SYNC_URL?.trim();

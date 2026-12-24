@@ -98,7 +98,8 @@ export async function modifierDevisClassiqueBrouillonAction(
   if (actuel.clientId !== v.clientId) {
     return { error: "Le client d'un devis ne se change pas : créez un nouveau devis." };
   }
-  if (await emailDevisEnAttente(prisma, id)) return { error: MSG_EMAIL_EN_ATTENTE_MODIF };
+  if (await emailDevisEnAttente(prisma, id, { envoiSeul: true }))
+    return { error: MSG_EMAIL_EN_ATTENTE_MODIF };
   if (actuel.updatedAt.getTime() !== attendu.getTime()) return { error: MSG_PERIME };
 
   const opco = await estimationOpcoDevis(v, montantTotalHtCents, actuel.dateValidite);
@@ -245,7 +246,8 @@ export async function fixerValiditeDevisBrouillonAction(
   if (actuel.statut !== "brouillon") {
     return { error: "Un devis envoyé ne se modifie pas : créez une révision (nouvelle version)." };
   }
-  if (await emailDevisEnAttente(prisma, id)) return { error: MSG_EMAIL_EN_ATTENTE_MODIF };
+  if (await emailDevisEnAttente(prisma, id, { envoiSeul: true }))
+    return { error: MSG_EMAIL_EN_ATTENTE_MODIF };
   if (actuel.updatedAt.getTime() !== attendu.getTime()) return { error: MSG_PERIME };
 
   const nouvelleDate = finDeJourneeParis(y, mo, d);

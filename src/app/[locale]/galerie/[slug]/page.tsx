@@ -13,9 +13,16 @@ import { prisma } from "@/lib/prisma";
 import { lireAvecFiletSlug } from "@/lib/galerie/filet-slug-g9-3";
 import { ficheSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { sansGrenobleHorsSaFiche } from "@/lib/galerie/sans-grenoble";
-import { FOUNDER } from "@/lib/brand";
+import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
-import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import {
+  consigneDroitsReserves,
+  estSousDroitsReserves,
+  libelleDroitsReserves,
+  licenceAffichee,
+  mentionDroitsReserves,
+  montreLeFondateur,
+} from "@/server/image-bank/droits-reserves";
 import { buildImageDetailGraph } from "@/server/image-bank/services/image-jsonld-graph.service";
 import { imageBankService } from "@/server/image-bank/services/image-bank.service";
 import { liensDeFiche } from "@/server/image-bank/services/image-liens.service";
@@ -27,11 +34,15 @@ import {
 import {
   imageShowsFounder,
   resolveCreditHolder,
+  resolveCreditLine,
 } from "@/server/image-bank/services/image-seo.service";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { absoluteUrl, imageVersionFor, withImageVersion } from "@/server/image-bank/utils/paths";
-import { cleanImageTitle } from "@/server/image-bank/utils/title";
-import { avecTextesFondateur } from "@/content/galerie/textes-photos-fondateur";
+import { titreAffiche } from "@/server/image-bank/utils/titre-affiche";
+import { avecTextesFondateur, faqFicheFondateur } from "@/content/galerie/textes-photos-fondateur";
+import { ficheMarquee, insecables, marqueEntiere } from "@/lib/galerie/typographie";
+import { taillesImageFiche } from "@/lib/galerie/cadre-fiche";
+import { CARTE_PARTAGE, seraitRecadree, urlCartePartage } from "@/lib/galerie/carte-partage";
 import { ficheFinie } from "@/server/image-bank/utils/finitions";
 import { GalleryGrid } from "@/components/galerie/GalleryGrid";
 import { CONTEXTE_MODULE_FR } from "../hub-contenu";
@@ -52,6 +63,14 @@ export const revalidate = 3600;
 export function generateStaticParams(): Array<{ slug: string }> {
   return [];
 }
+
+/** Nœuds du graphe que le gabarit 2027 ou le layout déclarent déjà sur la même page. */
+const DEJA_DECLARES: ReadonlySet<string> = new Set([
+  "BreadcrumbList",
+  "FAQPage",
+  "Organization",
+  "WebSite",
+]);
 
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; slug: string }>;
@@ -83,7 +102,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
   // Montants retirés à l'affichage (filet de lecture, rien n'est écrit en base).
   // G9-9 : textes coupés en base, finis à l'affichage (après le retrait des prix).
-  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
+  const tr = lue ? ficheMarquee(ficheFinie(avecTextesFondateur(ficheSansPrix(lue)))) : lue;
   if (!tr || !tr.image) return { robots: { index: false } };
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
@@ -96,16 +115,34 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // Canonical FR (toujours) — EN désactivé, FR seul indexable.
   const frHreflang = `${siteUrl}/fr/galerie/${locale === "fr" ? tr.slug : otherSlug}`;
 
-  // OG image: slug-based → public image, UUID-based → CDN og variant
+  // Image de partage. Format que les réseaux couperaient → carte 1200 × 630, image entière sur marges unies ;
+  // sinon le vrai fichier. Réservé à `og:image` / `twitter:image` : la page et le JSON-LD gardent le vrai fichier.
   const isSlugBased = tr.image.filePath && !tr.image.filePath.startsWith("/image-bank");
-  const ogImageUrl = isSlugBased
-    ? `${siteUrl}/${tr.image.filePath.replace(/^\//, "")}`
-    : `${cdnUrl}/image-bank/${tr.image.id}/og.webp`;
+  const partage = seraitRecadree(tr.image.width, tr.image.height)
+    ? {
+        url: urlCartePartage(siteUrl, tr.slug, imageVersionFor(tr.image)),
+        width: CARTE_PARTAGE.largeur,
+        height: CARTE_PARTAGE.hauteur,
+        type: "image/jpeg",
+      }
+    : isSlugBased
+      ? {
+          url: `${siteUrl}/${tr.image.filePath.replace(/^\//, "")}`,
+          // Taille réelle du fichier servi.
+          ...(tr.image.width && tr.image.height
+            ? { width: tr.image.width, height: tr.image.height }
+            : {}),
+          type: typeMimeImage(tr.image.fileFormat, tr.image.filePath),
+        }
+      : // Variante `og.webp` de l'import, déjà à 1200 × 630.
+        { url: `${cdnUrl}/image-bank/${tr.image.id}/og.webp`, width: 1200, height: 630 };
 
   // Keywords (E-E-A-T / pertinence) — primary + secondary enrichis.
+  // Fiche où paraît le fondateur : les mots-clés de la base parlent d'une prestation, ils ne sont pas repris.
+  const portrait = montreLeFondateur({ slug: tr.image.slug ?? tr.slug });
   const metaKeywords: string[] = [];
-  if (tr.image.keywordsPrimary) metaKeywords.push(tr.image.keywordsPrimary);
-  if (Array.isArray(tr.image.keywordsSecondary)) {
+  if (!portrait && tr.image.keywordsPrimary) metaKeywords.push(tr.image.keywordsPrimary);
+  if (!portrait && Array.isArray(tr.image.keywordsSecondary)) {
     metaKeywords.push(
       ...tr.image.keywordsSecondary.filter((k): k is string => typeof k === "string"),
     );
@@ -115,9 +152,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
     // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
-    title: {
-      absolute: cleanImageTitle(tr.metaTitle ?? tr.title, { logo: tr.image.module === "logo" }),
-    },
+    title: { absolute: titreAffiche(tr.metaTitle ?? tr.title, tr.image) },
     description: plafonnerDescriptionMeta(tr.metaDescription ?? tr.caption ?? tr.alt),
     authors: [{ name: "Axion-IA.com", url: siteUrl }],
     creator: "Axion-IA.com",
@@ -151,20 +186,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       locale: locale === "fr" ? "fr_FR" : "en_US",
       url: `${siteUrl}/${locale}/${segment}/${tr.slug}`,
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: tr.alt,
-        },
-      ],
+      images: [{ ...partage, alt: tr.alt }],
     },
     twitter: {
       card: "summary_large_image",
       title: tr.ogTitle ?? tr.title,
       description: tr.ogDescription ?? tr.caption ?? tr.alt,
-      images: [ogImageUrl],
+      images: [partage.url],
     },
     // Garde-fou anti-doorway / anti-thin : on n'expose à l'index Google QUE les
     // pages qui portent un contenu unique et substantiel (description OU résumé
@@ -211,7 +239,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   );
   // G9-3 : fiche trouvée par son ancien slug => les URL gardent le slug demandé.
   const lue = filet && ligne ? { ...ligne, slug } : ligne;
-  const tr = lue ? ficheFinie(avecTextesFondateur(ficheSansPrix(lue))) : lue;
+  const tr = lue ? ficheMarquee(ficheFinie(avecTextesFondateur(ficheSansPrix(lue)))) : lue;
 
   if (!tr || !tr.image) notFound();
   const image = tr.image;
@@ -244,7 +272,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             },
           ]
         : []),
-      { name: cleanImageTitle(tr.title, { logo: image.module === "logo" }), url: pageUrl },
+      { name: titreAffiche(tr.title, image), url: pageUrl },
     ],
   });
 
@@ -274,7 +302,11 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   // `contentUrl` absolu serait refusé par `images.remotePatterns`.
   const heroWidth = image.width ?? 1280;
   const heroHeight = image.height ?? 720;
-  const heroSizes = "(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1120px";
+  // Gabarit 2027 : cadre de même taille pour toutes les images, donc largeur affichée selon le format.
+  const gabarit2027 = await pageNouvelle("galerie-fiche", locale);
+  const heroSizes = gabarit2027
+    ? taillesImageFiche(heroWidth, heroHeight)
+    : "(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 1120px";
   const heroOptimisationSrc = withImageVersion(
     /^https?:\/\//.test(image.filePath)
       ? image.filePath
@@ -328,7 +360,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
 
   const isFr = locale === "fr";
   // G2 (D1) — même titre nettoyé pour `<h1>` et pour `<title>`.
-  const pageTitle = cleanImageTitle(tr.title, { logo: image.module === "logo" });
+  const pageTitle = titreAffiche(tr.title, image);
 
   // Dates lisibles (E-E-A-T fraîcheur) — formatées côté serveur (Server Component,
   // pas de risque d'hydration mismatch).
@@ -353,47 +385,78 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
     limit: 10,
   });
   // Grenoble n'est jamais montrée sur la fiche d'une autre ville.
+  // Nom et texte alternatif d'une photo du fondateur : ceux de sa propre fiche, donc distincts d'une vignette à l'autre.
   const related = sansGrenobleHorsSaFiche(relatedBrutes, {
     slug: tr.slug,
     targetCity: image.targetCity,
     geoPlacename: image.geoPlacename,
-  });
+  }).map((v) => ({ ...v, translations: v.translations.map((t) => avecTextesFondateur(t)) }));
 
   const moduleCtx = imageModuleCtx;
   const secondaryKeywords = Array.isArray(image.keywordsSecondary)
     ? (image.keywordsSecondary.filter((k) => typeof k === "string" && k.length > 0) as string[])
     : [];
   const creditHolder = resolveCreditHolder(image.copyrightHolder);
+  const ligneCredit = resolveCreditLine(image.copyrightHolder);
   const copyrightYear = (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear();
-  // Logo d'Axion IA : tous droits réservés, ni licence ni crédit à reprendre.
-  const logo = imageEstUnLogo({ slug: tr.slug, module: image.module });
-  const reservee = estSousDroitsReserves(image);
-  const attribution = logo
+  // Logo d'Axion IA : toujours réservé, usage de presse autorisé, quoi que dise la base.
+  const logo = imageEstUnLogo({
+    slug: tr.slug,
+    slugCanonique: image.slug,
+    module: image.module,
+  });
+  const licence = licenceAffichee({
+    slug: tr.slug,
+    slugCanonique: image.slug,
+    module: image.module,
+    licenseType: image.licenseType,
+  });
+  const reservee = estSousDroitsReserves({ licenseType: licence });
+  const langueDroits = isFr ? "fr" : "en";
+  // Phrase de droits, unique : page, FAQ visible et JSON-LD la reprennent. `null` = licence libre.
+  const mentionDroits = logo
     ? MENTION_LOGO_DROITS_RESERVES
     : reservee
-      ? mentionDroitsReserves(creditHolder, copyrightYear, isFr ? "fr" : "en")
-      : `© ${copyrightYear} ${creditHolder} — « ${pageTitle} ». Licence CC BY 4.0. Source : ${pageUrl}`;
+      ? mentionDroitsReserves(creditHolder, copyrightYear, langueDroits, licence)
+      : null;
+  const attribution =
+    mentionDroits ??
+    `${ligneCredit} — « ${pageTitle} ». © ${copyrightYear} ${creditHolder}. Licence CC BY 4.0. Source : ${pageUrl}`;
+  // Crédit court sous l'image : la ligne de crédit (`creditText` du JSON-LD), puis les droits.
+  const creditCourt = logo
+    ? MENTION_LOGO_DROITS_RESERVES
+    : `${isFr ? "Crédit :" : "Credit:"} ${ligneCredit} · ${
+        mentionDroits ??
+        `© ${copyrightYear} ${creditHolder} · ${isFr ? "Licence CC BY 4.0" : "CC BY 4.0 license"}`
+      }`;
 
   // G2 (D1) — FAQ courte (licence, citation). La liste est
   // l'unique source : le visible et le nœud `FAQPage` reprennent les mêmes
   // chaînes, mot pour mot.
   const licenseLabel = reservee
-    ? isFr
-      ? "Tous droits réservés"
-      : "All rights reserved"
-    : (image.licenseType ?? "CC BY 4.0");
+    ? libelleDroitsReserves(licence, langueDroits)
+    : (licence ?? "CC BY 4.0").replace(/^cc-by-4\.0$/i, "CC BY 4.0");
+  // Toute image où il paraît (portraits et mises en situation) : ton de portrait de presse, questions neutres.
+  // La signature et la licence, elles, ne changent que pour ses photos réservées (`fondateur` plus bas).
+  const portrait = isFr && montreLeFondateur({ slug: image.slug ?? tr.slug });
   const faqItems = buildImageFaqItems({
     attribution,
     licenseLabel,
     locale,
-    faqFiche: lireFaqFiche(tr.faq),
-    droitsReserves: logo
-      ? MENTION_LOGO_DROITS_RESERVES
-      : reservee
-        ? mentionDroitsReserves(creditHolder, copyrightYear, isFr ? "fr" : "en")
-        : null,
+    faqFiche: portrait ? faqFicheFondateur(tr.slug) : lireFaqFiche(tr.faq),
+    droitsReserves: mentionDroits,
     objetReserve: logo ? "logo" : "image",
-  });
+  }).map((item) =>
+    gabarit2027
+      ? {
+          question: insecables(marqueEntiere(item.question)),
+          // La mention à recopier (réponse sur la réutilisation) garde ses espaces d'origine.
+          answer: item.answer.includes(attribution)
+            ? item.answer
+            : insecables(marqueEntiere(item.answer)),
+        }
+      : item,
+  );
   const liensFiche = liensDeFiche(tr.liens, locale);
   const faqJsonLd = buildImageFaqJsonLd({ pageUrl, locale, items: faqItems });
   const pageGraph = {
@@ -413,7 +476,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
   const etiquette = "text-fg-soft mb-2 text-base font-semibold tracking-wide uppercase";
   const intituleBloc = "mb-4 font-serif text-2xl font-medium text-balance text-fg sm:text-3xl";
 
-  if (await pageNouvelle("galerie-fiche", locale)) {
+  if (gabarit2027) {
     const { CorpsFicheGalerie2027 } = await import("../_v2027/CorpsFiche");
     const fondateur = imageShowsFounder({ slug: image.slug, licenseType: image.licenseType });
     const details = [
@@ -445,28 +508,35 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         src={contentUrl}
         srcSet={heroSrcSet}
         sizes={heroSrcSizes}
-        avifPath={avifPath}
         largeur={heroWidth}
         hauteur={heroHeight}
         logo={logo}
         reservee={reservee}
-        credit={
-          logo
-            ? MENTION_LOGO_DROITS_RESERVES
-            : reservee
-              ? mentionDroitsReserves(creditHolder, copyrightYear, "fr")
-              : `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
-        }
+        credit={creditCourt}
         attribution={attribution}
-        licence={logo || reservee ? "Tous droits réservés" : `${licenseLabel}, avec crédit`}
+        licence={reservee ? libelleDroitsReserves(licence, "fr") : `${licenseLabel}, avec crédit`}
+        consigneDroits={consigneDroitsReserves(licence, "fr")}
         licenceHref={logo || reservee ? undefined : "https://creativecommons.org/licenses/by/4.0/"}
         telechargerJpeg={dlJpeg}
         telechargerWebp={dlWebp}
         details={details}
-        sujets={secondaryKeywords}
-        etiquettes={image.tags.map(
-          ({ tag }) => tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug,
-        )}
+        // Mêmes mots que `keywords` du JSON-LD, le principal compris.
+        sujets={
+          portrait
+            ? []
+            : [...(image.keywordsPrimary ? [image.keywordsPrimary] : []), ...secondaryKeywords].map(
+                marqueEntiere,
+              )
+        }
+        etiquettes={
+          portrait
+            ? []
+            : image.tags.map(
+                ({ tag }) =>
+                  tag.translations.find((t) => t.languageCode === locale)?.name ?? tag.slug,
+              )
+        }
+        teinte={portrait ? null : (image.module ?? null)}
         publieLe={image.publishedAt ?? null}
         misAJourLe={image.updatedAt ?? null}
         auteur={
@@ -495,9 +565,29 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
         faq={faqItems.map((f) => ({ q: f.question, r: f.answer }))}
         liens={liens}
         voisines={related.slice(0, 8)}
-        graphe={(pageGraph["@graph"] as Record<string, unknown>[]).filter(
-          (n) => n["@type"] !== "BreadcrumbList" && n["@type"] !== "FAQPage",
-        )}
+        fondateur={
+          portrait
+            ? { nom: FOUNDER.fullName, href: `/${FOUNDER.pageLocale}${FOUNDER.pagePath}` }
+            : null
+        }
+        graphe={(pageGraph["@graph"] as Record<string, unknown>[])
+          // Fil et FAQ : déclarés par leur propre composant. Organization et WebSite : déjà déclarés par le layout, sous les
+          // mêmes `@id` et avec d'autres valeurs (nom du site, `sameAs`, adresse) : un `@id` = un seul nœud par page.
+          .filter((n) => !DEJA_DECLARES.has(n["@type"] as string))
+          .map((n) => {
+            // Page signée par le fondateur (ses photos réservées) : même auteur dans la `WebPage`.
+            if (fondateur && n["@type"] === "WebPage")
+              return { ...n, author: { "@id": FOUNDER_PERSON_ID } };
+            // Ni résumé ni mots-clés affichés sur ces pages : rien à déclarer non plus.
+            if (n["@type"] !== "ImageObject") return n;
+            if (!portrait)
+              return typeof n.keywords === "string"
+                ? { ...n, keywords: marqueEntiere(n.keywords) }
+                : n;
+            return Object.fromEntries(
+              Object.entries(n).filter(([cle]) => cle !== "abstract" && cle !== "keywords"),
+            );
+          })}
       />
     );
   }
@@ -644,15 +734,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 </span>
               )}
               {/* Crédit : même valeur que le JSON-LD (copyrightHolder / creditText). */}
-              <span className="text-fg-soft">
-                {logo
-                  ? MENTION_LOGO_DROITS_RESERVES
-                  : reservee
-                    ? mentionDroitsReserves(creditHolder, copyrightYear, isFr ? "fr" : "en")
-                    : isFr
-                      ? `© ${copyrightYear} ${creditHolder} · Licence CC BY 4.0`
-                      : `© ${copyrightYear} ${creditHolder} · CC BY 4.0 license`}
-              </span>
+              <span className="text-fg-soft">{creditCourt}</span>
             </figcaption>
             {/* Texte lu DANS l'image (OCR), bloc visible rendu serveur : chiffres et
                 listes citables sans JavaScript. Absent si le champ est vide. */}
@@ -681,24 +763,29 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
               chemin. Les trois sont volontaires : un seul suffirait à un robot
               respectueux, les trois couvrent les autres. */}
           <div className="mt-4 flex flex-wrap gap-3">
-            <a
-              href={dlJpeg}
-              download
-              rel="nofollow"
-              className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
-            >
-              <DownloadIcon className="h-4 w-4" />
-              {isFr ? "Télécharger JPG" : "Download JPG"}
-            </a>
-            <a
-              href={dlWebp}
-              download
-              rel="nofollow"
-              className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
-            >
-              <DownloadIcon className="h-4 w-4" />
-              {isFr ? "Télécharger WebP" : "Download WebP"}
-            </a>
+            {/* Photo réservée : aucun téléchargement proposé, comme sur la fiche 2027. Un logo garde les siens. */}
+            {!(reservee && !logo) && (
+              <>
+                <a
+                  href={dlJpeg}
+                  download
+                  rel="nofollow"
+                  className={`${bouton} bg-mocha text-mocha-fg border-mocha-fg hover:bg-mocha-soft`}
+                >
+                  <DownloadIcon className="h-4 w-4" />
+                  {isFr ? "Télécharger JPG" : "Download JPG"}
+                </a>
+                <a
+                  href={dlWebp}
+                  download
+                  rel="nofollow"
+                  className={`${bouton} bg-paper text-fg border-fg-muted hover:bg-sand`}
+                >
+                  <DownloadIcon className="h-4 w-4" />
+                  {isFr ? "Télécharger WebP" : "Download WebP"}
+                </a>
+              </>
+            )}
             {!logo && (
               <a
                 href="#licence"
@@ -839,14 +926,10 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
             {/* Attribution CC BY 4.0 — utilité réelle pour la réutilisation. */}
             <div className="bg-paper border-fg-muted min-w-0 rounded-2xl border p-5">
               {logo ? (
-                <p>{MENTION_LOGO_DROITS_RESERVES}</p>
+                <p>{mentionDroits}</p>
               ) : reservee ? (
                 <>
-                  <p className="mb-3">
-                    {isFr
-                      ? "Cette image n'est pas réutilisable sans autorisation écrite. Mention de droits :"
-                      : "This image may not be reused without written permission. Rights notice:"}
-                  </p>
+                  <p className="mb-3">{consigneDroitsReserves(licence, langueDroits)}</p>
                   <code className="bg-sand border-fg-muted block rounded-lg border border-dashed p-3 font-mono text-base leading-relaxed [overflow-wrap:anywhere] select-all">
                     {attribution}
                   </code>
@@ -874,10 +957,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                 <DetailRow label="Format" value={image.fileFormat?.toUpperCase() ?? "WebP"} />
                 <DetailRow label="Ratio" value={ratioStr} />
                 {reservee && !logo && (
-                  <DetailRow
-                    label={isFr ? "Licence" : "License"}
-                    value={isFr ? "Tous droits réservés" : "All rights reserved"}
-                  />
+                  <DetailRow label={isFr ? "Licence" : "License"} value={licenseLabel} />
                 )}
                 {!logo && !reservee && (
                   <DetailRow
@@ -889,7 +969,7 @@ export default async function ImageDetailPublicPage({ params }: PageProps) {
                         rel="noopener noreferrer"
                         className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
                       >
-                        {image.licenseType ?? "CC BY 4.0"}
+                        {licenseLabel}
                       </a>
                     }
                   />
@@ -1034,6 +1114,13 @@ function getModuleContext(
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
+
+/** Type MIME déclaré pour `og:image` : le format de la fiche, à défaut l'extension du fichier. */
+function typeMimeImage(format: string | null | undefined, filePath: string): string {
+  const brut = (format || filePath.split("?")[0]?.split(".").pop() || "webp").toLowerCase();
+  const ext = brut === "jpg" ? "jpeg" : brut;
+  return `image/${ext}`;
+}
 
 function calcRatio(w: number, h: number): string {
   const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));

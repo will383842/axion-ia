@@ -22,7 +22,7 @@ import {
   type GscSearchAnalyticsParams,
   type GscTypeRecherche,
   type GscSearchRow,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import {
   filtrerDonneesPersonnelles,
   normaliserChemin,
@@ -78,6 +78,7 @@ export const TYPES_SANS_REQUETE: ReadonlyArray<GscTypeRecherche> = [
   "discover",
   "googleNews",
   "webMultimodal",
+  "news",
 ];
 
 export type IssueJour =

@@ -63,6 +63,12 @@ interface CalendlySlotPickerProps {
   readonly isFr: boolean;
   readonly height: number;
   /**
+   * Sous 768 px, la boîte prend la hauteur de son contenu au lieu de défiler à
+   * l'intérieur (les horaires étaient presque cachés). `height` reste celle de
+   * l'ordinateur. Absent : hauteur fixe partout, comme avant (`/appel`, PIÈGE 2).
+   */
+  readonly hauteurLibreMobile?: boolean;
+  /**
    * Le clic mene-t-il a NOTRE formulaire, ou a la page Calendly ?
    *
    * 🔑 Passe en propriete plutot que lu ici : la decision appartient a la page,
@@ -265,6 +271,7 @@ export function CalendlySlotPicker({
   days,
   isFr,
   height,
+  hauteurLibreMobile = false,
   dureeMinutes,
   reservationDirecte = false,
   locale = "fr",
@@ -274,7 +281,11 @@ export function CalendlySlotPicker({
 }: CalendlySlotPickerProps) {
   const fmt = formatters(isFr);
   // Même boîte que le repli — voir PIÈGE 2.
-  const box: React.CSSProperties = { minWidth: "320px", height: `${height}px` };
+  const box = (
+    hauteurLibreMobile
+      ? { minWidth: "320px", "--axion-cal-h": `${height}px` }
+      : { minWidth: "320px", height: `${height}px` }
+  ) as React.CSSProperties;
 
   const byKey = new Map(days.map((d) => [d.dateKey, d]));
   const months = buildMonths(days.map((d) => d.dateKey));
@@ -289,7 +300,9 @@ export function CalendlySlotPicker({
   return (
     <div
       data-axion-cal=""
-      className="border-border bg-paper mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-lg"
+      className={`border-border bg-paper mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-lg ${
+        hauteurLibreMobile ? "md:h-[var(--axion-cal-h)]" : ""
+      }`}
       style={box}
     >
       {/* Contenu entièrement dérivé des clés de date (`AAAA-MM-JJ`, validées par
@@ -397,7 +410,11 @@ export function CalendlySlotPicker({
             {days.map((day) => (
               // `scroll-mt` : sans lui, l'ancre colle l'intitulé au bord haut de
               // la zone défilante et le rend illisible.
-              <li key={day.dateKey} id={`j-${day.dateKey}`} className="scroll-mt-3">
+              <li
+                key={day.dateKey}
+                id={`j-${day.dateKey}`}
+                className={hauteurLibreMobile ? "scroll-mt-24 md:scroll-mt-3" : "scroll-mt-3"}
+              >
                 <p className="text-fg mb-3 text-base font-semibold first-letter:uppercase">
                   {fmt.dayLong.format(utcOf(day.dateKey))}
                 </p>

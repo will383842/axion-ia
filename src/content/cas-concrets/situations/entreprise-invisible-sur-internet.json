@@ -126,7 +126,7 @@
   "chiffres_publics": [],
   "questions": [
     {
-      "question": "Par quoi commencer quand on part de zéro ?",
+      "question": "Par quoi commencer quand on est absent d'Internet ?",
       "reponse": "Commencez par une fiche d'établissement juste : nom, métier, adresse ou zone desservie, numéro, horaires et quelques photos. C'est souvent plus simple qu'un site complet. Ajoutez ensuite une page claire sur votre site, avec vos principales prestations et le moyen de vous contacter. Le reste vient après."
     },
     {
@@ -146,8 +146,8 @@
       "reponse": "Notez chaque nouvelle demande avec la façon dont la personne vous a trouvé. Ajoutez la question posée et la suite donnée. Après quelques mois, vous verrez quels endroits amènent des contacts et lesquels n'en amènent pas. Vous pourrez alors garder l'utile et arrêter le reste, sans vous fier aux seules visites."
     },
     {
-      "question": "Qui doit s'en occuper dans une petite équipe ?",
-      "reponse": "Désignez une seule personne pour tenir les informations à jour, avec un moment fixe chaque semaine. Elle n'a pas besoin d'être informaticienne. Elle vérifie les messages reçus, signale les fiches fausses et rassemble les photos. Le dirigeant garde la main sur les prix, les offres et ce qui est publié."
+      "question": "Dans une petite équipe, qui doit suivre la présence sur Internet ?",
+      "reponse": "Désignez une seule personne pour tenir vos informations en ligne à jour, avec un moment fixe chaque semaine. Elle n'a pas besoin d'être informaticienne. Elle vérifie les messages reçus, signale les fiches fausses et rassemble les photos. Le dirigeant garde la main sur les prix, les offres et ce qui est publié."
     }
   ],
   "image": {

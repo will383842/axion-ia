@@ -141,7 +141,8 @@ describe("passerRemisesAdaptation", () => {
     const [gabarit, to, , payload] = enqueueEmail.mock.calls[0] ?? [];
     expect(gabarit).toBe("qualiopi-adaptation-formateur");
     expect(to).toBe("f@exemple.invalid");
-    expect(payload).toMatchObject({ supportsAvant: true });
+    // Le gabarit salue d'après `prenom` : sans lui, « Bonjour, ».
+    expect(payload).toMatchObject({ supportsAvant: true, prenom: "Alex" });
     for (const t of TYPES_BESOIN) expect(JSON.stringify(payload)).not.toContain(t.libelle);
     expect(remiseCreate).toHaveBeenCalledTimes(2);
     expect(remiseCreate).toHaveBeenCalledWith({

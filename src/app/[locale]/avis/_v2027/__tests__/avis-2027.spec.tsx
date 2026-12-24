@@ -27,8 +27,10 @@ import { CorpsHub2027 } from "../CorpsHub";
 import { CorpsHubVide2027 } from "../CorpsHubVide";
 import { CorpsJeton2027 } from "../CorpsJeton";
 import { REGLES } from "../contenu-2027";
+import { GrilleAvisFamille } from "../famille";
+import type { EtatInvitation } from "@/server/reviews/invitation-lecture";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
-import { META_PAGE_A_JETON } from "../meta-2027";
+import { couper, META_PAGE_A_JETON } from "../meta-2027";
 
 const DOSSIER = resolve(__dirname, "..");
 const PAGES = resolve(DOSSIER, "..");
@@ -65,6 +67,7 @@ const hub = (agg: unknown = null, liste = trois) =>
     <CorpsHub2027
       avis={liste}
       total={liste.length}
+      totalPublies={liste.length}
       page={1}
       pages={1}
       agg={agg as never}
@@ -125,6 +128,12 @@ describe("textes lisibles au téléphone (23/12)", () => {
     for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)])
       for (const r of REGLES) expect(html).toContain(`<b>${r.t}</b><span>${r.d}</span>`);
   });
+  it("la règle d'ordre dit « mis en avant pour sa note », jamais « aucun avis mis en avant » tout court", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)]) {
+      expect(html).toContain("aucun avis mis en avant pour sa note.");
+      expect(html).not.toMatch(/aucun avis (?:n’est )?mis en avant(?! pour sa note)/i);
+    }
+  });
   it("texte long et texte court d'une facette sont séparés par une espace", () => {
     // Le hub n'a plus de version courte : la phrase sous le H1 est la même partout (norme N12).
     expect(hub()).not.toMatch(/class="[^"]*av-tel-seul/);
@@ -165,7 +174,7 @@ describe("facette et fiche", () => {
     expect(html).toContain('data-page="avis-facette"');
     for (const lien of ["/fr/avis", "/fr/avis/charte", "/fr/avis/deposer"])
       expect(html).toContain(`href="${lien}"`);
-    expect(html.match(/class="p27-btn"/g)).toHaveLength(1);
+    expect(html.match(/class="p27-btn(?: plausible-event-[^"]*)?"/g)).toHaveLength(1);
     expect(html.match(/<article class="avm-carte/g)).toHaveLength(3);
   });
   it("facette : une scène par genre, jamais la scène de nuit du socle (une maison)", () => {
@@ -212,7 +221,7 @@ describe("facette et fiche", () => {
     // La note affichée en grand est celle de CET avis (4), jamais une moyenne.
     expect(html).toMatch(/class="avf-note-n"><b>4<\/b>/);
   });
-  it("fiche : la prestation garde « IA » en majuscules dans la phrase d'appui", () => {
+  it("fiche : la prestation prend son article et garde « IA » en majuscules dans la phrase d'appui", () => {
     const html = renderToStaticMarkup(
       <CorpsFiche2027
         r={avis(1, { offre: "journee_ia" })}
@@ -223,7 +232,7 @@ describe("facette et fiche", () => {
         similaires={[]}
       />,
     );
-    expect(html).toContain(" pour journée IA");
+    expect(html).toContain(" pour la Journée IA");
     expect(html).not.toContain("journée ia");
   });
 });
@@ -253,6 +262,7 @@ describe("pages à jeton : aucune fuite", () => {
     renderToStaticMarkup(
       <CorpsEtatJeton2027
         etiquette="Avis clients"
+        etat="expiree"
         titre="Lien expiré"
         texte="Ce lien n'est plus valable."
         merci={false}
@@ -276,6 +286,90 @@ describe("pages à jeton : aucune fuite", () => {
       const src = readFileSync(resolve(PAGES, f), "utf8");
       expect(src).toContain("META_PAGE_A_JETON");
     }
+  });
+});
+
+describe("états d'une invitation", () => {
+  const etat = (e: EtatInvitation, merci = false) =>
+    renderToStaticMarkup(
+      <CorpsEtatJeton2027 etiquette="Avis" etat={e} titre="t" texte="x" merci={merci} />,
+    );
+  it.each(["invalide", "expiree"] as const)("%s : lien coupé et bouton vers le contact", (e) => {
+    const html = etat(e);
+    expect(html).toContain('class="avj-t-maillon"');
+    expect(html).toMatch(/<a class="p27-btn" href="\/fr\/contact">Nous écrire<\/a>/);
+  });
+  it("utilisée : coche verte, jamais le lien coupé, aucun bouton de contact", () => {
+    for (const html of [etat("utilisee"), etat("utilisee", true)]) {
+      expect(html).toContain('class="avj-t-coche avj-t-coche--gros"');
+      expect(html).not.toContain('class="avj-t-maillon"');
+      expect(html).not.toContain("/fr/contact");
+    }
+  });
+  it.each(["revoquee", "indisponible"] as const)("%s : lien coupé, aucun bouton", (e) => {
+    const html = etat(e);
+    expect(html).toContain('class="avj-t-maillon"');
+    expect(html).not.toContain("<a ");
+  });
+});
+
+describe("grille d'avis : aucun trou à trois colonnes", () => {
+  it.each([3, 4, 5, 6, 7, 8, 9, 10])("%i avis", (n) => {
+    const html = renderToStaticMarkup(
+      <GrilleAvisFamille avis={Array.from({ length: n }, (_, i) => avis(i))} une />,
+    );
+    const cases =
+      n +
+      (html.includes("avm-grille--une") ? 1 : 0) +
+      (html.includes("avm-grille--pleine") ? 1 : 0);
+    expect(cases % 3).toBe(0);
+  });
+});
+
+describe("hub : lieux et règles en images", () => {
+  it("une carte à pictogramme par façon de chercher, seulement si elle a des avis", () => {
+    const rendu = (departements: { key: string; count: number }[]) =>
+      renderToStaticMarkup(
+        <CorpsHub2027
+          avis={trois}
+          total={3}
+          totalPublies={3}
+          page={1}
+          pages={1}
+          agg={null}
+          services={[]}
+          secteurs={[{ key: "artisanat_services", count: 4 }]}
+          villes={[{ key: "lyon", count: 3 }]}
+          departements={departements}
+          filtres={{}}
+        />,
+      );
+    expect(rendu([{ key: "69", count: 3 }]).match(/class="av-lieu"/g)).toHaveLength(3);
+    const html = rendu([]);
+    expect(html.match(/class="av-lieu"/g)).toHaveLength(2);
+    expect(html).not.toContain("Par département");
+    expect(html).toContain('href="/fr/avis/secteur/artisanat_services"');
+  });
+  it("quatre règles avec pictogramme, et une seule réponse à « qui relit ? »", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)]) {
+      const bloc = html.slice(html.indexOf('class="avm-regles'));
+      expect(bloc.slice(0, bloc.indexOf("</ul>")).match(/<svg /g)).toHaveLength(4);
+      expect(html).not.toMatch(/fondateur/i);
+    }
+  });
+  it("le badge « Expérience vérifiée » a les mêmes couleurs partout", () => {
+    const couleurs = (f: string, c: string) => {
+      const css = readFileSync(
+        resolve(DOSSIER, `../../../../../public/refonte/pages/${f}.css`),
+        "utf8",
+      );
+      const regle = css.slice(css.indexOf(`.p27 .${c} {`));
+      return [
+        ...regle.slice(0, regle.indexOf("}")).matchAll(/(?:^|\s)(?:background|color): [^;]+;/g),
+      ].map((m) => m[0].trim());
+    };
+    expect(couleurs("avis", "av-badge")).toHaveLength(2);
+    expect(couleurs("avis", "av-badge")).toEqual(couleurs("avis-famille", "avm-badge"));
   });
 });
 
@@ -351,4 +445,46 @@ describe("garde-fous", () => {
       expect(html.match(/<h1/g)).toHaveLength(1);
     }
   });
+});
+
+describe("couper : titres et descriptions trop longs", () => {
+  it.each(["l’IA", "l'IA", "BTP", "PME"])("garde un sigle final (%s)", (sigle) => {
+    const debut = `Un retour utile sur ${sigle}`;
+    expect(couper(`${debut} supplémentaire`, debut.length + 3)).toBe(`${debut}…`);
+  });
+  it.each(["de", "à", "et", "la", "une", "de la", ", et"])(
+    "retire un mot-outil final (%s)",
+    (fin) => {
+      const debut = `Un retour utile ${fin}`;
+      expect(couper(`${debut} supplémentaire`, debut.length + 3)).toBe("Un retour utile…");
+    },
+  );
+  it("retire la ponctuation finale, même longue", () => {
+    const debut = `Un avis${".".repeat(60)}`;
+    expect(couper(`Un long retour utile, supplémentaire`, 24)).toBe("Un long retour utile…");
+    expect(couper(`${debut}x supplémentaire`, debut.length + 4)).toBe(`${debut}x…`);
+  });
+});
+
+it("hub : une ville absente des avis affichés garde ses accents", () => {
+  const html = renderToStaticMarkup(
+    <CorpsHub2027
+      avis={trois}
+      total={3}
+      totalPublies={3}
+      page={1}
+      pages={1}
+      agg={null}
+      services={[]}
+      secteurs={[]}
+      villes={[
+        { key: "saint-etienne", count: 3 },
+        { key: "commune-inconnue", count: 3 },
+      ]}
+      departements={[]}
+      filtres={{}}
+    />,
+  );
+  expect(html).toContain("Saint-Étienne <span>3</span>");
+  expect(html).toContain("Commune Inconnue <span>3</span>");
 });

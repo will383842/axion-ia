@@ -88,6 +88,7 @@ import { ArticleShareBar } from "@/components/content-gen/ArticleShareBar";
 import { ArticleTransparencyBlock } from "@/components/content-gen/ArticleTransparencyBlock";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { gabaritsV2Actifs } from "@/lib/blog/gabarits-v2";
+import { photoMontrable, sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 // ISR pure : revalidate toutes les heures + on-demand generation au premier
 // hit pour les nouveaux slugs. Ni `force-static` (incompatible avec dynamic
@@ -178,12 +179,14 @@ async function loadNewsArticle(slug: string) {
   const net = (v: string | null): string | null => (v ? sansDocumentsInternes(v) : v);
   return {
     ...translation,
+    // Une image cachée de la banque n'est jamais rendue (page, partage, données structurées).
+    ogImage: photoMontrable(translation.ogImage),
     body: sansDocumentsInternes(translation.body),
     bodyText: net(translation.bodyText),
     excerpt: net(translation.excerpt),
     metaDescription: net(translation.metaDescription),
     article: {
-      ...translation.article,
+      ...sansPhotoCachee(translation.article),
       keyTakeaway: net(translation.article.keyTakeaway),
       expertQuoteText: net(translation.article.expertQuoteText),
     },
@@ -327,6 +330,11 @@ export default async function NewsArticlePage({ params }: Props) {
     // archiveArticle()/deleteArticle() côté server action.
     const tombstone = await findArticleTombstone(slug);
     if (tombstone) {
+      // Refonte 2027 : même message, mêmes signaux « noindex », habillage de la page 404.
+      if (await pageNouvelle("actualite", locale)) {
+        const { ActualiteRetiree2027 } = await import("./_v2027/Retiree");
+        return <ActualiteRetiree2027 titre={tombstone.title} raison={tombstone.reason} />;
+      }
       return (
         <Tombstone
           title={tombstone.title}

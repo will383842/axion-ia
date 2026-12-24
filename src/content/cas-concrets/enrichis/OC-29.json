@@ -63,11 +63,11 @@
     },
     {
       "question": "Que faire si je reste toute la journée sur un autre chantier ?",
-      "reponse": "Les textes attendent votre relecture et ne partent pas seuls. Vous les ouvrez le soir ou en fin de semaine, corrigez ce qui le mérite et publiez vous-même. Gardez une courte file d'attente, pour éviter que plusieurs chantiers ne s'entassent sans être montrés."
+      "reponse": "Les textes préparés sur vos chantiers attendent votre relecture et ne partent pas seuls. Vous les ouvrez le soir ou en fin de semaine, corrigez ce qui le mérite et publiez vous-même. Gardez une courte file d'attente, pour éviter que plusieurs chantiers ne s'entassent sans être montrés."
     },
     {
-      "question": "Les mêmes photos peuvent-elles servir à un devis ?",
-      "reponse": "Les mêmes photos et la même phrase peuvent donner une courte fiche à joindre à un devis pour des travaux proches. Elle montre une photo de l'ouvrage et décrit ce qui a été fait, sans nom ni adresse. Choisissez un exemple qui ressemble vraiment à la demande reçue."
+      "question": "Les photos d'un chantier peuvent-elles servir à un devis ?",
+      "reponse": "Les photos d'un chantier fini et la phrase qui le décrit peuvent donner une courte fiche à joindre à un devis pour des travaux proches. Elle montre une photo de l'ouvrage et décrit ce qui a été fait, sans nom ni adresse. Choisissez un exemple qui ressemble vraiment à la demande reçue."
     }
   ],
   "chiffre_public": null,

@@ -52,6 +52,7 @@ const SOURCES = [
   "banque-services-2026-12/fiches.json",
   "banque-transfo-2026-12/fiches.json",
   "williams/fiches.json",
+  "williams/portraits.json",
   "propositions-essai/fiches-validees.json",
 ];
 
@@ -122,7 +123,9 @@ describe("galerie : corpus des fiches", () => {
       for (const q of f.faq) {
         if (!q.question?.trim() || !q.reponse?.trim()) manques.push(`${f.slug} : faq vide`);
       }
-      if (f.liens.length === 0) manques.push(`${f.slug} : liens`);
+      // Portraits du fondateur : `maj-textes-lots` ne porte que des textes, donc aucun lien ici.
+      if (f.liens.length === 0 && f.source !== "williams/portraits.json")
+        manques.push(`${f.slug} : liens`);
     }
     expect(manques).toEqual([]);
   });

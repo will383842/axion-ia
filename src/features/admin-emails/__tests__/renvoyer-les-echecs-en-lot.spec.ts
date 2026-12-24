@@ -19,6 +19,7 @@
  *   4. le geste est TRACÉ au registre d'activité, sans carnet d'adresses.
  */
 
+import { GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL as ENDORMIS } from "@/server/qualiopi/financements/sommeil";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const d = vi.hoisted(() => ({
@@ -50,7 +51,10 @@ vi.mock("@/lib/prisma", () => ({
       }),
     emailLog: {
       findUnique: vi.fn(),
-      update: (...a: unknown[]) => d.update(...a),
+      findMany: (...a: unknown[]) => d.findMany(...a),
+      findFirst: vi.fn(async () => null),
+      count: vi.fn(async () => 0),
+      updateMany: (...a: unknown[]) => d.update(...a),
     },
   },
 }));
@@ -72,6 +76,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { renvoyerEchecsEnLotAction } from "../actions";
+import { resumerEchecsRenvoyables } from "../query";
+import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 
 const verrouPris = (pris: boolean): void => {
   d.queryRaw.mockResolvedValue([{ locked: pris }]);
@@ -96,7 +102,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   d.requireAdminWrite.mockResolvedValue({ userId: "u1" });
   d.logActivity.mockResolvedValue(undefined);
-  d.updateMany.mockResolvedValue({ count: 0 });
+  d.updateMany.mockResolvedValue({ count: 1 });
   d.update.mockResolvedValue({});
   d.getJob.mockImplementation(async () => jobEnEchec());
   d.verdict.mockResolvedValue({ retenu: false });
@@ -207,10 +213,12 @@ describe("🔴 anti-doublon — un message déjà repris ne repart pas deux fois
 
     await renvoyerEchecsEnLotAction({ confirmation: "oui", jusquA: AFFICHAGE, attendus: 2 });
 
-    expect(d.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ["id-1", "id-2"] } },
-      data: { status: "pending", dueAt: expect.any(Date) },
-    });
+    for (const id of ["id-1", "id-2"]) {
+      expect(d.updateMany).toHaveBeenCalledWith({
+        where: { id, status: "failed" },
+        data: { status: "pending", dueAt: expect.any(Date), error: null },
+      });
+    }
   });
 
   it("🔑 ne reprend le job BullMQ qu'APRÈS la revendication", async () => {
@@ -249,7 +257,7 @@ describe("🔴 anti-doublon — un message déjà repris ne repart pas deux fois
     expect(r).toEqual({ ok: true, renvoyes: 0, destinataires: 1, irrecuperables: 1, retenus: 0 });
     expect(d.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: "id-1" },
+        where: { id: "id-1", status: "pending" },
         data: expect.objectContaining({ status: "failed" }),
       }),
     );
@@ -409,14 +417,31 @@ describe("🔴 la réparation ne détruit pas le diagnostic", () => {
   });
 });
 
+describe("la remise en échec du lot ne réécrit jamais un envoi déjà parti", () => {
+  it("n'écrit que sur une ligne encore « en attente »", async () => {
+    d.findMany.mockResolvedValue([ligne(1)]);
+    d.getJob.mockResolvedValue(null);
+
+    await renvoyerEchecsEnLotAction({ confirmation: "oui", jusquA: AFFICHAGE, attendus: 1 });
+
+    expect(d.update).toHaveBeenCalledTimes(1);
+    expect((d.update.mock.calls[0]![0] as { where: unknown }).where).toEqual({
+      id: "id-1",
+      status: "pending",
+    });
+  });
+});
+
 describe("🔴 le renvoi est tracé au registre d'activité", () => {
   it("écrit l'acte, ses comptes et ses gabarits — et AUCUNE adresse", async () => {
     d.findMany.mockResolvedValue([ligne(1), ligne(2)]);
 
     await renvoyerEchecsEnLotAction({ confirmation: "oui", jusquA: AFFICHAGE, attendus: 2 });
 
-    expect(d.logActivity).toHaveBeenCalledTimes(1);
-    const entree = d.logActivity.mock.calls[0]?.[0] as {
+    // Deux entrées : la trace des motifs (avant la réservation), puis le bilan du geste.
+    expect(d.logActivity).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(d.logActivity.mock.calls[0])).not.toContain("@");
+    const entree = d.logActivity.mock.calls[1]?.[0] as {
       action: string;
       targetType: string;
       changes: Record<string, unknown>;
@@ -434,5 +459,92 @@ describe("🔴 le renvoi est tracé au registre d'activité", () => {
     // d'audit conservée cinq ans ne doit pas recopier les e-mails de candidats.
     const serialise = JSON.stringify(entree.changes);
     expect(serialise).not.toContain("@exemple.fr");
+  });
+});
+
+describe("renvoi en lot : sommeil et réservation ligne par ligne", () => {
+  const lancer = () =>
+    renvoyerEchecsEnLotAction({ confirmation: "oui", jusquA: AFFICHAGE, attendus: 2 });
+
+  it("les gabarits en sommeil ne sont pas candidats ; rallumés, ils le redeviennent", async () => {
+    d.findMany.mockResolvedValue([]);
+    vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "false");
+    await lancer();
+    expect(d.findMany.mock.calls[0]![0].where.template).toEqual({
+      notIn: [...ENDORMIS],
+    });
+    vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "true");
+    await lancer();
+    expect(d.findMany.mock.calls[1]![0].where.template).toBeUndefined();
+    vi.unstubAllEnvs();
+  });
+
+  it("seule la ligne réellement obtenue est traitée et comptée", async () => {
+    d.findMany.mockResolvedValue([ligne(1), ligne(2)]);
+    d.updateMany.mockImplementation(async (a: { where: { id: string } }) => ({
+      count: a.where.id === "id-2" ? 1 : 0,
+    }));
+    const r = await lancer();
+    expect(r).toMatchObject({ ok: true, renvoyes: 1, destinataires: 1, irrecuperables: 0 });
+    expect(d.getJob).toHaveBeenCalledTimes(1);
+    expect(d.getJob).toHaveBeenCalledWith("job-2");
+    expect(d.updateMany.mock.calls[0]![0].where).toEqual({ id: "id-1", status: "failed" });
+  });
+});
+
+/**
+ * La base est simulée : on applique ici la clause `OR` reçue avec la logique à TROIS valeurs de SQL
+ * (`NOT` sur une colonne NULL ne rend pas vrai), sans quoi la perte des lignes sans motif serait
+ * invisible.
+ */
+type Clause = { error?: null | { startsWith: string }; NOT?: Clause };
+const evaluer = (c: Clause, error: string | null): boolean | null => {
+  if (c.NOT) {
+    const v = evaluer(c.NOT, error);
+    return v === null ? null : !v;
+  }
+  if (c.error === null) return error === null;
+  return error === null ? null : error.startsWith(c.error!.startsWith);
+};
+
+describe("lien de signature refusé : jamais dans le lot", () => {
+  const base = [
+    { ...ligne(1), error: MOTIF_LIEN_REFUSE_AU_RENDU },
+    { ...ligne(2), error: `${MOTIF_LIEN_REFUSE_AU_RENDU} | renvoi : Job purgé de la file.` },
+    { ...ligne(3), error: null },
+    ligne(4),
+  ];
+  const lire = async (a: unknown) => {
+    const { OR } = (a as { where: { OR?: Clause[] } }).where;
+    return base.filter((l) => !OR || OR.some((c) => evaluer(c, l.error) === true));
+  };
+
+  it("les exclut, et reprend toujours la ligne sans motif", async () => {
+    d.findMany.mockImplementation(lire);
+
+    const r = await renvoyerEchecsEnLotAction({
+      confirmation: "oui",
+      jusquA: AFFICHAGE,
+      attendus: 4,
+    });
+
+    expect(r).toMatchObject({ ok: true, renvoyes: 2 });
+    expect(d.getJob.mock.calls.map((c) => c[0])).toEqual(["job-3", "job-4"]);
+    expect(d.logActivity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "emails.renvoi_motif_precedent",
+        changes: { motifs: [{ ligne: "id-4", motif: "535" }] },
+      }),
+    );
+  });
+
+  it("le nombre annoncé à l'écran applique le même filtre", async () => {
+    d.findMany.mockResolvedValue([]);
+    await resumerEchecsRenvoyables();
+    const [premier] = d.findMany.mock.calls[0] as [{ where: { OR?: Clause[] } }];
+    expect(premier.where.OR).toEqual([
+      { error: null },
+      { NOT: { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } } },
+    ]);
   });
 });

@@ -129,15 +129,15 @@
   .p27 .avq-compte b {
     font-size: 3.25rem;
   }
-  /* Le dernier avis publié, posé de travers sur le bas de la scène */
+  /* Le dernier avis publié, posé de travers SOUS la scène : il n'en mord que le bas (le sol), jamais le dessin. */
   .p27 .avq-extrait {
     position: absolute;
     left: -28px;
-    bottom: -44px;
+    top: calc(100% - 28px);
     display: grid;
-    gap: 0.5rem;
+    gap: 0.35rem;
     width: min(21rem, 72%);
-    padding: var(--s-3);
+    padding: var(--s-2) var(--s-3);
     border-radius: 22px;
     background: var(--color-paper);
     color: var(--color-fg);
@@ -152,7 +152,7 @@
   }
   .p27 .avq-extrait-x {
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-family: var(--font-serif);
@@ -165,7 +165,8 @@
     color: var(--color-fg-muted);
   }
   .p27 .avq-hero .avm-hero-g {
-    padding-bottom: var(--s-4);
+    /* Place de la carte : elle ne dépasse jamais sur la section suivante. */
+    padding-bottom: 5.5rem;
   }
 }
 
@@ -229,6 +230,12 @@
 }
 .p27 .avq-f-vert {
   fill: var(--color-pep-vert);
+}
+.p27 .avq-etoile {
+  fill: var(--color-paper);
+  stroke: var(--color-terracotta);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
 }
 .p27 .avq-f-trait {
   fill: var(--color-sand-deep);

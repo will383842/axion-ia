@@ -281,32 +281,45 @@
 }
 .p27 .cm-pdf {
   display: grid;
-  gap: var(--s-3);
-  padding: 0 var(--s-3) var(--s-3);
+  gap: var(--s-2);
+  justify-items: start;
+  margin: 0 var(--s-3) var(--s-3);
+  padding: var(--s-3);
+  border-radius: 20px;
+  background: var(--color-terracotta-soft);
+  scroll-margin-top: calc(var(--hdh, 72px) + 24px);
 }
-.p27 .cm-pdf object {
-  display: block;
-  width: 100%;
-  height: 85vh;
-  min-height: 560px;
-  max-height: 1180px;
-  border: 1px solid var(--color-sand-deep);
-  border-radius: 12px;
-  background: var(--color-sand);
-}
-.p27 .cm-a4 {
-  width: min(220px, 60%);
-  aspect-ratio: 1 / 1.414;
-  margin: var(--s-6) auto var(--s-3);
+.p27 .cm-pdf .pic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   background: var(--color-paper);
-  border: 1px solid var(--color-sand-deep);
-  box-shadow: var(--shadow-card);
-  border-radius: 6px;
+  color: var(--color-terracotta-deep);
+}
+.p27 .cm-pdf .pic svg {
+  width: 28px;
+  height: 28px;
 }
 .p27 .cm-pdf .st {
-  margin: 0 0 var(--s-4);
-  text-align: center;
-  font-weight: 700;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.p27 .cm-pdf .st b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+@media (min-width: 768px) {
+  .p27 .cm-pdf {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+  }
 }
 .p27 .cm-tuiles {
   list-style: none;
@@ -383,7 +396,7 @@
     padding: var(--s-6);
   }
   .p27 .cm-pdf {
-    padding: 0 var(--s-6) var(--s-6);
+    margin: 0 var(--s-6) var(--s-6);
   }
 }
 

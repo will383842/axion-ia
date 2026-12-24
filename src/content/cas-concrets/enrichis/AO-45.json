@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Que faire d'une demande impossible à accepter ?",
-      "reponse": "Une demande impossible à accepter est notée avec la réponse donnée et sa raison, plutôt que laissée en suspens. Le manager peut proposer une autre voie ou un moment pour en reparler. La trame suivante la rappelle, afin que la personne sache où en est sa demande."
+      "reponse": "Une demande faite en entretien annuel et impossible à accepter est notée avec la réponse donnée et sa raison, plutôt que laissée en suspens. Le manager peut proposer une autre voie ou un moment pour en reparler. La trame suivante la rappelle, afin que la personne sache où en est sa demande."
     },
     {
       "question": "Les engagements pris par le salarié sont-ils suivis aussi ?",

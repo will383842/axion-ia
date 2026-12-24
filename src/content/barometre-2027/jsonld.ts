@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/routing";
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import { buildArticleJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
 import {
@@ -42,13 +43,13 @@ export function buildBarometreJsonLd(locale: Locale) {
     creator: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
     },
     isBasedOn: SOURCES.map((s) => ({ "@type": s.type, name: s.nom, url: s.url })),

@@ -52,11 +52,11 @@
   "questions_longues": [
     {
       "question": "À qui envoyer les demandes sans service informatique ?",
-      "reponse": "Les demandes d'aide vont à la personne qui dépanne aujourd'hui, ou à votre prestataire, à travers une adresse unique. Chacun y indique l'appareil, ce qui bloque et depuis quand. La personne qui répond garde la main, et le message reste lisible au lieu de se perdre dans une conversation de couloir."
+      "reponse": "Les demandes d'aide informatique vont à la personne qui dépanne aujourd'hui, ou à votre prestataire, à travers une adresse unique. Chacun y indique l'appareil, ce qui bloque et depuis quand. La personne qui répond garde la main, et le message reste lisible au lieu de se perdre dans une conversation de couloir."
     },
     {
       "question": "Comment obtenir que l'équipe écrive au lieu d'appeler ?",
-      "reponse": "L'équipe écrit plus volontiers quand le message est très court et que la réponse aide vraiment. Demandez seulement l'appareil et le problème, photo à l'appui si possible. Gardez un appel direct pour ce qui bloque tout, puis notez cet appel après coup, sinon il manquera au comptage."
+      "reponse": "L'équipe signale plus volontiers une panne informatique par écrit quand le message est très court et que la réponse aide vraiment. Demandez seulement l'appareil et le problème, photo à l'appui si possible. Gardez un appel direct pour ce qui bloque tout, puis notez cet appel après coup, sinon il manquera au comptage."
     },
     {
       "question": "Quels premiers gestes proposer face à une imprimante bloquée ?",

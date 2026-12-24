@@ -95,7 +95,7 @@
     "titre": "Numéro de série et photo mènent à la référence à confirmer",
     "resume_court": "Le numéro de série et une photo permettent de proposer une référence et un prix, confirmés par un technicien.",
     "ce_que_ca_change": "Les demandes de pièces peuvent recevoir leur prix plus vite, ce qui aide à garder la vente. Les techniciens cherchent moins dans les vieux plans et restent disponibles pour les dépannages.",
-    "situation_depart": "Vous fabriquez des machines d'emballage depuis quarante ans. Quand un client demande une pièce, deux techniciens fouillent les vieux plans, parfois une heure. Le client attend son prix deux jours, fait refaire la pièce ailleurs, la vente vous échappe.",
+    "situation_depart": "Vous fabriquez des machines d'emballage depuis quarante ans. Quand un client demande une pièce, deux techniciens fouillent les vieux plans, parfois une heure. Le client attend son prix deux jours, fait refaire la pièce ailleurs, et la vente vous échappe.",
     "moyen": "Plans, nomenclatures et anciennes commandes sont réunis et rangés par numéro de machine. Le client envoie ce numéro et une photo ; une référence, son prix et son délai sont préparés, puis soumis au technicien avant toute réponse au client.",
     "etapes": [
       "Le service technique rassemble les plans",

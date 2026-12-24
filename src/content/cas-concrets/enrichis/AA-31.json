@@ -58,19 +58,19 @@
     },
     {
       "question": "Que faire quand une semaine passe dans le rouge ?",
-      "reponse": "Regardez d'abord quelles sorties pèsent et quels encaissements manquent, puis choisissez l'action la plus simple. Vous pouvez relancer une facture échue, décaler un achat qui peut attendre ou prévenir votre banque avant la date. Votre expert-comptable peut vous aider à trancher."
+      "reponse": "Quand une semaine de trésorerie passe dans le rouge, regardez d'abord quelles sorties pèsent et quels encaissements manquent, puis choisissez l'action la plus simple. Vous pouvez relancer une facture échue, décaler un achat qui peut attendre ou prévenir votre banque avant la date. Votre expert-comptable peut vous aider à trancher."
     },
     {
       "question": "Peut-on réunir les soldes de plusieurs banques ?",
-      "reponse": "Oui, les soldes de plusieurs banques peuvent être réunis dans le même tableau, par export de fichiers ou par connexion quand vos outils le permettent. Le total sert de point de départ à la prévision. Gardez aussi le détail par compte, car un compte peut manquer d'argent alors que l'ensemble reste positif."
+      "reponse": "Oui, les soldes de plusieurs banques peuvent être réunis dans le même tableau de trésorerie, par export de fichiers ou par connexion quand vos outils le permettent. Le total sert de point de départ à la prévision. Gardez aussi le détail par compte, car un compte peut manquer d'argent alors que l'ensemble reste positif."
     },
     {
       "question": "Comment prévoir un client qui paie toujours en retard ?",
-      "reponse": "Placez son règlement à la date où il paie habituellement, et non à la date inscrite sur la facture. Son historique sert d'hypothèse de départ, que vous corrigez après un appel ou un accord. La semaine concernée se recalcule, et vous voyez si ce retard crée une tension."
+      "reponse": "Pour un client toujours en retard, placez son règlement à la date où il paie habituellement, et non à la date inscrite sur la facture. Son historique sert d'hypothèse de départ, que vous corrigez après un appel ou un accord. La semaine concernée se recalcule, et vous voyez si ce retard crée une tension."
     },
     {
       "question": "Qu'apporte l'IA de plus qu'un tableur de trésorerie ?",
-      "reponse": "L'IA remplit le tableau à votre place : chaque semaine, elle lit vos relevés et vos factures, puis signale la semaine à risque. Le calcul lui-même, un tableur le fait très bien. Les montants et les dates restent à vérifier : une facture mal lue fausse le solde de la semaine."
+      "reponse": "L'IA remplit le tableau de trésorerie à votre place : chaque semaine, elle lit vos relevés et vos factures, puis signale la semaine à risque. Le calcul lui-même, un tableur le fait très bien. Les montants et les dates restent à vérifier : une facture mal lue fausse le solde de la semaine."
     }
   ],
   "chiffre_public": {

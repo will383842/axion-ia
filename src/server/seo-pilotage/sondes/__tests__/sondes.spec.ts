@@ -226,7 +226,10 @@ describe("exploration maison", () => {
 describe("tâche sondes", () => {
   const prismaFictif = () => {
     const upsert = vi.fn(async () => ({}));
-    return { upsert, prisma: { contentGenConfig: { upsert } } as never };
+    return {
+      upsert,
+      prisma: { contentGenConfig: { upsert, findUnique: async () => null } } as never,
+    };
   };
   it("éteinte par défaut : saute sans aucun appel réseau", async () => {
     const f = vi.fn();
@@ -267,5 +270,119 @@ describe("tâche sondes", () => {
       lireCertificat: async () => null,
     });
     expect(r.issue).toBe("fait");
+  });
+  it("historique CrUX : aucune série en données et une en erreur, le dernier relevé n'est pas écrasé", async () => {
+    const f = vi.fn(async (url: string) => {
+      if (String(url).includes("chromeuxreport")) throw new Error("boum");
+      return rep("<html></html>");
+    });
+    const upsert = vi.fn(async () => ({}));
+    const prisma = {
+      contentGenConfig: { upsert, findUnique: vi.fn(async () => null) },
+    } as never;
+    const r = await tacheSondes({
+      prisma,
+      env: { SEO_SONDES_ENABLED: "true", CRUX_API_KEY: "k" },
+      fetcher: f as never,
+      pause: sansPause,
+      lireCertificat: async () => null,
+    });
+    expect(r.issue).toBe("fait");
+    const cles = (upsert.mock.calls as unknown as [{ where: { key: string } }][]).map(
+      (c) => c[0].where.key,
+    );
+    expect(cles).not.toContain("seo_crux_historique");
+    expect(cles).toContain("seo_sondes_dernier");
+  });
+  it("historique CrUX : panne partielle, la série en erreur garde ses points du dernier relevé", async () => {
+    const point = { semaine: "2026-12-01", lcp: 1200, inp: 80, cls: 0.01 };
+    const ancien = {
+      releveLe: "2026-11-01T00:00:00.000Z",
+      series: [{ cible: "origine", formFactor: "PHONE", etat: "donnees", points: [point] }],
+    };
+    const f = vi.fn(async (url: string, init?: { body?: string }) => {
+      if (!String(url).includes("queryHistoryRecord")) return rep("<html></html>");
+      const corps = JSON.parse(init?.body ?? "{}") as { origin?: string; formFactor?: string };
+      if (corps.origin && corps.formFactor === "PHONE") throw new Error("boum");
+      return new Response(
+        JSON.stringify({
+          record: {
+            metrics: { largest_contentful_paint: { percentilesTimeseries: { p75s: [1000] } } },
+            collectionPeriods: [{ lastDate: { year: 2026, month: 12, day: 8 } }],
+          },
+        }),
+        { status: 200 },
+      );
+    });
+    const upsert = vi.fn(async () => ({}));
+    const prisma = {
+      contentGenConfig: {
+        upsert,
+        findUnique: vi.fn(async ({ where }: { where: { key: string } }) =>
+          where.key === "seo_crux_historique" ? { value: ancien } : null,
+        ),
+      },
+    } as never;
+    await tacheSondes({
+      prisma,
+      env: { SEO_SONDES_ENABLED: "true", CRUX_API_KEY: "k" },
+      fetcher: f as never,
+      pause: sansPause,
+      lireCertificat: async () => null,
+      maintenant: () => new Date("2026-12-16T07:00:00Z"),
+    });
+    const appel = (
+      upsert.mock.calls as unknown as [
+        {
+          where: { key: string };
+          update: {
+            value: {
+              series: Array<{ cible: string; formFactor: string; etat: string; points: unknown[] }>;
+            };
+          };
+        },
+      ][]
+    ).find((c) => c[0].where.key === "seo_crux_historique");
+    const serie = appel?.[0].update.value.series.find(
+      (x) => x.cible === "origine" && x.formFactor === "PHONE",
+    );
+    expect(serie?.etat).toBe("donnees");
+    expect(serie?.points).toEqual([point]);
+  });
+
+  it("historique CrUX : une panne d'écriture de l'historique ne fait pas perdre le relevé du jour", async () => {
+    const f = vi.fn(async (url: string) => {
+      if (!String(url).includes("queryHistoryRecord")) return rep("<html></html>");
+      return new Response(
+        JSON.stringify({
+          record: {
+            metrics: { largest_contentful_paint: { percentilesTimeseries: { p75s: [1000] } } },
+            collectionPeriods: [{ lastDate: { year: 2026, month: 12, day: 8 } }],
+          },
+        }),
+        { status: 200 },
+      );
+    });
+    const upsert = vi.fn(async ({ where }: { where: { key: string } }) => {
+      if (where.key === "seo_crux_historique") throw new Error("base indisponible");
+      return {};
+    });
+    const prisma = {
+      contentGenConfig: { upsert, findUnique: vi.fn(async () => null) },
+    } as never;
+    const r = await tacheSondes({
+      prisma,
+      env: { SEO_SONDES_ENABLED: "true", CRUX_API_KEY: "k" },
+      fetcher: f as never,
+      pause: sansPause,
+      lireCertificat: async () => null,
+      maintenant: () => new Date("2026-12-16T07:00:00Z"),
+    });
+    const cles = (upsert.mock.calls as unknown as [{ where: { key: string } }][]).map(
+      (c) => c[0].where.key,
+    );
+    expect(cles).toContain("seo_sondes_dernier");
+    expect(r.issue).toBe("fait");
+    expect(r.issue === "fait" ? r.statuts["cruxHistorique"] : null).toBe("erreur");
   });
 });

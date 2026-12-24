@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Un rendez-vous peut-il être fixé sans mon accord ?",
-      "reponse": "Non, dans ce réglage aucun rendez-vous n'est fixé sans votre accord. Chaque créneau reste marqué à valider jusqu'à votre réponse, et le client n'est prévenu qu'ensuite, par vous ou votre équipe. Vous pouvez refuser une proposition, choisir une autre heure ou garder la plage libre."
+      "reponse": "Non, aucun rendez-vous n'est fixé sans votre accord. Chaque créneau reste marqué à valider jusqu'à votre réponse, et le client n'est prévenu qu'ensuite, par vous ou votre équipe. Vous pouvez refuser une proposition, choisir une autre heure ou garder la plage libre."
     },
     {
       "question": "Comment les temps de trajet sont-ils estimés ?",
@@ -67,8 +67,8 @@
       "reponse": "Oui, du temps pour les devis et les dossiers peut être bloqué comme un rendez-vous. Aucune proposition ne doit alors y être placée. Commencez par une ou deux plages réalistes dans la semaine, puis ajustez-les si vous finissez encore par traiter ces dossiers le soir."
     },
     {
-      "question": "Le même réglage sert-il pour plusieurs personnes ?",
-      "reponse": "Oui, le même réglage peut servir à plusieurs agendas, avec les zones et les plages propres à chacun. Définissez qui peut recevoir quel type de visite, et qui valide les créneaux. Commencez par un seul agenda, puis élargissez quand les propositions vous semblent justes."
+      "question": "Le réglage des créneaux par zone sert-il pour plusieurs personnes ?",
+      "reponse": "Oui, le même réglage des créneaux par zone peut servir à plusieurs agendas, avec les zones et les plages propres à chacun. Définissez qui peut recevoir quel type de visite, et qui valide les créneaux. Commencez par un seul agenda, puis élargissez quand les propositions vous semblent justes."
     }
   ],
   "chiffre_public": null,

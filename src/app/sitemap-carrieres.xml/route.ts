@@ -1,6 +1,6 @@
 // Sitemap dédié aux offres d'emploi (/carrieres). DB-driven : n'émet que les
 // offres publiées, non pourvues, tier_1 et non expirées. lastmod = updatedAt de
-// l'offre. Inclut les images (Google Images — sitemap-image 1.1). Référencé dans
+// l'offre. Une image n'est déclarée que si notre site la sert (sitemap-image 1.1). Référencé dans
 // sitemap-index.xml (CUSTOM_SITEMAPS). FR canonique (EN désactivé).
 //
 // `force-dynamic` (2026-07-03) : ce sitemap est DB-driven ET rarement visité.
@@ -10,6 +10,7 @@
 // jamais figé sur le build stub.
 
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
+import { lecteurLastmod, texteLastmod } from "@/lib/seo/lastmod-reel";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
@@ -24,7 +25,7 @@ import { careerImage } from "@/content/careers/careers-images";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Échappe les entités XML — les URLs Unsplash contiennent des `&` (query string). */
+/** Échappe les entités XML (une adresse d'image peut contenir `&`). */
 function xmlEscape(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -78,14 +79,23 @@ export async function GET(req?: Request): Promise<Response> {
           .at(-1)!
       : SITE_EDITORIAL_DATE;
 
+  // K8 : dates réelles (éteint : la date actuelle).
+  const hub = `${SITE_URL}/fr/carrieres`;
+  const lastmodPour = await lecteurLastmod([hub, ...offers.map((o) => `${hub}/${o.slug}`)]);
+
   const urls: string[] = [];
   urls.push(
-    `  <url>\n    <loc>${SITE_URL}/fr/carrieres</loc>\n    <lastmod>${hubLastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
+    `  <url>\n    <loc>${hub}</loc>\n    <lastmod>${texteLastmod(lastmodPour(hub, hubLastmod))}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
   );
   for (const o of offers) {
-    const imgLoc = xmlEscape(careerImage(o.slug).url);
+    // P-sitemap-7 (D-Q2) : seule une image servie par notre site est déclarée ; l'image d'un tiers reste
+    // affichée sur la page, sans entrer au plan.
+    const src = careerImage(o.slug).url;
+    const image = src.startsWith(`${SITE_URL}/`)
+      ? `\n    <image:image>\n      <image:loc>${xmlEscape(src)}</image:loc>\n    </image:image>`
+      : "";
     urls.push(
-      `  <url>\n    <loc>${SITE_URL}/fr/carrieres/${o.slug}</loc>\n    <lastmod>${o.updatedAt.toISOString()}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n    <image:image>\n      <image:loc>${imgLoc}</image:loc>\n    </image:image>\n  </url>`,
+      `  <url>\n    <loc>${hub}/${o.slug}</loc>\n    <lastmod>${texteLastmod(lastmodPour(`${hub}/${o.slug}`, o.updatedAt))}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>${image}\n  </url>`,
     );
   }
 

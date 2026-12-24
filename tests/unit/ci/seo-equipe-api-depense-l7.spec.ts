@@ -3,8 +3,8 @@
  * Deux niveaux : lecture du YAML (ordre des étapes, aucun montant brut au CLI) et comportement
  * réel de `scripts/seo-equipe/depense.sh` contre un faux serveur.
  */
-import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFile, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -12,8 +12,10 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { lireJobUnique, scriptEtape } from "./_lire-workflow";
+
 const racine = process.cwd();
-const YAML = readFileSync(path.join(racine, ".github", "workflows", "seo-equipe-api.yml"), "utf8");
+const YAML = lireJobUnique("seo-equipe-api.yml");
 const SCRIPT_CHEMIN = path.join(racine, "scripts", "seo-equipe", "depense.sh");
 const SCRIPT = readFileSync(SCRIPT_CHEMIN, "utf8");
 
@@ -62,12 +64,46 @@ describe("seo-equipe-api.yml : réserver (jeton) AVANT le passage, solder (jeton
       /if: steps\.cles\.outputs\.etat == 'ok' && steps\.reserver\.outcome == 'success'\n/,
     );
     // Réserver : 0 ⇒ budget écrit ; 2 (refus du serveur) ⇒ compte non lancé ; autre ⇒ exit 1 (échec FERMÉ).
-    expect(reserver).toMatch(/if \[ "\$rc" = "2" \]; then[\s\S]*?continue/);
+    expect(reserver).toMatch(/if \[ "\$rc" = "2" \]; then[\s\S]*?break\n/);
     expect(reserver).toMatch(/\[ "\$rc" = "0" \] \|\| \{[^}]*exit 1; \}/);
     const iOk = reserver.indexOf('[ "$rc" = "0" ] ||');
     expect(reserver.indexOf('>> "$budgets"')).toBeGreaterThan(iOk);
     // Aucune réservation accordée : échec, pas de passage.
     expect(reserver).toMatch(/\[ -s "\$budgets" \] \|\| \{[^}]*exit 1; \}/);
+  });
+
+  it("réservation refusée (plafond du serveur) : arrêt, aucun compte suivant n'est réservé à sa place", () => {
+    const corps = scriptEtape(YAML, "reserver");
+    const jouer = (refuse: string, comptes = "A B C") => {
+      const d = mkdtempSync(path.join(tmpdir(), "seo-resa-"));
+      try {
+        mkdirSync(path.join(d, "scripts/seo-equipe"), { recursive: true });
+        writeFileSync(
+          path.join(d, "scripts/seo-equipe/depense.sh"),
+          `echo "$2" >> "${d}/demandes"\n[ "$2" != "${refuse}" ] || { echo refus=plafond_mois; exit 2; }\necho id=dep_$2; echo accorde=5; echo budget=4\n`,
+        );
+        const r = spawnSync("bash", ["-e", "-c", corps], {
+          cwd: d,
+          encoding: "utf8",
+          env: {
+            PATH: process.env["PATH"] ?? "",
+            NODE_ENV: "test",
+            RUNNER_TEMP: d,
+            COMPTES: comptes,
+            PLAFOND_PASSAGE_USD: "30",
+            SEO_EQUIPE_JETON: "j",
+            GITHUB_RUN_ID: "7",
+          },
+        });
+        const lire = (f: string) => readFileSync(path.join(d, f), "utf8");
+        return { code: r.status, budgets: lire("budgets"), demandes: lire("demandes") };
+      } finally {
+        rmSync(d, { recursive: true, force: true });
+      }
+    };
+    expect(jouer("A")).toEqual({ code: 1, budgets: "", demandes: "A\n" });
+    expect(jouer("B")).toEqual({ code: 0, budgets: "A 4\n", demandes: "A\nB\n" });
+    expect(jouer("aucun").budgets).toBe("A 4\nB 4\nC 4\n");
   });
 
   it("le code de sortie de la réservation survit au `bash -e` du runner", () => {
@@ -85,7 +121,7 @@ describe("seo-equipe-api.yml : réserver (jeton) AVANT le passage, solder (jeton
     );
     const iLecture = passage.indexOf('budget_resa="$(awk -v x="$X" \'$1 == x', iBoucle);
     const iGarde = passage.indexOf('if ! [[ "$budget_resa" =~', iLecture);
-    const iSaut = passage.indexOf("continue", iGarde);
+    const iSaut = passage.indexOf("break\n", iGarde);
     const iClaude = passage.indexOf('"$CLAUDE" -p', iBoucle);
     expect(iLecture).toBeGreaterThan(iBoucle);
     expect(iGarde).toBeGreaterThan(iLecture);
@@ -108,7 +144,7 @@ describe("seo-equipe-api.yml : réserver (jeton) AVANT le passage, solder (jeton
   it("marque « lancé » posée AVANT le lancement ; Solder ne reçoit que coût et usage", () => {
     const iMarque = passage.indexOf(`printf '[]' > "$solde"`);
     expect(iMarque).toBeGreaterThan(-1);
-    expect(iMarque).toBeLessThan(passage.indexOf("timeout 6000 sudo"));
+    expect(iMarque).toBeLessThan(passage.indexOf('timeout "$duree" sudo'));
     expect(passage).toContain(
       `jq -c '[.[0] | {type, total_cost_usd, modelUsage}]' "$f" > "$solde"`,
     );

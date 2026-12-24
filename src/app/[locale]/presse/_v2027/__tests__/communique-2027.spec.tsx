@@ -90,6 +90,7 @@ describe("communiqué v2027 : rendu", () => {
     expect(hero).toContain('href="#texte-communique"');
     expect(hero).toMatch(/class="cm-tampon"><b>7 mai 2026<\/b>/);
     expect(html).toContain('id="texte-communique"');
+    expect(html).not.toContain("pdf-communique");
   });
 
   it("aucun « Autres communiqués », aucun bouton « Copier » (zéro JavaScript ajouté)", () => {
@@ -108,13 +109,20 @@ describe("communiqué v2027 : rendu", () => {
       if (h !== "/presse/lancement-plateforme-axion-ia-2026") expect(lienResolu(h), h).toBe(true);
   });
 
-  it("communiqué PDF : lecteur intégré + téléchargement, corps texte absent", () => {
+  it("communiqué PDF : carte courte et téléchargement, jamais de lecteur intégré, corps texte absent", () => {
     const pdf = renderToStaticMarkup(
       <CorpsCommunique2027 release={{ ...LANCEMENT, body: "", pdfUrl: "/api/presse/x.pdf" }} />,
     );
-    expect(pdf).toContain("<object");
+    // `object-src 'none'` (csp.ts) bloque tout lecteur intégré : il ne montrait qu'un cadre vide.
+    expect(pdf).not.toMatch(/<(?:object|embed|iframe)\b/);
+    expect(pdf).toContain("Le texte complet est dans le PDF à télécharger");
+    expect(pdf).not.toContain("Le texte complet est sur cette page");
     expect(pdf).toContain('href="/api/presse/x.pdf"');
     expect(pdf).toContain("Télécharger le PDF");
+    // Le lien « lire » du premier écran mène au bloc du PDF, pas au texte (absent ici).
+    expect(pdf).toMatch(/<a class="cm-lien" href="#pdf-communique">/);
+    expect(pdf).toContain('<div class="cm-pdf" id="pdf-communique">');
+    expect(pdf).not.toContain('href="#texte-communique"');
   });
 
   it("JSON-LD : NewsArticle daté de la source, auteur et éditeur par @id, pas de Person recopiée", () => {
@@ -154,10 +162,32 @@ describe("communiqués retirés et titre", () => {
     expect(long.endsWith(" · Communiqué")).toBe(true);
   });
 
-  it("description ≤ 155 caractères, à la dernière phrase entière", () => {
+  it("description ≤ 150 caractères, à la dernière phrase entière", () => {
     const d = contenu.descriptionMeta(`${"Une phrase. ".repeat(30)}`);
-    expect(d.length).toBeLessThanOrEqual(155);
+    expect(d.length).toBeLessThanOrEqual(150);
     expect(d.endsWith(".")).toBe(true);
+  });
+
+  it("description : une première phrase trop courte ne reste pas seule, on coupe au mot", () => {
+    const d = contenu.descriptionMeta(`Un partenariat. ${"mot ".repeat(60)}`);
+    expect(d.length).toBeGreaterThan(100);
+    expect(d.length).toBeLessThanOrEqual(150);
+    expect(d.endsWith("mot")).toBe(true);
+  });
+
+  it("titre affiché : « : » collé au mot qui précède ; le JSON-LD garde le titre de la source", () => {
+    const release = { ...LANCEMENT, title: "Souveraineté IA : les données en Europe" };
+    const html = renderToStaticMarkup(<CorpsCommunique2027 release={release} />);
+    expect(html.match(/Souveraineté IA\u00a0: les données/g)).toHaveLength(2);
+    expect(html).toContain('"headline":"Souveraineté IA : les données en Europe"');
+  });
+
+  it("« En bref » : jamais « ci-dessous » (le texte est à côté sur ordinateur, ou en PDF)", () => {
+    expect(contenu.enBref("7 mai 2026")).not.toContain("ci-dessous");
+  });
+
+  it("communiqué en texte : « En bref » dit que le texte est sur la page", () => {
+    expect(contenu.enBref("7 mai 2026")).toContain("Le texte complet est sur cette page");
   });
 });
 

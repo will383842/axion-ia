@@ -6980,7 +6980,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     n: 325,
     jourCible: "2027-10-21",
     id: "C302",
-    question: "40 % des PME utilisent l'IA mais 11 % automatisent : pourquoi un tel écart ?",
+    question: "40 % des TPE et PME utilisent l'IA mais 11 % automatisent : pourquoi un tel écart ?",
     motCle: "IA automatisation PME écart",
     intention: "information",
     modele: "analyse",
@@ -7324,7 +7324,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     activiteSlug: "implementation",
     titreDate: false,
     angle:
-      "Segmenter le portefeuille, préparer des messages et une FAQ par profil de client, et suivre qui est prêt ; l'IA prépare, le cabinet valide chaque conseil.",
+      "Segmenter le portefeuille, préparer des messages et une FAQ par profil de client, et suivre qui est prêt ; chaque conseil est validé par le cabinet.",
     longueurCible: 1300,
     liensInternes: ["/implementation/processus", "/journee-ia"],
     sourcesOfficielles: ["impots.gouv.fr, calendrier de la facturation électronique"],

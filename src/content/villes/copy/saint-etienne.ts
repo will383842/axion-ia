@@ -86,10 +86,10 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure stéphanoise et chiffre le retour sur investissement à 12-24 mois. L'audit IA est proposé sur devis aux TPE artisanales et aux PME industrielles de la Loire, comme aux associations et aux collectivités du bassin stéphanois.",
         whyHere: [
           "Saint-Étienne concentre un tissu industriel reconverti unique en France : mécanique de précision, textile médical, design industriel — autant de workflows répétitifs à fort potentiel d'automatisation IA.",
-          "Le quartier Châteaucreux (pôle tertiaire gare TGV) et le Technopôle (Cité du Design / Manufacture) accueillent des ETI et PME B2B qui bénéficient directement de cas IA opérationnels.",
+          "Le quartier Châteaucreux (pôle tertiaire gare TGV) et le Technopôle (Cité du Design / Manufacture) accueillent des PME B2B qui bénéficient directement de cas IA opérationnels.",
           "Nos consultants se déplacent sur site dans tout Saint-Étienne Métropole : Châteaucreux, Cité du Design, Molina-La-Chazotte, Firminy, Saint-Chamond, Andrézieux-Bouthéon.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux, livrable chiffré ROI/complexité remis en main propre à votre direction.",
-          "Tarifs publics affichés, aucun devis opaque — vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Plan d'action exécutable par n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -164,7 +164,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un cabinet de conseil régional ou un intégrateur ERP ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des généralistes du conseil. Tarifs publics sans devis à négocier. Méthode condensée sur quelques journées plutôt que de longues missions. Et surtout : aucun lock-in — votre plan est exécutable avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des généralistes du conseil. Devis clair, établi après un premier échange gratuit. Méthode condensée sur quelques journées plutôt que de longues missions. Et surtout : aucun lock-in — votre plan est exécutable avec qui vous voulez.",
           },
           {
             q: "Faut-il déjà avoir des outils numériques en place pour nous solliciter ?",
@@ -655,7 +655,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4), vos livrables réels et les contraintes sectorielles de Saint-Étienne.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents : bons de commande industriels, fiches qualité, briefs créatifs design, comptes-rendus de réunion, devis techniques.",
           },
@@ -997,7 +997,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Saint-Étienne ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il dans les communes du bassin stéphanois ?",

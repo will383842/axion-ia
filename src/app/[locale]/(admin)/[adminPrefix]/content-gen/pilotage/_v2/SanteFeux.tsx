@@ -15,10 +15,12 @@ import {
   construireFeuxSante,
   texteAFaireEquipe,
 } from "@/server/seo-pilotage/lecture-unique/feux-sante";
+import type { PsiBureau } from "@/server/seo-pilotage/lecture-unique/sondes";
+import { PageSpeedBureau } from "./ReleveSondes";
 import type { LigneControle } from "@/server/seo-pilotage/ci-releve/lecture";
 
 const LIEN =
-  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent)]";
+  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent-strong)]";
 
 /** « 7 déc. à 06 h 12 », heure de Paris. */
 export function dateParis(iso: string): string {
@@ -50,6 +52,7 @@ export function SanteFeux({
   inventaire,
   depensesEquipe,
   controlesCi,
+  psiBureau,
 }: {
   readonly vue: VueAujourdhui;
   readonly base: string;
@@ -63,6 +66,8 @@ export function SanteFeux({
   readonly depensesEquipe?: JournalEquipe | null | undefined;
   /** R12 : contrôles de la CI (feu « Accessibilité ») ; `null` = illisible, absent = non chargé (feu absent). */
   readonly controlesCi?: ReadonlyArray<LigneControle> | null | undefined;
+  /** ALL-PSI : relevé PageSpeed bureau ; `null` = pas encore mesuré, absent = non chargé. */
+  readonly psiBureau?: PsiBureau | null | undefined;
 }) {
   const aFaire = construireAFaireMaintenant(vue, undefined, opportunites);
   const feuAccessibilite = construireFeuAccessibilite(controlesCi, maintenant);
@@ -163,6 +168,7 @@ export function SanteFeux({
           ))}
         </div>
       </section>
+      {psiBureau !== undefined ? <PageSpeedBureau releve={psiBureau} /> : null}
     </div>
   );
 }

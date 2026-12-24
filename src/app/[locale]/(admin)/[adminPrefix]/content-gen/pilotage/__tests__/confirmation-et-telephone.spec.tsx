@@ -26,6 +26,9 @@ const enMesure = {
   etat: "appliquee",
   appliqueeLe: "2026-12-01",
   echeance: "2026-12-29",
+  annulable: true,
+  recette: null,
+  verdict: null,
 };
 
 describe("Valider et Annuler demandent une confirmation", () => {

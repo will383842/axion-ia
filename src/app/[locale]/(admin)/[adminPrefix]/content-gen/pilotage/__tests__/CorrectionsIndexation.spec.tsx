@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("@/server/actions/content-gen/pilotage-corrections-indexation", () => ({
   validerCorrectionIndexation: vi.fn(),
   ecarterCorrectionIndexation: vi.fn(),
+  remettreAuPlanIndexation: vi.fn(),
 }));
 
 import { CorrectionsIndexationVue } from "../_v2/CorrectionsIndexation";
@@ -25,6 +26,7 @@ const vue: VueCorrections = {
     },
   ],
   aRevalider: ["/fr/revenue"],
+  retirees: [{ chemin: "/fr/vieux", le: "2026-12-01T00:00:00Z" }],
 };
 
 describe("CorrectionsIndexationVue", () => {
@@ -35,7 +37,9 @@ describe("CorrectionsIndexationVue", () => {
     expect(h).toContain("aucun successeur connu");
     expect(h).toContain("Décision");
     expect(h).toContain("correctionId");
-    expect(h.match(/<summary/g)).toHaveLength(2);
+    expect(h.match(/<summary/g)).toHaveLength(3);
+    expect(h).toContain("Remettre au plan");
+    expect(h).toContain("/fr/vieux");
     expect(h).toContain("/fr/revenue");
   });
   it("un éditeur ne voit aucun bouton", () => {
@@ -50,7 +54,10 @@ describe("CorrectionsIndexationVue", () => {
   });
   it("aucune proposition : état vide explicite", () => {
     const h = renderToStaticMarkup(
-      <CorrectionsIndexationVue donnees={{ ouvertes: [], aRevalider: [] }} autorise />,
+      <CorrectionsIndexationVue
+        donnees={{ ouvertes: [], aRevalider: [], retirees: [] }}
+        autorise
+      />,
     );
     expect(h).toContain("Aucune correction proposée");
   });

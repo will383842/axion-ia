@@ -33,19 +33,19 @@ export function accrocheDe(secteurs: readonly string[]): string {
 
 /** Le socle de marque (étage 3), en rubans : une société, son offre, un réseau national. */
 export const SOCLE_MARQUE = [
-  "Start-up française",
+  "Entreprise française",
   "Formation et intégration de l’IA",
   "Partout en France",
   "Axion-IA.com",
 ] as const;
 
 /** Version courte, quand la place manque. */
-export const SOCLE_COURT = "Start-up française · Partout en France";
+export const SOCLE_COURT = "Entreprise française · Partout en France";
 
 /** Les offres, sur les visuels à un seul ruban (LinkedIn, TikTok). */
 export const SERVICES_MARQUE = ["Journée IA", "Formation", "Intégration"] as const;
 export const OFFRE_MARQUE = [
-  "Start-up française",
+  "Entreprise française",
   ...SERVICES_MARQUE,
   "Partout en France",
 ] as const;

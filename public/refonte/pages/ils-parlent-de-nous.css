@@ -20,6 +20,48 @@
   max-width: 22ch;
 }
 
+/* Visuel du premier écran : sous le chapeau au téléphone, à droite sur ordinateur. */
+.p27 .ip-bulles {
+  display: block;
+  width: min(220px, 60%);
+  height: auto;
+  margin: var(--s-3) auto 0;
+}
+.p27 .ip-b1 {
+  fill: var(--color-pep-peche);
+}
+.p27 .ip-b2 {
+  fill: var(--color-pep-safran);
+}
+.p27 .ip-b1t,
+.p27 .ip-b2t {
+  fill: none;
+  stroke: var(--color-terracotta-deep);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .ip-b2t {
+  stroke: var(--color-ink);
+  stroke-width: 6;
+}
+@media (min-width: 900px) {
+  .p27 .p27-in:has(> .ip-bulles) {
+    position: relative;
+  }
+  .p27 .p27-in > *:has(~ .ip-bulles) {
+    max-width: calc(100% - 380px);
+  }
+  .p27 .ip-bulles {
+    position: absolute;
+    right: var(--gutter);
+    top: 50%;
+    width: 320px;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+}
+
 /* Filtres : des ancres vers les groupes */
 .p27 .ip-filtres ul {
   display: flex;
@@ -70,6 +112,10 @@
   .p27 .ip-grille {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+/* Un seul passage : la carte prend une largeur de lecture, sans colonnes vides à côté. */
+.p27 .ip-grille:has(> .ip-card:only-child) {
+  grid-template-columns: minmax(0, 760px);
 }
 .p27 .ip-card {
   display: flex;
@@ -247,6 +293,11 @@
   text-align: center;
   padding: var(--s-2);
   text-decoration: none;
+}
+/* Sans vignette : une bande basse avec le bouton, pas un grand rectangle vide. */
+.p27 .ip-facade[data-vignette="non"] {
+  aspect-ratio: auto;
+  min-height: 180px;
 }
 .p27 .ip-fiche {
   display: grid;

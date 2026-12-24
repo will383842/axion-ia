@@ -16,10 +16,13 @@
  * Rien n'écrit sur le site ici : une proposition est une ligne `proposee` du journal P13.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
-import { BlogClaudeRefusError } from "../../content-gen/providers/blog-claude-ledger";
-import { interrupteurBlogClaude } from "../../content-gen/providers/blog-claude";
-import { creerJobPorteur, type JobPorteur } from "../../content-gen/providers/job-porteur";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
+import { BlogClaudeRefusError } from "../adaptateur/axion-server-content-gen-providers-blog-claude-ledger";
+import { interrupteurBlogClaude } from "../adaptateur/axion-server-content-gen-providers-blog-claude";
+import {
+  creerJobPorteur,
+  type JobPorteur,
+} from "../adaptateur/axion-server-content-gen-providers-job-porteur";
 import { normaliserChemin } from "../donnees";
 import { CLE_CONFIG_PILOTAGE, modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
 import { lireDisjoncteur } from "../equipe/disjoncteur";
@@ -31,6 +34,7 @@ import {
   type DependancesProposer,
   type OpportuniteEntree,
 } from "./proposer";
+import { exigerColonnesRegistre } from "./registre";
 import { creerProduireTexte, PLAFOND_PASSE_PROPOSITIONS_USD } from "./proposer-reel";
 
 /** Candidats par passage : borne le coût d'une passe (un texte refusé est repayé au passage suivant). */
@@ -141,6 +145,8 @@ export async function tachePropositions(d: DepsTachePropositions): Promise<Issue
   const disjoncte =
     d.disjoncte ?? (async () => (await lireDisjoncteur({ prisma, maintenant })).declenche);
   if (await disjoncte()) return { issue: "saute", motif: "disjoncteur" };
+
+  await exigerColonnesRegistre(prisma);
 
   // Modes `proposition` et `auto_borne` : on propose (metaDescription seulement en `auto_borne`).
   const issue = await proposer(d, config, maintenant);

@@ -313,7 +313,7 @@ export const TEXTES_FORMATEUR = {
           "Votre dossier et votre contrat signé nous sont bien parvenus, merci.",
           "La copie du contrat que vous avez signé est en pièce jointe.",
           "Nous relisons maintenant votre dossier, en le rapprochant du registre public des entreprises.",
-          "Vous recevrez ensuite par e-mail votre contrat contresigné et l'accès à votre espace.",
+          "Si tout est en ordre, vous recevrez ensuite par e-mail votre contrat contresigné et l'accès à votre espace.",
         ],
         boutons: [],
       },
@@ -658,7 +658,7 @@ export const TEXTES_FORMATEUR = {
         objetPropose: null,
         paragraphes: [
           "Votre lettre de mission pour [intitulé] est prête.",
-          "Elle couvre [N] journée(s) et [M] demi-journée(s), du [date de début] au [date de fin], à [lieu].",
+          "Elle couvre [journées], [période], à [lieu].",
           "Elle rappelle votre contrat de sous-traitance, vos honoraires ([total] € HT) et le forfait de déplacement [le cas échéant].",
           "Elle rappelle aussi comment vous êtes payé : nous établissons votre facture dès que tout est complet (feuilles de présence signées et, pour le dernier mois, bilan de fin de formation s'il vous revient), et le virement part au plus tard 30 jours après la date de cette facture.",
         ],
@@ -1301,16 +1301,27 @@ export const TEXTES_FORMATEUR = {
     famille: "B",
     interne: false,
     sollicitation: false,
+    // L'envoi (`texteFinCollaboration`) part de ces deux variantes, et d'elles seules.
     variantes: [
       {
-        etape: null,
+        etape: "avec préavis",
         objet: "Fin de notre collaboration",
         objetPropose: null,
         paragraphes: [
-          "Notre collaboration prend fin à compter du [date], [motif : à votre demande / à notre demande, avec un préavis de [30/60/90] jours / entreprise ou numéro de déclaration devenus caducs / manquement grave].",
-          "Les missions déjà acceptées sont menées à terme et payées selon votre contrat.\nLes journées déjà réalisées vous sont payées selon votre contrat ; les missions qui n'ont pas commencé sont retirées.",
-          "Vos relevés et vos factures vous parviendront par e-mail.",
-          "Pour les consulter, vous pouvez aussi retrouver votre espace avec votre adresse habituelle.",
+          "Notre collaboration prend fin à compter du [date], [motif : à votre demande / à notre demande, avec un préavis de 30, 60 ou 90 jours].",
+          "Les missions déjà acceptées sont menées à terme et payées selon votre contrat.",
+          "Vos relevés et vos factures vous parviendront par e-mail. Vous pouvez retrouver votre espace avec votre adresse habituelle pour les consulter.",
+        ],
+        boutons: [],
+      },
+      {
+        etape: "sans préavis",
+        objet: "Fin de notre collaboration",
+        objetPropose: null,
+        paragraphes: [
+          "Notre collaboration prend fin à compter du [date], [motif : entreprise ou numéro de déclaration devenus caducs / manquement grave].",
+          "Les journées déjà réalisées vous sont payées selon votre contrat ; les missions qui n'ont pas commencé sont retirées.",
+          "Vos relevés et vos factures vous parviendront par e-mail. Vous pouvez retrouver votre espace avec votre adresse habituelle pour les consulter.",
         ],
         boutons: [],
       },
@@ -1361,10 +1372,10 @@ export const TEXTES_FORMATEUR = {
     ],
   },
   "formateur-email-modifie": {
-    code: "F61",
+    code: "F62",
     titre: "Adresse e-mail modifiée",
     quand:
-      "l'équipe change, depuis la console, l'adresse e-mail d'un formateur indépendant. Part à l'**ancienne** adresse seulement, et ne contient jamais la nouvelle.",
+      "l'équipe change, depuis la console, l'adresse e-mail d'un formateur indépendant. Part à l'ancienne adresse seulement, et ne contient jamais la nouvelle.",
     famille: "B",
     interne: false,
     sollicitation: false,

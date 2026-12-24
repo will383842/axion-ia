@@ -45,7 +45,7 @@
     "Une absence saisie dès qu'elle est connue le matin."
   ],
   "limites": [
-    "Sans volontaire disponible avec le bon savoir-faire, il faut s'organiser autrement ce jour-là.",
+    "Sans volontaire de l'autre atelier avec le bon savoir-faire, il faut s'organiser autrement ce jour-là.",
     "Une liste de volontaires ancienne propose des personnes qui ne souhaitent plus se déplacer.",
     "Le renfort proposé peut manquer à son propre atelier : vérifiez sa charge du jour."
   ],
@@ -55,8 +55,8 @@
       "reponse": "La liste des volontaires se constitue en demandant à chacun s'il accepte de venir parfois sur l'autre site, et pour quels postes. La réponse est libre et peut changer. Seules les personnes qui ont dit oui apparaissent. Reposez la question de temps en temps pour garder la liste juste."
     },
     {
-      "question": "Que se passe-t-il si le volontaire dit non ce jour-là ?",
-      "reponse": "Quand le volontaire dit non ce jour-là, le responsable passe à la solution suivante : un autre volontaire ou l'agence d'intérim. La proposition n'est qu'un nom à appeler, et la réponse est acceptée sans discuter. La personne reste sur la liste si elle le souhaite."
+      "question": "Que se passe-t-il si le salarié volontaire refuse le remplacement ?",
+      "reponse": "Quand le salarié volontaire refuse le remplacement, le responsable passe à la solution suivante : un autre volontaire ou l'agence d'intérim. La proposition n'est qu'un nom à appeler, et la réponse est acceptée sans discuter. La personne reste sur la liste si elle le souhaite."
     },
     {
       "question": "Que se passe-t-il si plusieurs personnes conviennent ?",

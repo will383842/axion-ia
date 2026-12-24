@@ -525,7 +525,7 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     cgUpdateMock.mockClear();
     rqUpdateMock.mockClear();
     readConfigMock.mockReset();
-    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
+    policies({ publicationAutoBlog: true });
     etatLecture.impossible = false;
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
@@ -539,7 +539,19 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     for (const k of CLES) delete process.env[k];
   });
 
-  it("interrupteur absent (allumé), preuve des faits : aucune garde de relecture ne retient", async () => {
+  it("réglage absent ou vide (éteint) : relecture obligatoire", async () => {
+    for (const v of [undefined, {}]) {
+      cgUpdateMock.mockClear();
+      readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+        k === "policies" ? (v ?? def) : def,
+      );
+      reviewFindMock.mockResolvedValue(blog());
+      await lancer({ action: "publier", verdict: publiable });
+      expect(codes()).toContain("relecture_humaine_obligatoire");
+    }
+  });
+
+  it("interrupteur allumé, preuve des faits : aucune garde de relecture ne retient", async () => {
     reviewFindMock.mockResolvedValue(blog());
     await lancer({ action: "publier", verdict: publiable });
     for (const refus of ["relecture_humaine_obligatoire", "relecture_humaine_plan_365"]) {
@@ -638,6 +650,21 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     reviewFindMock.mockResolvedValue(blog());
     await lancer(aCorriger("B06", "non_evalue"));
     expect(codes()).toContain("porte_a_corriger:B06");
+  });
+
+  it("contrôle de doublon rejoué sans doublon (B06 resté « non évalué ») : le worker ne retient pas", async () => {
+    reviewFindMock.mockResolvedValue(blog());
+    const motif = { id: "B06", statut: "non_evalue", raison: "comparaison indisponible" };
+    await lancer({
+      action: "publier",
+      verdict: { ...publiable, verdict: "a_corriger", motifs: [motif], criteres: [motif] },
+    });
+    for (const refus of ["plan365_auto_porte_non_evalue", "porte_doublon_non_controle"]) {
+      expect(codes()).not.toContain(refus);
+    }
+    cgUpdateMock.mockClear();
+    await lancer({ action: "retenir", code: "porte_doublon_sujet", raison: "r" });
+    expect(codes()).toContain("porte_doublon_sujet");
   });
 
   it("article du plan 365 de type blog, plan éteint : retenu (l'arrêt du plan vaut toujours)", async () => {

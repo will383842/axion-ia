@@ -11,6 +11,7 @@
  * registre ; aucune donnée de ville sans source (INSEE : population, code géographique).
  */
 import Link from "next/link";
+import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -75,7 +76,8 @@ export function CorpsPrestationVille2027({
   const lienJourneeIa = estCitableDansLeMaillage(ville.slug)
     ? `/implantations/${region.slug}/${ville.slug}`
     : "/journee-ia";
-  const appel = `/fr${RDV.href}?depuis=${encodeURIComponent(`pv-${famille}-${ville.slug}`.slice(0, 60))}`;
+  const appel = `/fr${RDV.href}`;
+  const depuisBarre = `pv-${famille}-${ville.slug}`.slice(0, 60);
   return (
     <CadrePage2027 cle="prestation-ville">
       <FeuillePage2027 cle={CLE_FEUILLE} />
@@ -255,7 +257,11 @@ export function CorpsPrestationVille2027({
         </Section>
 
         <div className="pv-barre">
-          <Link href={appel} prefetch={false} className="p27-btn">
+          <Link
+            href={appel}
+            prefetch={false}
+            className={`p27-btn ${classeEvenementAppel(repereAppel(depuisBarre))}`.trim()}
+          >
             {RDV.fr}
           </Link>
         </div>

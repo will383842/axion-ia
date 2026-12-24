@@ -1,0 +1,461 @@
+/**
+ * Envoi au CRM de la photo des apporteurs CONTRESIGNÉS (lot V2-24). ÉTEINT par défaut.
+ *
+ * Six clés, aucune donnée nominative (`instantane-apporteur.ts`). Pas d'outbox : chaque passage
+ * relit les apporteurs, compare l'empreinte de leur photo à la dernière acquittée
+ * (`crm_reseau_synchro`) et renvoie ce qui a changé ou date de plus de 7 jours.
+ *
+ * Demande d'effacement : la marque durable `email_oppositions.effacement_demande_le` est relue
+ * à chaque passage. Jamais tenté : aucun envoi, quel que soit le statut. Déjà tenté : l'état
+ * actuel part (« suspendu », ou « termine » si résilié).
+ *
+ * Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais le corps envoyé,
+ * un identifiant d'apporteur ni le secret.
+ */
+
+import { prisma } from "@/lib/prisma";
+
+import { alertCrmSync } from "./alerts";
+import { configReseau, isCrmSyncReseauEnabled, type ConfigReseau } from "./config";
+import {
+  SELECT_APPORTEUR,
+  SELECT_RESILIATION,
+  corpsReseau,
+  empreintePhoto,
+  photoApporteur,
+  photoRetiree,
+  type LigneApporteur,
+  type LigneResiliation,
+  type PhotoApporteur,
+} from "./instantane-apporteur";
+import { cleIdempotence, entetesReseau } from "./reseau-signature";
+
+export const PLAFOND_ENVOIS = 50;
+export const DELAI_ENVOI_MS = 10_000;
+const PAGE = 500;
+const RENVOI_APRES_MS = 7 * 24 * 60 * 60 * 1000;
+const NOUVEL_ESSAI_REFUS_MS = 24 * 60 * 60 * 1000;
+const TAILLE_REPONSE_MAX = 4096;
+
+export interface BilanReseau {
+  envoyes: number;
+  acquittes: number;
+  ignores: number;
+  refus: number;
+  anomalies: number;
+  /** Code de l'arrêt du passage (panne de canal), ou `null`. */
+  arret: string | null;
+}
+
+interface Suivi {
+  apporteurId: string;
+  empreinte: string | null;
+  emisLe: Date | null;
+  acquitteLe: Date | null;
+  empreinteRefusee: string | null;
+  refuseLe: Date | null;
+  dernierEssaiLe: Date | null;
+}
+
+const SELECT_SUIVI = {
+  apporteurId: true,
+  empreinte: true,
+  emisLe: true,
+  acquitteLe: true,
+  empreinteRefusee: true,
+  refuseLe: true,
+  dernierEssaiLe: true,
+} as const;
+
+interface AEnvoyer {
+  id: string;
+  photo: PhotoApporteur;
+  empreinte: string;
+  suivi: Suivi | undefined;
+  /** Dernière photo d'un apporteur qui n'est plus candidat. */
+  retrait: boolean;
+}
+
+type Issue =
+  | { genre: "acquitte"; code: string }
+  | { genre: "ignore"; code: string }
+  | { genre: "refus"; code: "422" }
+  | { genre: "conflit"; code: "409" }
+  | { genre: "canal"; code: string };
+
+/** Lit au plus `TAILLE_REPONSE_MAX` octets ; au-delà, `null`. */
+export async function lireBorne(reponse: Response): Promise<string | null> {
+  const lecteur = reponse.body?.getReader();
+  if (!lecteur) return "";
+  const morceaux: Uint8Array[] = [];
+  let taille = 0;
+  for (;;) {
+    const { done, value } = await lecteur.read();
+    if (done) break;
+    taille += value.byteLength;
+    if (taille > TAILLE_REPONSE_MAX) {
+      await lecteur.cancel().catch(() => undefined);
+      return null;
+    }
+    morceaux.push(value);
+  }
+  return Buffer.concat(morceaux).toString("utf8");
+}
+
+async function envoyer(
+  config: ConfigReseau,
+  id: string,
+  photo: PhotoApporteur,
+  emisLe: Date,
+): Promise<Issue> {
+  try {
+    const corps = corpsReseau(photo, emisLe);
+    const reponse = await fetch(config.url, {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(DELAI_ENVOI_MS),
+      headers: {
+        "Content-Type": "application/json",
+        ...entetesReseau({
+          secret: config.secret,
+          kid: config.kid,
+          cle: cleIdempotence(id, corps),
+          corps,
+          maintenant: new Date(),
+        }),
+      },
+      body: corps,
+    });
+    if (reponse.status !== 200) {
+      await reponse.body?.cancel().catch(() => undefined);
+      if (reponse.status === 422) return { genre: "refus", code: "422" };
+      if (reponse.status === 409) return { genre: "conflit", code: "409" };
+      return { genre: "canal", code: String(reponse.status) };
+    }
+    const texte = await lireBorne(reponse);
+    const lu = JSON.parse(texte ?? "") as { ok?: unknown; resultat?: unknown } | null;
+    if (lu?.ok === true && (lu.resultat === "cree" || lu.resultat === "mis_a_jour"))
+      return { genre: "acquitte", code: `200_${lu.resultat}` };
+    if (lu?.ok === true && lu.resultat === "ignore") return { genre: "ignore", code: "200_ignore" };
+    return { genre: "canal", code: "200_non_conforme" };
+  } catch (e) {
+    if (e instanceof SyntaxError) return { genre: "canal", code: "200_non_conforme" };
+    const nom = (e as { name?: unknown } | null)?.name;
+    return { genre: "canal", code: nom === "TimeoutError" ? "delai" : "reseau" };
+  }
+}
+
+/**
+ * Un autre passage, commencé en même temps ou après, a déjà émis pour cette ligne : ce que ce
+ * passage a lu est peut-être périmé. Elle sera reprise au passage suivant.
+ */
+function emiseDepuis(suivi: Suivi | undefined, maintenant: Date): boolean {
+  return !!suivi?.emisLe && suivi.emisLe.getTime() >= maintenant.getTime();
+}
+
+/** Écrit l'acquittement SEULEMENT s'il n'en existe pas de plus récent. */
+async function acquitter(item: AEnvoyer, emisLe: Date, code: string): Promise<void> {
+  await prisma.crmReseauSynchro.updateMany({
+    where: { apporteurId: item.id, OR: [{ emisLe: null }, { emisLe: { lt: emisLe } }] },
+    data: {
+      empreinte: item.empreinte,
+      emisLe,
+      acquitteLe: new Date(),
+      empreinteRefusee: null,
+      refuseLe: null,
+      dernierCode: code.slice(0, 32),
+      version: { increment: 1 },
+    },
+  });
+}
+
+async function noter(id: string, data: Record<string, unknown>): Promise<void> {
+  await prisma.crmReseauSynchro.update({ where: { apporteurId: id }, data });
+}
+
+function aEnvoyer(item: AEnvoyer, maintenant: Date): boolean {
+  const s = item.suivi;
+  if (!s) return true;
+  if (
+    s.empreinteRefusee === item.empreinte &&
+    s.refuseLe &&
+    maintenant.getTime() - s.refuseLe.getTime() < NOUVEL_ESSAI_REFUS_MS
+  )
+    return false;
+  if (s.empreinte !== item.empreinte || !s.acquitteLe) return true;
+  // Un retrait acquitté n'est jamais renvoyé périodiquement.
+  return !item.retrait && maintenant.getTime() - s.acquitteLe.getTime() > RENVOI_APRES_MS;
+}
+
+/** Les « suspendu » d'abord ; puis les jamais essayés, puis le dernier essai le plus ancien. */
+function ordre(a: AEnvoyer, b: AEnvoyer): number {
+  const sa = a.photo.statut === "suspendu" ? 0 : 1;
+  const sb = b.photo.statut === "suspendu" ? 0 : 1;
+  if (sa !== sb) return sa - sb;
+  const ta = a.suivi?.dernierEssaiLe?.getTime() ?? -1;
+  const tb = b.suivi?.dernierEssaiLe?.getTime() ?? -1;
+  return ta - tb || a.id.localeCompare(b.id);
+}
+
+async function lireResiliations(ids: string[]): Promise<Map<string, LigneResiliation>> {
+  const lignes = await prisma.apporteurResiliation.findMany({
+    where: { apporteurId: { in: ids } },
+    select: SELECT_RESILIATION,
+  });
+  return new Map(lignes.map((r) => [r.apporteurId, r]));
+}
+
+/** La mise à l'écart n'a pas pu être lue : rien ne doit partir de ce passage. */
+export class OppositionsIllisibles extends Error {}
+
+/**
+ * Parmi `ids`, les apporteurs qui ont demandé l'effacement : marque posée sur leur adresse
+ * actuelle ou sur une adresse quittée par un changement CONFIRMÉ. Les empreintes ne sortent
+ * jamais d'ici.
+ */
+export async function lireEcartes(ids: string[]): Promise<Set<string>> {
+  try {
+    const fiches = await prisma.apporteurReseau.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, emailHash: true },
+    });
+    const changements = await prisma.apporteurChangementEmail.findMany({
+      where: { apporteurId: { in: ids }, statut: "confirmee" },
+      select: { apporteurId: true, ancienEmailHash: true },
+    });
+    const adresses = [
+      ...fiches.map((f) => [f.emailHash, f.id] as const),
+      ...changements.flatMap((c) =>
+        c.ancienEmailHash ? [[c.ancienEmailHash, c.apporteurId] as const] : [],
+      ),
+    ];
+    const marquees = await prisma.emailOpposition.findMany({
+      where: {
+        emailHash: { in: adresses.map(([e]) => e) },
+        effacementDemandeLe: { not: null },
+      },
+      select: { emailHash: true },
+    });
+    const empreintes = new Set(marquees.map((m) => m.emailHash));
+    return new Set(adresses.filter(([e]) => empreintes.has(e)).map(([, id]) => id));
+  } catch {
+    throw new OppositionsIllisibles();
+  }
+}
+
+/** Les photos à envoyer : candidats, puis apporteurs déjà transmis qui ne le sont plus. */
+async function preparer(maintenant: Date): Promise<{ file: AEnvoyer[]; anomalies: number }> {
+  const file: AEnvoyer[] = [];
+  const candidats = new Set<string>();
+  let anomalies = 0;
+
+  const ajouter = (
+    ligne: LigneApporteur,
+    resiliation: LigneResiliation | null,
+    suivi: Suivi | undefined,
+    retrait: boolean,
+    ecarte = false,
+  ) => {
+    const resultat = retrait
+      ? photoRetiree(ligne, resiliation)
+      : photoApporteur(ligne, resiliation, ecarte);
+    if (!resultat.ok) {
+      anomalies += 1;
+      return;
+    }
+    const item = {
+      id: ligne.id,
+      photo: resultat.photo,
+      empreinte: empreintePhoto(resultat.photo),
+      suivi,
+      retrait,
+    };
+    if (aEnvoyer(item, maintenant)) file.push(item);
+  };
+
+  for (let apres: string | null = null; ;) {
+    const lignes: LigneApporteur[] = await prisma.apporteurReseau.findMany({
+      where: {
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+        statut: { in: ["signe", "resilie"] },
+        ...(apres ? { id: { gt: apres } } : {}),
+      },
+      select: SELECT_APPORTEUR,
+      orderBy: { id: "asc" },
+      take: PAGE,
+    });
+    if (lignes.length === 0) break;
+    const ids = lignes.map((l) => l.id);
+    const resiliations = await lireResiliations(ids);
+    const suivis = await prisma.crmReseauSynchro.findMany({
+      where: { apporteurId: { in: ids } },
+      select: SELECT_SUIVI,
+    });
+    const parId = new Map(suivis.map((s) => [s.apporteurId, s]));
+    const ecartes = await lireEcartes(ids);
+    for (const l of lignes) {
+      candidats.add(l.id);
+      const suivi = parId.get(l.id);
+      if (emiseDepuis(suivi, maintenant)) continue;
+      const ecarte = ecartes.has(l.id);
+      // Demande d'effacement et jamais tenté : on ne l'apprend pas au CRM. Après un essai, même
+      // sans réponse, l'état actuel part.
+      if (ecarte && !suivi?.acquitteLe && !suivi?.dernierEssaiLe) continue;
+      ajouter(l, resiliations.get(l.id) ?? null, suivi, false, ecarte);
+    }
+    if (lignes.length < PAGE) break;
+    apres = ids[ids.length - 1]!;
+  }
+
+  for (let apres: string | null = null; ;) {
+    const suivis: Suivi[] = await prisma.crmReseauSynchro.findMany({
+      where: { acquitteLe: { not: null }, ...(apres ? { apporteurId: { gt: apres } } : {}) },
+      select: SELECT_SUIVI,
+      orderBy: { apporteurId: "asc" },
+      take: PAGE,
+    });
+    if (suivis.length === 0) break;
+    const partis = suivis.filter(
+      (s) => !candidats.has(s.apporteurId) && !emiseDepuis(s, maintenant),
+    );
+    if (partis.length > 0) {
+      const ids = partis.map((s) => s.apporteurId);
+      const lignes: LigneApporteur[] = await prisma.apporteurReseau.findMany({
+        where: { id: { in: ids } },
+        select: SELECT_APPORTEUR,
+      });
+      const parId = new Map(lignes.map((l) => [l.id, l]));
+      const resiliations = await lireResiliations(ids);
+      for (const s of partis) {
+        const ligne = parId.get(s.apporteurId);
+        // Ligne disparue : on n'invente rien, alerte seulement.
+        if (!ligne) anomalies += 1;
+        else ajouter(ligne, resiliations.get(ligne.id) ?? null, s, true);
+      }
+    }
+    if (suivis.length < PAGE) break;
+    apres = suivis[suivis.length - 1]!.apporteurId;
+  }
+
+  return { file: file.sort(ordre), anomalies };
+}
+
+/** Une alerte par NATURE (et par jour) : une anomalie permanente ne masque pas les autres. */
+async function alerterAVerifier(
+  cas: readonly (readonly [nature: string, libelle: string, nombre: number])[],
+): Promise<void> {
+  for (const [nature, libelle, nombre] of cas) {
+    if (nombre === 0) continue;
+    await alertCrmSync({
+      kind: "reseau_refus",
+      nature,
+      count: nombre,
+      detail: `${libelle} : ${nombre}`,
+    });
+  }
+}
+
+export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanReseau> {
+  const bilan: BilanReseau = {
+    envoyes: 0,
+    acquittes: 0,
+    ignores: 0,
+    refus: 0,
+    anomalies: 0,
+    arret: null,
+  };
+  if (!isCrmSyncReseauEnabled()) return bilan;
+
+  let conflits = 0;
+  let retraits = 0;
+  let ecarte = 0;
+  try {
+    const config = configReseau();
+    if (!config) {
+      bilan.arret = "configuration";
+      await alertCrmSync({ kind: "reseau_canal", detail: bilan.arret });
+      return bilan;
+    }
+
+    // `emis_le` vient de `maintenant`, pris par l'appelant AVANT la lecture : il date l'état lu.
+    const { file, anomalies } = await preparer(maintenant);
+    bilan.anomalies = anomalies;
+
+    for (const item of file.slice(0, PLAFOND_ENVOIS)) {
+      const essai = new Date();
+      await prisma.crmReseauSynchro.upsert({
+        where: { apporteurId: item.id },
+        create: { apporteurId: item.id, dernierEssaiLe: essai },
+        update: { dernierEssaiLe: essai },
+      });
+
+      const issue = await envoyer(config, item.id, item.photo, maintenant);
+      bilan.envoyes += 1;
+
+      if (issue.genre === "acquitte") {
+        // Compté AVANT l'écriture : le CRM a reçu le retrait même si la base lâche ensuite.
+        if (item.retrait) retraits += 1;
+        // Alerte quand une photo suspendue est nouvelle ou modifiée, pas à un renvoi identique.
+        if (item.photo.statut === "suspendu" && item.suivi?.empreinte !== item.empreinte)
+          ecarte += 1;
+        await acquitter(item, maintenant, issue.code);
+        bilan.acquittes += 1;
+        continue;
+      }
+      await noter(item.id, {
+        dernierCode: issue.code.slice(0, 32),
+        // Refusée (422) ou ignorée : la même photo n'est retentée qu'après 24 h.
+        ...(issue.genre === "refus" || issue.genre === "ignore"
+          ? { empreinteRefusee: item.empreinte, refuseLe: new Date() }
+          : {}),
+      });
+      if (issue.genre === "ignore") bilan.ignores += 1;
+      else if (issue.genre === "conflit") conflits += 1;
+      else if (issue.genre === "canal") {
+        bilan.arret = issue.code;
+        break;
+      } else {
+        bilan.refus += 1;
+        // Les trois premiers envois tous refusés : c'est le contrat du canal, pas les fiches.
+        if (bilan.envoyes === 3 && bilan.refus === 3) {
+          bilan.arret = "422_en_serie";
+          break;
+        }
+      }
+    }
+
+    if (bilan.arret !== null) {
+      await alertCrmSync({ kind: "reseau_canal", detail: bilan.arret });
+    }
+    return bilan;
+  } catch (e) {
+    if (e instanceof OppositionsIllisibles) {
+      bilan.arret = "oppositions_illisibles";
+      console.error(`[crm-reseau] passage interrompu : ${bilan.arret}`);
+      // `nature` : une autre alerte de canal du même jour ne doit pas masquer celle-ci.
+      await alertCrmSync({ kind: "reseau_canal", nature: bilan.arret, detail: bilan.arret });
+      return bilan;
+    }
+    const code = (e as { code?: unknown } | null)?.code;
+    // Table pas encore migrée (fenêtre app/worker) : sortie propre, journalisée par le worker.
+    if (code === "P2021") {
+      bilan.arret = "table_absente";
+      return bilan;
+    }
+    bilan.arret = typeof code === "string" ? code.slice(0, 32) : "erreur_interne";
+    console.error(`[crm-reseau] passage interrompu : ${bilan.arret}`);
+    await alertCrmSync({ kind: "reseau_canal", detail: bilan.arret });
+    return bilan;
+  } finally {
+    // Même après une panne de base : ce qui est déjà constaté s'alerte.
+    await alerterAVerifier([
+      ["refus", "refus 422", bilan.refus],
+      ["conflit", "conflits 409", conflits],
+      ["anomalie", "anomalies", bilan.anomalies],
+      ["retrait", "retraits envoyés", retraits],
+      ["ecarte", "suspendus après une demande d'effacement", ecarte],
+      ["ignore", "ignorés", bilan.ignores],
+    ]);
+  }
+}

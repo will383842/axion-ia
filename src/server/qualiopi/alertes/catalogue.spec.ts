@@ -205,6 +205,8 @@ const CODES_ATTENDUS: string[] = [
   // « approuvés » sans être partis.
   "emails_approuves_abandonnes",
   "emails_envoi_incertain",
+  // W1-S6 : envois abandonnés à la durée maximale.
+  "emails_abandonnes_issue_inconnue",
   // Cycle de vie du formateur sur une session (2026-09-03).
   "formateur_mission_refusee",
   "formateur_mission_sans_reponse",
@@ -279,6 +281,7 @@ const CODES_ATTENDUS: string[] = [
   "apporteur_changement_iban_oppose",
   "email_envois_retardes_limite",
   "positionnement_hors_delai",
+  "devis_relance_retenue_lien",
   "email_retenu_rebond_dur",
   "email_retenu_desabonne",
   "email_retenu_oppose",
@@ -447,6 +450,7 @@ describe("ALERTE_CATALOGUE", () => {
   it.each([
     "email_corbeille_indisponible",
     "positionnement_hors_delai",
+    "devis_relance_retenue_lien",
     "email_retenu_rebond_dur",
     "email_retenu_desabonne",
     "email_retenu_oppose",

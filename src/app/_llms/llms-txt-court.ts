@@ -1,6 +1,7 @@
 // Construction du texte de /llms.txt, partagée par la route publique et l'écran de lecture de la console.
 // Extrait de `src/app/llms.txt/route.ts` sans changer la sortie.
 
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import {
   ACCESSIBILITE_LLMS,
   anglaisServi,
@@ -14,6 +15,7 @@ import {
   parOuCommencerLlms,
 } from "@/app/_llms/faits-communs";
 import {
+  ligneCartographieLlms,
   ligneGlossaireLlms,
   ligneObservatoireLlms,
   offresLlms,
@@ -92,6 +94,7 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
           // Les conditions exactes de la garantie, puis la page des tarifs.
           ligneConditionsLlms(SITE_URL),
           ligneTarifsLlms(SITE_URL),
+          ligneCartographieLlms(SITE_URL),
         ]
       : []),
     ...autourDeLaJournee.map((o) => `- [${o.nom}](${o.url}): ${o.definition}`),
@@ -139,7 +142,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 ${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 
-- [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, start-up française, et sa façon de travailler.
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, ${sansDateDeCreation() ? "son équipe" : "entreprise française,"} et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
 ${ligneMentionsLegalesLlms(SITE_URL)}
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
@@ -149,11 +152,11 @@ ${ligneMentionsLegalesLlms(SITE_URL)}
 ${sectionCollaborateurs}${sectionBlog}${sectionVideos}
 ## Optional
 
-- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie.
+- [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie, versions texte (Markdown).
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA.com face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
 - [Rejoindre l'équipe Axion-IA.com](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
-- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos et images à droits réservés. Attribution : « Axion IA SAS, CC BY 4.0 ». Logo Axion-IA.com et images à droits réservés : tous droits réservés.
+- [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos et images à droits réservés. Attribution : « Axion-IA.com, CC BY 4.0 ». Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
 - [Plan des images](${SITE_URL}/sitemaps/images-fr.xml): images du site, version française.

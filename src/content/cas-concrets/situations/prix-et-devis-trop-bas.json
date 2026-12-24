@@ -119,7 +119,7 @@
         {
           "id": "MC-38",
           "slug": "traiteur-devis-achats-livraisons-meme-dossier",
-          "phrase": "Traiteur, chaque demande donne un devis, les quantités et les achats à prévoir dans un même dossier, que vous validez avant envoi."
+          "phrase": "Chez un traiteur, chaque demande donne un devis, les quantités et les achats à prévoir dans un même dossier, que vous validez avant envoi."
         }
       ]
     }
@@ -165,7 +165,7 @@
     },
     {
       "question": "Faut-il refuser les affaires qui laissent peu ?",
-      "reponse": "Une affaire qui laisse peu mérite d'abord d'être comprise avant d'être refusée. Vérifiez si le temps de lancement, le trajet ou les retouches sont comptés. Regardez aussi ce qu'elle apporte : un retour rempli, une période creuse occupée. Si elle ne couvre pas ses coûts, renégociez ou déclinez en connaissance de cause."
+      "reponse": "Une affaire qui laisse peu mérite d'abord d'être comprise avant d'être refusée. Vérifiez si le temps de lancement, le trajet ou les retouches sont comptés. Regardez aussi ce qu'elle apporte : un trajet de retour chargé, une période creuse occupée. Si elle ne couvre pas ses coûts, renégociez ou déclinez en connaissance de cause."
     },
     {
       "question": "À quelle fréquence revoir ses tarifs de vente ?",

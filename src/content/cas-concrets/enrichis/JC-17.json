@@ -58,7 +58,7 @@
     },
     {
       "question": "Que faire quand une alerte d'échéance arrive ?",
-      "reponse": "Ouvrez d'abord le contrat à la page indiquée et vérifiez la date et le préavis. Réunissez ensuite l'usage réel, le coût annuel et les remarques de l'équipe. Vous choisissez alors de garder, de discuter les conditions ou d'arrêter, et la décision est notée au registre."
+      "reponse": "Quand une alerte d'échéance arrive, ouvrez d'abord le contrat à la page indiquée et vérifiez la date et le préavis. Réunissez ensuite l'usage réel, le coût annuel et les remarques de l'équipe. Vous choisissez alors de garder, de discuter les conditions ou d'arrêter, et la décision est notée au registre."
     },
     {
       "question": "Faut-il saisir à la main les contrats déjà signés ?",
@@ -70,7 +70,7 @@
     },
     {
       "question": "Combien de temps avant l'échéance l'alerte part-elle ?",
-      "reponse": "L'alerte part au moment que vous fixez, contrat par contrat : dans l'exemple, un mois avant la date pour agir. Prévoyez plus large quand il faut comparer plusieurs fournisseurs ou réunir l'avis de l'équipe. Un second rappel peut suivre si personne n'a inscrit de décision au registre."
+      "reponse": "L'alerte d'échéance part au moment que vous fixez, contrat par contrat, par exemple un mois avant la date pour agir. Prévoyez plus large quand il faut comparer plusieurs fournisseurs ou réunir l'avis de l'équipe. Un second rappel peut suivre si personne n'a inscrit de décision au registre."
     }
   ],
   "chiffre_public": null,

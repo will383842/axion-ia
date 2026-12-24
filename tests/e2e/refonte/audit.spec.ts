@@ -133,13 +133,15 @@ test.describe("Audit IA v2027, aperçu allumé", () => {
     await eteindreApercu(page);
   });
 
-  test("« Réserver un appel » mène à /fr/appel avec l'origine, sans rien réserver", async ({
+  test("« Réserver un appel » mène à /fr/appel (lien nu, origine dans l'événement), sans rien réserver", async ({
     page,
   }) => {
     await activerApercu(page);
     await page.goto("/fr/audit");
-    const href = await page.locator("main a.btn-p").first().getAttribute("href");
-    expect(href).toBe("/fr/appel?depuis=audit-hero");
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    const bouton = page.locator("main a.btn-p").first();
+    await expect(bouton).toHaveAttribute("href", "/fr/appel");
+    await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=audit-hero(\\s|$)`));
     await eteindreApercu(page);
   });
 });

@@ -20,6 +20,7 @@ import { resolveTier } from "@/content/blog";
 import { altFrOuNull } from "@/lib/image-alt-fr";
 import { prisma } from "@/lib/prisma";
 import { jetonsArticle } from "@/data/external-links/pertinence-sujet";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 /** Type d'article surfacé en suggestion (segment public correspondant). */
 export type RelatedArticleType = "blog" | "guides" | "news";
@@ -307,7 +308,8 @@ async function findRelatedCrossType(opts: {
     });
 
     const items: RelatedArticleItem[] = [];
-    for (const r of rows) {
+    for (const ligne of rows) {
+      const r = { ...ligne, article: sansPhotoCachee(ligne.article) };
       const isNews = r.article?.isNews === true;
       const isGuide = !isNews && r.slug.startsWith("guide-");
       const type: RelatedArticleType = isNews ? "news" : isGuide ? "guides" : "blog";

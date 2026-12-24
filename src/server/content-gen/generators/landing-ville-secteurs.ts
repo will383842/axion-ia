@@ -89,7 +89,7 @@ export async function generateVilleSecteurs(
   const safeVerticale = escapeLlmInput(verticale, { maxLen: 60 });
 
   const systemPrompt =
-    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA (consulting IA opérationnelle FR).
+    avecConsigneConvictionCourte(`Tu es expert SEO/AEO/GEO 2026 + content writer brand Axion-IA.com (start-up française de l'IA en entreprise).
 
 Contexte : page ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
 

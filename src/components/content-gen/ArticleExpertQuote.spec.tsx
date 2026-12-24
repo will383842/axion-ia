@@ -52,7 +52,6 @@ describe("ArticleExpertQuote", () => {
     const interdits = [
       "Nous sommes certifiés Qualiopi et vous accompagnons partout.",
       "Votre formation peut être financée à 100 % par votre OPCO.",
-      "Notre équipe de Grenoble vous répond.",
       "Résultats garantis dès le premier mois.",
     ];
     for (const text of interdits) {

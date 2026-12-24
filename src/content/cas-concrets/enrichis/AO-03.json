@@ -48,16 +48,16 @@
   ],
   "limites": [
     "Un coût ancien ou incomplet donne une marge envisagée trompeuse, même si le calcul est juste.",
-    "La page ne connaît ni les habitudes de l'acheteur ni les concurrents que vos dossiers ignorent.",
+    "La page de décision ne connaît ni les habitudes de l'acheteur ni les concurrents que vos dossiers ignorent.",
     "Un planning non tenu à jour peut montrer des jours libres qui sont en réalité déjà promis."
   ],
   "questions_longues": [
     {
       "question": "La grille peut-elle se tromper sur un marché ?",
-      "reponse": "Oui, la grille peut se tromper, car elle ne travaille qu'avec les informations disponibles. Un acheteur que vous connaissez bien ou un chantier qui ouvre une porte ne s'y voit pas forcément. Lisez les signaux, ajoutez ce que vous savez, puis décidez vous-même."
+      "reponse": "Oui, la grille de décision peut se tromper sur un marché, car elle ne travaille qu'avec les informations disponibles. Un acheteur que vous connaissez bien ou un chantier qui ouvre une porte ne s'y voit pas forcément. Lisez les signaux, ajoutez ce que vous savez, puis décidez vous-même."
     },
     {
-      "question": "D'où vient la marge affichée sur la page ?",
+      "question": "D'où vient la marge affichée sur la page de décision ?",
       "reponse": "La marge affichée vient de vos propres dossiers : le prix envisagé, diminué du coût estimé à partir de chantiers ou de chiffrages comparables. La page indique les éléments manquants. Avant de vous y fier, vérifiez que les achats et le temps de travail y figurent."
     },
     {
@@ -70,7 +70,7 @@
     },
     {
       "question": "L'IA rédige-t-elle aussi la réponse au marché ?",
-      "reponse": "Non, l'IA prépare ici la page de décision, pas la réponse au marché. La rédaction ne commence qu'après votre choix. Si vous répondez, les éléments réunis sur le métier, le planning et les références servent de point de départ à la personne qui écrit."
+      "reponse": "Non, l'IA prépare la page de décision, pas la réponse au marché. La rédaction ne commence qu'après votre choix. Si vous répondez, les éléments réunis sur le métier, le planning et les références servent de point de départ à la personne qui écrit."
     }
   ],
   "chiffre_public": null,

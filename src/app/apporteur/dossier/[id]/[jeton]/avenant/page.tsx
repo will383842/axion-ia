@@ -33,7 +33,9 @@ import {
   VERSIONS_TEXTE_COMPLET_AFFICHABLE,
 } from "@/features/apporteurs-reseau/avenant/resume-changements";
 import { CASES_AVENANT_2_11 } from "@/features/apporteurs-reseau/avenant/texte-avenant-2-11";
+import { CASES_AVENANT_2_12 } from "@/features/apporteurs-reseau/avenant/texte-avenant-2-12";
 import {
+  lireAvenantDeuxEnVigueur,
   lireAvenantUnEnVigueur,
   remplirAvenantAccepte,
 } from "@/features/apporteurs-reseau/avenant/acceptation";
@@ -41,7 +43,12 @@ import {
   CONTRAT_V2_11_MARKDOWN,
   CONTRAT_VERSION_2_11,
 } from "@/features/apporteurs-reseau/contrat-v2-11";
+import {
+  CONTRAT_V2_12_MARKDOWN,
+  CONTRAT_VERSION_2_12,
+} from "@/features/apporteurs-reseau/contrat-v2-12";
 import { contrat2_11Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-11";
+import { contrat2_12Actif } from "@/features/apporteurs-reseau/interrupteur-contrat-2-12";
 import { AcceptationAvenant } from "./AcceptationAvenant";
 
 export const dynamic = "force-dynamic";
@@ -130,21 +137,23 @@ export default async function AvenantPage({ params }: PageProps) {
 
   // Avenant « propose » : l'avenant personnalisé, les changements, le texte de la version cible, les cases.
   // Le texte complet de la version de l'avenant (P0-9), jamais celui d'une autre : sans gabarit fidèle, on le tait.
-  // Avenant n° 2 (2.11) : son texte complet (contrat 2.11), SEULEMENT interrupteur du contrat 2.11 allumé ; éteint,
+  // Avenants n° 2 (2.11) et n° 3 (2.12) : leur texte complet, SEULEMENT interrupteur du contrat allumé ; éteint,
   // rien ne s'accepte (« bientôt disponible »).
   const deux = avenant.versionCible === CONTRAT_VERSION_2_11;
-  const texteContrat = deux
-    ? contrat2_11Actif()
-      ? texteDuContrat(
-          // Même règle que l'avenant : la date de la grille est celle de l'acceptation, pas celle du jour de lecture.
-          { ...valeursDuContrat(dossier, new Date()), grilleDate: DATE_ACCEPTATION_AVANT_CLIC },
-          avenant.versionCible,
-          CONTRAT_V2_11_MARKDOWN,
-        )
-      : null
-    : VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
-      ? texteDuContrat(valeursDuContrat(dossier, new Date()), avenant.versionCible)
-      : null;
+  const trois = avenant.versionCible === CONTRAT_VERSION_2_12;
+  const texteContrat =
+    deux || trois
+      ? (deux ? contrat2_11Actif() : contrat2_12Actif())
+        ? texteDuContrat(
+            // Même règle que l'avenant : la date de la grille est celle de l'acceptation, pas celle du jour de lecture.
+            { ...valeursDuContrat(dossier, new Date()), grilleDate: DATE_ACCEPTATION_AVANT_CLIC },
+            avenant.versionCible,
+            deux ? CONTRAT_V2_11_MARKDOWN : CONTRAT_V2_12_MARKDOWN,
+          )
+        : null
+      : VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
+        ? texteDuContrat(valeursDuContrat(dossier, new Date()), avenant.versionCible)
+        : null;
   // Sans texte complet affichable, rien ne s'accepte : l'article 5 exige la lecture du texte intégral.
   if (texteContrat === null) {
     return (
@@ -160,16 +169,19 @@ export default async function AvenantPage({ params }: PageProps) {
   const resume = resumeCeQuiChange(avenant.versionCible);
   const titreContrat = AVENANT.contratComplet(avenant.versionCible);
   const empreinteLue = empreinte(avenant.texteAvenant);
-  // Avenant n° 2 : l'avenant se lit REMPLI au nom de l'apporteur ; la date d'acceptation n'est pas encore connue
+  // Avenants n° 2 et n° 3 : l'avenant se lit REMPLI au nom de l'apporteur ; la date d'acceptation n'est pas encore connue
   // (page ouverte un jour, acceptée le lendemain) : elle se lit « date de votre acceptation » jusqu'au clic, puis le
   // texte figé dans la preuve porte la vraie date. Le modèle reste celui dont l'empreinte est vérifiée à
   // l'acceptation. Un champ du dossier manquant : le modèle seul.
-  const texteAvenantLu = deux
-    ? avenantRempliOuModele(dossier, {
-        ...avenant,
-        avenantUn: await lireAvenantUnEnVigueur(dossier.id),
-      })
-    : avenant.texteAvenant;
+  const texteAvenantLu =
+    deux || trois
+      ? avenantRempliOuModele(dossier, {
+          ...avenant,
+          ...(deux
+            ? { avenantUn: await lireAvenantUnEnVigueur(dossier.id) }
+            : { avenantDeux: await lireAvenantDeuxEnVigueur(dossier.id) }),
+        })
+      : avenant.texteAvenant;
 
   return (
     <Coquille titre={titre}>
@@ -195,7 +207,7 @@ export default async function AvenantPage({ params }: PageProps) {
           </div>
           <div>
             <dt className="text-fg-soft font-semibold">
-              {deux ? AVENANT.empreinteSimple : AVENANT.empreinte}
+              {deux || trois ? AVENANT.empreinteSimple : AVENANT.empreinte}
             </dt>
             <dd className="text-fg mt-1 font-mono text-[13px] break-all">
               {avenant.texteAvenantSha256}
@@ -223,7 +235,7 @@ export default async function AvenantPage({ params }: PageProps) {
           {AVENANT.changements}
         </h2>
         <div className="bg-paper border-border mt-3 rounded-2xl border p-4">
-          <ContratLisible texte={texteAvenantLu} tableauxAuClavier={deux} />
+          <ContratLisible texte={texteAvenantLu} tableauxAuClavier={deux || trois} />
         </div>
       </section>
 
@@ -238,7 +250,7 @@ export default async function AvenantPage({ params }: PageProps) {
             aria-label={titreContrat}
             className="bg-paper border-border focus-visible:outline-terracotta mt-3 max-h-[max(55vh,24rem)] overflow-y-auto rounded-2xl border p-4 focus-visible:outline-2"
           >
-            <ContratLisible texte={texteContrat} tableauxAuClavier={deux} />
+            <ContratLisible texte={texteContrat} tableauxAuClavier={deux || trois} />
           </div>
         </section>
       ) : null}
@@ -249,14 +261,14 @@ export default async function AvenantPage({ params }: PageProps) {
           jeton={jeton}
           empreinteLue={empreinteLue}
           version={avenant.versionCible}
-          {...(deux ? { cases: CASES_AVENANT_2_11 } : {})}
+          {...(deux ? { cases: CASES_AVENANT_2_11 } : trois ? { cases: CASES_AVENANT_2_12 } : {})}
         />
       </div>
     </Coquille>
   );
 }
 
-/** Le texte de l'avenant n° 2 rempli pour la lecture ; le modèle si un champ du dossier manque (rien n'est inventé). */
+/** Le texte de l'avenant n° 2 ou n° 3 rempli pour la lecture ; le modèle si un champ du dossier manque (rien n'est inventé). */
 /** Ce qui tient lieu de date d'acceptation à l'écran tant que le clic n'est pas fait. */
 const DATE_ACCEPTATION_AVANT_CLIC = "date de votre acceptation";
 

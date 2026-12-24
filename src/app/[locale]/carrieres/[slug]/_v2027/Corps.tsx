@@ -8,6 +8,7 @@
  */
 import Link from "next/link";
 
+import { JOURNEE_IA, PRESTATIONS } from "@/components/nav/v2027/nav-registre";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -16,10 +17,11 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
-import { CAREER_VERTICALS, careerCategoryLabel } from "@/content/careers/categories";
+import { careerCategoryLabel } from "@/content/careers/categories";
 import { EMPLOYER_BRAND } from "@/content/careers/employer-brand";
 
 import type { JobOffer } from "../../../../../../prisma/generated/client";
+import { typo } from "../../../presse/_v2027/Morceaux";
 import { CarteOffre } from "../../_v2027/CarteOffre";
 import { CLE_OFFRE, marqueComplete, marqueCompleteHtml } from "../../_v2027/cles";
 import { Picto, VignetteMetier, type NomPicto } from "../../_v2027/pictos";
@@ -51,6 +53,9 @@ export interface DonneesOffre2027 {
   jsonLd: ReadonlyArray<Record<string, unknown> | null>;
 }
 
+/** Les cinq offres, dans l'ordre du menu : libellés et liens lus dans le registre de navigation. */
+const EXPERTISES = [JOURNEE_IA, ...PRESTATIONS];
+
 const ACCOMPAGNEMENT: ReadonlyArray<{ picto: NomPicto; titre: string; texte: string }> = [
   { picto: "diplome", titre: "Votre formation", texte: EMPLOYER_BRAND.formationFr },
   { picto: "main", titre: "Votre intégration", texte: EMPLOYER_BRAND.integrationFr },
@@ -61,6 +66,9 @@ const ACCOMPAGNEMENT: ReadonlyArray<{ picto: NomPicto; titre: string; texte: str
       "Peu de réunions, beaucoup de confiance. On dit ce qui marche, ce qui ne marchera pas, et on livre.",
   },
 ];
+
+/** Un « · » ne commence jamais une ligne : il reste collé au mot qui le précède. */
+const insecable = (s: string): string => s.replace(/ · /g, "\u00a0· ");
 
 function BoutonPostuler({
   lien,
@@ -113,12 +121,12 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
             <div className="cof-hero-t">
               <p className="cof-kick">
                 <span className="cof-point" aria-hidden="true" />
-                {d.etat}
-                <span aria-hidden="true"> · </span>
-                {d.lieu}
+                <span className="cof-kick-l">
+                  <span>{d.etat}</span> <span>{insecable(d.lieu)}</span>
+                </span>
               </p>
               <h1 id="cof-h1" className="p27-h p27-h--1">
-                {marqueComplete(d.titre)}
+                {typo(marqueComplete(d.titre))}
               </h1>
               <p className="cof-lead" data-speakable>
                 {marqueComplete(d.resume)}
@@ -158,14 +166,14 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
               {premier ? (
                 <p className="cof-vedette">
                   <span>{premier.label}</span>
-                  <b>{premier.value}</b>
+                  <b>{insecable(premier.value)}</b>
                 </p>
               ) : null}
               <dl className="cof-faits">
                 {autres.map((f) => (
                   <div key={f.label}>
                     <dt>{f.label}</dt>
-                    <dd>{f.value}</dd>
+                    <dd>{insecable(f.value)}</dd>
                   </div>
                 ))}
               </dl>
@@ -230,7 +238,7 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
             <div className="cof-bloc">
               <h2>Nos expertises IA</h2>
               <ul className="cof-liens">
-                {CAREER_VERTICALS.map((v) => (
+                {EXPERTISES.map((v) => (
                   <li key={v.href}>
                     <Link href={`/fr${v.href}`} prefetch={false}>
                       {v.fr}
@@ -334,7 +342,7 @@ export async function CorpsOffre2027({ d }: { d: DonneesOffre2027 }) {
           <Faq
             id="faq-offre"
             questions={d.faq.map((f) => ({
-              q: marqueComplete(f.question),
+              q: typo(marqueComplete(f.question)),
               r: marqueComplete(f.answer),
             }))}
             premiereOuverte

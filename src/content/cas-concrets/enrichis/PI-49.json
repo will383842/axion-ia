@@ -34,7 +34,7 @@
         ["Accès de la grue (notes, photo)", "Marc", "7 octobre", "6 octobre"],
         ["Gravats hors devis (devis)", "Léa", "9 octobre", "8 octobre"],
         ["Date des fenêtres (notes)", "Paul", "12 octobre", "9 octobre"],
-        ["Dépose des parpaings (chantier passé)", "Marc", "7 octobre", "6 octobre"]
+        ["Livraison des parpaings (chantier passé)", "Marc", "7 octobre", "6 octobre"]
       ]
     },
     "lecture": "Chaque point ouvert cite sa source. Marc appelle le loueur de grue avant le 7 octobre, et Léa chiffre les gravats pour en parler au client."
@@ -48,7 +48,7 @@
   "limites": [
     "Une remarque faite à la pause et jamais notée ne peut pas apparaître dans la liste proposée.",
     "Une photo cadrée trop près ne montre ni la largeur de la rue ni les obstacles voisins.",
-    "La liste prépare les coûts du chantier ; elle ne traite pas la sécurité de vos équipes."
+    "La liste porte sur les arrêts et les coûts du chantier ; elle ne traite pas la sécurité de vos équipes."
   ],
   "questions_longues": [
     {

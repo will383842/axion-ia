@@ -60,8 +60,8 @@
   ],
   "limites": [
     "Un message bien imité peut recevoir un avis rassurant alors qu'il reste dangereux pour l'équipe.",
-    "Un collègue qui ouvre la pièce jointe avant de signaler sort du cadre prévu par ce bouton.",
-    "Ce circuit ne remplace ni la protection de votre messagerie ni votre prestataire informatique."
+    "Un collègue qui ouvre la pièce jointe avant de signaler sort du cadre prévu par le bouton de signalement.",
+    "Le circuit de signalement ne remplace ni la protection de votre messagerie ni votre prestataire informatique."
   ],
   "questions_longues": [
     {
@@ -74,14 +74,14 @@
     },
     {
       "question": "Que faire quand un collègue a déjà cliqué ?",
-      "reponse": "Un collègue qui a déjà cliqué doit prévenir sans attendre la personne chargée de l'informatique, par téléphone de préférence. Le bouton de signalement ne suffit plus à ce stade. Mieux vaut un appel de trop, et personne ne doit être blâmé pour avoir parlé."
+      "reponse": "Un collègue qui a déjà cliqué sur un lien douteux doit prévenir sans attendre la personne chargée de l'informatique, par téléphone de préférence. Le bouton de signalement ne suffit plus à ce stade. Mieux vaut un appel de trop, et personne ne doit être blâmé pour avoir parlé."
     },
     {
       "question": "L'équipe risque-t-elle de signaler trop de messages ?",
       "reponse": "L'équipe peut signaler beaucoup de messages au début, et c'est préférable à un doute gardé pour soi. Une réponse courte, avec l'indice qui a compté, aide chacun à mieux reconnaître les cas suivants. Ajustez la consigne si les simples publicités encombrent la file."
     },
     {
-      "question": "Ce bouton fonctionne-t-il avec toutes les messageries ?",
+      "question": "Le bouton de signalement fonctionne-t-il avec toutes les messageries ?",
       "reponse": "Le bouton de signalement ne s'ajoute pas de la même façon à toutes les messageries : la vôtre est donc à vérifier au départ. Regardez aussi les téléphones utilisés par l'équipe. Quand le bouton manque, une adresse interne réservée aux messages douteux peut servir."
     }
   ],

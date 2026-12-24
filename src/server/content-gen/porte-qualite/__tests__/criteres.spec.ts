@@ -34,30 +34,33 @@ describe("B01 doctrine (appelle interdits-publication, ne la copie pas)", () => 
     expect(v.criteres.filter((c) => c.statut !== "ok").map((c) => c.id)).toEqual([]);
     expect(v.verdict).toBe("publiable");
   });
-  it("refuse « Grenoble » dans le corps", () => {
-    const x = r("B01", { corpsHtml: corpsValide() + "<p>Notre équipe à Grenoble.</p>" });
-    expect(x.statut).toBe("echec");
-  });
-  it("refuse Grenoble dans le titre, la méta, un champ supplémentaire (alt, JSON-LD)", () => {
-    expect(r("B01", { titre: "IA à Grenoble" }).statut).toBe("echec");
-    expect(r("B01", { corpsHtml: corpsValide() + "<p>Gre<span></span>noble</p>" }).statut).toBe(
-      "echec",
+  it("ne refuse plus Grenoble (le siège), ni dans le corps ni dans le titre", () => {
+    expect(r("B01", { corpsHtml: corpsValide() + "<p>Notre équipe à Grenoble.</p>" }).statut).toBe(
+      "ok",
     );
+    expect(r("B01", { titre: "IA à Grenoble et partout en France" }).statut).toBe("ok");
+    expect(r("B01", { metaDescription: "Axion-IA, de Grenoble à toute la France" }).statut).toBe(
+      "ok",
+    );
+  });
+  it("refuse Qualiopi dans le titre, la méta, un champ supplémentaire (alt, JSON-LD)", () => {
+    expect(r("B01", { titre: "IA certifiée Qualiopi" }).statut).toBe("echec");
     // un champ supplémentaire ne peut pas masquer le titre
     expect(
-      r("B01", { titre: "IA à Grenoble", champsSupplementaires: { titre: "propre" } }).statut,
+      r("B01", { titre: "IA certifiée Qualiopi", champsSupplementaires: { titre: "propre" } })
+        .statut,
     ).toBe("echec");
-    expect(r("B01", { metaDescription: "Axion-IA à Grenoble" }).statut).toBe("echec");
-    expect(r("B01", { champsSupplementaires: { "image.alt": "bureau à Grenoble" } }).statut).toBe(
+    expect(r("B01", { metaDescription: "Axion-IA certifiée Qualiopi" }).statut).toBe("echec");
+    expect(r("B01", { champsSupplementaires: { "image.alt": "label Qualiopi" } }).statut).toBe(
       "echec",
     );
   });
   it("un champ supplémentaire sale sous un nom propre n'est jamais perdu (B01)", () => {
+    expect(r("B01", { champsSupplementaires: { corps: "Qualiopi", titre: "propre" } }).statut).toBe(
+      "echec",
+    );
     expect(
-      r("B01", { champsSupplementaires: { corps: "Grenoble", titre: "Qualiopi" } }).statut,
-    ).toBe("echec");
-    expect(
-      r("B01", { champsSupplementaires: { directAnswer: "Axion-IA à Grenoble" } }).statut,
+      r("B01", { champsSupplementaires: { directAnswer: "Axion-IA certifiée Qualiopi" } }).statut,
     ).toBe("echec");
   });
   it("refuse Qualiopi", () => {

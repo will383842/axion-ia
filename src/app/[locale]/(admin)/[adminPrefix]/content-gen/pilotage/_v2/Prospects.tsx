@@ -11,8 +11,10 @@ import {
 import type { AdminTableColumn } from "@/components/admin/ui";
 import type {
   Compte,
+  CompteValeur,
   LignePage,
   LigneSansPassage,
+  LigneValeur,
   ProspectsEcran,
   Repartition,
 } from "@/server/seo-pilotage/ecran/prospects";
@@ -155,11 +157,92 @@ function RendezVous({ r }: { readonly r: ProspectsEcran["rendezVous"] }) {
   }
   return (
     <div className="space-y-3">
+      {r.arreteLe ? (
+        <p className="admin-meta-block">
+          28 jours arrêtés au {jour(r.arreteLe)} et mis à jour une fois par semaine.
+        </p>
+      ) : null}
       <AdminStatCard label="Rendez-vous reliés (28 jours)" value={texteCompte(r.total)} />
       <h3 className="text-base font-semibold">Par source</h3>
       <RepartitionListe r={r.parCanal} quoi="rendez-vous" />
       <h3 className="text-base font-semibold">Par page d&apos;arrivée</h3>
       <RepartitionListe r={r.parPage} quoi="rendez-vous" />
+    </div>
+  );
+}
+
+const jour = (iso: string): string =>
+  new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" }).format(
+    new Date(iso),
+  );
+
+const texteValeur = (c: CompteValeur): string =>
+  c === "masque" ? "masqué" : c === "indisponible" ? "indisponible" : nombre(c);
+
+function Valeur({ v }: { readonly v: ProspectsEcran["valeur"] }) {
+  if (v.statut === "eteint") {
+    return (
+      <AdminEmptyState
+        title="Valeur par page pas encore allumée"
+        description="Le croisement des pages d'arrivée avec les devis et les signatures est éteint sur ce serveur. Rien n'est lu, rien n'est cassé."
+      />
+    );
+  }
+  if (v.statut === "suivi_eteint") {
+    return (
+      <AdminEmptyState
+        title="Suivi des arrivées éteint"
+        description="Les pages d'arrivée des rendez-vous ne sont pas relevées sur ce serveur : la valeur par page ne peut pas être calculée."
+      />
+    );
+  }
+  if (v.statut === "releve_trop_recent") {
+    return (
+      <AdminEmptyState
+        title="Relevé trop récent"
+        description="Aucun rendez-vous n'est relié à sa page d'arrivée avant le début de cette semaine. Les comptes apparaîtront à partir de la semaine suivant le premier."
+      />
+    );
+  }
+  if (v.statut === "indisponible") return <Indispo quoi="La valeur par page" />;
+  const colonnes: AdminTableColumn<LigneValeur>[] = [
+    { key: "page", header: "Page d'arrivée", cell: (l) => <code>{l.page}</code> },
+    { key: "t", header: "Rendez-vous tenus", align: "right", cell: (l) => texteValeur(l.tenus) },
+    { key: "d", header: "Avec un devis", align: "right", cell: (l) => texteValeur(l.devis) },
+    {
+      key: "s",
+      header: "Journées IA signées",
+      align: "right",
+      cell: (l) => texteValeur(l.signees),
+    },
+  ];
+  return (
+    <div className="space-y-3">
+      <p className="admin-meta-block">
+        90 jours, arrêtés au {jour(v.arreteLe)} et mis à jour une fois par semaine.
+        {v.depuisLe ? ` Relevé depuis le ${jour(v.depuisLe)}.` : ""} Chaque personne ou entreprise
+        cliente compte une fois, sur sa première page d&apos;arrivée des 90 jours. « Avec un devis »
+        : parmi les rendez-vous tenus ; « signées » : parmi les devis. Seules les fiches clients de
+        la console sont lues. Pour protéger les personnes, un chiffre de 1 ou 2, ou qui le ferait
+        deviner par soustraction, est « masqué » ; une donnée incomplète est « indisponible ». Aucun
+        montant.
+      </p>
+      <AdminTable
+        columns={colonnes}
+        rows={[...v.lignes]}
+        getRowId={(l) => l.page}
+        caption="Rendez-vous, devis et Journées IA par page d'arrivée"
+        emptyState={
+          <AdminEmptyState
+            title="Aucune page à montrer"
+            description={
+              v.depuisLe
+                ? "Aucune page publique n'a amené au moins 3 personnes à un rendez-vous depuis le début du relevé."
+                : "Aucune page publique n'a amené au moins 3 personnes à un rendez-vous sur 90 jours."
+            }
+          />
+        }
+      />
     </div>
   );
 }
@@ -193,6 +276,10 @@ export function Prospects({ donnees }: { readonly donnees: ProspectsEcran | null
       <section aria-labelledby="pro-rdv" className="space-y-3">
         <Titre id="pro-rdv">Rendez-vous reliés à leur page d&apos;arrivée</Titre>
         <RendezVous r={donnees.rendezVous} />
+      </section>
+      <section aria-labelledby="pro-valeur" className="space-y-3">
+        <Titre id="pro-valeur">Valeur par page d&apos;arrivée</Titre>
+        <Valeur v={donnees.valeur} />
       </section>
       <section aria-labelledby="pro-contacts" className="space-y-3">
         <Titre id="pro-contacts">Demandes de contact</Titre>

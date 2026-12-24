@@ -19,6 +19,7 @@
  * Rate-limit 10/min (alignée OpenAI tier 5).
  */
 
+import { attendreExtraits } from "@/server/content-gen/links/extraits-sources";
 import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-secteur";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
@@ -104,6 +105,7 @@ import {
   separerBarrieres,
   observerTutoiement,
 } from "@/server/content-gen/quality/barrieres-publication";
+import { barriereActualitePartPropre } from "@/server/content-gen/quality/actualite-part-propre";
 import {
   barriereImageHero,
   controlerImageHero,
@@ -130,9 +132,14 @@ import {
   factCheckClaudeActif,
   MARQUEUR_FACT_CHECK_CLAUDE,
 } from "@/server/content-gen/fact-check/fact-check-claude";
+import { barrieresAPersister } from "@/server/content-gen/approbation-forcee";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
-import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
+import {
+  coutCumuleJobUsd,
+  coutHorsVerificationWebJobUsd,
+} from "@/server/content-gen/providers/blog-claude-ledger";
+import { verificationWebActive } from "@/server/content-gen/fact-check/verification-web-elargie";
 import {
   BudgetJobEpuiseError,
   CLE_CONTEXTE_GENERATION,
@@ -162,10 +169,16 @@ import {
   plafondJourUsdEffectif,
 } from "@/server/content-gen/queue/plafond-jour";
 import {
+  depsParDefaut as depsAlerteParDefaut,
   leverBlocageJour,
   signalerBlocageJour,
   signalerSeuilJour,
 } from "@/server/content-gen/alertes-budget";
+import {
+  doitReporterSansGuide,
+  texteAlerteGuideAbsent,
+} from "@/server/content-gen/brand/alerte-guide-absent";
+import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
@@ -244,6 +257,7 @@ import {
   alertBatchFail,
   alertKbNotReady,
   alertNewReview,
+  alertActualiteRecopiee,
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { ContentType, SearchIntent } from "../../../../prisma/generated/client";
@@ -664,6 +678,25 @@ export async function inscrireCoutJobAnnule(
     .catch(() => undefined);
 }
 
+/**
+ * AUD-L9b — au plus une alerte par jour : même marqueur Redis que les alertes de budget (clé
+ * distincte), libéré si l'envoi rate. Ne lève jamais : la décision de report ne change pas.
+ */
+async function alerterGuideAbsent(): Promise<void> {
+  try {
+    const deps = depsAlerteParDefaut();
+    const cle = `alerte-guide-absent:${jourParis(deps.maintenant())}`;
+    if (!(await deps.poserMarqueur(cle, 2 * 86_400))) return;
+    const parti = await deps.envoyer(texteAlerteGuideAbsent()).catch(() => false);
+    if (!parti) await deps.libererMarqueur(cle);
+  } catch (err) {
+    console.warn(
+      "[content-gen-worker] alerte « guide absent » non envoyée:",
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 async function processJobInterne(
   job: Job<ContentGenJobPayload>,
   token?: string,
@@ -819,6 +852,25 @@ async function processJobInterne(
         ? "regeneration"
         : undefined,
     ) !== null;
+  // AUD-L9b — interrupteur `CONTENU_ARRET_SANS_GUIDE_V1` (éteint par défaut) : sans le guide de
+  // conviction, même report que le plafond du jour, avant toute réservation et tout appel payant.
+  if (!brouillonDejaPaye && doitReporterSansGuide()) {
+    console.log(JSON.stringify({ event: "content_gen.report_guide_absent", contentGenJobId }));
+    await alerterGuideAbsent();
+    await logStep(contentGenJobId, "validation", "Guide de conviction absent : job reporté", {
+      issue: "guide_absent",
+    });
+    // Lève quand il reporte ; s'il revient, le job est arrêté : son coût déjà payé est inscrit.
+    await reporterBorne(job, {
+      contentGenJobId,
+      contentType,
+      campaignId: dbJob.campaignId,
+      motif: "guide_absent",
+      jeton: dbJob.startedAt,
+    });
+    await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
+    return;
+  }
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {
@@ -899,6 +951,8 @@ async function processJobInterne(
   try {
     // 3. Status → running + dedup pre-IA
     const debut = new Date();
+    // AUD-L5b-4 — ce qu'il reste du délai maximal du job (compté depuis sa prise).
+    const tempsRestantMs = (): number => delaiJobMs() - (Date.now() - debut.getTime());
     await ecrireSiProprietaire(contentGenJobId, jeton, { status: "running", startedAt: debut });
     jeton = debut;
     if (porteur) porteur.jeton = debut;
@@ -1653,6 +1707,18 @@ async function processJobInterne(
       await constituerPhaseA();
     }
 
+    // AUD-L5 — le cache des extraits de sources est chargé avant la première étape qui choisit des
+    // liens externes (générateur, puis plancher d'intention), qui le lisent sans attendre. Réglage
+    // éteint : aucune lecture.
+    try {
+      await attendreExtraits();
+    } catch (err) {
+      console.warn(
+        "[gen] extraits de sources indisponibles, le job continue :",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+
     const startedAt = Date.now();
     // F135 — colonnes du job qui décrivent le texte d'avant : elles suivent sa version.
     const nombreOuNull = (v: unknown): number | null =>
@@ -1892,7 +1958,9 @@ async function processJobInterne(
         try {
           await verifierBudgetJob(
             contentGenJobId,
-            coutCumuleJobUsd,
+            // AUD-L5b-4 — vérification web active : ses réservations ne mangent pas le budget de
+            // rédaction. Éteinte : le cumul d'avant.
+            verificationWebActive(contentType) ? coutHorsVerificationWebJobUsd : coutCumuleJobUsd,
             plafondJobUsd(process.env, plancherUsd),
           );
         } catch (err) {
@@ -1958,6 +2026,45 @@ async function processJobInterne(
         },
         jeton,
       );
+    }
+
+    // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
+    // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
+    if (
+      verificationWebActive(contentType) &&
+      !parChaine &&
+      output.verificationWeb === undefined &&
+      output.verificationWebAbandonnee === undefined
+    ) {
+      await leverSiAnnule(contentGenJobId, jeton);
+      try {
+        const { verifierSortie } =
+          await import("@/server/content-gen/fact-check/verification-web-elargie");
+        output = await verifierSortie(
+          output,
+          { jobId: contentGenJobId, contentType },
+          {
+            tempsRestantMs,
+            estAnnule: async () => (await etatExecution(contentGenJobId, jeton)) !== "a_nous",
+          },
+        );
+        sortieEcrite = output;
+        // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
+        if (improvementFeedback === undefined) {
+          await sauvegarderBrouillon(prisma, contentGenJobId, output, contexteBrouillon, jeton);
+        }
+      } catch (err) {
+        const raison = err instanceof Error ? err.message : String(err);
+        console.warn(
+          JSON.stringify({ event: "verification_web.abandon", jobId: contentGenJobId, raison }),
+        );
+        await logStep(
+          contentGenJobId,
+          "validation",
+          `Vérification web élargie non faite, article gardé : ${raison}`,
+          {},
+        );
+      }
     }
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
@@ -2612,6 +2719,19 @@ async function processJobInterne(
     });
     barrieresRelecture.push(...barrieresEquipe);
 
+    // G2-4 — actualité trop proche de sa source (`ACTUALITES_PART_PROPRE_ENABLED`, ÉTEINT par
+    // défaut) : relecture et alerte, jamais de publication automatique.
+    const barriereCopie = barriereActualitePartPropre({
+      contentType,
+      bodyHtml: output.bodyHtml,
+      source: rssItemSummary,
+      env: process.env,
+    });
+    if (barriereCopie) {
+      barrieresRelecture.push(barriereCopie);
+      void alertActualiteRecopiee(contentGenJobId, barriereCopie.libelle).catch(() => undefined);
+    }
+
     // Lot 6 (16/12/2026) — contrôle RÉEL de la hero et de l'og:image : existence, type, dimensions,
     // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc
     // journal et file de relecture) ; jamais de refus. Seulement quand une hero était attendue
@@ -3077,14 +3197,7 @@ async function processJobInterne(
         ? { [CLE_AFFIRMATIONS_VERIFIEES]: affirmationsCouvertesFc }
         : {}),
       // Lot L2 — barrières de relecture franchies (traçabilité console).
-      ...(barrieresFail
-        ? {
-            barrieresRelecture: barrieresRelecture.map((b) => ({
-              code: b.code,
-              libelle: b.libelle,
-            })),
-          }
-        : {}),
+      ...(barrieresFail ? { barrieresRelecture: barrieresAPersister(barrieresRelecture) } : {}),
       // P0 2026-06-13 — Traçabilité des fautes dures (SIREN/prix non-SSOT) ayant
       // retenu l'article pour correction humaine.
       doctrineHardFaults: doctrineHardFaults.map((v) => ({

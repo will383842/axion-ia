@@ -12,7 +12,10 @@ import {
   sansCommentaires,
   trouverInterdits,
 } from "../../../../../../../tests/unit/refonte/outils/garde-valeurs";
-import { lienResolu } from "../../../../../../../tests/unit/refonte/outils/liens";
+import {
+  lienResolu,
+  sourcesDeRedirection,
+} from "../../../../../../../tests/unit/refonte/outils/liens";
 import { CorpsDirigeants2027 } from "../../../dirigeants/_v2027/Corps";
 import { CONFIG_DIRIGEANTS } from "../../../dirigeants/_v2027/contenu-2027";
 import { CorpsVision2027 } from "../../../dirigeant-vision-strategique/_v2027/Corps";
@@ -134,7 +137,9 @@ describe("pages de coaching", () => {
     expect(html).not.toContain('"@type":"Service"');
     expect(html).toContain('"@type":"WebPage"');
     expect(html).toContain(config.appui);
-    expect(html).toContain('href="/fr/appel?depuis=' + config.depuis + '"');
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain("plausible-event-depuis=" + config.depuis + '"');
     expect(html).toContain(`href="/fr/interventions/demande?objet=${config.objet}"`);
     expect(html).toContain("Demander cette journée");
     expect(html).toContain("/refonte/pages/");
@@ -164,10 +169,11 @@ describe("pages de coaching", () => {
     expect(titreDe(d).length).toBeLessThanOrEqual(60);
   });
 
-  it("la redirection des trois doublons est PROPOSÉE, jamais activée dans next.config.ts", () => {
-    const cfg = readFileSync(resolve(RACINE, "next.config.ts"), "utf8");
+  it("la redirection des trois doublons est PROPOSÉE, jamais activée dans les redirections", () => {
+    const sources = sourcesDeRedirection();
     for (const d of ["individuel", "dirigeants", "dirigeant-vision-strategique"]) {
-      expect(cfg).not.toMatch(new RegExp(`source:\\s*["'\`](?:/fr)?/interventions/${d}["'\`]`));
+      const motif = new RegExp(`^(?:/fr|/:locale(?:\\(fr\\|en\\))?)?/interventions/${d}$`);
+      expect(sources.filter((s) => motif.test(s))).toEqual([]);
     }
     const doc = readFileSync(resolve(RACINE, "docs/refonte/PROPOSITION-REDIRECTION.md"), "utf8");
     expect(doc).toContain("/fr/un-a-un");

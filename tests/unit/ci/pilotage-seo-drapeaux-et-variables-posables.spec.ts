@@ -36,6 +36,7 @@ const DRAPEAUX_WORKER = [
   "EXPLORATION_HORAIRE_ENABLED",
   "EXPLORATION_SONDEUR_ROBOTS_ENABLED",
   "GSC_APPARENCES_ALERTE_ENABLED",
+  "GSC_APPARENCES_ALERTE_FRAICHE_ENABLED",
   "GSC_HORAIRE_ENABLED",
   "INSPECTION_FAMILLES_ENABLED",
   "SEO_MESURE_PR_ENABLED",
@@ -47,6 +48,23 @@ const DRAPEAUX_WORKER = [
   "SEO_MOTIFS_JOUR_ENABLED",
   "SEO_PLANS_DU_SITE_ENABLED",
   "SEO_PROPOSITIONS_MOTIFS_ENABLED",
+  "SEO_ECART_PLAN_ENABLED",
+  "ENTITE_SONDE_ENABLED",
+  "SEO_RAPPORT_MENSUEL_ENABLED",
+  "BING_MEDECIN_ENABLED",
+  "HOTE_SOUS_DOMAINES_ENABLED",
+  "SEO_GSC_QUOTA_ENABLED",
+  "SEO_VEILLE_GOOGLE_ENABLED",
+  "CLOUDFLARE_DERIVE_ENABLED",
+  "PSI_BUREAU_ENABLED",
+  "BING_RELEVE_ELARGI_ENABLED",
+  "ACTUALITES_PART_PROPRE_ENABLED",
+  "SEO_PAGES_TEMOINS_ENABLED",
+  "SEO_GSC_IA_GENERATIVE_ENABLED",
+  "SEO_SERIES_DATEES_ENABLED",
+  "SEO_CONSERVATION_PURGE_ENABLED",
+  "SEO_CONSERVATION_A_BLANC_ENABLED",
+  "IMAGES_DOUBLONS_ENABLED",
 ];
 // Lu par la console du site seulement.
 const DRAPEAUX_SITE = [
@@ -57,9 +75,29 @@ const DRAPEAUX_SITE = [
   "SEO_AMELIORATIONS_ENABLED",
   "SEO_CONTROLES_CI",
   "SEO_JOURNAL_DEPLOIEMENTS_ENABLED",
+  "PROSPECTS_VALEUR_ENABLED",
+  "SEO_VALIDER_CORRECTION_ENABLED",
+  "SEO_FICHE_EQUIPE4_ENABLED",
+  "SEO_PLANS_DECOUPAGE_ENABLED",
+  "OG_ARTICLE_CARTE_ENABLED",
+  "SEO_DOSSIER_BING_IA_ENABLED",
 ];
 // Lus par le site ET par le worker.
-const DRAPEAUX_LES_DEUX = ["GSC_APPARENCES_ARCHIVE_ENABLED", "JSONLD_VALIDATEUR_ENABLED"];
+const DRAPEAUX_LES_DEUX = [
+  "GSC_APPARENCES_ARCHIVE_ENABLED",
+  "JSONLD_VALIDATEUR_ENABLED",
+  "SEO_IMAGES_VIDEOS_ENABLED",
+  "SEO_GSC_MULTIPROPRIETE_ENABLED",
+  "SOURCES_TRAFIC_ENABLED",
+  "GOOGLE_INDEXING_API_ENABLED",
+  "SEO_PLANS_CORRECTION_AUTO_ENABLED",
+  "ROBOTS_NOINDEX_LISIBLE_ENABLED",
+  "BING_QUOTA_GARDE_ENABLED",
+  "SEO_CORRECTIONS_AUTO_ENABLED",
+  "SUJETS_MOTCLE_PAR_TYPE_ENABLED",
+  "SUJETS_MOTS_CLES_PROBLEMES_ENABLED",
+  "SUJETS_VILLES_ORGANISATIONS_ENABLED",
+];
 const lecteur = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
 // Lisibles par coolify-lire-drapeaux.yml (les interrupteurs plus anciens n'y sont pas tous).
 const LISIBLES = [
@@ -103,6 +141,17 @@ function etape(debut: string): string {
   const fin = [j, k].filter((x) => x > -1);
   return variable.slice(i, fin.length ? Math.min(...fin) : undefined);
 }
+
+describe("archive des résultats enrichis (P-mesure-3)", () => {
+  const cle = "SEO_ENRICHIS_ARCHIVE_ENABLED";
+  const lecture = readFileSync(".github/workflows/coolify-lire-drapeaux.yml", "utf8");
+  it("posable une seule fois, sur « les-deux », lisible et au runbook R37", () => {
+    expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))?.length).toBe(1);
+    expect(drapeau).toContain(`[ "$CLE" = "${cle}" ] && [ "$CIBLE" != "les-deux" ]`);
+    expect(lecture).toContain(cle);
+    expect(runbook).toContain(`\`${cle}\``);
+  });
+});
 
 describe("drapeaux du pilotage SEO dans coolify-drapeau.yml", () => {
   it.each(DRAPEAUX)("%s est dans la liste fermée, une seule fois", (cle) => {

@@ -233,12 +233,28 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // ils lisent donc volontairement le module image-bank pour le contrôler.
   "tests/unit/seo/galerie-url-unique.spec.ts",
   "tests/unit/seo/sitemap-hygiene.spec.ts",
+  // 2026-12-22 (licence et crédit) : gardes du semis et des fichiers des lots. Ils comparent les
+  // licences écrites par `seed-images.cjs` à celles que le module affiche, et relisent le crédit
+  // des fichiers avec les lecteurs XMP du module. Lecture seule.
+  "tests/unit/seo/credit-fichiers-lots.spec.ts",
+  "tests/unit/seo/seed-images-licence.spec.ts",
   // 2026-11-30 (G4, cache d'un an sur URL versionnée) : la route qui SERT les
   // fichiers de la banque (`/image-bank/<id>/<fichier>`) et son test lisent le
   // dossier de stockage et l'en-tête de cache du module (règle D3 : immutable
   // seulement si `?v=` est présent).
   "src/app/image-bank/[id]/[file]/route.ts",
   "src/app/image-bank/[id]/[file]/route.test.ts",
+  // 2026-12-23 (carte de partage 1200 × 630) : la route rend la carte d'une image de la banque. Elle
+  // reprend du module le rendu, le dossier de stockage, l'empreinte et les règles de crédit (jamais de
+  // CC BY sur un logo ou une photo réservée). Lecture seule ; son test lit la même empreinte.
+  "src/app/api/og/galerie/[fichier]/route.ts",
+  "src/app/api/og/galerie/[fichier]/route.spec.ts",
+  // 2026-12-23 (cache des fichiers de `public/images`) : ce test compare l'empreinte `?v=` calculée
+  // par le module à la règle de cache de `next.config.ts`. Lecture seule.
+  "tests/unit/ci/cache-images-a-empreinte.spec.ts",
+  // 2026-12-23 (contrôle des plans du site) : ce test compare la taille maximale attendue de `images-fr.xml`
+  // à `SITEMAP_CHUNK_SIZE`, le vrai découpage du module. Lecture seule ; recopier le nombre le ferait diverger.
+  "src/server/seo-pilotage/plans-du-site/__tests__/plans-du-site.spec.ts",
   // 2026-12-03 (contrôle central des doublons) : la source « FAQ galerie » lit le gabarit
   // de questions de `image-faq.service.ts` en lecture seule, pour vérifier qu'aucune autre
   // famille de pages ne reprend ses questions. Copier le texte le ferait diverger.

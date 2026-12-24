@@ -102,9 +102,12 @@ export function typeDuChoix(choix: ChoixRendezVous): TypeRendezVous {
 }
 
 /**
- * La valeur `utm_content` envoyée à Calendly : `diagnostic`, `projet`, ou
- * `diagnostic:accueil-hero` quand l'emplacement est connu. Elle mesure le
- * BOUTON cliqué, pas le type finalement réservé (le repli peut les séparer).
+ * Le `utm_content` de NOTRE capture (`CalendlyEventCapture`) : `diagnostic`, `projet`,
+ * ou `diagnostic:accueil-hero` quand l'emplacement est connu. Il mesure le BOUTON
+ * cliqué, pas le type finalement réservé (le repli peut les séparer). `depuis` repasse
+ * par `lireDepuis` : une valeur libre de l'adresse n'y arrive jamais.
+ * ⚠️ Vers Calendly, `utm_content` reste celui de l'arrivée et l'emplacement part dans
+ * `utm_term` (`avecUtmContent`, `provenanceEnBloc`).
  */
 export function utmContentDuChoix(choix: ChoixRendezVous, depuis?: string | null): string {
   const d = lireDepuis(depuis);
@@ -370,6 +373,23 @@ export async function urlDeReprogrammation(rdv: RendezVousAReprogrammer): Promis
   // ici sur le type appel — ce que seul l'écran « sur place » du report masquait.
   const choix = choixDuTypeRendezVous(type);
   return choix ? urlConfigureeDuChoix(choix) : urlCalendlyAppel();
+}
+
+/**
+ * Le rendez-vous est-il PUBLIC (LIBELLE-DIAG : aucune durée dite) ? Même classement que la
+ * reprogrammation : un type non reconnu retombe sur l'appel public.
+ */
+export function rendezVousEstPublic(rdv: RendezVousAReprogrammer): boolean {
+  const type: TypeRendezVous = estTypeRendezVous(rdv.typeRendezVous)
+    ? rdv.typeRendezVous
+    : classerParNom(rdv.eventTypeName);
+  if (type === "autre") {
+    return !(
+      estEchangeFormateurParNom(rdv.eventTypeName) || estVisioTourDeFranceIa(rdv.eventTypeName)
+    );
+  }
+  const choix = choixDuTypeRendezVous(type);
+  return choix ? configDuChoix(choix).public : true;
 }
 
 /** Le choix correspondant à un type stocké (`null` pour `autre`). */

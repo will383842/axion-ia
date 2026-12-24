@@ -17,6 +17,11 @@ const m = vi.hoisted(() => ({
   enregistrer: vi.fn(),
   annuler: vi.fn(),
   sentry: vi.fn(),
+  fiche: vi.fn(),
+  retirer: vi.fn(),
+}));
+vi.mock("@/features/apporteurs-reseau/page-equipe-retrait", () => ({
+  retirerPageEquipeDeLApporteur: m.retirer,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
@@ -45,7 +50,7 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-refus", () => ({
   annulerRefus: m.annuler,
 }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: { findUnique: m.fiche } } }));
 vi.mock("@/server/equipe/textes/ecrire", () => ({ ecrireTexte: vi.fn() }));
 
 import { annulerRefusAction, refuserMaPageAction } from "./actions-v2";
@@ -66,6 +71,8 @@ beforeEach(() => {
   m.dossier.mockResolvedValue({ id: ID, statut: "signe", restreint: undefined });
   m.actif.mockResolvedValue(true);
   m.demandable.mockResolvedValue(true);
+  m.fiche.mockResolvedValue(null);
+  m.retirer.mockResolvedValue({ etat: "retiree", ecritures: true, revalidee: true });
 });
 
 describe("actions de refus", () => {
@@ -101,5 +108,34 @@ describe("actions de refus", () => {
       `REDIRECT:/apporteur/dossier/${ID}/jeton/ma-page?e=erreur`,
     );
     expect(JSON.stringify(m.sentry.mock.calls)).not.toContain("secret@exemple.test");
+  });
+});
+
+describe("refus d'une page déjà en ligne ou pas encore en ligne", () => {
+  it("version en ligne : le refus est écrit puis la page est retirée par le retrait existant", async () => {
+    m.fiche.mockResolvedValue({ status: "publie" });
+    expect(await aller(refuserMaPageAction, fd())).toBe(
+      `REDIRECT:/apporteur/dossier/${ID}/jeton/ma-page`,
+    );
+    expect(m.enregistrer).toHaveBeenCalledWith(ID, "espace");
+    expect(m.retirer).toHaveBeenCalledWith(ID, "personne");
+  });
+
+  it.each(["brouillon", "en_apercu", "a_valider", "en_preparation", "provisoire"])(
+    "version pas encore en ligne (%s) : aucun retrait, ce qui est en ligne ne bouge pas par le retrait",
+    async (status) => {
+      m.fiche.mockResolvedValue({ status });
+      await aller(refuserMaPageAction, fd());
+      expect(m.enregistrer).toHaveBeenCalled();
+      expect(m.retirer).not.toHaveBeenCalled();
+    },
+  );
+
+  it("retrait en échec : la personne le voit (?e=erreur)", async () => {
+    m.fiche.mockResolvedValue({ status: "publie" });
+    m.retirer.mockResolvedValue({ etat: "erreur" });
+    expect(await aller(refuserMaPageAction, fd())).toBe(
+      `REDIRECT:/apporteur/dossier/${ID}/jeton/ma-page?e=erreur`,
+    );
   });
 });

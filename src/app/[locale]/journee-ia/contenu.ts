@@ -375,7 +375,7 @@ export const CONTENU = {
       id: "faq-bras-droit-ia",
       question: "Qu’est-ce que le Bras droit IA d’Axion-IA.com\u202f?",
       reponse:
-        "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client\u202f: les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Il vous fait gagner des heures chaque semaine, dans tous les métiers\u202f: plus de productivité, plus de rentabilité.",
+        "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client\u202f: les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Son but\u202f: vous faire gagner des heures chaque semaine, dans tous les métiers, pour la productivité et la rentabilité.",
     },
     {
       id: "faq-france",

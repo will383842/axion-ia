@@ -426,7 +426,7 @@ export function calculerCitabilite(entree: EntreePage): ResultatCitabilite {
   const canonique = canoniques.length === 1 ? canoniques[0] : null;
   const indexable =
     entree.dansSitemap &&
-    !robots.some((r) => /\bnoindex\b|\bnone\b/.test(r)) &&
+    !robots.some((r) => /\bnoindex\b|\bnone\b/.test(r.replace(/max-[a-z-]+\s*:\s*[^\s,]+/g, ""))) &&
     !!canonique &&
     cheminDe(canonique, entree.url) === cheminDe(entree.url, entree.url) &&
     hoteDe(canonique, entree.url) === hoteDe(entree.url, entree.url);

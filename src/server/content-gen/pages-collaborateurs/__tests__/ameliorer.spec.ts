@@ -114,7 +114,7 @@ describe("executerAmelioration", () => {
       data: expect.objectContaining({ action: "texte_ameliore" }),
     });
     const maj = db.teamPageAmelioration.update.mock.calls.at(-1)![0].data;
-    expect(maj).toMatchObject({ etat: "terminee", versionConsigne: "pc-redaction-v1" });
+    expect(maj).toMatchObject({ etat: "terminee", versionConsigne: "pc-redaction-v1.1" });
   });
 
   it("(3) fiche publiée : lignes proposition", async () => {

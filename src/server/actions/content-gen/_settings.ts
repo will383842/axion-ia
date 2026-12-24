@@ -15,6 +15,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { persistContentGenConfig } from "@/server/content-gen/config-store";
+import { CLE_CONFIG_SOUS_DOMAINES } from "@/server/seo-pilotage/hote/sous-domaines";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 
 /**
@@ -127,7 +128,11 @@ export async function listContentGenConfig(): Promise<
   ReadonlyArray<{ key: string; value: unknown; description: string | null; updatedAt: Date }>
 > {
   await requireAdmin(); // Pass B fix P0-4 — défense en profondeur
-  const rows = await prisma.contentGenConfig.findMany({ orderBy: { key: "asc" } });
+  // R17 : les noms de sous-domaines ne sortent que par leur écran dédié.
+  const rows = await prisma.contentGenConfig.findMany({
+    where: { key: { not: CLE_CONFIG_SOUS_DOMAINES } },
+    orderBy: { key: "asc" },
+  });
   return rows.map((r) => ({
     key: r.key,
     value: r.value as unknown,

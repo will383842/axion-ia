@@ -12,11 +12,11 @@ name: Coolify Zombie Deploy Cleanup
 
 on:
   schedule:
-    - cron: '30 3 * * *'
+    - cron: "30 3 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Lister les zombies sans les canceller (debug)'
+        description: "Lister les zombies sans les canceller (debug)"
         type: boolean
         default: false
 

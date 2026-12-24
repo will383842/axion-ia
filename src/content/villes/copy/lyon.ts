@@ -86,7 +86,7 @@ export const LYON_COPY: VilleCopy = {
           "Tissu B2B sectorisé dense : industrie chimique et pharmaceutique (Vallée de la Chimie, Gerland), banque/assurance Part-Dieu, PME numériques Villeurbanne et Vaise, cabinets conseil Presqu'île.",
           "Nos consultants se déplacent sur l'ensemble de la Métropole : Part-Dieu, Confluence, Gerland, Villeurbanne, Vaise, Écully, Bron, Vénissieux, Saint-Priest et les communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux lyonnais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [

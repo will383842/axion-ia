@@ -10,6 +10,7 @@
  */
 import Image from "next/image";
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { Fragment, type ReactNode } from "react";
 
 import { BarreGuideCollante } from "@/components/guide-ia/BarreGuideCollante";
@@ -500,7 +501,11 @@ export function CorpsGuideIa2027() {
               <article className="b">
                 <h3>{SUITE.appel.titre}</h3>
                 <p>{SUITE.appel.texte}</p>
-                <Link className="lien-fl" href="/fr/appel?depuis=guide-ia" prefetch={false}>
+                <Link
+                  className={`lien-fl ${classeEvenementAppel("guide-ia")}`}
+                  href="/fr/appel"
+                  prefetch={false}
+                >
                   Réserver un appel <Icone nom="fleche" />
                 </Link>
               </article>

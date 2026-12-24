@@ -91,6 +91,16 @@ function cadreUrlUnsplash(url: string): { url: string; hauteur: number } | null 
   }
 }
 
+/** Vrai pour un fichier PNG ou JPEG servi par notre domaine. */
+function estImageMaisonPartageable(url: string, origine: string): boolean {
+  try {
+    const u = new URL(url, origine);
+    return u.origin === new URL(origine).origin && /\.(png|jpe?g)$/i.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Résout l'image de partage d'un article.
  *
@@ -105,6 +115,15 @@ export function resoudreImagePartageArticle(
   //    ses dimensions ; sinon on n'en déclare aucune (cf. `og-format.ts` :
   //    une dimension inventée est pire qu'une dimension absente).
   const surcharge = sources.ogImage?.trim();
+  // R5 — `OG_ARTICLE_CARTE_ENABLED` (ÉTEINT par défaut) : chaque article partage SA carte,
+  // rendue par le site à son titre. Le fragment vide la fait choisir par `buildProductMetadata`.
+  // Seule une saisie de console PNG ou JPEG de notre domaine passe encore devant.
+  if (
+    process.env.OG_ARTICLE_CARTE_ENABLED === "true" &&
+    !(surcharge && estImageMaisonPartageable(surcharge, origine))
+  ) {
+    return {};
+  }
   if (surcharge) {
     const mesuree =
       typeof sources.ogImageWidth === "number" &&

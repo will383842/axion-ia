@@ -26,8 +26,12 @@ export const PHRASE_ENTITE =
   "Axion-IA.com met l’IA au travail dans les entreprises, associations, collectivités et organisations.";
 export const APROPOS_TITRE = "À propos d’Axion-IA.com";
 
-export function enBref(dateLisible: string): string {
-  return `${PHRASE_ENTITE} Ce communiqué, daté du ${dateLisible}, est publié dans la salle de presse d’Axion-IA.com. Le texte complet est ci-dessous, avec le contact presse.`;
+/** « En bref » : un communiqué en PDF ne montre pas son texte sur la page, la phrase le dit. */
+export function enBref(dateLisible: string, enPdf = false): string {
+  const suite = enPdf
+    ? "Le texte complet est dans le PDF à télécharger ; le contact presse est sur cette page."
+    : "Le texte complet est sur cette page, avec le contact presse.";
+  return `${PHRASE_ENTITE} Ce communiqué, daté du ${dateLisible}, est publié dans la salle de presse d’Axion-IA.com. ${suite}`;
 }
 
 export const FICHE = { date: "Date", type: "Type", contact: "Contact presse" } as const;
@@ -47,14 +51,15 @@ export const TUILES_SALLE: ReadonlyArray<{
   { href: "/contact", titre: "Nous écrire", detail: "Une question, une interview" },
 ];
 export const MICRO_VISUELS = {
-  avant: "Visuels libres de droits (licence CC BY 4.0), crédit « © Axion-IA.com ». ",
+  avant:
+    "Visuels réutilisables sous licence CC BY 4.0, hors logos et images réservées, crédit « © Axion-IA.com ». ",
   lien: { href: "/galerie", texte: "Voir la banque d’images" },
 } as const;
 
 export const PDF = {
-  titre: "Ce communiqué est un document PDF.",
+  titre: "Le texte complet est dans le PDF.",
+  detail: "Ouvrez-le pour le lire, ou gardez-le pour votre article.",
   bouton: "Télécharger le PDF",
-  libelleObjet: (titre: string) => `Communiqué : ${titre}`,
 } as const;
 
 /** « {titre} · Communiqué » si ça tient en 60 caractères, sinon titre coupé à un mot entier. */
@@ -67,19 +72,22 @@ export function titreMeta(titre: string): string {
   return `${(mot > 0 ? coupe.slice(0, mot) : coupe).replace(/[\s,;:.–-]+$/, "")}…${SUFFIXE_TITRE}`;
 }
 
-/** Description : le chapô, coupé à la dernière phrase entière avant 155 caractères (règle de l'ancienne page, gardée). */
+/** Description : le chapô, coupé à la dernière phrase entière avant 150 caractères, sinon au dernier mot entier. */
+export const DESCRIPTION_MAX = 150;
+/** Sous cette longueur, une première phrase seule dit trop peu. */
+const DESCRIPTION_MIN = 70;
 export function descriptionMeta(dek: string): string {
-  if (dek.length <= 155) return dek;
-  const fenetre = dek.slice(0, 155);
+  if (dek.length <= DESCRIPTION_MAX) return dek;
+  const fenetre = dek.slice(0, DESCRIPTION_MAX);
   const fin = Math.max(
     fenetre.lastIndexOf(". "),
     fenetre.lastIndexOf("! "),
     fenetre.lastIndexOf("? "),
     fenetre.endsWith(".") ? fenetre.length - 1 : -1,
   );
-  if (fin > 0) return fenetre.slice(0, fin + 1).trim();
+  if (fin + 1 >= DESCRIPTION_MIN) return fenetre.slice(0, fin + 1).trim();
   const espace = fenetre.lastIndexOf(" ");
-  return fenetre.slice(0, espace > 0 ? espace : 155).trim();
+  return fenetre.slice(0, espace > 0 ? espace : DESCRIPTION_MAX).replace(/[\s,;:–—-]+$/, "");
 }
 
 /** Communiqués retirés (décision du 16/12) : règle et slugs vivent dans un module pur, partagé avec `proxy.ts`. */

@@ -59,7 +59,7 @@
     },
     {
       "question": "Comment préparer un nouvel arrivant aux messages piégés ?",
-      "reponse": "Un nouvel arrivant se prépare dès sa première semaine avec la règle de rappel et deux exemples commentés. Montrez-lui où trouver les numéros fiables et qui prévenir en cas de doute. Un exercice simple vient ensuite, suivi d'une explication, avant qu'il rejoigne le rythme de l'équipe."
+      "reponse": "Un nouvel arrivant se prépare aux messages piégés dès sa première semaine avec la règle de rappel et deux exemples commentés. Montrez-lui où trouver les numéros fiables et qui prévenir en cas de doute. Un exercice simple vient ensuite, suivi d'une explication, avant qu'il rejoigne le rythme de l'équipe."
     },
     {
       "question": "Que faire si quelqu'un a déjà cliqué sur un lien ?",
@@ -71,7 +71,7 @@
     }
   ],
   "chiffre_public": {
-    "phrase": "En 2025, la police judiciaire a été informée de 640 fraudes au faux ordre de virement visant des personnes morales, pour 43 millions d’euros de préjudice (recensement non exhaustif).",
+    "phrase": "Selon la Banque de France, la police judiciaire a été informée en 2025 de 640 fraudes au faux ordre de virement visant des personnes morales, pour 43 millions d’euros de préjudice (recensement non exhaustif).",
     "valeur": "640 affaires",
     "periode": "2025",
     "source": "Observatoire de la sécurité des moyens de paiement (Banque de France)",

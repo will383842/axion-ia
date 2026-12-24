@@ -55,7 +55,7 @@
     },
     {
       "question": "Que faire si le technicien prend du retard ?",
-      "reponse": "Un retard se traite en prévenant le client dès qu'il est connu, avec une nouvelle heure estimée. La personne qui planifie peut déclencher ce message ou appeler. Elle ajuste aussi les rendez-vous suivants de la tournée, pour éviter d'annoncer des heures devenues impossibles aux autres clients."
+      "reponse": "Un retard du technicien se traite en prévenant le client dès qu'il est connu, avec une nouvelle heure estimée. La personne qui planifie peut déclencher ce message ou appeler. Elle ajuste aussi les rendez-vous suivants de la tournée, pour éviter d'annoncer des heures devenues impossibles aux autres clients."
     },
     {
       "question": "Le client doit-il installer une application ?",

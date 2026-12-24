@@ -21,7 +21,7 @@ import { codeDepartementConnu } from "@/lib/equipe/presence";
 import type { FichePublique } from "@/lib/equipe";
 
 import { regionsPresentes, type PresenceRegion } from "@/lib/equipe/presence-par-region";
-import { nomsRegions, villesPhares } from "@/lib/equipe/villes-phares";
+import { villesPhares } from "@/lib/equipe/villes-phares";
 
 import { pointsZoomDe } from "./points-zoom";
 import { PointsRegions, pointsZoomRegions, type PointRegionCarte } from "./PointsRegions";
@@ -120,12 +120,23 @@ function regions(idCarte: string): PropsCarteGenerique {
     href: adresse(`/implantations/${r.slug}`),
   }));
   return {
-    titre: "Carte de France : les treize régions",
+    titre: "Carte de France : toutes les régions",
     ...coucheRegions(points, idCarte),
     outreMer: outreMer(new Set(), false),
     attributs: { "data-carte-regions": "" },
     listes: [{ libelle: "Régions", items }],
   };
+}
+
+/** Titre accessible de la carte de présence : n'annonce que ce qui existe, et finit toujours par « toute la France ». */
+function titrePresence(personnes: number, libres: number): string {
+  const morceaux = [
+    ...(personnes > 0
+      ? [personnes > 1 ? "des collaborateurs déjà présents" : "un collaborateur déjà présent"]
+      : []),
+    ...(libres > 0 ? [libres > 1 ? "des places libres" : "une place libre"] : []),
+  ];
+  return `Carte de France : ${morceaux.length > 0 ? morceaux.join(", ") : "Axion-IA.com intervient"} dans toute la France`;
 }
 
 /**
@@ -160,21 +171,12 @@ function presenceParRegion(
           },
         ],
   );
+  // Les places libres seulement : jamais le nombre de personnes de l'équipe.
   const compteurs: CompteurCarte[] = [
-    ...(gens.length > 0
-      ? [
-          { libelle: gens.length > 1 ? "personnes" : "personne", valeur: gens.length },
-          { libelle: presentes > 1 ? "régions" : "région", valeur: presentes },
-        ]
-      : []),
-    // À trois sur une ligne, le libellé court : « places libres » ferait déborder la page à 320 px.
-    {
-      libelle: `${gens.length > 0 ? "" : libres > 1 ? "places " : "place "}${libres > 1 ? "libres" : "libre"}`,
-      valeur: libres,
-    },
+    { libelle: libres > 1 ? "places libres" : "place libre", valeur: libres },
   ];
   return {
-    titre: `Carte de France : ${presentes} région${presentes > 1 ? "s" : ""} avec un collaborateur déjà présent`,
+    titre: titrePresence(gens.length, libres),
     ...coucheRegions(points, idCarte),
     compteurs,
     legende: [
@@ -261,13 +263,15 @@ function reference(): PropsCarteGenerique {
       poids: 1000,
       nomToujours: true,
     });
-  const nbRegions = nomsRegions().length || METROPOLE.length;
   const compteurs: CompteurCarte[] = [
     { libelle: nbVilles > 1 ? "villes" : "ville", valeur: nbVilles },
-    { libelle: nbRegions > 1 ? "régions" : "région", valeur: nbRegions },
   ];
   return {
-    titre: `Carte de France : Axion-IA.com intervient dans ${nbVilles} villes et ${nbRegions} régions`,
+    titre: `Carte de France : Axion-IA.com intervient dans toute la France${
+      nbVilles > 0
+        ? `, dont ${nbVilles} ville${nbVilles > 1 ? "s présentées" : " présentée"} ici`
+        : ""
+    }`,
     reperes,
     compteurs: nbVilles > 0 ? compteurs : [],
     legende: [
@@ -356,9 +360,10 @@ function collaborateurs(
     ? []
     : COLLECTIVITES_OUTRE_MER.filter((c) => d.amas.some((a) => a.outreMer === c.code));
   // Légende : une ligne par rôle présent (forme + couleur du rôle), les rôles créés en console, le siège.
-  const nombre = (r: (typeof ROLES_ORDRE)[number]) =>
-    placees.filter((f) => !f.roleOuvert && ROLE_DE[f.categorie] === r).length;
-  const rolesPresents = ROLES_ORDRE.filter((r) => nombre(r) > 0);
+  // Jamais le nombre de personnes d'un rôle.
+  const rolesPresents = ROLES_ORDRE.filter((r) =>
+    placees.some((f) => !f.roleOuvert && ROLE_DE[f.categorie] === r),
+  );
   const ouverts = rolesOuvertsDe(placees);
   const legende = (
     <ul
@@ -368,17 +373,13 @@ function collaborateurs(
       {rolesPresents.map((r) => (
         <li key={r} className={`flex items-center gap-3 c-${r}`}>
           <Marque role={r} enLigne />
-          <span className="text-[var(--color-mocha-fg)]">
-            {LIBELLE_ROLE_PLURIEL[r]} ({nombre(r)})
-          </span>
+          <span className="text-[var(--color-mocha-fg)]">{LIBELLE_ROLE_PLURIEL[r]}</span>
         </li>
       ))}
       {ouverts.map((r) => (
         <li key={r.slug} className="flex items-center gap-3" style={{ color: r.couleur }}>
           <Marque role={ROLE_DE_FORME[r.forme]} enLigne />
-          <span className="text-[var(--color-mocha-fg)]">
-            {r.libellePluriel} ({r.nombre})
-          </span>
+          <span className="text-[var(--color-mocha-fg)]">{r.libellePluriel}</span>
         </li>
       ))}
       <li className="c-dir flex items-center gap-3">
@@ -407,19 +408,9 @@ function collaborateurs(
       ) : null}
     </>
   );
-  // Les chiffres à côté de la carte (personnes, rôles, régions), comme sur les pages de personne.
-  const nbRoles = new Set(
-    placees.map((f) => (f.roleOuvert ? `ouvert:${f.roleOuvert.slug}` : ROLE_DE[f.categorie])),
-  ).size;
-  const nbRegionsToutes = new Set([...parRegion, ...drom]).size;
-  const compteurs: CompteurCarte[] = [
-    { libelle: d.total > 1 ? "personnes" : "personne", valeur: d.total },
-    { libelle: nbRoles > 1 ? "rôles" : "rôle", valeur: nbRoles },
-    { libelle: nbRegionsToutes > 1 ? "régions" : "région", valeur: nbRegionsToutes },
-  ];
-  const nbRegions = parRegion.size;
+  // Aucun compteur, et un titre sans nombre : le site ne dit jamais combien de personnes compte l'équipe.
   return {
-    titre: `Carte de France : ${d.total} personne${d.total > 1 ? "s" : ""} d'Axion-IA.com, dans ${nbRegions} région${nbRegions > 1 ? "s" : ""}, chacune à sa ville`,
+    titre: "Carte de France : l'équipe d'Axion-IA.com intervient dans toute la France",
     reperes: [],
     couche: (
       <PointsMetropole
@@ -435,7 +426,6 @@ function collaborateurs(
     ),
     zoom: pointsZoomDe(d),
     pageListes,
-    compteurs,
     feuille: FEUILLE_POINTS,
     outreMer: encarts,
     attributs: {
