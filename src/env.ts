@@ -224,6 +224,8 @@ export const env = createEnv({
     CRM_SYNC_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
     // Retour du CRM vers le dossier client (25/10/2026) : FERMÉ par défaut.
     CRM_INBOUND_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
+    // Retour du CRM pour le réseau d'apporteurs (opposition « réseau ») : FERMÉ par défaut.
+    CRM_INBOUND_RESEAU_ENABLED: z.enum(["true", "false"]).optional(),
     // Réseau apporteurs vers le CRM (lot V2-24) : ÉTEINT par défaut. Envoi d'une photo minimale
     // des apporteurs contresignés, par le worker seulement. URL, kid et secret sont contrôlés à
     // l'usage (`crm-sync/config.ts`, `configReseau`) : une valeur fausse ne bloque pas le démarrage.
@@ -235,6 +237,7 @@ export const env = createEnv({
     // ci-dessus). La date est contrôlée à l'usage (`dateDeclarationsDepuis`).
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: z.enum(["true", "false"]).optional(),
     CRM_RESEAU_DECLARATIONS_DEPUIS: z.string().optional(),
+    CRM_SYNC_RESEAU_INDICATEURS_ENABLED: z.enum(["true", "false"]).optional(),
     // Base unique du chatbot (V3-3) : ÉTEINT par défaut, seule la valeur exacte "true" l'allume.
     CHATBOT_KB_UNIFIED: z.enum(["true", "false"]).optional(),
     // Couche « Méthode » (ADR 0076) : ÉTEINTE par défaut, seule la valeur exacte "true"
@@ -970,12 +973,14 @@ export const env = createEnv({
     CRM_SYNC_GUIDE_ENABLED: process.env.CRM_SYNC_GUIDE_ENABLED,
     CRM_SYNC_DOSSIER_ENABLED: process.env.CRM_SYNC_DOSSIER_ENABLED,
     CRM_INBOUND_DOSSIER_ENABLED: process.env.CRM_INBOUND_DOSSIER_ENABLED,
+    CRM_INBOUND_RESEAU_ENABLED: process.env.CRM_INBOUND_RESEAU_ENABLED,
     CRM_SYNC_RESEAU_ENABLED: process.env.CRM_SYNC_RESEAU_ENABLED,
     CRM_RESEAU_URL: process.env.CRM_RESEAU_URL,
     CRM_RESEAU_KID: process.env.CRM_RESEAU_KID,
     CRM_RESEAU_SECRET: process.env.CRM_RESEAU_SECRET,
     CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED,
     CRM_RESEAU_DECLARATIONS_DEPUIS: process.env.CRM_RESEAU_DECLARATIONS_DEPUIS,
+    CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,
     CRM_SYNC_EXCLUSIONS_SHA256: process.env.CRM_SYNC_EXCLUSIONS_SHA256,
     CRM_SYNC_URL: process.env.CRM_SYNC_URL,
     SITE_SYNC_HMAC_SECRET: process.env.SITE_SYNC_HMAC_SECRET,

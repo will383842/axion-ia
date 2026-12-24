@@ -67,6 +67,15 @@ export function isCrmInboundDossierEnabled(): boolean {
 }
 
 /**
+ * Retour du CRM pour le réseau d'apporteurs (CRM12) : l'opposition « réseau ». FERMÉ par défaut :
+ * fermé, les routes répondent 503 et rien n'est écrit. La LECTURE des oppositions déjà posées n'en
+ * dépend pas.
+ */
+export function isCrmInboundReseauEnabled(): boolean {
+  return process.env.CRM_INBOUND_RESEAU_ENABLED === "true";
+}
+
+/**
  * Sixième verrou (lot V2-24) : la photo des apporteurs contresignés (`reseau-apporteur.ts`).
  * FERMÉ par défaut. Soumis au drapeau MAÎTRE.
  */
@@ -125,6 +134,23 @@ const SEGMENT_DECLARATION = "reseau-apporteur-declaration";
 export function configReseauDeclaration(): ConfigReseau | null {
   const config = configReseau();
   return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_DECLARATION) };
+}
+
+/**
+ * Huitième verrou : l'envoi des INDICATEURS des apporteurs (`reseau-indicateurs.ts`). FERMÉ par
+ * défaut. Soumis au drapeau MAÎTRE et à celui du réseau apporteurs.
+ */
+export function isCrmSyncReseauIndicateursEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED === "true";
+}
+
+/** Dernier segment du chemin des indicateurs. */
+const SEGMENT_INDICATEURS = "reseau-apporteur-indicateurs";
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauIndicateurs(): ConfigReseau | null {
+  const config = configReseau();
+  return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_INDICATEURS) };
 }
 
 /** Aucun contact antérieur ne part, quelle que soit la date réglée. */

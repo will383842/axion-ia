@@ -3836,6 +3836,10 @@ model Keyword {
   isLocal        Boolean   @default(false) @map("is_local")
   cityIds        String[]  @default([]) @map("city_ids")
   searchVolume   Int?      @map("search_volume")
+  /// SUJ-S1 : page du site visée, priorité (1 = maintenant) et taille visée. Vide = inconnu.
+  urlCible       String?   @map("url_cible") @db.VarChar(255)
+  priorite       Int?      @db.SmallInt
+  cible          String?   @db.VarChar(60)
   difficulty     Int?
   clusterId      String?   @map("cluster_id") @db.VarChar(60)
   usageCount     Int       @default(0) @map("usage_count")

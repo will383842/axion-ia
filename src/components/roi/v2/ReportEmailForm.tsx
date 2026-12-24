@@ -347,8 +347,8 @@ function CallbackAsk({ submissionId }: { submissionId: string }) {
           className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sim-accent-text)]"
         />
         <span>
-          C&apos;est noté. Nous vous appelons sous deux jours ouvrés, à l&apos;heure qui vous
-          arrange — vous pourrez la choisir par retour d&apos;e-mail.
+          C&apos;est noté. Nous vous appelons à l&apos;heure qui vous arrange : vous pourrez la
+          choisir par retour d&apos;e-mail.
         </span>
       </p>
     );

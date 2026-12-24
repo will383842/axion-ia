@@ -26,6 +26,7 @@ import {
   startAlertesClientsCronsWorker,
   rattraperRecapSiManque,
 } from "./workers/alertes-clients-crons-worker";
+import { remplirCiblesAuDemarrage } from "@/server/content-gen/keywords-cibles";
 import { startContentGenWorker } from "./workers/content-gen-worker";
 import { startOrchestratorWorker } from "./workers/content-orchestrator-worker";
 import { startQualityImproverWorker } from "./workers/content-quality-improver-worker";
@@ -395,6 +396,9 @@ async function main() {
   // Alertes clients — conteneur arrêté à 7 h 30 : on envoie le récap du jour maintenant (le jobId
   // de l'e-mail interdit tout doublon). En arrière-plan : ne retarde ni ne fait échouer le boot.
   void rattraperRecapSiManque();
+  // SUJ-S1 — colonnes cible des mots-clés : passage borné et rejouable au démarrage, ÉTEINT par
+  // défaut (`SUJETS_CIBLES_ENABLED="true"`). En arrière-plan : un échec ne gêne pas le démarrage.
+  void remplirCiblesAuDemarrage();
   // INT-T02 — même verrou : drapeau fermé, aucune file `partners-sync` n'est créée.
   if (canalPartnersOuvert()) await programmerRelaisPartners();
 
