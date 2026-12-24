@@ -30,6 +30,9 @@ export function imageDePartageDesMetadonnees(meta: Metadata): ImageDePartage | n
   };
 }
 
+// Chemin seul : l'adresse peut porter une version (`?v=2`) ; la base sert aux adresses relatives.
+const estJpeg = (url: string) => new URL(url, "https://axion-ia.com").pathname.endsWith(".jpg");
+
 /** Nœud `ImageObject` d'une image de partage (sans `@context` : à placer dans un `@graph`). */
 export function noeudImageDePartage(image: ImageDePartage) {
   return {
@@ -41,7 +44,7 @@ export function noeudImageDePartage(image: ImageDePartage) {
     description: image.alt,
     ...(image.width !== undefined ? { width: image.width, height: image.height } : {}),
     // La carte `/api/og` sort en PNG ou en JPEG selon son poids : format annoncé pour les fichiers seuls.
-    ...(image.url.endsWith(".jpg") ? { encodingFormat: "image/jpeg" } : {}),
+    ...(estJpeg(image.url) ? { encodingFormat: "image/jpeg" } : {}),
     representativeOfPage: true,
     inLanguage: "fr",
   } as const;
