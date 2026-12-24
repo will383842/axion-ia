@@ -12,6 +12,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { slugSeo } from "../adaptateur/axion-server-content-gen-chaine-branchement-slug-seo";
 import { shingles } from "../adaptateur/axion-server-content-gen-quality-plagiarism";
+import { partsCommunes } from "../textes/parts-communes";
 
 export const MOTS_PAR_SUITE = 6;
 export const SEUIL_FORTE = 0.3;
@@ -90,34 +91,6 @@ function etatDe(statut: string, palier: string): Etat {
   if (statut === "archived") return "archive";
   if (statut !== "published") return "brouillon";
   return palier === "tier_1_indexable" ? "publie_indexable" : "publie_noindex";
-}
-
-/** Pour chaque texte : la plus grande part de ses suites de mots présente dans un autre texte. */
-function partsCommunes(
-  ensembles: ReadonlyArray<Set<string>>,
-): Array<{ part: number | null; proche: number | null }> {
-  const index = new Map<string, number[]>();
-  ensembles.forEach((s, i) => {
-    for (const suite of s) {
-      const l = index.get(suite);
-      if (l) l.push(i);
-      else index.set(suite, [i]);
-    }
-  });
-  return ensembles.map((s, i) => {
-    if (s.size === 0) return { part: null, proche: null };
-    const communs = new Uint32Array(ensembles.length);
-    for (const suite of s) for (const j of index.get(suite) ?? []) communs[j]! += 1;
-    let max = 0;
-    let proche: number | null = null;
-    for (let j = 0; j < ensembles.length; j += 1) {
-      if (j !== i && communs[j]! > max) {
-        max = communs[j]!;
-        proche = j;
-      }
-    }
-    return { part: max / s.size, proche };
-  });
 }
 
 export function releverArticlesVille(

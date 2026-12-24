@@ -6,9 +6,12 @@
  * Contient des requêtes de recherche : ne jamais l'écrire dans le dépôt public.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { CIBLES_HORS_PAGE } from "../actions/registre";
 import { filtrerDonneesPersonnelles } from "../donnees/personnel";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { buildStub } from "../interrupteur";
+import { candidatsCorrecteur, correcteurActif, planifierPr } from "../correcteur/garde";
+import { lireEcartPlan } from "../inventaire/ecart-plan";
 import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import {
@@ -82,6 +85,8 @@ export interface Dossier {
   modifications: unknown;
   /** P-autonomie-9 : verdict par recette × type de page (codes et nombres, aucun chemin). */
   recettes: unknown;
+  /** O5-r : PR de correction permises (`planifierPr`). Vide tant que l'interrupteur est éteint. */
+  correcteur: unknown;
   /** Lot 29 : relevés planifiés (sitemaps, tendances d'exclusion). */
   sitemaps: unknown;
   /** Lot 29 : résultats enrichis par type d'élément (dernière inspection de chaque page). */
@@ -185,6 +190,7 @@ export async function construireDossier(
     opportunites: "indisponible",
     modifications: "indisponible",
     recettes: "indisponible",
+    correcteur: "indisponible",
     sitemaps: "indisponible",
     ameliorations: "indisponible",
     sondes: "indisponible",
@@ -311,6 +317,8 @@ export async function construireDossier(
     lire(async () => {
       const l = await prisma.seoModification.groupBy({
         by: ["champ", "etat"],
+        // Pour une PR, `champ` est un gabarit : compté ici, il se lirait comme un champ de page.
+        where: { cibleType: { notIn: [...CIBLES_HORS_PAGE] } },
         _count: { _all: true },
       });
       return l.map((x) => ({ champ: x.champ, etat: x.etat, nombre: x._count._all }));
@@ -499,6 +507,15 @@ export async function construireDossier(
     }),
   ]);
 
+  // Sans verdicts ou sans relevé d'écart au plan : « indisponible », jamais « rien à corriger ».
+  const correcteur = await lire(async () => {
+    if (!correcteurActif()) return planifierPr([]);
+    if (recettes === "indisponible") throw new Error("verdicts illisibles");
+    const ecart = await lireEcartPlan(prisma);
+    if (!ecart) throw new Error("écart au plan jamais relevé");
+    return planifierPr(candidatsCorrecteur(ecart.horsPlan.chemins, recettes));
+  });
+
   const d: Dossier = {
     ...base,
     collecte,
@@ -508,6 +525,7 @@ export async function construireDossier(
     opportunites,
     modifications,
     recettes,
+    correcteur,
     sitemaps,
     ameliorations,
     sondes,
@@ -533,6 +551,7 @@ export async function construireDossier(
         "opportunites",
         "modifications",
         "recettes",
+        "correcteur",
         "sitemaps",
         "ameliorations",
         "sondes",

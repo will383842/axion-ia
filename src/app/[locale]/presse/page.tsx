@@ -310,7 +310,7 @@ export default async function PressePage({ params, searchParams }: Props) {
   const faqJsonLd = buildFaqSpeakableJsonLd({ items: faqItems });
 
   // Person (porte-parole) — expose le fondateur comme source interviewable pour
-  // Google / AI Overviews sur « interview fondateur start-up IA », « porte-parole
+  // Google / AI Overviews sur « interview fondateur entreprise IA », « porte-parole
   // Axion-IA.com ». Rattaché à l'Organization via worksFor @id.
   // Audit GEO 2026-11-11 : même entité que le reste du site — `@id` canonique
   // (`FOUNDER_PERSON_ID`, …/fr/equipe/williams#person) et nom complet, au lieu d'un
@@ -336,7 +336,7 @@ export default async function PressePage({ params, searchParams }: Props) {
 
   // ImageObject @graph — Sprint AEO Phase 4 2026-05-28 (Will). Photo
   // équipe + portrait fondateur pour exposition Google Images + AI Overviews
-  // sur requêtes « presse Axion-IA.com », « interview fondateur start-up IA »,
+  // sur requêtes « presse Axion-IA.com », « interview fondateur entreprise IA »,
   // « press kit IA opérationnelle France ».
   const pressImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/presse" });
 
@@ -768,8 +768,8 @@ export default async function PressePage({ params, searchParams }: Props) {
                   previewUrl:
                     "/images/axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe.webp",
                   previewAlt: isFr
-                    ? "Illustration Axion-IA.com — start-up française d'IA appliquée à l'entreprise"
-                    : "Axion-IA.com illustration — French applied AI start-up",
+                    ? "Illustration Axion-IA.com — entreprise française d'IA appliquée à l'entreprise"
+                    : "Axion-IA.com illustration — French applied AI company",
                 },
                 {
                   id: "cas-concrets",

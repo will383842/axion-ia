@@ -333,11 +333,13 @@ export function FinImp({
         ) : null}
       </BandeauNuit>
       <p className="imp-maj">
-        {MENTION_REDACTION} Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>
-        {" · "}
-        <Link href="/fr/equipe/williams" prefetch={false}>
-          Qui est derrière
-        </Link>
+        {MENTION_REDACTION} Mis à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>{" "}
+        <span className="imp-maj-qui">
+          {"· "}
+          <Link href="/fr/equipe/williams" prefetch={false}>
+            Qui est derrière
+          </Link>
+        </span>
       </p>
     </>
   );

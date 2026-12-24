@@ -50,7 +50,7 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-const TITRE_FR = "Qui est Axion-IA.com ? Start-up française de l’IA";
+const TITRE_FR = "Qui est Axion-IA.com ? Entreprise française de l’IA";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -63,11 +63,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: "/a-propos",
-    title: locale === "fr" ? TITRE_FR : "About · French AI start-up · Axion-IA.com",
+    title: locale === "fr" ? TITRE_FR : "About · French AI company · Axion-IA.com",
     description:
       locale === "fr"
-        ? `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses équipes aident les entreprises à passer à l’IA avec un plan clair, partout en France.`
-        : "Axion-IA.com is a French start-up for AI in business. Mission, team, values, timeline.",
+        ? `Axion-IA.com est une entreprise française fondée par ${FOUNDER.fullName}. Ses équipes aident les dirigeants à passer à l’IA avec un plan clair, partout en France.`
+        : "Axion-IA.com is a French company for AI in business. Mission, team, values, timeline.",
     alternates: { fr: "/a-propos", en: "/about" },
   });
   // Titre ABSOLU en FR : « Axion IA » (sans tiret) ne déclenche pas la détection de marque de
@@ -124,11 +124,11 @@ export default async function About({ params }: Props) {
     locale: loc,
     path: "/a-propos",
     name: isFr
-      ? "Axion-IA.com, start-up française de l’IA en entreprise"
-      : "Axion-IA.com, a French start-up for AI in business",
+      ? "Axion-IA.com, entreprise française de l’IA"
+      : "Axion-IA.com, a French company for AI in business",
     description: isFr
-      ? "Axion-IA.com est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des entreprises, associations et collectivités : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
-      : "Axion-IA.com is a French start-up for AI in business, serving the whole of France — including Paris and the Île-de-France region — for businesses, non-profits and public bodies: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
+      ? "Axion-IA.com est une entreprise française de l’IA. Ses collaborateurs interviennent partout en France auprès des entreprises, associations et collectivités : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
+      : "Axion-IA.com is a French company for AI in business, serving the whole of France — including Paris and the Île-de-France region — for businesses, non-profits and public bodies: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
     areaServed: { type: "AdministrativeArea", name: "France" },
     address: { country: "FR" },
   });
@@ -147,8 +147,8 @@ export default async function About({ params }: Props) {
     inLanguage: loc,
     name: isFr ? "À propos d'Axion-IA.com" : "About Axion-IA.com",
     description: isFr
-      ? `Axion-IA.com, start-up française de l’IA en entreprise, fondée par ${FOUNDER.fullName} : mission, collaborateurs, méthode et engagements.`
-      : "Axion-IA.com, a French start-up for AI in business, serving the whole of France including Paris and Île-de-France: mission, team, E-E-A-T values and method.",
+      ? `Axion-IA.com, entreprise française de l’IA, fondée par ${FOUNDER.fullName} : mission, collaborateurs, méthode et engagements.`
+      : "Axion-IA.com, a French company for AI in business, serving the whole of France including Paris and Île-de-France: mission, team, E-E-A-T values and method.",
     dateModified: dateRoute("/a-propos"),
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
     mainEntity: { "@id": `${SITE_URL}/#organization` },
@@ -249,13 +249,13 @@ export default async function About({ params }: Props) {
           id: "definition",
           question: "What is Axion-IA.com?",
           answer:
-            "Axion-IA.com is a French start-up for AI in business. It supports businesses, non-profits and public bodies on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
+            "Axion-IA.com is a French company for AI in business. It supports businesses, non-profits and public bodies on AI audits, training, production AI implementation, 1-to-1 coaching and AI-augmented websites, with a focus on concrete, measurable results.",
         },
         {
           id: "siege",
           question: "Where does Axion-IA.com operate?",
           answer:
-            "Axion-IA.com is a French start-up for AI in business, serving the whole of France, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
+            "Axion-IA.com is a French company for AI in business, serving the whole of France, in French or English — including Paris and the Île-de-France region — for businesses, non-profits and public bodies. The registered address is given in the legal notice.",
         },
         {
           id: "couverture-paris",
@@ -340,17 +340,17 @@ export default async function About({ params }: Props) {
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {marqueInsecable(isFr ? "Axion-IA.com, start-up française " : "Operational AI ")}
+                {marqueInsecable(isFr ? "Axion-IA.com, entreprise française " : "Operational AI ")}
                 <span
                   className="text-terracotta italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "de l’IA en entreprise" : "consultancy"}
+                  {isFr ? "de l’IA" : "consultancy"}
                 </span>
               </h1>
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA avec un vrai plan. Le point de départ est souvent la Journée IA : ils viennent dans vos locaux, regardent comment vous travaillez, puis chiffrent vos gains dans un rapport. Partout en France.`
+                  ? `Axion-IA.com est une entreprise française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les dirigeants à passer à l’IA avec un vrai plan. Le point de départ est souvent la Journée IA : ils viennent dans vos locaux, regardent comment vous travaillez, puis chiffrent vos gains dans un rapport. Partout en France.`
                   : "AI that reaches production and delivers measurable ROI — not one more demo. We identify your use cases, prove them on your real data, then deploy them inside your processes. EU hosting, documented method, actionable deliverables."}
               </p>
               {/* Pills réassurance */}

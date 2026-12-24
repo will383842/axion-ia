@@ -21,7 +21,7 @@ import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
 import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
-import { ecartPlanActif, majEcartPlan, type PrismaEcartPlan } from "./ecart-plan";
+import { ecartPlanActif, lireHub, majEcartPlan, type PrismaEcartPlan } from "./ecart-plan";
 import { classerAdresse, type ContexteFamilles } from "./familles";
 import { lireDepartementsSansContenu } from "../adaptateur/axion-lib-equipe-departements-sans-contenu";
 import { majRegistreDisparues, type IssueRegistre } from "./registre-disparues";
@@ -286,6 +286,8 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
             routesVivantes,
             jour: jour.toISOString().slice(0, 10),
             env,
+            base,
+            lire: (url) => lireHub(f, url),
           },
         );
       } catch (e) {

@@ -75,7 +75,6 @@ const DETTE: Readonly<Record<string, number>> = {
   // 2026-09-19 — `recrutement/partenaire-landings.ts` (203) SORT de la dette :
   // ses deux descriptions ont été réécrites (vocabulaire apporteur) et tiennent
   // désormais en 156 caractères. Le cliquet s'est serré, il ne se rouvre pas.
-  "src/content/keywords/i-geo.ts": 229,
   "src/content/regions.ts": 211,
   "src/content/keywords/g4-aeo.ts": 207,
   "src/content/automatisations.ts": 184,

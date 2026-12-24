@@ -13,7 +13,7 @@ export const RUBAN_OFFRES = [
 export const RUBAN_LIEUX = [
   "Partout en France",
   "Données dans l’UE",
-  "Start-up française",
+  "Entreprise française",
   "TPE, PME, associations",
   "Tous métiers",
 ] as const;
@@ -31,7 +31,7 @@ export const REPERES_WILLIAMS = [
 
 /** Pastilles au-dessus des cartes de repères. */
 export const PASTILLES_WILLIAMS = [
-  { libelle: "Start-up française", icone: "entreprise" },
+  { libelle: "Entreprise française", icone: "entreprise" },
   { libelle: "Fondée par Williams Jullin", icone: "fonction" },
   { libelle: "Avis clients relus avant publication", icone: "donnees" },
 ] as const;

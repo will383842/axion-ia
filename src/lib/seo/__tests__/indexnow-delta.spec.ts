@@ -53,6 +53,26 @@ describe("choisirUrlsAEnvoyer", () => {
     expect(choisirUrlsAEnvoyer([v2], etat2, NOW).aEnvoyer).toHaveLength(0);
   });
 
+  it("dates réelles (K8) : sur tout un plan, seule la page dont la date a changé repart", () => {
+    const plan = Array.from({ length: 40 }, (_, i) => u(i, 48 + i));
+    const etat = appliquerEnvoi(
+      etatVide(),
+      plan,
+      choisirUrlsAEnvoyer(plan, etatVide(), NOW),
+      "yandex",
+      NOW,
+    );
+    const demain = new Date(NOW.getTime() + 24 * 3600_000);
+    const change = { loc: plan[7]!.loc, lastmod: iso(1) };
+    const c = choisirUrlsAEnvoyer(
+      plan.map((p) => (p.loc === change.loc ? change : p)),
+      etat,
+      demain,
+    );
+    expect(c.aEnvoyer).toEqual([change]);
+    expect(c.dejaSignalees).toBe(39);
+  });
+
   it("lastmod dans le futur : jamais un signal", () => {
     const futur = {
       loc: "https://axion-ia.com/fr/f",

@@ -248,6 +248,8 @@ export async function proposerModifications(
           etat: "proposee",
           origine: `opportunite:${o.id}`.slice(0, 40),
           raison: o.raison.slice(0, 500),
+          recette: o.action.slice(0, 60),
+          indicateur: "clics",
           coutUsd: produit.coutUsd,
         },
       });

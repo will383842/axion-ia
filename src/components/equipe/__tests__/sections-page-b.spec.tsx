@@ -129,7 +129,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     const r = rendre(
       membre(CAMILLE_V2, {
         pourquoi_axion:
-          "On commence par mesurer. Le travail est fait, pas seulement expliqué. Une start-up française qui parle simplement.",
+          "On commence par mesurer. Le travail est fait, pas seulement expliqué. Une entreprise française qui parle simplement.",
       }),
     );
     const cartes = Array.from(r.c.querySelectorAll("#pourquoi-axion li.rs"));
@@ -137,7 +137,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
     expect(cartes.map((c) => c.textContent)).toEqual([
       "On commence par mesurer.",
       "Le travail est fait, pas seulement expliqué.",
-      "Une start-up française qui parle simplement.",
+      "Une entreprise française qui parle simplement.",
     ]);
   });
 
