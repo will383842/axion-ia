@@ -15,7 +15,7 @@ vi.mock("@/components/careers/EmbedAutoResize", () => ({ EmbedAutoResize: () => 
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 
-import Page from "../page";
+import Page, { metadata } from "../page";
 
 async function h1(nouvelle: boolean, city?: string): Promise<string[]> {
   m.nouvelle = nouvelle;
@@ -35,6 +35,13 @@ describe("widget d'offres : titre de page", () => {
   ])("%s", async (_nom, nouvelle) => {
     expect(await h1(nouvelle)).toEqual(["Offres d’emploi Axion-IA.com"]);
     expect(await h1(nouvelle, "Lyon")).toEqual(["Offres d’emploi Axion-IA.com à Lyon"]);
+  });
+});
+
+describe("widget d'offres : métadonnées", () => {
+  it("titre d'onglet propre, page toujours en noindex", () => {
+    expect(metadata.title).toEqual({ absolute: "Offres d'emploi · Axion-IA.com" });
+    expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 });
 
