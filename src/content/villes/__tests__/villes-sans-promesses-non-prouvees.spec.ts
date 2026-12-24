@@ -87,6 +87,14 @@ const INTERDITES: ReadonlyArray<readonly [string, RegExp]> = [
     /(?<![\p{L}\p{N}\-/{_])(?:apres|sante|qualite|activites|commercants|liberales|proximite|adaptees|agglomeration|gerants)(?![\p{L}\p{N}\-/}_])/u,
   ],
   ["formules bannies", /aucun gain garanti|qualiopi/iu],
+  [
+    "ROI annoncé dès la première étape",
+    /\bROI (?:est )?(?:chiffré|mesurable) dès|avec ROI chiffré dès/iu,
+  ],
+  [
+    "accents oubliés (suite)",
+    /(?<![\p{L}\p{N}\-/{_])(?:cerealiere|immobilieres|evenementiels?|reputee|referents|heberge|situee)(?![\p{L}\p{N}\-/}_])|(?:accompagnement|diagnostic) (?:personnalise|adapte)(?![\p{L}])|économique (?:domine|marque) par|économique compose de|[Dd]ynamisme porte par|(?<![\p{L}])(?:la|une|ancienne|Ancienne) cite(?![\p{L}])|(?:adapté|adaptée|adaptés|adaptées|lié|liée|liés|liées|services|intégrée) a (?:l['’]|la |une )|(?<![\p{L}])a l['’](?:est|ouest) |Ville a forte|grâce a |(?:[Ss]ituée?|[Ii]nscrite?) a (?:l['’]|la )|(?:formats|formations) adaptée?s [^.]{0,120}, a (?:la |l['’])/u,
+  ],
 ];
 
 describe("villes : aucune promesse non prouvée dans les textes français servis", () => {
