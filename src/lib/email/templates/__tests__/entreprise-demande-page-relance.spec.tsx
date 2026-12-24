@@ -50,7 +50,7 @@ describe(NOM, () => {
   it("J+7 : objet, mot « dernier », lien -2", async () => {
     const r = await rendre("j7");
     const t = plat(r.text);
-    expect(r.subject).toBe("Souhaitez-vous que nous clôturions votre demande ?");
+    expect(r.subject).toBe("Votre demande à Axion-IA.com est-elle toujours d'actualité ?");
     expect(t).toContain(
       "vous avez écrit à Axion-IA.com le 3 décembre 2026. Sans nouvelles de votre part, nous ne vous relancerons plus. Ce message est le dernier à ce sujet.",
     );

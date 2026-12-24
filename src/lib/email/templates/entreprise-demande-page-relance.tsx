@@ -41,8 +41,8 @@ export const COPY_RELANCE_PAGE = {
     depuis: "email-relance-page-1",
   },
   j7: {
-    subject: "Souhaitez-vous que nous clôturions votre demande ?",
-    title: "Faut-il clôturer votre demande ?",
+    subject: "Votre demande à Axion-IA.com est-elle toujours d'actualité ?",
+    title: "Votre demande est-elle toujours d'actualité ?",
     preview: "Ce message est le dernier à ce sujet.",
     texte: (quand: string) =>
       `Vous avez écrit à Axion-IA.com${quand ? ` le ${quand}` : ""}. Sans nouvelles de votre part, nous ne vous relancerons plus. Ce message est le dernier à ce sujet.`,
