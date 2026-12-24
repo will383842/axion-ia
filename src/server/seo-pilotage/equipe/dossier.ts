@@ -38,6 +38,7 @@ import { CLE_CONFIG_SONDES } from "../sondes/tache";
 import { lireRum } from "../sources-site/rum";
 import { CLE_EXPLORATION } from "../exploration/tache";
 import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
+import { CLE_IA_GENERATIVE_API } from "../ingestion/ia-generative-api";
 import { lireObjectifs } from "../lecture-unique/objectifs";
 import { lireVerdictsParRecette } from "../actions/verdict-recette";
 import { CLES_IA } from "../ia-generative/stockage";
@@ -360,7 +361,7 @@ export async function construireDossier(
     lire(() => lireConfig(prisma, CLE_EXPLORATION).then(assainir)),
     lire(() => lireConfig(prisma, CLE_CONFIG_HOTE).then(assainir)),
     (async () => {
-      const [panel, robotsIa, citabilite, bing] = await Promise.all([
+      const [panel, robotsIa, citabilite, bing, iaGenerativeGoogle] = await Promise.all([
         lire(async () => {
           const l = await prisma.geoPanelReponse.findMany({
             where: { date: dates },
@@ -457,11 +458,13 @@ export async function construireDossier(
             principales: l.slice(0, NB_BING_MAX),
           };
         }),
+        // P-gsc-2 : relevé « IA générative » (déjà compris dans les totaux Search Console).
+        lire(() => lireConfig(prisma, CLE_IA_GENERATIVE_API).then(assainir)),
       ]);
       const bingIa = dossierBingIaActif()
         ? { bingAiPerformance: await lire(() => lireBingIa(prisma, maintenant)) }
         : {};
-      return { panel, robotsIa, citabilite, bing, ...bingIa };
+      return { panel, robotsIa, citabilite, bing, ...bingIa, iaGenerativeGoogle };
     })(),
     lire(() => lireFiche(redis)),
     lire(async () => {

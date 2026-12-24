@@ -9,9 +9,11 @@
  */
 import { prisma } from "@/lib/prisma";
 import { depsParDefaut, type DepsAlerteBudget } from "@/server/content-gen/alertes-budget";
+import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
 import { chercherDoublonSujet } from "@/server/content-gen/plan-365/controle-doublon-io";
 import { jourParis } from "@/server/content-gen/plan-365/jour";
-import { motClePourPorte } from "@/server/content-gen/porte-qualite/preparer-sortie";
+import { notify } from "@/server/notifications";
+import { normaliserSujet } from "./garde-doublon-sujet";
 
 /**
  * Le rejeu change ce qui est publié : actif seulement si `CONTENU_REJEU_DOUBLON_V1` vaut exactement
@@ -24,29 +26,28 @@ export function rejeuDoublonActif(
   return env["CONTENU_REJEU_DOUBLON_V1"] === "true";
 }
 
-/** Mêmes règles que le contrôle de publication du worker. Lève si le contrôle ne peut pas répondre. */
+/**
+ * Contrôle par les TITRES seuls (aucun mot-clé) ; un rafraîchissement n'est pas comparé à l'article
+ * qu'il remplace. Lève si le contrôle ne peut pas répondre, y compris quand le titre est vide.
+ */
 export async function rejouerDoublonSujet(entree: {
   readonly jobId: string;
   readonly titre: string;
-  readonly sortie: unknown;
 }): Promise<{ readonly detail: string } | null> {
+  if (normaliserSujet(entree.titre) === "") throw new Error("titre vide");
   const job = await prisma.contentGenJob.findUnique({
     where: { id: entree.jobId },
-    select: { createdAt: true },
+    select: { createdAt: true, inputPayload: true },
   });
   if (!job) throw new Error("job introuvable");
-  const sortie =
-    typeof entree.sortie === "object" && entree.sortie !== null
-      ? (entree.sortie as Record<string, unknown>)
-      : {};
-  const motCle = motClePourPorte(sortie, null);
+  const refresh = refreshArticleIdDe(job.inputPayload);
   const doublon = await chercherDoublonSujet({
     titre: entree.titre,
-    ...(motCle ? { motCle } : {}),
     jobId: entree.jobId,
     jobCreeLe: job.createdAt,
     horsBlog: "signaler",
     surPanne: "lever",
+    ...(refresh ? { exclureArticleId: refresh } : {}),
   });
   return doublon ? { detail: doublon.detail } : null;
 }
@@ -62,7 +63,7 @@ export function texteAlerteDoublonEnPanne(): string {
 export function texteAlerteComparaisonSensEnPanne(): string {
   return (
     "*Comparaison par le sens en panne*\n" +
-    "Les articles sont contrôlés par leurs titres et mots-clés seulement : il faut réparer la comparaison par le sens."
+    "Les articles sont contrôlés par leurs titres seulement : il faut réparer la comparaison par le sens."
   );
 }
 
@@ -71,14 +72,33 @@ type DepsAlerte = Pick<
   "maintenant" | "poserMarqueur" | "libererMarqueur" | "envoyer"
 >;
 
+/**
+ * `sendTelegram` répond « parti » même quand le plafond horaire a bloqué l'envoi : on passe donc par
+ * `notify` avec `force`, et un envoi plafonné compte comme raté.
+ */
+async function envoyerAlerte(texte: string): Promise<boolean> {
+  const r = await notify({
+    category: "MONITORING_ALERT",
+    severity: "warn",
+    payload: { kind: "MONITORING", details: { legacyBody: texte } },
+    sync: true,
+    force: true,
+  });
+  return r.ok && r.rateLimited !== true;
+}
+
 /** Au plus un envoi par jour de Paris et par sujet ; marqueur libéré si l'envoi rate. Ne lève jamais. */
 async function alerterUneFoisParJour(sujet: string, texte: string, deps?: DepsAlerte) {
   try {
-    const d = deps ?? depsParDefaut();
+    const d = deps ?? { ...depsParDefaut(), envoyer: envoyerAlerte };
     const cle = `alerte-${sujet}:${jourParis(d.maintenant())}`;
     if (!(await d.poserMarqueur(cle, 2 * 86_400))) return;
     const parti = await d.envoyer(texte).catch(() => false);
-    if (!parti) await d.libererMarqueur(cle);
+    if (!parti) {
+      // Le texte reste au moins dans le journal.
+      console.warn(JSON.stringify({ event: "porte_qualite.alerte_non_envoyee", sujet, texte }));
+      await d.libererMarqueur(cle);
+    }
   } catch (err) {
     console.warn(
       `[porte-qualite] alerte « ${sujet} » non envoyée:`,

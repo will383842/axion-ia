@@ -18,9 +18,16 @@ export interface TypeGoogle {
   readonly note: string;
   /** Propriétés requises (au moins une valeur non vide). Un tableau interne = « l'une ou l'autre ». */
   readonly requis: ReadonlyArray<string | ReadonlyArray<string>>;
+  /** Inéligibilité voulue : le champ manquant ferme le résultat enrichi, ce n'est pas une erreur. */
+  readonly ineligibleVoulu?: boolean;
+  /** Longueur admise d'un champ texte, en caractères. */
+  readonly longueurs?: Readonly<Record<string, readonly [number, number]>>;
 }
 
 const DOC = "https://developers.google.com/search/docs/appearance/structured-data";
+
+// Sources des quatre types ci-dessous : documentation Google lue le 14/12/2026, recoupée le
+// 23/12/2026 par des extraits de recherche (pages non accessibles directement ce jour-là).
 
 export const TYPES_GOOGLE: Readonly<Record<string, TypeGoogle>> = {
   FAQPage: {
@@ -184,6 +191,44 @@ export const TYPES_GOOGLE: Readonly<Record<string, TypeGoogle>> = {
     urlDoc: `${DOC}/carousel`,
     note: "Carrousel réservé à certains types de contenus.",
     requis: [],
+  },
+  SpeakableSpecification: {
+    type: "SpeakableSpecification",
+    afficheParGoogle: false,
+    statut: "restreint",
+    date: null,
+    urlDoc: `${DOC}/speakable`,
+    note: "Bêta limitée aux États-Unis, en anglais, sur Google Home : sans effet pour un site français.",
+    requis: [["cssSelector", "xpath"]],
+  },
+  SoftwareApplication: {
+    type: "SoftwareApplication",
+    afficheParGoogle: true,
+    statut: "affiche",
+    date: null,
+    urlDoc: `${DOC}/software-app`,
+    note: "Résultat enrichi : name, offers.price et une note ou un avis. Nos pages décrivent des outils tiers, sans prix ni note : inéligibles, volontairement.",
+    requis: ["name", "offers", ["aggregateRating", "review"]],
+    ineligibleVoulu: true,
+  },
+  Dataset: {
+    type: "Dataset",
+    afficheParGoogle: false,
+    statut: "non_affiche",
+    date: null,
+    urlDoc: `${DOC}/dataset`,
+    note: "Lu par Dataset Search, pas affiché dans la recherche web. Description de 50 à 5 000 caractères.",
+    requis: ["name", "description"],
+    longueurs: { description: [50, 5000] },
+  },
+  Review: {
+    type: "Review",
+    afficheParGoogle: true,
+    statut: "affiche",
+    date: null,
+    urlDoc: `${DOC}/review-snippet`,
+    note: "Pas d'étoiles pour les avis qu'une organisation recueille sur elle-même. Nom d'auteur de moins de 100 caractères.",
+    requis: ["author", "itemReviewed", ["reviewRating", "datePublished"]],
   },
 };
 

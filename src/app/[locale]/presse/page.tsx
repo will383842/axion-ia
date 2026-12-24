@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Download, Mail } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
-import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl, NOM_ENTITE_JSONLD } from "@/lib/brand";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
@@ -287,7 +287,7 @@ export default async function PressePage({ params, searchParams }: Props) {
               inLanguage: loc,
               author: {
                 "@type": "Organization",
-                name: "Axion-IA",
+                name: NOM_ENTITE_JSONLD,
                 "@id": `${SITE_URL}/#organization`,
               },
               // publisher.logo (ImageObject) requis par les guidelines Google
@@ -296,7 +296,7 @@ export default async function PressePage({ params, searchParams }: Props) {
               publisher: {
                 "@type": "Organization",
                 "@id": `${SITE_URL}/#organization`,
-                name: BRAND.name,
+                name: NOM_ENTITE_JSONLD,
                 legalName: BRAND.legalName,
                 url: SITE_URL,
                 logo: { "@type": "ImageObject", url: `${SITE_URL}/opengraph-image` },
@@ -330,7 +330,7 @@ export default async function PressePage({ params, searchParams }: Props) {
     worksFor: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
     },
   };
 

@@ -5,7 +5,15 @@ import { env } from "@/env";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
-import { FOUNDER, FOUNDER_PERSON_ID, founderUrl, BRAND, CONTACT_PUBLIC } from "@/lib/brand";
+import {
+  FOUNDER,
+  FOUNDER_PERSON_ID,
+  founderUrl,
+  BRAND,
+  CONTACT_PUBLIC,
+  NOM_ENTITE_JSONLD,
+  NOMS_ALTERNATIFS_JSONLD,
+} from "@/lib/brand";
 import {
   DESCRIPTION_ENTITE_EN,
   DESCRIPTION_ENTITE_FR,
@@ -1323,9 +1331,9 @@ export function buildOrganizationJsonLd({
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#organization`,
     "@type": "Organization",
-    name: `${BRAND.name}.com`,
+    name: NOM_ENTITE_JSONLD,
     legalName: BRAND.legalName,
-    alternateName: [...BRAND.alternateName],
+    alternateName: [...NOMS_ALTERNATIFS_JSONLD],
     url: SITE_URL,
     // Logo carré dédié (Knowledge Panel Google) — cf. `BRAND_LOGO`. Émis en
     // ImageObject `#logo` partagé (audit Knowledge Panel 2026-07-06).
@@ -1457,10 +1465,10 @@ export function buildWebsiteJsonLd({ locale }: WebsiteJsonLdInput) {
     "@context": "https://schema.org",
     "@id": `${SITE_URL}/#website`,
     "@type": "WebSite",
-    name: BRAND.name,
+    name: NOM_ENTITE_JSONLD,
     // Nom de site Google : « Axion IA », « AxionIA » et le domaine sont reliés au même site
     // (Search Console 28/11/2026 : « axion-ia.com » en position 32,7).
-    alternateName: [...BRAND.alternateName],
+    alternateName: [...NOMS_ALTERNATIFS_JSONLD],
     url: `${SITE_URL}/${locale}`,
     inLanguage: locale,
     description: isFr ? DESCRIPTION_SITE_FR : DESCRIPTION_SITE_EN,
