@@ -612,13 +612,12 @@
 .p27 .hx-vis picture{display:block;position:relative}
 .p27 .hx-vis img{display:block;width:100%;height:auto;aspect-ratio:390/400;border-radius:26px;border:5px solid var(--color-mocha-fg);box-shadow:var(--ombre-2);background:var(--color-sand)}
 .p27 .hx-aplat{position:absolute;inset:7% -6% -6% 10%;border-radius:34px;background:var(--color-terracotta);transform:rotate(-4deg)}
-/* l'étiquette de prix, collée sur le visuel : c'est le lien secondaire */
+/* l'étiquette « offre phare », collée sur le visuel : c'est le lien secondaire */
 .p27 .hx-prix{position:absolute;left:-10px;bottom:-30px;z-index:2;display:grid;grid-template-columns:auto auto;column-gap:14px;align-items:center;padding:10px 12px 10px 16px;border-radius:20px;border:4px solid var(--color-mocha-fg);background:var(--color-pep-safran);color:var(--color-ink);text-decoration:none;box-shadow:var(--ombre-2);rotate:-3deg;transition:rotate .2s var(--ease),translate .2s var(--ease)}
 .p27 .hx-prix:hover{rotate:0deg;translate:0 -3px}
 .p27 .hx-prix-s{grid-column:1;font:700 1rem/1.15 var(--font-sans)}
 .p27 .hx-prix b{grid-column:1;font:800 1.0625rem/1.15 var(--font-sans);letter-spacing:-.015em}
-.p27 .hx-prix-n{grid-column:1;font:800 1.625rem/1.05 var(--font-sans);letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:lining-nums}
-.p27 .hx-prix svg{grid-column:2;grid-row:1/4;width:40px;height:40px;padding:10px;border-radius:50%;background:var(--color-ink);color:var(--color-pep-safran)}
+.p27 .hx-prix svg{grid-column:2;grid-row:1/3;width:40px;height:40px;padding:10px;border-radius:50%;background:var(--color-ink);color:var(--color-pep-safran)}
 .p27 .hx .hx-prix:focus-visible{outline-color:var(--color-ink)}
 .p27 .hx-act{order:3;display:flex;flex-direction:column;align-items:center;gap:var(--s-3);width:100%}
 .p27 .hx-act .btn-p{width:100%;justify-content:center}
@@ -661,7 +660,6 @@
 .p27 .hx-vis{width:auto;justify-self:stretch;margin-bottom:34px}
 .p27 .hx-vis img{aspect-ratio:960/640;border-radius:30px}
 .p27 .hx-prix{left:-34px;bottom:-34px;padding:14px 16px 14px 22px}
-.p27 .hx-prix-n{font-size:2.125rem}
 .p27 .hx-prix svg{width:46px;height:46px;padding:12px}
 .p27 .hx-gains{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:clamp(40px,4.4vw,72px)}
 .p27 .hg{padding:16px 18px}
@@ -678,8 +676,7 @@
 .p27 .bento .pc.ved{grid-column:1/-1}
 .p27 .bento .pc.ved .pc-b{padding:16px 18px 18px}
 .p27 .bento .pc.ved .pc-t{font-size:clamp(1.5rem,1.2rem + 1.6vw,2.25rem);letter-spacing:-.03em}
-.p27 .bento .pc.ved .pc-b p{padding-right:0;font-weight:600}
-.p27 .bento .pc.ved .pc-b .pc-prix{margin-top:6px;font:800 clamp(2.25rem,1.6rem + 3vw,3.75rem)/1 var(--font-sans)!important;letter-spacing:-.045em;color:var(--color-hm-peche-claire);white-space:nowrap;font-variant-numeric:lining-nums}
+.p27 .bento .pc.ved .pc-b p{padding-right:56px;font-weight:600}
 .p27 .bento .pc.ved .pc-va{display:grid;top:auto;bottom:16px;right:16px;width:44px;height:44px}
 .p27 .bento .pc.ved .pc-va svg{width:22px;height:22px}
 .p27 .bento .pc-tag{left:12px;top:12px}

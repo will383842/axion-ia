@@ -172,6 +172,14 @@ export function configReseauDementi(): ConfigReseau | null {
   return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_DEMENTI) };
 }
 
+/**
+ * Dixième verrou : la liste « ne pas démarcher » (`reseau-abstention.ts`). FERMÉ par défaut.
+ * Soumis au drapeau MAÎTRE et à celui du réseau apporteurs.
+ */
+export function isCrmSyncReseauAbstentionEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && process.env.CRM_SYNC_RESEAU_ABSTENTION_ENABLED === "true";
+}
+
 /** Aucun contact antérieur ne part, quelle que soit la date réglée. */
 export const PLANCHER_DECLARATIONS = new Date("2026-12-23T00:00:00+01:00");
 

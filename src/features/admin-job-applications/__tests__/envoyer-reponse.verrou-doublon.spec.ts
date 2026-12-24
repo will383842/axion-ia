@@ -175,7 +175,7 @@ describe("ecrireEtEnfilerReponse — garde contre le doublon", () => {
     expect(r.ecrit).toBe(true);
   });
 
-  it("sans l'option (envoi groupé, réponse automatique), ni verrou ni recherche", async () => {
+  it("sans l'option (réponse automatique), ni verrou ni recherche", async () => {
     await ecrireEtEnfilerReponse(candidature, acteur, contenu);
     expect(ordre).not.toContain("verrou");
     expect(ordre).not.toContain("recherche");
