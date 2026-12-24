@@ -190,26 +190,36 @@ export function trancheDuJour(semaine: ReadonlyArray<string>, jour: Date): strin
   return [...accueil, ...reste.slice(n * pas, (n + 1) * pas)];
 }
 
-/** Relevé précédent ; illisible ou absent : `null` (le passage est alors complet). */
-async function releve(prisma: DepsSondes["prisma"]): Promise<Record<string, unknown> | null> {
-  try {
-    const ligne = await prisma.contentGenConfig.findUnique({
-      where: { key: CLE_CONFIG_SONDES },
-      select: { value: true },
-    });
-    const v = ligne?.value;
-    return typeof v === "object" && v !== null && !Array.isArray(v) ? v : null;
-  } catch {
-    return null;
+/**
+ * Relevé précédent ; absent : `null` (le passage est alors complet). Base muette deux fois :
+ * « illisible », à ne pas confondre avec « jamais relevé » (tout écart y passerait pour nouveau).
+ */
+async function releve(
+  prisma: DepsSondes["prisma"],
+): Promise<Record<string, unknown> | null | "illisible"> {
+  for (let essai = 0; essai < 2; essai += 1) {
+    try {
+      const ligne = await prisma.contentGenConfig.findUnique({
+        where: { key: CLE_CONFIG_SONDES },
+        select: { value: true },
+      });
+      const v = ligne?.value;
+      return typeof v === "object" && v !== null && !Array.isArray(v) ? v : null;
+    } catch {
+      /* second essai, puis « illisible » */
+    }
   }
+  return "illisible";
 }
 
 /** Refait la sonde au passage complet ; sinon garde son dernier relevé. */
 async function hebdo<T extends { statut: string }>(
-  complet: boolean,
+  complet: boolean | "illisible",
   precedent: unknown,
   sonder: () => Promise<T>,
 ): Promise<T | { statut: string }> {
+  // Relevé précédent illisible : rien ne sera écrit, la sonde lente n'est pas refaite pour rien.
+  if (complet === "illisible") return { statut: "indisponible" };
   const garde = precedent as { statut?: unknown } | undefined;
   if (!complet && typeof garde?.statut === "string") return garde as { statut: string };
   return sans(sonder);
@@ -290,8 +300,10 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   const plans = await plansDuSitemap(fetcher, hote).catch(() => [] as PlanSitemap[]);
   const urls = plans.flatMap((p) => p.urls);
   const plan = new Set(urls.flatMap((u) => cheminDe(u, hote)));
-  const precedent = await releve(deps.prisma);
-  const complet = !precedent?.["crux"] || maintenant.getUTCDay() === JOUR_COMPLET;
+  const lu = await releve(deps.prisma);
+  const precedent = lu === "illisible" ? null : lu;
+  const complet =
+    lu === "illisible" ? lu : !precedent?.["crux"] || maintenant.getUTCDay() === JOUR_COMPLET;
   const chemins = trancheDuJour(
     cheminsExplores(plans, maintenant, hote, EXPLORATION_MAX - RESERVE_ACCUEIL),
     maintenant,
@@ -423,8 +435,10 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   const connus = Array.isArray(avantRedirections?.connus)
     ? (avantRedirections.connus as string[])
     : [];
-  const releveRedirections = await hebdo(complet, avantRedirections, () =>
-    sondeRedirectionsDeclarees({
+  const releveRedirections = await hebdo(complet, avantRedirections, async () => ({
+    // Date du contrôle : le relevé, lui, est réécrit chaque jour.
+    controleLe: maintenant.toISOString(),
+    ...(await sondeRedirectionsDeclarees({
       fetcher,
       hote,
       declarations:
@@ -439,8 +453,8 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
         ),
       dejaConnus: connus,
       ...(deps.pause ? { pause: deps.pause } : {}),
-    }),
-  );
+    })),
+  }));
   // Passage en panne : les écarts déjà connus sont gardés, sinon ils réalerteraient la semaine d'après.
   const redirectionsDeclarees =
     "connus" in releveRedirections || connus.length === 0
@@ -479,15 +493,18 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     redirectionsDeclarees,
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
-  await deps.prisma.contentGenConfig.upsert({
-    where: { key: CLE_CONFIG_SONDES },
-    create: {
-      key: CLE_CONFIG_SONDES,
-      value: json,
-      description: "Dernier relevé des sondes hors API (lot 15), remplacé à chaque passage.",
-    },
-    update: { value: json },
-  });
+  // Relevé précédent illisible : ne pas l'écraser (écarts connus et gabarits y seraient perdus).
+  if (lu !== "illisible") {
+    await deps.prisma.contentGenConfig.upsert({
+      where: { key: CLE_CONFIG_SONDES },
+      create: {
+        key: CLE_CONFIG_SONDES,
+        value: json,
+        description: "Dernier relevé des sondes hors API (lot 15), remplacé à chaque passage.",
+      },
+      update: { value: json },
+    });
+  }
   return {
     issue: "fait",
     statuts: {

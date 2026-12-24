@@ -17,6 +17,9 @@ export interface ReleveSondesEcran {
   readonly redirections: {
     readonly releveLe: string;
     readonly controlees: number;
+    readonly nonLues: number;
+    /** Tous les écarts ; `ecarts` est coupé à 50. */
+    readonly totalEcarts: number;
     readonly ecarts: ReadonlyArray<Ecart>;
   } | null;
   readonly gabarits: ReadonlyArray<{
@@ -48,14 +51,29 @@ async function valeur(prisma: Prisma, key: string): Promise<unknown> {
 export async function lireReleveSondes(prisma: Prisma): Promise<ReleveSondesEcran | null> {
   const v = (await valeur(prisma, CLE_CONFIG_SONDES)) as {
     releveLe?: unknown;
-    redirectionsDeclarees?: { controlees?: unknown; ecarts?: unknown };
+    redirectionsDeclarees?: {
+      controleLe?: unknown;
+      controlees?: unknown;
+      nonLues?: unknown;
+      parMotif?: unknown;
+      ecarts?: unknown;
+    };
     rendu?: { parGabarit?: Record<string, unknown> };
   } | null;
   if (!v || typeof v.releveLe !== "string") return null;
   const r = v.redirectionsDeclarees;
   const redirections =
     r && typeof r.controlees === "number" && Array.isArray(r.ecarts)
-      ? { releveLe: v.releveLe, controlees: r.controlees, ecarts: r.ecarts as Ecart[] }
+      ? {
+          releveLe: typeof r.controleLe === "string" ? r.controleLe : v.releveLe,
+          controlees: r.controlees,
+          nonLues: typeof r.nonLues === "number" ? r.nonLues : 0,
+          totalEcarts: Math.max(
+            r.ecarts.length,
+            Object.values((r.parMotif ?? {}) as Record<string, number>).reduce((n, x) => n + x, 0),
+          ),
+          ecarts: r.ecarts as Ecart[],
+        }
       : null;
   const lignes = Object.entries(v.rendu?.parGabarit ?? {}).flatMap(([gabarit, brut]) => {
     const g = brut as { chemin?: unknown; releveLe?: unknown; motifs?: unknown } | null;

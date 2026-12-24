@@ -10,6 +10,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { buildKbPublicUrl } from "../adaptateur/axion-content-knowledge-routes";
+import { requeteBornee, texteBorne, type Fetcher } from "../sondes/http";
 import { normaliserAdresse } from "./adresse";
 
 export const CLE_ECART_PLAN = "seo:ecart-plan";
@@ -111,6 +112,17 @@ export async function calculerEcartPlan(
 
 export const HUBS_LUS_MAX = 40;
 
+/** Lit un hub : délai court, et une redirection n'est jamais suivie (elle peut quitter le site). */
+export async function lireHub(f: Fetcher, url: string): Promise<string | null> {
+  const r = await requeteBornee(f, url, {
+    redirect: "manual",
+    headers: {
+      "user-agent": "Mozilla/5.0 (compatible; AxionIA-SEO-Inventaire/1.0; +https://axion-ia.com)",
+    },
+  });
+  return r.ok && r.res.status === 200 ? (await texteBorne(r.res)) || null : null;
+}
+
 /** Liens du contenu (`<main>` s'il existe : le menu et le pied de page ne comptent pas). */
 function cheminsLies(html: string, base: string): Set<string> {
   const corps = /<main\b[\s\S]*<\/main>/i.exec(html)?.[0] ?? html;
@@ -139,13 +151,20 @@ export async function calculerHubsARemettre(e: {
   readonly cheminsDuPlan: ReadonlySet<string>;
   readonly lire: (url: string) => Promise<string | null>;
 }): Promise<{ readonly liste: Liste; readonly nonLus: number }> {
-  const plan = [...e.cheminsDuPlan];
-  const candidats = [...e.routesVivantes]
-    .filter((c) => c.startsWith("/fr/") && !e.routesIndexables.has(c) && !e.cheminsDuPlan.has(c))
-    .map((hub) => ({
-      hub,
-      filles: plan.filter((c) => c.startsWith(`${hub}/`) && !c.startsWith(`${hub}/page/`)),
-    }))
+  const hubs = new Map<string, string[]>();
+  for (const c of e.routesVivantes) {
+    if (c.startsWith("/fr/") && !e.routesIndexables.has(c) && !e.cheminsDuPlan.has(c)) {
+      hubs.set(c, []);
+    }
+  }
+  // Chaque page du plan est rangée sous ses pages parentes : une seule passe sur le plan.
+  for (const c of e.cheminsDuPlan) {
+    for (let i = c.lastIndexOf("/"); i > 0; i = c.lastIndexOf("/", i - 1)) {
+      if (!c.startsWith("/page/", i)) hubs.get(c.slice(0, i))?.push(c);
+    }
+  }
+  const candidats = [...hubs]
+    .map(([hub, filles]) => ({ hub, filles }))
     .filter((x) => x.filles.length > 0)
     .sort((a, b) => a.hub.localeCompare(b.hub));
   const aRemettre: string[] = [];

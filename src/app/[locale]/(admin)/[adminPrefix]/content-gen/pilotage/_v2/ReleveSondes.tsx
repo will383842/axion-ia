@@ -47,7 +47,9 @@ export function RedirectionsEtRendu({ releve }: { readonly releve: ReleveSondesE
         ) : (
           <>
             <p className="admin-meta-block">
-              Relevé du {dateFr(r.releveLe)} : {r.controlees} contrôlées.
+              Relevé du {dateFr(r.releveLe)} : {r.controlees} contrôlées
+              {r.nonLues > 0 ? `, ${r.nonLues} non lues` : ""}
+              {r.totalEcarts > LIGNES_MAX ? `, ${LIGNES_MAX} affichés sur ${r.totalEcarts}` : ""}.
             </p>
             {r.ecarts.length === 0 ? (
               <p className="text-sm">Aucun écart.</p>
