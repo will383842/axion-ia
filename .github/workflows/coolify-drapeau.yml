@@ -81,6 +81,9 @@ on:
           # CRM_SYNC_RESEAU_ENABLED et la date ci-dessous (UTC « Z », non passée).
           - "CRM_SYNC_RESEAU_DECLARATIONS_ENABLED"
           - "CRM_RESEAU_DECLARATIONS_DEPUIS"
+          # Envoi au CRM des indicateurs des apporteurs (département, cooptations, ventes par jour).
+          # WORKER seulement. ÉTEINT par défaut ; exige aussi CRM_SYNC_RESEAU_ENABLED.
+          - "CRM_SYNC_RESEAU_INDICATEURS_ENABLED"
           - "CRM_INBOUND_DOSSIER_ENABLED"
           # En-têtes de fil des réponses écrites à la main (lot L4f) : `Message-ID` calculé, `In-Reply-To` /
           # `References`, nom d'expéditeur. Lu par le WORKER d'e-mails seulement. Cible : worker. ÉTEINT par
@@ -407,6 +410,9 @@ jobs:
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [[ "$CLE" =~ ^(CRM_SYNC_RESEAU_DECLARATIONS_ENABLED|CRM_RESEAU_DECLARATIONS_DEPUIS)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          if [ "$CLE" = "CRM_SYNC_RESEAU_INDICATEURS_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "REPONSES_ENTETES_FIL" ] && [ "$CIBLE" != "worker" ]; then

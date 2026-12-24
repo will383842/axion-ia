@@ -4,8 +4,9 @@
 // commission.
 //
 // Ce que la garde tient : une liste FERMÉE d'émetteurs (la photo, `crm-sync/reseau-apporteur.ts` ;
-// les déclarations d'entreprise, `crm-sync/reseau-declaration.ts`). La photo n'est importée que par
-// le premier, la signature par les deux ; chacun ne lit que les contresignés, et rien d'autre du
+// les déclarations d'entreprise, `crm-sync/reseau-declaration.ts` ; les indicateurs,
+// `crm-sync/reseau-indicateurs.ts`). La photo n'est importée que par le premier, la signature par les
+// trois ; chacun ne lit que les contresignés, et rien d'autre du
 // tunnel apporteur ne s'y branche. La garde B2 (`le-dossier-apporteur-ne-part-pas-au-crm`) reste entière.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -14,6 +15,7 @@ import { describe, expect, it } from "vitest";
 const RACINE = process.cwd();
 const EMETTEUR = "src/server/crm-sync/reseau-apporteur.ts";
 const DECLARATION = "src/server/crm-sync/reseau-declaration.ts";
+const INDICATEURS = "src/server/crm-sync/reseau-indicateurs.ts";
 const CONTENU = "src/server/crm-sync/instantane-declaration.ts";
 const CONFIG = "src/server/crm-sync/config.ts";
 const PHOTO = "src/server/crm-sync/instantane-apporteur.ts";
@@ -28,6 +30,7 @@ const importe = (nom: string) =>
 const DEUX_MODULES = importe("(?:instantane-apporteur|reseau-signature)(?:\\.[jt]s)?");
 const CHEMIN = /reseau-apporteur-synchro/;
 const CHEMIN_DECLARATION = /reseau-apporteur-declaration/;
+const CHEMIN_INDICATEURS = /reseau-apporteur-indicateurs/;
 const PHOTO_IMPORTEE = importe("instantane-apporteur(?:\\.[jt]s)?");
 const CONTENU_IMPORTE = importe("instantane-declaration(?:\\.[jt]s)?");
 /** Ce qu'un envoi de déclaration ne lit jamais. */
@@ -111,7 +114,11 @@ describe("seul l'apporteur contresigné part au CRM", () => {
   });
 
   it("seuls les émetteurs importent la photo et la signature", () => {
-    expect(tous.filter((f) => DEUX_MODULES.test(lire(f))).sort()).toEqual([EMETTEUR, DECLARATION]);
+    expect(tous.filter((f) => DEUX_MODULES.test(lire(f))).sort()).toEqual([
+      EMETTEUR,
+      DECLARATION,
+      INDICATEURS,
+    ]);
     expect(tous.filter((f) => PHOTO_IMPORTEE.test(lire(f)))).toEqual([EMETTEUR]);
     expect(tous.filter((f) => CONTENU_IMPORTE.test(lire(f)))).toEqual([DECLARATION]);
   });
@@ -120,6 +127,9 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     // L’émetteur le tient de la configuration ; la signature (V2-23) le déclare.
     expect(tous.filter((f) => CHEMIN.test(lire(f))).sort()).toEqual([CONFIG, SIGNATURE].sort());
     expect(tous.filter((f) => CHEMIN_DECLARATION.test(lire(f))).sort()).toEqual(
+      [CONFIG, SIGNATURE].sort(),
+    );
+    expect(tous.filter((f) => CHEMIN_INDICATEURS.test(lire(f))).sort()).toEqual(
       [CONFIG, SIGNATURE].sort(),
     );
   });
@@ -181,6 +191,23 @@ describe("seul l'apporteur contresigné part au CRM", () => {
       "tx.$executeRawUnsafe(sql)",
     ])
       expect(SQL_BRUT.test(faute), faute).toBe(true);
+  });
+
+  it("les indicateurs : contresignés seuls, une seule colonne écrite", () => {
+    const code = sansCommentaires(lire(INDICATEURS));
+    expect(code).toMatch(SIGNE_NON_NUL);
+    expect(code).toMatch(CLE_NON_NULLE);
+    expect(code).not.toMatch(CLE_LUE);
+    for (const motif of [...INTERDITS, OUTBOX]) expect(code).not.toMatch(motif);
+    expect(code).not.toMatch(/\.emailOpposition\b|emailHash/);
+    expect(code).not.toMatch(SQL_BRUT);
+    expect(code).not.toMatch(/\.\s*delete(?:Many)?\s*\(/);
+    // Une seule écriture, sous sa forme entière : ni création, ni autre colonne.
+    const ecritures = [...code.matchAll(ECRITURE)].map((m) => m[0].replace(/\s+/g, ""));
+    expect(ecritures).toEqual([".crmReseauSynchro.updateMany("]);
+    expect(code.replace(/\s+/g, "")).toContain(
+      "crmReseauSynchro.updateMany({where:{apporteurId:pret.id,empreinteIndicateurs:pret.ancienne},data:{empreinteIndicateurs:valeur},});",
+    );
   });
 
   it("les oppositions ne sont lues que sous une forme exacte", () => {

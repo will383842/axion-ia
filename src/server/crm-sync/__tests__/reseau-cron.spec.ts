@@ -10,6 +10,7 @@ const d = vi.hoisted(() => ({
   processeur: null as null | ((job: { data: unknown }) => Promise<void>),
   reseau: vi.fn(),
   declarations: vi.fn(async () => ({ envoyes: 0, anomalies: 0, arret: null })),
+  indicateurs: vi.fn(async () => ({ envoyes: 0, anomalies: 0, arret: null })),
   dossiers: vi.fn(),
   outbox: vi.fn(),
 }));
@@ -53,6 +54,9 @@ vi.mock("@/server/crm-sync/reseau-apporteur", () => ({ balayerReseauApporteurs: 
 vi.mock("@/server/crm-sync/reseau-declaration", () => ({
   balayerDeclarationsReseau: d.declarations,
 }));
+vi.mock("@/server/crm-sync/reseau-indicateurs", () => ({
+  balayerIndicateursReseau: d.indicateurs,
+}));
 vi.mock("@/server/crm-sync/dossier-client", () => ({ balayerDossiersClients: d.dossiers }));
 
 import { bootRepeatableJobs } from "@/server/queue/queues";
@@ -84,6 +88,11 @@ describe("tâche « reseau » de la file crm-sync", () => {
     expect(d.declarations).toHaveBeenCalledTimes(1);
     expect(d.declarations.mock.invocationCallOrder[0]!).toBeGreaterThan(
       d.reseau.mock.invocationCallOrder[0]!,
+    );
+    // Les indicateurs passent en dernier.
+    expect(d.indicateurs).toHaveBeenCalledTimes(1);
+    expect(d.indicateurs.mock.invocationCallOrder[0]!).toBeGreaterThan(
+      d.declarations.mock.invocationCallOrder[0]!,
     );
     expect(d.outbox).not.toHaveBeenCalled();
     expect(d.dossiers).not.toHaveBeenCalled();
