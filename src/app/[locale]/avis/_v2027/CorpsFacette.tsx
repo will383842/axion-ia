@@ -127,7 +127,7 @@ export function CorpsFacette2027({
         <div className="avq-regles">
           <Titre
             niveau={2}
-            texte={{ avant: "Des avis ", accent: "contrôlés", apres: ", jamais triés" }}
+            texte={{ avant: "Des avis ", accent: "contrôlés", apres: ", jamais triés par note" }}
             id="av-regles-t"
           />
           <ReglesAvis />

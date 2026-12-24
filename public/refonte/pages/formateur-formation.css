@@ -154,11 +154,14 @@
 }
 /* Tuiles pratiques */
 .p27 .fn .fn-tuiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Chaque rangée se remplit : aucune case vide, quel que soit le nombre de tuiles renseignées. */
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 .p27 .fn-tuile {
+  flex: 1 1 calc(50% - 10px);
+  min-width: 0;
   display: grid;
   align-content: start;
   gap: 6px;
@@ -168,7 +171,7 @@
   box-shadow: 0 0 0 1px var(--color-sand-deep);
 }
 .p27 .fn-tuile--large {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
 }
 .p27 .fn .fn-tuile dt {
   display: flex;
@@ -404,14 +407,14 @@
     flex-wrap: wrap;
   }
   .p27 .fn .fn-tuiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
   .p27 .fn-tuile {
+    flex-basis: calc(25% - 14px);
     padding: 18px;
   }
   .p27 .fn-tuile--large {
-    grid-column: span 2;
+    flex-basis: calc(50% - 14px);
   }
   .p27 .fn-kit {
     grid-template-columns: auto minmax(0, 1fr);

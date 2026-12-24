@@ -7,6 +7,7 @@
  * (`SeoModification` appliquée) ne porte pas de motif : on prend celui de son adresse dans
  * `SeoUrlConnue` (le code quitté s'il a changé depuis la correction, sinon le code actuel).
  */
+import { CIBLES_HORS_PAGE } from "../actions/registre";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { lireMotifs, type SerieMotif as SerieLue } from "../lecture-unique/motifs";
@@ -80,6 +81,7 @@ export async function lireMotifsAValider(
           etat: { in: ["appliquee", "mesuree"] },
           appliqueeLe: { gte: debut },
           url: { not: null },
+          cibleType: { notIn: [...CIBLES_HORS_PAGE] },
         },
         select: { url: true, appliqueeLe: true },
       }),

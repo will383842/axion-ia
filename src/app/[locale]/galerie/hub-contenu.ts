@@ -124,7 +124,7 @@ export const HUB_GENERAL_FR: ContenuHub = {
   titre: "Images sur l'IA pour les organisations",
   meta: "Des visuels pour expliquer l’IA à votre équipe : Journée IA, audit, formations. CC BY, à créditer, sauf logos Axion-IA.com et images à droits réservés.",
   intro:
-    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les entreprises, associations et collectivités. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY, sauf les logos d'Axion-IA.com et les images à droits réservés. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
+    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, entreprise française. Avec ses collaborateurs, elle accompagne les entreprises, associations et collectivités. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY, sauf les logos d'Axion-IA.com et les images à droits réservés. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
   faq: [
     {
       question: "Puis-je utiliser ces images pour mon entreprise ?",
@@ -268,7 +268,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
     titre: "Télécharger le logo, tous droits réservés",
     meta: "Vous citez Axion-IA.com ? Téléchargez le logo en plusieurs formats. Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.",
     intro:
-      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA.com et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les entreprises, associations et collectivités à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA.com approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
+      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA.com et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une entreprise française. Avec ses collaborateurs, elle aide les entreprises, associations et collectivités à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA.com approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
     faq: [
       {
         question: "Puis-je réutiliser le logo ?",
@@ -313,7 +313,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
     titre: "Images par ville sur l'IA en entreprise",
     meta: "Votre entreprise est loin d'une grande métropole ? Nous venons partout en France. Parcourez les visuels par ville, à créditer, hors images à droits réservés.",
     intro:
-      "Vous vous demandez si un accompagnement sur l'IA peut venir jusqu'à votre atelier, votre boutique ou vos bureaux ? Cette rubrique réunit les visuels liés à des villes et à leurs environs. Une image porte le nom d'un lieu, mais l'accompagnement n'est pas réservé à ces villes. Notre start-up française intervient partout en France, avec ses collaborateurs. La Journée IA se déroule dans les locaux de votre entreprise. Vous préparez une présentation locale ou un article sur votre territoire ? Reprenez ces images sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.",
+      "Vous vous demandez si un accompagnement sur l'IA peut venir jusqu'à votre atelier, votre boutique ou vos bureaux ? Cette rubrique réunit les visuels liés à des villes et à leurs environs. Une image porte le nom d'un lieu, mais l'accompagnement n'est pas réservé à ces villes. Notre entreprise française intervient partout en France, avec ses collaborateurs. La Journée IA se déroule dans les locaux de votre entreprise. Vous préparez une présentation locale ou un article sur votre territoire ? Reprenez ces images sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Ma commune n'apparaît pas : pouvez-vous venir ?",

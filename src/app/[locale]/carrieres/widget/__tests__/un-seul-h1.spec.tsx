@@ -4,10 +4,13 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ nouvelle: false }));
+const m = vi.hoisted(() => ({ nouvelle: false, offres: [] as unknown[] }));
 
 vi.mock("@/lib/refonte/choix", () => ({ pageNouvelle: async () => m.nouvelle }));
-vi.mock("@/lib/careers/job-offers", () => ({ listPublishedJobOffers: async () => [] }));
+vi.mock("@/lib/careers/job-offers", async (original) => ({
+  ...(await original<typeof import("@/lib/careers/job-offers")>()),
+  listPublishedJobOffers: async () => m.offres,
+}));
 vi.mock("@/components/careers/EmbedAutoResize", () => ({ EmbedAutoResize: () => null }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
@@ -49,5 +52,41 @@ describe("widget d'offres 2027 : logo", () => {
     expect(lien).toContain('aria-label="Axion-IA.com, carrières"');
     expect(lien).toContain(`src="${src}"`);
     expect(lien).toContain('width="104" height="44"');
+  });
+});
+
+describe("widget d'offres : offres ouvertes seulement", () => {
+  const offre = (id: string, extra: object = {}) => ({
+    id,
+    slug: id,
+    status: "published",
+    filledAt: null,
+    validThrough: null,
+    titleFr: `Poste ${id}`,
+    titleEn: null,
+    summaryFr: "Résumé.",
+    summaryEn: null,
+    category: "tech",
+    city: null,
+    workMode: "remote",
+    contractLabel: "CDI",
+    datePosted: new Date("2026-01-01"),
+    ...extra,
+  });
+
+  it.each([true, false])("pourvue ou expirée : ni affichée ni comptée (2027 : %s)", async (v) => {
+    m.nouvelle = v;
+    m.offres = [
+      offre("ouverte"),
+      offre("pourvue", { filledAt: new Date("2026-02-01") }),
+      offre("expiree", { validThrough: new Date("2026-02-01") }),
+    ];
+    const html = renderToStaticMarkup(
+      await Page({ params: Promise.resolve({ locale: "fr" }), searchParams: Promise.resolve({}) }),
+    );
+    m.offres = [];
+    expect(html).toContain("Poste ouverte");
+    expect(html).not.toMatch(/Poste (?:pourvue|expiree)/);
+    if (v) expect(html).toContain("<b>1</b> poste<");
   });
 });

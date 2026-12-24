@@ -33,8 +33,8 @@ export function jsonLdAPropos2027() {
   const entreprise = buildLocalBusinessJsonLd({
     locale: "fr",
     path: CHEMIN,
-    name: "Axion-IA.com, start-up française de l’IA en entreprise",
-    description: `Axion-IA.com est une start-up française de l’IA en entreprise, fondée par ${FOUNDER.fullName}. Ses équipes interviennent partout en France auprès des entreprises, associations et collectivités.`,
+    name: "Axion-IA.com, entreprise française de l’IA",
+    description: `Axion-IA.com est une entreprise française de l’IA, fondée par ${FOUNDER.fullName}. Ses équipes interviennent partout en France auprès des entreprises, associations et collectivités.`,
     areaServed: { type: "AdministrativeArea", name: "France" },
     address: { country: "FR" },
   });

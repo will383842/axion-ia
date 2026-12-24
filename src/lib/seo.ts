@@ -1449,8 +1449,41 @@ export function buildOrganizationJsonLd({
   } as const;
 }
 
+/**
+ * Forme compacte de l'entité, servie par le layout hors accueil et /a-propos (H7b L4) :
+ * même `@id` que la forme complète, que ces deux pages émettent.
+ */
+export function buildOrganizationReferenceJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@id": `${SITE_URL}/#organization`,
+    "@type": "Organization",
+    name: NOM_ENTITE_JSONLD,
+    url: SITE_URL,
+    logo: buildBrandLogoImageObject(),
+    // Des pages citent le fondateur par son seul `@id` (auteur, mention) : il reste défini ici.
+    founder: {
+      "@type": "Person",
+      "@id": FOUNDER_PERSON_ID,
+      name: FOUNDER.fullName,
+      url: founderUrl(),
+    },
+  } as const;
+}
+
 interface WebsiteJsonLdInput {
   locale: Locale;
+}
+
+export function buildWebsiteReferenceJsonLd({ locale }: WebsiteJsonLdInput) {
+  return {
+    "@context": "https://schema.org",
+    "@id": `${SITE_URL}/#website`,
+    "@type": "WebSite",
+    name: NOM_ENTITE_JSONLD,
+    url: `${SITE_URL}/${locale}`,
+    publisher: { "@id": `${SITE_URL}/#organization` },
+  } as const;
 }
 
 // WebSite JSON-LD with SearchAction — pairs with `/recherche` (FR) / `/search`

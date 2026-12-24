@@ -170,7 +170,7 @@ export default async function ComparisonsListPage({ params }: Props) {
               ariaLabel={
                 isFr
                   ? "Schéma comparatif : Axion-IA.com, IA opérationnelle, au centre, encadré par 2 alternatives (SaaS générique, internalisation) — comparaison factuelle sans FUD."
-                  : "Comparison diagram: Axion-IA.com, a French AI start-up, at the centre, flanked by 2 alternatives (generic SaaS, in-house team) — factual comparison without FUD."
+                  : "Comparison diagram: Axion-IA.com, a French AI company, at the centre, flanked by 2 alternatives (generic SaaS, in-house team) — factual comparison without FUD."
               }
             />
           </div>

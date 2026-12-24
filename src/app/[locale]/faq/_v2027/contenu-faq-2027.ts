@@ -39,7 +39,7 @@ export const THEMES_FAQ: ThemeFaq2027[] = [
     titre: "FAQ : qui nous sommes, comment ça marche · Axion-IA.com",
     meta: "Qui est Axion-IA.com, où intervient-on, comment se passe une collaboration ? Les réponses aux questions générales sur l’IA en entreprise, en mots simples.",
     h1: "Questions générales : qui est Axion-IA.com, comment ça marche",
-    bref: "Axion-IA.com est une start-up française. Axion-IA.com répond aux questions générales : qui nous sommes, où nos collaborateurs interviennent (partout en France) et comment se déroule une collaboration, de la première prise de contact à la remise du rapport. Chaque réponse tient en quelques lignes.",
+    bref: "Axion-IA.com est une entreprise française. Axion-IA.com répond aux questions générales : qui nous sommes, où nos collaborateurs interviennent (partout en France) et comment se déroule une collaboration, de la première prise de contact à la remise du rapport. Chaque réponse tient en quelques lignes.",
   },
   {
     slug: "interventions",
@@ -246,12 +246,12 @@ export const QUESTIONS_FAQ: QuestionFaq2027[] = [
     cat: "general",
     q: "Qu’est-ce qu’Axion-IA.com\u00a0?",
     reponse: [
-      "Axion-IA.com est une start-up française de l’IA en entreprise. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l’intelligence artificielle.",
+      "Axion-IA.com est une entreprise française de l’IA. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l’intelligence artificielle.",
       "Nous avons cinq offres. La Journée IA : l’audit le matin, la formation l’après-midi, sur vos tâches. L’audit IA approfondi, qui cartographie vos process et chiffre les opportunités, sur deux niveaux. Les formations IA en entreprise, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Les automatisations, pour que des tâches répétitives se fassent toutes seules, avec votre accord. Et la mise en place de l’IA, branchée sur vos outils.",
       "Nous intervenons dans vos locaux, partout en France, ou à distance pour les formations. Le premier échange, gratuit, se fait en visio ou par téléphone.",
     ],
     points: [
-      "Start-up française de l’IA en entreprise, intervenants seniors",
+      "Entreprise française de l’IA, intervenants seniors",
       "Cinq offres : la Journée IA, l’audit IA approfondi, les formations IA en entreprise, les automatisations, la mise en place de l’IA",
       "On travaille sur vos outils et vos données réelles, pas sur des cas d’école",
     ],

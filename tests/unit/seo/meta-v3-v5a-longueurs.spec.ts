@@ -26,9 +26,9 @@ const MOTS_INTERDITS = [
 const PAGES_ECRITES_EN_DUR: ReadonlyArray<{ page: string; title: string; description?: string }> = [
   {
     page: "/fr/carrieres",
-    title: "Emploi start-up IA : nos offres ouvertes · Axion-IA",
+    title: "Emploi IA : nos offres ouvertes · Axion-IA",
     description:
-      "Axion-IA, start-up française de l’IA en entreprise, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée.",
+      "Axion-IA, entreprise française de l’IA, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée.",
   },
   {
     page: "/fr/audit/cible",

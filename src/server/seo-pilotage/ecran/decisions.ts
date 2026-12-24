@@ -3,6 +3,7 @@
  * Lecture seule. `null` = indisponible (jamais une liste vide quand la table n'a pas pu être lue).
  */
 import { MS_JOUR } from "../actions/journal";
+import { estAnnulable } from "../actions/types-mesures";
 
 /** Dernier relevé de la mesure d'effet (P15 : J+21 puis J+28). */
 export const JOURS_MESURE = 28;
@@ -26,6 +27,11 @@ export interface EnMesureEcran {
   readonly etat: string;
   readonly appliqueeLe: string;
   readonly echeance: string;
+  /** Vrai seulement pour un type que `annulerModification` sait traiter (article, retrait du plan). */
+  readonly annulable: boolean;
+  /** `null` = inconnu. */
+  readonly recette: string | null;
+  readonly verdict: string | null;
 }
 
 export interface DecisionsEcran {
@@ -45,10 +51,65 @@ interface LigneBrute {
   raison?: string | null;
   proposeeLe?: Date;
   appliqueeLe?: Date | null;
+  recette?: string | null;
+  verdict?: string | null;
+  mesureApres?: unknown;
 }
 
 export interface LecteurDecisions {
   seoModification: { findMany(a: unknown): Promise<unknown[]> };
+}
+
+/** Verdict écrit ; à défaut le verdict FINAL déjà rangé dans la mesure (J+28 pour un retrait du plan). */
+function verdictDe(m: LigneBrute): string | null {
+  if (m.verdict) return m.verdict;
+  const a = m.mesureApres as
+    { verdict?: unknown; final?: unknown; j28?: unknown } | null | undefined;
+  if (m.cibleType === "plan") return typeof a?.j28 === "string" ? a.j28 : null;
+  return a?.final === true && typeof a.verdict === "string" ? a.verdict : null;
+}
+
+/** Colonnes nommées ; celles du registre à part, pour relire sans elles si la migration manque. */
+const COLONNES = {
+  id: true,
+  cibleType: true,
+  cibleId: true,
+  url: true,
+  champ: true,
+  avant: true,
+  apres: true,
+  etat: true,
+  raison: true,
+  proposeeLe: true,
+  appliqueeLe: true,
+} as const;
+const EN_MESURE = {
+  id: true,
+  cibleType: true,
+  cibleId: true,
+  url: true,
+  champ: true,
+  etat: true,
+  appliqueeLe: true,
+  mesureApres: true,
+} as const;
+
+async function lireEnMesure(prisma: LecteurDecisions): Promise<LigneBrute[]> {
+  const lire = async (select: object) =>
+    (await prisma.seoModification.findMany({
+      // Les retraits du plan (K10-auto) ne sont ni mesurés ni annulables ici (« Écarter »).
+      where: { etat: { in: ["appliquee", "mesuree"] }, cibleType: { not: "plan_du_site" } },
+      orderBy: { appliqueeLe: "desc" },
+      take: LIMITE,
+      select,
+    })) as LigneBrute[];
+  try {
+    return await lire({ ...EN_MESURE, recette: true, verdict: true });
+  } catch (err) {
+    // P2022 = colonne absente (mise en ligne en cours) : l'écran reste lisible, recette « Inconnu ».
+    if ((err as { code?: unknown }).code !== "P2022") throw err;
+    return lire(EN_MESURE);
+  }
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -64,13 +125,9 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
       where: { etat: "proposee" },
       orderBy: { proposeeLe: "desc" },
       take: LIMITE,
+      select: COLONNES,
     })) as LigneBrute[];
-    const appliquees = (await prisma.seoModification.findMany({
-      // Les retraits du plan (K10-auto) ne sont ni mesurés ni annulables ici (« Écarter »).
-      where: { etat: { in: ["appliquee", "mesuree"] }, cibleType: { not: "plan_du_site" } },
-      orderBy: { appliqueeLe: "desc" },
-      take: LIMITE,
-    })) as LigneBrute[];
+    const appliquees = await lireEnMesure(prisma);
     return {
       propositions: proposees.map((m) => ({
         id: m.id,
@@ -90,6 +147,9 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
           etat: m.etat ?? "appliquee",
           appliqueeLe: jour(m.appliqueeLe!),
           echeance: jour(new Date(m.appliqueeLe!.getTime() + JOURS_MESURE * MS_JOUR)),
+          annulable: m.cibleType === "plan" || estAnnulable(m.cibleType ?? ""),
+          recette: m.recette ?? null,
+          verdict: verdictDe(m),
         })),
     };
   } catch {

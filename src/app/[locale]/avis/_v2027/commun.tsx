@@ -5,7 +5,7 @@ import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
-import { Section, type FondSection } from "@/components/pages-2027/socle/Section";
+import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
 import { StarRating } from "@/components/reviews/StarRating";
@@ -108,16 +108,9 @@ export const LienDiscret = ({ href, children }: { href: string; children: ReactN
   </Link>
 );
 
-export function VoirAussi({
-  liens,
-  fond = "sable",
-}: {
-  liens: ReadonlyArray<{ href: string; nom: string }>;
-  /** Jamais le même fond que la section d'avant (charte V5). */
-  fond?: FondSection;
-}) {
+export function VoirAussi({ liens }: { liens: ReadonlyArray<{ href: string; nom: string }> }) {
   return (
-    <Section fond={fond} etiquette="av-voir">
+    <Section fond="sable" etiquette="av-voir">
       <Titre niveau={2} texte="Voir aussi" id="av-voir" />
       <ul className="av-voir">
         {liens.map((l) => (

@@ -138,7 +138,7 @@ export function faitsClesLlms(siteUrl: string): string[] {
     `Nom : Axion-IA.com (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.com.`,
     sansDateDeCreation()
       ? `Qui : une société par actions simplifiée dirigée par ${FOUNDER.fullName}. Ses collaborateurs interviennent dans les locaux des entreprises.`
-      : `Qui : une start-up française, société par actions simplifiée fondée par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
+      : `Qui : une entreprise française, société par actions simplifiée fondée par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
     `Pour qui : les ${CIBLE_PUBLIQUE}, de toute taille et de tous les secteurs. Seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     `Où : dans les locaux de l’organisation, ${ZONE_LANGUES_JOURNEE_IA}.`,
     `${ceQuiChangeLlms()}`,

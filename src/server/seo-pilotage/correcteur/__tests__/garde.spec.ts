@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { RECETTES, type CauseDiagnostic } from "../../diagnostic/recettes";
-import { cheminsInterdits, planifierPr, PR_MAX_PAR_PASSAGE, type Candidat } from "../garde";
+import {
+  candidatsCorrecteur,
+  cheminsInterdits,
+  planifierPr,
+  PR_MAX_PAR_PASSAGE,
+  type Candidat,
+} from "../garde";
 
 const ENV = { SEO_CORRECTEUR_ENABLED: "true" };
 const causeA = (Object.keys(RECETTES) as CauseDiagnostic[]).find(
@@ -66,5 +72,41 @@ describe("correcteur classe A (O5-r) : garde-fous", () => {
 
   it("jamais plus de 3 PR par passage", () => {
     expect(PR_MAX_PAR_PASSAGE).toBe(3);
+  });
+});
+
+describe("candidats du correcteur : « éprouvée » vient des verdicts", () => {
+  const verdict = (typePage: string, v: string, recette = "absente_du_plan") =>
+    ({ recette, typePage, verdict: v }) as never;
+  const pages = ["/fr/blog/a", "/fr/guides/b"];
+
+  it("aucun verdict : rien d'éprouvé", () => {
+    expect(candidatsCorrecteur(pages, [])).toEqual([
+      { cause: "absente_du_plan", eprouvee: false, pages },
+    ]);
+  });
+
+  it("efficace sur un type de page : ce type seulement", () => {
+    expect(candidatsCorrecteur(pages, [verdict("article", "efficace")])).toEqual([
+      { cause: "absente_du_plan", eprouvee: true, pages: ["/fr/blog/a"] },
+      { cause: "absente_du_plan", eprouvee: false, pages: ["/fr/guides/b"] },
+    ]);
+  });
+
+  it("un verdict nuisible quelque part retire la recette partout", () => {
+    const c = candidatsCorrecteur(pages, [
+      verdict("article", "efficace"),
+      verdict("guide", "nuisible"),
+    ]);
+    expect(c.every((x) => !x.eprouvee)).toBe(true);
+  });
+
+  it("le verdict d'une autre recette ne compte pas", () => {
+    const c = candidatsCorrecteur(pages, [verdict("article", "efficace", "titre_absent")]);
+    expect(c.every((x) => !x.eprouvee)).toBe(true);
+  });
+
+  it("aucune page : aucun candidat", () => {
+    expect(candidatsCorrecteur([], [verdict("article", "efficace")])).toEqual([]);
   });
 });

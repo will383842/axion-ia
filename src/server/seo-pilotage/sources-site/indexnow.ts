@@ -9,6 +9,7 @@
  * `URL_MAX` URL par passage, les plus anciennes d'abord (le reste part au passage suivant).
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { CIBLES_HORS_PAGE } from "../actions/registre";
 import { submitToIndexNow } from "../adaptateur/axion-lib-indexnow";
 
 export const CLE_CURSEUR_INDEXNOW = "seo:sources-site-indexnow";
@@ -65,7 +66,12 @@ export async function signalerModificationsIndexNow(deps: DepsIndexNow): Promise
       : new Date(maintenant.getTime() - FENETRE_PREMIER_PASSAGE_MS);
 
   const lignes = await deps.prisma.seoModification.findMany({
-    where: { etat: "appliquee", appliqueeLe: { gt: depuis }, url: { not: null } },
+    where: {
+      etat: "appliquee",
+      appliqueeLe: { gt: depuis },
+      url: { not: null },
+      cibleType: { notIn: [...CIBLES_HORS_PAGE] },
+    },
     orderBy: { appliqueeLe: "asc" },
     take: URL_MAX,
     select: { url: true, appliqueeLe: true },

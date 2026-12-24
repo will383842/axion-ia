@@ -32,12 +32,12 @@ export const PRIX_HT: string = formatTierPrice(JOURNEE_IA_TIER, "fr");
 // ── Métadonnées (FICHE-SEO) ─────────────────────────────────────────────────────────────────────────────────────────
 
 /** Titre ABSOLU (le gabarit ne s'y ajoute pas deux fois : la marque est dans le titre). */
-export const TITRE_META = "Start-up française de l’IA en entreprise · Axion-IA.com";
+export const TITRE_META = "Entreprise française de l’IA · Axion-IA.com";
 
-export const DESCRIPTION_META = `Axion-IA.com, start-up française de l’IA en entreprise fondée par ${FOUNDER.fullName} : spécialistes IA, développeurs et collaborateurs, partout en France.`;
+export const DESCRIPTION_META = `Axion-IA.com, entreprise française de l’IA fondée par ${FOUNDER.fullName} : spécialistes IA, développeurs et collaborateurs, partout en France.`;
 
 export const OG_IMAGE_ALT =
-  "Axion-IA.com, start-up française de l’IA en entreprise : cinq équipes qui se complètent, partout en France.";
+  "Axion-IA.com, entreprise française de l’IA : cinq équipes qui se complètent, partout en France.";
 
 // ── Héros ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -47,15 +47,15 @@ export const FIL = [
 ] as const;
 
 export const H1 = {
-  avant: "Axion-IA.com, start-up française de ",
+  avant: "Axion-IA.com, entreprise française de ",
   accent: "l’IA",
-  apres: " en entreprise",
+  apres: "",
 } as const;
 export const APPUI = "Nous intervenons partout en France.";
 
 /** « En bref » citable, 40 mots au plus : le fondateur n'y figure pas. */
 export const EN_BREF =
-  "Axion-IA.com est une start-up française de l’IA en entreprise. Ses équipes (direction, spécialistes IA, développeurs, collaborateurs, partenaires) aident les entreprises, associations et collectivités à passer à l’IA, partout en France.";
+  "Axion-IA.com est une entreprise française de l’IA. Ses équipes (direction, spécialistes IA, développeurs, collaborateurs, partenaires) aident les entreprises, associations et collectivités à passer à l’IA, partout en France.";
 
 // ── Des équipes qui se complètent : libellés lus de `CATEGORIES` ───────────────────────────────────────────────────
 
@@ -212,7 +212,7 @@ export const FAQ_TITRE = { avant: "Questions sur ", accent: "Axion-IA.com" } as 
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
     q: "Qu’est-ce qu’Axion-IA.com ?",
-    r: "Axion-IA.com est une start-up française de l’IA en entreprise. Elle aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard : audit, formation, mise en place de solutions sur mesure, coaching et sites web augmentés. Son point de départ : la Journée IA.",
+    r: "Axion-IA.com est une entreprise française de l’IA. Elle aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard : audit, formation, mise en place de solutions sur mesure, coaching et sites web augmentés. Son point de départ : la Journée IA.",
   },
   {
     q: "Qui dirige Axion-IA.com ?",

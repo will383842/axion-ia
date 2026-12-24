@@ -54,11 +54,9 @@ export function FormulaireRetrait({
     return (
       <>
         {titre}
-        <div role="status" className="border-border bg-paper mt-6 rounded-lg border p-6">
-          <p className="text-mocha font-serif text-lg font-semibold">
-            {CONFIRMATIONS[etat.portee]}
-          </p>
-          <p className="text-fg-soft mt-2 text-sm">
+        <div role="status" className="eql-fin eql-succes">
+          <p className="eql-fin-t">{CONFIRMATIONS[etat.portee]}</p>
+          <p>
             Pour effacer aussi vos données, répondez simplement à notre dernier message : nous le
             ferons.
           </p>
@@ -69,7 +67,7 @@ export function FormulaireRetrait({
   if (lienMort !== null) {
     // Le nouveau rendu peut arriver avant la réponse de l'action : on ne dit pas « plus valable » entre-temps.
     return enCours ? (
-      <p role="status" className="text-fg text-sm">
+      <p role="status" className="eql-msg eql-att">
         Envoi…
       </p>
     ) : (
@@ -80,7 +78,7 @@ export function FormulaireRetrait({
     return (
       <>
         {titre}
-        <p role="alert" className="text-fg mt-6 text-sm">
+        <p role="alert" className="eql-msg eql-att">
           {etat.message}
         </p>
       </>
@@ -99,31 +97,31 @@ export function FormulaireRetrait({
           setToken("");
           setEssai((n) => n + 1);
         }}
-        className="flex flex-col gap-4"
+        className="eql-carte"
       >
         <input type="hidden" name="jeton" value={jeton} />
         <input type="hidden" name="cf-turnstile-response" value={token} />
-        <fieldset className="flex flex-col gap-2">
-          <legend className="text-fg mb-1 text-sm font-medium">Que voulez-vous retirer ?</legend>
-          <label className="flex items-start gap-2 text-sm">
-            <input type="radio" name="portee" value="total" defaultChecked className="mt-1" />
+        <fieldset>
+          <legend>Que voulez-vous retirer ?</legend>
+          <label className="eql-choix">
+            <input type="radio" name="portee" value="total" defaultChecked />
             <span>Toute ma page web (elle disparaît du site tout de suite)</span>
           </label>
           {peutRetirerPhoto && (
-            <label className="flex items-start gap-2 text-sm">
-              <input type="radio" name="portee" value="photo" className="mt-1" />
+            <label className="eql-choix">
+              <input type="radio" name="portee" value="photo" />
               <span>Seulement ma photo (un avatar la remplace)</span>
             </label>
           )}
           {peutRetirerLinkedin && (
-            <label className="flex items-start gap-2 text-sm">
-              <input type="radio" name="portee" value="linkedin" className="mt-1" />
+            <label className="eql-choix">
+              <input type="radio" name="portee" value="linkedin" />
               <span>Seulement mon lien LinkedIn</span>
             </label>
           )}
         </fieldset>
         {etat.etat === "erreur" && (
-          <p role="alert" className="text-terracotta text-sm">
+          <p role="alert" className="eql-msg eql-err">
             {etat.message}
           </p>
         )}

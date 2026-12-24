@@ -9,7 +9,14 @@ import { Fragment } from "react";
 
 const LABEL = "text-fg mb-1.5 block text-sm font-medium";
 
-export function NoteEtoiles({ desactive = false }: { desactive?: boolean }) {
+export function NoteEtoiles({
+  desactive = false,
+  valeur,
+}: {
+  desactive?: boolean;
+  /** Note déjà choisie, rendue après un refus du serveur. */
+  valeur?: string | undefined;
+}) {
   return (
     <fieldset className="min-w-0 space-y-1.5">
       <legend className={LABEL}>Votre note *</legend>
@@ -21,6 +28,7 @@ export function NoteEtoiles({ desactive = false }: { desactive?: boolean }) {
               id={`note-${n}`}
               name="rating"
               value={n}
+              defaultChecked={valeur === String(n)}
               required
               disabled={desactive}
               className="sr-only"

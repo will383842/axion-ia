@@ -1,3 +1,4 @@
+import { GRENOBLE_SANS_FRANCE } from "../grenoble-siege";
 import { CATEGORIES } from "./categories";
 import { nomDepartement } from "./departements";
 import type { FicheCollaborateur, FichePublique } from "./types";
@@ -20,7 +21,8 @@ export const FORMULATIONS_INTERDITES: ReadonlyArray<RegExp> = [
   /top\s*1\s*%/i,
   /grandes?\s+[ée]coles?/i,
   /CAC\s*40/i,
-  /grenobl/i,
+  // Grenoble (siège) sans « partout en France ».
+  GRENOBLE_SANS_FRANCE,
   /\$/,
   /\bTJM\b/i,
   /\b(HT|TTC)\b/,
@@ -290,7 +292,7 @@ export function estLieuPropre(texte: string | null | undefined): boolean {
   const t = nettoyer(texte);
   return (
     t.length > 0 &&
-    !FORMULATIONS_INTERDITES.filter((re) => re.source !== "grenobl").some((re) => re.test(t))
+    !FORMULATIONS_INTERDITES.filter((re) => re !== GRENOBLE_SANS_FRANCE).some((re) => re.test(t))
   );
 }
 
