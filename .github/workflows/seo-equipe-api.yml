@@ -467,7 +467,7 @@ jobs:
           # Ce que l'agent doit savoir de sa livraison. Éteint : consigne inchangée.
           livraison="Ne compte pas sur des branches déjà poussées : seul ton rapport est livré."
           if [ "${POUSSEE:-}" = "true" ]; then
-            livraison="Après toi, un job séparé contrôle et pousse tes branches : 3 au plus, nommées seo-equipe/<semaine>-<chantier> en minuscules, chiffres et tirets, parties de main, sans commit de fusion. Une branche dont UN SEUL commit, même annulé ensuite, touche un fichier hors de src/ et messages/, un test, proxy.ts, robots ou journee-ia, un fichier caché ou un CLAUDE.md est refusée, comme une branche dont le nom, un message ou une ligne ajoutée reprend mot pour mot une requête (deux mots ou plus) ou un nombre (trois chiffres ou plus) du dossier ; garde l'identité git déjà réglée : ne committe jamais .pr/ et mets le corps de PR dans le message du dernier commit de la branche (texte public : aucune requête de recherche, aucun chiffre de trafic)."
+            livraison="Après toi, un job séparé contrôle et pousse tes branches : 3 au plus, nommées seo-equipe/<semaine>-<chantier> en minuscules, chiffres et tirets, parties de main, sans commit de fusion. Une branche dont UN SEUL commit, même annulé ensuite, touche un fichier hors de src/ et messages/, un test, proxy.ts, robots, journee-ia, env, instrumentation, un fichier caché ou un CLAUDE.md est refusée, comme une branche dont le nom, un message ou une ligne ajoutée reprend mot pour mot une requête (deux mots ou plus) ou un nombre (trois chiffres ou plus) du dossier ; ni [skip ci], ni « fixes #N », ni @mention ; garde l'identité git déjà réglée. Ne committe jamais .pr/ et mets le corps de PR dans le message du dernier commit de la branche (texte public : aucune requête de recherche, aucun chiffre de trafic)."
           fi
           # Copie de claude en EXÉCUTION SEULE (root, 0711) : processus « non vidable », donc /proc/<pid>/environ
           # (où est ANTHROPIC_API_KEY) illisible par l'agent, pourtant sous le même uid. Absente ou lisible = échec.
@@ -761,13 +761,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # P-autonomie-3 : SEUL job qui écrit sur le dépôt. Aucun agent, aucune clé d'API, jamais de checkout d'une branche de
-  # l'agent : elle n'est lue qu'en objets git. Il part après l'UN des chemins (un job, ou un job par compte).
+  # l'agent : elle n'est lue qu'en objets git. Il part après la RÉUSSITE de l'UN des chemins (un job, ou un job par compte).
   # Le jeton d'écriture n'est donné qu'à la dernière étape, qui n'exécute que git.
+  # RESTE : les actions et les dépendances de main tournent dans ce job (--ignore-scripts, lockfile figé).
   pousser:
     needs: [secours, compte-a, compte-b, compte-c]
     if: >-
       !cancelled() && vars.SEO_EQUIPE_SECOURS == 'true' && vars.SEO_EQUIPE_POUSSEE == 'true' && vars.SEO_EQUIPE_BAC_A_SABLE == 'true' && inputs.a_blanc != true && github.ref == 'refs/heads/main'
-      && (needs.secours.outputs.livraison == 'oui' || needs.compte-a.outputs.livraison == 'oui' || needs.compte-b.outputs.livraison == 'oui' || needs.compte-c.outputs.livraison == 'oui')
+      && ((needs.secours.result == 'success' && needs.secours.outputs.livraison == 'oui') || (needs.compte-a.result == 'success' && needs.compte-a.outputs.livraison == 'oui') || (needs.compte-b.result == 'success' && needs.compte-b.outputs.livraison == 'oui') || (needs.compte-c.result == 'success' && needs.compte-c.outputs.livraison == 'oui'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -807,6 +808,7 @@ jobs:
         run: bash scripts/seo-equipe/pousser.sh controler
 
       - name: Pousser les branches retenues
+        shell: /usr/bin/env -u BASH_ENV -u ENV -u LD_PRELOAD -u LD_LIBRARY_PATH PATH=/usr/sbin:/usr/bin:/sbin:/bin /usr/bin/bash --noprofile --norc -eo pipefail {0}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/seo-equipe/pousser.sh pousser

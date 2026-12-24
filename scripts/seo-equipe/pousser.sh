@@ -67,6 +67,8 @@ sortir() {
   # Posé AVANT tout : un paquet perdu en route, ou une étape coupée par son délai, rend le job « pousser » rouge, jamais
   # muet. La dernière valeur écrite gagne.
   echo "livraison=oui" >> "$GITHUB_OUTPUT"
+  # Le paquet scellé s'affiche dans un journal public : un jeton court se devinerait hors ligne.
+  [ "${#SEO_EQUIPE_JETON}" -ge 32 ] || non "Jeton de moins de 32 caractères"
   env -u SEO_EQUIPE_JETON bash "$RACINE/scripts/seo-equipe/agent-confine.sh" paquet "$PAQUET" || rc=$?
   if [ "$rc" = "3" ]; then
     echo "livraison=aucune" >> "$GITHUB_OUTPUT"
@@ -132,6 +134,11 @@ juger() {
       /\Atree [0-9a-f]{40}\nparent [0-9a-f]{40}\nauthor $qui\ncommitter $qui\n\n([^\0]*)\z/ or exit 1;
       print "$1\n"' >> "$messages" || { refuse "commit non conforme (auteur ou en-tête inattendu)"; return 1; }
   done < <(g rev-list "refs/base..$ref" 2>/dev/null)
+  # Ces textes agissent sur GitHub : CI sautée, ticket fermé, personne prévenue.
+  if grep -aqiE '\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks:|(clos|fix|resolv)(e|es|ed|s)?:? +[^ ]*(#|/issues/)[0-9]|(^|[^[:alnum:]._-])@[[:alnum:]]' "$messages"; then
+    refuse "message de commit qui agirait sur GitHub (CI sautée, ticket fermé ou mention)"
+    return 1
+  fi
   # Modes : un lien symbolique ou un sous-module sous src/ passerait la liste des chemins. main n'a que du 100644.
   if ! g log --format= --raw --no-abbrev --no-renames "refs/base..$ref" 2>/dev/null |
     awk '/^:/ && $2 != "100644" && $2 != "000000" { mal = 1 } END { exit mal }'; then
@@ -146,8 +153,9 @@ juger() {
     return 1
   fi
   (cd "$RACINE" && node --import tsx scripts/ci/seo-correcteur-chemins.ts) < "$texte" >/dev/null 2>&1 || rc=$?
-  # Fichier caché (.gitattributes masque un diff à la relecture, .npmrc…) ou consigne lue par les sessions Claude.
-  grep -qiE '(^|/)(\.|(claude|agents)[^/]*\.md$)' "$texte" && rc=1
+  # Fichier caché (.gitattributes masque un diff à la relecture, .npmrc…), consigne lue par les sessions Claude, ou code
+  # exécuté au démarrage du site ; journee-ia.* complète le dossier déjà interdit.
+  grep -qiE '(^|/)(\.|(claude|agents)[^/]*\.md$|(instrumentation|env|proxy|middleware|journee-ia)[^/]*\.[a-z]+$)' "$texte" && rc=1
   rm -f -- "$texte"
   [ "$rc" = "0" ] || { refuse "chemin interdit (ou aucun fichier) dans l'historique"; return 1; }
   if ! g log -p -U0 --format= --text --no-ext-diff --no-textconv --no-renames "refs/base..$ref" > "$texte" 2>/dev/null; then
@@ -227,8 +235,9 @@ pousser() {
       echec=1
       continue
     fi
+    # Bail à attente vide : la branche est CRÉÉE ou rien ; apparue entre-temps, elle n'est pas avancée.
     if GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
-      g push -q "$depot" "$sha:refs/heads/$b" 2>/dev/null; then
+      g push -q "--force-with-lease=refs/heads/$b:" "$depot" "$sha:refs/heads/$b" 2>/dev/null; then
       echo "Poussée : $b"
       echo "- Branche poussée : $b (la CI ne part pas seule : ouvrir la PR à la main)" >> "$GITHUB_STEP_SUMMARY"
     else

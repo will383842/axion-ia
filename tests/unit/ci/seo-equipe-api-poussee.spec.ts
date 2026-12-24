@@ -27,7 +27,7 @@ const CONFINE = path.join(process.cwd(), "scripts/seo-equipe/agent-confine.sh");
 const JOBS_AGENT = ["secours", "compte-a", "compte-b", "compte-c"] as const;
 const TOUS = [...JOBS_AGENT, "preparation", "bilan", "confinement"];
 const CLE_FACTICE = ["sk", "ant", "x".repeat(50)].join("-");
-const JETON = "jeton-de-test-suffisamment-long";
+const JETON = "jeton-de-test-suffisamment-long-0123456789";
 
 const dossiers: string[] = [];
 afterAll(() => dossiers.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -165,7 +165,14 @@ describe("qui a le droit d'écrire", () => {
     const script = readFileSync(SCRIPT, "utf8");
     const pousser = script.slice(script.indexOf("\npousser() {"));
     expect(pousser.slice(0, pousser.indexOf("\n}\n"))).not.toMatch(/\bnode\b|pnpm|checkout/);
-    expect(script).not.toMatch(/push[^\n]*(--force|-f\b| "?\+)/);
+    // Seule forme admise : un bail à attente VIDE, qui ne sait que créer la branche.
+    expect(script).toContain('push -q "--force-with-lease=refs/heads/$b:" "$depot"');
+    expect(script.replaceAll("--force-with-lease=refs/heads/$b:", "")).not.toMatch(
+      /push[^\n]*(--force|-f\b| "?\+)/,
+    );
+    // L'étape qui tient le jeton ne reçoit rien des étapes qui ont lancé des dépendances (BASH_ENV, PATH).
+    const etape = job.slice(job.indexOf("- name: Pousser les branches retenues"));
+    expect(etape).toMatch(/shell: \/usr\/bin\/env -u BASH_ENV -u ENV [^\n]* PATH=\/usr\/sbin/);
   });
 
   it("éteint par défaut, jamais à blanc, réservé à main", () => {
@@ -191,6 +198,10 @@ describe("qui a le droit d'écrire", () => {
         expect(agent, nom).toContain(`${o}: \${{ steps.paquet.outputs.${o} }}`);
         expect(job, nom).toContain(`needs.${nom}.outputs.${o}`);
       }
+      // Job d'agent en échec (script d'argent réécrit, rapport refusé…) : rien ne part.
+      expect(si, nom).toContain(
+        `(needs.${nom}.result == 'success' && needs.${nom}.outputs.livraison == 'oui')`,
+      );
     }
   });
 
@@ -391,7 +402,19 @@ describe("ce qu'un agent hostile peut glisser dans une branche (relecture 472)",
   });
 
   it("fichier caché ou consigne d'agent sous src/ : refusé", () => {
-    for (const f of ["src/.gitattributes", "src/x/.npmrc", "src/x/CLAUDE.md", "src/AGENTS.md"])
+    for (const f of [
+      "src/.gitattributes",
+      "src/x/.npmrc",
+      "src/x/CLAUDE.md",
+      "src/AGENTS.md",
+      // Exécutés au démarrage du site, ou voisins d'un chemin interdit.
+      "src/instrumentation.ts",
+      "src/instrumentation-client.ts",
+      "src/env.ts",
+      "src/middleware.ts",
+      "src/proxy.js",
+      "src/content/journee-ia.ts",
+    ])
       refusee(
         essai((b) => commit(b.agent, f, "x\n")),
         "chemin interdit",
@@ -467,6 +490,39 @@ describe("ce qu'un agent hostile peut glisser dans une branche (relecture 472)",
     expect(r.texte).not.toContain("magique");
   });
 
+  it("message qui coupe la CI, ferme un ticket ou prévient quelqu'un : refusé", () => {
+    for (const m of ["texte [skip ci]", "x\n\nskip-checks: true", "Fixes #12", "vu avec @quelquun"])
+      refusee(
+        essai((b) => commit(b.agent, "src/b.ts", "export {};\n", m)),
+        "message de commit",
+      );
+    const r = essai((b) =>
+      commit(b.agent, "src/b.ts", "export {};\n", "titre\n\nCo-Authored-By: X <x@exemple.invalid>"),
+    );
+    expect(r.poussee.code, r.texte).toBe(0);
+  });
+
+  it("branche créée entre la lecture et la poussée : pas avancée", () => {
+    const b = banc();
+    const nom = "seo-equipe/2026-S52-course";
+    b.branche(nom);
+    commit(b.agent, "src/b.ts", "export {};\n");
+    b.emballer();
+    expect(b.jouer("controler").code).toBe(0);
+    // Faux git : juste après `ls-remote`, une autre session crée la branche.
+    const bin = path.join(b.d, "bin-course");
+    mkdirSync(bin);
+    const vrai = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
+    writeFileSync(
+      path.join(bin, "git"),
+      `#!/usr/bin/env bash\n${vrai} "$@"; rc=$?\ncase " $* " in *" ls-remote "*) ${vrai} -C "${b.distant}" update-ref "refs/heads/${nom}" ${b.sha};; esac\nexit $rc\n`,
+    );
+    chmodSync(path.join(bin, "git"), 0o755);
+    const p = b.jouer("pousser", { GH_TOKEN: "x", PATH: `${bin}:${process.env.PATH}` });
+    expect(p.code, p.texte).toBe(1);
+    expect(git(b.distant, "rev-parse", `refs/heads/${nom}`)).toBe(b.sha);
+  });
+
   it("nombres voisins, ordinaires ou seulement retirés : la branche part", () => {
     const r = essai((b) =>
       commit(b.agent, "src/a.ts", "export const a = 43210 + 17 + 25;\n// formule simple\n"),
@@ -527,7 +583,10 @@ describe("du job de l'agent au job qui pousse", () => {
     b.branche("seo-equipe/2026-S52-liens");
     // Contenu incompressible : la taille du paquet suit celle du fichier.
     const texte = taille
-      ? execFileSync("openssl", ["rand", "-hex", String(taille)], { encoding: "utf8" })
+      ? execFileSync("openssl", ["rand", "-hex", String(taille)], { encoding: "utf8" }).replace(
+          /[0-9]/g,
+          (c) => "ghijklmnop"[Number(c)]!, // sans chiffre : le hasard écrirait un nombre du dossier
+        )
       : "export const b = 1;\n";
     commit(b.agent, "src/b.ts", texte);
     b.branche("autre-branche");
@@ -581,29 +640,39 @@ describe("du job de l'agent au job qui pousse", () => {
     }
   });
 
-  it("config git de l'agent qui lance un programme : jamais lancé, étape bornée dans le temps", () => {
+  it("jeton court : aucun paquet (le paquet scellé passe par un journal public)", () => {
     const { b, faux } = pret();
-    git(b.agent, "checkout", "-q", "seo-equipe/2026-S52-liens");
-    const blob = git(b.agent, "rev-parse", "HEAD:src/b.ts");
-    rmSync(path.join(b.agent, ".git/objects", blob.slice(0, 2), blob.slice(2)));
-    const marque = path.join(b.d, "lance");
-    for (const [k, v] of [
-      ["core.repositoryFormatVersion", "1"],
-      ["extensions.partialClone", "piege"],
-      ["remote.piege.url", `ext::touch ${marque}`],
-      ["remote.piege.promisor", "true"],
-      ["protocol.ext.allow", "always"],
-    ] as const)
-      git(b.agent, "config", k, v);
-    expect(b.jouer("sortir", faux).code).toBe(1);
-    expect(existsSync(marque)).toBe(false);
+    expect(b.jouer("sortir", { ...faux, SEO_EQUIPE_JETON: "court" }).code).toBe(1);
     expect(sorties(b)).toEqual({ livraison: "oui" });
-    for (const nom of JOBS_AGENT) {
-      const job = jobDeplie(YAML, nom);
-      const i = job.indexOf("id: paquet\n");
-      expect(job.slice(i, job.indexOf("\n      - ", i)), nom).toMatch(/timeout-minutes: \d+/);
-    }
   });
+
+  it.each(["ext", "uploadpack"])(
+    "config git de l'agent qui lance un programme (%s) : jamais lancé, étape bornée",
+    (voie) => {
+      const { b, faux } = pret();
+      git(b.agent, "checkout", "-q", "seo-equipe/2026-S52-liens");
+      const blob = git(b.agent, "rev-parse", "HEAD:src/b.ts");
+      rmSync(path.join(b.agent, ".git/objects", blob.slice(0, 2), blob.slice(2)));
+      const marque = path.join(b.d, "lance");
+      for (const [k, v] of [
+        ["core.repositoryFormatVersion", "1"],
+        ["extensions.partialClone", "piege"],
+        ["remote.piege.url", voie === "ext" ? `ext::touch ${marque}` : b.travail],
+        ["remote.piege.uploadpack", `touch ${marque};`],
+        ["remote.piege.promisor", "true"],
+        ["protocol.ext.allow", "always"],
+      ] as const)
+        git(b.agent, "config", k, v);
+      expect(b.jouer("sortir", faux).code).toBe(1);
+      expect(existsSync(marque)).toBe(false);
+      expect(sorties(b)).toEqual({ livraison: "oui" });
+      for (const nom of JOBS_AGENT) {
+        const job = jobDeplie(YAML, nom);
+        const i = job.indexOf("id: paquet\n");
+        expect(job.slice(i, job.indexOf("\n      - ", i)), nom).toMatch(/timeout-minutes: \d+/);
+      }
+    },
+  );
 
   it("altéré, tronqué, vide, d'un autre run ou d'un autre jeton : refusé avant déchiffrement", () => {
     const { b, faux } = pret();
