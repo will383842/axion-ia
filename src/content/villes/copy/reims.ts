@@ -648,7 +648,7 @@ export const REIMS_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4), vos livrables réels (fiches export, rapports R&D, contenus pédagogiques) et les contraintes sectorielles de Reims.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents : traduction automatique de fiches Champagne, qualification de leads B2B internationaux, comptes-rendus de dégustation, rapports qualité bioéconomie.",
           },

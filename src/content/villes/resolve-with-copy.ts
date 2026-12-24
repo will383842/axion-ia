@@ -21,6 +21,7 @@
 import { getVille, type Ville } from "./index";
 import type { VilleCopy, VilleFaq } from "./copy/types";
 import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
+import { nettoyerCopieVille } from "./nettoyage-promesses";
 import { prisma } from "@/lib/prisma";
 
 interface DbVilleCopyShape {
@@ -134,7 +135,7 @@ export async function resolveVilleWithCopy(slug: string): Promise<Ville | undefi
   // {{price:…}} ici (cette branche ne passe pas par le VILLES map).
   const dbCopy = await getApprovedVilleCopyFromDb(slug);
   if (dbCopy) {
-    return { ...ville, copy: resolvePriceTokensDeep(dbCopy, "fr") };
+    return { ...ville, copy: nettoyerCopieVille(resolvePriceTokensDeep(dbCopy, "fr")) };
   }
   // Priorité 3 — pas de copy, stub minimal
   return ville;

@@ -715,7 +715,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sessions au rythme qui vous convient, sans engagement de volume minimum. Confidentialité totale : Confidentialité stricte, format 1-to-1, aucun partage. Outils opérationnels dès la première session : vous pratiquez sur vos vrais cas, pas des exercices fictifs.",
+          "Sessions au rythme qui vous convient, sans engagement de volume minimum. Confidentialité totale : Confidentialité stricte, format 1-to-1, aucun partage. Outils opérationnels dès la première session : vous pratiquez sur vos propres cas, pas des exercices fictifs.",
       },
       en: {
         hero: "Axion-IA.com's individual coaching in Boulogne-Billancourt targets executives, managers and consultants who want to embed AI into their daily professional practice — no group session, no standard programme. Each journey is built around YOUR real use cases, in person at your Boulogne offices or over video, at the pace that suits you.",

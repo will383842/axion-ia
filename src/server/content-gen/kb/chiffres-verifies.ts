@@ -8,6 +8,8 @@
  * Aucun chiffre attribué à Axion-IA, aucune promesse, aucun prix.
  */
 
+import { CHIFFRES_PUBLICS } from "@/content/chiffres-publics";
+
 export interface ChiffreVerifie {
   /** Valeur telle qu'on peut l'écrire dans un article (ex. « 12 % »). */
   readonly valeur: string;
@@ -25,6 +27,26 @@ export interface ChiffreVerifie {
 
 /** Vide tant qu'aucun chiffre n'a été vérifié sur sa source publique. */
 export const CHIFFRES_VERIFIES: readonly ChiffreVerifie[] = [];
+
+/** Le registre relu sur source primaire (`src/content/chiffres-publics.ts`), au format des prompts. */
+export function chiffresDepuisRegistre(): readonly ChiffreVerifie[] {
+  return CHIFFRES_PUBLICS.map((c) => ({
+    // Les dates de l'AI Act ont l'unité technique « date » : elle ne s'écrit pas.
+    valeur: c.unite === "date" ? c.valeur : `${c.valeur} ${c.unite}`,
+    libelle: c.citation,
+    annee: c.annee,
+    source: c.source,
+    url: c.url,
+    date: c.consulteLe,
+  }));
+}
+
+/** Éteint par défaut : seul `CONTENU_CHIFFRES_REGISTRE_V1=true` donne le registre aux générateurs. */
+export function chiffresPourGenerateurs(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): readonly ChiffreVerifie[] {
+  return env.CONTENU_CHIFFRES_REGISTRE_V1 === "true" ? chiffresDepuisRegistre() : CHIFFRES_VERIFIES;
+}
 
 /** Règle commune des prompts : un chiffre n'existe que s'il est sourcé, daté et lié. */
 export const REGLE_CHIFFRES_SOURCES =
@@ -67,7 +89,7 @@ export function borneFaq<T>(faq: ReadonlyArray<T>): ReadonlyArray<T> {
  * Renvoie une chaîne vide quand la liste est vide (le prompt reste inchangé).
  */
 export function sectionChiffresVerifies(
-  liste: readonly ChiffreVerifie[] = CHIFFRES_VERIFIES,
+  liste: readonly ChiffreVerifie[] = chiffresPourGenerateurs(),
 ): string {
   if (liste.length === 0) return "";
   const lignes = liste.map(

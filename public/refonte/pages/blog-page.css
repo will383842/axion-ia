@@ -156,6 +156,9 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
+    /* Interligne et marge basse : sinon les jambages (g, p, q) de la 2e ligne sont coupés. */
+    line-height: 1.2;
+    padding-bottom: 0.1em;
   }
   .p27 .bgp.bp .bp-actions .btn-p {
     width: 100%;
@@ -203,7 +206,7 @@
   border-radius: 999px;
   background: var(--color-mocha);
   color: var(--color-mocha-fg);
-  font: 800 0.8125rem/1 var(--font-sans);
+  font: 800 0.875rem/1 var(--font-sans);
   letter-spacing: 0;
 }
 .p27 .bgp.bp .bp-card .b-kick::before {

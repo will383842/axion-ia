@@ -169,7 +169,7 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
     }
   });
 
-  it("le panneau « Prestations » : la carte Journée IA puis les 3 services — et PAS l'AI Act, ni le coaching, ni les sites web", () => {
+  it("le panneau « Prestations » : la carte Journée IA puis les 4 services — et PAS l'AI Act, ni le coaching, ni les sites web", () => {
     const doc = analyser(enTete);
     const b = doc.querySelectorAll("header nav button[aria-expanded]")[0]!;
     const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
@@ -177,10 +177,31 @@ describe("en-tête — les 5 entrées de la maquette v2027", () => {
       "/fr/journee-ia",
       "/fr/audit",
       "/fr/formations",
+      "/fr/implementation/par-fonction",
       "/fr/implementation",
     ]);
     const noms = [...panneau.querySelectorAll(".nv-plist b")].map((x) => x.textContent);
-    expect(noms).toEqual(["Audit IA", "Formations IA", "Mise en place de l’IA"]);
+    expect(noms).toEqual(["Audit IA", "Formations IA", "Automatisations", "Mise en place de l’IA"]);
+  });
+
+  it("« Automatisations » : entre Formations IA et Mise en place, dans le registre, le menu téléphone et le pied", () => {
+    expect(PRESTATIONS.map((l) => l.id)).toEqual(["audit", "formations", "auto", "impl"]);
+    const doc = analyser(enTete);
+    const telephone = doc.querySelector("[data-tiroir] details .nv-d-sub")!;
+    const attendus = [
+      "/fr/audit",
+      "/fr/formations",
+      "/fr/implementation/par-fonction",
+      "/fr/implementation",
+    ];
+    expect(hrefs(telephone)).toEqual(attendus);
+    const piedPrestations = analyser(pied).querySelector(".pd-grp")!;
+    expect(hrefs(piedPrestations)).toEqual(["/fr/journee-ia", ...attendus, "/fr/tarifs"]);
+    // Chaque pictogramme du panneau et du menu téléphone existe dans le sprite (sinon : case vide).
+    const appels = [...doc.querySelectorAll(".nv-plist use, .nv-d-sub use")];
+    expect(appels.map((u) => u.getAttribute("href"))).toContain("#nv-auto");
+    for (const u of appels)
+      expect(doc.getElementById(u.getAttribute("href")!.slice(1))).not.toBeNull();
   });
 
   it("🔴 coaching et sites web ne sont pas des offres : hors de « Prestations » (menu et pied), toujours atteignables", () => {
@@ -518,7 +539,14 @@ describe("pied de page — maquette v2027", () => {
     expect(groupes).toEqual([
       {
         titre: "Prestations",
-        liens: ["La Journée IA", "Audit IA", "Formations IA", "Mise en place de l’IA", "Tarifs"],
+        liens: [
+          "La Journée IA",
+          "Audit IA",
+          "Formations IA",
+          "Automatisations",
+          "Mise en place de l’IA",
+          "Tarifs",
+        ],
       },
       {
         titre: "Ressources",

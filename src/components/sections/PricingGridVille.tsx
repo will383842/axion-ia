@@ -129,7 +129,7 @@ export function PricingGridVille({ isFr, villeNameFr, loc }: PricingGridVillePro
             </h2>
             <p className="text-fg-soft mx-auto mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
               {PRIX_PUBLICS_AFFICHES
-                ? `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici des repères de prix par service à ${villeNameFr}. Le devis précis se construit ensemble, après diagnostic.`
+                ? `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici des repères de prix par service à ${villeNameFr}. Le devis précis se construit ensemble, après un premier échange.`
                 : `Chaque projet est unique — la complexité dépend de votre infrastructure, de vos process et de votre maturité IA. Voici les cinq services proposés à ${villeNameFr} : le devis se construit ensemble, après un premier échange.`}
             </p>
           </div>

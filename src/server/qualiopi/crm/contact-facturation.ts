@@ -21,6 +21,10 @@
  *   · `null`      = effacer (l'adresse effacée est retirée de la personne) ;
  *   · une valeur  = l'écrire.
  *
+ * Exception, pour l'identité de salutation (civilité, prénom, nom de famille) :
+ * si le nom change réellement (au-delà des espaces et de la casse), un champ non
+ * transmis est remis à `null` — il appartenait à l'ancien nom. Rien n'est deviné.
+ *
  * ## Qui devient le contact de facturation
  *
  *   1. la personne de la fiche qui a DÉJÀ cette adresse (une DAF connue ne se
@@ -87,6 +91,13 @@ function texteOuNull(v: string | null | undefined): string | null | undefined {
   if (v === null) return null;
   const t = v.trim();
   return t === "" ? null : t;
+}
+
+/** Le nom a-t-il changé, une fois les espaces et la casse neutralisés ? */
+function nomRemplace(ancien: string, nouveau: string): boolean {
+  const neutre = (x: string) =>
+    x.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("fr");
+  return neutre(ancien) !== neutre(nouveau);
 }
 
 /** Mots du nom normalisé, triés : « DUPONT Anne » et « Anne Dupont » coïncident. */
@@ -330,8 +341,15 @@ export async function definirContactFacturation(
     // La personne créée par le chemin unique : on y pose l'identité de salutation.
     // Première personne de la fiche : pour chaque champ non transmis, elle reprend
     // celui de la fiche (comme `fonction` et `telephone`). Une personne qui en
-    // REMPLACE une autre n'hérite jamais de l'identité de l'ancienne.
-    const reprise = actuel === null;
+    // REMPLACE une autre n'hérite jamais de l'identité de l'ancienne, ni une
+    // personne dont le nom diffère de celui que porte la fiche.
+    const reprise =
+      actuel === null &&
+      !(
+        typeof nom === "string" &&
+        typeof fiche.contactNom === "string" &&
+        nomRemplace(fiche.contactNom, nom)
+      );
     const identiteCreation = {
       civilite:
         civilite !== undefined ? civilite : reprise ? (fiche.contactCivilite ?? null) : null,
@@ -351,6 +369,10 @@ export async function definirContactFacturation(
       });
     }
   } else {
+    // Un nom réellement remplacé emporte l'identité de salutation de l'ancien.
+    // Nommer une personne encore sans nom ne remplace rien.
+    const identitePerimee =
+      typeof nom === "string" && cible.nom !== NOM_A_COMPLETER && nomRemplace(cible.nom, nom);
     cible = await tx.clientContact.update({
       where: { id: cible.id },
       data: {
@@ -358,6 +380,7 @@ export async function definirContactFacturation(
         ...(typeof nom === "string" && nom !== cible.nom ? { nom } : {}),
         ...(telephone !== undefined ? { telephone } : {}),
         ...(fonction !== undefined ? { fonction } : {}),
+        ...(identitePerimee ? { civilite: null, prenom: null, nomFamille: null } : {}),
         ...identite,
       },
       select: PERSONNE_CHOISIE,
