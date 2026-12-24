@@ -258,6 +258,7 @@ export async function rejouerReponseEchoueeAction(
       bodyText: true,
       repliedAt: true,
       errorMsg: true,
+      retryCount: true,
     },
   });
   if (!reponse) return { ok: false, error: "candidature_introuvable" };
@@ -292,7 +293,9 @@ export async function rejouerReponseEchoueeAction(
   // simultanés ne passent pas tous les deux (le second ne trouve plus `failed`),
   // et le worker ne peut plus marquer `sent` puis se faire écraser par `pending`.
   const prise = await prisma.jobApplicationReply.updateMany({
-    where: { id: reponse.id, deliveryStatus: "failed" },
+    // `retryCount` lu : une ligne rejouée et de nouveau échouée depuis la lecture (peut-être en
+    // issue inconnue, sans vérification) n'est pas reprise sur la foi de l'ancien état.
+    where: { id: reponse.id, deliveryStatus: "failed", retryCount: reponse.retryCount },
     data: {
       deliveryStatus: "pending",
       retryCount: { increment: 1 },

@@ -814,7 +814,9 @@ export async function retryFailedReplyAction(
   // Prise atomique : un seul appel passe de `failed` à `pending`. Un second clic
   // simultané (ou un nouvel essai automatique déjà en cours) trouve 0 ligne.
   const prise = await prisma.submissionReply.updateMany({
-    where: { id: reply.id, deliveryStatus: "failed" },
+    // `retryCount` lu : une ligne rejouée et de nouveau échouée depuis la lecture (peut-être en
+    // issue inconnue, sans vérification) n'est pas reprise sur la foi de l'ancien état.
+    where: { id: reply.id, deliveryStatus: "failed", retryCount: reply.retryCount },
     data: {
       deliveryStatus: "pending",
       retryCount: { increment: 1 },

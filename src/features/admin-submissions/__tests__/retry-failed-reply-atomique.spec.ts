@@ -37,6 +37,7 @@ function ligne(statut: string) {
     subject: "S",
     submissionId: "s1",
     deliveryStatus: statut,
+    retryCount: 0,
     submission: { id: "s1", locale: "fr" },
   };
 }
@@ -66,6 +67,16 @@ describe("retryFailedReplyAction — prise atomique", () => {
     expect([a, b]).toContainEqual({ ok: false, error: "not_retryable" });
     expect(enqueue).toHaveBeenCalledTimes(1);
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("🔴 rejouée et de nouveau échouée depuis la lecture : la prise ne la reprend pas", async () => {
+    find.mockResolvedValue(ligne("failed"));
+    // En base, un autre rejeu a déjà avancé le compteur : la ligne est `failed`, essai 1.
+    updateMany.mockImplementation(async (a: { where: { retryCount?: number } }) => ({
+      count: a.where.retryCount === undefined || a.where.retryCount === 1 ? 1 : 0,
+    }));
+    expect(await retryFailedReplyAction("r1")).toEqual({ ok: false, error: "not_retryable" });
+    expect(enqueue).not.toHaveBeenCalled();
   });
 
   it.each(["pending", "bounced"])(

@@ -50,6 +50,7 @@ function ligne(statut: string, extra: { bodyText?: string; ageJours?: number } =
     applicationId: "a1",
     subject: "S",
     deliveryStatus: statut,
+    retryCount: 0,
     bodyText: extra.bodyText ?? "Bonjour",
     repliedAt: new Date(Date.now() - (extra.ageJours ?? 0) * JOUR),
   };
@@ -86,7 +87,7 @@ describe("rejouerReponseEchoueeAction", () => {
     const r = await rejouerReponseEchoueeAction("r1");
     expect(r).toEqual({ ok: true, replyId: "r1" });
     expect(replyUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: "r1", deliveryStatus: "failed" } }),
+      expect.objectContaining({ where: { id: "r1", deliveryStatus: "failed", retryCount: 0 } }),
     );
     expect(enqueue).toHaveBeenCalledTimes(1);
   });
@@ -104,6 +105,16 @@ describe("rejouerReponseEchoueeAction", () => {
     replyUpdateMany.mockResolvedValue({ count: 0 });
     const r = await rejouerReponseEchoueeAction("r1");
     expect(r).toEqual({ ok: false, error: "not_retryable" });
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
+  it("🔴 rejouée et de nouveau échouée depuis la lecture : la prise ne la reprend pas", async () => {
+    replyFind.mockResolvedValue(ligne("failed"));
+    // En base, un autre rejeu a déjà avancé le compteur : la ligne est `failed`, essai 1.
+    replyUpdateMany.mockImplementation(async (a: { where: { retryCount?: number } }) => ({
+      count: a.where.retryCount === undefined || a.where.retryCount === 1 ? 1 : 0,
+    }));
+    expect(await rejouerReponseEchoueeAction("r1")).toEqual({ ok: false, error: "not_retryable" });
     expect(enqueue).not.toHaveBeenCalled();
   });
 
