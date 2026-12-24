@@ -16,6 +16,7 @@
  *    (l'emporte sur la purge).
  */
 import type { Prisma, PrismaClient } from "../../../../prisma/generated/client";
+import { TYPE_AUCUN } from "../inspection/enrichis";
 import { estTableAbsente } from "../interrupteur";
 import { seriesDateesActives } from "./ecrire";
 
@@ -23,6 +24,8 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 export const CONSERVATION_DETAIL_JOURS = 400;
 const LOT_LECTURE = 5000;
+/** Un cumul calculé moins de 7 jours après la fin du mois est recalculé : des jours sont encore relus. */
+const STABILISATION_MS = 7 * 86_400_000;
 export const SERIES_CONSERVEES = [
   "sources-site",
   "hote",
@@ -105,6 +108,7 @@ const ROBOTS: Source = {
       string,
       { robot: string; famille: string; familleChemin: string; nombre: number }
     >();
+    const jours = new Set<string>();
     let total = 0;
     const nbLignes = await parLots(
       (c) => db.robotIaJour.findMany({ where: { date }, ...page(c) }),
@@ -118,17 +122,29 @@ const ROBOTS: Source = {
         };
         parCle.set(k, { ...e, nombre: e.nombre + l.nombre });
         total += l.nombre;
+        jours.add(enJour(l.date));
       },
     );
     // Contrôle indépendant : la somme calculée par la base.
     const somme = await db.robotIaJour.aggregate({ where: { date }, _sum: { nombre: true } });
     if ((somme._sum.nombre ?? 0) !== total) throw new Error("cumul_incoherent");
-    return { nbLignes, valeur: { total, lignes: [...parCle.values()] } };
+    return { nbLignes, valeur: { jours: jours.size, total, lignes: [...parCle.values()] } };
   },
   supprimer: (db, date) => supprimerDetail(db, "robotIaJour", { date }),
 };
 
-/** Un état (pas un flux) : le cumul garde le DERNIER état du mois de chaque page, par type. */
+type TotalType = {
+  pages: number;
+  elements: number;
+  valides: number;
+  erreurs: number;
+  avertissements: number;
+};
+
+/**
+ * Un état (pas un flux) : le cumul garde la DERNIÈRE visite du mois de chaque page, tous types
+ * confondus. Un type absent de cette visite a disparu, même s'il figurait à une visite précédente.
+ */
 const ENRICHIS: Source = {
   cle: "enrichis",
   premier: async (db) =>
@@ -136,29 +152,38 @@ const ENRICHIS: Source = {
       ?.jour ?? null,
   compter: (db, jour) => db.gscInspectionEnrichi.count({ where: { jour } }),
   async cumuler(db, jour) {
-    const derniers = new Map<
-      string,
-      {
-        type: string;
-        jour: string;
-        elements: number;
-        valides: number;
-        erreurs: number;
-        avertissements: number;
-      }
-    >();
+    type Etat = Omit<TotalType, "pages"> & { type: string };
+    const derniers = new Map<string, { jour: string; types: Etat[] }>();
     const jours = new Set<string>();
     const nbLignes = await parLots(
-      (c) => db.gscInspectionEnrichi.findMany({ where: { jour }, ...page(c) }),
+      (c) =>
+        db.gscInspectionEnrichi.findMany({
+          where: { jour },
+          select: {
+            id: true,
+            chemin: true,
+            jour: true,
+            type: true,
+            elements: true,
+            valides: true,
+            erreurs: true,
+            avertissements: true,
+          },
+          ...page(c),
+        }),
       (l) => {
         const j = enJour(l.jour);
         jours.add(j);
-        const k = `${l.chemin}\u0000${l.type}`;
-        const e = derniers.get(k);
-        if (e && e.jour > j) return;
-        derniers.set(k, {
+        let visite = derniers.get(l.chemin);
+        if (visite && visite.jour > j) return;
+        if (!visite || visite.jour < j) {
+          visite = { jour: j, types: [] };
+          derniers.set(l.chemin, visite);
+        }
+        // Une ligne à zéro dit « disparu », ou « aucun » : elle ne porte pas de type.
+        if (l.elements === 0) return;
+        visite.types.push({
           type: l.type,
-          jour: j,
           elements: l.elements,
           valides: l.valides,
           erreurs: l.erreurs,
@@ -166,35 +191,30 @@ const ENRICHIS: Source = {
         });
       },
     );
-    const types: Record<
-      string,
-      {
-        pages: number;
-        elements: number;
-        valides: number;
-        erreurs: number;
-        avertissements: number;
+    const types: Record<string, TotalType> = {};
+    const aucun: Etat = {
+      type: TYPE_AUCUN,
+      elements: 0,
+      valides: 0,
+      erreurs: 0,
+      avertissements: 0,
+    };
+    for (const visite of derniers.values()) {
+      for (const d of visite.types.length > 0 ? visite.types : [aucun]) {
+        const t = types[d.type];
+        types[d.type] = {
+          pages: (t?.pages ?? 0) + 1,
+          elements: (t?.elements ?? 0) + d.elements,
+          valides: (t?.valides ?? 0) + d.valides,
+          erreurs: (t?.erreurs ?? 0) + d.erreurs,
+          avertissements: (t?.avertissements ?? 0) + d.avertissements,
+        };
       }
-    > = {};
-    for (const d of derniers.values()) {
-      // Une ligne à zéro dit « disparu » : elle ne compte pas comme une page portant le type.
-      if (d.elements === 0 && d.type !== "_aucun") continue;
-      const t = types[d.type] ?? {
-        pages: 0,
-        elements: 0,
-        valides: 0,
-        erreurs: 0,
-        avertissements: 0,
-      };
-      types[d.type] = {
-        pages: t.pages + 1,
-        elements: t.elements + d.elements,
-        valides: t.valides + d.valides,
-        erreurs: t.erreurs + d.erreurs,
-        avertissements: t.avertissements + d.avertissements,
-      };
     }
-    return { nbLignes, valeur: { jours: jours.size, types } };
+    return {
+      nbLignes,
+      valeur: { jours: jours.size, pages: derniers.size, types },
+    };
   },
   supprimer: (db, jour) => supprimerDetail(db, "gscInspectionEnrichi", { jour }),
 };
@@ -249,6 +269,8 @@ async function ecrireCumulVerifie(
   maintenant: Date,
 ): Promise<number> {
   const { nbLignes, valeur } = await source.cumuler(db, bornes);
+  // Détail parti depuis notre comptage (un autre passage a purgé) : ne rien écrire par-dessus.
+  if (nbLignes === 0) throw new Error("mois_vide");
   const where = { cle_mois: { cle: source.cle, mois } };
   const donnees = { valeur, nbLignes, calculeLe: maintenant };
   await db.seoSerieMois.upsert({
@@ -259,6 +281,8 @@ async function ecrireCumulVerifie(
   const relu = await db.seoSerieMois.findUnique({ where });
   if (
     !relu ||
+    // L'écriture a pris le verrou de la ligne : si un autre passage l'a scellée, on annule tout.
+    relu.purgeLe !== null ||
     relu.nbLignes !== (await source.compter(db, bornes)) ||
     stable(relu.valeur) !== stable(valeur)
   ) {
@@ -339,7 +363,11 @@ export async function tacheConservation(deps: {
             { timeout: 120_000, maxWait: 30_000 },
           );
           bilan.cumules += 1;
-        } else if (series && existant?.nbLignes !== lignes) {
+        } else if (
+          series &&
+          (existant?.nbLignes !== lignes ||
+            existant.calculeLe.getTime() < bornes.lt.getTime() + STABILISATION_MS)
+        ) {
           await prisma.$transaction(
             (tx) => ecrireCumulVerifie(tx, source, mois, bornes, maintenant),
             { timeout: 120_000, maxWait: 30_000 },

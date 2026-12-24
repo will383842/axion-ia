@@ -56,13 +56,14 @@ Chaque série datée ajoute au plus une ligne par clé et par jour, de moins de 
    techniques. Toute table portant une donnée de personne en est exclue.
 2. Détail de ces trois tables : **400 jours**. Seul un mois entièrement plus ancien part.
 3. **Cumul avant purge** : le cumul du mois est calculé, écrit, relu et vérifié dans la même
-   transaction que la suppression. Au moindre écart, rien n'est supprimé.
+   transaction que la suppression. Au moindre écart, rien n'est supprimé. Un cumul posé moins de
+   7 jours après la fin du mois est recalculé au passage suivant (des jours sont encore relus).
 4. Un mois purgé est scellé (`purge_le`) : son cumul n'est plus réécrit. Du détail qui y
    réapparaîtrait reste en place et le journal signale une anomalie.
 5. Les cumuls mensuels sont conservés sans limite.
-6. Ce que le cumul garde : robots, la somme par robot, famille et famille de chemins ; résultats
-   enrichis, le dernier état du mois de chaque page, totalisé par type (le détail par page est
-   perdu) ; séries, le dernier relevé du mois.
+6. Ce que le cumul garde : robots, le nombre de jours relevés et la somme par robot, famille et
+   famille de chemins ; résultats enrichis, la dernière visite du mois de chaque page, totalisée par
+   type (le détail par page est perdu) ; séries, le dernier relevé du mois.
 7. Toute autre table : aucune purge nouvelle. Les purges déjà en place (détail Search Console,
    `ingestion/purge.ts`) sont inchangées.
 

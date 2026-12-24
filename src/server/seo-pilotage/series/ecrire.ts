@@ -43,8 +43,13 @@ export async function enregistrerPoint(
   }
 }
 
-function somme<T>(lignes: readonly T[], de: (l: T) => number | null): number {
-  return lignes.reduce((s, l) => s + (de(l) ?? 0), 0);
+function somme<T>(lignes: readonly T[], de: (l: T) => number): number {
+  return lignes.reduce((s, l) => s + de(l), 0);
+}
+
+/** Une seule valeur absente rend la somme inconnue : `null`, jamais un 0 ni une somme partielle. */
+function sommeOuAbsente<T>(lignes: readonly T[], de: (l: T) => number | null): number | null {
+  return lignes.some((l) => de(l) === null) ? null : somme(lignes, (l) => de(l) ?? 0);
 }
 
 export function resumerSourcesSite(v: InstantaneSourcesSite) {
@@ -74,7 +79,8 @@ export function resumerSourcesSite(v: InstantaneSourcesSite) {
             direct: somme(a.pages, (l) => l.direct),
             autres: somme(a.pages, (l) => l.autres),
             total: somme(a.pages, (l) => l.total),
-            versAppel: somme(a.pages, (l) => l.versAppel),
+            versAppel: sommeOuAbsente(a.pages, (l) => l.versAppel),
+            tronque: a.tronque ?? null,
           }
         : "indisponible",
     objectifs28j:
@@ -125,6 +131,6 @@ export function resumerCoherence(v: EtatCoherence) {
     parMotif: v.parMotif,
     parSousPlan: v.parSousPlan,
     liens: v.liens,
-    illisibles: v.illisibles ?? 0,
+    illisibles: v.illisibles ?? null,
   };
 }
