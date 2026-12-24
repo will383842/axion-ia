@@ -82,3 +82,84 @@ export function poserRapportEquipe(): void {
 export function retirerRapportEquipe(): void {
   sql(`DELETE FROM content_gen_config WHERE key = '${CLE_RAPPORT}';`);
 }
+
+function poserConfig(cle: string, valeur: unknown): void {
+  sql(`
+    INSERT INTO content_gen_config (id, key, value, "updatedAt")
+    VALUES (gen_random_uuid()::text, '${cle}', $json$${JSON.stringify(valeur)}$json$::jsonb, now())
+    ON CONFLICT (key) DO UPDATE SET value = excluded.value;
+  `);
+}
+
+/** Relevés des sondes, PageSpeed ordinateur et contrôle des images (écrans de lecture). */
+export function poserReleves(): void {
+  const le = "2026-12-21T09:00:00.000Z";
+  poserConfig("seo_sondes_dernier", {
+    releveLe: le,
+    redirectionsDeclarees: {
+      controleLe: le,
+      controlees: 57,
+      nonLues: 2,
+      parMotif: { chaine: 1 },
+      ecarts: [{ source: `${CHEMIN}/ancienne`, motif: "chaine" }],
+    },
+    rendu: {
+      parGabarit: {
+        article: { chemin: `${CHEMIN}/article-a`, releveLe: le, motifs: ["texte_court"] },
+      },
+    },
+  });
+  poserConfig("seo:psi-bureau", {
+    leJour: "2026-12-21",
+    mesures: [{ url: `${CHEMIN}/accueil`, metrique: "LCP", valeur: 1430 }],
+  });
+  poserConfig("seo:images", {
+    calculeLe: le,
+    curseur: 0,
+    totalPages: 4,
+    releves: [
+      {
+        chemin: `${CHEMIN}/accueil`,
+        type: "accueil",
+        images: 3,
+        defauts: { alt_absent: 2 },
+        defautsPage: ["og_image_absente"],
+      },
+    ],
+  });
+}
+
+/** Un essai O8 en cours, sans article en base : « Écarter » ne lit que l'essai. */
+export function poserEssaiExplorees(): void {
+  // La colonne est un UUID : un autre format rend l'essai « indisponible ».
+  const article = (id: string, groupe: "traite" | "temoin") => ({
+    articleId: `00000000-0000-4000-8000-${groupe === "traite" ? "000000000001" : "000000000002"}`,
+    chemin: `/fr/blog/${id}`,
+    titre: `Article ${id}`,
+    depuis: "2026-11-01",
+    action: "enrichir",
+    raisons: ["raison d'essai"],
+    hashCorps: "h",
+    groupe,
+  });
+  poserConfig("seo:o8-essai", {
+    essais: [
+      {
+        version: 1,
+        themeId: "e2e",
+        themeNom: "Thème d'essai",
+        demarreLe: new Date().toISOString(),
+        demarrePar: "e2e",
+        articles: [article("e2e-traite", "traite"), article("e2e-temoin", "temoin")],
+      },
+    ],
+  });
+}
+
+/** Efface les relevés et l'essai posés ci-dessus. */
+export function retirerReleves(): void {
+  sql(`
+    DELETE FROM content_gen_config
+    WHERE key IN ('seo_sondes_dernier', 'seo:psi-bureau', 'seo:images', 'seo:o8-essai');
+  `);
+}

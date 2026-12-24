@@ -68,7 +68,15 @@ export async function demarrerServeurAllume(prefixeAdmin: string): Promise<Serve
 
   const suivant = join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
   const processus = spawn(process.execPath, [suivant, "start", "-p", String(PORT_ALLUME)], {
-    env: { ...process.env, CONTENT_PILOTAGE_SEO: "true", PORT: String(PORT_ALLUME) },
+    // Écrans neufs allumés aussi. ⚠️ JAMAIS `SEO_REDIRECTIONS_ENABLED` ici : le proxy et « Valider » lisent
+    // l'adresse publique figée au build, donc le site réel.
+    env: {
+      ...process.env,
+      CONTENT_PILOTAGE_SEO: "true",
+      SEO_ECRAN_IMAGES_ENABLED: "true",
+      SEO_EXPLOREES_ENABLED: "true",
+      PORT: String(PORT_ALLUME),
+    },
     stdio: "ignore",
   });
   try {
