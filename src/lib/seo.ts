@@ -30,6 +30,7 @@ import { noeudImageDePartage, type ImageDePartage } from "@/lib/seo/image-de-par
 import { THEMATIQUES } from "@/app/[locale]/faq/_v2027/contenu-2027";
 import { creditImageUnsplash, estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
+import { estFichierFaitParIa } from "@/content/galerie/images-ia";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 
@@ -2646,9 +2647,11 @@ export function buildImageGraphJsonLd({
     "@graph": images.map((img) => {
       // Trois cas de droits. 1. Photo Unsplash (IMAGES-125) : licence et crédit
       // d'origine, jamais nos droits. 2. Portrait du fondateur : tous droits
-      // réservés, jamais CC BY (mentions légales). 3. Autre image : CC BY 4.0.
+      // réservés, jamais CC BY (mentions légales). 3. Autre image : CC BY 4.0, sauf
+      // image faite par IA : ni licence, ni titulaire, ni « © ».
       const unsplash = estImageUnsplash(img.src);
       const reservee = !unsplash && estFichierPhotoDuFondateur(img.src);
+      const faiteParIa = !unsplash && estFichierFaitParIa(img.src);
       // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
       // l'Organization globale (`/#organization`) pour fusionner l'entité dans
       // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
@@ -2677,7 +2680,7 @@ export function buildImageGraphJsonLd({
         // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
         // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
         // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
-        ...(unsplash || reservee
+        ...(unsplash || reservee || faiteParIa
           ? {}
           : {
               license,
@@ -2687,14 +2690,18 @@ export function buildImageGraphJsonLd({
           ? {}
           : {
               creator: organisation,
-              copyrightHolder: organisation,
-              copyrightNotice: `© ${organizationName} 2026 — ${
-                !reservee
-                  ? "CC BY 4.0"
-                  : locale === "fr"
-                    ? "Tous droits réservés"
-                    : "All rights reserved"
-              }`,
+              ...(faiteParIa
+                ? {}
+                : {
+                    copyrightHolder: organisation,
+                    copyrightNotice: `© ${organizationName} 2026 — ${
+                      !reservee
+                        ? "CC BY 4.0"
+                        : locale === "fr"
+                          ? "Tous droits réservés"
+                          : "All rights reserved"
+                    }`,
+                  }),
               // creditText : exigé par Google dès qu'on déclare `license` +
               // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
               // warning « Champ creditText manquant ». Texte d'attribution lisible.

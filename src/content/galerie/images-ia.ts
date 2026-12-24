@@ -79,3 +79,18 @@ export function imageEstFaiteParIa(slug?: string | null): boolean {
   if (!slug || estPhotoDuFondateur({ slug })) return false;
   return [slug, RENOMMAGES_SLUG[slug], SLUG_HISTORIQUE[slug]].some((s) => !!s && SLUGS.has(s));
 }
+
+/**
+ * Illustrations des pages (hors galerie) déclarées dans le plan d'images des services et dont le visuel est
+ * un PNG étiqueté C2PA (`commit 5ef98de9b^`, comparé pixel à pixel) : mêmes règles que ci-dessus.
+ */
+const ILLUSTRATIONS_IA: ReadonlySet<string> = new Set([
+  "salle-formation-ia-entreprise-sur-site",
+  "formateur-ia-claude-atelier-pme",
+]);
+
+/** Vrai pour le fichier (`/illustrations/formations/<nom>.<ext>`) d'une de ces illustrations. */
+export function estFichierFaitParIa(src: string): boolean {
+  const nom = /^\/illustrations\/formations\/([a-z0-9-]+)\.(?:avif|webp|png)$/.exec(src)?.[1];
+  return !!nom && ILLUSTRATIONS_IA.has(nom);
+}

@@ -11,6 +11,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { GET } from "@/app/sitemap-images-services.xml/route";
+import { estFichierFaitParIa } from "@/content/galerie/images-ia";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 import { buildPageImageGraphJsonLd } from "@/lib/seo";
@@ -150,7 +151,12 @@ describe("IMAGES-125 — licence des photos Unsplash", () => {
 
   it("trois cas de droits, dans le JSON-LD et dans le plan : Unsplash, fondateur, autre", async () => {
     const attendue = (src: string) =>
-      estUnsplash(src) ? LICENCE_UNSPLASH : estFichierPhotoDuFondateur(src) ? null : LICENCE_CC;
+      // IMAGES-153 : comme le fondateur, une image faite par IA ne déclare aucune licence.
+      estUnsplash(src)
+        ? LICENCE_UNSPLASH
+        : estFichierPhotoDuFondateur(src) || estFichierFaitParIa(src)
+          ? null
+          : LICENCE_CC;
     const cas = new Set<string | null>();
     const fautes: string[] = [];
 
