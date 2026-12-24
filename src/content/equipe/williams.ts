@@ -68,7 +68,7 @@ export const WILLIAMS_SOUS_TITRE = `${WILLIAMS_FONCTION} · ${WILLIAMS_TAGLINE}`
 export const WILLIAMS_TITRE_SEO = `${FOUNDER.fullName}, fondateur et CEO d’Axion-IA.com`;
 
 /** Meta description. */
-export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA.com, ${NATURE_AXION_IA} française. Axion-IA.com aide les PME à passer à l’IA avec un vrai plan, partout en France.`;
+export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA.com, ${NATURE_AXION_IA} française. Axion-IA.com aide les PME à passer à l’IA avec un plan, partout en France.`;
 
 /**
  * Réponse de tête (AEO). Phrase auto-portante : nom + fonction + entité +

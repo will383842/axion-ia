@@ -75,7 +75,7 @@ export const EMPLOYER_BRAND = {
 
   /** Version condensée (encart sur chaque page offre). */
   shortAboutFr:
-    "Axion-IA.com, entreprise française de l'IA qui accompagne les entreprises sur l'IA : formations, 1 to 1, audits, intégration/implémentation d'IA et sites web & SaaS augmentés à l'IA. Ici on code pour de vrai et on voit grand.",
+    "Axion-IA.com, entreprise française de l'IA qui accompagne ses clients : formations, 1 to 1, audits, intégration/implémentation d'IA et sites web & SaaS augmentés à l'IA. Ici on code pour de vrai et on voit grand.",
   shortAboutEn:
     "Axion-IA.com, a human-sized tech company in Isère making AI operational. Here you code for real, own your work end to end, and grow fast.",
 

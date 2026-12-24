@@ -552,7 +552,7 @@ export const QUESTIONS_COMMUNES_APPORTEUR_V2: readonly Question[] = [
     {
       aide: "Écrivez comme vous parleriez à un dirigeant que vous rencontrez : qui vous êtes, ce que vous avez fait, ce qui vous plaît.",
       exemple:
-        "J'ai passé quinze ans dans le négoce de matériaux, d'abord au comptoir puis comme cheffe d'agence. J'y ai vu des artisans et des dirigeants de PME perdre des soirées entières sur leurs devis et leurs relances. Depuis 2026, je leur fais connaître Axion-IA.com, une entreprise française qui aide les entreprises à se servir de l'IA au quotidien. J'aime les échanges simples, autour d'un café, où l'on part de ce qui coince vraiment dans la journée.",
+        "J'ai passé quinze ans dans le négoce de matériaux, d'abord au comptoir puis comme cheffe d'agence. J'y ai vu des artisans et des dirigeants de PME perdre des soirées entières sur leurs devis et leurs relances. Depuis 2026, je leur fais connaître Axion-IA.com, une entreprise française qui aide les dirigeants à se servir de l'IA au quotidien. J'aime les échanges simples, autour d'un café, où l'on part de ce qui coince vraiment dans la journée.",
       aEviter:
         "Experte en intelligence artificielle, je vous garantis 30 % de temps gagné dès le premier mois.",
     },

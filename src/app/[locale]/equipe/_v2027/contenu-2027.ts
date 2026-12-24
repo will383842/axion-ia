@@ -73,7 +73,7 @@ export const FAQ: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Qui a fondé Axion-IA.com ?",
-    r: "Axion-IA.com a été fondée par Williams Jullin, qui la dirige. C’est une entreprise française qui aide les entreprises à gagner en rentabilité avec l’équipe qu’elles ont déjà.",
+    r: "Axion-IA.com a été fondée par Williams Jullin, qui la dirige. C’est une entreprise française qui aide les dirigeants à gagner en rentabilité avec l’équipe qu’elles ont déjà.",
   },
   {
     q: "Axion-IA.com intervient-elle partout en France ?",
