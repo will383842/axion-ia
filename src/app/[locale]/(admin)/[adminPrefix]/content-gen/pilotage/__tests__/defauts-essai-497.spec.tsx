@@ -57,4 +57,8 @@ describe("phrases à l'écran", () => {
       '{voitLArgent ? ", le nombre de chantiers et le coût" : " et le nombre de chantiers"}',
     );
   });
+
+  it("Bing sans relevé : pas de « 0 dernières semaines »", () => {
+    expect(lire("../_v2/IaBing.tsx")).toContain("donnees.semaines.length > 0");
+  });
 });
