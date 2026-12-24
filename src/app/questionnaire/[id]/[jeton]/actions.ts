@@ -11,7 +11,8 @@
  *      réponse et n'écrit que les questions de CE questionnaire ;
  *   3. un e-mail INTERNE court à contact@axion-ia.com — client et projet, un
  *      lien vers la console, AUCUNE réponse ;
- *   4. retour sur la page (`?envoye=1` : « Merci, c'est reçu ») — un POST sans
+ *   4. un accusé au contact désigné du questionnaire, s'il y en a un ;
+ *   5. retour sur la page (`?envoye=1` : « Merci, c'est reçu ») — un POST sans
  *      JavaScript reçoit ainsi une page, jamais un écran blanc.
  *
  * ⚠️ Module `"use server"` : il n'exporte QUE des fonctions asynchrones.
@@ -111,6 +112,91 @@ async function prevenirAxion(questionnaireId: string, clientId: string, projetId
   }
 }
 
+/** Trace d'un accusé non envoyé : le questionnaire et le motif, aucune donnée de personne. */
+function tracerSansAccuse(questionnaireId: string, motif: string): void {
+  console.warn(
+    `[questionnaire-en-ligne] accusé non envoyé (${motif}) — questionnaire ${questionnaireId}`,
+  );
+}
+
+/**
+ * L'accusé au client (L5c), au SEUL contact désigné du questionnaire, à
+ * l'adresse de SA fiche — jamais à une adresse saisie dans les réponses. Aucune
+ * réponse dans la charge. La clé de tâche est fixe : un accusé par
+ * questionnaire. Rien ici ne fait échouer un envoi déjà écrit.
+ *
+ * Avec `clientId` : un réglage « à valider » posé pour ce client s'applique.
+ * La liste de suppression et la garde d'essai sont celles d'`enqueueEmail`,
+ * comme pour l'alerte interne.
+ */
+async function accuserReception(questionnaireId: string, clientId: string) {
+  try {
+    const q = await prisma.questionnaireCadrage.findUnique({
+      where: { id: questionnaireId },
+      select: { contactDestinataireId: true },
+    });
+    if (!q?.contactDestinataireId) {
+      return tracerSansAccuse(questionnaireId, "aucun contact désigné");
+    }
+    const contact = await prisma.clientContact.findFirst({
+      // `clientId` dans le filtre : le contact doit être celui de CE client.
+      where: { id: q.contactDestinataireId, clientId },
+      select: {
+        statut: true,
+        civilite: true,
+        prenom: true,
+        nomFamille: true,
+        adresses: {
+          where: { effaceLe: null },
+          orderBy: { ajouteeLe: "asc" },
+          select: { email: true, nature: true },
+        },
+      },
+    });
+    if (!contact) return tracerSansAccuse(questionnaireId, "contact introuvable chez ce client");
+    if (contact.statut !== "actif") return tracerSansAccuse(questionnaireId, "contact parti");
+    // Adresse professionnelle de préférence.
+    const adresse = (contact.adresses.find((a) => a.nature === "pro") ?? contact.adresses[0])
+      ?.email;
+    if (!adresse) return tracerSansAccuse(questionnaireId, "contact sans adresse");
+
+    const issue = await enqueueEmail(
+      "questionnaire-cadrage-recu",
+      adresse,
+      "fr",
+      {
+        ...(contact.civilite ? { civilite: contact.civilite } : {}),
+        ...(contact.prenom ? { prenom: contact.prenom } : {}),
+        ...(contact.nomFamille ? { nomFamille: contact.nomFamille } : {}),
+        gabaritRepli: "contact-confirmed",
+      },
+      {
+        jobId: `questionnaire-cadrage-recu-${questionnaireId}`,
+        entityType: "QuestionnaireCadrage",
+        entityId: questionnaireId,
+        clientId,
+      },
+    );
+    if (!issue.enqueued && !issue.garePourValidation) {
+      tracerSansAccuse(
+        questionnaireId,
+        issue.retenu
+          ? `adresse retenue : ${issue.retenu}`
+          : issue.essaiBloque
+            ? "essai"
+            : "file indisponible",
+      );
+    }
+  } catch (e) {
+    // Même contexte MINIMAL que l'alerte interne : ni cause, ni adresse, ni nom.
+    const nom = e instanceof Error ? e.name : "inconnue";
+    Sentry.captureException(new Error(`questionnaire-en-ligne : accusé non enfilé (${nom})`), {
+      tags: { service: "questionnaire-en-ligne", etape: "accuse" },
+      extra: { questionnaireId },
+    });
+  }
+}
+
 export async function envoyerReponsesAction(fd: FormData): Promise<never> {
   const id = String(fd.get("questionnaireId") ?? "").toLowerCase();
   const jeton = String(fd.get("jeton") ?? "");
@@ -144,6 +230,7 @@ export async function envoyerReponsesAction(fd: FormData): Promise<never> {
 
   if (issue.issue === "enregistre") {
     await prevenirAxion(id, issue.clientId, issue.projetId);
+    await accuserReception(id, issue.clientId);
     redirect(`${chemin}?envoye=1`);
   }
   if (issue.issue === "vide") redirect(`${chemin}?erreur=vide`);
