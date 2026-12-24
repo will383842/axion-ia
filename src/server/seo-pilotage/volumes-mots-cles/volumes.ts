@@ -6,7 +6,7 @@
  * pages en Search Console). Il ne s'affiche jamais comme « recherches Google par mois » et ne crée
  * aucun sujet : il trie seulement ceux qui existent.
  */
-import { normaliserRequete } from "@/server/content-gen/strategie/carte-requetes";
+import { normaliserRequete } from "../adaptateur/axion-server-content-gen-strategie-carte-requetes";
 
 export const VERSION = 1;
 /** Clé de `content_gen_config` qui porte la carte complète. */

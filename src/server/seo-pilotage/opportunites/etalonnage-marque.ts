@@ -17,7 +17,7 @@ import {
   type GscLotDeps,
   type GscLotResultat,
   type GscSearchAnalyticsParams,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { ajouterJours, enJour } from "../ingestion/dates";
 import { lireRequetesParPage, type LecteurRequetesGoogle } from "../lecture-unique/requetes-google";
 import { estRequeteMarque, partMarqueOfficielle, type PartMarqueOfficielle } from "./intention";

@@ -101,6 +101,10 @@ export async function titreArticleDuChemin(segments: readonly string[]): Promise
   if (!lecteur || !(RUBRIQUES_ARTICLES as readonly string[]).includes(rubrique)) {
     return { article: false };
   }
+  // R5 : éteint (défaut), la carte d'une actualité reste celle de sa rubrique, sans lecture en base.
+  if (rubrique === "actualites" && process.env.OG_ARTICLE_CARTE_ENABLED !== "true") {
+    return { article: false };
+  }
   try {
     const brut = await lecteur(slug);
     const titre = brut ? titreDeCarteArticle(brut) : "";

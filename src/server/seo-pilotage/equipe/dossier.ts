@@ -9,6 +9,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { filtrerDonneesPersonnelles } from "../donnees/personnel";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { buildStub } from "../interrupteur";
+import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import {
   CLE_FICHE_MENSUELLE,
@@ -39,6 +40,8 @@ import { CLE_EXPLORATION } from "../exploration/tache";
 import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
 import { lireObjectifs } from "../lecture-unique/objectifs";
 import { lireVerdictsParRecette } from "../actions/verdict-recette";
+import { CLES_IA } from "../ia-generative/stockage";
+import { construireLectureIa } from "../lecture-unique/ia-generative";
 
 export const TAILLE_MAX_DOSSIER = 1_500_000;
 const FENETRE_JOURS = 28;
@@ -111,6 +114,25 @@ async function lireConfig(prisma: Deps, key: string): Promise<unknown> {
   const l = await prisma.contentGenConfig.findUnique({ where: { key } });
   if (!l) throw new Error("absente");
   return l.value;
+}
+
+/** Interrupteur de la lecture « AI Performance » de Bing par R6 (site). ÉTEINT par défaut. */
+const dossierBingIaActif = () => process.env["SEO_DOSSIER_BING_IA_ENABLED"] === "true";
+
+/** Dernier dépôt « AI Performance » (P-bing-7) ; rien de lisible ⇒ exception ⇒ « indisponible ». */
+async function lireBingIa(prisma: Deps, maintenant: Date) {
+  const lu = construireLectureIa(await lireConfig(prisma, CLES_IA.bing), "bing", maintenant);
+  if (lu?.etat !== "ok") throw new Error("indisponible");
+  const i = lu.import;
+  // Seuls les chemins passent le contrôle e-mail/téléphone : une date ISO ressemble à un numéro.
+  return {
+    perime: lu.perime,
+    importeLe: i.importeLe,
+    debut: i.debut,
+    fin: i.fin,
+    citations: i.total.citations,
+    pages: assainir(i.pages.slice(0, 20).map((p) => ({ page: p.page, citations: p.citations }))),
+  };
 }
 
 /** Retire e-mails et téléphones d'une valeur JSON (dernier contrôle, comme pour les requêtes). */
@@ -207,20 +229,14 @@ export async function construireDossier(
       return l.map((x) => ({ statut: x.statut, jours: x._count._all }));
     }),
     lire(async () => {
-      const l = await prisma.gscPageJour.groupBy({
-        by: ["chemin"],
-        where: { typeRecherche: "web", date: dates },
-        _sum: { clics: true, impressions: true, positionSum: true },
-      });
+      const l = await lireClicsGoogleParChemin(prisma, { debut: dates.gte, fin: dates.lte });
       const triees = l
         .map((x) => ({
           chemin: x.chemin,
-          clics: x._sum.clics ?? 0,
-          impressions: x._sum.impressions ?? 0,
+          clics: x.clics,
+          impressions: x.impressions,
           position:
-            (x._sum.impressions ?? 0) > 0
-              ? Math.round(((x._sum.positionSum ?? 0) / (x._sum.impressions ?? 1)) * 10) / 10
-              : null,
+            x.impressions > 0 ? Math.round((x.positionSum / x.impressions) * 10) / 10 : null,
         }))
         .filter((x) => !RE_E.test(x.chemin))
         .sort((a, b) => b.impressions - a.impressions);
@@ -442,7 +458,10 @@ export async function construireDossier(
           };
         }),
       ]);
-      return { panel, robotsIa, citabilite, bing };
+      const bingIa = dossierBingIaActif()
+        ? { bingAiPerformance: await lire(() => lireBingIa(prisma, maintenant)) }
+        : {};
+      return { panel, robotsIa, citabilite, bing, ...bingIa };
     })(),
     lire(() => lireFiche(redis)),
     lire(async () => {

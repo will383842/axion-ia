@@ -8,7 +8,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import {
   proposerOpportunites,
   sourceOpportunitesActive,
-} from "@/server/content-gen/quality/source-opportunites";
+} from "../adaptateur/axion-server-content-gen-quality-source-opportunites";
 import { lireOpportunitesContenu } from "./lecture";
 import { enregistrer, lireDeLaSemaine, semainesRecentes, type RedisMaj } from "./stockage";
 

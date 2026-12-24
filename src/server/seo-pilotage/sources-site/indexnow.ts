@@ -9,7 +9,7 @@
  * `URL_MAX` URL par passage, les plus anciennes d'abord (le reste part au passage suivant).
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { submitToIndexNow } from "@/lib/indexnow";
+import { submitToIndexNow } from "../adaptateur/axion-lib-indexnow";
 
 export const CLE_CURSEUR_INDEXNOW = "seo:sources-site-indexnow";
 export const URL_MAX = 100;
