@@ -67,6 +67,11 @@ describe("overrides de l'article formation-ia-dammarie-les-lys", () => {
     expect(Object.keys(overrides).sort()).toEqual([ARTICLE, TRADUCTION].sort());
   });
 
+  it("garde dans le corps final la phrase au chiffre de 14 % des budgets", () => {
+    const r = integrerOverrides(proposer(TRADUCTION), TRADUCTION, origines[TRADUCTION]!, overrides);
+    expect(r.proposition!.apres.body).toContain("14 % des budgets formation IA sectoriels");
+  });
+
   describe.each([TRADUCTION, ARTICLE])("%s", (cle) => {
     it("porte l'empreinte de chaque valeur d'origine", () => {
       for (const [champ, o] of Object.entries(overrides[cle]!))

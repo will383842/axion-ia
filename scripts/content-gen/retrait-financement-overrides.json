@@ -12,18 +12,11 @@
         "quasi",
         "totalite",
         "compris",
-        "represente",
-        "14",
-        "budgets",
-        "sectoriels",
         "2024",
-        "donnees",
         "francaises",
         "2025",
         "parmi",
-        "marche",
         "competences",
-        "usage",
         "entreprises",
         "operateur",
         "plan",
@@ -97,9 +90,7 @@
     "keyTakeaway": {
       "origine": "4c0004cc9b1b52b2089d34caa7e781f6859e6e29e93e15267229b1072dc373ff",
       "valeur": "Une formation IA structurée, précédée d'un audit de maturité, permet aux TPE et PME de Dammarie-les-Lys d'intégrer concrètement l'intelligence artificielle dans leurs processus en quelques semaines.",
-      "pertesAcceptees": [
-        "reduire"
-      ]
+      "pertesAcceptees": ["reduire"]
     },
     "faqJson": {
       "origine": "6e05ed096c364fb1ba0eabdf7bc52ce943a2ace7be2fd6918df498bf864ecabe",
