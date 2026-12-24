@@ -48,91 +48,150 @@ async function rendre(gabarit: Gabarit, locale: "fr" | "en", payload: Record<str
   };
 }
 
-const ATTENDUS: Record<string, readonly [string, string, string, string]> = {
-  // type : [objet fr, phrase d'ouverture fr, objet en, phrase d'ouverture en]
+const ATTENDUS: Record<
+  string,
+  readonly [string, string, string, string, string, string, string, string]
+> = {
+  // type : [objet fr, ouverture fr, pré-en-tête fr, suite fr, objet en, ouverture en, pré-en-tête en, suite en]
   journee_ia: [
     "Votre demande de Journée IA est bien reçue",
     "votre demande de Journée IA.",
+    "Un premier échange, puis nous choisissons la date avec vous.",
+    "Nous revenons vers vous pour un premier échange : votre activité, vos outils et ce que vous voulez améliorer. Nous choisissons ensuite la date avec vous.",
     "Your AI Day request has been received",
     "your AI Day request.",
+    "A first conversation, then we choose the date together.",
+    "We will get back to you for a first conversation: your business, your tools and what you want to improve. We then choose the date with you.",
   ],
   audit: [
     "Votre demande d'audit IA est bien reçue",
     "votre demande d'audit IA.",
+    "Un premier échange pour cadrer l'audit : activité, outils, priorités.",
+    "Nous allons vous contacter pour un premier échange : votre activité, vos outils et ce qui vous prend du temps. C'est à partir de cet échange que nous vous proposons le périmètre de l'audit et un devis.",
     "Your AI audit request has been received",
     "your AI audit request.",
+    "A first conversation to scope the audit: business, tools, priorities.",
+    "We will contact you for a first conversation: your business, your tools and what takes up your time. From that conversation we propose the scope of the audit and a quote.",
   ],
   implementation: [
     "Demande de mise en place bien reçue",
     "votre demande de mise en place de l'IA dans votre entreprise.",
+    "Un premier échange pour comprendre votre besoin, avant toute proposition.",
+    "Nous allons vous contacter pour un premier échange : vos outils, vos données et ce que vous voulez automatiser. Nous vous proposons ensuite une solution et un devis, et nous nous occupons de la mise en place.",
     "Your integration request has been received",
     "your request to integrate AI into your business.",
+    "A first conversation to understand your needs, before any proposal.",
+    "We will contact you for a first conversation: your tools, your data and what you want to automate. We then propose a solution and a quote, and we take care of the set-up.",
   ],
   formation: [
     "Votre demande de formation est bien reçue",
     "votre demande de formation.",
+    "Un premier échange pour adapter la formation à votre équipe.",
+    "Nous allons vous contacter pour un premier échange : votre équipe, ce qu'elle fait aujourd'hui et ce que vous attendez de la formation. C'est à partir de cet échange que nous vous proposons un programme, des dates et un devis.",
     "Your training request has been received",
     "your training request.",
+    "A first conversation to tailor the training to your team.",
+    "We will contact you for a first conversation: your team, how it works today and what you expect from the training. From that conversation we propose a programme, dates and a quote.",
   ],
   un_a_un: [
     "Votre demande de coaching est bien reçue",
     "votre demande de coaching individuel.",
+    "Un premier échange pour définir ce que vous voulez travailler.",
+    "Nous allons vous contacter pour un premier échange : vos outils, vos priorités et ce que vous voulez obtenir. Nous vous proposons ensuite un format et des dates.",
     "Your coaching request has been received",
     "your one-to-one coaching request.",
+    "A first conversation to define what you want to work on.",
+    "We will contact you for a first conversation: your tools, your priorities and what you want to achieve. We then propose a format and dates.",
   ],
   devis: [
     "Votre demande de devis est bien reçue",
     "votre demande de devis.",
+    "Un premier échange d'abord, pour chiffrer juste.",
+    "Avant de chiffrer, nous vous contactons pour un premier échange : ce que vous voulez obtenir, vos contraintes et votre calendrier. Le devis suit cet échange.",
     "Your quote request has been received",
     "your quote request.",
+    "A first conversation, so the quote is accurate.",
+    "Before quoting, we will contact you for a first conversation: what you want to achieve, your constraints and your timeline. The quote follows that conversation.",
   ],
   partenariat: [
     "Votre proposition est bien reçue",
     "votre proposition de partenariat.",
+    "Nous l'étudions, puis nous revenons vers vous pour en parler.",
+    "Nous l'étudions pour voir comment elle s'articule avec ce que nous faisons pour nos clients, puis nous revenons vers vous pour en parler.",
     "Your proposal has been received",
     "your partnership proposal.",
+    "We are reviewing it and will get back to you to discuss it.",
+    "We are reviewing how it fits with what we do for our clients, and will get back to you to discuss it.",
   ],
   presse: [
     "Votre demande presse est bien reçue",
     "votre demande presse.",
+    "Nous revenons vers vous pour convenir du format.",
+    "Nous revenons vers vous pour convenir du format : interview, informations ou visuels. Si votre sujet a une date de bouclage, indiquez-la-nous : nous en tiendrons compte.",
     "Your press request has been received",
     "your press request.",
+    "We will get back to you to agree on the format.",
+    "We will get back to you to agree on the format: interview, information or visuals. If your piece has a deadline, let us know and we will take it into account.",
   ],
   recrutement: [
     "Votre candidature est bien reçue",
     "votre candidature.",
+    "Elle est enregistrée ; nous vous recontactons si un besoin correspond.",
+    "Elle est lue par notre équipe. Si un besoin correspond à votre profil, nous vous recontactons pour en parler.",
     "Your application has been received",
     "your application.",
+    "It is on file; we will contact you if a need matches your profile.",
+    "Our team reads it. If a need matches your profile, we will contact you to talk about it.",
   ],
   speaker: [
     "Votre invitation est bien reçue",
     "votre invitation à intervenir lors de votre événement.",
+    "Nous regardons la date, le public et le format de votre événement.",
+    "Nous regardons la date, le public et le format proposés, puis nous revenons vers vous pour en parler. Si certains éléments manquent encore (date, lieu, durée, public attendu), vous pouvez nous les transmettre.",
     "Your invitation has been received",
     "your invitation to speak at your event.",
+    "We are looking at the date, audience and format of your event.",
+    "We are looking at the proposed date, audience and format, and will get back to you to discuss it. If some details are still missing (date, venue, length, expected audience), feel free to send them to us.",
   ],
   investisseur: [
     "Votre prise de contact est bien reçue",
     "votre message au sujet d'un investissement ou d'un rapprochement.",
+    "Votre message est transmis à notre fondateur, qui le lit personnellement.",
+    "Il est transmis à notre fondateur, qui le lit personnellement. S'il y a lieu d'aller plus loin, il revient vers vous pour convenir d'un échange.",
     "Your message has been received",
     "your message about an investment or a merger.",
+    "Your message goes to our founder, who reads it personally.",
+    "It goes to our founder, who reads it personally. If there is a case for going further, he will get back to you to arrange a conversation.",
   ],
   support_client: [
     "Votre demande d'assistance est bien reçue",
     "votre demande d'assistance.",
+    "Notre équipe la lit, puis revient vers vous.",
+    "Notre équipe la lit et revient vers vous pour la résoudre. Si un élément nouveau apparaît d'ici là (message d'erreur, capture d'écran), vous pouvez nous l'envoyer en répondant à cet e-mail.",
     "Your support request has been received",
     "your support request.",
+    "Our team reads it, then gets back to you.",
+    "Our team reads it and will get back to you to resolve it. If anything new comes up in the meantime (error message, screenshot), you can send it by replying to this email.",
   ],
   autre: [
     "Votre message est bien reçu",
     "votre message.",
+    "Il est lu par notre équipe, qui revient vers vous.",
+    "Il est lu par notre équipe, et nous revenons vers vous.",
     "Your message has been received",
     "your message.",
+    "Our team reads it and will get back to you.",
+    "Our team reads it, and we will get back to you.",
   ],
   general: [
     "Votre demande est bien reçue",
     "votre demande.",
+    "Elle est lue par notre équipe, qui revient vers vous.",
+    "Elle est lue par notre équipe, et nous revenons vers vous.",
     "Your request has been received",
     "your request, thank you.",
+    "Our team reads it and will get back to you.",
+    "Our team reads it, and we will get back to you.",
   ],
 };
 
@@ -141,17 +200,39 @@ describe("1. les 13 types et le repli, en fr et en en", () => {
     expect(Object.keys(ATTENDUS).sort()).toEqual([...UNIFIED_CONTACT_TYPES, "general"].sort());
   });
 
-  for (const [type, [objetFr, phraseFr, objetEn, phraseEn]] of Object.entries(ATTENDUS)) {
+  for (const [type, attendu] of Object.entries(ATTENDUS)) {
+    const [objetFr, phraseFr, preFr, suiteFr, objetEn, phraseEn, preEn, suiteEn] = attendu;
     it(type, async () => {
       const gabarit = gabaritDe(type);
       const fr = await rendre(gabarit, "fr", { ...BASE, type });
       expect(fr.subject).toBe(objetFr);
       expect(fr.ouverture).toEqual([`Bonjour Monsieur Dupont, nous avons bien reçu ${phraseFr}`]);
+      expect(preEnTete(fr.html)).toBe(preFr);
+      expect(fr.corps[0]).toBe(suiteFr);
       const en = await rendre(gabarit, "en", { ...BASE, type });
       expect(en.subject).toBe(objetEn);
       expect(en.ouverture).toEqual([`Hello Mr Dupont, we have received ${phraseEn}`]);
+      expect(preEnTete(en.html)).toBe(preEn);
+      expect(en.corps[0]).toBe(suiteEn);
     });
   }
+
+  it("support et recrutement : ni dossier, ni autres candidatures", async () => {
+    const interdits = [
+      "rattachée à votre dossier",
+      "autres candidatures",
+      "attached to your file",
+      "other applications",
+    ];
+    for (const type of ["support_client", "recrutement"]) {
+      for (const locale of ["fr", "en"] as const) {
+        const r = await rendre("contact-confirmed", locale, { ...BASE, type });
+        for (const interdit of interdits) {
+          expect(r.tout, `${type} ${locale}`).not.toContain(interdit);
+        }
+      }
+    }
+  });
 
   it("chaque type a sa propre suite", async () => {
     for (const locale of ["fr", "en"] as const) {

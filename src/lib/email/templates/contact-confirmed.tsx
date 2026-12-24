@@ -231,7 +231,7 @@ const VARIANTES: Record<"fr" | "en", Record<Variante, TexteVariante>> = {
     },
     presse: {
       objet: "Votre demande presse est bien reçue",
-      preview: "Nous revenons vers vous ; l'espace presse est déjà en ligne.",
+      preview: "Nous revenons vers vous pour convenir du format.",
       surtitre: "Demande presse",
       recu: () => "nous avons bien reçu votre demande presse.",
       suite:
@@ -243,7 +243,7 @@ const VARIANTES: Record<"fr" | "en", Record<Variante, TexteVariante>> = {
       surtitre: "Candidature",
       recu: () => "nous avons bien reçu votre candidature.",
       suite:
-        "Elle est enregistrée avec les autres candidatures. Si un besoin correspond à votre profil, nous vous recontactons pour en parler.",
+        "Elle est lue par notre équipe. Si un besoin correspond à votre profil, nous vous recontactons pour en parler.",
     },
     investisseur: {
       objet: "Votre prise de contact est bien reçue",
@@ -264,11 +264,11 @@ const VARIANTES: Record<"fr" | "en", Record<Variante, TexteVariante>> = {
     },
     support_client: {
       objet: "Votre demande d'assistance est bien reçue",
-      preview: "Elle est rattachée à votre dossier ; nous revenons vers vous.",
+      preview: "Notre équipe la lit, puis revient vers vous.",
       surtitre: "Demande d'assistance",
       recu: () => "nous avons bien reçu votre demande d'assistance.",
       suite:
-        "Elle est rattachée à votre dossier et nous revenons vers vous pour la résoudre. Si un élément nouveau apparaît d'ici là (message d'erreur, capture d'écran), vous pouvez nous l'envoyer : il rejoindra votre demande.",
+        "Notre équipe la lit et revient vers vous pour la résoudre. Si un élément nouveau apparaît d'ici là (message d'erreur, capture d'écran), vous pouvez nous l'envoyer en répondant à cet e-mail.",
     },
     partenariat: {
       objet: "Votre proposition est bien reçue",
@@ -323,7 +323,7 @@ const VARIANTES: Record<"fr" | "en", Record<Variante, TexteVariante>> = {
     },
     presse: {
       objet: "Your press request has been received",
-      preview: "We will get back to you; our press area is already online.",
+      preview: "We will get back to you to agree on the format.",
       surtitre: "Press request",
       recu: () => "we have received your press request.",
       suite:
@@ -335,7 +335,7 @@ const VARIANTES: Record<"fr" | "en", Record<Variante, TexteVariante>> = {
       surtitre: "Application",
       recu: () => "we have received your application.",
       suite:
-        "It is on file with the other applications. If a need matches your profile, we will contact you to talk about it.",
+        "Our team reads it. If a need matches your profile, we will contact you to talk about it.",
     },
     investisseur: {
       objet: "Your message has been received",
@@ -355,11 +355,11 @@ const VARIANTES: Record<"fr" | "en", Record<Variante, TexteVariante>> = {
     },
     support_client: {
       objet: "Your support request has been received",
-      preview: "It is attached to your file; we will get back to you.",
+      preview: "Our team reads it, then gets back to you.",
       surtitre: "Support request",
       recu: () => "we have received your support request.",
       suite:
-        "It is attached to your file and we will get back to you to resolve it. If anything new comes up in the meantime (error message, screenshot), send it to us and it will be added to your request.",
+        "Our team reads it and will get back to you to resolve it. If anything new comes up in the meantime (error message, screenshot), you can send it by replying to this email.",
     },
     partenariat: {
       objet: "Your proposal has been received",

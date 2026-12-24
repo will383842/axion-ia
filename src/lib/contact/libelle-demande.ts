@@ -17,7 +17,7 @@ const MISES_EN_PLACE: Readonly<Record<string, { readonly fr: string; readonly en
   documents: { fr: "Devis et documents", en: "AI document generation" },
   "ia-custom": { fr: "IA sur mesure", en: "Custom enterprise AI" },
   integrations: { fr: "IA dans vos outils", en: "AI in your existing tools" },
-  "no-code": { fr: "Make, Zapier, n8n", en: "AI in your no-code tools" },
+  "no-code": { fr: "L'IA dans vos scénarios Make, Zapier, n8n", en: "AI in your no-code tools" },
   processus: { fr: "Processus et validations", en: "Business process automation" },
   structuration: { fr: "Factures et PDF", en: "Business data structuring" },
 };
