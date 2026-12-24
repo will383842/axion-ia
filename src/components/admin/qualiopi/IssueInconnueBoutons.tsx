@@ -10,7 +10,7 @@ const OU_CHERCHER = "ZeptoMail (page E-mails envoyés, bouton ZeptoMail, onglet 
 export const CONFIRMATION_PARTI = `Vous avez trouvé cet e-mail dans ${OU_CHERCHER}, et il n'y est pas en rebond ? Il sera noté envoyé et ne pourra plus être renvoyé depuis « À relire ».`;
 export const CONFIRMATION_NON_PARTI = `Vous avez cherché cet e-mail dans ${OU_CHERCHER}, et il n'y figure pas ? Rien n'est envoyé maintenant : il revient dans « À relire », où vous pourrez l'approuver de nouveau.`;
 export const MESSAGE_DEVIS_BROUILLON =
-  "L'e-mail est parti mais le devis est resté en brouillon : ouvrez sa fiche.";
+  "L'e-mail est parti mais le devis est resté en brouillon : ouvrez sa fiche. Attention : le renvoyer enverrait un second e-mail et couperait le lien du premier.";
 
 interface Props {
   readonly id: string;

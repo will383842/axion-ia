@@ -64,13 +64,27 @@ export async function listerIssuesInconnues(
     select: { id: true, template: true, recipient: true, sujet: true, approuveAt: true },
   });
 
+  // Une seule lecture du journal pour toutes les lignes (la plus récente par tâche), comme le
+  // balayage. Une panne ici lève.
+  const dernierParTache = new Map<string, { id: string; status: string; error: string | null }>();
+  if (anciennes.length > 0) {
+    const journaux = await prisma.emailLog.findMany({
+      where: { jobId: { in: anciennes.map((a) => cleTacheOutbox(a.id)) } },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, jobId: true, status: true, error: true },
+    });
+    for (const j of journaux) {
+      if (j.jobId !== null && !dernierParTache.has(j.jobId)) dernierParTache.set(j.jobId, j);
+    }
+  }
+
   const lignes: IssueInconnue[] = [];
   let fileInjoignable = false;
   for (const a of anciennes) {
     const approuveAt = a.approuveAt;
     if (approuveAt === null) continue;
     const cle = cleTacheOutbox(a.id);
-    const journal = await lireDernierJournal(cle);
+    const journal = dernierParTache.get(cle) ?? null;
     const juger = (tache: EtatTacheOutbox) =>
       trancherApprouveAncien({ tache, journal, approuveAt, maintenant }) === "issue_inconnue";
     // Le journal d'abord : la file n'est interrogée que pour les lignes au motif douteux.
@@ -95,7 +109,6 @@ export async function listerIssuesInconnues(
 export async function trancherIssueOutbox(args: {
   id: string;
   verdict: VerdictIssue;
-  acteurId: string;
   maintenant?: Date;
 }): Promise<ResultatIssue> {
   const { id, verdict } = args;

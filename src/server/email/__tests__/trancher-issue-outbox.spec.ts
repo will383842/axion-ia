@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   lectures: 0,
   role: "super_admin",
   ecritureRefusee: false,
+  /** Simule une autre écriture sur la ligne, juste après celle du journal. */
+  apresJournal: null as null | (() => void),
   devisStatut: "brouillon",
   connexion: { status: "ready" },
   job: null as null | { etat: string },
@@ -67,8 +69,12 @@ vi.mock("@/lib/prisma", () => {
   const emailLog = table(() => h.journaux);
   const journalRefusable = {
     ...emailLog,
-    updateMany: async (a: { where: Rangee; data: Rangee }) =>
-      h.ecritureRefusee ? { count: 0 } : emailLog.updateMany(a),
+    updateMany: async (a: { where: Rangee; data: Rangee }) => {
+      if (h.ecritureRefusee) return { count: 0 };
+      const r = await emailLog.updateMany(a);
+      h.apresJournal?.();
+      return r;
+    },
   };
   // Transactions à la file, avec annulation : ce que Postgres fait de deux écritures concurrentes
   // sur la même ligne.
@@ -81,10 +87,19 @@ vi.mock("@/lib/prisma", () => {
       $transaction: (fn: (tx: unknown) => Promise<unknown>) => {
         const tour = file.then(async () => {
           const copie = [h.lignes, h.journaux].map((t) => t.map((r) => ({ ...r })));
+          let ligneEcrite = false;
+          const boite = {
+            ...emailOutbox,
+            updateMany: async (a: { where: Rangee; data: Rangee }) => {
+              const r = await emailOutbox.updateMany(a);
+              ligneEcrite ||= r.count > 0;
+              return r;
+            },
+          };
           try {
-            return await fn({ emailOutbox, emailLog: journalRefusable });
+            return await fn({ emailOutbox: boite, emailLog: journalRefusable });
           } catch (e) {
-            h.lignes.forEach((r, i) => Object.assign(r, copie[0]![i]));
+            if (ligneEcrite) h.lignes.forEach((r, i) => Object.assign(r, copie[0]![i]));
             h.journaux.forEach((r, i) => Object.assign(r, copie[1]![i]));
             throw e;
           }
@@ -114,6 +129,7 @@ vi.mock("@/server/queue/connection", () => ({
   isBullmqDisabled: () => false,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: (...a: unknown[]) => h.revalider(...a) }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "adm-1", role: h.role } }) }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: async () => {
     if (h.role === "lecteur") throw new Error("forbidden");
@@ -164,6 +180,7 @@ beforeEach(() => {
       jobId: CLE,
       status: "failed",
       error: `${PREFIXE_ISSUE_INCONNUE}read ECONNRESET`,
+      failedAt: null,
       sentAt: null,
     },
   ];
@@ -171,6 +188,7 @@ beforeEach(() => {
   h.lectures = 0;
   h.role = "super_admin";
   h.ecritureRefusee = false;
+  h.apresJournal = null;
   h.devisStatut = "brouillon";
   h.connexion.status = "ready";
   h.job = { etat: "failed" };
@@ -238,6 +256,82 @@ describe("S6-SORTIE — trancher un envoi d'issue inconnue", () => {
     expect(ligne()).toMatchObject({ statut: "approuve", payload: { signatureUrl: LIEN } });
     expect(h.ecritures).toBe(0);
     expect(h.trace).not.toHaveBeenCalled();
+  });
+
+  describe.each(["parti", "non_parti"] as const)("« %s »", (verdict) => {
+    it.each([
+      ["refusée, charge vidée", () => Object.assign(ligne(), { statut: "refuse", payload: {} })],
+      ["approuvée de nouveau", () => (ligne()["approuveAt"] = new Date(Date.now() - 30 * 60_000))],
+    ])(
+      "6 bis) ligne %s pendant la transaction : journal revenu, ligne intacte",
+      async (_nom, changer) => {
+        const journalLu = { ...journal() };
+        let changee: Rangee = {};
+        h.apresJournal = () => {
+          changer();
+          changee = { ...ligne() };
+        };
+        await expect(trancher(verdict)).resolves.toHaveProperty("error");
+        expect(journal()).toEqual(journalLu);
+        expect(ligne()).toEqual(changee);
+        expect(h.trace).not.toHaveBeenCalled();
+      },
+    );
+  });
+
+  it("7 bis) ligne effacée : refus et absente de la liste", async () => {
+    ligne()["effaceLe"] = new Date();
+    expect(await listees()).toEqual([]);
+    await expect(trancher("parti")).resolves.toEqual({
+      error: expect.stringContaining("introuvable"),
+    });
+    expect(h.ecritures).toBe(0);
+  });
+
+  describe.each([
+    ["devis-envoi", { signatureUrl: LIEN }],
+    ["visio-email-suivi", {}],
+    ["piece-exemplaire-signe", {}],
+    ["convention-envoi", { lienSignatureALEnvoi: {} }],
+  ])("accès aux échanges : %s %j", (template, payload) => {
+    beforeEach(() => Object.assign(ligne(), { template, payload }));
+
+    it.each(["editor", "secretaire", "responsable_qualite"])(
+      "11) %s : refusé, zéro écriture, zéro trace",
+      async (role) => {
+        h.role = role;
+        for (const verdict of ["parti", "non_parti"] as const) {
+          await expect(trancher(verdict)).resolves.toEqual({
+            error: expect.stringContaining("réservé à la direction"),
+          });
+        }
+        expect(h.ecritures).toBe(0);
+        expect(h.trace).not.toHaveBeenCalled();
+      },
+    );
+
+    it("12) admin : accepté", async () => {
+      h.role = "admin";
+      await expect(trancher("non_parti")).resolves.toHaveProperty("data");
+      expect(ligne()["statut"]).toBe("a_valider");
+    });
+  });
+
+  it("13) gabarit non gardé : ouvert à editor", async () => {
+    Object.assign(ligne(), { template: "convention-envoi", payload: {} });
+    h.role = "editor";
+    await expect(trancher("non_parti")).resolves.toHaveProperty("data");
+    expect(ligne()["statut"]).toBe("a_valider");
+  });
+
+  it("14) le journal de la liste est lu en une seule requête", async () => {
+    const autre = "22222222-2222-4222-8222-222222222222";
+    h.lignes.push({ ...ligne(), id: autre });
+    h.journaux.push({ ...journal(), id: "log-2", jobId: `outbox-${autre}` });
+    h.lectures = 0;
+    expect(await listees()).toEqual([ID, autre]);
+    // Une lecture des lignes, une du journal.
+    expect(h.lectures).toBe(2);
   });
 
   it.each([

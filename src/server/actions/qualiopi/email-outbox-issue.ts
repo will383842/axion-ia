@@ -2,7 +2,7 @@
  * S6-SORTIE — Server Action : « Vérifié : parti » / « Vérifié : non parti » sur un envoi de la
  * corbeille d'issue inconnue. Rien n'est envoyé ici.
  *
- * Même garde que `refuserEmailAction`.
+ * Mêmes gardes que `refuserEmailAction`.
  */
 
 "use server";
@@ -12,6 +12,8 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
 import { estSuperAdmin } from "@/server/auth/habilitations";
+import { AccesRefuse, exigerAccesEchanges } from "@/features/dossier-client/acces";
+import { echangesExigesPar, NATURE_EMAIL_GARDE } from "@/server/qualiopi/emails/outbox-devis";
 import { refusGabaritFormateur } from "@/server/email/outbox-policy";
 import { trancherIssueOutbox } from "@/server/email/trancher-issue-outbox";
 
@@ -41,13 +43,26 @@ export async function trancherIssueOutboxAction(
 
   const ligne = await prisma.emailOutbox.findUnique({
     where: { id },
-    select: { template: true },
+    select: { template: true, payload: true },
   });
   if (!ligne) return { error: REFUS.introuvable };
   const refusFormateur = refusGabaritFormateur(ligne.template, estSuperAdmin(session.role));
   if (refusFormateur) return { error: refusFormateur };
 
-  const res = await trancherIssueOutbox({ id, verdict, acteurId: session.userId });
+  const exige = echangesExigesPar(ligne.template, ligne.payload);
+  if (exige !== null) {
+    try {
+      await exigerAccesEchanges(
+        () =>
+          `Trancher l'envoi d'un e-mail ${NATURE_EMAIL_GARDE[exige]} est réservé à la direction et aux administrateurs.`,
+      );
+    } catch (err) {
+      if (err instanceof AccesRefuse) return { error: err.message };
+      throw err;
+    }
+  }
+
+  const res = await trancherIssueOutbox({ id, verdict });
   if (!res.ok) return { error: REFUS[res.raison] };
 
   // Gabarit et verdict seulement : ni adresse, ni objet, ni lien.
