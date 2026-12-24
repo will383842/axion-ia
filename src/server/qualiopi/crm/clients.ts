@@ -188,12 +188,20 @@ const CLIENT_360_INCLUDE = {
       statut: true,
       avoirDeId: true,
       montantHtCents: true,
+      montantTvaCents: true,
       montantTtcCents: true,
       emiseAt: true,
       echeanceAt: true,
       createdAt: true,
       payments: { select: { amountCents: true, status: true } },
-      avoirs: { select: { montantHtCents: true, montantTtcCents: true, statut: true } },
+      avoirs: {
+        select: {
+          montantHtCents: true,
+          montantTvaCents: true,
+          montantTtcCents: true,
+          statut: true,
+        },
+      },
     },
   },
   documents: {
