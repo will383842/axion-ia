@@ -8,7 +8,9 @@
  * restent connus partout (types de file, politique de la boîte d'envoi,
  * classement du dossier) ; seule leur ÉMISSION est coupée, par cette fonction,
  * testée AVANT toute écriture (ligne de file, mise en file, journal, date de
- * relance).
+ * relance). Les jobs DÉJÀ en file sont, eux, arrêtés par le worker au départ :
+ * leur ligne de journal passe « annulée ». La console refuse aussi de les
+ * renvoyer depuis « E-mails envoyés ».
  *
  * Rallumage : il se fait par le drapeau existant `QUALIOPI_CERTIFICATION_OBTENUE`
  * (cf. `config/flag.ts`), le jour où la certification est obtenue — jamais en
@@ -55,4 +57,9 @@ export function gabaritEnSommeil(template: string | null | undefined): boolean {
     typeof template === "string" &&
     (GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL as readonly string[]).includes(template)
   );
+}
+
+/** Les gabarits actuellement en sommeil (vide une fois la certification obtenue). */
+export function gabaritsEnSommeil(): string[] {
+  return GABARITS_FINANCEMENT_TIERS_EN_SOMMEIL.filter((g) => gabaritEnSommeil(g));
 }

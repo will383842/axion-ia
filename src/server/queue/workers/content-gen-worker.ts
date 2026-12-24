@@ -164,10 +164,16 @@ import {
   plafondJourUsdEffectif,
 } from "@/server/content-gen/queue/plafond-jour";
 import {
+  depsParDefaut as depsAlerteParDefaut,
   leverBlocageJour,
   signalerBlocageJour,
   signalerSeuilJour,
 } from "@/server/content-gen/alertes-budget";
+import {
+  doitReporterSansGuide,
+  texteAlerteGuideAbsent,
+} from "@/server/content-gen/brand/alerte-guide-absent";
+import { jourParis } from "@/server/content-gen/plan-365/jour";
 import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
 import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
@@ -661,6 +667,25 @@ export async function inscrireCoutJobAnnule(
     .catch(() => undefined);
 }
 
+/**
+ * AUD-L9b — au plus une alerte par jour : même marqueur Redis que les alertes de budget (clé
+ * distincte), libéré si l'envoi rate. Ne lève jamais : la décision de report ne change pas.
+ */
+async function alerterGuideAbsent(): Promise<void> {
+  try {
+    const deps = depsAlerteParDefaut();
+    const cle = `alerte-guide-absent:${jourParis(deps.maintenant())}`;
+    if (!(await deps.poserMarqueur(cle, 2 * 86_400))) return;
+    const parti = await deps.envoyer(texteAlerteGuideAbsent()).catch(() => false);
+    if (!parti) await deps.libererMarqueur(cle);
+  } catch (err) {
+    console.warn(
+      "[content-gen-worker] alerte « guide absent » non envoyée:",
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 async function processJobInterne(
   job: Job<ContentGenJobPayload>,
   token?: string,
@@ -816,6 +841,25 @@ async function processJobInterne(
         ? "regeneration"
         : undefined,
     ) !== null;
+  // AUD-L9b — interrupteur `CONTENU_ARRET_SANS_GUIDE_V1` (éteint par défaut) : sans le guide de
+  // conviction, même report que le plafond du jour, avant toute réservation et tout appel payant.
+  if (!brouillonDejaPaye && doitReporterSansGuide()) {
+    console.log(JSON.stringify({ event: "content_gen.report_guide_absent", contentGenJobId }));
+    await alerterGuideAbsent();
+    await logStep(contentGenJobId, "validation", "Guide de conviction absent : job reporté", {
+      issue: "guide_absent",
+    });
+    // Lève quand il reporte ; s'il revient, le job est arrêté : son coût déjà payé est inscrit.
+    await reporterBorne(job, {
+      contentGenJobId,
+      contentType,
+      campaignId: dbJob.campaignId,
+      motif: "guide_absent",
+      jeton: dbJob.startedAt,
+    });
+    await inscrireCoutJobAnnule(contentGenJobId, dbJob.startedAt);
+    return;
+  }
   const portReservation = portReservationJourReel();
   let reservationJourPosee = false;
   if (!brouillonDejaPaye) {

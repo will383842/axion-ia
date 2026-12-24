@@ -122,35 +122,72 @@ const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
   }
 });
 
-/** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
+/**
+ * Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois.
+ *
+ * Jamais de repli sur la réponse brute de la personne. Une LECTURE en échec (panne passagère) remonte : l'ISR garde
+ * la page précédente, rien n'est mis en cache. Une fiche impossible à COMPOSER rend la version générique (prénom et
+ * département seuls), ou `null` si elle n'existe pas : hors des moteurs, renvoi vers le formulaire.
+ */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
   // État du logo lu UNE fois : le héros et le JSON-LD portent la même adresse de photo.
   const logoPhoto = await interrupteurEquipeActif(CLES_EQUIPE.logoPhoto).catch(() => false);
   const promesse = await promesseDuMembre(slug);
   const v2 = membre.questionnaireVersion === "v2";
+  let arriveeLe: Date | undefined;
+  let textes: Record<string, string> | undefined;
   try {
     // La mention « depuis <mois année> » se lit pour tout apporteur contresigné (comme les llms et le dossier d'examen).
     const reperes = await lireReperesFiche(slug);
-    if (!v2) {
-      return ficheDepuisMembre(membre, {
-        promesse,
-        logoPhoto,
-        ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
-      });
+    arriveeLe = reperes?.arriveeLe ?? undefined;
+    if (v2) {
+      const enVigueur = reperes ? await lireTextesEnVigueur(reperes.memberId) : {};
+      textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
     }
-    const enVigueur = reperes ? await lireTextesEnVigueur(reperes.memberId) : {};
-    const textes = Object.fromEntries(Object.entries(enVigueur).map(([id, t]) => [id, t.texte]));
+  } catch (e) {
+    journaliserFicheIllisible("lecture", e);
+    throw e;
+  }
+  try {
     return ficheDepuisMembre(membre, {
       promesse,
       logoPhoto,
-      textes,
-      ...(reperes?.arriveeLe ? { arriveeLe: reperes.arriveeLe } : {}),
+      ...(textes ? { textes } : {}),
+      ...(arriveeLe ? { arriveeLe } : {}),
     });
-  } catch {
-    return ficheDepuisMembre(membre, { logoPhoto });
+  } catch (e) {
+    journaliserFicheIllisible("composition", e);
+    const secours = ficheGeneriqueDeSecours(membre, arriveeLe);
+    return secours && { ...secours, deSecours: true };
   }
 });
+
+/** Le type de l'erreur seulement : jamais un message (il peut reprendre un texte de la personne). */
+function journaliserFicheIllisible(etape: "lecture" | "composition" | "generique", e: unknown) {
+  console.error(`[equipe] fiche illisible (${etape})`, e instanceof Error ? e.name : "erreur");
+}
+
+/** Version générique sûre d'une fiche publiée : prénom, département, ville acceptée. Aucune réponse, aucune photo. */
+function ficheGeneriqueDeSecours(membre: MembrePublic, arriveeLe: Date | undefined) {
+  const depuis = arriveeLe ?? membre.publishedAt;
+  if (!membre.departmentCode || !depuis) return null;
+  try {
+    return ficheDepuisProvisoire({
+      slug: membre.slug,
+      prenom: membre.firstName,
+      departementCode: membre.departmentCode,
+      ville: membre.afficherVille
+        ? (membre.locationLabel ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim() || null
+        : null,
+      signeAt: depuis,
+      provisoireEnLigneAt: membre.publishedAt ?? depuis,
+    });
+  } catch (e) {
+    journaliserFicheIllisible("generique", e);
+    return null;
+  }
+}
 
 /**
  * Contrat contresigné depuis moins de 60 jours, ni résilié ni effacé (règle unique : `nouvel-arrivant.ts`).
@@ -288,7 +325,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   if (resolu.type === "membre") {
-    const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
+    const composee = await ficheDuMembre(slug, resolu.membre);
+    if (!composee) return { robots: "noindex, nofollow" };
+    const { fiche, contenu } = composee;
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) return { robots: "noindex, nofollow" };
     const meta = await buildProductMetadata({
@@ -335,8 +374,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: meta.description ?? contenu.metaDescription,
         images: [imagePartage],
       } as Metadata["twitter"],
-      // Décision de Will (13/12/2026) : une fiche publiée d'apporteur est toujours `index, follow`.
-      robots: meta.robots ?? { index: true, follow: true },
+      // Décision de Will (13/12/2026) : une fiche publiée d'apporteur est toujours `index, follow`. La version de
+      // secours est une page générique : elle suit le même coupe-circuit.
+      robots:
+        "deSecours" in composee && !(await generiquesIndexables())
+          ? { index: false, follow: true }
+          : (meta.robots ?? { index: true, follow: true }),
     };
   }
 
@@ -508,7 +551,10 @@ export default async function PublicAuthorPage({ params }: Props) {
     if (!(await ficheApporteurSollicitable(await apporteurDeLaFiche(slug)))) redirect(CIBLE_REPLI);
     // Apporteur en pause : même renvoi direct vers le formulaire d'Axion-IA.com.
     if (await ficheEnPause(slug)) redirect(CIBLE_REPLI);
-    const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
+    const composee = await ficheDuMembre(slug, resolu.membre);
+    // Adresse qui a été en ligne : jamais 404, même renvoi 307 que les autres fiches non affichables.
+    if (!composee) redirect(CIBLE_REPLI);
+    const { fiche, contenu } = composee;
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) redirect(CIBLE_REPLI);
     const carteFrance = await carteDesMembres();

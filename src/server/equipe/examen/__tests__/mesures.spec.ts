@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as bornes from "../bornes";
+import { MINIMUMS_MA_PAGE_V2 } from "@/lib/equipe/donnees/questionnaires";
+import { phraseDeRaison } from "../libelles";
 import { constatsDeMesures, decouperPhrases, mesurerPage, type EntreeMesures } from "../mesures";
 
 const mots = (n: number, mot = "mot") => Array.from({ length: n }, () => mot).join(" ");
@@ -98,9 +100,27 @@ describe("mesures de la page", () => {
     expect(codes(entree({ h1: "Autre titre" }))).toContain("seo_h1");
   });
 
-  it("présentation de moins de 300 caractères ⇒ seo_section_maigre", () => {
+  it("présentation de moins de 40 caractères ⇒ seo_section_maigre", () => {
     expect(codes(entree({ sections: { presentation: "Courte présentation." } }))).toContain(
       "seo_section_maigre",
+    );
+  });
+
+  it("AU25 · une page courte mais acceptée par « Ma page » n'est pas « trop courte »", () => {
+    const m = MINIMUMS_MA_PAGE_V2;
+    const c = codes(
+      entree({
+        sections: { presentation: "p".repeat(m.presentation) },
+        reponsesFaq: ["c".repeat(m.chemin_ia), "w".repeat(m.pourquoi_axion)],
+      }),
+    );
+    expect(c).not.toContain("seo_section_maigre");
+    expect(c).not.toContain("geo_reponse_faq_courte");
+    expect(phraseDeRaison("seo_section_maigre", "Présentation")).toContain(
+      `moins de ${m.presentation} caractères`,
+    );
+    expect(phraseDeRaison("geo_reponse_faq_courte", "Présentation")).toContain(
+      `moins de ${m.pourquoi_axion} caractères`,
     );
   });
 
@@ -109,7 +129,7 @@ describe("mesures de la page", () => {
     expect(codes(entree({ reponseCourte: mots(61) }))).toContain("geo_reponse_courte");
     expect(codes(entree({ reponseCourte: mots(50) }))).not.toContain("geo_reponse_courte");
     expect(codes(entree({ reponsesFaq: [mots(81)] }))).toContain("geo_reponse_faq_longue");
-    expect(codes(entree({ reponsesFaq: [mots(14)] }))).toContain("geo_reponse_faq_courte");
+    expect(codes(entree({ reponsesFaq: ["x".repeat(19)] }))).toContain("geo_reponse_faq_courte");
   });
 
   it("mesurerPage compte les mots de la personne", () => {

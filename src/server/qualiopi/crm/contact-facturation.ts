@@ -22,7 +22,7 @@
  *   · une valeur  = l'écrire.
  *
  * Exception, pour l'identité de salutation (civilité, prénom, nom de famille) :
- * si le nom change réellement (au-delà des espaces et de la casse), un champ non
+ * si le nom change réellement (cf. `autreNom`), un champ non
  * transmis est remis à `null` — il appartenait à l'ancien nom. Rien n'est deviné.
  *
  * ## Qui devient le contact de facturation
@@ -30,17 +30,23 @@
  *   1. la personne de la fiche qui a DÉJÀ cette adresse (une DAF connue ne se
  *      duplique pas) ;
  *   2. sinon le contact de facturation actuel, si le nom est le même (ou non
- *      transmis) : on lui ajoute l'adresse. « Le même » = même nom
- *      normalisé (casse, accents, espaces) ; avec `nomCorrige` SEULEMENT, l'ordre
- *      des mots est ignoré (« DUPONT Anne » = « Anne Dupont »). Limite : sans
- *      ce drapeau, « Martin Thomas » et « Thomas Martin » restent deux
- *      personnes. Avec `nomCorrige` (« Modifier la fiche »), un nom différent SANS adresse
+ *      transmis) : on lui ajoute l'adresse. « Le même » = `autreNom` rend faux
+ *      (casse, accents, espaces, ponctuation, tirets et ordre des mots ne
+ *      comptent pas : « DUPONT Anne » = « Anne Dupont »), sur tous les chemins.
+ *      Avec `nomCorrige` (« Modifier la fiche »), un nom différent SANS adresse
  *      transmise est lu comme une correction : la personne actuelle est
  *      renommée, elle garde téléphone et adresses, rien n'est créé ;
  *   3. sinon une nouvelle personne, et l'ancien contact garde sa fiche de
  *      personne (il n'est plus « de facturation », il n'est pas supprimé).
  *
  * Idempotente : un second appel avec les mêmes valeurs ne crée rien.
+ *
+ * ## L'identité de salutation suit le nom
+ *
+ * Civilité, prénom et nom de famille appartiennent au NOM. Quand le nom change
+ * (cf. `autreNom`), ceux de l'ancien nom ne sont pas
+ * gardés : chaque champ non transmis est vidé, et la salutation retombe sur
+ * « Bonjour, » plutôt que de nommer quelqu'un d'autre.
  *
  * ⚠️ Module NEUTRE (ni `server-only`, ni Next) : il reçoit sa transaction, il
  * est appelé par la porte de création, par `updateClientAction`, et par le
@@ -50,7 +56,6 @@
 import type { ContactOrigine, Prisma } from "../../../../prisma/generated/client";
 import { natureAdresse } from "@/lib/email/nature-adresse";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
-import { normaliserNom } from "@/server/qualiopi/crm/normaliser-nom";
 
 /** Nom posé quand seule une adresse est connue : `ClientContact.nom` est obligatoire. */
 export const NOM_A_COMPLETER = "Nom à compléter";
@@ -84,6 +89,10 @@ export interface ContactFacturationResultat {
   readonly contactId: string | null;
   /** Une personne a été créée. */
   readonly cree: boolean;
+  /** L'adresse a changé mais pas le nom du contact : à faire vérifier par l'admin. */
+  readonly nomAVerifier?: true;
+  /** La fiche avait une civilité, un prénom ou un nom de famille qu'elle n'a plus. */
+  readonly identiteVidee?: true;
 }
 
 function texteOuNull(v: string | null | undefined): string | null | undefined {
@@ -93,31 +102,25 @@ function texteOuNull(v: string | null | undefined): string | null | undefined {
   return t === "" ? null : t;
 }
 
-/** Le nom a-t-il changé, une fois les espaces et la casse neutralisés ? */
-function nomRemplace(ancien: string, nouveau: string): boolean {
-  const neutre = (x: string) =>
-    x.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("fr");
-  return neutre(ancien) !== neutre(nouveau);
-}
-
-/** Mots du nom normalisé, triés : « DUPONT Anne » et « Anne Dupont » coïncident. */
-function motsTries(x: string): string {
-  return normaliserNom(x).split(" ").sort().join(" ");
-}
-
 /**
- * Même personne ? Nom normalisé (casse, accents, espaces). L'ordre des mots
- * n'est ignoré QUE si `ordreLibre` (drapeau `nomCorrige`, écran « Modifier la
- * fiche ») : ailleurs, « Martin Thomas » et « Thomas Martin » restent deux
- * personnes.
+ * SEULE comparaison des noms de personne. Identiques s'ils ne diffèrent que par
+ * la casse, les accents, les espaces, la ponctuation, les tirets ou l'ordre des
+ * mots. Aucun mot n'est retiré (« Maria Sa » n'est pas « Maria ») : ne pas la
+ * remplacer par la normalisation des raisons sociales.
  */
-function memeNom(a: string, b: string, ordreLibre: boolean): boolean {
-  if (ordreLibre) {
-    const na = motsTries(a);
-    return na !== "" && na === motsTries(b);
-  }
-  const na = normaliserNom(a);
-  return na !== "" && na === normaliserNom(b);
+function autreNom(avant: string, apres: string): boolean {
+  if (avant.trim() === apres.trim()) return false;
+  const cle = (x: string) =>
+    x
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLocaleLowerCase("fr")
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean)
+      .sort()
+      .join(" ");
+  const a = cle(avant);
+  return a === "" || a !== cle(apres);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -254,6 +257,15 @@ export async function definirContactFacturation(
   });
   if (fiche === null) throw new Error("contact de facturation : fiche client introuvable");
 
+  const emailChange =
+    typeof email === "string" &&
+    !!fiche.contactEmail &&
+    email !== normalizeEmail(fiche.contactEmail);
+  const signalement = (nomApres: string | null): { nomAVerifier?: true } =>
+    emailChange && fiche.contactNom && nomApres && !autreNom(fiche.contactNom, nomApres)
+      ? { nomAVerifier: true }
+      : {};
+
   const actuel = await tx.clientContact.findFirst({
     where: { clientId: entree.clientId, estContactFacturation: true },
     select: PERSONNE_CHOISIE,
@@ -280,7 +292,7 @@ export async function definirContactFacturation(
     (nom === undefined ||
       nom === null ||
       actuel.nom === NOM_A_COMPLETER ||
-      memeNom(nom, actuel.nom, entree.nomCorrige === true));
+      !autreNom(actuel.nom, nom));
   // Correction de nom sans adresse : la même personne, renommée (chemin de mise à jour).
   const correction =
     entree.nomCorrige === true &&
@@ -348,7 +360,7 @@ export async function definirContactFacturation(
       !(
         typeof nom === "string" &&
         typeof fiche.contactNom === "string" &&
-        nomRemplace(fiche.contactNom, nom)
+        autreNom(fiche.contactNom, nom)
       );
     const identiteCreation = {
       civilite:
@@ -372,7 +384,7 @@ export async function definirContactFacturation(
     // Un nom réellement remplacé emporte l'identité de salutation de l'ancien.
     // Nommer une personne encore sans nom ne remplace rien.
     const identitePerimee =
-      typeof nom === "string" && cible.nom !== NOM_A_COMPLETER && nomRemplace(cible.nom, nom);
+      typeof nom === "string" && cible.nom !== NOM_A_COMPLETER && autreNom(cible.nom, nom);
     cible = await tx.clientContact.update({
       where: { id: cible.id },
       data: {
@@ -422,5 +434,15 @@ export async function definirContactFacturation(
     },
   });
 
-  return { contactId: cible.id, cree };
+  const identiteVidee =
+    (!!fiche.contactCivilite && !cible.civilite) ||
+    (!!fiche.contactPrenom && !cible.prenom) ||
+    (!!fiche.contactNomFamille && !cible.nomFamille);
+
+  return {
+    contactId: cible.id,
+    cree,
+    ...(identiteVidee ? { identiteVidee: true as const } : {}),
+    ...signalement(cible.nom === NOM_A_COMPLETER ? null : cible.nom),
+  };
 }
