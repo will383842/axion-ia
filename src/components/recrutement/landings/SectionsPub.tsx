@@ -116,7 +116,7 @@ export function SectionsPub({
             {!annonce && (
               <div className="form-carte v-pub" id="contact" aria-labelledby="f-titre">
                 <span className="canal">
-                  <span className="pt" aria-hidden="true"></span>15 minutes en visio, sans
+                  <span className="pt" aria-hidden="true"></span>Un court échange en visio, sans
                   engagement
                 </span>
                 <h2 id="f-titre">Réservez votre échange en visio</h2>

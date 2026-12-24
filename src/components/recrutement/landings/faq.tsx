@@ -25,7 +25,7 @@ export function faqPrincipale(p: Chiffres): QuestionReponse[] {
     },
     {
       question: `Que se passe-t-il après ma demande ?`,
-      reponse: `Vous réservez un échange de 15 minutes en visio, sans CV, directement en ligne. Vous recevez un e-mail de confirmation, puis, si nous poursuivons ensemble, un contrat à lire avant de signer.`,
+      reponse: `Vous réservez un court échange en visio, sans CV, directement en ligne. Vous recevez un e-mail de confirmation, puis, si nous poursuivons ensemble, un contrat à lire avant de signer.`,
     },
     {
       question: `Comment suis-je payé ?`,

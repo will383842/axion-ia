@@ -31,7 +31,7 @@ vi.mock("@/components/admin/qualiopi/DossiersFinancementPanel", () => ({
   DossiersFinancementPanel: () => null,
 }));
 vi.mock("@/components/admin/qualiopi/EncaisserRapideButton", () => ({
-  EncaisserRapideButton: () => null,
+  EncaisserRapideButton: () => <button data-testid="encaisser">Encaisser</button>,
 }));
 vi.mock("@/components/admin/qualiopi/PiecesFacturationOpcoButton", () => ({
   PiecesFacturationOpcoButton: () => null,
@@ -149,20 +149,30 @@ describe("facturation — factures éteintes par avoir", () => {
     payments: [{ amountCents: encaisseCents }],
   });
 
-  it("un encaissement et un avoir partiel qui se complètent : « Soldée », jamais « En retard »", async () => {
+  it("un encaissement et un avoir partiel qui se complètent : « Rien à réclamer », jamais « En retard »", async () => {
     etat.factures = [completee(60_000)];
     const page = await afficher({});
-    expect(page).toContain("Soldée");
+    expect(page).toContain("Rien à réclamer");
+    expect(page).not.toContain("Soldée");
     expect(page).toContain("En retard (0)");
-    expect(cartes()).toEqual(["payee"]);
+    // Ton neutre, jamais celui d'une facture payée.
+    expect(cartes()).toEqual(["brouillon"]);
   });
 
   it("avec 1 centime restant, la facture reste « En retard »", async () => {
     etat.factures = [completee(59_999)];
     const page = await afficher({});
     expect(page).not.toContain("Soldée");
+    expect(page).not.toContain("Rien à réclamer");
     expect(page).toContain("En retard (1)");
     expect(cartes()).toEqual(["en_retard"]);
+  });
+
+  it("une facture réellement payée garde « Payée »", async () => {
+    etat.factures = [{ ...completee(60_000), statut: "payee" }];
+    const page = await afficher({});
+    expect(page).not.toContain("Rien à réclamer");
+    expect(cartes()).toEqual(["payee"]);
   });
 
   it("la liste filtrée « En retard » dit la même chose que le compteur", async () => {
@@ -172,5 +182,55 @@ describe("facturation — factures éteintes par avoir", () => {
     expect(page).not.toContain("AXI-FAC-CENTIME");
     expect(page).not.toContain("AXI-FAC-ANNULEE");
     expect(page).toContain("1 facture · page 1 / 1");
+  });
+});
+
+describe("facturation — « Encaisser » selon le reste réclamable", () => {
+  // 1 200 TTC, avoir de 120.
+  const ouverte = (statut: string, encaisseCents: number) => ({
+    ...facture("ENCAISSER", -12_000, -10_000),
+    statut,
+    payments: [{ amountCents: encaisseCents }],
+  });
+  const boutons = () => document.querySelectorAll('[data-testid="encaisser"]');
+
+  it("partiellement payée au reste nul : pas d'« Encaisser »", async () => {
+    etat.factures = [ouverte("partiellement_payee", 108_000)];
+    await afficher({});
+    expect(cartes()).toEqual(["partiellement_payee"]);
+    expect(boutons()).toHaveLength(0);
+  });
+
+  it("émise au reste négatif : pas d'« Encaisser »", async () => {
+    etat.factures = [ouverte("emise", 110_000)];
+    await afficher({});
+    expect(cartes()).toEqual(["emise"]);
+    expect(boutons()).toHaveLength(0);
+  });
+
+  it("avec 1 centime restant : « Encaisser » présent", async () => {
+    etat.factures = [ouverte("partiellement_payee", 107_999)];
+    await afficher({});
+    expect(boutons()).toHaveLength(1);
+  });
+
+  it("avoir annulé : « Encaisser » présent", async () => {
+    const f = ouverte("partiellement_payee", 108_000);
+    etat.factures = [{ ...f, avoirs: f.avoirs.map((a) => ({ ...a, statut: "annulee" })) }];
+    await afficher({});
+    expect(boutons()).toHaveLength(1);
+  });
+
+  it("TTC absent, TVA restant due : « Encaisser » présent", async () => {
+    etat.factures = [
+      {
+        ...facture("SANS-TTC", null),
+        statut: "partiellement_payee",
+        montantTtcCents: null,
+        payments: [{ amountCents: 100_000 }],
+      },
+    ];
+    await afficher({});
+    expect(boutons()).toHaveLength(1);
   });
 });
