@@ -1,7 +1,8 @@
 /**
  * LA FRISE d'une candidature — composant SERVEUR.
  *
- * Aucun état, aucun geste : elle ne fait que rendre ce que le journal contient.
+ * Aucun état : elle rend ce que le journal contient. Seuls gestes, ceux d'une réponse en échec
+ * (boutons clients partagés avec les messages).
  * La garder serveur évite d'envoyer au navigateur le contenu des échanges dans
  * un payload de props, et lui épargne un composant client de plus.
  *
@@ -31,6 +32,9 @@ import type { EntreeFrise } from "@/features/admin-job-applications/timeline";
 import type { AccuseReception } from "@/features/admin-job-applications/accuse-reception";
 import { LigneAccuse } from "@/components/admin/accuse/AccuseReceptionAuto";
 import { TON_STATUT_EMAIL } from "@/features/admin-emails/statut-libelles";
+import { RetryFailedReplyButton } from "@/components/admin/contacts/RetryFailedReplyButton";
+import { MarquerEnvoyeeButton } from "@/components/admin/contacts/MarquerEnvoyeeButton";
+import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 
 /**
  * Ton du badge de livraison d'une réponse — ceux de l'écran « E-mails envoyés ».
@@ -107,6 +111,21 @@ export function FriseCandidature({
             <p role="alert" className="admin-alert admin-alert-error">
               {e.livraison.erreur}
             </p>
+          ) : null}
+
+          {/* Mêmes conditions que `ReplyHistory` (messages) : un échec se rejoue ; seule une
+              issue inconnue se marque « envoyée ». La frise n'est lue qu'avec le droit d'écrire. */}
+          {e.type === "email_envoye" && e.livraison?.statut === "failed" ? (
+            <>
+              <RetryFailedReplyButton
+                replyId={e.livraison.replyId}
+                gabarit="candidature-reponse"
+                incertain={estIssueInconnue(e.livraison.erreur)}
+              />
+              {estIssueInconnue(e.livraison.erreur) ? (
+                <MarquerEnvoyeeButton replyId={e.livraison.replyId} gabarit="candidature-reponse" />
+              ) : null}
+            </>
           ) : null}
 
           {e.body && e.body !== e.summary ? (

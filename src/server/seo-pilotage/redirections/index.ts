@@ -9,7 +9,8 @@
  *
  * Fusion (O8) : l'article source est archivé dans la même transaction que la 301, jamais supprimé.
  * `SeoModification.avant.article` garde ses valeurs d'origine : annuler la redirection le remet en ligne.
- * Sa propre mesure en cours est fermée : la baisse de ses clics viendrait de la fusion.
+ * Sa propre mesure en cours est fermée : la baisse de ses clics viendrait de la fusion. De même pour la
+ * mesure d'une page du registre des recettes (`page_corrigee`) qui part en 301, fusion ou non.
  */
 import { createHash } from "node:crypto";
 
@@ -24,6 +25,7 @@ import {
 import { resolveArticleRoute } from "../adaptateur/axion-server-content-gen-resolve-article-route";
 import { TYPE_CIBLE_ARTICLE } from "../actions/journal";
 import type { MesureApresStockee } from "../actions/mesure-tache";
+import { TYPE_PAGE_CORRIGEE } from "../actions/types-mesures";
 import { classer } from "../coherence-plan/analyser";
 import { obtenir } from "../coherence-plan/tache";
 
@@ -125,6 +127,7 @@ async function creerRedirection<M extends MotifRefusFusion>(
     const prise = await propre.prendre(tx);
     if ("refus" in prise) return refus(prise.refus);
     const { motif, recette, avant, apres } = prise;
+    await fermerSuivies(tx, { cibleType: TYPE_PAGE_CORRIGEE, url: source }, maintenant);
     await tx.seoRedirection.create({
       data: { source, cible, motif, auteur, etat: "active", creeLe: maintenant },
     });
@@ -231,6 +234,15 @@ async function fermerMesures(tx: Tx, articleId: string, maintenant: Date): Promi
     where: { ...cible, etat: "proposee" },
     data: { etat: "expiree" },
   });
+  await fermerSuivies(tx, cible, maintenant);
+}
+
+/** Ferme sans conclure les mesures encore ouvertes de `cible`. Une mesure finie n'est pas touchée. */
+async function fermerSuivies(
+  tx: Tx,
+  cible: { readonly cibleType: string; readonly cibleId?: string; readonly url?: string },
+  maintenant: Date,
+): Promise<void> {
   const suivies = await tx.seoModification.findMany({
     where: { ...cible, etat: { in: ["appliquee", "mesuree"] } },
     select: { id: true, mesureApres: true },

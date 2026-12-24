@@ -130,6 +130,14 @@ describe("ComposerReponse — rejeu refusé par le serveur", () => {
     expect(screen.queryByRole("button", { name: "Réessayer" })).toBeNull();
   });
 
+  it("🔴 `verification_requise` : la case à cocher s'affiche avant tout renvoi", async () => {
+    await rejouerApres("verification_requise", "failed");
+    expect(screen.getByRole("checkbox")).toBeTruthy();
+    const renvoyer = screen.getByRole("button", { name: "Réessayer l'envoi" });
+    expect((renvoyer as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Réessayer" })).toBeNull();
+  });
+
   it("le lien de complément expiré s'affiche sans « Réessayer »", async () => {
     await rejouerApres("lien_complement_expire", "failed");
     expect(screen.getByText(/Le lien pour compléter la candidature a expiré/)).toBeTruthy();

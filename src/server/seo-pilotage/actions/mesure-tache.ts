@@ -36,6 +36,8 @@ import {
   estAnnulable,
   JOURS_ATTENTE_REEXPLORATION,
   NON_REEXPLOREE,
+  TYPE_PAGE_CORRIGEE,
+  TYPES_HORS_REGISTRE_RECETTES,
   TYPES_MESURES,
 } from "./types-mesures";
 import {
@@ -87,8 +89,11 @@ async function alerterParDefaut(a: {
     tag: "MONITORING",
     silent: false,
     body:
-      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après la réécriture du champ ` +
-      `${a.champ} de \`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
+      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après ` +
+      (a.champ === "correction"
+        ? "une correction du registre des recettes sur "
+        : `la réécriture du champ ${a.champ} de `) +
+      `\`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
   });
 }
 
@@ -139,7 +144,7 @@ export interface MesureApresStockee {
   readonly reexploreeLe?: string | null;
   /** Page statique : l'alerte de perte est-elle partie ? */
   readonly alerte?: boolean;
-  /** Fermée avant l'heure : l'article a été fusionné vers un autre, ses clics ne disent plus rien. */
+  /** Fermée avant l'heure : la page est partie en 301 (fusion ou redirection), ses clics ne disent plus rien. */
   readonly fermee?: "fusion";
   /** O6 : verdict chiffré (calendrier J+7 / J+14 / J+28 seulement). */
   readonly verificateur?: VerdictChiffre;
@@ -276,24 +281,29 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   const retourAuto = retourAutoDepuisValeur(config?.value);
 
   const plusTot = new Date(maintenant.getTime() - HISTORIQUE_JOURS * 24 * 3600 * 1000);
-  const mods = await prisma.seoModification.findMany({
-    where: {
-      cibleType: { in: [...TYPES_MESURES] },
-      etat: { in: ["appliquee", "mesuree"] },
-      appliqueeLe: { not: null, gte: plusTot },
-    },
-    orderBy: { appliqueeLe: "asc" },
-    take: MODIFICATIONS_MAX * 4,
-    select: {
-      id: true,
-      cibleType: true,
-      champ: true,
-      url: true,
-      appliqueeLe: true,
-      mesureAvant: true,
-      mesureApres: true,
-    },
-  });
+  const lireMods = (cibleType: string | { in: string[] }) =>
+    prisma.seoModification.findMany({
+      where: {
+        cibleType,
+        etat: { in: ["appliquee", "mesuree"] },
+        appliqueeLe: { not: null, gte: plusTot },
+      },
+      orderBy: { appliqueeLe: "asc" },
+      take: MODIFICATIONS_MAX * 4,
+      select: {
+        id: true,
+        cibleType: true,
+        champ: true,
+        url: true,
+        appliqueeLe: true,
+        mesureAvant: true,
+        mesureApres: true,
+      },
+    });
+  // Les lignes du registre des recettes passent APRÈS : elles ne retardent aucun autre type.
+  const historiques = await lireMods({ in: [...TYPES_HORS_REGISTRE_RECETTES] });
+  const corrigees = await lireMods(TYPE_PAGE_CORRIGEE);
+  const mods = [...new Map([...historiques, ...corrigees].map((m) => [m.id, m])).values()];
 
   // Pages modifiées récemment (toutes causes) : jamais des témoins.
   const recentes = await prisma.seoModification.findMany({
@@ -449,7 +459,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     if (
       final &&
       (v === "neutre" || v === "amelioration") &&
-      m.cibleType === "article" &&
+      (m.cibleType === "article" || m.cibleType === TYPE_PAGE_CORRIGEE) &&
       (await aRecuUneRedirection(prisma, chemin, debutAvant, fin(calendrier.at(-1)!)))
     ) {
       v = "non_concluant";
