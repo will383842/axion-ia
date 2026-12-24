@@ -146,6 +146,8 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // a répondu »), sans contenu de réponse. Garée, elle serait une alerte perdue
   // — même raisonnement que `qualiopi-alerte-interne`.
   "questionnaire-reponses-recues",
+  // Accusé au client de ses réponses de cadrage (L5c) : il suit son propre envoi, rien à relire.
+  "questionnaire-cadrage-recu",
   // Devis signé par le client (2026-11-04) : notification INTERNE à l'organisme (numéro du devis
   // et lien console, aucune donnée personnelle), jamais au client. Garée, ce serait une alerte
   // perdue : le devis resterait à contresigner sans que personne le sache.
@@ -344,6 +346,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "alerte-demande-client": "Alerte : demande d'un client (interne)",
   "recap-demandes-clients": "Récap quotidien des demandes de clients (interne)",
   "questionnaire-reponses-recues": "Questionnaire en ligne : réponses reçues (interne)",
+  "questionnaire-cadrage-recu": "Questionnaire en ligne : accusé au client",
   "questionnaire-avant-audit": "Questionnaire de pré-audit envoyé par Will",
   "questionnaire-avant-audit-relance": "Relance du questionnaire de pré-audit (J+2, J+5, J+10)",
   "questionnaire-avant-audit-confirmation": "Questionnaire de pré-audit : réponses bien arrivées",

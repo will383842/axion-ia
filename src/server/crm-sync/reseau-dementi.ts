@@ -13,9 +13,9 @@
  * `emis_le` est écrit AVANT le premier essai et réutilisé ensuite : même corps et même clé. Juste
  * avant chaque envoi, tout est relu puis la ligne est réservée : la réservation est
  * conditionnelle (la ligne ne doit pas avoir changé), et le worker passe un seul travail à la fois.
- * `declaration_inconnue` est retenté après 24 h ; la ligne n'est figée que si cette réponse est
- * reçue plus de 14 jours après `emis_le`. `200_inattendu` est aussi retenté après 24 h, sans limite
- * de jours. Un arrêt du canal garde ces deux codes.
+ * Les 422 de `MOTIFS_ATTENTE_DEMENTI` sont retentés après 24 h ; la ligne n'est figée que si l'un
+ * d'eux est reçu plus de 14 jours après `emis_le`. `200_inattendu` est aussi retenté après 24 h,
+ * sans limite de jours. Un arrêt du canal garde ces codes.
  * Un 429 arrête le passage ; `Retry-After` n'est pas mémorisé (aucune colonne prévue pour cela).
  *
  * Passe EN DERNIER. Ne lève JAMAIS. Journal et alertes : compteurs et codes seulement, jamais une
@@ -33,8 +33,11 @@ import {
   construireCorpsDementi,
   delaiDementiDepasse,
   lireReponseDementi,
+  motifAttente,
+  MOTIFS_ATTENTE_DEMENTI,
   type AuteurDementi,
   type ClasseReponseDementi,
+  type MotifAttenteDementi,
 } from "./corps-dementi";
 import { OppositionsIllisibles, lireBorne, lireEcartes } from "./reseau-apporteur";
 import { CHEMIN_RESEAU_DEMENTI, entetesReseau } from "./reseau-signature";
@@ -46,10 +49,9 @@ export const DELAI_ENVOI_DEMENTI_MS = 10_000;
 export const BUDGET_DEMENTIS_MS = 60_000;
 export const ATTENTE_DECLARATION_MS = 24 * 60 * 60 * 1000;
 const PAGE = 500;
-const INCONNUE = "declaration_inconnue";
 const INATTENDU = "200_inattendu";
 /** Codes suivis d'une attente : un arrêt du canal ne les remplace pas. */
-const CODES_EN_ATTENTE: readonly (string | null)[] = [INCONNUE, INATTENDU];
+const CODES_EN_ATTENTE: readonly (string | null)[] = [...MOTIFS_ATTENTE_DEMENTI, INATTENDU];
 const STATUTS_CONNUS = [400, 401, 403, 404, 413, 429, 500, 502, 503, 504];
 
 export interface BilanDementis {
@@ -57,9 +59,9 @@ export interface BilanDementis {
   acquittes: number;
   /** Figés par la réponse du CRM (409, 422). */
   figes: number;
-  /** Figés parce que la déclaration est restée inconnue plus de 14 jours. */
+  /** Figés parce que le refus à retenter durait encore après 14 jours. */
   expires: number;
-  /** `declaration_inconnue` reçu : nouvel essai après 24 h. */
+  /** 422 à retenter reçu : nouvel essai après 24 h. */
   enAttente: number;
   inattendus: number;
   anomalies: number;
@@ -87,8 +89,8 @@ interface Pret {
 }
 
 type Issue =
-  | { genre: Exclude<ClasseReponseDementi, "arret_du_passage">; code: string }
-  | { genre: "arret_du_passage"; code: string };
+  | { genre: Exclude<ClasseReponseDementi, "attendre_24h">; code: string }
+  | { genre: "attendre_24h"; code: MotifAttenteDementi };
 
 interface Candidat {
   suivi: Suivi;
@@ -304,6 +306,8 @@ async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
     if (reponse.status === 200 || reponse.status === 422) texte = await lireBorne(reponse);
     else await reponse.body?.cancel().catch(() => undefined);
     const genre = lireReponseDementi(reponse.status, texte);
+    // Le motif vient de la liste fermée : le texte du CRM n'est jamais recopié.
+    if (genre === "attendre_24h") return { genre, code: motifAttente(texte)! };
     if (genre !== "arret_du_passage") return { genre, code: String(reponse.status) };
     const code = STATUTS_CONNUS.includes(reponse.status) ? String(reponse.status) : "http_autre";
     return { genre, code };
@@ -365,7 +369,7 @@ export async function balayerDementisReseau(maintenant: Date): Promise<BilanDeme
       } else if (issue.genre === "attendre_24h") {
         const expire = delaiDementiDepasse(pret.emisLe, maintenant);
         await noter(pret.id, {
-          dernierCode: INCONNUE,
+          dernierCode: issue.code,
           ...(expire ? { refuseLe: new Date(), resultat: "delai_depasse" } : {}),
         });
         if (expire) bilan.expires += 1;
@@ -404,7 +408,7 @@ export async function balayerDementisReseau(maintenant: Date): Promise<BilanDeme
   } finally {
     for (const [nature, libelle, nombre] of [
       ["dementi_fige", "démentis figés (refus du CRM)", bilan.figes],
-      ["dementi_delai", "démentis figés (déclaration inconnue 14 jours)", bilan.expires],
+      ["dementi_delai", "démentis figés (toujours refusés après 14 jours)", bilan.expires],
       ["dementi_inattendu", "réponses inattendues sur les démentis", bilan.inattendus],
       ["dementi_anomalie", "démentis non envoyés (anomalie)", bilan.anomalies],
     ] as const) {

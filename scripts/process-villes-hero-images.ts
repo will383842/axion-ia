@@ -208,7 +208,7 @@ async function main() {
 
 // À augmenter quand une photo est refaite sous le même nom (cache navigateur et
 // /_next/image gardés un an) ; reporter la valeur dans \`localPatterns\` (next.config.ts).
-export const VERSION_PHOTOS_VILLES = "3";
+export const VERSION_PHOTOS_VILLES = "4";
 
 export const VILLES_WITH_HERO_IMAGE: ReadonlySet<string> = new Set([
 ${slugs.map((s) => `  "${s}",`).join("\n")}

@@ -60,7 +60,10 @@ describe("GET /api/og/galerie/<slug>.jpg", () => {
     expect(r.headers.get("content-type")).toBe("image/jpeg");
     const octets = Buffer.from(await r.clone().arrayBuffer());
     expect(await sharp(octets).metadata()).toMatchObject({ width: 1200, height: 630 });
-    expect(await xmpDe(r)).toContain("creativecommons.org/licenses/by/4.0");
+    const xmp = await xmpDe(r);
+    expect(xmp).toContain("creativecommons.org/licenses/by/4.0");
+    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(xmp).not.toContain("<photoshop:Credit>Axion IA SAS");
   });
 
   it.each([
@@ -72,6 +75,14 @@ describe("GET /api/og/galerie/<slug>.jpg", () => {
     const r = await appeler(`${slug}.jpg`);
     expect(r.status).toBe(200);
     expect(await xmpDe(r)).not.toMatch(/creativecommons|CC BY/i);
+  });
+
+  it("image faite par IA : crédit dans le fichier, ni licence ni ©", async () => {
+    const ia = "axion-ia-home-bandeau-team";
+    bd.findFirst.mockResolvedValue(ligne(ia));
+    const xmp = await xmpDe(await appeler(`${ia}.jpg`));
+    expect(xmp).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+    expect(xmp).not.toMatch(/creativecommons|CC BY|©|CopyrightOwner|UsageTerms/);
   });
 
   it("adresse déclarée par la page : cache d'un an", async () => {

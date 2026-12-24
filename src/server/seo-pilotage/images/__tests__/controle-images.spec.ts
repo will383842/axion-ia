@@ -27,6 +27,36 @@ const page = (corps: string, og = '<meta property="og:image" content="/og.png">'
   `<html><head>${og}</head><body>${corps}</body></html>`;
 const defautsDe = (html: string): readonly DefautImage[] => analyserPage(html).images[0]!.defauts;
 
+describe("image faite par IA : absence de licence voulue", () => {
+  const sansLicence = (src: string) =>
+    defautsDe(page(img({ src }) + ld({ contentUrl: src, creditText: "Axion-IA.com" })));
+  const LICENCE = ["licence_absente", "licence_page_absente", "copyright_absent"] as const;
+
+  it.each([
+    "/images/axion-ia-home-bandeau-team.webp?v=abc",
+    "/images/axion-ia-home-bandeau-team-thumb.webp",
+    "/_next/image?url=%2Fimages%2Faxion-ia-home-bandeau-team.webp&w=640&q=75",
+    "/illustrations/formations/salle-formation-ia-entreprise-sur-site.avif",
+  ])("%s : ni licence, ni page de licence, ni © signalés", (src) => {
+    const d = sansLicence(src);
+    for (const code of LICENCE) expect(d).not.toContain(code);
+    expect(d).not.toContain("imageobject_absent");
+  });
+
+  it("une autre image sans licence reste signalée, et le crédit reste exigé", () => {
+    const d = sansLicence("/images/axion-ia-une-image-ordinaire.webp");
+    for (const code of LICENCE) expect(d).toContain(code);
+    expect(
+      defautsDe(
+        page(
+          img({ src: "/images/axion-ia-home-bandeau-team.webp" }) +
+            ld({ contentUrl: "/images/axion-ia-home-bandeau-team.webp" }),
+        ),
+      ),
+    ).toContain("auteur_absent");
+  });
+});
+
 describe("analyse d'une page : chaque défaut est détecté", () => {
   it("image saine : aucun défaut", () => {
     const html = page(`<figure>${img({})}<figcaption>Légende</figcaption></figure>${ld(COMPLET)}`);

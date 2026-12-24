@@ -87,6 +87,13 @@ on:
           # Envoi au CRM des démentis de présentation. WORKER seulement. ÉTEINT par défaut ; exige
           # aussi CRM_SYNC_RESEAU_ENABLED et CRM_SYNC_RESEAU_DECLARATIONS_ENABLED.
           - "CRM_SYNC_RESEAU_DEMENTIS_ENABLED"
+          # Liste « ne pas démarcher » vers le CRM. WORKER seulement. ÉTEINT par défaut ; exige aussi
+          # CRM_SYNC_RESEAU_ENABLED.
+          - "CRM_SYNC_RESEAU_ABSTENTION_ENABLED"
+          # Historique d'attribution vers le CRM. WORKER seulement. ÉTEINT par défaut ; exige la chaîne
+          # des déclarations et la date ci-dessous (UTC « Z », non passée).
+          - "CRM_SYNC_RESEAU_HISTORIQUE_ENABLED"
+          - "CRM_RESEAU_HISTORIQUE_DEPUIS"
           - "CRM_INBOUND_DOSSIER_ENABLED"
           # Retour du CRM : opposition « réseau » d'un apporteur. Cible : site seulement (routes signées).
           # Valeurs : true | false. ÉTEINT par défaut.
@@ -363,7 +370,7 @@ on:
           # Au démarrage du worker, remplit les champs vides (borné, rejouable), puis tire la priorité 1 d'abord.
           - "SUJETS_CIBLES_ENABLED"
       valeur:
-        description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS ; ORIGINES_SUIVANTES_DEPUIS et CRM_RESEAU_DECLARATIONS_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
+        description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS ; ORIGINES_SUIVANTES_DEPUIS, CRM_RESEAU_DECLARATIONS_DEPUIS et CRM_RESEAU_HISTORIQUE_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
         default: "true"
         type: string
@@ -463,6 +470,12 @@ jobs:
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "CRM_SYNC_RESEAU_DEMENTIS_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          if [ "$CLE" = "CRM_SYNC_RESEAU_ABSTENTION_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          if [[ "$CLE" =~ ^(CRM_SYNC_RESEAU_HISTORIQUE_ENABLED|CRM_RESEAU_HISTORIQUE_DEPUIS)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "REPONSES_ENTETES_FIL" ] && [ "$CIBLE" != "worker" ]; then
@@ -630,7 +643,7 @@ jobs:
           fi
           if [ "$CLE" = "DOSSIER_FICHE_AUTO_DEPUIS" ]; then
             [[ "$VALEUR" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]{8}(Z|[+-][0-9]{2}:[0-9]{2})$ ]] || { echo "::error::Date ISO attendue"; exit 1; }
-          elif [ "$CLE" = "CRM_RESEAU_DECLARATIONS_DEPUIS" ] || [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ]; then
+          elif [ "$CLE" = "CRM_RESEAU_HISTORIQUE_DEPUIS" ] || [ "$CLE" = "CRM_RESEAU_DECLARATIONS_DEPUIS" ] || [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ]; then
             [[ "$VALEUR" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] || { echo "::error::Date ISO 8601 UTC attendue (AAAA-MM-JJTHH:MM:SSZ)"; exit 1; }
             depuis=$(date -u -d "$VALEUR" +%s 2>/dev/null) || { echo "::error::Date illisible"; exit 1; }
             if [ "$depuis" -lt "$(date -u +%s)" ]; then
@@ -740,7 +753,7 @@ jobs:
           CLE: ${{ inputs.cle }}
         run: |
           set -euo pipefail
-          if [ "$CLE" = "CRM_RESEAU_DECLARATIONS_DEPUIS" ] || [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ]; then
+          if [ "$CLE" = "CRM_RESEAU_HISTORIQUE_DEPUIS" ] || [ "$CLE" = "CRM_RESEAU_DECLARATIONS_DEPUIS" ] || [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ]; then
             echo "Redéploiement ignoré pour $CLE : pris en compte au prochain redéploiement."
             exit 0
           fi

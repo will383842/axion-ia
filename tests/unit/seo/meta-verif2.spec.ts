@@ -26,7 +26,14 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
   it("aucune redirection, aucune page canonisée vers /un-a-un", async () => {
     const xml = await GET().text();
     const locs = [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
-    expect(locs.length).toBeGreaterThan(10);
+    // Les pages qui affichent leurs images (certification fermée par défaut).
+    expect(locs.map((u) => u.slice(u.indexOf("/fr/"))).sort()).toEqual([
+      "/fr/a-propos",
+      "/fr/equipe/williams",
+      "/fr/guide-ia",
+      "/fr/presse",
+      "/fr/secteurs",
+    ]);
     for (const interdit of [
       "/fr/audit/tpe-1-jour",
       "/fr/interventions/individuel",

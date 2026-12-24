@@ -65,6 +65,30 @@ export function xmpBanque(c: CreditBanque): string {
   ].join("");
 }
 
+/**
+ * Fichier d'une image dont aucune licence n'est annoncée (faite par IA) : créateur, crédit et source
+ * (la fiche). Ni `dc:rights`, ni `WebStatement`, ni `UsageTerms`, ni titulaire, ni concédant.
+ */
+export function xmpSansLicence(c: {
+  readonly creditText: string;
+  readonly ficheUrl: string;
+  readonly createur?: string;
+}): string {
+  return [
+    '<x:xmpmeta xmlns:x="adobe:ns:meta/">',
+    '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
+    '<rdf:Description rdf:about=""',
+    ' xmlns:dc="http://purl.org/dc/elements/1.1/"',
+    ' xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/">',
+    `<dc:creator><rdf:Seq><rdf:li>${echapper(c.createur ?? c.creditText)}</rdf:li></rdf:Seq></dc:creator>`,
+    `<photoshop:Credit>${echapper(c.creditText)}</photoshop:Credit>`,
+    `<photoshop:Source>${echapper(c.ficheUrl)}</photoshop:Source>`,
+    "</rdf:Description>",
+    "</rdf:RDF>",
+    "</x:xmpmeta>",
+  ].join("");
+}
+
 /** Même texte que `buildCopyrightNotice` (FR) de `image-seo.service.ts`. L'année est fournie. */
 export function copyrightNoticeBanque(
   titulaire: string,

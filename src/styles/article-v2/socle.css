@@ -75,6 +75,13 @@ body:has([data-gabarit]) {
   color: var(--color-primary-hover);
   text-decoration-thickness: 2px;
 }
+/* Boutons de partage : fond foncé au survol, mais la règle ci-dessus (hors calque, donc plus forte que
+   `hover:text-white` de Tailwind) leur mettait la couleur d'un lien. Même condition `hover` que leur fond. */
+@media (hover: hover) {
+  [data-gabarit] [data-aeo="share-bar"] a:hover {
+    color: var(--color-paper);
+  }
+}
 [data-gabarit] .icone {
   width: 1.25em;
   height: 1.25em;

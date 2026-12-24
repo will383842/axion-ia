@@ -122,7 +122,8 @@ describe("JPG d'une ancienne image CC BY : crédit « Axion-IA.com »", () => {
     bd.fichier = readFileSync(
       "public/images/axion-ia-5-heures-saisie-supprimees-gain-temps-entreprise-ia-banniere.webp",
     );
-    expect(bd.fichier.toString("latin1")).toContain("<photoshop:Credit>Axion IA SAS<");
+    // Le fichier du dépôt porte déjà la ligne de crédit (IMAGES-152) : le JPG la garde.
+    expect(bd.fichier.toString("latin1")).toContain("<photoshop:Credit>Axion-IA.com<");
     expect(await jpg()).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
   });
 
