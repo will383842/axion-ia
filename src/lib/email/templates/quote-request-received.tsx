@@ -21,40 +21,29 @@ interface Payload {
   civilite?: string;
   prenom?: string;
   nomFamille?: string;
-  /** Facultative : le formulaire ne l'exige pas. */
-  companyName?: string;
-  submissionId: string;
 }
 
 const COPY = {
   fr: {
-    title: "Demande de devis reçue",
-    preview: "Nous revenons vers vous pour échanger sur votre besoin.",
-    // 🔴 L'entreprise est FACULTATIVE dans le formulaire. Sans ce repli, la
-    // phrase devenait « votre demande de devis pour undefined ».
-    body: (company: string | undefined) =>
-      company
-        ? `Nous avons bien reçu votre demande de devis pour ${company}. Nous revenons vers vous pour échanger sur votre besoin.`
-        : `Nous avons bien reçu votre demande de devis. Nous revenons vers vous pour échanger sur votre besoin.`,
-    next: "Pendant ce temps, vous pouvez consulter nos formats standards ou nos cas concrets pour préciser votre besoin.",
-    cta: "Voir les formats",
-    refRow: (id: string) => `Référence : ${id}`,
+    objet: "Votre demande de devis est bien reçue",
+    preview: "Un premier échange d'abord, pour chiffrer juste.",
+    surtitre: "Demande de devis",
+    recu: "nous avons bien reçu votre demande de devis.",
+    suite:
+      "Avant de chiffrer, nous vous contactons pour un premier échange : ce que vous voulez obtenir, vos contraintes et votre calendrier. Le devis suit cet échange.",
   },
   en: {
-    title: "Quote request received",
-    preview: "We will get back to you to discuss your need.",
-    body: (company: string | undefined) =>
-      company
-        ? `We received your quote request for ${company}. We will get back to you to discuss your need.`
-        : `We received your quote request. We will get back to you to discuss your need.`,
-    next: "In the meantime, you can browse our standard formats or case studies to refine your needs.",
-    cta: "See formats",
-    refRow: (id: string) => `Reference: ${id}`,
+    objet: "Your quote request has been received",
+    preview: "A first conversation, so the quote is accurate.",
+    surtitre: "Quote request",
+    recu: "we have received your quote request.",
+    suite:
+      "Before quoting, we will contact you for a first conversation: what you want to achieve, your constraints and your timeline. The quote follows that conversation.",
   },
 } as const;
 
 export const quoteRequestReceivedSubject = (locale: Locale, _p: Record<string, unknown>): string =>
-  locale === "fr" ? "Demande de devis reçue" : "Quote request received";
+  COPY[locale].objet;
 
 export function QuoteRequestReceivedEmail({
   locale,
@@ -65,26 +54,18 @@ export function QuoteRequestReceivedEmail({
 }) {
   const p = payload as unknown as Payload;
   const t = COPY[locale];
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   return (
     <EmailLayout
       famille="B"
       signature="equipe"
       preview={t.preview}
-      title={t.title}
-      cta={{ label: t.cta, href: `${baseUrl}/${locale}/interventions` }}
+      title={t.objet}
+      eyebrow={t.surtitre}
+      ouverture={`${salutation(p, locale)} ${t.recu}`}
       locale={locale}
     >
-      <Text style={emailStyles.paragraphStyle}>{t.body(p.companyName)}</Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {salutation(p, locale)}
-        <br />
-        {t.next}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
       <PiecesJointesRecues locale={locale} payload={payload} />
-      <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
-        {t.refRow(p.submissionId)}
-      </Text>
     </EmailLayout>
   );
 }
