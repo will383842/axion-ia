@@ -320,6 +320,11 @@ describe("report, session commencée, accord hors outil", () => {
     expect(h.envoyer).not.toHaveBeenCalled();
     expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
   });
+  it("toutes les demi-journées commencées, instant introuvable : à décider quand même", async () => {
+    await jouer({}, null, "2026-11-04T15:00:00Z");
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+  });
   it("accord HORS OUTIL seul, mission retirée : la mission n'est plus ignorée", async () => {
     h.etat.retrait = new Date("2026-11-02T10:00:00Z");
     await jouer(
