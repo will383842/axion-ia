@@ -40,7 +40,6 @@ import {
   type ModeleComposeurId,
 } from "@/content/recrutement/modeles-reponse";
 import { MarquerEnvoyeeButton } from "@/components/admin/contacts/MarquerEnvoyeeButton";
-import { RetryFailedReplyButton } from "@/components/admin/contacts/RetryFailedReplyButton";
 import { fragmenter, paragraphes } from "@/lib/email/markdown-leger";
 import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 import { OBJET_MAX } from "@/lib/email/objet-email";
@@ -50,6 +49,7 @@ import {
   LIBELLE_TRAITEMENT_LONG,
   phaseApresSondage,
 } from "@/features/admin-job-applications/etat-envoi";
+import { RetryFailedReplyButton } from "@/components/admin/contacts/RetryFailedReplyButton";
 
 type Phase =
   | { readonly nom: "repos" }
