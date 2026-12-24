@@ -16,7 +16,7 @@
 // 🔴 AUCUN DÉLAI DE RÉPONSE PROMIS (règle Will 2026-08-23) : « nous vous répondons »,
 // jamais « sous 48 h ».
 //
-// 🔴 AUCUN APPEL PROMIS (décision Will 2026-09-19, B4). L'échange de 15 minutes part sur
+// 🔴 AUCUN APPEL PROMIS (décision Will 2026-09-19, B4). L'échange part sur
 // invitation, depuis la console, aux seuls profils retenus.
 //
 // VOUVOIEMENT, comme tout le tunnel de candidature (décision Will du 29/09/2026).
@@ -76,7 +76,7 @@ export const MERCI = {
   kitCatalogue: "Le catalogue des prestations",
   dossierTitre: "Complétez votre dossier",
   dossierTexte:
-    "Trois minutes, sans CV. Vos coordonnées sont déjà remplies. Vos réponses nous disent si un échange de 15 minutes a du sens.",
+    "Trois minutes, sans CV. Vos coordonnées sont déjà remplies. Vos réponses nous disent si un court échange a du sens.",
   dossierCta: "Compléter mon dossier",
 } as const;
 

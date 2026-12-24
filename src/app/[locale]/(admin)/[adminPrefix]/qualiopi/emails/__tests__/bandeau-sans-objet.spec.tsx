@@ -24,6 +24,7 @@ function carte(template: string, motifSansObjet?: string | null) {
       nbPiecesJointes={0}
       accepteMessagePersonnalise={false}
       approuverAction={async () => ({ data: { id: "e1", envoye: true } })}
+      apercuAction={async () => ({ error: "non utilisé" })}
       refuserAction={async () => ({ data: { id: "e1" } })}
       {...(motifSansObjet !== undefined ? { motifSansObjet } : {})}
     />,

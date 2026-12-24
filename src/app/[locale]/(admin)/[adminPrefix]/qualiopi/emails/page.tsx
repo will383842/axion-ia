@@ -28,6 +28,7 @@ import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
 import { EmailsIssueInconnue } from "@/components/admin/qualiopi/EmailsIssueInconnue";
 import { EmailAutomationSettings } from "@/components/admin/qualiopi/EmailAutomationSettings";
 import {
+  apercuEmailEnAttenteAction,
   approuverEmailAction,
   refuserEmailAction,
   definirReglageEmailAction,
@@ -332,6 +333,7 @@ export default async function EmailsAValiderPage({
                   }
                   approuverAction={approuverEmailAction}
                   refuserAction={refuserEmailAction}
+                  apercuAction={apercuEmailEnAttenteAction}
                 />
               );
             })}

@@ -32,6 +32,7 @@ import { prisma } from "@/lib/prisma";
 import { alertCrmSync } from "./alerts";
 import {
   EVENEMENT_HISTORIQUE,
+  MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE,
   dateHistoriqueDepuis,
   isCrmSyncReseauHistoriqueEnabled,
 } from "./config";
@@ -43,6 +44,8 @@ export const PLAFOND_HISTORIQUE = 20;
 /** Lignes en attente dans la file au-delà desquelles l'historique n'ajoute plus rien. */
 export const FILE_MAX_HISTORIQUE = 40;
 const PAGE = 500;
+/** Le contact est posé avant l'envoi du message, puis retiré s'il échoue : trop récent, il ne prouve rien. */
+export const DELAI_CONTACT_ACQUIS_MS = 60 * 60_000;
 
 export type Etape =
   | "declaree"
@@ -86,6 +89,8 @@ export interface PresentationHistorique {
   etablissement: { siret: string; entreprise: boolean; etendueAt: Date | null } | null;
   /** Née d'une affectation forcée. */
   forcee: boolean;
+  /** Date d'effet de la résiliation de l'apporteur. */
+  resilieAt: Date | null;
 }
 
 /**
@@ -134,10 +139,18 @@ export function etatsDe(p: PresentationHistorique): EtatAtteint[] {
   }
   if (e?.etendueAt) ajouter("etendue", "etendue", e.etendueAt);
   if (p.statut !== "terminee") return etats;
+  // Le CRM trie par date : une fin datée avant un état atteint laisserait la période ouverte.
+  const finir = (etape: Etape, fin: Date | null) =>
+    ajouter(etape, "echue", fin && etats.reduce((t, x) => (x.le > t ? x.le : t), fin));
   if (p.confirmeeAt) {
-    ajouter("echue-protection", "echue", p.protegeeJusquAt ?? r?.reserveeJusquAt ?? null);
+    const fin = p.protegeeJusquAt ?? r?.reserveeJusquAt ?? null;
+    finir("echue-protection", fin);
   } else if (!p.forcee && r && !r.valideeAt && r.reserveeJusquAt >= p.recueAt) {
-    ajouter("echue-reservation", "echue", r.retenue && r.echueAt ? r.echueAt : r.reserveeJusquAt);
+    let fin = r.reserveeJusquAt;
+    // Retenue au-delà de son terme : elle finit à l'échéance constatée, sinon à la résiliation.
+    if (r.retenue && r.echueAt) fin = r.echueAt;
+    else if (r.retenue && p.resilieAt && p.resilieAt > fin) fin = p.resilieAt;
+    finir("echue-reservation", fin);
   }
   return etats;
 }
@@ -219,14 +232,23 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
           })
         ).map((d) => [d.presentationId, d.confirmeLe]),
   );
-  // Fin sans date calculée : l'instant donné s'il est passé, sinon le passage ; jamais avant réception.
-  const finSue = (l: Ligne, etape: Etape, instant: Date | null | undefined): EtatAtteint => {
+  // Fin sans date calculée : l'instant donné s'il est passé, sinon le passage ; jamais avant la
+  // réception ni avant un état déjà atteint.
+  const finSue = (
+    l: Ligne,
+    etape: Etape,
+    instant: Date | null | undefined,
+    atteints: EtatAtteint[] = [],
+  ): EtatAtteint => {
     const su = instant && instant <= maintenant ? instant : maintenant;
+    const plancher = atteints
+      .filter((e) => e.le <= maintenant)
+      .reduce((max, e) => (e.le > max ? e.le : max), l.recueAt);
     return etatDate(
       { siren: l.siren, etablissement: etablissements.get(l.id) ?? null },
       etape,
       "echue",
-      su < l.recueAt ? l.recueAt : su,
+      su < plancher ? plancher : su,
     );
   };
 
@@ -238,15 +260,20 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
     let etats: EtatAtteint[];
     if (l.statut === "dementie") etats = [finSue(l, "echue-dementi", confirmes.get(l.id))];
     else {
+      const contact = l.contactEnvoyeAt;
+      const acquis =
+        !!contact && maintenant.getTime() - contact.getTime() >= DELAI_CONTACT_ACQUIS_MS;
       etats = etatsDe({
         ...l,
+        contactEnvoyeAt: acquis ? contact : null,
+        resilieAt: l.apporteur.resilieAt,
         reservation: r ? { ...r, retenue: retenues.has(l.id) } : null,
         etablissement: etablissements.get(l.id) ?? null,
         forcee: forcees.has(l.id),
       });
       // Terminée sans fin calculable, même à venir : la fin est constatée.
       if (l.statut === "terminee" && !etats.some((e) => e.etat === "echue"))
-        etats.push(finSue(l, "echue-constat", l.apporteur.resilieAt));
+        etats.push(finSue(l, "echue-constat", l.apporteur.resilieAt, etats));
       // En file d'attente : seules les fins d'une période déjà ouverte partent.
       if (enAttente.has(l.id)) etats = etats.filter((e) => e.etat === "echue");
     }
@@ -349,8 +376,17 @@ export async function balayerHistoriqueReseau(maintenant: Date): Promise<BilanHi
       await alertCrmSync({ kind: "reseau_canal", nature: "historique_date", detail: bilan.arret });
       return bilan;
     }
+    // Un historique retenu pour dossier illisible n'arrête pas la mise en file des autres.
+    // OR explicite : un NOT sur `lastError` nullable écarterait les lignes neuves.
     const attente = await prisma.crmSyncOutbox.count({
-      where: { status: { in: ["pending", "failed"] } },
+      where: {
+        status: { in: ["pending", "failed"] },
+        OR: [
+          { eventType: { not: EVENEMENT_HISTORIQUE } },
+          { lastError: null },
+          { lastError: { not: MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE } },
+        ],
+      },
     });
     const places = Math.min(PLAFOND_HISTORIQUE, FILE_MAX_HISTORIQUE - attente);
 
