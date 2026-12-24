@@ -135,7 +135,11 @@ import {
 import { barrieresAPersister } from "@/server/content-gen/approbation-forcee";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
-import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
+import {
+  coutCumuleJobUsd,
+  coutHorsVerificationWebJobUsd,
+} from "@/server/content-gen/providers/blog-claude-ledger";
+import { verificationWebActive } from "@/server/content-gen/fact-check/verification-web-elargie";
 import {
   BudgetJobEpuiseError,
   CLE_CONTEXTE_GENERATION,
@@ -1946,7 +1950,9 @@ async function processJobInterne(
         try {
           await verifierBudgetJob(
             contentGenJobId,
-            coutCumuleJobUsd,
+            // AUD-L5b-4 — vérification web active : ses réservations ne mangent pas le budget de
+            // rédaction. Éteinte : le cumul d'avant.
+            verificationWebActive(contentType) ? coutHorsVerificationWebJobUsd : coutCumuleJobUsd,
             plafondJobUsd(process.env, plancherUsd),
           );
         } catch (err) {
