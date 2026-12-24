@@ -489,6 +489,10 @@ describe("feuille de la famille", () => {
   });
   it("le corps de l'article rétablit paragraphes, listes et tableaux (reset Tailwind)", () => {
     expect(css).toMatch(/\.bl-prose ul\s*\{[^}]*list-style:\s*disc/);
+    // Gabarit d'article : les trois jetons bleus sont repris en brique (aucun bleu, charte).
+    const gabarit = /\.bgp \[data-gabarit\]\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    for (const j of ["primary", "primary-hover", "primary-soft"])
+      expect(gabarit, j).toMatch(new RegExp(`--color-${j}:var\\(--color-terracotta`));
     expect(css).toMatch(/\.bl-prose p,[\s\S]*?margin:\s*0 0 var\(--s-3\)/);
   });
   it("aucune police sous 16 px", () => {

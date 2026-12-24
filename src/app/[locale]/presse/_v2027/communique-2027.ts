@@ -52,7 +52,7 @@ export const TUILES_SALLE: ReadonlyArray<{
 ];
 export const MICRO_VISUELS = {
   avant:
-    "Visuels réutilisables sous licence CC BY 4.0, hors logos et images réservées, crédit « © Axion-IA.com ». ",
+    "Visuels réutilisables sous licence CC BY 4.0, hors logos et images réservées, crédit « © Axion-IA.com ». Les images faites par IA n’annoncent aucune licence. ",
   lien: { href: "/galerie", texte: "Voir la banque d’images" },
 } as const;
 

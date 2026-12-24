@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MICRO_VISUELS } from "@/app/[locale]/presse/_v2027/communique-2027";
-import { FAQ } from "@/app/[locale]/presse/_v2027/contenu-2027";
+import { BANQUE, FAQ, LIENS_VISUELS } from "@/app/[locale]/presse/_v2027/contenu-2027";
 import { KW_PRESSE_J } from "@/content/keywords/j-presse";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
@@ -70,5 +70,21 @@ describe("espace presse : jamais « libres de droits »", () => {
   it("dit la formule de la galerie", () => {
     expect(MICRO_VISUELS.avant).toContain(FORMULE);
     expect(JSON.stringify(fr)).toContain(`des visuels ${FORMULE}`);
+  });
+
+  it("dit partout que les images faites par IA n'annoncent aucune licence", () => {
+    const phrase = "Les images faites par IA n’annoncent aucune licence.";
+    const reponse = FAQ.find((f) => f.q.includes("reprendre vos visuels"));
+    for (const texte of [
+      MICRO_VISUELS.avant,
+      BANQUE.texte,
+      LIENS_VISUELS.find((l) => l.href === "/galerie")?.texte,
+      JSON.stringify(reponse),
+    ]) {
+      expect(texte).toContain(phrase);
+    }
+    const page = readFileSync("src/app/[locale]/presse/[slug]/page.tsx", "utf8");
+    expect(page.split("Les images faites par IA n'annoncent aucune licence.")).toHaveLength(3);
+    expect(page.split("AI-made images carry no announced license.")).toHaveLength(3);
   });
 });

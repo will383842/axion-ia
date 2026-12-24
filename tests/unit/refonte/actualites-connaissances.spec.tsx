@@ -55,6 +55,9 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
+vi.mock("@/i18n/navigation", () => ({
+  getPathname: ({ href, locale }: { href: string; locale: string }) => `/${locale}${href}`,
+}));
 vi.mock("@/server/content-gen/links/related-articles", () => ({
   findRelatedArticles: async () => [
     {
@@ -493,12 +496,13 @@ describe("actualité retirée", () => {
       await import("@/app/[locale]/actualites/[slug]/_v2027/Retiree");
     for (const raison of ["archived", "rolled_back"] as const) {
       const html = renderToStaticMarkup(
-        <ActualiteRetiree2027 titre="Une brève retirée" raison={raison} />,
+        <ActualiteRetiree2027 titre="Une brève retirée" raison={raison} locale="fr" />,
       );
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
       expect(html).toContain("Une brève retirée</h1>");
       expect(html).toContain("/refonte/pages/erreur.css");
       expect(html).toContain('href="/fr/actualites"');
+      expect(html).toContain('href="/fr/contact"');
       expect(trouverInterdits(html.replace(/<[^>]+>/g, " "))).toEqual([]);
     }
   });

@@ -316,7 +316,8 @@ export async function lireReponseManuelle(
       statut: statutDe(l.deliveryStatus),
       date: l.repliedAt,
       envoyeLe: l.sentAt,
-      echecLe: l.failedAt,
+      // Un réessai date aussi `failedAt` : seul un statut d'échec en fait une date d'échec.
+      echecLe: ["failed", "bounced"].includes(l.deliveryStatus) ? l.failedAt : null,
       erreur: l.errorMsg ? masquerSecretsTexte(l.errorMsg).sortie.slice(0, 300) : null,
       auteur: l.repliedByName,
       noteInterne: l.internalNote,
