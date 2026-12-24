@@ -249,6 +249,34 @@ describe("worker — vérification web élargie (AUD-L5b-4)", () => {
     );
   });
 
+  it("erreur levée : console.warn verification_web.abandon, sans note", async () => {
+    h.verifier.mockRejectedValue(new Error("module introuvable"));
+    await lancer();
+    const warn = vi.mocked(console.warn).mock.calls.map((c) => String(c[0]));
+    expect(warn).toContain(
+      JSON.stringify({
+        event: "verification_web.abandon",
+        jobId: "job-1",
+        raison: "module introuvable",
+      }),
+    );
+    expect(h.etat.ligne["outputJsonRaw"]).not.toHaveProperty("verificationWeb");
+    // Le job continue jusqu'à l'étape suivante (où le harnais l'arrête).
+    expect(h.photo).toHaveBeenCalled();
+  });
+
+  it("vérification abandonnée après paiement : une reprise ne la relance pas", async () => {
+    const { MARQUEUR_GENERATION_TERMINEE } =
+      await import("@/server/content-gen/queue/reprise-et-budget");
+    await lancer({
+      ...SORTIE,
+      verificationWebAbandonnee: "réseau",
+      [MARQUEUR_GENERATION_TERMINEE]: true,
+    });
+    expect(h.verifier).not.toHaveBeenCalled();
+    expect(h.photo).toHaveBeenCalled();
+  });
+
   it("éteint : ni vérification ni nouveau cumul", async () => {
     vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "");
     await lancer();

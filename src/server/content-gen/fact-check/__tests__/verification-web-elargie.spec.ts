@@ -71,7 +71,15 @@ function deps(refute = false) {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
+
+const espionnerWarn = () => vi.spyOn(console, "warn").mockImplementation(() => undefined);
+const abandons = (warn: ReturnType<typeof espionnerWarn>): Array<Record<string, unknown>> =>
+  warn.mock.calls
+    .map((c) => String(c[0]))
+    .filter((t) => t.includes("verification_web.abandon"))
+    .map((t) => JSON.parse(t) as Record<string, unknown>);
 
 describe("réglage et types", () => {
   it("constantes et noms de types réels", () => {
@@ -122,19 +130,28 @@ describe("getGenerator", () => {
 });
 
 describe("temps restant du job (AUD-L5b-4)", () => {
-  it("insuffisant : aucune réservation, impossible « délai insuffisant »", async () => {
+  it("insuffisant (moins de 12 min) : aucune réservation, aucune note, console.warn", async () => {
     const d = deps();
-    const out = await verifierSortie(sortie(), CTX, { ...d, tempsRestantMs: () => 419_999 });
+    const warn = espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, { ...d, tempsRestantMs: () => 719_999 });
     expect(d.reserver).not.toHaveBeenCalled();
     expect(d.appeler).not.toHaveBeenCalled();
-    expect(out.verificationWeb?.statut).toBe("impossible");
-    expect(out.verificationWeb?.raison).toContain("délai insuffisant");
+    expect(out).not.toHaveProperty("verificationWeb");
     expect(out.totalCostUsd).toBe(0.2);
+    expect(abandons(warn)).toEqual([
+      { event: "verification_web.abandon", jobId: "job1", raison: "délai insuffisant" },
+    ]);
+  });
+
+  it("12 minutes pile : le lot est lancé", async () => {
+    const d = deps();
+    await verifierSortie(sortie(), CTX, { ...d, tempsRestantMs: () => 720_000 });
+    expect(d.appeler).toHaveBeenCalledTimes(1);
   });
 
   it("insuffisant avant le lot 2 : partielle, une seule réservation", async () => {
     const d = deps();
-    const tempsRestantMs = vi.fn().mockReturnValueOnce(420_000).mockReturnValue(100_000);
+    const tempsRestantMs = vi.fn().mockReturnValueOnce(720_000).mockReturnValue(100_000);
     const out = await verifierSortie(sortie(20), CTX, { ...d, tempsRestantMs });
     expect(d.reserver).toHaveBeenCalledTimes(1);
     expect(out.verificationWeb?.statut).toBe("partielle");
@@ -188,13 +205,27 @@ describe("verifierSortie", () => {
     expect(out.verificationWeb?.statut).toBe("partielle");
   });
 
-  it("panne au premier lot : sortie rendue, statut impossible, coût inchangé", async () => {
+  it("panne au premier lot : sortie rendue sans note, console.warn avec la raison", async () => {
     const d = deps();
     d.appeler.mockRejectedValue(new Error("réseau"));
+    const warn = espionnerWarn();
     const out = await verifierSortie(sortie(), CTX, d);
+    expect(out).not.toHaveProperty("verificationWeb");
+    expect(out.bodyHtml).toBe(sortie().bodyHtml);
+    expect(abandons(warn)[0]?.["raison"]).toContain("réseau");
+  });
+
+  it("plafond d'argent au premier lot : note « impossible » gardée, comme avant", async () => {
+    const d = deps();
+    d.reserver.mockRejectedValue(
+      Object.assign(new Error("Plafond du job atteint"), { code: "plafond_job" }),
+    );
+    const warn = espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(d.appeler).not.toHaveBeenCalled();
     expect(out.verificationWeb?.statut).toBe("impossible");
-    expect(out.verificationWeb?.raison).toContain("réseau");
-    expect(out.totalCostUsd).toBe(0.2);
+    expect(out.verificationWeb?.raison).toContain("Plafond du job atteint");
+    expect(abandons(warn)).toEqual([]);
   });
 
   it("plafond atteint avant le lot 2 : résultats partiels gardés", async () => {
@@ -212,7 +243,8 @@ describe("verifierSortie", () => {
     const d = deps();
     d.appeler.mockResolvedValue({ ...reponse(), stop_reason: "max_tokens" });
     const out = await verifierSortie(sortie(), CTX, d);
-    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out).not.toHaveProperty("verificationWeb");
+    expect(out.verificationWebAbandonnee).toContain("max_tokens");
     expect(out.totalCostUsd).toBeGreaterThan(0.2);
   });
 
@@ -222,7 +254,7 @@ describe("verifierSortie", () => {
     await expect(verifierSortie(sortie(), CTX, d)).resolves.toBeDefined();
     const cassee = { totalCostUsd: 0 } as unknown as GeneratorOutput;
     const out = await verifierSortie(cassee, CTX, deps());
-    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out).not.toHaveProperty("verificationWeb");
   });
 });
 
