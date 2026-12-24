@@ -1,6 +1,7 @@
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
 import { prisma } from "@/lib/prisma";
+import { estAdresseDuDomaineDEnvoi } from "@/server/email/domaine-d-envoi";
 import { lireRebondDur } from "@/server/email/verdict-envoi";
 
 /**
@@ -9,6 +10,21 @@ import { lireRebondDur } from "@/server/email/verdict-envoi";
  */
 export async function adresseEnRebondDur(email: string): Promise<boolean> {
   return (await lireRebondDur(email)) !== null;
+}
+
+/**
+ * Le même contrôle pour un LOT d'adresses, en une seule requête. Rend les adresses en rebond dur,
+ * en minuscules. Peut lever.
+ */
+export async function adressesEnRebondDur(emails: readonly string[]): Promise<Set<string>> {
+  const adresses = emails.filter((e) => !estAdresseDuDomaineDEnvoi(e));
+  if (adresses.length === 0) return new Set();
+  // `recipient` est en citext : l'égalité est insensible à la casse.
+  const rebonds = await prisma.emailLog.findMany({
+    where: { recipient: { in: adresses }, status: "bounced", bounceType: "hard" },
+    select: { recipient: true },
+  });
+  return new Set(rebonds.map((r) => r.recipient.toLowerCase()));
 }
 
 /** Présentations dont l'e-mail de prise de contact a rebondi en erreur DÉFINITIVE (adresse morte). */

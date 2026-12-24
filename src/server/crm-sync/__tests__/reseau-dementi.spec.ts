@@ -340,6 +340,14 @@ describe("l'envoi", () => {
     expect(natures()).toEqual(["dementi_delai"]);
   });
 
+  it("jamais essayé, envoi resté éteint plus de 14 jours : il part", async () => {
+    cas(1);
+    vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "false");
+    await passage();
+    vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "true");
+    expect(await passage(30 * JOUR)).toMatchObject({ acquittes: 1, expires: 0 });
+  });
+
   it("declaration_inconnue reçue après les 14 jours : figé aussitôt", async () => {
     cas(1, { dementi: { emisLe: T0, dernierCode: "503", essais: 3 } });
     fetchMock.mockImplementation(async () => inconnue());
