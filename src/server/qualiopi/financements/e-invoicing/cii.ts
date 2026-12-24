@@ -19,7 +19,7 @@
  */
 
 import { XMLBuilder } from "fast-xml-parser";
-import { computeTotauxFacture, type RegimeTva } from "@/server/qualiopi/legal/tva";
+import { arrondirCents, computeTotauxFacture, type RegimeTva } from "@/server/qualiopi/legal/tva";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
 
 export interface PartieCII {
@@ -103,7 +103,7 @@ export function genererXmlCII(input: FactureCIIInput): string {
           ? input.tauxTvaStandardPercent
           : 0;
     const baseCents = Math.round(ligne.quantite * ligne.prixUnitaireHtCents);
-    const tvaCents = Math.round((baseCents * taux) / 100);
+    const tvaCents = arrondirCents((baseCents * taux) / 100);
     const entry = parTaux.get(taux) ?? { baseCents: 0, tvaCents: 0 };
     entry.baseCents += baseCents;
     entry.tvaCents += tvaCents;

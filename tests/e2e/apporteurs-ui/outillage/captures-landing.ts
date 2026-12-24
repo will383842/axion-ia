@@ -1,5 +1,5 @@
-// Les six captures de la landing apporteurs (`_v2027/captures-2027.ts`), prises sur l'application LOCALE avec des
-// données 100 % fictives. Jamais jouées par la CI (ce n'est pas une spec). Mêmes refus que `semer.ts`.
+// Les captures « page » et « espace » de la landing apporteurs (`_v2027/captures-2027.ts`), prises sur l'application
+// LOCALE avec des données 100 % fictives. Jamais jouées par la CI (ce n'est pas une spec). Mêmes refus que `semer.ts`.
 //
 // Serveur lancé à part (voir LISEZ-MOI.md), avec les MÊMES variables que ce script. L'espace capturé est celui
 // en ligne (menu simplifié) : ces interrupteurs doivent tous valoir « true », pour le serveur ET le script :
@@ -13,18 +13,18 @@
 // Playwright. E2E_BASE_URL : localhost ou 127.0.0.1 seulement.
 // L'encart « Pour démarrer » est retiré de la page avant la prise de vue (ses étapes 2 et 3 n'ont aucun signal
 // enregistré : il resterait affiché pour tout compte d'exemple).
+// Aucun challenge n'est semé : les primes changent chaque mois, ces images ne montrent donc ni montant de prime
+// ni challenge. Les captures `primes-*` ne sont pas produites par ce script.
 // Usage, depuis la racine : npx tsx tests/e2e/apporteurs-ui/outillage/captures-landing.ts <dossier-de-sortie>
 //
-// Sortie : six PNG (téléphone 390×844 et bureau 1440×900, échelle 2, zone visible seulement) convertis en WebP
+// Sortie : quatre PNG (téléphone 390×844 et bureau 1440×900, échelle 2, zone visible seulement) convertis en WebP
 // dans le dossier demandé. Les données semées sont effacées ensuite, par identifiant.
-import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
 
 import { COMMISSION } from "@/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027";
-import { PALIER_MAX } from "@/app/[locale]/devenir-commercial-ia/_v2027/primes-2027";
 import { jetonDossier } from "@/features/apporteurs-reseau/jeton";
 import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
@@ -55,7 +55,6 @@ const HT_JOURNEE_CENTS = 149_000;
 const ids = {
   apporteur: "",
   fiche: "",
-  challenge: "",
   presentations: [] as string[],
   clients: [] as string[],
   devis: [] as string[],
@@ -238,35 +237,6 @@ async function semer(): Promise<{ lien: string; slug: string }> {
     ids.commissions.push(c.id);
   }
 
-  // Le challenge publié : janvier 2027, le plus haut palier du mois de la landing.
-  const reglement = [
-    "Ce challenge est une invitation libre, ouverte à tous les apporteurs aux mêmes conditions.",
-    "Rien n'est attendu de vous : ne pas obtenir la prime ne change rien à votre contrat ni à vos commissions.",
-    "Aucune prime si votre entreprise n'est pas active au registre public au moment de la vérification.",
-    "La prime reste due si votre contrat était en cours le jour où le seuil a été atteint.",
-    "Si une Journée est remboursée après le versement, la prime est reprise.",
-  ].join("\n");
-  const challenge = await prisma.challengeApporteur.create({
-    data: {
-      id: randomUUID(),
-      titre: "Challenge de janvier",
-      debutLe: new Date("2027-01-01T00:00:00Z"),
-      finLe: new Date("2027-01-31T00:00:00Z"),
-      paiementJusquAu: new Date("2027-03-31T00:00:00Z"),
-      produit: "journee-ia",
-      critere: "facturees_dans_la_periode",
-      seuil: PALIER_MAX.journees,
-      primeHtCents: PALIER_MAX.montantEur * 100,
-      reglement,
-      reglementSha256: createHash("sha256").update(reglement).digest("hex"),
-      statut: "publie",
-      publieAt: maintenant,
-      affiche: { cartes: [{ cle: "registre" }, { cle: "fin-contrat" }, { cle: "reprise" }] },
-    },
-    select: { id: true },
-  });
-  ids.challenge = challenge.id;
-
   return { lien: `/apporteur/dossier/${a.id}/${jetonDossier(a.id, a.versionLien)}`, slug };
 }
 
@@ -274,7 +244,6 @@ async function purger(): Promise<void> {
   const parIds = (liste: string[]) => ({ where: { id: { in: liste } } });
   // Dans l'ordre des dépendances. Chaque suppression est tentée même si la précédente échoue.
   const etapes: (() => Promise<unknown>)[] = [
-    async () => ids.challenge && prisma.challengeApporteur.delete({ where: { id: ids.challenge } }),
     () => prisma.commissionApporteur.deleteMany(parIds(ids.commissions)),
     () => prisma.factureFormation.deleteMany(parIds(ids.factures)),
     () => prisma.devis.deleteMany(parIds(ids.devis)),
@@ -318,7 +287,6 @@ async function main(): Promise<void> {
   const { lien, slug } = await semer();
   const ecrans = [
     ["page", `/fr/equipe/${slug}`],
-    ["primes", `${lien}/challenge`],
     ["espace", lien],
   ] as const;
   const tailles = [
@@ -337,7 +305,7 @@ async function main(): Promise<void> {
   try {
     for (const [taille, viewport, mobile, echelle] of tailles) {
       for (const [nom, chemin] of ecrans) {
-        const grandBureau = nom !== "page" && !mobile;
+        const grandBureau = nom === "espace" && !mobile;
         const contexte = await navigateur.newContext({
           viewport: grandBureau ? ESPACE_BUREAU : viewport,
           deviceScaleFactor: grandBureau ? 1.875 : echelle,
@@ -359,20 +327,6 @@ async function main(): Promise<void> {
           await page.reload({ waitUntil: "load" });
         }
         await preparer(page);
-        // Challenge : on cadre sur « À venir », pour voir la prime, la condition et le calendrier sans
-        // élément tronqué (en laissant la place du bandeau du haut, présent sur téléphone).
-        if (nom === "primes") {
-          await page
-            .getByText("À venir", { exact: true })
-            .first()
-            .evaluate(
-              (titre, marge) => {
-                window.scrollTo(0, titre.getBoundingClientRect().top + window.scrollY - marge);
-              },
-              mobile ? 76 : 32,
-            );
-          await page.waitForTimeout(400);
-        }
         const png = await page.screenshot({ fullPage: false, animations: "disabled" });
         const fichier = join(sortie!, `${nom}-${taille}.webp`);
         // Qualité 80, abaissée par pas de 4 seulement si le fichier dépasse 200 Ko.

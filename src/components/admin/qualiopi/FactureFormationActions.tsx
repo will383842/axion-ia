@@ -49,6 +49,8 @@ export interface FactureFormationActionsProps {
   commissionApporteur?: boolean;
   /** Entièrement annulée par ses avoirs : plus aucun encaissement proposé. */
   eteinteParAvoir?: boolean;
+  /** Reste réclamable nul ou négatif : plus aucun encaissement proposé. */
+  rienAReclamer?: boolean;
 }
 
 type Panel = "paiement" | "avoir" | "email" | null;
@@ -81,6 +83,7 @@ export function FactureFormationActions({
   canWrite,
   commissionApporteur = false,
   eteinteParAvoir = false,
+  rienAReclamer = false,
 }: FactureFormationActionsProps): React.ReactElement {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -279,7 +282,7 @@ export function FactureFormationActions({
             {isPending ? "…" : "Émettre la facture"}
           </button>
         )}
-        {estOuverte && !eteinteParAvoir && (
+        {estOuverte && !eteinteParAvoir && !rienAReclamer && (
           <button
             type="button"
             onClick={() => togglePanel("paiement")}

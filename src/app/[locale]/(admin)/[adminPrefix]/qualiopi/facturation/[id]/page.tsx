@@ -224,7 +224,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
     !estAvoir && facture.statut === "en_retard" && resteReclamableCents(facture) <= 0
       ? factureEteinteParAvoir(facture)
         ? "Annulée par avoir"
-        : "Soldée"
+        : "Rien à réclamer"
       : (STATUT_LABELS[facture.statut] ?? facture.statut);
 
   const canal =
@@ -530,6 +530,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
           montantHtCents={facture.montantHtCents}
           estAvoir={estAvoir}
           eteinteParAvoir={factureEteinteParAvoir(facture)}
+          rienAReclamer={resteReclamableCents(facture) <= 0}
           contactEmail={facture.client?.contactEmail ?? null}
           canWrite={peutEcrire}
           commissionApporteur={
