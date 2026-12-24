@@ -70,6 +70,7 @@ type FactureSante = MontantsPiece & {
   avoirDeId: string | null;
   echeanceAt: Date | null;
   avoirs: ReadonlyArray<MontantsPiece & { statut?: string }>;
+  payments: ReadonlyArray<{ amountCents: number }>;
 };
 
 const ttcCents = (p: MontantsPiece): number =>
@@ -88,6 +89,22 @@ export function factureEteinteParAvoir(
   const ttcNet = avoirs.reduce((somme, a) => somme + ttcCents(a), ttcCents(f));
   const htNet = avoirs.reduce((somme, a) => somme + a.montantHtCents, f.montantHtCents);
   return ttcNet <= 0 || htNet <= 0;
+}
+
+/**
+ * Reste à réclamer : miroir de `resteReclamableCents` (même fichier que ci-dessus).
+ * Les encaissements lus sont les seuls réussis (filtre du `select`).
+ */
+export function resteReclamableCents(
+  f: MontantsPiece & Pick<FactureSante, "avoirs" | "payments">,
+): number {
+  if (factureEteinteParAvoir(f)) return 0;
+  const encaisse = f.payments.reduce((somme, p) => somme + p.amountCents, 0);
+  return (
+    f.avoirs
+      .filter((a) => a.statut !== "annulee")
+      .reduce((somme, a) => somme + ttcCents(a), ttcCents(f)) - encaisse
+  );
 }
 
 const ETAPE_DU_STATUT: Readonly<Record<string, EtapeCrm | undefined>> = {
@@ -262,7 +279,7 @@ async function lireFicheComplete(
       (f) =>
         f.avoirDeId === null &&
         estFactureOuverte(f.statut) &&
-        !factureEteinteParAvoir(f) &&
+        resteReclamableCents(f) > 0 &&
         (f.statut === "en_retard" ||
           (f.echeanceAt !== null &&
             aujourdhuiParis(f.echeanceAt).getTime() < aujourdhui.getTime())),
@@ -402,6 +419,8 @@ export async function lireEntreeDossier(
           montantHtCents: true,
           montantTvaCents: true,
           montantTtcCents: true,
+          // Sert au seul reste à réclamer : aucun montant ne part.
+          payments: { where: { status: "succeeded" }, select: { amountCents: true } },
           avoirs: {
             where: { statut: { not: "annulee" } },
             select: { montantHtCents: true, montantTvaCents: true, montantTtcCents: true },
