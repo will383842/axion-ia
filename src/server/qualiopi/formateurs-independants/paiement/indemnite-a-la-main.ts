@@ -63,7 +63,7 @@ export async function declarerIndemniteALaMain(d: {
         action: "qualiopi.mission.indemnite_traitee_a_la_main",
         targetType: "MissionFormateur",
         targetId: d.missionId,
-        changes: { montantCents: d.montantCents, reference },
+        changes: { montantTtcCents: d.montantCents, reference },
         session: { userId: d.auteurId },
       },
       { exiger: true },

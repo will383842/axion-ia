@@ -221,14 +221,14 @@ export async function indemniteALaMainFormAction(formData: FormData): Promise<vo
     action: "formateurs.mission.indemnite_a_la_main_decidee",
     targetType: "MissionFormateur",
     targetId: missionId!,
-    changes: { issue, montantCents, reference },
+    changes: { issue, montantTtcCents: montantCents, reference },
     session,
   });
   revalidatePath(base);
   if (issue !== "faite") erreur(LIBELLE[issue] ?? "Décision non enregistrée.");
   redirect(
     `${base}?ok=${encodeURIComponent(
-      `Indemnité notée « traitée à la main » : ${montantEnTexte(montantCents!)} €. Aucune ligne à payer n'a été créée : le règlement se fait hors de l'outil.`,
+      `Indemnité notée « traitée à la main » : ${montantEnTexte(montantCents!)} € TTC. Aucune ligne à payer n'a été créée : le règlement se fait hors de l'outil.`,
     )}`,
   );
 }

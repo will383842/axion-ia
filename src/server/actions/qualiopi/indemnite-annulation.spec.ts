@@ -169,7 +169,11 @@ describe("aucuneIndemniteDueFormAction", () => {
 
   it("décide, journalise le motif", async () => {
     expect(await url(aucuneIndemniteDueFormAction(fd(champs)))).toMatch(/ok=/);
-    expect(aucune).toHaveBeenCalledWith({ missionId: M, motif: champs.motif });
+    expect(aucune).toHaveBeenCalledWith({
+      missionId: M,
+      motif: champs.motif,
+      auteurId: "admin-uuid",
+    });
     expect(log.mock.calls[0]![0]).toMatchObject({
       action: "formateurs.mission.aucune_indemnite_decidee",
       targetId: M,

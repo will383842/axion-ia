@@ -5,17 +5,13 @@
  *   - « promesse » : l'e-mail à retenir (étape 4 ou 5), remis en validation ;
  *   - « sans-indemnite » : la variante d'une mission « aucune indemnité due ».
  *
- * Jamais deux fois : la recherche d'une trace (corbeille, journal) et l'envoi se
- * font sous le verrou du formateur.
+ * Jamais deux fois : voir `envoyerUneSeuleFois` (verrou du formateur). Une
+ * variante retenue au départ (journal « annulé ») repart sous une clé suffixée.
  */
 
 import { prisma } from "@/lib/prisma";
-import {
-  DELAIS_TRANSACTION_SOUS_VERROU_REMUNERATION,
-  prendreVerrousRemuneration,
-} from "@/server/qualiopi/remuneration/verrou-remuneration";
 
-import { envoyer, type EnvoiFormateur, type ResultatEnvoiFormateur } from "../envois";
+import type { EnvoiFormateur } from "../envois";
 import {
   MOTIF_AUCUNE_INDEMNITE,
   MOTIF_FERMETURE,
@@ -24,6 +20,7 @@ import {
   causeFermeture,
 } from "../moteur-mission";
 import { emailDeFermeture, type CauseAvecEmail } from "./email-fermeture";
+import { envoyerUneSeuleFois, traceEnvoi, type EnvoiUneFois } from "./envoi-unique";
 
 const GABARITS = ["formateur-mission-retiree", "formateur-formation-annulee"] as const;
 
@@ -33,31 +30,10 @@ const SANS_PROMESSE: Readonly<Record<number, number>> = { 4: 2, 5: 3 };
 /** Au-delà, l'e-mail n'a plus de sens et les traces ont pu être purgées. */
 const FENETRE_MS = 90 * 24 * 3_600_000;
 
-export type EnvoiUneFois = ResultatEnvoiFormateur | "deja_parti";
+/** Renvois possibles d'une variante retenue au départ. */
+const RENVOIS_MAX = 10;
 
-type Lecteur = Pick<typeof prisma, "emailOutbox" | "emailLog">;
-
-/** Une trace existe : garé (quel que soit son sort) ou enfilé sans échec. */
-async function dejaParti(db: Lecteur, jobId: string): Promise<boolean> {
-  const gare = await db.emailOutbox.findFirst({ where: { jobId }, select: { id: true } });
-  if (gare !== null) return true;
-  const journal = await db.emailLog.findFirst({
-    where: { jobId, status: { notIn: ["failed", "cancelled"] } },
-    select: { id: true },
-  });
-  return journal !== null;
-}
-
-export async function envoyerUneSeuleFois(
-  trainerId: string,
-  e: EnvoiFormateur & { jobId: string },
-): Promise<EnvoiUneFois> {
-  return prisma.$transaction(async (tx) => {
-    await prendreVerrousRemuneration(tx, { periodes: [], trainerIds: [trainerId] });
-    if (await dejaParti(tx, e.jobId)) return "deja_parti";
-    return envoyer(e);
-  }, DELAIS_TRANSACTION_SOUS_VERROU_REMUNERATION);
-}
+export type { EnvoiUneFois };
 
 const SELECT = {
   id: true,
@@ -132,12 +108,18 @@ async function emailManquant(m: Mission): Promise<{
       const etape = SANS_PROMESSE[payload.etape as number];
       const gabarit = GABARITS.find((g) => g === r.template);
       if (etape === undefined || gabarit === undefined) continue;
-      const jobId = `${gabarit}-${m.id}-sans-indemnite`;
-      if (await dejaParti(prisma, jobId)) return null;
-      return {
-        sorte: "sans-indemnite",
-        envoi: { ...commun, gabarit, jobId, payload: { ...payload, etape } },
-      };
+      const base = `${gabarit}-${m.id}-sans-indemnite`;
+      for (let n = 1; n <= RENVOIS_MAX; n += 1) {
+        const jobId = n === 1 ? base : `${base}-${n}`;
+        const trace = await traceEnvoi(prisma, jobId);
+        if (trace === "parti") return null;
+        if (trace === "annulee") continue;
+        return {
+          sorte: "sans-indemnite",
+          envoi: { ...commun, gabarit, jobId, payload: { ...payload, etape } },
+        };
+      }
+      return null;
     }
     return null;
   }
@@ -150,7 +132,7 @@ async function emailManquant(m: Mission): Promise<{
   const cause = causeDeLaPromesse(m);
   if (cause === null) return null;
   for (const g of GABARITS) {
-    if (await dejaParti(prisma, `${g}-${m.id}`)) return null;
+    if ((await traceEnvoi(prisma, `${g}-${m.id}`)) === "parti") return null;
   }
   const { gabarit, payload } = emailDeFermeture(m, cause, m.lettreMissionId === null ? 5 : 4);
   return {
@@ -202,8 +184,12 @@ export async function remettreEmailIndemnite(
   const m = await prisma.missionFormateur.findUnique({ where: { id: missionId }, select: SELECT });
   const manquant = m === null ? null : await emailManquant(m);
   if (m === null || manquant === null) return { sorte: null, envoi: "rien" };
+  const motifs =
+    manquant.sorte === "sans-indemnite"
+      ? [MOTIF_AUCUNE_INDEMNITE]
+      : [MOTIF_INDEMNITE_A_DECIDER, MOTIF_INDEMNITE_A_LA_MAIN];
   return {
     sorte: manquant.sorte,
-    envoi: await envoyerUneSeuleFois(m.trainerId, manquant.envoi),
+    envoi: await envoyerUneSeuleFois(m.trainerId, manquant.envoi, { missionId, motifs }),
   };
 }

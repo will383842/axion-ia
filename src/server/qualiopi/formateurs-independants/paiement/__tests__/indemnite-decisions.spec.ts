@@ -39,10 +39,20 @@ const h = vi.hoisted(() => {
       return vaut(l[k], c);
     });
   }
-  type Q = { where?: Record<string, unknown>; data?: Record<string, unknown>; take?: number };
+  type Q = {
+    where?: Record<string, unknown>;
+    data?: Record<string, unknown>;
+    take?: number;
+    orderBy?: Record<string, unknown>;
+  };
   const table = (nom: keyof typeof base) => ({
     findMany: vi.fn(async (q: Q = {}) => {
       const r = base[nom].filter((l) => filtre(l, q.where));
+      const [cle, sens] = Object.entries(q.orderBy ?? {})[0] ?? [];
+      if (cle !== undefined) {
+        const t = (l: Record<string, unknown>) => Number(l[cle] ?? 0);
+        r.sort((a, b) => (sens === "asc" ? t(a) - t(b) : t(b) - t(a)));
+      }
       return structuredClone(q.take === undefined ? r : r.slice(0, q.take));
     }),
     findFirst: vi.fn(async (q: Q = {}) =>
@@ -288,7 +298,7 @@ describe("indemnité traitée à la main", () => {
       action: "qualiopi.mission.indemnite_traitee_a_la_main",
     });
     expect(JSON.stringify(h.base.journal[0])).toContain("Virement 42");
-    expect(JSON.stringify(h.base.journal[0])).toContain("35000");
+    expect(JSON.stringify(h.base.journal[0])).toContain('"montantTtcCents":35000');
     expect(await lireMissionsAIndemniser()).toHaveLength(0);
   });
 
@@ -370,5 +380,55 @@ describe("liste des missions à décider", () => {
   it("base en panne : erreur, jamais une liste vide", async () => {
     h.prisma.missionFormateur.findMany.mockRejectedValueOnce(new Error("base"));
     await expect(lireMissionsAIndemniser()).rejects.toThrow("base");
+  });
+});
+
+describe("relecture 2 — deux décisions l'une après l'autre", () => {
+  it("écrire puis « aucune » : déjà écrite, rien ne bouge", async () => {
+    expect((await ecrire()).issue).toBe("ecrite");
+    expect((await aucune()).issue).toBe("deja_ecrite");
+    expect(marqueur()).toBe("A_DECIDER");
+    expect(h.base.outbox[0]!.statut).toBe("a_valider");
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("« aucune » puis à la main : refusée, un seul journal", async () => {
+    await aucune();
+    expect(await aLaMain()).toBe("refusee");
+    expect(marqueur()).toBe("AUCUNE");
+    expect(h.base.journal).toHaveLength(1);
+  });
+
+  it("à la main puis écrire : refusée, aucune ligne", async () => {
+    expect(await aLaMain()).toBe("faite");
+    expect((await ecrire()).issue).toBe("refusee");
+    expect(h.base.lignes).toHaveLength(0);
+  });
+});
+
+describe("relecture 2 — variante retenue au départ", () => {
+  const cles = () => h.envoyer.mock.calls.map((c) => (c[0] as { jobId: string }).jobId);
+  const retenir = () => (h.base.traces.at(-1)!.status = "cancelled");
+
+  it("repart sous une clé suffixée, une seule fois à chaque retenue", async () => {
+    await aucune();
+    retenir();
+    expect(await lireEmailsARemettre(MAINTENANT)).toMatchObject([{ sorte: "sans-indemnite" }]);
+    expect((await remettreEmailIndemnite(M)).envoi).toBe("envoye");
+    expect((await remettreEmailIndemnite(M)).envoi).toBe("rien");
+    retenir();
+    await remettreEmailIndemnite(M);
+    const cle = `formateur-formation-annulee-${M}-sans-indemnite`;
+    expect(cles()).toEqual([cle, `${cle}-2`, `${cle}-3`]);
+  });
+});
+
+describe("relecture 2 — au-delà de 50, les plus anciennes restent", () => {
+  it("la mission à l'échéance la plus proche est dans la liste", async () => {
+    h.base.missions = [
+      ...Array.from({ length: 50 }, (_, i) => mission({ id: `m-${i}`, sessionId: `s-${i}` })),
+      mission({ lettreBlocageNotifieAt: new Date("2026-11-01T09:00:00Z") }),
+    ];
+    expect((await lireMissionsAIndemniser()).map((m) => m.missionId)).toContain(M);
   });
 });

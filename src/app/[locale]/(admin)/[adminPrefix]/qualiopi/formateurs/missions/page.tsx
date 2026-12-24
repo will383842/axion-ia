@@ -465,7 +465,7 @@ function IndemniteALaMain({ mission: m, retour }: { mission: MissionAIndemniser;
         mois déjà validé, journées introuvables) : cette sortie ne crée AUCUNE ligne à payer.
       </p>
       <label htmlFor={montant} className="admin-label">
-        Montant réglé (€)
+        Montant réglé TTC (€)
       </label>
       <input id={montant} name="montant" required inputMode="decimal" className="admin-input" />
       <label htmlFor={reference} className="admin-label">

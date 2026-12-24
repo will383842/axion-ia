@@ -227,7 +227,7 @@ export async function lireMissionsAIndemniser(): Promise<ReadonlyArray<MissionAI
         ? { NOT: ecrites.map((l) => ({ trainerId: l.trainerId, sessionId: l.sessionId! })) }
         : {}),
     },
-    orderBy: { lettreBlocageNotifieAt: "desc" },
+    orderBy: { lettreBlocageNotifieAt: "asc" },
     take: 50,
     select: {
       id: true,

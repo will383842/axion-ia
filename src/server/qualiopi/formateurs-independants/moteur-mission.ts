@@ -44,6 +44,7 @@ import { envoyer } from "./envois";
 import { etapeMission, type EtapeMission } from "./etape-mission";
 import { MANQUES_MISSION, MANQUES_VIGILANCE } from "./garde-mission";
 import { MANQUES_SUIVI_QUALITE_SET } from "./suivi-qualite/regles";
+import { envoyerUneSeuleFois, type EnvoiUneFois } from "./paiement/envoi-unique";
 import { instantAnnulation } from "./paiement/instant-annulation";
 import { indemnitePeutEtreDue } from "./paiement/indemnite-peut-etre-due";
 import { emailDeFermeture } from "./paiement/email-fermeture";
@@ -431,10 +432,36 @@ async function alerterADecider(m: MissionLue, fait: string): Promise<void> {
 }
 
 /** L8-5 — ne jamais dire « retenu » d'un e-mail que la corbeille n'a pas reçu. */
-function sortDeLEmail(issue: Awaited<ReturnType<typeof envoyer>>): string {
-  return issue === "en-validation"
-    ? "e-mail retenu"
-    : "e-mail NON retenu : prévenez le formateur à la main";
+function sortDeLEmail(issue: EnvoiUneFois): string {
+  if (issue === "en-validation") return "e-mail retenu";
+  if (issue === "deja_parti") return "e-mail déjà retenu";
+  if (issue === "sans_objet") return "aucun e-mail, une décision a été prise entre-temps";
+  return "e-mail NON retenu : prévenez le formateur à la main";
+}
+
+/**
+ * L8-5 — l'e-mail de fermeture. Indemnité peut-être due : garé hors règles, sous le
+ * verrou du formateur, et seulement si la mission attend toujours la décision.
+ */
+async function envoyerFermeture(
+  m: MissionLue,
+  e: Parameters<typeof envoyer>[0] & { jobId: string },
+  due: boolean,
+): Promise<EnvoiUneFois> {
+  if (!due) return envoyer(e);
+  try {
+    return await envoyerUneSeuleFois(
+      m.trainerId,
+      { ...e, exigerValidation: true },
+      { missionId: m.id, motifs: [MOTIF_INDEMNITE_A_DECIDER, MOTIF_INDEMNITE_A_LA_MAIN] },
+    );
+  } catch (err) {
+    console.error(
+      `[moteur-mission] e-mail d'indemnité non garé (mission ${m.id}) :`,
+      err instanceof Error ? err.message : String(err),
+    );
+    return "indisponible";
+  }
 }
 
 /**
@@ -615,17 +642,19 @@ async function fermerMission(m: MissionLue, maintenant: Date): Promise<ResultatR
   }
   // Étape 4 : lettre non signée, indemnité annoncée. Étape 2 : aucune indemnité.
   const { gabarit, payload } = emailDeFermeture(m, cause, due ? 4 : 2);
-  const issue = await envoyer({
-    gabarit,
-    destinataire: m.trainer.email,
-    entityType: "Trainer",
-    entityId: m.trainerId,
-    jobId: `${gabarit}-${m.id}`,
-    // L8-5 — due : l'e-mail annonce l'indemnité et attend une action humaine.
-    ...(due ? { exigerValidation: true } : {}),
-    payload,
-  });
-  await signalerEnvoi(m, gabarit, issue);
+  const issue = await envoyerFermeture(
+    m,
+    {
+      gabarit,
+      destinataire: m.trainer.email,
+      entityType: "Trainer",
+      entityId: m.trainerId,
+      jobId: `${gabarit}-${m.id}`,
+      payload,
+    },
+    due,
+  );
+  if (issue !== "deja_parti" && issue !== "sans_objet") await signalerEnvoi(m, gabarit, issue);
   if (due) {
     await alerterADecider(m, `mission fermée à moins de 72 heures, ${sortDeLEmail(issue)}`);
   } else {
@@ -708,17 +737,19 @@ async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<Result
   }
   // Étape 5 : sans lettre, indemnité annoncée. Étape 3 : aucune indemnité.
   const { gabarit, payload } = emailDeFermeture(m, cause, due ? 5 : 3);
-  const issue = await envoyer({
-    gabarit,
-    destinataire: m.trainer.email,
-    entityType: "Trainer",
-    entityId: m.trainerId,
-    jobId: `${gabarit}-${m.id}`,
-    // L8-5 — due : l'e-mail annonce l'indemnité et attend une action humaine.
-    ...(due ? { exigerValidation: true } : {}),
-    payload,
-  });
-  await signalerEnvoi(m, gabarit, issue);
+  const issue = await envoyerFermeture(
+    m,
+    {
+      gabarit,
+      destinataire: m.trainer.email,
+      entityType: "Trainer",
+      entityId: m.trainerId,
+      jobId: `${gabarit}-${m.id}`,
+      payload,
+    },
+    due,
+  );
+  if (issue !== "deja_parti" && issue !== "sans_objet") await signalerEnvoi(m, gabarit, issue);
   if (due) {
     await alerterADecider(
       m,
@@ -737,7 +768,10 @@ async function fermerSansLettre(m: MissionLue, maintenant: Date): Promise<Result
  * Rend les lettres que la fermeture a GARDÉES (signée, session commencée,
  * course) : le générateur ne doit pas les annuler derrière elle.
  */
-async function fermerLesEcartes(m: MissionLue, maintenant: Date): Promise<string[]> {
+async function fermerLesEcartes(
+  m: Pick<MissionLue, "sessionId" | "trainerId">,
+  maintenant: Date,
+): Promise<string[]> {
   const autres = await prisma.missionFormateur.findMany({
     where: {
       sessionId: m.sessionId,
@@ -759,6 +793,25 @@ async function fermerLesEcartes(m: MissionLue, maintenant: Date): Promise<string
     }
   }
   return gardees;
+}
+
+/**
+ * L8-5 — avant une lettre générée À LA MAIN depuis la console : les écartés sont
+ * fermés par le moteur, comme avant une lettre automatique. Rend les lettres que
+ * le générateur ne doit pas annuler. Moteur coupé : TOUTES les lettres vivantes
+ * des autres formateurs, pour n'en annuler aucune en silence.
+ */
+export async function fermerEcartesAvantLettreManuelle(
+  sessionId: string,
+  trainerId: string,
+  maintenant: Date,
+): Promise<string[]> {
+  if (await moteurAllume()) return fermerLesEcartes({ sessionId, trainerId }, maintenant);
+  const vivantes = await prisma.documentGenere.findMany({
+    where: { type: "lettre_mission", sessionId, trainerId: { not: trainerId }, annuleeAt: null },
+    select: { id: true },
+  });
+  return vivantes.map((d) => d.id);
 }
 
 /** Motif système (fermé) d'annulation d'une lettre non signée devenue périmée. */

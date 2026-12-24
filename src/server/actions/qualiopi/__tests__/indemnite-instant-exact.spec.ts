@@ -50,6 +50,7 @@ import {
   ecrireIndemniteAnnulationFormAction,
   indemniteALaMainFormAction,
 } from "../indemnite-annulation";
+import { logQualiopiActivity } from "../_guards";
 
 const M = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const EXACT = new Date("2026-11-14T08:00:42.500Z");
@@ -117,6 +118,10 @@ describe("traitée à la main", () => {
       auteurId: "u",
     });
     expect(m).toContain("Aucune ligne à payer n'a été créée");
+    expect(m).toContain("1234.5 € TTC");
+    expect(vi.mocked(logQualiopiActivity).mock.calls[0]![0]).toMatchObject({
+      changes: { montantTtcCents: 123_450 },
+    });
   });
 
   it("montant ou référence absents : refus", async () => {

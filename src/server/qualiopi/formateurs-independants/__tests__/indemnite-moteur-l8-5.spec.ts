@@ -49,7 +49,11 @@ const h = vi.hoisted(() => {
       findMany: vi.fn(async (_q: unknown) => [] as unknown[]),
       count: vi.fn(async () => 0),
     },
+    emailOutbox: { findFirst: vi.fn(async () => null as unknown) },
+    emailLog: { findMany: vi.fn(async () => [] as unknown[]) },
+    $executeRawUnsafe: vi.fn(async (_sql: string) => 1),
     documentGenere: {
+      findMany: vi.fn(async (_q: unknown) => [] as unknown[]),
       count: vi.fn(async () => 1),
       findUnique: vi.fn(async () => ({ metadata: {} })),
       findFirst: vi.fn(async () => null),
@@ -88,6 +92,7 @@ import {
   MOTIF_FERMEE_LETTRE_SIGNEE,
   MOTIF_FERMEE_SANS_LETTRE,
   MOTIF_INDEMNITE_A_DECIDER,
+  fermerEcartesAvantLettreManuelle,
   passerMoteurMissions,
   reevaluerMission,
 } from "../moteur-mission";
@@ -482,5 +487,60 @@ describe("corrections de relecture — lettre annulée à la main avant la ferme
     await passerMoteurMissions(new Date("2026-11-01T10:00:00Z"));
     const where = JSON.stringify(h.prisma.missionFormateur.findMany.mock.calls[1]![0]);
     expect(where).toContain('"annuleePar":{"not":"system"}');
+  });
+});
+
+describe("relecture 2 — la promesse est garée sous le verrou du formateur", () => {
+  const annulation = "2026-11-02T10:00:00Z";
+  const passage = "2026-11-02T11:00:00Z";
+  const alertes = () =>
+    h.telegram.mock.calls.map((c) => (c[0] as { body: string }).body).join(" | ");
+
+  it("verrou de rémunération du formateur pris avant de garer", async () => {
+    await jouer({}, annulation, passage);
+    expect(h.prisma.$executeRawUnsafe.mock.calls.map((c) => c[0]).join()).toContain(
+      `remuneration_trainer_${TRAINER}`,
+    );
+    retenue(5);
+  });
+
+  it("déjà garé par l'écran « Missions » : aucun second e-mail, « déjà retenu »", async () => {
+    h.prisma.emailOutbox.findFirst.mockResolvedValueOnce({ id: "o-1" });
+    await jouer({}, annulation, passage);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(alertes()).toContain("e-mail déjà retenu");
+  });
+
+  it("décision prise entre le marqueur et l'envoi : rien n'est garé", async () => {
+    h.journaliser.mockImplementationOnce(async () => {
+      h.etat.mission!.lettreBlocageMotif = MOTIF_AUCUNE_INDEMNITE;
+      return true;
+    });
+    await jouer({}, annulation, passage);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(alertes()).toContain("aucun e-mail, une décision a été prise entre-temps");
+  });
+});
+
+describe("relecture 2 — lettre générée en console : les écartés sont fermés d'abord", () => {
+  const maintenant = new Date("2026-11-02T11:00:00Z");
+
+  it("écarté à moins de 72 h : marqueur « à décider » et une alerte", async () => {
+    h.etat.mission = mission({ lettre: "non_signee", sessionStatut: "planifiee", affecte: false });
+    h.prisma.missionFormateur.findMany.mockResolvedValueOnce([structuredClone(h.etat.mission)]);
+    expect(await fermerEcartesAvantLettreManuelle("s-1", AUTRE, maintenant)).toEqual([]);
+    expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+    expect(h.telegram).toHaveBeenCalledTimes(1);
+  });
+
+  it("moteur coupé : toutes les lettres vivantes des autres sont à garder", async () => {
+    h.prisma.setting.findUnique.mockResolvedValueOnce(null);
+    h.prisma.setting.findUnique.mockResolvedValueOnce(null);
+    h.prisma.documentGenere.findMany.mockResolvedValueOnce([{ id: LETTRE }]);
+    expect(await fermerEcartesAvantLettreManuelle("s-1", AUTRE, maintenant)).toEqual([LETTRE]);
+    expect(h.prisma.missionFormateur.updateMany).not.toHaveBeenCalled();
+    expect(h.prisma.documentGenere.findMany.mock.calls[0]![0]).toMatchObject({
+      where: { sessionId: "s-1", trainerId: { not: AUTRE }, annuleeAt: null },
+    });
   });
 });
