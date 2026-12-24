@@ -135,7 +135,7 @@ export async function CorpsAccueil2027() {
     <CadrePage2027 cle="accueil">
       <FeuillePage2027 cle="accueil" />
       <SpriteAccueil />
-      {/* 1. Premier écran : le public en surtitre, le gain en gros, l'entreprise en coupe, un bouton. L'étiquette de prix chevauche le visuel. */}
+      {/* 1. Premier écran : le public en surtitre, le gain en gros, l'entreprise en coupe, un bouton. L'étiquette « offre phare » chevauche le visuel. */}
       <section className="hx" aria-labelledby="hero-heading">
         <div className="in hx-g">
           <div className="hx-tx">
