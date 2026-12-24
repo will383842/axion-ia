@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import * as planification from "../planification";
 import {
   PATTERN_SEO_INGESTION,
   PATTERN_SEO_MESURE_EFFETS,
@@ -30,6 +31,17 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       expect(p.split(" ")[0]).not.toBe("0");
     }
   });
+
+  it.each(["PATTERN_SEO_EMAILS_GSC", "PATTERN_SEO_CLARITY"] as const)(
+    "%s : créneau à elle seule, jamais sur la minute 0",
+    (nom) => {
+      const memes = Object.entries(planification)
+        .filter(([cle, valeur]) => cle.startsWith("PATTERN_SEO_") && valeur === planification[nom])
+        .map(([cle]) => cle);
+      expect(memes).toEqual([nom]);
+      expect(planification[nom].split(" ")[0]).not.toBe("0");
+    },
+  );
 
   it("queues.ts programme les trois noms, et les nouveaux noms sont à la FIN de la liste", () => {
     const src = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
