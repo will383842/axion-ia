@@ -35,24 +35,24 @@ export const CAPTURES: {
     src: "/refonte/pages/landing-apporteurs/primes-tel.webp",
     largeur: 780,
     hauteur: 1688,
-    alt: "Exemple sur téléphone : l’écran d’un challenge à venir dans l’espace apporteur, avec sa prime et sa condition.",
+    alt: "Exemple sur téléphone : un challenge à venir dans l’espace apporteur, avec sa prime, la condition à remplir et le début du calendrier.",
   },
   primesBureau: {
     src: "/refonte/pages/landing-apporteurs/primes-bureau.webp",
     largeur: 2880,
     hauteur: 1800,
-    alt: "Exemple sur ordinateur : l’écran d’un challenge à venir dans l’espace apporteur, avec sa prime, sa condition et son calendrier.",
+    alt: "Exemple sur ordinateur : un challenge à venir dans l’espace apporteur, avec le menu, la prime, la condition à remplir et le calendrier.",
   },
   espaceTel: {
     src: "/refonte/pages/landing-apporteurs/espace-tel.webp",
     largeur: 780,
     hauteur: 1688,
-    alt: "Exemple sur téléphone : l’accueil de l’espace apporteur, avec le bouton pour déclarer une entreprise et le suivi des virements.",
+    alt: "Exemple sur téléphone : l’accueil de l’espace apporteur, avec les boutons principaux, le prochain virement et le début de la liste des entreprises.",
   },
   espaceBureau: {
     src: "/refonte/pages/landing-apporteurs/espace-bureau.webp",
     largeur: 2880,
     hauteur: 1800,
-    alt: "Exemple sur ordinateur : l’accueil de l’espace apporteur, avec le suivi des virements et des entreprises fictives présentées.",
+    alt: "Exemple sur ordinateur : l’accueil de l’espace apporteur, avec le menu, le prochain virement, trois entreprises fictives et un challenge à venir.",
   },
 };

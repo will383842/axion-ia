@@ -1,14 +1,24 @@
 // Les six captures de la landing apporteurs (`_v2027/captures-2027.ts`), prises sur l'application LOCALE avec des
 // données 100 % fictives. Jamais jouées par la CI (ce n'est pas une spec). Mêmes refus que `semer.ts`.
 //
-// Serveur lancé à part (voir LISEZ-MOI.md du parcours complet), avec APPORTEUR_MES_COMMISSIONS_ENABLED,
-// APPORTEUR_CHALLENGES_ESPACE_ENABLED, APPORTEUR_CHALLENGES_CONSOLE_ENABLED et APPORTEURS_VALIDATION_RDV à true.
+// Serveur lancé à part (voir LISEZ-MOI.md), avec les MÊMES variables que ce script. L'espace capturé est celui
+// en ligne (menu simplifié) : ces interrupteurs doivent tous valoir « true », pour le serveur ET le script :
+//   APPORTEUR_SUPPORTS_FICHES_ENABLED (sans lui, le script refuse de démarrer)
+//   APPORTEUR_CARTE_VISITE_ENABLED, APPORTEUR_KIT_RESEAUX_ENABLED, APPORTEUR_CHANGEMENT_IBAN_ENABLED
+//   APPORTEUR_MES_COMMISSIONS_ENABLED
+//   APPORTEUR_CHALLENGES_ESPACE_ENABLED, APPORTEUR_CHALLENGES_CONSOLE_ENABLED, APPORTEUR_CHALLENGES_PRIMES_ENABLED
+//   APPORTEURS_VALIDATION_RDV
+// APPORTEUR_ESPACE_V10_ENABLED et APPORTEUR_ESPACE_V10_PILOTES restent ABSENTES.
+// CHROMIUM_PATH : chemin du Chromium à lancer. Absente : /opt/pw-browsers/chromium s'il existe, sinon celui de
+// Playwright. E2E_BASE_URL : localhost ou 127.0.0.1 seulement.
+// L'encart « Pour démarrer » est retiré de la page avant la prise de vue (ses étapes 2 et 3 n'ont aucun signal
+// enregistré : il resterait affiché pour tout compte d'exemple).
 // Usage, depuis la racine : npx tsx tests/e2e/apporteurs-ui/outillage/captures-landing.ts <dossier-de-sortie>
 //
 // Sortie : six PNG (téléphone 390×844 et bureau 1440×900, échelle 2, zone visible seulement) convertis en WebP
 // dans le dossier demandé. Les données semées sont effacées ensuite, par identifiant.
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
@@ -25,6 +35,12 @@ if (process.env["APPORTEUR_BAC_A_SABLE"] !== "1" || !armerBacASable())
   throw new Error("APPORTEUR_BAC_A_SABLE=1 requis");
 
 const BASE = process.env["E2E_BASE_URL"] ?? "http://localhost:3000";
+if (!["localhost", "127.0.0.1"].includes(new URL(BASE).hostname))
+  throw new Error("E2E_BASE_URL doit viser localhost ou 127.0.0.1");
+if (process.env["APPORTEUR_SUPPORTS_FICHES_ENABLED"] !== "true")
+  throw new Error("APPORTEUR_SUPPORTS_FICHES_ENABLED=true requis (serveur et script)");
+const CHROMIUM_LINUX = "/opt/pw-browsers/chromium";
+
 const sortie = process.argv[2];
 if (!sortie) throw new Error("dossier de sortie requis");
 mkdirSync(sortie, { recursive: true });
@@ -255,24 +271,35 @@ async function semer(): Promise<{ lien: string; slug: string }> {
 }
 
 async function purger(): Promise<void> {
-  if (ids.challenge) await prisma.challengeApporteur.delete({ where: { id: ids.challenge } });
-  await prisma.commissionApporteur.deleteMany({ where: { id: { in: ids.commissions } } });
-  await prisma.factureFormation.deleteMany({ where: { id: { in: ids.factures } } });
-  await prisma.devis.deleteMany({ where: { id: { in: ids.devis } } });
-  await prisma.client.deleteMany({ where: { id: { in: ids.clients } } });
-  await prisma.presentationEtablissement.deleteMany({
-    where: { presentationId: { in: ids.presentations } },
-  });
-  await prisma.presentationEntreprise.deleteMany({ where: { id: { in: ids.presentations } } });
-  if (ids.fiche) {
-    await prisma.teamMemberEvent.deleteMany({ where: { memberId: ids.fiche } });
-    await prisma.teamMember.delete({ where: { id: ids.fiche } });
+  const parIds = (liste: string[]) => ({ where: { id: { in: liste } } });
+  // Dans l'ordre des dépendances. Chaque suppression est tentée même si la précédente échoue.
+  const etapes: (() => Promise<unknown>)[] = [
+    async () => ids.challenge && prisma.challengeApporteur.delete({ where: { id: ids.challenge } }),
+    () => prisma.commissionApporteur.deleteMany(parIds(ids.commissions)),
+    () => prisma.factureFormation.deleteMany(parIds(ids.factures)),
+    () => prisma.devis.deleteMany(parIds(ids.devis)),
+    () => prisma.client.deleteMany(parIds(ids.clients)),
+    () =>
+      prisma.presentationEtablissement.deleteMany({
+        where: { presentationId: { in: ids.presentations } },
+      }),
+    () => prisma.presentationEntreprise.deleteMany(parIds(ids.presentations)),
+    async () => ids.fiche && prisma.teamMemberEvent.deleteMany({ where: { memberId: ids.fiche } }),
+    async () => ids.fiche && prisma.teamMember.delete({ where: { id: ids.fiche } }),
+    async () => ids.apporteur && prisma.apporteurReseau.delete({ where: { id: ids.apporteur } }),
+    () => prisma.city.deleteMany(parIds(ids.villes)),
+  ];
+  for (const etape of etapes) {
+    try {
+      await etape();
+    } catch (e) {
+      console.error("purge :", e instanceof Error ? e.message : e);
+      process.exitCode = 1;
+    }
   }
-  if (ids.apporteur) await prisma.apporteurReseau.delete({ where: { id: ids.apporteur } });
-  await prisma.city.deleteMany({ where: { id: { in: ids.villes } } });
 }
 
-/** Attend polices et images visibles, retire les seuls outils de développement de Next. */
+/** Attend polices et images visibles ; retire les outils de développement de Next et « Pour démarrer ». */
 async function preparer(page: Page): Promise<void> {
   await page.waitForLoadState("networkidle").catch(() => undefined);
   await page.evaluate(async () => {
@@ -282,7 +309,7 @@ async function preparer(page: Page): Promise<void> {
       return r.width > 0 && r.top < innerHeight && r.bottom > 0;
     });
     await Promise.all(visibles.map((i) => i.decode().catch(() => undefined)));
-    document.querySelectorAll("nextjs-portal").forEach((e) => e.remove());
+    document.querySelectorAll("nextjs-portal, [data-pour-demarrer]").forEach((e) => e.remove());
   });
   await page.waitForTimeout(800);
 }
@@ -295,26 +322,32 @@ async function main(): Promise<void> {
     ["espace", lien],
   ] as const;
   const tailles = [
-    ["tel", { width: 390, height: 844 }, true],
-    ["bureau", { width: 1440, height: 900 }, false],
+    ["tel", { width: 390, height: 844 }, true, 2],
+    ["bureau", { width: 1440, height: 900 }, false, 2],
   ] as const;
+  // Espace sur ordinateur : fenêtre 1536×960 à l’échelle 1,875 (toujours 2880×1800), pour couper moins
+  // d’éléments en bas.
+  const ESPACE_BUREAU = { width: 1536, height: 960 };
+  const chromiumPath =
+    process.env["CHROMIUM_PATH"] ?? (existsSync(CHROMIUM_LINUX) ? CHROMIUM_LINUX : undefined);
   const navigateur = await chromium.launch({
-    executablePath: process.env["CHROMIUM_PATH"] ?? "/opt/pw-browsers/chromium",
+    ...(chromiumPath ? { executablePath: chromiumPath } : {}),
     args: ["--no-sandbox"],
   });
   try {
-    for (const [taille, viewport, mobile] of tailles) {
-      const contexte = await navigateur.newContext({
-        viewport,
-        deviceScaleFactor: 2,
-        isMobile: mobile,
-        hasTouch: mobile,
-        locale: "fr-FR",
-        timezoneId: "Europe/Paris",
-      });
-      const page = await contexte.newPage();
-      page.setDefaultNavigationTimeout(180_000);
+    for (const [taille, viewport, mobile, echelle] of tailles) {
       for (const [nom, chemin] of ecrans) {
+        const grandBureau = nom !== "page" && !mobile;
+        const contexte = await navigateur.newContext({
+          viewport: grandBureau ? ESPACE_BUREAU : viewport,
+          deviceScaleFactor: grandBureau ? 1.875 : echelle,
+          isMobile: mobile,
+          hasTouch: mobile,
+          locale: "fr-FR",
+          timezoneId: "Europe/Paris",
+        });
+        const page = await contexte.newPage();
+        page.setDefaultNavigationTimeout(180_000);
         const r = await page.goto(BASE + chemin, { waitUntil: "load" });
         if (r?.status() !== 200) throw new Error(`${nom} : statut ${r?.status()}`);
         const refuser = page
@@ -326,6 +359,20 @@ async function main(): Promise<void> {
           await page.reload({ waitUntil: "load" });
         }
         await preparer(page);
+        // Challenge : on cadre sur « À venir », pour voir la prime, la condition et le calendrier sans
+        // élément tronqué (en laissant la place du bandeau du haut, présent sur téléphone).
+        if (nom === "primes") {
+          await page
+            .getByText("À venir", { exact: true })
+            .first()
+            .evaluate(
+              (titre, marge) => {
+                window.scrollTo(0, titre.getBoundingClientRect().top + window.scrollY - marge);
+              },
+              mobile ? 76 : 32,
+            );
+          await page.waitForTimeout(400);
+        }
         const png = await page.screenshot({ fullPage: false, animations: "disabled" });
         const fichier = join(sortie!, `${nom}-${taille}.webp`);
         // Qualité 80, abaissée par pas de 4 seulement si le fichier dépasse 200 Ko.
@@ -338,8 +385,8 @@ async function main(): Promise<void> {
         process.stdout.write(
           `${fichier} ${info.width}x${info.height} ${info.size} o, qualité ${qualite}\n`,
         );
+        await contexte.close();
       }
-      await contexte.close();
     }
   } finally {
     await navigateur.close();
@@ -352,6 +399,9 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await purger();
-    await prisma.$disconnect();
+    try {
+      await purger();
+    } finally {
+      await prisma.$disconnect();
+    }
   });
