@@ -18,6 +18,8 @@ const h = vi.hoisted(() => {
     panne: null as null | { table: string; erreur: unknown },
     /** Panne de la lecture d'UNE adresse au registre d'opposition. */
     panneOpposition: false,
+    /** Panne de la lecture du rebond dur d'une adresse. */
+    panneRebond: false,
   };
 
   function vrai(valeur: unknown, filtre: unknown): boolean {
@@ -76,7 +78,16 @@ const h = vi.hoisted(() => {
     apporteurReseau: table("apporteurs", "id"),
     apporteurChangementEmail: table("changements", "apporteurId"),
     crmReseauSynchro: table("photos", "apporteurId"),
-    emailLog: table("rebonds", "entityId"),
+    emailLog: {
+      ...table("rebonds", "entityId"),
+      // Lecture « rebond dur » d'une adresse (`lireRebondDur`).
+      findFirst: vi.fn(async (a: { where: Ligne }) => {
+        etat.lectures += 1;
+        if (etat.panneRebond) throw new Error("base indisponible");
+        const l = etat.rebonds.find((r) => correspond(r, a.where));
+        return l ? { bouncedAt: l["bouncedAt"] ?? null } : null;
+      }),
+    },
     emailOpposition: {
       ...table("oppositions", "emailHash"),
       findUnique: vi.fn(async (a: { where: { emailHash: string } }) => {
@@ -120,6 +131,8 @@ vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
 vi.mock("../alerts", () => ({ alertCrmSync: h.alerte }));
 
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+/** Marque posée par l'effacement (constante non exportée de `instantane-declaration`). */
+const MARQUE_EFFACEMENT = "[erased-rgpd-art17]";
 
 import {
   CHEMIN_URL_RESEAU,
@@ -153,6 +166,7 @@ const adresse = (n: number) => `contact${n}@exemple.invalid`;
 function courriel(n: number, x: Record<string, unknown> = {}) {
   return {
     entityId: id(n),
+    recipient: adresse(n),
     template: "entreprise-prise-de-contact-apporteur",
     entityType: "PresentationEntreprise",
     status: "sent",
@@ -232,6 +246,7 @@ beforeEach(() => {
   h.etat.lectures = 0;
   h.etat.panne = null;
   h.etat.panneOpposition = false;
+  h.etat.panneRebond = false;
   h.alerte.mockClear();
   fetchMock.mockReset().mockImplementation(async () => cree());
   vi.stubGlobal("fetch", fetchMock);
@@ -748,6 +763,118 @@ describe("dossiers d'essai", () => {
     vi.stubEnv("PII_ENCRYPTION_KEY", "a".repeat(64));
     h.etat.apporteurs = [apporteur({ nom: "enc:v1:abîmé" })];
     await passage();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+/** Une ligne d'un AUTRE envoi (ou consignée sans entité) à la même adresse. */
+function autreEnvoi(n: number, x: Record<string, unknown> = {}) {
+  return {
+    recipient: adresse(n),
+    template: "autre-gabarit",
+    entityType: null,
+    entityId: null,
+    status: "bounced",
+    sentAt: null,
+    bounceType: "hard",
+    bouncedAt: CONTACT,
+    ...x,
+  };
+}
+
+describe("adresse en rebond dur, quel que soit l'envoi", () => {
+  it.each([
+    ["sur un autre gabarit", {}],
+    ["consigné sans entité", { template: "rebond-consigne" }],
+  ])("rebond %s : aucun envoi, rien d'écrit, pas « en attente »", async (_nom, x) => {
+    h.etat.rebonds = [courriel(1), autreEnvoi(1, x)];
+    expect(await passage()).toMatchObject({ envoyes: 0, enAttente: 0, arret: null });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.etat.suivis).toEqual([]);
+  });
+
+  it("prise de contact jamais partie vers une adresse morte : pas « en attente »", async () => {
+    h.etat.rebonds = [courriel(1, { status: "pending", sentAt: null }), autreEnvoi(1)];
+    expect(await passage()).toMatchObject({ envoyes: 0, enAttente: 0 });
+    expect(h.etat.suivis).toEqual([]);
+  });
+
+  it("rebond arrivé pendant le premier envoi : la deuxième ne part pas", async () => {
+    h.etat.presentations = [presentation(1), presentation(2)];
+    fetchMock.mockImplementationOnce(async () => {
+      h.etat.rebonds.push(autreEnvoi(2));
+      return cree();
+    });
+    expect(await passage()).toMatchObject({ envoyes: 1, arret: null });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(suivi(2)).toBeUndefined();
+  });
+
+  it("lecture du rebond en échec : arrêt du passage, aucun envoi", async () => {
+    h.etat.panneRebond = true;
+    expect((await passage()).arret).toBe("oppositions_illisibles");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.etat.suivis).toEqual([]);
+  });
+
+  it.each(["soft", "hard_leve"])("rebond « %s » : la déclaration part", async (bounceType) => {
+    h.etat.rebonds = [courriel(1), autreEnvoi(1, { bounceType })];
+    expect((await passage()).acquittes).toBe(1);
+  });
+});
+
+describe("présentation effacée", () => {
+  const effacer = () => (h.etat.presentations[0]!["personneNom"] = MARQUE_EFFACEMENT);
+
+  it("deux jours de suite : aucun envoi, aucune alerte, suivi marqué", async () => {
+    effacer();
+    expect(await passage()).toMatchObject({ envoyes: 0, anomalies: 0 });
+    expect(await passage(24 * HEURE)).toMatchObject({ envoyes: 0, anomalies: 0 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(alertes()).toEqual([]);
+    expect(suivi(1)).toMatchObject({ resultat: "anomalie", dernierCode: "anomalie_effacee" });
+  });
+
+  it("déjà tentée sans réponse puis effacée : `emis_le` et les essais sont gardés", async () => {
+    fetchMock.mockRejectedValueOnce(Object.assign(new Error("x"), { name: "TimeoutError" }));
+    await passage();
+    h.alerte.mockClear();
+    effacer();
+    expect(await passage(24 * HEURE)).toMatchObject({ envoyes: 0, anomalies: 0 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(alertes()).toEqual([]);
+    expect(suivi(1)).toMatchObject({ dernierCode: "anomalie_effacee", emisLe: T0, essais: 1 });
+  });
+
+  it("une autre anomalie (« invalide ») alerte toujours", async () => {
+    h.etat.presentations[0]!["personneEmail"] = "pas une adresse";
+    expect((await passage()).anomalies).toBe(1);
+    expect(alertes().map((a) => a.nature)).toContain("declaration_anomalie");
+  });
+});
+
+describe("photo de l'apporteur « ignorée » par le CRM", () => {
+  const ignoree = (acquitteLe: Date | null) => {
+    h.etat.photos = [
+      { apporteurId: APPORTEUR, acquitteLe, refuseLe: CONTACT, dernierCode: "200_ignore" },
+    ];
+  };
+
+  it("déjà acquittée : le CRM connaît la fiche, la déclaration part", async () => {
+    ignoree(CONTACT);
+    expect((await passage()).acquittes).toBe(1);
+  });
+
+  it("jamais acquittée : rien ne part", async () => {
+    ignoree(null);
+    expect((await passage()).envoyes).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("acquittée puis refusée (422) : rien ne part", async () => {
+    ignoree(CONTACT);
+    h.etat.photos[0]!["dernierCode"] = "422";
+    expect((await passage()).envoyes).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
