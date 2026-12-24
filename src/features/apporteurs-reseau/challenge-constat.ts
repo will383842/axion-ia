@@ -221,13 +221,15 @@ async function lireJournees(): Promise<{
     const actives = duDevis.filter(
       (m) => !STATUTS_SANS_EFFET.includes(m.statut) && m.avoirDeId === null,
     );
-    const premiere = [...actives]
-      .filter((m) => m.emiseAt)
-      .sort((a, b) => a.emiseAt!.getTime() - b.emiseAt!.getTime() || a.id.localeCompare(b.id))[0];
-    if (!premiere?.emiseAt) continue;
     // Le brut du prorata ne prend que les factures qui comptent (règle commune) : un solde non payé
     // annulé par avoir puis refait ne doit pas être facturé deux fois. Les avoirs restent entiers.
     const comptees = duDevis.filter((m) => compteDansLaCommande(m as never, avoirsLus as never));
+    // La date et le numéro de preuve viennent d'une facture qui compte : une facture annulée par
+    // avoir sans paiement, puis refaite, ne fixe plus la date du challenge.
+    const premiere = actives
+      .filter((m) => m.emiseAt && comptees.includes(m))
+      .sort((a, b) => a.emiseAt!.getTime() - b.emiseAt!.getTime() || a.id.localeCompare(b.id))[0];
+    if (!premiere?.emiseAt) continue;
     const { netCents, brutCents } = netDeLaCommande(
       comptees.map((m) => ({ ...m, emiseAt: m.emiseAt, devisId })) as never,
       [...duDevis, ...avoirsLus] as never,
