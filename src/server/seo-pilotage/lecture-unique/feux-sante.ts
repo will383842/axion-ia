@@ -47,6 +47,8 @@ export interface FeuSante {
   readonly constat: string;
   /** Dernier passage réussi d'une tâche du domaine (ISO), `null` si aucun relevé. */
   readonly derniereReussite: string | null;
+  /** Pied de carte propre au domaine, quand il n'a pas de tâche à dater. */
+  readonly pied?: string;
   /** Onglet où voir le détail. */
   readonly onglet: string;
 }
@@ -404,6 +406,12 @@ function construireFeuxDomaines(
       };
     }
 
+    const jourInventaire =
+      d.cle === "ecarts" && inventaire?.ecartsIndexables != null ? inventaire.majLe : null;
+    const pied = jourInventaire
+      ? { pied: `Inventaire du ${jourFr(jourInventaire)}/${jourInventaire.slice(0, 4)}` }
+      : {};
+
     const pire = lectures.reduce((a, b) => (GRAVITE[b.etat] > GRAVITE[a.etat] ? b : a));
     if (pire.etat === "ok") {
       return {
@@ -412,6 +420,7 @@ function construireFeuxDomaines(
         etat: "ok",
         constat: `${lectures.length} ${pluriel(lectures.length, "contrôle", "contrôles")} à jour.`,
         derniereReussite: derniere,
+        ...pied,
         onglet: d.onglet,
       };
     }
@@ -423,6 +432,7 @@ function construireFeuxDomaines(
       constat:
         autres > 0 ? `${pire.constat} (et ${autres} autre${autres > 1 ? "s" : ""}).` : pire.constat,
       derniereReussite: derniere,
+      ...pied,
       onglet: d.onglet,
     };
   });

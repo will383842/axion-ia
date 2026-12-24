@@ -7,6 +7,7 @@ import { libelleErreurImport } from "../_v2/libelles-erreurs";
 import { AlertesSeoEtats } from "../_v2/AlertesSeoEtats";
 import { PlansDuSite } from "../_v2/PlansDuSite";
 import { ControlesCi } from "../_v2/ControlesCi";
+import { construireFeuxSante } from "@/server/seo-pilotage/lecture-unique/feux-sante";
 
 describe("Heure par heure : la valeur et sa référence ne se collent pas", () => {
   it("« 7 j avant » passe à la ligne (sinon 3 puis 7 se lisent « 37 »)", () => {
@@ -144,5 +145,27 @@ describe("Contrôles automatiques : sans jargon", () => {
     );
     expect(html).toContain("version abcdef1");
     expect(html).not.toContain("commit");
+  });
+});
+
+describe("Feu « Écarts » : un inventaire lu n'est pas « pas encore de relevé réussi »", () => {
+  const vue = {
+    problemes: [],
+    nonVerifie: [],
+    taches: { etat: "indisponible" as const },
+  } as unknown as Parameters<typeof construireFeuxSante>[0];
+  const feu = (ecartsIndexables: number) =>
+    construireFeuxSante(vue, "2026-03-10T12:00:00Z", {
+      total: 3,
+      suivies: 3,
+      parFamille: [],
+      horsListeInspectees: null,
+      aClasser: 0,
+      controlees: 3,
+      ecartsIndexables,
+      majLe: "2026-03-10",
+    }).find((f) => f.cle === "ecarts");
+  it.each([0, 2])("%i écart(s) : le pied donne le jour de l'inventaire", (n) => {
+    expect(feu(n)?.pied).toBe("Inventaire du 10/03/2026");
   });
 });
