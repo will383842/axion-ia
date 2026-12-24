@@ -367,8 +367,8 @@ describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
     await lancer();
     expect(h.assertPlafonds).toHaveBeenCalledTimes(2);
     expect(h.appeler).toHaveBeenCalledTimes(2);
-    for (const appel of h.assertPlafonds.mock.calls) {
-      expect(appel[6]).toEqual({ plafondJobUsd: 3 });
+    for (const [lot, appel] of h.assertPlafonds.mock.calls.entries()) {
+      expect(appel[6]).toEqual({ plafondJobUsd: 3, lot });
     }
     const reserves = h.assertPlafonds.mock.invocationCallOrder;
     const appels = h.appeler.mock.invocationCallOrder;

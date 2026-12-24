@@ -21,6 +21,8 @@ interface Etat {
   options: unknown[];
   /** Lignes lues hors transaction (cumul d'un job). */
   registre: Array<{ costUsd: number; role: string | null }>;
+  /** Lectures « déjà payé » faites dans la transaction. */
+  lecturesRegistre: number;
 }
 const etat: Etat = {
   lignes: [],
@@ -36,6 +38,7 @@ const etat: Etat = {
   sqls: [],
   options: [],
   registre: [],
+  lecturesRegistre: 0,
 };
 
 vi.mock("@/lib/prisma", () => {
@@ -58,6 +61,16 @@ vi.mock("@/lib/prisma", () => {
       return [{ total: etat.totaux.shift() ?? 0 }];
     }),
     costLedger: {
+      aggregate: vi.fn(async ({ where }: { where: { role: string; costUsd: { gt: number } } }) => {
+        etat.lecturesRegistre += 1;
+        const lues = etat.registre.filter(
+          (l) => l.role === where.role && l.costUsd > where.costUsd.gt,
+        );
+        return {
+          _count: { _all: lues.length },
+          _sum: { costUsd: lues.reduce((t, l) => t + l.costUsd, 0) },
+        };
+      }),
       create: vi.fn(async ({ data }: { data: { costUsd: number } }) => {
         etat.ordre.push("insertion");
         const id = `L${etat.lignes.length + 1}`;
@@ -157,6 +170,8 @@ beforeEach(() => {
   etat.ordre = [];
   etat.sqls = [];
   etat.options = [];
+  etat.registre = [];
+  etat.lecturesRegistre = 0;
 });
 
 describe("minuit de Paris", () => {
@@ -259,7 +274,7 @@ describe("reserverCout", () => {
 });
 
 describe("vérification web élargie (AUD-L5b-2)", () => {
-  const option = { verificationWeb: { plafondJobUsd: 3 }, role: "verification-web" };
+  const option = { verificationWeb: { plafondJobUsd: 3, lot: 0 }, role: "verification-web" };
 
   it("un guide est refusé sans l'option et admis avec", async () => {
     etat.typeJob = "guide_pilier";
@@ -290,13 +305,73 @@ describe("vérification web élargie (AUD-L5b-2)", () => {
   it("jamais au-dessus de 3 $, et le plafond plus bas du job l'emporte", async () => {
     etat.coutJob = 3.5;
     await expect(
-      reserverCout({ ...base, verificationWeb: { plafondJobUsd: 10 } }),
+      reserverCout({ ...base, verificationWeb: { plafondJobUsd: 10, lot: 0 } }),
     ).rejects.toMatchObject({ code: "plafond_job" });
     etat.jobCap = 0.5;
     etat.coutJob = 1;
     await expect(reserverCout({ ...base, ...option })).rejects.toMatchObject({
       code: "plafond_job",
     });
+  });
+});
+
+describe("vérification web payée une seule fois (AUD-L5b-6)", () => {
+  const payee = { costUsd: 0.4, role: "verification-web" };
+  const avecLot = (lot: number) => ({
+    ...base,
+    role: "verification-web",
+    verificationWeb: { plafondJobUsd: 3, lot },
+  });
+  beforeEach(() => {
+    etat.typeJob = "guide_pilier";
+    etat.coutJob = 0.5;
+    etat.totaux = [0.1, 0.1];
+  });
+
+  it("lot 0 : refusé `verification_deja_payee` si une ligne payée existe, rien d'ajouté", async () => {
+    etat.registre = [payee];
+    await expect(reserverCout(avecLot(0))).rejects.toMatchObject({
+      code: "verification_deja_payee",
+    });
+    expect(etat.lignes).toHaveLength(0);
+    expect(etat.compteur).toBe(10);
+  });
+
+  it("lot 1 : admis après un lot payé, refusé après deux", async () => {
+    etat.registre = [payee];
+    await expect(reserverCout(avecLot(1))).resolves.toMatchObject({ id: "L1" });
+    etat.registre = [payee, payee];
+    await expect(reserverCout(avecLot(1))).rejects.toMatchObject({
+      code: "verification_deja_payee",
+    });
+  });
+
+  it("une réservation soldée à zéro ou d'un autre rôle ne bloque pas", async () => {
+    etat.registre = [
+      { costUsd: 0, role: "verification-web" },
+      { costUsd: 1, role: null },
+      { costUsd: 1, role: "court" },
+    ];
+    await expect(reserverCout(avecLot(0))).resolves.toBeDefined();
+  });
+
+  it("le refus porte la dépense déjà faite", async () => {
+    etat.registre = [payee, payee];
+    await expect(reserverCout(avecLot(0))).rejects.toMatchObject({
+      chiffres: { cumulUsd: 0.8, plafondUsd: 3 },
+    });
+  });
+
+  it("rang illisible : refus `config_invalide`", async () => {
+    await expect(reserverCout(avecLot(-1))).rejects.toMatchObject({ code: "config_invalide" });
+    expect(etat.lignes).toHaveLength(0);
+  });
+
+  it("sans `verificationWeb` : aucune lecture supplémentaire", async () => {
+    etat.typeJob = null;
+    etat.registre = [payee];
+    await reserverCout(base);
+    expect(etat.lecturesRegistre).toBe(0);
   });
 });
 

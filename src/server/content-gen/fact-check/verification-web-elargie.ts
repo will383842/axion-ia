@@ -160,14 +160,6 @@ export async function verifierSortie(
     if (total > 0) {
       const { verifierAffirmationsAvecClaude, MAX_AFFIRMATIONS } =
         await import("../clients/claude-search");
-      const reserver: NonNullable<DependancesFactCheck["reserver"]> =
-        deps.reserver ??
-        (async (req, role, maintenant, frais) => {
-          const { assertPlafondsClaude } = await import("../providers/blog-claude");
-          return assertPlafondsClaude(req, role, maintenant, frais, undefined, undefined, {
-            plafondJobUsd: PLAFOND_CONTENU_USD,
-          });
-        });
       for (let lot = 0; lot < MAX_LOTS && lot * MAX_AFFIRMATIONS < total; lot++) {
         if (deps.tempsRestantMs && deps.tempsRestantMs() < TEMPS_MINIMAL_PAR_LOT_MS) {
           raison = "délai insuffisant";
@@ -179,6 +171,16 @@ export async function verifierSortie(
           raison = "job annulé";
           break;
         }
+        // AUD-L5b-6 — le rang du lot part avec la réservation : un lot déjà payé n'est pas repayé.
+        const reserver: NonNullable<DependancesFactCheck["reserver"]> =
+          deps.reserver ??
+          (async (req, role, maintenant, frais) => {
+            const { assertPlafondsClaude } = await import("../providers/blog-claude");
+            return assertPlafondsClaude(req, role, maintenant, frais, undefined, undefined, {
+              plafondJobUsd: PLAFOND_CONTENU_USD,
+              lot,
+            });
+          });
         let solde: number | undefined;
         // Montant réservé au registre : reste compté si le lot échoue avant d'être soldé.
         let reserve = 0;
