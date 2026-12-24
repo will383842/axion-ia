@@ -13,6 +13,7 @@ import {
   planifierFacturationDevis,
   ACTIVITES_EXONERABLES,
   htPourTtcAvoir,
+  dateDeSolde,
 } from "./facture-libre-pur";
 import { computeTotauxFacture } from "@/server/qualiopi/legal/tva";
 import type { LigneFacture } from "@/server/qualiopi/documents/templates/facture";
@@ -312,5 +313,31 @@ describe("htPourTtcAvoir (garantie Journée IA : le remboursement saisi est un T
       );
       expect(t.totalTtcCents).toBe(-ttc);
     }
+  });
+});
+
+describe("dateDeSolde", () => {
+  const p = (amountCents: number, j: string | null) => ({
+    amountCents,
+    paidAt: j === null ? null : new Date(`2026-10-${j}T10:00:00Z`),
+  });
+  const le = (j: string) => new Date(`2026-10-${j}T10:00:00Z`);
+
+  it("trie par date : l'ordre de saisie ne compte pas", () => {
+    expect(dateDeSolde([p(400, "20"), p(600, "05")], 1000)).toEqual(le("20"));
+  });
+  it("première date où le cumul atteint le dû, pas la dernière", () => {
+    expect(dateDeSolde([p(500, "25"), p(1000, "10")], 1000)).toEqual(le("10"));
+  });
+  it("1 centime manquant → null ; comblé → la date du complément", () => {
+    expect(dateDeSolde([p(999, "05")], 1000)).toBeNull();
+    expect(dateDeSolde([p(999, "05"), p(1, "12")], 1000)).toEqual(le("12"));
+  });
+  it("dû = 0 : la première date connue ; sans paiement, null", () => {
+    expect(dateDeSolde([p(100, "12"), p(100, "05")], 0)).toEqual(le("05"));
+    expect(dateDeSolde([], 0)).toBeNull();
+  });
+  it("un paiement sans date ne compte pas", () => {
+    expect(dateDeSolde([p(900, null), p(100, "05")], 1000)).toBeNull();
   });
 });
