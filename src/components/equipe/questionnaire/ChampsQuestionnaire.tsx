@@ -18,8 +18,8 @@ const L = QUESTIONS_COMMUNES_V1.libelles;
 
 function Case({ name, texte, required }: { name: string; texte: string; required?: boolean }) {
   return (
-    <label className="text-fg flex items-start gap-3 text-sm leading-relaxed">
-      <input type="checkbox" name={name} required={required} className="mt-1 size-4 shrink-0" />
+    <label className="eql-choix">
+      <input type="checkbox" name={name} required={required} />
       <span>{texte}</span>
     </label>
   );
@@ -109,17 +109,11 @@ export function ChampsQuestionnaire({
         <label className={LIBELLE} htmlFor="q-photo">
           Votre photo (facultative, JPEG, PNG ou WebP, 5 Mo au plus)
         </label>
-        <input
-          id="q-photo"
-          name="photo"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="text-fg text-sm"
-        />
+        <input id="q-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
       </div>
 
-      <fieldset className="border-border flex flex-col gap-4 rounded-lg border p-4">
-        <legend className="text-fg px-1 text-sm font-medium">Vos accords, un par un</legend>
+      <fieldset>
+        <legend>Vos accords, un par un</legend>
         <Case name="consent_publication" texte={c.publication.texte} required />
         <Case name="consent_photo" texte={c.photo.texte} />
         <Case name="consent_linkedin" texte={c.linkedin.texte} />

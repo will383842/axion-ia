@@ -1,0 +1,407 @@
+/*
+ * Équipe 2027 : pages à lien personnel (questionnaire, retrait) et « Écrire à » (contact). Feuille propre à ces trois
+ * pages, servie en fichier statique, liée seulement par elles. Toutes les règles sont sous `.p27 .eql`.
+ * Aucun hex, aucun rgba : jetons de globals.css. Colonne de lecture de 640 px, cibles >= 44 px, rien sous 14 px,
+ * aucun JavaScript. L'état ne tient jamais à la couleur seule : chaque message porte une icône.
+ * Les utilitaires Tailwind des composants partagés sont dans une couche : ces règles (hors couche) l'emportent.
+ */
+.p27 .eql {
+  --eql-ico-alerte: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8v5M12 16.5v.01'/%3E%3C/svg%3E");
+  --eql-ico-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --eql-ico-attente: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+  --eql-ico-lien: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 15l6-6M10.5 6.5l1-1a4.2 4.2 0 016 6l-1 1M13.5 17.5l-1 1a4.2 4.2 0 01-6-6l1-1'/%3E%3C/svg%3E");
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(640px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--s-3) var(--gutter) var(--s-6);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.p27 .eql *,
+.p27 .eql *::before,
+.p27 .eql *::after {
+  box-sizing: border-box;
+}
+.p27 .eql :focus-visible {
+  outline: 3px solid var(--color-mocha);
+  outline-offset: 2px;
+}
+
+/* Titre : Manrope 800, accent en Fraunces italique. */
+.p27 .eql h1 {
+  margin: 0 0 var(--s-2);
+  font: 800 clamp(1.75rem, 5.4vw, 2.5rem) / 1.1 var(--font-sans);
+  letter-spacing: -0.02em;
+  color: var(--color-fg);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.p27 .eql h1 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  color: var(--color-terracotta-deep);
+}
+.p27 .eql-intro {
+  margin: 0 0 var(--s-3);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--color-fg-soft);
+}
+
+/* Carte */
+.p27 .eql-carte {
+  padding: var(--s-3) 18px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 12px;
+  background: var(--color-paper);
+}
+.p27 .eql form.eql-carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.p27 .eql form.eql-carte > * {
+  margin: 0;
+}
+
+/* Champs */
+.p27 .eql label,
+.p27 .eql legend {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-fg);
+}
+.p27 .eql input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [name="website"]),
+.p27 .eql textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 2px solid var(--color-chart-6);
+  border-radius: 8px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font: 500 1rem / 1.5 var(--font-sans);
+  box-shadow: none;
+}
+/* Le champ piège (leurre anti-robots) reste hors écran : ces règles ne le rendent jamais visible. */
+.p27 .eql textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.p27 .eql input[aria-invalid="true"],
+.p27 .eql textarea[aria-invalid="true"] {
+  border-color: var(--color-pep-framboise);
+}
+.p27 .eql input[type="file"] {
+  width: 100%;
+  min-height: 44px;
+  font: 500 1rem var(--font-sans);
+  color: var(--color-fg);
+}
+.p27 .eql input[type="file"]::file-selector-button {
+  min-height: 44px;
+  margin-right: 12px;
+  padding: 0 16px;
+  border: 2px solid var(--color-chart-6);
+  border-radius: 8px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font: 700 1rem var(--font-sans);
+  cursor: pointer;
+}
+.p27 .eql input[type="checkbox"],
+.p27 .eql input[type="radio"] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--color-terracotta);
+}
+.p27 .eql fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-2);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 12px;
+}
+.p27 .eql legend {
+  padding-inline: 4px;
+}
+.p27 .eql .eql-choix {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.p27 .eql .eql-choix > span {
+  min-width: 0;
+}
+.p27 .eql .eql-aide,
+.p27 .eql .eql-consent {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-fg-soft);
+}
+.p27 .eql .eql-consent {
+  font-weight: 500;
+}
+.p27 .eql .eql-consent a {
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+}
+
+/* Action : 56 px, pleine largeur au téléphone. */
+.p27 .eql .eql-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  align-self: stretch;
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  padding: 12px 24px;
+  border: 2px solid var(--color-terracotta);
+  border-radius: 12px;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font: 800 1.0625rem / 1.3 var(--font-sans);
+  white-space: normal;
+  box-shadow: none;
+  cursor: pointer;
+}
+.p27 .eql .eql-btn:hover {
+  border-color: var(--color-terracotta-deep);
+  background: var(--color-terracotta-deep);
+}
+.p27 .eql .eql-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+@media (min-width: 768px) {
+  .p27 .eql form .eql-btn {
+    align-self: flex-start;
+    width: auto;
+    min-width: 280px;
+  }
+}
+
+/* Messages : fond, texte et icône. */
+.p27 .eql .eql-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.p27 .eql .eql-msg p {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.p27 .eql .eql-msg::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background: currentcolor;
+  -webkit-mask: var(--eql-ico) center / contain no-repeat;
+  mask: var(--eql-ico) center / contain no-repeat;
+}
+.p27 .eql .eql-err {
+  --eql-ico: var(--eql-ico-alerte);
+  background: var(--color-pep-framboise-soft);
+  color: var(--color-pep-framboise);
+}
+.p27 .eql .eql-att {
+  --eql-ico: var(--eql-ico-attente);
+  background: var(--color-pep-or-soft);
+  color: var(--color-ochre-deep);
+}
+
+/* Écrans de fin et lien non valable : carte centrée, pastille de 60 px. */
+.p27 .eql .eql-fin,
+.p27 .eql .eql-ecrire div[role="status"] {
+  position: relative;
+  max-width: 520px;
+  margin: var(--s-2) auto 0;
+  padding: var(--s-4) 20px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 12px;
+  background: var(--color-paper);
+  box-shadow: none;
+  text-align: center;
+}
+.p27 .eql .eql-fin::before {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto var(--s-2);
+  border-radius: 50%;
+  background: var(--eql-pastille);
+}
+.p27 .eql .eql-fin::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--s-4) + 15px);
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 30px;
+  background: var(--eql-teinte);
+  -webkit-mask: var(--eql-ico) center / contain no-repeat;
+  mask: var(--eql-ico) center / contain no-repeat;
+}
+.p27 .eql .eql-succes {
+  --eql-ico: var(--eql-ico-ok);
+  --eql-pastille: var(--color-pep-vert-soft);
+  --eql-teinte: var(--color-pep-vert);
+}
+.p27 .eql .eql-mort {
+  --eql-ico: var(--eql-ico-lien);
+  --eql-pastille: var(--color-pep-or-soft);
+  --eql-teinte: var(--color-ochre-deep);
+}
+.p27 .eql .eql-fin h1,
+.p27 .eql .eql-fin .eql-fin-t {
+  margin: 0;
+  font: 800 1.5rem / 1.25 var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+  text-wrap: balance;
+}
+.p27 .eql .eql-fin p:not(.eql-fin-t) {
+  margin: 10px auto 0;
+  max-width: 40ch;
+  color: var(--color-fg-soft);
+}
+
+/* ---- « Écrire à » ---- */
+.p27 .eql-fil {
+  padding: var(--s-1) var(--gutter);
+  border-bottom: 1px solid var(--color-sand-deep);
+}
+.p27 .eql-fil nav {
+  max-width: 640px;
+  margin-inline: auto;
+  font-size: 0.875rem;
+}
+.p27 .eql-fil ol {
+  margin: 0;
+  padding: 14px 0;
+}
+.p27 .eql .eql-schema {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2);
+  list-style: none;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+.p27 .eql .eql-retour {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-terracotta-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.p27 .eql .eql-ecrire {
+  margin-top: var(--s-2);
+}
+.p27 .eql .eql-ecrire form > p:last-child {
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--color-fg-soft);
+}
+.p27 .eql .eql-ecrire form > p:last-child a {
+  min-height: 44px;
+}
+.p27 .eql .eql-ecrire div[role="status"] > span:first-child {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto var(--s-2);
+  border-radius: 50%;
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
+}
+.p27 .eql .eql-ecrire div[role="status"] > p:first-of-type {
+  font: 800 1.5rem / 1.25 var(--font-sans);
+}
+.p27 .eql .eql-suite {
+  margin-top: var(--s-4);
+}
+.p27 .eql .eql-suite h2 {
+  margin: 0 0 var(--s-2);
+  font: 800 1.25rem / 1.25 var(--font-sans);
+  color: var(--color-fg);
+}
+.p27 .eql .eql-frise {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: eql;
+}
+.p27 .eql .eql-frise li {
+  position: relative;
+  min-height: 36px;
+  padding: 4px 0 var(--s-2) 48px;
+  counter-increment: eql;
+}
+.p27 .eql .eql-frise li::before {
+  content: counter(eql);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.p27 .eql .eql-frise li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 32px;
+  bottom: 0;
+  left: 15px;
+  width: 2px;
+  background: var(--color-sand-deep);
+}
+.p27 .eql .eql-statut {
+  margin: var(--s-4) 0 0;
+  font-size: 0.875rem;
+  color: var(--color-fg-muted);
+  text-align: center;
+}
