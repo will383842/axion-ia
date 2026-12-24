@@ -359,11 +359,11 @@ function Essai({
       <div className="space-y-2 text-sm">
         <h4 className="text-sm font-semibold">Témoins ({temoins.length})</h4>
         <p>
-          {c.definitifLe
-            ? `Ne pas y toucher avant le ${jour(c.definitifLe)}.`
-            : c.enCours
-              ? "Ne pas y toucher avant la fin de la mesure (35 jours après le dernier geste)."
-              : "Essai terminé : ils peuvent être modifiés."}
+          {vu.resultat.definitif || vu.resultat.verdict === "sans_geste"
+            ? "Essai terminé : ils peuvent être modifiés."
+            : c.definitifLe
+              ? `Ne pas y toucher avant le ${jour(c.definitifLe)}.`
+              : "Ne pas y toucher avant la fin de la mesure (35 jours après le dernier geste)."}
         </p>
         <ul className="list-disc pl-5">
           {temoins.map((a) => (

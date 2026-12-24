@@ -135,5 +135,11 @@ describe("ArticlesExplores", () => {
     expect(h).toContain("Trop peu d&#x27;articles");
     expect(h).toContain("1 écarté(s)");
     expect(h).toContain("grands effets");
+    expect(h).toContain("Ne pas y toucher avant le");
+    // Mesure finie : plus de consigne avec une date passée.
+    const fini = rendre({ essai: vu(l, jours(40)) });
+    expect(fini).toContain("Résultat définitif");
+    expect(fini).not.toContain("Ne pas y toucher");
+    expect(fini).toContain("ils peuvent être modifiés");
   });
 });
