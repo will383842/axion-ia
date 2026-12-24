@@ -24,6 +24,10 @@ vi.mock("@sentry/nextjs", () => ({
   captureMessage: (...a: unknown[]) => h.sentryMsg(...a),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// B3-S1 : la garde d'accès aux échanges lit la session (rôle habilité ici).
+vi.mock("@/auth", () => ({
+  auth: async () => ({ user: { id: "u-1", role: "super_admin" } }),
+}));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: async () => ({ userId: "adm-1", role: "super_admin" }),
   logQualiopiActivity: vi.fn(),

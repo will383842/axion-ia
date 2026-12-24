@@ -122,7 +122,10 @@ import {
   casFactureAutoASignaler,
   DELAI_SESSION_NON_FACTUREE_JOURS,
 } from "@/server/qualiopi/financements/facture-auto-regles";
-import { factureVivante } from "@/server/qualiopi/financements/facture-vivante";
+import {
+  resteReclamableCents,
+  factureVivante,
+} from "@/server/qualiopi/financements/facture-vivante";
 import type { AlerteNiveau } from "../../../../prisma/generated/client";
 import { regleAdaptationReponseNonConsignee } from "./regle-adaptation-reponse";
 import { regleEcheancesReclamations } from "./regle-echeances-reclamations";
@@ -2285,7 +2288,16 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
       // Un avoir n'est pas une créance : il crédite le client.
       avoirDeId: null,
     },
-    select: { id: true, numero: true, echeanceAt: true, statut: true },
+    // Avoirs et encaissements lus avec les factures : aucune requête par facture.
+    select: {
+      id: true,
+      numero: true,
+      echeanceAt: true,
+      statut: true,
+      ...SELECT_MONTANTS,
+      payments: { where: { status: "succeeded" }, select: { amountCents: true } },
+      avoirs: SELECT_AVOIRS_ACTIFS,
+    },
   });
 
   for (const f of factures) {
@@ -2293,11 +2305,18 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
     // Garde applicative doublant le `where` : le filtre SQL est l'autorité, mais
     // la règle ne doit jamais dépendre de lui seul pour rester juste.
     if (f.echeanceAt > j60) continue;
+    // Une facture éteinte par avoir ou soldée n'alerte pas.
+    const resteCents = resteReclamableCents(f);
+    if (resteCents <= 0) continue;
+    const reste = (resteCents / 100).toLocaleString("fr-FR", {
+      style: "currency",
+      currency: "EUR",
+    });
     alertes.push({
       code: "facture_impayee_j60",
       niveau: "critique",
       titre: "Facture impayée depuis +60 jours",
-      message: `${f.statut === "partiellement_payee" ? `Le solde de la facture ${f.numero} est impayé` : `La facture ${f.numero} est impayée`} depuis plus de 60 jours (échéance : ${f.echeanceAt.toLocaleDateString("fr-FR")}). Aucun palier de relance automatique n'existe au-delà de 30 jours : cette créance demande une décision (mise en demeure, échéancier, provision).`,
+      message: `${f.statut === "partiellement_payee" ? `Le solde de la facture ${f.numero} est impayé` : `La facture ${f.numero} est impayée`} depuis plus de 60 jours (échéance : ${f.echeanceAt.toLocaleDateString("fr-FR")}, reste à payer : ${reste} TTC). Aucun palier de relance automatique n'existe au-delà de 30 jours : cette créance demande une décision (mise en demeure, échéancier, provision).`,
       cibleType: "FactureFormation",
       cibleId: f.id,
     });
@@ -2305,6 +2324,17 @@ async function regleFacturesImpayees(now: Date): Promise<AlerteCandidate[]> {
 
   return alertes;
 }
+
+/** Montants lus avec une facture pour savoir ce qu'il reste à réclamer. */
+const SELECT_MONTANTS = {
+  montantHtCents: true,
+  montantTvaCents: true,
+  montantTtcCents: true,
+} as const;
+const SELECT_AVOIRS_ACTIFS = {
+  where: { statut: { not: "annulee" } },
+  select: SELECT_MONTANTS,
+} as const;
 
 /**
  * R15 bis — Facture émise SANS date d'échéance (filet de sécurité).
@@ -2336,7 +2366,15 @@ async function regleFactureSansEcheance(): Promise<AlerteCandidate[]> {
       // rien. L'y attendre produirait une alerte permanente et insoluble.
       avoirDeId: null,
     },
-    select: { id: true, numero: true, emiseAt: true, echeanceAt: true },
+    select: {
+      id: true,
+      numero: true,
+      emiseAt: true,
+      echeanceAt: true,
+      ...SELECT_MONTANTS,
+      payments: { where: { status: "succeeded" }, select: { amountCents: true } },
+      avoirs: SELECT_AVOIRS_ACTIFS,
+    },
   });
 
   return (
@@ -2344,6 +2382,8 @@ async function regleFactureSansEcheance(): Promise<AlerteCandidate[]> {
       // Garde applicative doublant le `where` : le filtre SQL est l'autorité, mais
       // une règle qui n'en dépend QUE de lui n'est vérifiable par aucun test.
       .filter((f) => f.echeanceAt === null)
+      // Éteinte par avoir ou soldée : plus rien à réclamer, donc rien à dater.
+      .filter((f) => resteReclamableCents(f) > 0)
       .map((f) => ({
         code: "facture_sans_echeance",
         niveau: "important" as AlerteNiveau,
@@ -2394,7 +2434,12 @@ async function regleRelanceSansEffet(now: Date): Promise<AlerteCandidate[]> {
         select: {
           id: true,
           numero: true,
-          payments: { where: { status: "succeeded" }, select: { paidAt: true } },
+          ...SELECT_MONTANTS,
+          payments: {
+            where: { status: "succeeded" },
+            select: { paidAt: true, amountCents: true },
+          },
+          avoirs: SELECT_AVOIRS_ACTIFS,
         },
       },
     },
@@ -2410,6 +2455,8 @@ async function regleRelanceSansEffet(now: Date): Promise<AlerteCandidate[]> {
     // Une seule alerte par facture — `orderBy traiteeAt desc` garantit qu'on
     // retient la relance la PLUS RÉCENTE, celle dont l'absence d'effet compte.
     if (vues.has(f.id)) continue;
+    // Éteinte par avoir ou soldée : la relance n'a plus rien à obtenir.
+    if (resteReclamableCents(f) <= 0) continue;
 
     const encaissementDepuis = f.payments.some(
       (p) => p.paidAt !== null && p.paidAt >= (r.traiteeAt as Date),

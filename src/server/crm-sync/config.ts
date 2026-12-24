@@ -183,6 +183,9 @@ export function isCrmSyncReseauAbstentionEnabled(): boolean {
 /** Type d'événement de l'historique d'attribution (file d'envoi `site-sync`). */
 export const EVENEMENT_HISTORIQUE = "reseau_attribution_historique";
 
+/** `lastError` d'une ligne d'historique retenue pour dossier illisible : hors de l'attente. */
+export const MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE = "dossier illisible";
+
 /**
  * Onzième verrou : l'HISTORIQUE d'attribution (`reseau-historique.ts`). FERMÉ par défaut. Soumis à
  * la même chaîne de drapeaux que les déclarations.
