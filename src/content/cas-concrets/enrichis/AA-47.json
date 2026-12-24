@@ -60,7 +60,7 @@
     },
     {
       "question": "La fiche peut-elle être remplie depuis un chantier ?",
-      "reponse": "Oui, la fiche peut être remplie depuis un chantier sur un téléphone, avec l'article, la quantité, le montant estimé et le motif. Une photo de la référence aide à éviter les confusions. Sans réseau, la demande se note et se dépose au retour, avant tout achat."
+      "reponse": "Oui, la fiche de demande d'achat peut être remplie depuis un chantier sur un téléphone, avec l'article, la quantité, le montant estimé et le motif. Une photo de la référence aide à éviter les confusions. Sans réseau, la demande se note et se dépose au retour, avant tout achat."
     },
     {
       "question": "Peut-on voir ce qui reste du budget d'un service ?",

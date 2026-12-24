@@ -19,6 +19,7 @@
  *     gabarit, l'auteur et l'acte).
  */
 
+import { GRENOBLE_SANS_FRANCE } from "@/lib/grenoble-siege";
 import {
   GABARITS_TEXTE_MODIFIABLE,
   VARIABLES_DU_GABARIT,
@@ -76,7 +77,7 @@ const SOURCES_PUBLIQUES =
 const NOM_DE_MARQUE = /(?<![\w@./-])Axion-IA\.com(?![\w/@:?#-]|\.[a-z])/g;
 const MONTANT = /€|\b\d[\d\s.,]*\s?(?:euros?|eur)\b/i;
 const INTERDITS: ReadonlyArray<[RegExp, string]> = [
-  [/grenoble/i, "Grenoble"],
+  [GRENOBLE_SANS_FRANCE, "Grenoble sans « partout en France »"],
   [/OÜ/, "OÜ"],
   [/estonie/i, "Estonie"],
   [

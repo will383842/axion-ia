@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "L'équipe commerciale va-t-elle vraiment remplir le suivi ?",
-      "reponse": "Rien ne le dit d'avance, mais un suivi court se remplit plus facilement : étape, montant, prochaine action et date. Son utilité apparaît quand le dirigeant s'en sert au point de la semaine. Un champ que personne ne lit finit vide : retirez-le plutôt que d'insister."
+      "reponse": "Rien ne dit d'avance que l'équipe commerciale remplira le suivi, mais un suivi court se remplit plus facilement : étape, montant, prochaine action et date. Son utilité apparaît quand le dirigeant s'en sert au point de la semaine. Un champ que personne ne lit finit vide : retirez-le plutôt que d'insister."
     },
     {
       "question": "Le total du lundi prévoit-il le chiffre d'affaires du mois ?",

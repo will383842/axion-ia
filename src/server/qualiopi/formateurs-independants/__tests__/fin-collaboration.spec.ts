@@ -1,4 +1,7 @@
 // Lot L14 — fin de collaboration : préavis, motifs, avertissement, textes F47/F49.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,10 +10,10 @@ import {
   dateEffetParDefaut,
   preavisJours,
   refusFin,
-  texteFinCollaboration,
   valeursAvertissement,
   type DemandeFin,
 } from "../fin-collaboration";
+import { texteFinCollaboration } from "../fin-collaboration-texte";
 import {
   CROCHET_NON_REMPLI,
   TEXTES_FORMATEUR,
@@ -152,13 +155,16 @@ describe("textes F47 et F49", () => {
   });
 
   it("chaque phrase du F47 vient du texte soumis à Will", () => {
-    const source =
-      TEXTES_FORMATEUR["formateur-fin-collaboration"].variantes[0].paragraphes.join("\n");
-    expect(source).toContain(
+    const [avec, sans] = TEXTES_FORMATEUR["formateur-fin-collaboration"].variantes.map((v) =>
+      v.paragraphes.join("\n"),
+    );
+    expect(avec).toContain(
       "Les missions déjà acceptées sont menées à terme et payées selon votre contrat.",
     );
-    expect(source).toContain("les missions qui n'ont pas commencé sont retirées.");
-    expect(source).toContain("Vos relevés et vos factures vous parviendront par e-mail.");
+    expect(sans).toContain("les missions qui n'ont pas commencé sont retirées.");
+    for (const source of [avec, sans]) {
+      expect(source).toContain("Vos relevés et vos factures vous parviendront par e-mail.");
+    }
   });
 
   it("aucun mot interdit dans ce qui part au formateur", () => {
@@ -173,5 +179,15 @@ describe("textes F47 et F49", () => {
     const v = valeursAvertissement("  Absence non prévenue le 2 octobre.  ", DECISION);
     expect(v["fait précis, écrit par Will"]).toBe("Absence non prévenue le 2 octobre.");
     expect(v.date).toBe("21 octobre 2026");
+  });
+});
+
+describe("les règles restent légères pour l'écran de la console", () => {
+  it("fin-collaboration.ts n'importe rien (lu par un composant « use client »)", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/server/qualiopi/formateurs-independants/fin-collaboration.ts"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/^import /m);
   });
 });

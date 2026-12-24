@@ -58,7 +58,7 @@
     },
     {
       "question": "Que faire d'une annonce sans montant indiqué ?",
-      "reponse": "Une annonce sans montant indiqué est gardée dans le message avec la mention à vérifier, au lieu d'être écartée. Vous ouvrez le dossier de l'acheteur pour juger l'importance du travail : surfaces, durée, lots. Vous pouvez aussi choisir de la laisser, en notant pourquoi."
+      "reponse": "Une annonce sans montant indiqué est gardée dans le message de veille des appels d'offres avec la mention à vérifier, au lieu d'être écartée. Vous ouvrez le dossier de l'acheteur pour juger l'importance du travail : surfaces, durée, lots. Vous pouvez aussi choisir de la laisser, en notant pourquoi."
     },
     {
       "question": "Comment décrire vos métiers pour obtenir un tri utile ?",

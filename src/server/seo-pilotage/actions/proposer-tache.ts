@@ -17,9 +17,12 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
-import { BlogClaudeRefusError } from "../../content-gen/providers/blog-claude-ledger";
-import { interrupteurBlogClaude } from "../../content-gen/providers/blog-claude";
-import { creerJobPorteur, type JobPorteur } from "../../content-gen/providers/job-porteur";
+import { BlogClaudeRefusError } from "../adaptateur/axion-server-content-gen-providers-blog-claude-ledger";
+import { interrupteurBlogClaude } from "../adaptateur/axion-server-content-gen-providers-blog-claude";
+import {
+  creerJobPorteur,
+  type JobPorteur,
+} from "../adaptateur/axion-server-content-gen-providers-job-porteur";
 import { normaliserChemin } from "../donnees";
 import { CLE_CONFIG_PILOTAGE, modeDepuisValeur, pilotageSeoActif } from "../interrupteur";
 import { lireDisjoncteur } from "../equipe/disjoncteur";

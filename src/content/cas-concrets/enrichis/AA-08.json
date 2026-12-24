@@ -57,15 +57,15 @@
     },
     {
       "question": "Qui répond quand une pièce manque ?",
-      "reponse": "La personne désignée pour ce type de dépense reçoit la question avec la date, le montant et le bénéficiaire. Elle joint le justificatif ou explique pourquoi il n'existe pas. Sa réponse reste attachée au point, et vous voyez les questions encore sans retour."
+      "reponse": "Quand une pièce manque, la personne désignée pour ce type de dépense reçoit la question avec la date, le montant et le bénéficiaire. Elle joint le justificatif ou explique pourquoi il n'existe pas. Sa réponse reste attachée au point, et vous voyez les questions encore sans retour."
     },
     {
-      "question": "Qu'est-ce qu'un montant inhabituel pour ce contrôle ?",
+      "question": "Qu'est-ce qu'un montant inhabituel pour le contrôle mensuel ?",
       "reponse": "Un montant inhabituel est une somme qui s'écarte nettement de ce que vous payez d'ordinaire au même fournisseur. Vous réglez avec nous le seuil d'alerte qui convient à votre activité. Le signalement ne veut pas dire erreur : un gros entretien peut être parfaitement normal."
     },
     {
-      "question": "Mon cabinet comptable acceptera-t-il ce dossier de bilan ?",
-      "reponse": "Cela dépend de votre cabinet : convenez avec lui, avant de commencer, de la forme des pièces, des réponses et des points ouverts. Ses demandes des années passées fournissent une bonne liste de départ. Envoyez-lui un premier mois à l'essai, puis ajustez le classement selon ses remarques."
+      "question": "Mon cabinet comptable acceptera-t-il le dossier de bilan ?",
+      "reponse": "L'acceptation du dossier de bilan dépend de votre cabinet : convenez avec lui, avant de commencer, de la forme des pièces, des réponses et des points ouverts. Ses demandes des années passées fournissent une bonne liste de départ. Envoyez-lui un premier mois à l'essai, puis ajustez le classement selon ses remarques."
     },
     {
       "question": "Que faire d'un point qui reste sans réponse ?",

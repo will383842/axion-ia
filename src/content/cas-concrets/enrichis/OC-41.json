@@ -47,7 +47,7 @@
   "limites": [
     "Ce qui n'est noté nulle part, comme une préférence d'un client, ne figurera pas dans le dossier.",
     "Des fichiers anciens ou présents deux fois peuvent faire remonter une étape déjà faite : triez avant de relire.",
-    "Le dossier indique la prochaine action, mais ne remplace pas un échange direct sur les cas délicats."
+    "Le dossier de passation indique la prochaine action, mais ne remplace pas un échange direct sur les cas délicats."
   ],
   "questions_longues": [
     {
@@ -67,8 +67,8 @@
       "reponse": "La passation reste comme un historique que la personne consulte à son retour : ce qui a été fait, ce qui attend et les nouvelles demandes reçues. Prévoyez un court point avec le remplaçant. Les dossiers reviennent ensuite à leur titulaire, sans repartir de zéro."
     },
     {
-      "question": "Faut-il un nouvel outil pour préparer le dossier ?",
-      "reponse": "Un nouvel outil n'est pas nécessaire si vos dossiers partagés sont déjà lisibles et à jour. La préparation s'appuie sur eux, quand une liaison est possible, sinon sur un export. Ce point se vérifie au départ, avec les outils que vous utilisez déjà."
+      "question": "Faut-il un nouvel outil pour préparer la passation ?",
+      "reponse": "Un nouvel outil n'est pas nécessaire si vos dossiers partagés sont déjà lisibles et à jour. La préparation s'appuie sur eux, quand une liaison est possible, sinon sur un export. Ce point se vérifie à la mise en place, avec les outils que vous utilisez déjà."
     }
   ],
   "chiffre_public": null,

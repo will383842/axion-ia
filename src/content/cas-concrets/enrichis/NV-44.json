@@ -68,7 +68,7 @@
     },
     {
       "question": "Faut-il que les boutiques installent un nouvel outil ?",
-      "reponse": "Les boutiques n'ont aucun outil à installer pour ce suivi : elles répondent au message mensuel qu'elles reçoivent. La réponse peut être une courte liste, par référence ou par type de pièce. Convenez avec elles de la forme, pour que la lecture reste simple."
+      "reponse": "Les boutiques n'ont aucun outil à installer pour le suivi du dépôt-vente : elles répondent au message mensuel qu'elles reçoivent. La réponse peut être une courte liste, par référence ou par type de pièce. Convenez avec elles de la forme, pour que la lecture reste simple."
     }
   ],
   "chiffre_public": null,

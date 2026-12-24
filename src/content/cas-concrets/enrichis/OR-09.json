@@ -61,7 +61,7 @@
     },
     {
       "question": "Peut-on reprendre les photos et les e-mails reçus ?",
-      "reponse": "Oui, les photos et les e-mails reçus peuvent servir de point de départ. L'IA en tire les chiffres lisibles et garde le lien avec le document d'origine. Les passages illisibles sont signalés, puis confirmés auprès de la section avant d'entrer dans le total."
+      "reponse": "Oui, les photos et les e-mails reçus peuvent servir de point de départ au tableau des sections. L'IA en tire les chiffres lisibles et garde le lien avec le document d'origine. Les passages illisibles sont signalés, puis confirmés auprès de la section avant d'entrer dans le total."
     },
     {
       "question": "Les chiffres consolidés peuvent-ils servir aux demandes de subvention ?",

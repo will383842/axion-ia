@@ -14,8 +14,8 @@
  * Fichiers des PR : API publique de GitHub (dépôt public). Journaux : des nombres seulement.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { lireDeploiementsEntre } from "../../deploiement/journal";
 import { exigerColonnesRegistre } from "../actions/registre";
+import { lireDeploiementsEntre } from "../adaptateur/axion-server-deploiement-journal";
 import { tirerGroupe, verdict, type Fenetre, type Releve } from "../actions/mesure";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { lireSommesGoogleParChemin } from "../lecture-unique/clics-google";

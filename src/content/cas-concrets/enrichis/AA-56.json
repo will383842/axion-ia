@@ -63,11 +63,11 @@
     },
     {
       "question": "Peut-on reprendre la liste l'année suivante ?",
-      "reponse": "Oui, la liste de cette année peut servir de point de départ l'année suivante. Vous changez les dates et les noms, puis vous retirez ce qui n'a plus lieu d'être. Notez après la réunion ce qui a manqué, pour l'ajouter aux tâches."
+      "reponse": "Oui, la liste des tâches de l'assemblée de cette année peut servir de point de départ l'année suivante. Vous changez les dates et les noms, puis vous retirez ce qui n'a plus lieu d'être. Notez après la réunion ce qui a manqué, pour l'ajouter aux tâches."
     },
     {
-      "question": "Faut-il que tous les bénévoles utilisent l'outil ?",
-      "reponse": "Il n'est pas nécessaire que tous les bénévoles utilisent l'outil. Une seule personne peut saisir les avancées à partir des messages reçus. Les autres reçoivent un rappel simple pour leur tâche, dans le moyen de communication que votre bureau utilise déjà."
+      "question": "Faut-il que tous les bénévoles utilisent l'outil de suivi de l'assemblée ?",
+      "reponse": "Il n'est pas nécessaire que tous les bénévoles utilisent l'outil de suivi de l'assemblée. Une seule personne peut saisir les avancées à partir des messages reçus. Les autres reçoivent un rappel simple pour leur tâche, dans le moyen de communication que votre bureau utilise déjà."
     }
   ],
   "chiffre_public": null,

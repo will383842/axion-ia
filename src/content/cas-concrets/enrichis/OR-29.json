@@ -67,8 +67,8 @@
       "reponse": "Non, une baisse signalée n'entraîne aucune conséquence automatique pour le coopérateur. Elle affiche une ligne à examiner et rien d'autre. Le technicien décide d'appeler ou non, selon ce qu'il sait de la saison, de la ferme et des derniers échanges avec cette personne."
     },
     {
-      "question": "Peut-on utiliser cette fiche pour plusieurs cultures ?",
-      "reponse": "Oui, la fiche peut couvrir plusieurs cultures si les volumes sont séparés pour chacune. Additionner du blé et du maïs brouillerait la comparaison. Présentez une ligne par culture et par campagne, puis laissez le technicien lire l'ensemble avant de préparer une conversation."
+      "question": "Peut-on suivre plusieurs cultures sur la fiche des volumes livrés ?",
+      "reponse": "Oui, la fiche des volumes livrés à la coopérative peut couvrir plusieurs cultures si les volumes sont séparés pour chacune. Additionner du blé et du maïs brouillerait la comparaison. Présentez une ligne par culture et par campagne, puis laissez le technicien lire l'ensemble avant de préparer une conversation."
     }
   ],
   "chiffre_public": null,

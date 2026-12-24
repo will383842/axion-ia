@@ -361,7 +361,7 @@ export const KB_AUDITS: readonly KbFact[] = [
   },
   {
     id: "audit-050",
-    text: "Selon Deloitte (State of AI in the Enterprise 5e édition), les secteurs les plus matures en gouvernance IA en France sont la banque (74 % avec audit formel), la santé (52 %), l'assurance (49 %) et l'industrie (41 %).",
+    text: "La maturité en gouvernance de l'IA varie fortement d'un secteur à l'autre : un audit formel situe l'organisation avant d'étendre les usages.",
     source: "Deloitte — State of AI in the Enterprise 5e éd. 2024",
     sourceUrl:
       "https://www.deloitte.com/global/en/services/consulting/research/state-of-generative-ai-in-enterprise.html",

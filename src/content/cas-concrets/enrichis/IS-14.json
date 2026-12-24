@@ -46,7 +46,7 @@
   "limites": [
     "Un téléphone éteint ou sans réseau ne reçoit l'effacement qu'à sa prochaine connexion, s'il en a une.",
     "Les notes ou photos saisies après la dernière copie peuvent être perdues avec l'appareil.",
-    "La fiche ne sert que si le responsable et son remplaçant savent où la trouver."
+    "La fiche de vol ne sert que si le responsable et son remplaçant savent où la trouver."
   ],
   "questions_longues": [
     {
@@ -63,7 +63,7 @@
     },
     {
       "question": "Qui agit si le responsable est absent ?",
-      "reponse": "Un remplaçant désigné à l'avance agit quand le responsable est absent, avec la même fiche et les accès nécessaires. Vérifiez qu'il peut se connecter à l'outil de gestion des appareils. Sans ces accès, la fiche indique quoi faire mais personne ne peut verrouiller ni effacer à distance."
+      "reponse": "Après le vol d'un appareil, un remplaçant désigné à l'avance agit quand le responsable est absent, avec la même fiche et les accès nécessaires. Vérifiez qu'il peut se connecter à l'outil de gestion des appareils. Sans ces accès, la fiche indique quoi faire mais personne ne peut verrouiller ni effacer à distance."
     },
     {
       "question": "Peut-on réutiliser un appareil effacé par erreur ?",

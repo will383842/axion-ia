@@ -52,7 +52,7 @@
   "questions_longues": [
     {
       "question": "Faut-il changer de logiciel de caisse ?",
-      "reponse": "Un changement de logiciel de caisse n'est pas forcément nécessaire : les ventes peuvent parfois être reprises par connexion ou par export de fichier. On le vérifie sur votre outil avant de décider. Si la caisse ne détaille pas les produits, la saisie doit d'abord être complétée."
+      "reponse": "Un changement de logiciel de caisse n'est pas forcément nécessaire au suivi du réassort : les ventes peuvent parfois être reprises par connexion ou par export de fichier. On le vérifie sur votre outil avant de décider. Si la caisse ne détaille pas les produits, la saisie doit d'abord être complétée."
     },
     {
       "question": "Comment compter les produits utilisés en cabine ?",

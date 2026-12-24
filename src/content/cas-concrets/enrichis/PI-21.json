@@ -67,8 +67,8 @@
       "reponse": "Non, des codes-barres ne sont pas indispensables pour commencer les petites listes. Un nom clair et un emplacement précis suffisent sur quelques articles. Les codes-barres peuvent réduire les confusions entre références proches, ce qui s'évalue en regardant vos rayons et vos outils."
     },
     {
-      "question": "L'outil corrige-t-il le stock tout seul ?",
-      "reponse": "L'outil ne corrige pas seul une quantité importante : il affiche l'écart et attend. Le responsable de stock valide chaque correction importante après avoir regardé la cause notée. Vous choisissez au départ à partir de combien d'unités une correction est jugée importante."
+      "question": "L'IA corrige-t-elle le stock toute seule ?",
+      "reponse": "L'IA ne corrige pas seule un écart important : elle l'affiche et attend. Le responsable de stock valide chaque correction importante après avoir regardé la cause notée. Vous choisissez au départ à partir de combien d'unités une correction est jugée importante."
     }
   ],
   "chiffre_public": null,

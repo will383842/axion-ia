@@ -65,7 +65,7 @@
       "reponse": "La charge de janvier se voit en additionnant les heures prévues de chaque travail accepté, comparées aux heures disponibles de l'équipe. Ces durées viennent de votre atelier. Le tableau signale le mois qui déborde, et vous proposez au propriétaire une autre période."
     },
     {
-      "question": "Cette méthode peut-elle servir à d'autres métiers saisonniers ?",
+      "question": "Le constat dicté peut-il servir à d'autres métiers saisonniers ?",
       "reponse": "La méthode du constat dicté, suivi d'une proposition, peut servir à un garage de camping-cars ou à un atelier de matériel agricole, avec leurs propres tarifs et saisons. Les rubriques du constat changent selon le matériel. On les règle ensemble à partir de quelques fiches réelles de votre atelier."
     }
   ],

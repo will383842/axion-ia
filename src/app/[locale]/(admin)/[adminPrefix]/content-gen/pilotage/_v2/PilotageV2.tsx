@@ -68,6 +68,7 @@ import {
   ReleveBingBlocs,
   RobotsIaBloc,
   SourcesTraficBloc,
+  SuiviDemandesBingBloc,
 } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
@@ -908,6 +909,9 @@ export function PilotageV2({
             <BingBloc donnees={iaBing?.bing ?? null} />
             {iaBing?.releveBing !== undefined ? (
               <ReleveBingBlocs donnees={iaBing.releveBing} />
+            ) : null}
+            {iaBing?.temoinBing !== undefined ? (
+              <SuiviDemandesBingBloc donnees={iaBing.temoinBing} />
             ) : null}
             {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
           </Section>

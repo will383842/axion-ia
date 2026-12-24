@@ -50,11 +50,11 @@
   "questions_longues": [
     {
       "question": "Comment estimer l'attente chez un nouveau client ?",
-      "reponse": "L'attente chez un nouveau client s'estime avec une hypothèse prudente, clairement marquée comme telle dans le calcul. Appuyez-vous sur un site comparable ou sur ce que le client annonce. Après les premiers passages, remplacez l'estimation par vos relevés et regardez si le prix tient encore."
+      "reponse": "L'attente au déchargement chez un nouveau client s'estime avec une hypothèse prudente, clairement marquée comme telle dans le calcul. Appuyez-vous sur un site comparable ou sur ce que le client annonce. Après les premiers passages, remplacez l'estimation par vos relevés et regardez si le prix tient encore."
     },
     {
       "question": "Faut-il abandonner une ligne sous son coût ?",
-      "reponse": "Une ligne sous son coût ne s'abandonne pas forcément, mais elle mérite une décision. Elle peut remplir un retour ou accompagner un contrat plus large, ce que le calcul isolé ne montre pas. Comparez alors le prix, les trajets liés et les autres demandes possibles."
+      "reponse": "Une ligne de transport sous son coût ne s'abandonne pas forcément, mais elle mérite une décision. Elle peut remplir un retour ou accompagner un contrat plus large, ce que le calcul isolé ne montre pas. Comparez alors le prix, les trajets liés et les autres demandes possibles."
     },
     {
       "question": "Comment tenir compte d'une hausse du carburant ?",

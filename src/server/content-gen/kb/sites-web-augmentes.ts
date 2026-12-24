@@ -154,7 +154,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── CTR et évolution SEO 2024-2026 ────────────────────────────────────────
   {
     id: "web-035",
-    text: "Le CTR moyen des résultats organiques Google en France a diminué de 22 % entre 2022 et 2024 — impacté par l'expansion des résultats enrichis, des AI Overviews et de la position 0 (DataReportal, Digital 2024 France).",
+    text: "Les résultats enrichis, les réponses générées par IA et la position 0 pèsent sur les clics vers les résultats organiques classiques : un site doit aussi être conçu pour être cité.",
     source: "DataReportal — Digital 2024 France",
     sourceUrl: "https://www.datareportal.com/reports/digital-2024-france",
     verifiedAt: "2026-05-22",
@@ -213,10 +213,10 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   {
     id: "web-048",
     // 🔴 F55 — la 1re moitié (division par 4 du coût de localisation) est un
-    // constat de marché défendable ; la 2de (« Axion-IA déploie en 6 semaines
+    // constat de marché, gardé sans le chiffre (relecture 449, aucune source) ; la 2de (« Axion-IA déploie en 6 semaines
     // vs 4-6 mois ») est une promesse de délai propre à Axion-IA, sans source
     // ni engagement contractuel. Un fait de grounding la republie à l'infini.
-    text: "L'IA générative permet de proposer des sites web multilingues à coût réduit : traduction automatique assortie d'une post-édition humaine divise par 4 le coût de localisation par rapport à une traduction intégrale.",
+    text: "L'IA générative permet de proposer des sites web multilingues à coût réduit : une traduction automatique assortie d'une post-édition humaine coûte moins cher qu'une traduction intégrale.",
     source: "Axion-IA — Offre sites web multilingues IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-07-26",

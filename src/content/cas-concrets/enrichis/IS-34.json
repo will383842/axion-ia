@@ -46,29 +46,29 @@
   ],
   "limites": [
     "Une copie annoncée réussie peut rester illisible : demandez au prestataire de restaurer un fichier pour vérifier.",
-    "La page reprend ce qui lui est transmis et ne voit pas un appareil jamais déclaré.",
-    "Elle aide à poser des questions, mais elle ne remplace pas un diagnostic fait par un spécialiste."
+    "La page mensuelle de l'informaticien reprend ce qui lui est transmis et ne voit pas un appareil jamais déclaré.",
+    "La page mensuelle aide à poser des questions, mais elle ne remplace pas un diagnostic fait par un spécialiste."
   ],
   "questions_longues": [
     {
-      "question": "Mon informaticien risque-t-il de mal prendre cette page ?",
-      "reponse": "Un informaticien peut bien accueillir la page si elle montre aussi le travail accompli, et pas seulement les manques. Présentez-la comme une base commune pour vous parler. Demandez-lui quels rapports il peut transmettre sans effort, puis ajustez ensemble les rubriques après les premiers mois."
+      "question": "Mon informaticien risque-t-il de mal prendre sa page mensuelle ?",
+      "reponse": "Un informaticien peut bien accueillir sa page mensuelle si elle montre aussi le travail accompli, et pas seulement les manques. Présentez-la comme une base commune pour vous parler. Demandez-lui quels rapports il peut transmettre sans effort, puis ajustez ensemble les rubriques après les premiers mois."
     },
     {
-      "question": "Peut-on lire la page sans connaître l'informatique ?",
-      "reponse": "Oui, la page est écrite pour être lue sans connaître l'informatique : un point par ligne, des mots courants et une décision attendue. Quand un terme reste obscur, notez la question et posez-la au prestataire. La réponse peut ensuite être ajoutée à la page du mois suivant."
+      "question": "Peut-on lire la page mensuelle sans connaître l'informatique ?",
+      "reponse": "Oui, la page mensuelle de l'informaticien est écrite pour être lue sans connaître l'informatique : un point par ligne, des mots courants et une décision attendue. Quand un terme reste obscur, notez la question et posez-la au prestataire. La réponse peut ensuite être ajoutée à la page du mois suivant."
     },
     {
       "question": "Que faire si une information manque pour le mois ?",
       "reponse": "Une information absente doit apparaître comme non transmise, et non comme un point en ordre. Vous la demandez alors au prestataire. Si elle manque plusieurs mois de suite, relisez avec lui ce que prévoit le contrat et ce qu'il est en mesure de vous communiquer."
     },
     {
-      "question": "La page aide-t-elle à changer de prestataire ?",
-      "reponse": "La page peut aider à changer de prestataire, car elle garde une vue des postes, des comptes, des licences et des points ouverts. Elle ne suffit pas seule : réclamez aussi les accès, les mots de passe d'administration et la description des copies, et faites-vous aider au besoin par un autre spécialiste."
+      "question": "La page mensuelle aide-t-elle à changer de prestataire ?",
+      "reponse": "La page mensuelle de l'informaticien peut aider à changer de prestataire, car elle garde une vue des postes, des comptes, des licences et des points ouverts. Elle ne suffit pas seule : réclamez aussi les accès, les mots de passe d'administration et la description des copies, et faites-vous aider au besoin par un autre spécialiste."
     },
     {
       "question": "Quels points ajouter à une page déjà en place ?",
-      "reponse": "Les points à ajouter sont ceux qui mènent à une décision : matériel vieillissant, demandes restées sans réponse, départ d'un utilisateur dont l'accès reste ouvert. Retirez ce que vous lisez sans jamais agir. Une page courte est plus souvent lue jusqu'au bout qu'un rapport technique complet."
+      "reponse": "Les points à ajouter à la page mensuelle de l'informaticien sont ceux qui mènent à une décision : matériel vieillissant, demandes restées sans réponse, départ d'un utilisateur dont l'accès reste ouvert. Retirez ce que vous lisez sans jamais agir. Une page courte est plus souvent lue jusqu'au bout qu'un rapport technique complet."
     }
   ],
   "chiffre_public": null,

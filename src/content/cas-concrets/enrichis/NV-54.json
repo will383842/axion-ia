@@ -59,7 +59,7 @@
     },
     {
       "question": "Peut-on suivre les écarts d'un mois à l'autre ?",
-      "reponse": "Les écarts peuvent être suivis d'un mois à l'autre pour chaque client, famille par famille. Un écart qui se répète est plus parlant qu'un seul mois chargé. Vous voyez aussi quand du linge revient en retard, ce qui réduit un manque apparu plus tôt."
+      "reponse": "Les écarts de linge peuvent être suivis d'un mois à l'autre pour chaque client, famille par famille. Un écart qui se répète est plus parlant qu'un seul mois chargé. Vous voyez aussi quand du linge revient en retard, ce qui réduit un manque apparu plus tôt."
     },
     {
       "question": "Que contient le relevé montré au client ?",
@@ -67,7 +67,7 @@
     },
     {
       "question": "Comment démarrer sans historique fiable ?",
-      "reponse": "Le suivi peut démarrer avec un compte à zéro pour chaque client, à une date que vous annoncez à l'équipe. Les premières semaines servent à repérer les saisies manquantes et les familles mal définies. Les écarts deviennent lisibles quand les livraisons et les reprises sont notées régulièrement."
+      "reponse": "Le suivi du linge peut démarrer avec un compte à zéro pour chaque client, à une date que vous annoncez à l'équipe. Les premières semaines servent à repérer les saisies manquantes et les familles mal définies. Les écarts deviennent lisibles quand les livraisons et les reprises sont notées régulièrement."
     }
   ],
   "chiffre_public": null,

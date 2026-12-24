@@ -4,7 +4,8 @@
  * PAYANTE quand elle est allumée, donc ÉTEINTE par défaut : il faut
  * `CONTENU_VERIFICATION_WEB_ELARGIE=true` ET `CONTENT_GEN_BLOG_CLAUDE=true`.
  * Elle NOTE (verdicts et sources dans la sortie), elle ne bloque jamais : une panne, un refus
- * de plafond ou un fait contredit ne font pas échouer la rédaction. La rédaction de ces types
+ * de plafond ou un fait contredit ne font pas échouer la rédaction. Délai insuffisant ou panne
+ * sans aucun verdict (hors plafond d'argent) : aucune note, seulement un `console.warn`. La rédaction de ces types
  * ne passe pas à Claude pour autant.
  *
  * Module léger : le registre de types l'importe, le client Claude, la porte de coût et le
@@ -26,7 +27,7 @@ export { PLAFOND_CONTENU_USD, TYPES_VERIFICATION_WEB };
 /** Lots de vérification par contenu (12 affirmations chacun), appelés en série. */
 export const MAX_LOTS = 2;
 /** Temps de job restant sous lequel aucun lot n'est lancé (un appel peut durer 5 min). */
-const TEMPS_MINIMAL_PAR_LOT_MS = 420_000;
+const TEMPS_MINIMAL_PAR_LOT_MS = 12 * 60_000;
 
 export function verificationWebActive(type: string, env: EnvFactCheck = process.env): boolean {
   return (
@@ -41,6 +42,8 @@ export function verificationWebActive(type: string, env: EnvFactCheck = process.
 export interface DependancesVerificationWeb extends DependancesFactCheck {
   /** Temps restant au job, en millisecondes. Absent = non borné. */
   readonly tempsRestantMs?: () => number;
+  /** Job annulé ou relancé ? Lu entre deux lots. Absent = jamais annulé. */
+  readonly estAnnule?: () => boolean | Promise<boolean>;
   readonly journaliser?: (
     jobId: string,
     message: string,
@@ -110,25 +113,31 @@ function morceaux(phrase: string): string[] {
   return sortie;
 }
 
-/** Phrases à vérifier, champ par champ puis bloc par bloc, dédoublonnées. */
+/** Phrases à vérifier, dédoublonnées : le corps d'abord, pour qu'il garde les places des lots. */
 function affirmationsDe(output: GeneratorOutput): string[] {
   const corps = retirerSectionSourcesPlateforme(output.bodyHtml ?? "").replace(
     /<table\b[^>]*>([\s\S]*?)<\/table>/gi,
     (_, interieur: string) => lignesDeTableau(interieur),
   );
   const parties = [
+    ...corps.split(BALISES_DE_BLOC),
     output.title,
     output.metaTitle,
     output.metaDescription,
     output.directAnswer,
     output.keyTakeaway,
     output.expertQuote?.text,
-    ...corps.split(BALISES_DE_BLOC),
     ...output.faq.flatMap((f) => [f.question, f.answer]),
   ];
   const phrases = parties.flatMap((p) => splitSentences(p ?? "").flatMap(morceaux));
   return [...new Set(phrases.filter((p) => extractClaimsComplet(p).length > 0))];
 }
+
+/** Refus de la porte de coût qui tiennent à un plafond d'argent (note gardée). */
+const estPlafondArgent = (err: unknown): boolean => {
+  const code = (err as { code?: unknown } | null)?.code;
+  return typeof code === "string" && (code.startsWith("plafond_") || code === "reserve_qualiopi");
+};
 
 /** Ne lève JAMAIS. */
 export async function verifierSortie(
@@ -142,6 +151,9 @@ export async function verifierSortie(
   let total = 0;
   let raison: string | undefined;
   let sansVerdict = 0;
+  // Délai dépassé ou erreur levée (hors plafond d'argent) : signalé par `console.warn`.
+  let abandon = false;
+  let plafondAtteint = false;
   try {
     const affirmations = affirmationsDe(output);
     total = affirmations.length;
@@ -159,9 +171,17 @@ export async function verifierSortie(
       for (let lot = 0; lot < MAX_LOTS && lot * MAX_AFFIRMATIONS < total; lot++) {
         if (deps.tempsRestantMs && deps.tempsRestantMs() < TEMPS_MINIMAL_PAR_LOT_MS) {
           raison = "délai insuffisant";
+          abandon = true;
+          break;
+        }
+        // Contrôle en panne = non annulé.
+        if (lot > 0 && (await (async () => deps.estAnnule?.())().catch(() => false))) {
+          raison = "job annulé";
           break;
         }
         let solde: number | undefined;
+        // Montant réservé au registre : reste compté si le lot échoue avant d'être soldé.
+        let reserve = 0;
         try {
           const r = await verifierAffirmationsAvecClaude(
             {
@@ -173,7 +193,16 @@ export async function verifierSortie(
             },
             {
               ...(deps.appeler ? { appeler: deps.appeler } : {}),
-              reserver,
+              reserver: async (...args) => {
+                try {
+                  const accord = await reserver(...args);
+                  reserve = accord.coutReserveUsd ?? 0;
+                  return accord;
+                } catch (err) {
+                  plafondAtteint = estPlafondArgent(err);
+                  throw err;
+                }
+              },
               // Le montant soldé au registre est le coût réel, même si la réponse est ensuite refusée.
               solder: async (id, cout, jetons) => {
                 solde = cout;
@@ -195,8 +224,9 @@ export async function verifierSortie(
           for (const s of r.sources) sources.set(s.url, s.title);
         } catch (err) {
           // Arrêt à la première erreur : les résultats déjà obtenus sont gardés.
-          coutUsd += solde ?? (err as { coutUsd?: number }).coutUsd ?? 0;
+          coutUsd += solde ?? Math.max(reserve, (err as { coutUsd?: number }).coutUsd ?? 0);
           raison = message(err);
+          abandon = !plafondAtteint;
           break;
         }
       }
@@ -209,6 +239,13 @@ export async function verifierSortie(
     }
   } catch (err) {
     raison = message(err);
+    abandon = true;
+  }
+
+  if (abandon) {
+    console.warn(
+      JSON.stringify({ event: "verification_web.abandon", jobId: contexte.jobId, raison }),
+    );
   }
 
   const statut = !raison ? "complete" : verdicts.length > 0 ? "partielle" : "impossible";
@@ -229,9 +266,18 @@ export async function verifierSortie(
     // Le journal n'est jamais bloquant.
   }
 
+  const totalCostUsd = output.totalCostUsd + coutUsd;
+  // Rien de vérifié et abandon : pas de note. Déjà payé : marqué, une reprise ne repaie pas.
+  if (abandon && verdicts.length === 0) {
+    return {
+      ...output,
+      totalCostUsd,
+      ...(coutUsd > 0 ? { verificationWebAbandonnee: raison ?? "abandon" } : {}),
+    };
+  }
   return {
     ...output,
-    totalCostUsd: output.totalCostUsd + coutUsd,
+    totalCostUsd,
     verificationWeb: {
       statut,
       ...(raison ? { raison } : {}),

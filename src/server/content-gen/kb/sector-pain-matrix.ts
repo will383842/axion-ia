@@ -73,7 +73,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "C'est exactement ce que l'audit évalue : quels formats entrent, lesquels sont automatisables maintenant, lesquels dans 6 mois.",
     kpiLabel: "heures/mois récupérées sur la saisie",
-    typicalBudgetSignal: "Équivalent à 1 jour de collaborateur/mois",
+    typicalBudgetSignal: "À comparer au temps passé chaque mois à corriger les erreurs de saisie",
   },
   {
     secteur: "comptabilite_finance",
@@ -82,11 +82,11 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos collaborateurs passent plus de temps à chercher des infos dans les dossiers clients qu'à faire de la vraie comptabilité.",
     benefitMeasured:
-      "Réduction de 60 à 70 % du temps de recherche documentaire — retrouver une pièce en 10 secondes au lieu de 8 minutes.",
+      "Retrouver une pièce d'un dossier client sans fouiller les mails, les drives et les classeurs : moins de temps à chercher, plus de temps pour le dossier.",
     beforeScenario:
       "Un client appelle pour une question sur sa liasse N-1. Votre collaborateur cherche 15 minutes dans les mails, les drives et les classeurs.",
     afterScenario:
-      "Il tape la question en langage naturel dans votre outil interne. La réponse et la pièce source apparaissent en 10 secondes.",
+      "Il tape la question en langage naturel dans votre outil interne. La réponse et la pièce source apparaissent, et il répond au client avec le document sous les yeux.",
     sectorLexicon: [
       "dossier client",
       "liasse",
@@ -101,7 +101,8 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'implémentation tourne sur votre infrastructure ou en cloud privé — vos données ne quittent pas votre périmètre.",
     kpiLabel: "minutes/requête client économisées",
-    typicalBudgetSignal: "ROI visible dès le 1er mois sur 3 collaborateurs",
+    typicalBudgetSignal:
+      "À comparer au temps que chaque collaborateur passe aujourd'hui à chercher des pièces",
   },
   {
     secteur: "comptabilite_finance",
@@ -124,7 +125,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
       "conformité",
     ],
     kpiLabel: "tâches IA maîtrisées par collaborateur",
-    typicalBudgetSignal: "Une seule erreur de saisie évitée par mois rentabilise la journée",
+    typicalBudgetSignal: "À comparer au coût d'une erreur de saisie qui engage le cabinet",
   },
   {
     secteur: "comptabilite_finance",
@@ -148,8 +149,8 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection: "Je n'ai pas le temps pour du coaching, j'ai déjà trop de travail.",
     objectionReply:
-      "Une journée 1-to-1, prolongeable en coaching régulier (une session par mois ou tous les deux mois). La journée identifie déjà les gains les plus rapides — vous récupérez du temps dès le départ.",
-    kpiLabel: "heures/semaine récupérées dès le 1er mois",
+      "Une journée 1-to-1, prolongeable en coaching régulier (une session par mois ou tous les deux mois). La journée commence par les tâches qui vous prennent le plus de temps.",
+    kpiLabel: "heures/semaine récupérées",
     typicalBudgetSignal: "Moins cher qu'un logiciel comptable supplémentaire",
   },
 
@@ -182,7 +183,8 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'IA ne gère pas l'imprévu, elle libère du temps pour que vous le gériez mieux. L'audit sépare ce que l'IA peut prendre en charge du reste.",
     kpiLabel: "jours de retard évités par chantier",
-    typicalBudgetSignal: "1 jour de retard chantier = plusieurs k€ perdus",
+    typicalBudgetSignal:
+      "Un jour de retard sur un chantier coûte cher : à chiffrer avec vos propres montants",
   },
   {
     secteur: "btp_immobilier",
@@ -191,11 +193,11 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos devis prennent 3 à 4 heures chacun et vos commerciaux passent plus de temps sur les docs que sur le terrain.",
     benefitMeasured:
-      "Générer un premier jet de devis en 20 minutes à partir d'une description chantier — vos commerciaux finalisent et ajustent.",
+      "Partir d'une description de chantier pour obtenir un premier jet de devis — vos commerciaux finalisent et ajustent.",
     beforeScenario:
       "Un commercial passe sa soirée à monter un devis de 40 lignes pour un chantier de rénovation. Il recopie les prix du dernier devis similaire, fait des erreurs, recommence.",
     afterScenario:
-      "Il décrit le chantier à l'oral ou en quelques lignes. L'outil génère la structure du devis avec les postes standards. Il ajuste en 20 minutes et envoie.",
+      "Il décrit le chantier à l'oral ou en quelques lignes. L'outil génère la structure du devis avec les postes standards. Il ajuste, vérifie et envoie.",
     sectorLexicon: [
       "devis",
       "bordereau de prix",
@@ -207,9 +209,9 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection: "Chaque chantier est différent, l'IA ne peut pas faire nos devis.",
     objectionReply:
-      "L'IA génère la structure et les postes récurrents. Votre expertise ajuste les spécificités — vous gagnez 2h par devis sans perdre la main.",
+      "L'IA génère la structure et les postes récurrents. Votre expertise ajuste les spécificités : moins de recopie, sans perdre la main.",
     kpiLabel: "heures/devis économisées",
-    typicalBudgetSignal: "ROI sur 10 devis/mois dès le 1er mois",
+    typicalBudgetSignal: "À mesurer sur le nombre de devis que vous montez chaque mois",
   },
   {
     secteur: "btp_immobilier",
@@ -222,7 +224,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     beforeScenario:
       "Vous recevez 20 demandes par mois. 15 sont hors cible. Vous perdez 3h à répondre à des demandes qui n'aboutiront jamais.",
     afterScenario:
-      "Le configurateur pose 5 questions (type de chantier, surface, budget estimé, délai). Les leads hors cible sont filtrés. Vous recevez 5 demandes qualifiées.",
+      "Le configurateur pose quelques questions (type de chantier, surface, budget estimé, délai). Les leads hors cible sont filtrés. Vous recevez des demandes qualifiées.",
     sectorLexicon: [
       "maîtrise d'œuvre",
       "appel d'offres",
@@ -236,7 +238,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Le configurateur complète le téléphone — ceux qui préfèrent appeler appellent. Les autres qualifient leur projet avant, et vous gagnez du temps sur les deux.",
     kpiLabel: "taux de leads qualifiés sur total demandes",
-    typicalBudgetSignal: "1 chantier supplémentaire/an rembourse l'investissement",
+    typicalBudgetSignal: "À comparer à la marge d'un chantier correspondant à votre cible",
   },
 
   // ─────────────────────────────────────────────
@@ -249,7 +251,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos plannings prennent 3h chaque dimanche soir et vous gérez les remplacements de dernière minute par SMS chaotiques.",
     benefitMeasured:
-      "Réduire la planification hebdomadaire de 3h à 25 minutes — et anticiper les besoins de remplacement 48h à l'avance.",
+      "Préparer le planning de la semaine sans y passer la soirée — et anticiper les besoins de remplacement.",
     beforeScenario:
       "Dimanche 22h, vous êtes encore sur Excel à faire le planning de la semaine en jonglant avec les dispos, les contrats, les heures sup. Lundi 7h, un serveur appelle malade.",
     afterScenario:
@@ -268,7 +270,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'IA gère les tâches administratives pour que vous passiez plus de temps avec vos équipes et vos clients — pas l'inverse.",
     kpiLabel: "heures/semaine récupérées sur l'administratif",
-    typicalBudgetSignal: "Équivalent à 2h de main d'œuvre par semaine",
+    typicalBudgetSignal: "À comparer au temps que vous passez chaque semaine sur le planning",
   },
   {
     secteur: "restauration_hotellerie",
@@ -277,11 +279,11 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos avis Google s'accumulent sans que vous ayez le temps d'y répondre, ce qui plombe votre référencement local.",
     benefitMeasured:
-      "Répondre à 100% de vos avis Google en moins de 24h, avec des réponses personnalisées — sans y passer 1 minute de votre temps.",
+      "Répondre à vos avis Google sans les laisser s'accumuler, avec des réponses personnalisées que vous validez.",
     beforeScenario:
       "Vous avez 47 avis sans réponse depuis 3 mois. Vous savez que c'est mauvais pour le SEO et l'image mais vous n'avez pas le temps entre les services.",
     afterScenario:
-      "L'outil lit chaque avis, génère une réponse personnalisée qui mentionne un détail spécifique, et vous envoie pour validation d'1 clic. Zéro rédaction de votre part.",
+      "L'outil lit chaque avis, prépare une réponse personnalisée qui mentionne un détail précis, et vous l'envoie pour validation d'un clic. Vous relisez au lieu de rédiger.",
     sectorLexicon: [
       "avis Google",
       "TripAdvisor",
@@ -294,7 +296,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection: "Les réponses générées par IA ça se voit, c'est impersonnel.",
     objectionReply:
-      "On l'entraîne sur vos vraies réponses existantes — le ton, le style, les expressions que vous utilisez. Vos clients ne feront pas la différence.",
+      "On part de vos propres réponses existantes — le ton, le style, les expressions que vous utilisez. Et vous relisez chaque réponse avant qu'elle parte.",
     kpiLabel: "% d'avis avec réponse sous 24h",
     typicalBudgetSignal: "Impact direct sur le classement Google Maps local",
   },
@@ -328,7 +330,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'audit porte sur les flux et processus, pas les données patients. Les solutions recommandées sont présélectionnées pour la conformité HDS.",
     kpiLabel: "minutes administratives économisées par consultation",
-    typicalBudgetSignal: "1 consultation supplémentaire/jour = ROI en semaines",
+    typicalBudgetSignal: "À comparer au temps de soin absorbé par l'administratif",
   },
   {
     secteur: "sante_medecine",
@@ -337,7 +339,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos patients appellent pour des demandes simples (disponibilités, renouvellements, documents) qui saturent votre secrétariat.",
     benefitMeasured:
-      "Dévier 40 à 60% des appels entrants vers un assistant en ligne — votre secrétariat se concentre sur les urgences et cas complexes.",
+      "Faire traiter les demandes simples par un assistant en ligne — votre secrétariat se concentre sur les urgences et les cas complexes.",
     beforeScenario:
       "Votre secrétaire reçoit 80 appels par jour. 50 sont pour savoir si vous avez des créneaux ou pour demander une ordonnance de renouvellement.",
     afterScenario:
@@ -356,7 +358,8 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'assistant s'adapte : les patients à l'aise en ligne l'utilisent, les autres appellent toujours. Votre secrétariat est simplement moins saturé.",
     kpiLabel: "% d'appels simples déviés vers le self-service",
-    typicalBudgetSignal: "Équivalent à 0,5 ETP secrétariat",
+    typicalBudgetSignal:
+      "À comparer au temps que le secrétariat passe au téléphone sur les demandes simples",
   },
 
   // ─────────────────────────────────────────────
@@ -369,7 +372,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos collaborateurs passent des heures à chercher de la jurisprudence et à rédiger des actes répétitifs au lieu de conseiller les clients.",
     benefitMeasured:
-      "Récupérer 30 à 40% du temps de recherche documentaire — votre équipe conseille plus et cherche moins.",
+      "Passer moins de temps en recherche documentaire — votre équipe conseille plus et cherche moins.",
     beforeScenario:
       "Un collaborateur junior passe 2h à compiler la jurisprudence pour un dossier. Son associé refait partiellement le travail car le format n'est pas le bon.",
     afterScenario:
@@ -389,7 +392,8 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'IA ne remplace pas le juriste, elle prépare le travail. L'audit identifie les tâches où le risque d'erreur est faible et le gain de temps élevé.",
     kpiLabel: "heures de recherche économisées par dossier",
-    typicalBudgetSignal: "Équivalent à 1 jour de collaborateur junior par dossier complexe",
+    typicalBudgetSignal:
+      "À comparer au temps de recherche d'un collaborateur junior sur un dossier complexe",
   },
   {
     secteur: "juridique",
@@ -398,7 +402,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos actes types et modèles sont dispersés, mal versionnés, et vos collaborateurs perdent du temps à retrouver le bon document.",
     benefitMeasured:
-      "Un assistant interne qui retrouve, adapte et pré-renseigne n'importe quel modèle d'acte en 30 secondes à partir d'une description.",
+      "Un assistant interne qui retrouve, adapte et pré-renseigne un modèle d'acte à partir d'une description.",
     beforeScenario:
       "Un collaborateur cherche 20 minutes le bon modèle de bail commercial dans les dossiers partagés. Il trouve une version de 2019 dont il n'est pas sûr qu'elle soit à jour.",
     afterScenario:
@@ -418,7 +422,8 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Le système tourne sur votre infrastructure — vos modèles restent dans votre environnement sécurisé.",
     kpiLabel: "minutes/acte économisées sur la recherche documentaire",
-    typicalBudgetSignal: "ROI visible dès le 2ème mois avec 3 collaborateurs",
+    typicalBudgetSignal:
+      "À mesurer sur le temps que vos collaborateurs passent à chercher le bon modèle",
   },
 
   // ─────────────────────────────────────────────
@@ -431,7 +436,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous ne savez pas quels produits vont manquer avant qu'ils manquent, et vous avez toujours trop de stock sur ce qui ne se vend pas.",
     benefitMeasured:
-      "Réduire les ruptures de stock de 40% et le stock dormant de 25% en 3 mois — sans changer votre logiciel de caisse.",
+      "Voir venir les ruptures et réduire le stock qui dort — sans changer votre logiciel de caisse.",
     beforeScenario:
       "Votre meilleur produit est en rupture depuis mardi. Vous l'avez vu venir trop tard. Pendant ce temps, 8 références prennent la poussière en réserve.",
     afterScenario:
@@ -450,7 +455,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'IA ne prédit pas parfaitement — elle prédit mieux que l'intuition seule, avec vos propres données de vente comme base.",
     kpiLabel: "% de ruptures évitées sur les top références",
-    typicalBudgetSignal: "1% de CA récupéré sur les ruptures = ROI immédiat",
+    typicalBudgetSignal: "À comparer aux ventes perdues sur vos ruptures",
   },
   {
     secteur: "commerce_retail",
@@ -459,11 +464,11 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Votre site e-commerce génère des visites mais peu d'achats — vos clients partent sans trouver ce qu'ils cherchent.",
     benefitMeasured:
-      "Augmenter le taux de conversion de 15 à 30% avec un assistant produit qui guide l'acheteur vers la bonne référence.",
+      "Aider l'acheteur à trouver la bonne référence avec un assistant produit, pour moins de paniers abandonnés.",
     beforeScenario:
       "Un client cherche une perceuse pour du béton. Il voit 47 références, ne sait pas laquelle choisir, abandonne son panier et commande ailleurs.",
     afterScenario:
-      "L'assistant lui pose 3 questions (usage, fréquence, budget). Il lui recommande les 2 meilleures options avec explication. Il achète en 4 minutes.",
+      "L'assistant lui pose quelques questions (usage, fréquence, budget). Il lui recommande les options les mieux adaptées avec explication. Il choisit et achète.",
     sectorLexicon: [
       "taux de conversion",
       "panier",
@@ -478,7 +483,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "C'est une question de design et de ton — on cale l'assistant sur l'identité de votre marque. Zara et Sephora en ont. Ça ne fait pas cheap.",
     kpiLabel: "taux de conversion avant/après",
-    typicalBudgetSignal: "ROI calculé sur le CA récupéré sur les abandons de panier",
+    typicalBudgetSignal: "À comparer au montant de vos paniers abandonnés",
   },
 
   // ─────────────────────────────────────────────
@@ -491,7 +496,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos équipes maintenance passent autant de temps à chercher les historiques de pannes qu'à les réparer.",
     benefitMeasured:
-      "Réduire le temps de diagnostic de panne de 50% — vos techniciens trouvent l'historique et le bon protocole en 2 minutes au lieu de 20.",
+      "Retrouver vite l'historique d'une panne et le bon protocole, au lieu de fouiller classeurs et tableurs.",
     beforeScenario:
       "Une machine tombe en panne. Le technicien cherche dans les classeurs papier et les tableurs Excel qui n'ont pas été mis à jour depuis 3 mois.",
     afterScenario:
@@ -510,7 +515,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'interface est pensée pour une utilisation en atelier — voix ou 3 clics maximum. L'audit intègre le test terrain dans sa démarche.",
     kpiLabel: "MTTR (Mean Time To Repair) réduit en %",
-    typicalBudgetSignal: "1h d'arrêt machine évitée = valeur immédiate calculable",
+    typicalBudgetSignal: "À chiffrer avec le coût d'une heure d'arrêt machine chez vous",
   },
   {
     secteur: "industrie_logistique",
@@ -519,7 +524,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos bons de commande et documents fournisseurs arrivent dans tous les formats et votre équipe ADV les ressaisit à la main.",
     benefitMeasured:
-      "Automatiser 80% de la saisie des bons de commande entrants — votre ADV traite les exceptions au lieu de tout saisir.",
+      "Faire préparer la saisie des bons de commande entrants — votre ADV traite les exceptions au lieu de tout saisir.",
     beforeScenario:
       "Votre équipe reçoit 50 bons de commande par jour en PDF, Word et mail. Chaque saisie manuelle prend 8 minutes. 400 minutes perdues chaque jour.",
     afterScenario:
@@ -538,7 +543,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'outil se connecte à votre ERP existant — on n'en change pas. C'est une couche d'automatisation par-dessus votre système actuel.",
     kpiLabel: "bons de commande traités automatiquement en %",
-    typicalBudgetSignal: "Équivalent à 1 ETP sur la saisie ADV",
+    typicalBudgetSignal: "À comparer au temps passé chaque jour à la saisie des commandes",
   },
 
   // ─────────────────────────────────────────────
@@ -551,7 +556,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous êtes artisan et vous perdez des contrats parce que vos devis arrivent trop tard ou ne sont pas assez professionnels.",
     benefitMeasured:
-      "Envoyer un devis professionnel en moins de 2h après la visite client — au lieu de 2 à 3 jours.",
+      "Envoyer un devis professionnel peu après la visite client, au lieu de le laisser traîner.",
     beforeScenario:
       "Vous visitez un client mardi matin. Vous faites le devis mardi soir, vous le relisez mercredi, vous l'envoyez jeudi. Le client a signé avec quelqu'un d'autre mercredi.",
     afterScenario:
@@ -570,7 +575,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'audit débouche sur une recommandation adaptée à votre niveau : parfois c'est un simple outil, pas une implémentation complexe.",
     kpiLabel: "délai moyen de remise de devis réduit",
-    typicalBudgetSignal: "1 contrat récupéré grâce à la rapidité = ROI immédiat",
+    typicalBudgetSignal: "À comparer aux contrats perdus parce que le devis est arrivé trop tard",
   },
   {
     secteur: "artisanat_services",
@@ -579,7 +584,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous savez que l'IA pourrait vous faire gagner du temps mais vous ne savez pas par où commencer sans vous tromper d'outil.",
     benefitMeasured:
-      "En une demi-journée, identifier les 2 outils qui correspondent à votre métier et les tester sur vos vrais cas.",
+      "En une demi-journée, identifier les 2 outils qui correspondent à votre métier et les tester sur vos propres cas.",
     beforeScenario:
       "Vous avez essayé ChatGPT. Vous avez vu des vidéos YouTube. Mais rien de concret sur la création de devis pour un plombier ou les relances pour un électricien.",
     afterScenario:
@@ -598,7 +603,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "On travaille sur votre téléphone ou votre PC, avec des outils gratuits ou très peu chers. Aucun prérequis technique.",
     kpiLabel: "outils IA maîtrisés et utilisés le lendemain",
-    typicalBudgetSignal: "2 heures de paperasse gagnées par semaine, soit une journée par mois",
+    typicalBudgetSignal: "À comparer au temps de paperasse de votre semaine",
   },
 
   // ─────────────────────────────────────────────
@@ -609,9 +614,9 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     taches: TACHES_PAR_SECTEUR.rh_recrutement,
     verticale: "audits",
     painStatement:
-      "Vos recruteurs passent 60% de leur temps sur des tâches administratives et 40% à vraiment recruter.",
+      "Vos recruteurs passent une grande part de leur temps sur des tâches administratives, au détriment du recrutement lui-même.",
     benefitMeasured:
-      "Inverser ce ratio en 3 mois : 70% du temps sur les candidats, 30% sur l'admin.",
+      "Rééquilibrer le temps de vos recruteurs : davantage avec les candidats, moins sur l'administratif.",
     beforeScenario:
       "Un recruteur reçoit 200 CVs pour un poste. Il en lit 180 qui ne correspondent pas. Il rédige 180 mails de refus. Il n'a plus le temps de bien qualifier les 20 bons.",
     afterScenario:
@@ -630,7 +635,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'IA pré-trie, vos recruteurs décident. Elle réduit le volume à traiter, pas le pouvoir de décision humain.",
     kpiLabel: "% du temps recruteur sur les candidats vs admin",
-    typicalBudgetSignal: "1 recrutement raté coûte 15 à 30k€ en moyenne", // price-exempt: statistique marché (coût d'un mauvais recrutement), pas un tarif Axion-IA
+    typicalBudgetSignal: "À comparer à ce que vous coûte un recrutement raté",
   },
   {
     secteur: "rh_recrutement",
@@ -639,11 +644,11 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos fiches de poste sont génériques, vos annonces ne se démarquent pas et votre taux de candidature est en baisse.",
     benefitMeasured:
-      "Multiplier par 2 le nombre de candidatures qualifiées avec des annonces différenciées générées en 10 minutes.",
+      "Attirer plus de candidatures qualifiées avec des annonces différenciées, préparées à partir de votre description du poste.",
     beforeScenario:
       "Votre RH copie-colle la fiche de poste de l'an dernier, change 3 mots et publie. Le poste reste ouvert 3 mois et vous coûte en intérim.",
     afterScenario:
-      "Il décrit le poste, le profil idéal et ce qui différencie votre entreprise. L'outil génère 3 variantes d'annonces optimisées pour chaque job board.",
+      "Il décrit le poste, le profil idéal et ce qui différencie votre entreprise. L'outil prépare plusieurs variantes d'annonces adaptées à chaque site d'emploi.",
     sectorLexicon: [
       "fiche de poste",
       "annonce",
@@ -690,8 +695,8 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objection: "Le service public ne peut pas réduire le contact humain avec les administrés.",
     objectionReply:
       "L'objectif est l'inverse : libérer vos agents des questions répétitives pour qu'ils soient plus disponibles pour les cas qui nécessitent une vraie aide humaine.",
-    kpiLabel: "ETP libérés sur les tâches répétitives",
-    typicalBudgetSignal: "Un demi-ETP d'accueil libéré, réaffecté aux cas complexes",
+    kpiLabel: "temps libéré sur les tâches répétitives",
+    typicalBudgetSignal: "Du temps d'accueil réaffecté aux cas complexes, à mesurer sur vos appels",
   },
   {
     secteur: "collectivites_public",
@@ -700,7 +705,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos agents utilisent l'IA de façon non encadrée, avec des risques de confidentialité et de désinformation que vous ne maîtrisez pas.",
     benefitMeasured:
-      "Un cadre d'usage IA validé par votre DSI et vos élus, avec 100% des agents formés sur les règles et les outils autorisés.",
+      "Un cadre d'usage IA validé par votre DSI et vos élus, avec les agents formés sur les règles et les outils autorisés.",
     beforeScenario:
       "Certains agents utilisent ChatGPT pour rédiger des courriers administratifs avec des données sensibles. La collectivité n'a aucune visibilité ni politique officielle.",
     afterScenario:
@@ -718,7 +723,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "La formation prépare vos agents aux directives à venir — celles qui attendent seront en retard. Les premières collectivités formées maîtrisent leur déploiement.",
     kpiLabel: "% d'agents formés et conformes à la charte IA",
-    typicalBudgetSignal: "Une journée pour cadrer 100% des agents avant le premier incident RGPD",
+    typicalBudgetSignal: "Une journée pour cadrer l'usage avant le premier incident RGPD",
   },
 
   // ─────────────────────────────────────────────
@@ -731,7 +736,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Votre site cabinet attire des prospects mal qualifiés — des particuliers qui cherchent à déclarer leurs impôts alors que vous visez des dirigeants de PME.",
     benefitMeasured:
-      "Filtrer 50 à 70 % des demandes hors cible avant le premier rendez-vous — vous ne recevez plus que des prospects dans votre périmètre de mission.",
+      "Filtrer les demandes hors cible avant le premier rendez-vous — vous recevez des prospects dans votre périmètre de mission.",
     beforeScenario:
       "Votre secrétaire prend 30 appels de prospects par mois via le formulaire du site. La moitié veut une simple déclaration de revenus pour particulier, pas un suivi de TPE. Votre associé perd des rendez-vous découverte sur des dossiers non rentables.",
     afterScenario:
@@ -751,7 +756,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Il pré-qualifie pour que vous consacriez vos rendez-vous aux prospects sérieux — la relation de confiance se construit en face-à-face, pas dans le tri des demandes.",
     kpiLabel: "taux de demandes qualifiées sur total formulaire",
-    typicalBudgetSignal: "1 mission récurrente signée/an rembourse le site",
+    typicalBudgetSignal: "À comparer à la valeur d'une mission récurrente",
   },
   {
     secteur: "btp_immobilier",
@@ -764,7 +769,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     beforeScenario:
       "Votre conducteur de travaux passe ses vendredis après-midi à rédiger les comptes rendus de réunion de chantier de mémoire, et votre assistante relance les sous-traitants un par un par mail recopié à la main.",
     afterScenario:
-      "Le conducteur de travaux dicte ses notes de réunion, l'IA structure le compte rendu avec les réserves et les actions. L'assistante génère ses relances en lot. Ils repartent de la formation avec ces réflexes opérationnels dès le lundi.",
+      "Le conducteur de travaux dicte ses notes de réunion, l'IA structure le compte rendu avec les réserves et les actions. L'assistante génère ses relances en lot. Ils repartent de la formation avec ces réflexes opérationnels.",
     sectorLexicon: [
       "compte rendu de chantier",
       "réunion de chantier",
@@ -778,7 +783,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objection:
       "Mes gars sont sur le terrain, ils n'ont pas le temps ni l'envie de suivre une formation informatique.",
     objectionReply:
-      "La formation est calée sur leurs vraies tâches bureau, pas sur de la théorie. Une seule journée, et ils récupèrent leurs vendredis après-midi.",
+      "La formation est calée sur leurs propres tâches de bureau, pas sur de la théorie. Une seule journée, et ils repartent avec des usages applicables.",
     kpiLabel: "heures/semaine récupérées sur la paperasse chantier",
     typicalBudgetSignal: "Un vendredi après-midi récupéré par personne, chaque semaine",
   },
@@ -807,7 +812,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objection:
       "Le coaching c'est pour les start-up parisiennes, pas pour un dirigeant d'entreprise du bâtiment comme moi.",
     objectionReply:
-      "On part de vos chantiers et de vos devis réels, pas de théorie. Une journée 1-to-1 calée sur votre agenda, prolongeable en coaching régulier — et vous gagnez du temps dès la première session.",
+      "On part de vos chantiers et de vos devis réels, pas de théorie. Une journée 1-to-1 calée sur votre agenda, prolongeable en coaching régulier.",
     kpiLabel: "heures/semaine de dirigeant récupérées sur le chiffrage",
     typicalBudgetSignal: "Moins cher qu'une journée d'arrêt de chantier",
   },
@@ -838,7 +843,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Une demi-journée, sur des gestes simples que même un extra reprend vite. La méthode reste, même si l'équipe tourne.",
     kpiLabel: "heures/semaine récupérées sur la communication hors service",
-    typicalBudgetSignal: "Rentabilisé dès qu'un avis client bien géré ramène une table",
+    typicalBudgetSignal: "À comparer à la valeur d'une table ramenée par un avis bien géré",
   },
   {
     secteur: "restauration_hotellerie",
@@ -875,7 +880,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Votre site reçoit des demandes de réservation et de privatisation par mail auxquelles vous répondez tard le soir, et vous perdez des groupes qui réservent ailleurs entre-temps.",
     benefitMeasured:
-      "Répondre instantanément 24h/24 aux demandes de réservation et de privatisation — capter 30 à 50 % de demandes groupe en plus sans y passer vos soirées.",
+      "Répondre 24h/24 aux demandes de réservation et de privatisation — pour ne plus perdre une demande de groupe faute de réponse, sans y passer vos soirées.",
     beforeScenario:
       "Un client envoie une demande de privatisation pour un anniversaire de 20 couverts via votre site. Vous la voyez le lendemain soir après le service. Le client a déjà réservé dans le restaurant qui a répondu dans l'heure.",
     afterScenario:
@@ -895,7 +900,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'assistant capte la demande et donne les infos clés tout de suite ; c'est vous qui finalisez en personne. Sans lui, le client est déjà parti avant votre réponse.",
     kpiLabel: "% de demandes de privatisation traitées sous 1h",
-    typicalBudgetSignal: "1 privatisation de groupe/mois rembourse le site",
+    typicalBudgetSignal: "À comparer à la marge d'une privatisation de groupe",
   },
   {
     secteur: "sante_medecine",
@@ -933,7 +938,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos médecins dictent leurs comptes-rendus le soir et votre secrétariat ressaisit tout le lendemain, avec un délai qui retarde les courriers aux confrères.",
     benefitMeasured:
-      "Réduire de 50 à 70 % le temps de mise en forme des comptes-rendus — une dictée devient un courrier structuré, relu et signé en quelques minutes.",
+      "Passer moins de temps à mettre en forme les comptes-rendus — une dictée devient un courrier structuré, relu et signé.",
     beforeScenario:
       "Un cardiologue dicte 15 comptes-rendus sur dictaphone après ses consultations. La secrétaire médicale les retranscrit le lendemain matin, puis met chaque courrier au format avant envoi au médecin traitant.",
     afterScenario:
@@ -953,7 +958,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'implémentation se fait sur un hébergeur agréé HDS, dans votre périmètre. Les données patients ne sortent jamais d'un environnement certifié.",
     kpiLabel: "minutes de ressaisie économisées par compte-rendu",
-    typicalBudgetSignal: "Équivalent à 0,5 ETP secrétariat médical libéré",
+    typicalBudgetSignal: "À comparer au temps de retranscription du secrétariat médical",
   },
   {
     secteur: "sante_medecine",
@@ -979,7 +984,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection: "Je n'ai pas le temps pour du coaching, mes consultations débordent déjà.",
     objectionReply:
-      "Une journée 1-to-1, en visio si besoin, prolongeable en coaching régulier. Elle vise déjà les gains de temps administratifs les plus rapides — vous en récupérez dès le départ.",
+      "Une journée 1-to-1, en visio si besoin, prolongeable en coaching régulier. Elle commence par les tâches administratives qui vous prennent le plus de temps.",
     kpiLabel: "heures administratives/semaine récupérées par le praticien",
     typicalBudgetSignal: "Moins cher qu'un mois de prestation de secrétariat externalisé",
   },
@@ -1010,7 +1015,8 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Vos collaborateurs l'utilisent déjà sans cadre, c'est ça le vrai risque. La formation leur apprend justement à vérifier et à ne jamais citer sans contrôle.",
     kpiLabel: "% de collaborateurs formés au contrôle systématique des sorties IA",
-    typicalBudgetSignal: "Une seule jurisprudence inventée évitée vaut bien plus qu'une journée",
+    typicalBudgetSignal:
+      "À comparer au risque d'une jurisprudence inventée citée dans des conclusions",
   },
   {
     secteur: "juridique",
@@ -1036,7 +1042,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection: "Je n'ai pas le temps pour du coaching, mes dossiers passent avant.",
     objectionReply:
-      "Une journée 1-to-1 calée sur vos disponibilités, prolongeable en coaching régulier. Elle vise les tâches les plus chronophages — recherche et trames — pour alléger votre quotidien dès le départ.",
+      "Une journée 1-to-1 calée sur vos disponibilités, prolongeable en coaching régulier. Elle vise les tâches les plus chronophages — recherche et trames — pour alléger votre quotidien.",
     kpiLabel: "heures de recherche et de rédaction récupérées par semaine",
     typicalBudgetSignal: "Moins cher qu'un abonnement annuel à une base documentaire juridique",
   },
@@ -1067,7 +1073,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'assistant qualifie et oriente, il ne conseille jamais. Le périmètre est verrouillé en amont : aucune réponse de fond sur un dossier, seulement la mise en relation.",
     kpiLabel: "% de demandes qualifiées dans vos domaines d'intervention",
-    typicalBudgetSignal: "1 dossier qualifié supplémentaire/mois rembourse l'investissement",
+    typicalBudgetSignal: "À comparer à la valeur d'un dossier qualifié",
   },
   {
     secteur: "commerce_retail",
@@ -1076,7 +1082,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos vendeurs perdent du temps en réserve et en réassort au lieu d'être en surface de vente avec les clients, et personne ne sait comment l'IA pourrait les soulager.",
     benefitMeasured:
-      "En une journée de formation, vos équipes maîtrisent 4 usages IA concrets sur le réassort, les fiches produit et les réponses clients — opérationnels dès le lendemain en magasin.",
+      "En une journée de formation, vos équipes maîtrisent 4 usages IA concrets sur le réassort, les fiches produit et les réponses clients — appliqués au travail du magasin.",
     beforeScenario:
       "Votre responsable de magasin passe sa fin de journée à rédiger les étiquettes promo et à corriger les fiches produit du site. Ses vendeurs, eux, attendent les consignes de réassort au lieu de conseiller en rayon.",
     afterScenario:
@@ -1094,9 +1100,9 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objection:
       "Mes vendeurs ne sont pas devant un écran toute la journée, une formation IA ne sert à rien pour eux.",
     objectionReply:
-      "Justement : on travaille sur smartphone, en 5 minutes entre deux clients. La formation est calée sur les vrais gestes du magasin, pas sur de la théorie devant un PC.",
+      "Justement : on travaille sur smartphone, en quelques minutes entre deux clients. La formation est calée sur les gestes du magasin, pas sur de la théorie devant un PC.",
     kpiLabel: "usages IA maîtrisés par vendeur et utilisés en magasin",
-    typicalBudgetSignal: "Une journée rentabilisée par le temps rendu à la surface de vente",
+    typicalBudgetSignal: "À comparer au temps de vente passé en réserve ou devant les étiquettes",
   },
   {
     secteur: "commerce_retail",
@@ -1105,7 +1111,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous pilotez votre réassort à l'instinct : vous êtes en rupture sur vos best-sellers le week-end et vous croulez sous le stock dormant sur les références qui ne tournent pas.",
     benefitMeasured:
-      "Une suggestion de réassort automatique par SKU qui réduit les ruptures sur vos top références de 30 à 50 % et libère 15 à 25 % de stock dormant en quelques mois — branchée sur votre logiciel de caisse existant.",
+      "Une suggestion de réassort automatique par SKU pour limiter les ruptures sur vos références phares et le stock dormant — branchée sur votre logiciel de caisse existant.",
     beforeScenario:
       "Votre responsable achats remplit ses commandes fournisseurs le lundi matin en recopiant le réassort de la semaine précédente. Résultat : rupture sur la référence vedette dès le samedi, et 12 SKU saisonniers invendus en réserve.",
     afterScenario:
@@ -1124,7 +1130,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "On ne remplace rien : l'outil se branche sur votre caisse et lit vos historiques de vente. C'est une couche de suggestion par-dessus votre système, pas un nouveau logiciel à apprendre.",
     kpiLabel: "% de ruptures évitées sur les top SKU + taux de rotation du stock",
-    typicalBudgetSignal: "1 % de CA récupéré sur les ruptures couvre l'investissement",
+    typicalBudgetSignal: "À comparer aux ventes perdues sur vos ruptures",
   },
   {
     secteur: "commerce_retail",
@@ -1133,7 +1139,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous dirigez votre enseigne et vous sentez que l'IA peut vous aider sur le pilotage et le marketing, mais vous n'avez ni le temps ni le recul pour trancher entre tous les outils qu'on vous propose.",
     benefitMeasured:
-      "En une journée 1-to-1, repartir avec votre feuille de route IA personnelle et 2 outils testés sur vos vrais chiffres — réassort, ticket moyen ou contenus click & collect.",
+      "En une journée 1-to-1, repartir avec votre feuille de route IA personnelle et 2 outils testés sur vos propres chiffres — réassort, ticket moyen ou contenus click & collect.",
     beforeScenario:
       "Vous recevez chaque semaine un commercial qui vous vend « l'IA qui va tout changer pour le retail ». Vous avez signé pour deux outils l'an dernier, aucun n'a vraiment pris dans vos magasins.",
     afterScenario:
@@ -1150,7 +1156,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection: "Je n'ai pas le temps pour du coaching, je suis sur le terrain toute la semaine.",
     objectionReply:
-      "Une journée 1-to-1, en visio entre deux ouvertures de magasin si besoin, prolongeable en coaching régulier. La journée cible les gains les plus rapides — vous récupérez du temps dès le départ.",
+      "Une journée 1-to-1, en visio entre deux ouvertures de magasin si besoin, prolongeable en coaching régulier. La journée commence par les tâches qui vous prennent le plus de temps.",
     kpiLabel: "chantiers IA prioritaires identifiés et lancés",
     typicalBudgetSignal: "Moins cher qu'un mois d'abonnement à un outil retail mal choisi",
   },
@@ -1178,7 +1184,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     ],
     objection:
       "Une journée de formation, ça ne suffit pas pour que mes opérateurs changent leurs habitudes en atelier.",
-    objectionReply: "La journée travaille sur vos vrais OF, pas sur des exemples génériques.",
+    objectionReply: "La journée travaille sur vos propres OF, pas sur des exemples génériques.",
     kpiLabel: "usages IA maîtrisés par rôle (ordonnancement, prépa, atelier)",
     typicalBudgetSignal: "Moins qu'une heure de ligne arrêtée, pour toute l'équipe formée",
   },
@@ -1189,7 +1195,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous dirigez un site industriel ou logistique et vous voulez intégrer l'IA dans votre pilotage supply chain, mais vous ne savez pas par où commencer sans embarquer un projet ERP à 18 mois.",
     benefitMeasured:
-      "En une journée 1-to-1, définir votre feuille de route IA et tester 2 usages concrets sur vos vraies données — taux de service, prévision de charge ou suivi des OF.",
+      "En une journée 1-to-1, définir votre feuille de route IA et tester 2 usages concrets sur vos propres données — taux de service, prévision de charge ou suivi des OF.",
     beforeScenario:
       "Vous lisez depuis des mois des articles sur « l'usine 4.0 » et « la supply chain prédictive ». Votre DSI vous parle d'un grand projet, vos chefs d'équipe n'y croient pas, et rien ne démarre.",
     afterScenario:
@@ -1207,7 +1213,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objection:
       "Dans l'industrie, l'IA c'est de gros projets à plusieurs centaines de milliers d'euros, pas du coaching.",
     objectionReply:
-      "C'est exactement la croyance qui bloque tout. En 4 heures, on identifie les 2 chantiers IA légers qui font gagner sur votre taux de service sans toucher à votre GPAO — avant de parler d'un grand projet.",
+      "C'est exactement la croyance qui bloque tout. On identifie d'abord les chantiers IA légers utiles à votre taux de service, sans toucher à votre GPAO, avant de parler d'un grand projet.",
     kpiLabel: "chantiers IA prioritaires identifiés sur la supply chain",
     typicalBudgetSignal: "Une fraction d'une seule journée de conseil ERP classique",
   },
@@ -1218,7 +1224,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Votre site reçoit des demandes de devis logistiques ou industriels mal renseignées, et votre équipe commerciale perd des heures à rappeler chaque prospect pour obtenir tonnage, palettes et délais.",
     benefitMeasured:
-      "Un configurateur en ligne qui qualifie chaque demande (type de flux, volume de palettes, taux de service attendu) et fait remonter 40 à 60 % de leads exploitables sans rappel préalable.",
+      "Un configurateur en ligne qui qualifie chaque demande (type de flux, volume de palettes, taux de service attendu) pour que vous chiffriez sans rappel préalable.",
     beforeScenario:
       "Votre commercial reçoit une demande « j'ai besoin de stockage et de prépa de commande ». Aucune info sur le nombre de palettes, les incoterms ou le taux de service. Il passe 30 minutes au téléphone juste pour pouvoir chiffrer.",
     afterScenario:
@@ -1238,7 +1244,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Le configurateur complète le téléphone et l'appel d'offres : ceux qui veulent appeler appellent. Les autres qualifient leur flux avant le premier contact, et votre commercial ne chiffre plus à l'aveugle.",
     kpiLabel: "taux de demandes qualifiées exploitables sans rappel",
-    typicalBudgetSignal: "1 contrat logistique annuel signé rembourse l'investissement",
+    typicalBudgetSignal: "À comparer à la valeur d'un contrat logistique annuel",
   },
   {
     secteur: "artisanat_services",
@@ -1247,11 +1253,11 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous courez après vos clients pour vous faire payer, vos relances partent au hasard et votre trésorerie en souffre chaque fin de mois.",
     benefitMeasured:
-      "Réduire votre délai d'encaissement de 15 à 25 jours en automatisant les relances de factures impayées — sans y penser une seule fois.",
+      "Être payé plus vite en automatisant les relances de factures impayées, sans avoir à y penser le soir.",
     beforeScenario:
       "Vous êtes plombier-chauffagiste et vous avez 6 factures en retard. Vous savez qu'il faut relancer, mais le soir vous êtes trop fatigué, et le week-end vous voulez voir vos enfants. Les impayés s'accumulent.",
     afterScenario:
-      "L'outil suit chaque facture envoyée, déclenche une relance courtoise à J+8, une ferme à J+21, et vous prévient seulement quand un client ne répond plus. Vos encaissements rentrent sans que vous leviez le petit doigt.",
+      "L'outil suit chaque facture envoyée, déclenche une relance courtoise puis une relance plus ferme aux dates que vous choisissez, et vous prévient quand un client ne répond plus.",
     sectorLexicon: [
       "facturation",
       "relance",
@@ -1267,7 +1273,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Le ton des relances est calé sur le vôtre, poli et personnalisé — et vous gardez la main : un client fidèle, vous l'appelez, le système gère les autres.",
     kpiLabel: "délai moyen d'encaissement (DSO) en jours",
-    typicalBudgetSignal: "Quelques jours de trésorerie regagnés couvrent largement le coût",
+    typicalBudgetSignal: "À comparer à la trésorerie bloquée dans vos factures en retard",
   },
   {
     secteur: "artisanat_services",
@@ -1276,7 +1282,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vous dirigez votre TPE de services, vous croulez sous les tâches du quotidien et vous ne savez pas par où l'IA pourrait réellement vous soulager.",
     benefitMeasured:
-      "En 1h de coaching, repartir avec les 2 tâches à déléguer à l'IA en premier — celles qui vous rendent 3 à 5 heures par semaine.",
+      "En 1h de coaching, repartir avec les 2 tâches à déléguer à l'IA en premier — celles qui vous prennent le plus de temps chaque semaine.",
     beforeScenario:
       "Vous gérez une entreprise de nettoyage avec 8 salariés. Vous faites les plannings, les devis, les relances et la paperasse le soir. Vous entendez parler d'IA partout mais aucun conseil n'est taillé pour une boîte comme la vôtre.",
     afterScenario:
@@ -1304,11 +1310,11 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Votre site vitrine ne vous rapporte aucun client — les visiteurs regardent vos photos puis appellent pendant que vous êtes sur le toit, et vous ne rappelez jamais à temps.",
     benefitMeasured:
-      "Capter 30 à 50 % de demandes en plus en transformant votre site en preneur de rendez-vous : un assistant qualifie le besoin et propose un créneau pendant que vous travaillez.",
+      "Ne plus perdre les demandes arrivées pendant que vous travaillez : un assistant sur votre site qualifie le besoin et propose un créneau.",
     beforeScenario:
       "Vous êtes couvreur, votre site affiche vos réalisations mais c'est tout. Un prospect visite à 14h, vous êtes en intervention, il n'a pas le réflexe de laisser un message, il appelle le concurrent dont le site répond.",
     afterScenario:
-      "L'assistant du site accueille le visiteur, lui pose 3 questions sur son projet de toiture, récupère ses coordonnées et lui propose un créneau de visite. Le soir, vous traitez des demandes déjà qualifiées, classées par urgence.",
+      "L'assistant du site accueille le visiteur, lui pose quelques questions sur son projet de toiture, récupère ses coordonnées et lui propose un créneau de visite. Le soir, vous traitez des demandes déjà qualifiées, classées par urgence.",
     sectorLexicon: [
       "site vitrine",
       "réalisations",
@@ -1324,7 +1330,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Le bouche-à-oreille amène le visiteur sur votre site, mais s'il ne peut pas vous joindre sur le moment, il file ailleurs. L'assistant rattrape exactement ces demandes-là, celles que vous perdez sans le savoir.",
     kpiLabel: "demandes de devis captées par mois via le site",
-    typicalBudgetSignal: "1 à 2 chantiers gagnés par an rentabilisent le site",
+    typicalBudgetSignal: "À comparer à la marge d'un chantier gagné",
   },
   {
     secteur: "rh_recrutement",
@@ -1390,7 +1396,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Votre page carrières attire des visiteurs mais peu de candidatures qualifiées — les candidats lisent l'offre, hésitent, et partent sans postuler.",
     benefitMeasured:
-      "Augmenter de 20 à 40 % le taux de candidatures abouties avec un assistant carrière qui répond aux questions du candidat et le guide jusqu'au dépôt de son CV.",
+      "Aider les candidats à aller au bout de leur candidature avec un assistant carrière qui répond à leurs questions et les guide jusqu'au dépôt de leur CV.",
     beforeScenario:
       "Un développeur visite votre page carrières, se demande si le télétravail est possible et à quoi ressemble l'onboarding. Personne pour répondre un dimanche soir, il ferme l'onglet et postule chez un concurrent plus clair.",
     afterScenario:
@@ -1410,7 +1416,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "C'est l'inverse : il est calé sur votre ton et votre culture, et il répond quand vos recruteurs dorment. Pour le candidat, c'est une entreprise réactive et attentive — exactement votre marque employeur.",
     kpiLabel: "taux de candidatures abouties sur visiteurs de la page carrières",
-    typicalBudgetSignal: "1 recrutement accéléré rembourse l'investissement",
+    typicalBudgetSignal: "À comparer à ce que vous coûte un poste qui reste ouvert",
   },
   {
     secteur: "collectivites_public",
@@ -1419,7 +1425,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Vos agents instruisent à la main des centaines de demandes d'état civil et d'urbanisme, recopient les mêmes informations d'un formulaire à l'autre, et les délais d'instruction s'allongent.",
     benefitMeasured:
-      "Pré-instruire automatiquement 60 à 75 % des demandes courantes — un acte d'urbanisme ou un dossier d'état civil pré-rempli et contrôlé en 2 minutes au lieu de 20.",
+      "Pré-instruire les demandes courantes — un acte d'urbanisme ou un dossier d'état civil pré-rempli et contrôlé, que l'agent vérifie au lieu de ressaisir.",
     beforeScenario:
       "Un agent territorial du service urbanisme reçoit une déclaration préalable. Il ressaisit les références cadastrales, vérifie les pièces manquantes, recopie l'adresse de l'administré dans trois logiciels métier différents. Chaque dossier mobilise 25 minutes avant même le début de l'instruction.",
     afterScenario:
@@ -1439,7 +1445,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "L'implémentation tourne sur une infrastructure souveraine hébergée en France, dans le respect du RGPD et des avis CNIL — les données d'administrés ne quittent jamais le périmètre de la collectivité.",
     kpiLabel: "délai moyen d'instruction d'une demande réduit en %",
-    typicalBudgetSignal: "20 minutes d'instruction ramenées à 2 sur chaque dossier courant",
+    typicalBudgetSignal: "À comparer au temps de ressaisie sur chaque dossier courant",
   },
   {
     secteur: "collectivites_public",
@@ -1467,7 +1473,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     objectionReply:
       "Une journée 1-to-1, en présentiel ou à distance, prolongeable en coaching régulier. La journée sécurise déjà votre position : vous repartez avec un cadre défendable en conseil.",
     kpiLabel: "cas d'usage IA validés et présentables en délibération",
-    typicalBudgetSignal: "Le coût d'un outil mal cadré évité dès la première délibération",
+    typicalBudgetSignal: "À comparer au coût d'un outil mal cadré",
   },
   {
     secteur: "collectivites_public",
@@ -1476,7 +1482,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
     painStatement:
       "Votre site de collectivité reçoit en continu des questions d'administrés sur les démarches, les horaires et les pièces à fournir — et votre accueil les répète au téléphone toute la journée.",
     benefitMeasured:
-      "Dévier 40 à 60 % des demandes courantes vers un assistant en ligne accessible 24h/24 — votre accueil se recentre sur les administrés qui ont vraiment besoin d'un agent.",
+      "Faire traiter les demandes courantes par un assistant en ligne accessible 24h/24 — votre accueil se recentre sur les administrés qui ont vraiment besoin d'un agent.",
     beforeScenario:
       "Un administré veut renouveler sa carte d'identité. Il ne trouve pas la liste des pièces sur le site, appelle l'accueil, attend, puis se déplace au guichet avec un dossier incomplet. Il repart, revient, et l'agent recommence l'explication pour la dixième fois de la journée.",
     afterScenario:

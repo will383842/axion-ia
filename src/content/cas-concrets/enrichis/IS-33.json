@@ -46,20 +46,20 @@
   "limites": [
     "Une mesure sans preuve datée ne doit pas être présentée comme en place dans le dossier.",
     "Une preuve ancienne peut ne plus refléter vos outils : vérifiez-la avant de la reprendre.",
-    "Le dossier répond à des questions, il ne rend pas vos systèmes plus sûrs par lui-même."
+    "Le dossier remis au client répond à des questions, il ne rend pas vos systèmes plus sûrs par lui-même."
   ],
   "questions_longues": [
     {
       "question": "Que répondre quand une mesure n'est pas en place ?",
-      "reponse": "Une mesure absente se dit clairement, avec la date à laquelle vous comptez la mettre en place. N'annoncez une date que si quelqu'un est chargé du travail. Le client peut accepter, demander un complément ou poser une condition : vous le saurez avant d'avoir promis ce qui n'existe pas."
+      "reponse": "Une mesure de sécurité absente se dit clairement au client, avec la date à laquelle vous comptez la mettre en place. N'annoncez une date que si quelqu'un est chargé du travail. Le client peut accepter, demander un complément ou poser une condition : vous le saurez avant d'avoir promis ce qui n'existe pas."
     },
     {
       "question": "Quelles preuves peut-on joindre à une réponse ?",
-      "reponse": "Les preuves jointes peuvent être un compte rendu d'essai, une liste de comptes, une fiche écrite ou un relevé de formation. Retirez les éléments qui décrivent trop précisément vos systèmes, comme des mots de passe ou des adresses internes. Un extrait daté et lisible vaut mieux qu'un export complet."
+      "reponse": "Les preuves jointes à un questionnaire de sécurité peuvent être un compte rendu d'essai, une liste de comptes, une fiche écrite ou un relevé de formation. Retirez les éléments qui décrivent trop précisément vos systèmes, comme des mots de passe ou des adresses internes. Un extrait daté et lisible vaut mieux qu'un export complet."
     },
     {
-      "question": "Le même dossier sert-il pour un autre client ?",
-      "reponse": "Le même dossier sert de base pour un autre client, car les thèmes reviennent souvent d'un questionnaire à l'autre. Les formulations changent : vérifiez que la réponse reprise répond bien à la question posée. Mettez à jour les dates avant l'envoi, surtout pour les essais et les formations."
+      "question": "Un dossier de réponses peut-il resservir pour un autre client ?",
+      "reponse": "Un dossier de réponses sur la sécurité sert de base pour un autre client, car les thèmes reviennent souvent d'un questionnaire à l'autre. Les formulations changent : vérifiez que la réponse reprise répond bien à la question posée. Mettez à jour les dates avant l'envoi, surtout pour les essais et les formations."
     },
     {
       "question": "Que faire si la question est incomprise ?",

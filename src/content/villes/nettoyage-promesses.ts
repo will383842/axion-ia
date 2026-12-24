@@ -133,6 +133,21 @@ const REFORMULATIONS: ReadonlyArray<Regle> = [
   [/\bnos missions concernent surtout(?![\p{L}])/gu, "nous visons surtout"],
   [/\bDevis public et\b/gu, "Devis écrit et"],
   [/(?<![\p{L}])Engagement ROI chiffré(?![\p{L}])/gu, "ROI estimé"],
+  // Aucun retour sur investissement n'est promis « dès » la première étape.
+  [
+    /\bROI chiffré dès (?:le diagnostic(?: initial)?|la première restitution)(?![\p{L}])/gu,
+    "ROI estimé avec vous",
+  ],
+  [/(?<![\p{L}])avec ROI estimé avec vous/gu, "avec un ROI estimé ensemble"],
+  [/\bROI chiffré dès l['’]audit sur place sur devis/gu, "ROI estimé, audit sur place sur devis"],
+  [/\ble ROI est chiffré dès la restitution(?![\p{L}])/gu, "le ROI attendu est estimé avec vous"],
+  [
+    /\bROI mesurable dès les premières semaines d['’]implémentation/gu,
+    "ROI à mesurer après l'implémentation",
+  ],
+  [/\bROI mesurable dès les premières semaines(?![\p{L}])/gu, "ROI à mesurer avec vous"],
+  // « ROI chiffré » se lit comme un résultat promis : le retour est une estimation.
+  [/(?<![\p{L}])(ROI (?:\p{L}+ (?:et )?)?)chiffré(s?)(?![\p{L}])/gu, "$1estimé$2"],
   [
     /\bsont notre terrain(?: B2B)?(?![\p{L}])/gu,
     "accueillent des entreprises que nous pouvons accompagner",

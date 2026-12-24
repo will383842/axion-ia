@@ -47,20 +47,20 @@
   "limites": [
     "Un membre qui ne répond jamais laisse une fiche incertaine, à signaler ou à retirer selon vos règles.",
     "Si le fichier des adhérents est lui-même ancien, la comparaison ne verra pas les changements récents.",
-    "Une ligne coupée non signalée et identique dans les deux listes passe inaperçue jusqu'à un appel."
+    "Une ligne coupée non signalée et identique dans le fichier et l'annuaire passe inaperçue jusqu'à un appel."
   ],
   "questions_longues": [
     {
       "question": "Comment un membre demande-t-il le retrait d'une information ?",
-      "reponse": "Le membre écrit ou téléphone au secrétariat en indiquant l'information à retirer, comme un e-mail ou un portable. La demande est notée avec sa date, et la modification de la fiche est préparée. Elle reste visible dans le suivi jusqu'à ce que l'annuaire en ligne soit à jour."
+      "reponse": "Le membre écrit ou téléphone au secrétariat en indiquant l'information de l'annuaire à retirer, comme un e-mail ou un portable. La demande est notée avec sa date, et la modification de la fiche est préparée. Elle reste visible dans le suivi jusqu'à ce que l'annuaire en ligne soit à jour."
     },
     {
       "question": "Qui corrige une coordonnée fausse signalée par un client ?",
       "reponse": "La coordonnée fausse signalée par un client est d'abord transmise au secrétariat, avec la date et la fiche concernée. Une demande est préparée pour le membre, qui indique la bonne information. La fiche publiée est modifiée après sa réponse, pas sur la seule foi du signalement."
     },
     {
-      "question": "Faut-il refaire notre site pour publier cet annuaire ?",
-      "reponse": "Refaire votre site n'est pas forcément nécessaire : l'annuaire peut souvent s'ajouter aux pages existantes. Cela dépend de l'outil qui gère le site et de votre fichier. Nous le vérifions au départ avec la personne qui s'en occupe, avant de décider de la façon de relier les deux."
+      "question": "Faut-il refaire notre site pour publier un annuaire ?",
+      "reponse": "Refaire votre site n'est pas forcément nécessaire : l'annuaire peut souvent s'ajouter aux pages existantes. Cela dépend de l'outil qui gère le site et de votre fichier. Axion-IA.com le vérifie au départ avec la personne qui s'en occupe, avant de décider de la façon de relier les deux."
     },
     {
       "question": "Que faire quand un membre ne répond pas à la demande ?",

@@ -146,6 +146,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Pilotage SEO (P-produit-4, 24/12/2026) : relais de l'adaptateur vers la fonction pure `parseCsvRows`,
+  // déjà lue par les imports Search Console (en chemin relatif, donc non vue ici). Aucune donnée du domaine.
+  "src/server/seo-pilotage/adaptateur/axion-server-qualiopi-presence-csv-utils.ts",
   // Ventes du réseau vers le CRM (23/12/2026) — les factures d'essai ne doivent jamais partir : le filtre
   // `FACTURE_HORS_ESSAI` est la règle unique du domaine, la recopier ici la ferait diverger.
   // N'importe que ce module (`essai/perimetre`). Nommé seul.

@@ -53,16 +53,16 @@
       "reponse": "Les factures de vos fournisseurs arrivent dans l'outil retenu à la mise en route. Décidez qui l'ouvre, à quel rythme et qui remplace cette personne quand elle s'absente. Notez aussi où partent les factures douteuses, pour qu'elles soient examinées avant tout paiement."
     },
     {
-      "question": "Mon logiciel actuel suffit-il pour ces fiches clients ?",
-      "reponse": "Votre logiciel de facturation actuel peut suffire pour ces fiches clients, s'il permet de saisir le numéro d'entreprise, l'adresse et le contact, et de voir les champs vides. Essayez sur quelques clients, puis demandez à l'éditeur ce qu'il propose. Demandez à votre expert-comptable quelles informations renseigner."
+      "question": "Mon logiciel actuel suffit-il pour compléter les fiches clients ?",
+      "reponse": "Votre logiciel de facturation actuel peut suffire pour compléter les fiches clients, s'il permet de saisir le numéro d'entreprise, l'adresse et le contact, et de voir les champs vides. Essayez sur quelques clients, puis demandez à l'éditeur ce qu'il propose. Demandez à votre expert-comptable quelles informations renseigner."
     },
     {
       "question": "Qui répond aux questions de règle sur la facture électronique ?",
-      "reponse": "Votre expert-comptable répond aux questions de règle. La préparation décrite ici porte sur l'organisation : le fichier clients, les personnes qui ouvrent les factures et les premiers envois. Notez vos questions au fil de l'eau et posez-les-lui en une seule fois."
+      "reponse": "Votre expert-comptable répond aux questions de règle sur la facture électronique. La préparation porte sur l'organisation : le fichier clients, les personnes qui ouvrent les factures et les premiers envois. Notez vos questions au fil de l'eau et posez-les-lui en une seule fois."
     },
     {
       "question": "L'IA peut-elle corriger mon fichier clients toute seule ?",
-      "reponse": "L'IA propose des corrections à partir de vos propres documents, et vous les acceptez une par une. Un nom proche ou une ancienne adresse peuvent tromper la comparaison. Pour un client important, un appel reste le moyen le plus simple de confirmer."
+      "reponse": "L'IA propose des corrections du fichier clients à partir de vos propres documents, et vous les acceptez une par une. Un nom proche ou une ancienne adresse peuvent tromper la comparaison. Pour un client important, un appel reste le moyen le plus simple de confirmer."
     },
     {
       "question": "Comment contrôler les premiers envois de factures ?",

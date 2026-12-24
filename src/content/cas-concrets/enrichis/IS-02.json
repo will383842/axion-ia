@@ -47,7 +47,7 @@
   "limites": [
     "Une tournée imprimée la veille ne montre pas les annulations ni les urgences arrivées dans la nuit.",
     "La fiche organise le travail pendant la panne ; elle ne répare rien et ne récupère aucun fichier.",
-    "Un numéro périmé ou une personne absente sans remplaçant bloque le premier geste de la page."
+    "Un numéro périmé ou une personne absente sans remplaçant bloque le premier geste de la fiche de panne."
   ],
   "questions_longues": [
     {
@@ -64,15 +64,15 @@
     },
     {
       "question": "Faut-il une fiche différente par service ?",
-      "reponse": "Une fiche commune suffit pour démarrer si elle tient sur une page lisible dans l'urgence. Un service qui a ses propres gestes, comme l'atelier ou la comptabilité, peut recevoir un complément court. La fiche commune reste la première à lire et renvoie vers ces compléments."
+      "reponse": "Une fiche de panne informatique commune suffit pour démarrer si elle tient sur une page lisible dans l'urgence. Un service qui a ses propres gestes, comme l'atelier ou la comptabilité, peut recevoir un complément court. La fiche commune reste la première à lire et renvoie vers ces compléments."
     },
     {
       "question": "Que devient la facturation quand le logiciel est arrêté ?",
-      "reponse": "La facturation est préparée sur papier pendant l'arrêt : chaque livraison est notée sur un bon, avec le client, la date et le travail fait. La personne désignée réunit ces bons au retour, puis les saisit. Les factures partent ensuite par votre circuit habituel, après vérification."
+      "reponse": "La facturation est préparée sur papier pendant l'arrêt du logiciel : chaque livraison est notée sur un bon, avec le client, la date et le travail fait. La personne désignée réunit ces bons au retour, puis les saisit. Les factures partent ensuite par votre circuit habituel, après vérification."
     }
   ],
   "chiffre_public": {
-    "phrase": "En 2025, près des deux tiers des TPE-PME interrogées déclaraient ne pas disposer de procédure de réaction en cas d’attaque informatique.",
+    "phrase": "En 2025, près des deux tiers des TPE-PME interrogées déclaraient ne pas disposer de procédure de réaction en cas d’incident, selon Cybermalveillance.gouv.fr.",
     "valeur": "près des deux tiers",
     "periode": "2025",
     "source": "Cybermalveillance.gouv.fr (enquête OpinionWay)",

@@ -3,7 +3,7 @@
   "requete_principale": "facturer un travail terminé",
   "titre_question": "Facturer un travail terminé sans attendre avec l'IA ?",
   "meta_description": "Facturer un travail terminé avec l'IA : la facture est préparée depuis le devis signé, puis relue. Exemple sur données fictives, conditions et limites.",
-  "reponse_directe": "L'IA peut vous aider à facturer un travail terminé sans le laisser attendre : elle prépare la facture à partir du devis signé et des suppléments notés. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez avant l'envoi.",
+  "reponse_directe": "L'IA peut vous aider à facturer un travail terminé sans le laisser attendre : elle prépare la facture à partir du devis signé et des suppléments notés. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez avant l'envoi, sauf cas simples.",
   "definition": "Facturer un travail terminé consiste à établir la facture dès que la prestation est finie, en reprenant ce qui a été convenu et ce qui a réellement été fait.",
   "intertitres": {
     "gain": "La facture vous attend dès la fin",
@@ -57,15 +57,15 @@
     },
     {
       "question": "La facture peut-elle partir sans que je la relise ?",
-      "reponse": "Oui, mais seulement pour les cas simples et selon une règle que vous fixez vous-même. Par exemple, un travail identique au devis, sans supplément ni remarque. Tout le reste attend une relecture. Vous pouvez aussi garder l'envoi à la main pour chaque facture."
+      "reponse": "Oui, la facture peut partir sans relecture, mais seulement pour les cas simples et selon une règle que vous fixez vous-même. Par exemple, un travail identique au devis, sans supplément ni remarque. Tout le reste attend une relecture. Vous pouvez aussi garder l'envoi à la main pour chaque facture."
     },
     {
       "question": "Dois-je changer mon logiciel de facturation ?",
-      "reponse": "Non, pas forcément : on part de l'outil que vous utilisez déjà. La liaison entre le devis, le suivi du travail et la facturation est vérifiée avant de commencer. Si elle n'est pas possible, les solutions simples vous sont présentées et vous choisissez."
+      "reponse": "Non, vous ne changez pas forcément de logiciel de facturation : on part de l'outil que vous utilisez déjà. La liaison entre le devis, le suivi du travail et la facturation est vérifiée avant de commencer. Si elle n'est pas possible, les solutions simples vous sont présentées et vous choisissez."
     },
     {
       "question": "Comment facturer un chantier terminé seulement en partie ?",
-      "reponse": "Décidez d'abord ce que vous voulez facturer à ce stade, d'après ce qui a été convenu au devis. La personne qui suit le chantier note les lignes faites, et la facture préparée ne reprend que celles-ci. Les lignes restantes attendent la fin."
+      "reponse": "Pour un chantier terminé en partie, décidez d'abord ce que vous voulez facturer, d'après ce qui a été convenu au devis. La personne qui suit le chantier note les lignes faites, et la facture préparée ne reprend que celles-ci. Les lignes restantes attendent la fin."
     },
     {
       "question": "Qui doit signaler que le travail est fini ?",

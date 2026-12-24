@@ -45,7 +45,7 @@
     "Les honoraires convenus pour chaque mission, hors taxes."
   ],
   "limites": [
-    "Si les temps sont saisis en fin de mois, l'alerte arrive trop tard pour agir.",
+    "Si les temps sont saisis en fin de mois, l'alerte de budget arrive trop tard pour agir.",
     "Un coût de journée unique simplifie la réalité quand les consultants n'ont pas le même coût.",
     "Le nombre de livrables remis ne dit rien du travail qui reste sur chacun d'eux."
   ],
@@ -63,12 +63,12 @@
       "reponse": "Le temps d'une mission au forfait comprend les ateliers, la préparation, la rédaction et les déplacements que vous avez prévus dans son budget. Décidez la règle avant de commencer et appliquez-la à tous les dossiers. Sinon deux missions semblables paraîtront différentes simplement parce qu'elles sont notées autrement."
     },
     {
-      "question": "Faut-il montrer ce tableau de suivi au client ?",
-      "reponse": "Non, ce tableau de suivi sert d'abord au cabinet et n'a pas à être montré tel quel. Il contient votre coût de journée et vos autres dossiers. Pour échanger avec un client, reprenez seulement les faits utiles : livrables remis, demandes ajoutées en cours de route et travail restant."
+      "question": "Faut-il montrer au client le tableau de suivi des missions ?",
+      "reponse": "Non, le tableau de suivi des missions sert d'abord au cabinet et n'a pas à être montré tel quel. Il contient votre coût de journée et vos autres dossiers. Pour échanger avec un client, reprenez seulement les faits utiles : livrables remis, demandes ajoutées en cours de route et travail restant."
     },
     {
-      "question": "Ce suivi aide-t-il à chiffrer la mission suivante ?",
-      "reponse": "Oui, ce suivi aide à chiffrer la mission suivante en montrant les jours réellement passés sur un dossier semblable. Regardez aussi pourquoi le budget a bougé : demande ajoutée, client indisponible, première fois sur le sujet. Le prix reste votre décision, et un cas passé ne se répète pas forcément."
+      "question": "Le suivi des temps aide-t-il à chiffrer la mission suivante ?",
+      "reponse": "Oui, le suivi des temps aide à chiffrer la mission suivante en montrant les jours réellement passés sur un dossier semblable. Regardez aussi pourquoi le budget a bougé : demande ajoutée, client indisponible, première fois sur le sujet. Le prix reste votre décision, et un cas passé ne se répète pas forcément."
     }
   ],
   "chiffre_public": null,
