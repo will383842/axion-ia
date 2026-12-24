@@ -49,6 +49,11 @@ const h = vi.hoisted(() => {
       count: vi.fn(async () => 0),
     },
     activityLog: { create: vi.fn(async () => ({})) },
+    // AU32 : l'avoir passe par une vraie transaction (verrou de la facture, puis solde éventuel).
+    payment: { findMany: vi.fn(async () => []) },
+    garantieJourneeIa: { findFirst: vi.fn(async () => null) },
+    $queryRaw: vi.fn(async () => []),
+    $transaction: vi.fn(async (fn: (tx: unknown) => unknown): Promise<unknown> => fn(prisma)),
   };
   return { m, prisma };
 });

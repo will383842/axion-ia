@@ -11,9 +11,10 @@ export const IMAGES_VERSION = "1";
  * Version propre aux cartes d'aperçu par page (`/api/og/carte/page/…`). Passée à « 2 » le 22/12/2026 :
  * les cartes de plusieurs pages ont changé (harmonisation des cartes de partage), leurs URL changent
  * donc, sans toucher aux autres images (cartes signées, kit, cartes à contenu fixe) qui restent à
- * `IMAGES_VERSION`.
+ * `IMAGES_VERSION`. Passée à « 3 » le 24/12/2026 : l'étiquette « Événement » a été retirée de cinq
+ * pages (/appel, /journee-ia, /podcast, restauration et hôtellerie, /politique-deplacement).
  */
-export const VERSION_CARTES_PAGE = "2";
+export const VERSION_CARTES_PAGE = "3";
 
 export const CACHE_VERSIONNE = "public, max-age=31536000, immutable";
 export const CACHE_NON_VERSIONNE =

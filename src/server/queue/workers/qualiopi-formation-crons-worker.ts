@@ -54,6 +54,7 @@ import {
   decideSessionTransitions,
   type SessionCronSnapshot,
 } from "@/server/qualiopi/formations/crons";
+import { factureEteinteParAvoir } from "@/server/qualiopi/financements/facture-vivante";
 import { getFinancementValidations } from "@/server/qualiopi/financements/validation-service";
 import { STATUTS_FACTURE_OUVERTE } from "@/server/qualiopi/financements/statuts-facture";
 import { calculerEcheanceFacture } from "@/server/qualiopi/financements/conditions-client";
@@ -1416,6 +1417,7 @@ async function handleFacturesRetard(): Promise<void> {
       createdAt: true,
       montantTtcCents: true,
       montantHtCents: true,
+      montantTvaCents: true,
       // 🔴 M7 (2026-08-27) — LE DÉBITEUR DÉCIDE DE QUI L'ON RÉCLAME.
       //
       // Sur une facture libellée à un financeur (subrogation), l'OPCO règle
@@ -1460,7 +1462,7 @@ async function handleFacturesRetard(): Promise<void> {
       payments: { where: { status: "succeeded" }, select: { amountCents: true } },
       avoirs: {
         where: { statut: { not: "annulee" } },
-        select: { montantTtcCents: true, montantHtCents: true },
+        select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
       },
     },
   });
@@ -1476,7 +1478,7 @@ async function handleFacturesRetard(): Promise<void> {
     const encaisse = f.payments.reduce((acc, p) => acc + p.amountCents, 0);
     const avoirsTtc = f.avoirs.reduce((acc, a) => acc + (a.montantTtcCents ?? a.montantHtCents), 0);
     const netDuCents = (f.montantTtcCents ?? f.montantHtCents) + avoirsTtc - encaisse;
-    if (netDuCents <= 0) continue;
+    if (netDuCents <= 0 || factureEteinteParAvoir(f)) continue;
 
     // ── Réparation de l'échéance manquante ────────────────────────────────
     let echeance = f.echeanceAt;

@@ -146,6 +146,13 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Aperçu des pièces jointes d'un e-mail (I2-3, #4808, 24/12/2026) : l'écran et la route demandent à
+  // `peutOuvrirPieceJointe` si le lecteur a droit au document. Règle UNIQUE du domaine : la recopier ici la
+  // ferait diverger, donc ouvrirait un document à tort. Les deux tests lisent sa table de cas. Nommés un par un.
+  "src/server/email/pieces-jointes-apercu.ts",
+  "src/server/email/__tests__/pieces-jointes-apercu.spec.ts",
+  "src/app/[locale]/(admin)/[adminPrefix]/emails/piece-jointe/[ref]/route.ts",
+  "src/app/[locale]/(admin)/[adminPrefix]/emails/piece-jointe/[ref]/route.spec.ts",
   // Pilotage SEO (P-produit-4, 24/12/2026) : relais de l'adaptateur vers la fonction pure `parseCsvRows`,
   // déjà lue par les imports Search Console (en chemin relatif, donc non vue ici). Aucune donnée du domaine.
   "src/server/seo-pilotage/adaptateur/axion-server-qualiopi-presence-csv-utils.ts",

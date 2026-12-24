@@ -68,6 +68,7 @@ import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectif
 import {
   BingBloc,
   IndexNowJoursBloc,
+  PanelIaBloc,
   ReleveBingBlocs,
   RobotsIaBloc,
   SourcesTraficBloc,
@@ -980,6 +981,11 @@ export function PilotageV2({
             ) : null}
             {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
           </Section>
+          {iaBing?.panelIa !== undefined ? (
+            <Section id="sec-panel-ia" titre="Citations dans les réponses d'IA">
+              <PanelIaBloc donnees={iaBing.panelIa} />
+            </Section>
+          ) : null}
           <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
             <GeoConcurrentsBloc
               donnees={iaBing?.geoConcurrents ?? null}
