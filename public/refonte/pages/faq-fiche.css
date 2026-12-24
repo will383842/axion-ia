@@ -21,7 +21,7 @@
 .p27 .ff-hero .p27-h--1 {
   margin: 10px 0 0;
   max-width: 18ch;
-  font-size: clamp(1.875rem, 1.1rem + 3.3vw, 3.75rem);
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
   line-height: 1.05;
   letter-spacing: -0.04em;
   text-wrap: balance;

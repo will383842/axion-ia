@@ -83,7 +83,7 @@ export function BilanRemisParUnAutre({ message }: { readonly message: string }) 
       aria-labelledby="fin-de-formation-titre"
       className="border-border efb-carte scroll-mt-24 space-y-2 rounded-lg border p-4 sm:p-5"
     >
-      <h2 id="fin-de-formation-titre" className="text-espresso font-serif text-xl">
+      <h2 id="fin-de-formation-titre" className="text-mocha font-serif text-xl">
         Fin de formation
       </h2>
       <p className="text-mocha efb-t text-sm">{message}</p>
@@ -105,7 +105,7 @@ export function BilanFinFormation({
       aria-labelledby="fin-de-formation-titre"
       className="border-terracotta efb-carte scroll-mt-24 space-y-5 rounded-lg border-2 p-4 sm:p-5"
     >
-      <h2 id="fin-de-formation-titre" className="text-espresso font-serif text-xl">
+      <h2 id="fin-de-formation-titre" className="text-mocha font-serif text-xl">
         Fin de formation
       </h2>
 

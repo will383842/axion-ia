@@ -77,6 +77,7 @@ vi.mock("next/navigation", () => ({
 
 import { renvoyerEchecsEnLotAction } from "../actions";
 import { resumerEchecsRenvoyables } from "../query";
+import { MOTIF_LIEN_RETIRE_AU_DEPART } from "@/server/email/lien-signature-echec";
 import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 
 const verrouPris = (pris: boolean): void => {
@@ -497,8 +498,12 @@ describe("renvoi en lot : sommeil et réservation ligne par ligne", () => {
  * (`NOT` sur une colonne NULL ne rend pas vrai), sans quoi la perte des lignes sans motif serait
  * invisible.
  */
-type Clause = { error?: null | { startsWith: string }; NOT?: Clause };
+type Clause = { error?: null | { startsWith: string }; NOT?: Clause; AND?: Clause[] };
 const evaluer = (c: Clause, error: string | null): boolean | null => {
+  if (c.AND) {
+    const v = c.AND.map((x) => evaluer(x, error));
+    return v.includes(false) ? false : v.includes(null) ? null : true;
+  }
   if (c.NOT) {
     const v = evaluer(c.NOT, error);
     return v === null ? null : !v;
@@ -513,6 +518,7 @@ describe("lien de signature refusé : jamais dans le lot", () => {
     { ...ligne(2), error: `${MOTIF_LIEN_REFUSE_AU_RENDU} | renvoi : Job purgé de la file.` },
     { ...ligne(3), error: null },
     ligne(4),
+    { ...ligne(5), error: MOTIF_LIEN_RETIRE_AU_DEPART },
   ];
   const lire = async (a: unknown) => {
     const { OR } = (a as { where: { OR?: Clause[] } }).where;
@@ -544,7 +550,12 @@ describe("lien de signature refusé : jamais dans le lot", () => {
     const [premier] = d.findMany.mock.calls[0] as [{ where: { OR?: Clause[] } }];
     expect(premier.where.OR).toEqual([
       { error: null },
-      { NOT: { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } } },
+      {
+        AND: [
+          { NOT: { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } } },
+          { NOT: { error: { startsWith: MOTIF_LIEN_RETIRE_AU_DEPART } } },
+        ],
+      },
     ]);
   });
 });

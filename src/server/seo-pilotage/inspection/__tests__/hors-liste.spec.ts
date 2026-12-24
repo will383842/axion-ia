@@ -439,3 +439,75 @@ describe("imports du module", () => {
     expect(src).not.toMatch(/gsc-client|telegram|from "@\/lib\/redis"/);
   });
 });
+
+describe("adresses que Google refuse toujours (répétition du 24/12)", () => {
+  /** Mémoire des échecs partagée d'un jour à l'autre, comme dans Redis. */
+  function memoire() {
+    const m = new Map<string, number>();
+    return {
+      m,
+      lire: async () => m as ReadonlyMap<string, number>,
+      noter: async (adresse: string, quand: Date) => void m.set(adresse, quand.getTime()),
+    };
+  }
+  const refusees = new Set([1, 2, 3, 4, 5, 6].map((i) => cand(i).adresse));
+  const inspecter = async (url: string): Promise<ResultatInspection> =>
+    refusees.has(url) ? { etat: "erreur" } : PASS;
+
+  it("six refus en tête ne bloquent pas les jours suivants : la file avance", async () => {
+    const echecs = memoire();
+    const p = prismaFactice(Array.from({ length: 50 }, (_, i) => cand(i + 1)));
+    const jour1 = await tacheInspectionHorsListe(deps(p, { inspecter, echecs }));
+    expect(jour1).toMatchObject({ inspectees: 0, echecs: 5, arret: "erreurs_de_suite" });
+    const jour2 = await tacheInspectionHorsListe(
+      deps(p, { inspecter, echecs, maintenant: () => new Date(MAINTENANT.getTime() + JOUR) }),
+    );
+    expect(jour2).toMatchObject({ inspectees: 44 });
+  });
+
+  it("une adresse refusée est retentée après 30 jours, en fin de lot, même si le lot est plein", () => {
+    const refus = (jours: number) =>
+      new Map([[cand(1).adresse, MAINTENANT.getTime() - jours * JOUR]]);
+    const ordre = (jours: number) =>
+      choisirHorsListe(
+        [1, 2, 3, 4].map((i) => cand(i)),
+        MAINTENANT,
+        3,
+        refus(jours),
+      ).map((c) => c.chemin);
+    expect(ordre(1)).toEqual(["/fr/p0002", "/fr/p0003", "/fr/p0004"]);
+    expect(ordre(31)).toEqual(["/fr/p0002", "/fr/p0003", "/fr/p0001"]);
+  });
+
+  it("une adresse inspectée depuis son refus reprend son rang", () => {
+    const guerie = cand(1, { inspecteLe: new Date(MAINTENANT.getTime() - 5 * JOUR) });
+    const autre = cand(2, { inspecteLe: new Date(MAINTENANT.getTime() - 2 * JOUR) });
+    const refus = new Map([[guerie.adresse, MAINTENANT.getTime() - 10 * JOUR]]);
+    expect(choisirHorsListe([autre, guerie], MAINTENANT, 10, refus)[0]).toBe(guerie);
+  });
+
+  it("trente refus anciens ne bloquent pas de nouveau la tâche un mois plus tard", async () => {
+    const vieux = new Set(Array.from({ length: 30 }, (_, i) => cand(i + 1).adresse));
+    const echecs = memoire();
+    for (const a of vieux) echecs.m.set(a, MAINTENANT.getTime() - 31 * JOUR);
+    const p = prismaFactice(Array.from({ length: 500 }, (_, i) => cand(i + 1)));
+    const r = await tacheInspectionHorsListe(
+      deps(p, {
+        echecs,
+        inspecter: async (url) => (vieux.has(url) ? { etat: "erreur" } : PASS),
+      }),
+    );
+    expect(r).toMatchObject({ inspectees: 296, echecs: 4, arret: "fini" });
+  });
+
+  it("mémoire en panne : le passage continue comme avant", async () => {
+    const panne = async (): Promise<never> => {
+      throw new Error("redis");
+    };
+    const p = prismaFactice([cand(1), cand(9)]);
+    const r = await tacheInspectionHorsListe(
+      deps(p, { inspecter, echecs: { lire: panne, noter: panne } }),
+    );
+    expect(r).toMatchObject({ issue: "fait", inspectees: 1, echecs: 1, arret: "fini" });
+  });
+});

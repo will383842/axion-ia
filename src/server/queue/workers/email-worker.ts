@@ -73,6 +73,12 @@ import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
 import { corpsPorteLienDeDesabonnement } from "@/lib/email/v2027/regles";
 import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
 import {
+  MOTIF_LIEN_RETIRE_AU_DEPART,
+  ecarterLiensRemplaces,
+  porteUnLienMort,
+  revoquerLiensNonPartis,
+} from "@/server/email/lien-signature-echec";
+import {
   MOTIF_ECHEC_SANS_ENVOI,
   MOTIF_ISSUE_INCONNUE,
   MOTIF_REDIS_INDISPONIBLE,
@@ -261,6 +267,8 @@ export function estEmailRetenu(r: unknown): r is EmailRetenu {
 
 /** Jobs pour lesquels `sendEmail` a abouti : sert au seul journal `completed` (cf. plus bas). */
 const jobsAyantEnvoye = new WeakSet<object>();
+/** W1-S5 — `true` tant que CET essai n'a pas appelé le relais : un échec y est certain. */
+const jobsSansTransmission = new WeakMap<object, boolean>();
 /** Jobs terminés sur une réponse dont on ne sait pas si elle est partie : même usage. */
 const jobsIssueInconnue = new WeakSet<object>();
 /** Reprise qui a trouvé le marqueur « le relais a accepté » et remis la ligne en `sent`. */
@@ -270,6 +278,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
   const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
     "emails",
     async (job, token) => {
+      jobsSansTransmission.set(job, true);
       const { to, locale, payload, marketing, entityType, entityId } = job.data;
       let { template } = job.data;
       // Lot S3 — rempli seulement quand l'envoi part par le gabarit de repli (trace au journal).
@@ -498,6 +507,34 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         });
       }
 
+      // W1-S5 — lien de signature mort (retiré après un échec puis « Renvoyer », remplacé,
+      // périmé, inconnu) : rien ne part. Après les retenues (« annulé ») et le refus au rendu.
+      let lienRetire = false;
+      try {
+        lienRetire = await porteUnLienMort(payload);
+      } catch (err) {
+        return echecAuDepart(err);
+      }
+      if (lienRetire) {
+        // Au mieux : un lien remplacé et jamais parti ne doit pas pouvoir être rendu.
+        // Sauf après un blocage : un essai précédent a pu transmettre ce lien.
+        if (!(job.stalledCounter > 0)) await ecarterLiensRemplaces(payload).catch(() => {});
+        await cloturerJournal({
+          template,
+          recipient: to,
+          locale,
+          marketing: marketing === true,
+          attempts,
+          status: EmailLogStatus.failed,
+          error: MOTIF_LIEN_RETIRE_AU_DEPART,
+          failedAt: new Date(),
+          ...(entityType ? { entityType } : {}),
+          ...(entityId ? { entityId } : {}),
+          ...(jobId ? { jobId } : {}),
+        });
+        throw new UnrecoverableError(MOTIF_LIEN_RETIRE_AU_DEPART);
+      }
+
       // W1-S6 — vrai dès l'appel au relais : avant, rien n'a pu partir (rendu, pièces jointes).
       let transmissionTentee = false;
       try {
@@ -551,6 +588,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
           : undefined;
         transmissionTentee = true;
+        jobsSansTransmission.set(job, false);
         const result = await sendEmail({
           to,
           subject,
@@ -784,6 +822,30 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
     );
     // Sprint Final P1-2 (audit final 2026-05-22) — Sentry capture email-worker.
     captureWorkerError("email", "emails", job, err);
+    // W1-S5 — échec FINAL d'un e-mail qui n'est pas parti : son lien de signature est retiré.
+    // Certain aussi : un échec avant toute transmission (PDF introuvable, rendu, lien refusé au
+    // rendu, base illisible). Jamais après un blocage, même sur un refus du relais : un essai
+    // précédent a pu transmettre.
+    // Issue douteuse (dont le blocage BullMQ, `MESSAGE_BLOCAGE_BULLMQ`, que `classerEchecEnvoi`
+    // ne reconnaît pas comme « rien parti ») : le lien reste, la personne l'a peut-être reçu.
+    if (
+      job &&
+      typeof job.finishedOn === "number" &&
+      job.data?.template !== "submission-reply" &&
+      job.data?.template !== "candidature-reponse" &&
+      !(job.stalledCounter > 0) &&
+      (classerEchecEnvoi(err) === "rien_parti" || jobsSansTransmission.get(job) === true)
+    ) {
+      // Message fixe : l'erreur de la base n'est pas reprise (jamais de lien ni de jeton).
+      revoquerLiensNonPartis(job.data.payload).catch(() =>
+        captureWorkerError(
+          "email",
+          "emails",
+          job,
+          new Error("lien de signature non retiré après un échec définitif"),
+        ),
+      );
+    }
     // Échec FINAL d'une réponse (plus aucun essai) ou job tué deux fois : BullMQ ne rappelle pas
     // le processeur, la ligne resterait `pending`. `finishedOn` n'est posé que si le job ne sera
     // plus réessayé (bullmq `job.js` moveToFailed) ; le texte de BullMQ reste un second signal.

@@ -38,7 +38,7 @@ export function ObservatoireFilters({
   action,
 }: ObservatoireFiltersProps) {
   const selectClass =
-    "border-border bg-canvas text-fg focus:border-terracotta w-full rounded-md border px-3 py-2 text-sm";
+    "border-border bg-paper text-fg focus:border-terracotta w-full rounded-md border px-3 py-2 text-sm";
   const field = (
     name: string,
     label: string,

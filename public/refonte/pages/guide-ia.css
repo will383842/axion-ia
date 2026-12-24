@@ -549,7 +549,7 @@
     width: 72px;
   }
   .p27 .k-pg .g-hero h1.k-h1 {
-    font-size: 1.75rem;
+    font-size: clamp(2rem, 1rem + 4.2vw, 2.75rem);
     line-height: 1.05;
   }
   .p27 .g-hero .g-form {

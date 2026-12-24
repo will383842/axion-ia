@@ -292,8 +292,9 @@ function BandeauEchecs({
           {echecs.lienRefuse > 0 ? (
             <div className="mt-1">
               <span className="admin-meta-small">
-                {nb(echecs.lienRefuse)} devis non envoyé{echecs.lienRefuse > 1 ? "s" : ""} (lien de
-                signature refusé) : à renvoyer depuis la fiche du devis.
+                {nb(echecs.lienRefuse)} document{echecs.lienRefuse > 1 ? "s" : ""} non envoyé
+                {echecs.lienRefuse > 1 ? "s" : ""} (lien de signature refusé ou retiré) : à renvoyer
+                depuis la fiche du document.
               </span>
             </div>
           ) : null}
