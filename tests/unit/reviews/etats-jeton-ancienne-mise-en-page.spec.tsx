@@ -17,8 +17,8 @@ vi.mock("@/features/avis-collaborateurs/actions", () => ({
   donnerAvisCollaborateurAction: async () => null,
 }));
 
-import PageClient from "../../donner/[id]/[jeton]/page";
-import PageCollaborateur from "../../collaborateur/[id]/[jeton]/page";
+import PageClient from "@/app/[locale]/avis/donner/[id]/[jeton]/page";
+import PageCollaborateur from "@/app/[locale]/avis/collaborateur/[id]/[jeton]/page";
 
 const LIEN = /<a href="\/fr\/contact"[^>]*>\s*Nous écrire\s*<\/a>/;
 
