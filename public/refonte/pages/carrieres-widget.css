@@ -56,10 +56,11 @@
   text-decoration: none;
   line-height: 1.15;
 }
-.p27 .cwi-tete a b {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+.p27 .cwi-tete a img {
+  display: block;
+  width: 104px;
+  height: 44px;
+  margin-bottom: 6px;
 }
 .p27 .cwi-tete a span {
   font-size: 0.9375rem;

@@ -45,6 +45,7 @@ import { planAllumePourPublicationIo } from "@/server/content-gen/plan-365/plan-
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { ligneNotesForme } from "@/server/content-gen/porte-qualite/decision-unique";
 import { estApprobationForcee } from "@/server/content-gen/approbation-forcee";
+import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import {
   declarerIntentionReelle,
@@ -134,6 +135,7 @@ import {
 } from "@/server/content-gen/quality/metas-publication";
 import { articleRegenerable } from "@/server/content-gen/lib/article-regenerable";
 import { refreshArticleIdDe } from "@/server/content-gen/lib/refresh";
+import { sansCopieFaqArticles } from "@/server/content-gen/copie-faq-articles";
 import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // F122 — photos Unsplash intercalées dans le corps (best-effort, crédit photographe).
@@ -562,6 +564,27 @@ async function executePublishPipeline(
       `Avertissement : formule refusée (n'empêche pas la publication) : ${resumerViolations(formulesSurface)}`,
       { avertissement: true, formules: formulesSurface.map((v) => v.code) },
     );
+  }
+  // AUD-L7b : sans relecture humaine, un fait DÉMENTI retient la première publication (relecture,
+  // rien de supprimé). Les approbations humaines sont refusées en amont (console et dépôt).
+  const dementi =
+    existingArticle || review.reviewedBy ? null : await refusFaitDementi(prisma, reviewQueueId);
+  if (dementi) {
+    const motif = `[fait démenti] publication retenue pour relecture. ${dementi}`.slice(0, 500);
+    await logStepError(cgJob.id, "validation", motif, { issue: "fait_dementi" });
+    if (
+      !(await retenirJobSiInchange(cgJob, reviewQueueId, {
+        status: "needs_review",
+        errorMessage: "fait_dementi",
+      }))
+    )
+      return;
+    await prisma.reviewQueue.update({
+      where: { id: reviewQueueId },
+      data: { status: "pending", reviewNotes: motif },
+    });
+    rafraichirPastillesConsole();
+    return;
   }
   // PR 5 — type soumis au fact-check Claude (drapeau allumé) : sans la preuve écrite par le
   // worker de génération, l'article n'est PAS publié (relecture). Drapeau éteint : inerte.
@@ -1813,7 +1836,13 @@ async function executePublishPipeline(
     const faqList = Array.isArray(faqJson)
       ? (faqJson as Array<{ question: string; answer: string }>)
       : null;
-    if (faqList && faqList.length > 0) {
+    // AUD-L17a — CONTENU_SANS_COPIE_FAQ_V1=true : pas de copie, la FAQ reste dans l'article.
+    if (sansCopieFaqArticles() && faqList && faqList.length > 0) {
+      await logStep(cgJob.id, "qa_extract", "Copie des questions sautée par réglage", {
+        article_id: article.id,
+        faq_count: faqList.length,
+      });
+    } else if (faqList && faqList.length > 0) {
       const cleanFaqs = faqList.filter(
         (f) =>
           typeof f === "object" &&
@@ -2404,6 +2433,9 @@ async function executePublishPipeline(
       typeof rawPromptHash === "string" && rawPromptHash.length === 64
         ? rawPromptHash
         : hashPrompt(`${cgJob.contentType}:${cgJob.id}:${article.id}`);
+    // Version du guide de la GÉNÉRATION (jamais la version courante).
+    const guide = (cgJob.outputJsonRaw as { guideConviction?: { version?: unknown } } | null)
+      ?.guideConviction?.version;
     await logProvenance({
       articleId: article.id,
       step: "publish",
@@ -2414,6 +2446,7 @@ async function executePublishPipeline(
       outputTokens,
       cacheReadInputTokens: 0,
       costUsd: totalCostUsd,
+      ...(typeof guide === "string" ? { guideVersion: guide } : {}),
     });
   }
 

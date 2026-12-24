@@ -17,6 +17,7 @@
 //
 // Fail-soft + stub-safe (ADR 0026) : XML vide valide si DB absente / build stub.
 
+import type { Prisma } from "../../../prisma/generated/client";
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import {
@@ -35,6 +36,7 @@ import { urlIllustrationArticle } from "@/lib/seo/illustration-article";
 import { escapeXml } from "@/lib/xml";
 import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
 import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
+import { URLS_PAR_PAGE, decoupageActif, nombreDePages } from "@/lib/seo/sitemap-decoupage";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
@@ -52,7 +54,24 @@ interface Row {
   translations: Array<{ slug: string; title: string; updatedAt: Date }>;
 }
 
-async function fetchArticles(): Promise<Row[]> {
+/**
+ * Découpage (P-sitemap-5) : les plus anciens d'abord, pour qu'une nouveauté ne fasse sauter aucune
+ * adresse d'une page à l'autre. Éteint : les 1 000 plus récents, comme avant.
+ */
+function ordreEtTranche(page: number): {
+  orderBy: Prisma.ArticleOrderByWithRelationInput[];
+  skip?: number;
+  take: number;
+} {
+  if (!decoupageActif()) return { orderBy: [{ publishedAt: "desc" }], take: MAX_URLS };
+  return {
+    orderBy: [{ publishedAt: "asc" }, { id: "asc" }],
+    skip: (page - 1) * URLS_PAR_PAGE,
+    take: URLS_PAR_PAGE,
+  };
+}
+
+async function fetchArticles(page: number): Promise<Row[]> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return [];
   try {
     return await prisma.article.findMany({
@@ -73,8 +92,7 @@ async function fetchArticles(): Promise<Row[]> {
           take: 1,
         },
       },
-      orderBy: { publishedAt: "desc" },
-      take: MAX_URLS,
+      ...ordreEtTranche(page),
     });
   } catch (err) {
     // Panne ≠ « aucune image » : la route répond 503 (jamais un plan vide en 200).
@@ -196,10 +214,25 @@ function blocUrl(pageUrl: string, lastmod: string, imageUrl: string): string {
   </url>`;
 }
 
+/** Nombre de pages du plan, pour l'index. Panne de base → `SitemapDbIndisponibleError`. */
+export async function compterPagesImagesBlog(): Promise<number> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return 1;
+  try {
+    return nombreDePages(await prisma.article.count({ where: { ...ARTICLE_PLAN_BLOG_WHERE } }));
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    throw new SitemapDbIndisponibleError("images-blog");
+  }
+}
+
 export async function GET(req?: Request): Promise<Response> {
+  return repondreImagesBlog(1, req);
+}
+
+export async function repondreImagesBlog(page: number, req?: Request): Promise<Response> {
   let rows: Awaited<ReturnType<typeof fetchArticles>>;
   try {
-    rows = await fetchArticles();
+    rows = await fetchArticles(page);
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) {
       console.error(`[sitemap-images-blog] ${err.message} — réponse 503`);
@@ -207,7 +240,9 @@ export async function GET(req?: Request): Promise<Response> {
     }
     throw err;
   }
-  const actualites = await fetchActualites();
+  if (page > 1 && rows.length === 0) return new Response("Not Found", { status: 404 });
+  // Les actualités (fenêtre de 90 jours) restent en page 1.
+  const actualites = page === 1 ? await fetchActualites() : [];
   const casMasques = await slugsCasNonConformes();
   const urlBlocks: string[] = [];
 

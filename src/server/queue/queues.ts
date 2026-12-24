@@ -26,6 +26,7 @@ import {
   PATTERN_SEO_INSPECTION_HORS_LISTE,
   PATTERN_SEO_MOTIFS_JOUR,
   PATTERN_SEO_PROPOSITIONS_MOTIFS,
+  PATTERN_SEO_OFFRES_GOOGLE,
   PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_JSONLD_VALIDATEUR,
   PATTERN_SEO_PLANS_DU_SITE,
@@ -41,6 +42,8 @@ import {
   PATTERN_SEO_ECHANTILLON_FAMILLES,
   PATTERN_SEO_ETALONNAGE_MARQUE,
   PATTERN_SEO_HOTE,
+  PATTERN_SEO_VEILLE_GOOGLE,
+  PATTERN_SEO_VEILLE_DOCS_GOOGLE,
   PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
@@ -54,6 +57,8 @@ import {
   PATTERN_SEO_ROBOTS_IA,
   PATTERN_SEO_PANEL_GEO,
   PATTERN_SEO_BING_RELEVE,
+  PATTERN_SEO_BING_RELEVE_JOUR,
+  PATTERN_SEO_SOURCES_TRAFIC,
   PATTERN_SEO_PURGE,
   PATTERN_SEO_RECALCUL,
   PATTERN_SEO_RATTRAPAGE,
@@ -2206,6 +2211,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_JSONLD_VALIDATEUR,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // P-bing-5 : à la FIN (un ancien worker ignore le nom). Éteint par `BING_RELEVE_ENABLED`.
+      { tache: "bing-releve-jour", pattern: PATTERN_SEO_BING_RELEVE_JOUR, tz: FUSEAU_SEO_PILOTAGE },
       // P-gsc-5 : à la FIN (un ancien worker ignore le nom). Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
       {
         tache: "etalonnage-marque",
@@ -2238,6 +2245,18 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "enrichis-serie", pattern: PATTERN_SEO_ENRICHIS_SERIE, tz: FUSEAU_SEO_PILOTAGE },
       // P-sitemap-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
       { tache: "plans-du-site", pattern: PATTERN_SEO_PLANS_DU_SITE, tz: FUSEAU_SEO_PILOTAGE },
+      // R18 : à la FIN (un ancien worker ignore le nom). Éteinte par `SOURCES_TRAFIC_ENABLED`.
+      { tache: "sources-trafic", pattern: PATTERN_SEO_SOURCES_TRAFIC, tz: FUSEAU_SEO_PILOTAGE },
+      // Retraits d'offres expirées vers Google : à la FIN (un ancien worker ignore le nom). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
+      { tache: "offres-google", pattern: PATTERN_SEO_OFFRES_GOOGLE, tz: FUSEAU_SEO_PILOTAGE },
+      // G2-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`.
+      { tache: "veille-google", pattern: PATTERN_SEO_VEILLE_GOOGLE, tz: FUSEAU_SEO_PILOTAGE },
+      // G2-2 : mensuelle, à la FIN. Même interrupteur que G2-1.
+      {
+        tache: "veille-docs-google",
+        pattern: PATTERN_SEO_VEILLE_DOCS_GOOGLE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

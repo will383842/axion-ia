@@ -169,3 +169,25 @@ describe("CalendlyInlineWidget — le type choisi voyage", () => {
     }
   });
 });
+
+describe("CalendlyInlineWidget — durée (LIBELLE-DIAG)", () => {
+  async function rendre(sansDuree: boolean) {
+    fetchAvailableSlotsMock.mockResolvedValue({ ok: true, days: DAYS, dureeMinutes: 45 });
+    const rendu = render(
+      await CalendlyInlineWidget({ calendlyUrl: URL_PUBLIC, isFr: true, sansDuree }),
+    );
+    rendu.container.querySelectorAll("style").forEach((s) => s.remove());
+    return rendu;
+  }
+
+  it("sansDuree : les créneaux s'affichent, aucune durée n'est dite", async () => {
+    const { container } = await rendre(true);
+    expect(screen.getByRole("link", { name: /09:00/ })).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/minutes|45\s*min/i);
+  });
+
+  it("sans sansDuree : la durée de l'API est dite (témoin)", async () => {
+    const { container } = await rendre(false);
+    expect(container.textContent).toMatch(/45\s*min/i);
+  });
+});

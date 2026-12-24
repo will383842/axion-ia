@@ -51,6 +51,8 @@ export interface EtatIndex {
   readonly plans: ReadonlyArray<string>;
   /** P-sitemap-3 : mémoire des dates par plan (empreinte du contenu, date d'index, jours d'avance). */
   readonly lastmods?: Readonly<Record<string, MemoireLastmod>>;
+  /** Constats du jour (cohérence, dates, qualité), montrés par le bloc « Plans du site ». */
+  readonly constats?: ReadonlyArray<{ readonly chemin: string; readonly libelle: string }>;
   /** Clés des alertes parties et dont la cause dure : pas de répétition chaque jour, ré-armées à la correction. */
   readonly alertes?: ReadonlyArray<string>;
 }
@@ -278,7 +280,18 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
   }
 
   // Copie JSON pure : les types `readonly` de l'état ne sont pas des `InputJsonValue` pour Prisma.
-  const etat: EtatIndex = { leJour: jour, plans: chemins, lastmods, alertes: [...memoire] };
+  const constats = [
+    ...anomalies.map((a) => ({ chemin: a.chemin, libelle: libelleMotif(a.motif) })),
+    ...constatsDates.map((c) => ({ chemin: c.chemin, libelle: c.libelle })),
+    ...defautsAlertes.map((d) => ({ chemin: d.chemin, libelle: libelleQualite(d.motif) })),
+  ];
+  const etat: EtatIndex = {
+    leJour: jour,
+    plans: chemins,
+    lastmods,
+    constats,
+    alertes: [...memoire],
+  };
   const valeur = JSON.parse(JSON.stringify(etat)) as object;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_CONFIG_PLANS_INDEX },

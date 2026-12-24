@@ -5,6 +5,8 @@
  */
 import { Prisma } from "../../../../prisma/generated/client";
 import { estAnnulable } from "./types-mesures";
+import { CLE_CONFIG_RETRAITS } from "@/lib/seo/plans-exclusions";
+import { lireEtatRetraits } from "../plans-du-site/retraits";
 import { CHAMP_CORPS, ConflitEcritureError, hashTexte, type AvantCorps } from "./journal";
 
 export type ResultatAnnulation =
@@ -21,6 +23,7 @@ export interface TxAnnulation {
       id: string;
       cibleType: string;
       cibleId: string;
+      url?: string | null;
       champ: string;
       etat: string;
       avant: unknown;
@@ -40,6 +43,35 @@ export interface TxAnnulation {
     updateMany(a: unknown): Promise<{ count: number }>;
   };
   article: { update(a: unknown): Promise<unknown> };
+  contentGenConfig?: {
+    findUnique(a: unknown): Promise<{ value: unknown } | null>;
+    updateMany(a: unknown): Promise<{ count: number }>;
+  };
+}
+
+/** Retrait du plan (cible « plan ») : l'adresse revient au plan et passe en « refusée ». */
+async function annulerRetraitPlan(
+  tx: TxAnnulation,
+  m: { id: string; cibleId: string; url?: string | null },
+  decidePar: string,
+): Promise<ResultatAnnulation> {
+  if (!tx.contentGenConfig) return { ok: false, motif: "champ_non_gere" };
+  const prise = await tx.seoModification.updateMany({
+    where: { id: m.id, etat: { in: ["appliquee", "mesuree"] } },
+    data: { etat: "annulee", annulePar: decidePar, annuleeLe: new Date() },
+  });
+  if (prise.count !== 1) return { ok: false, motif: "deja_traitee" };
+  const where = { key: CLE_CONFIG_RETRAITS };
+  const etat = lireEtatRetraits((await tx.contentGenConfig.findUnique({ where }))?.value);
+  const exclus = { ...etat.exclus };
+  // `cibleId` est tronqué à 120 caractères ; l'adresse entière est dans `url`.
+  const chemin = m.url ?? m.cibleId;
+  delete exclus[chemin];
+  const value = JSON.parse(
+    JSON.stringify({ ...etat, exclus, refuses: [...new Set([...etat.refuses, chemin])] }),
+  ) as object;
+  await tx.contentGenConfig.updateMany({ where, data: { value } });
+  return { ok: true };
 }
 
 function avantValide(v: unknown): v is AvantCorps {
@@ -54,6 +86,8 @@ export async function annulerModification(
   const m = await tx.seoModification.findUnique({ where: { id: modificationId } });
   if (!m) return { ok: false, motif: "introuvable" };
   if (m.etat !== "appliquee" && m.etat !== "mesuree") return { ok: false, motif: "deja_traitee" };
+  // P-sitemap-8 : un retrait du plan s'annule en retirant l'adresse de la liste (et elle n'y revient plus).
+  if (m.cibleType === "plan") return annulerRetraitPlan(tx, m, decidePar);
   // Lot 28 : seul l'article est annulable ; tout autre type est refusé AVANT toute écriture.
   if (!estAnnulable(m.cibleType)) return { ok: false, motif: "champ_non_gere" };
   if (m.cibleType === "article" && (m.champ === "metaTitle" || m.champ === "metaDescription")) {

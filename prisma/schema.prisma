@@ -13306,6 +13306,26 @@ model CrmReseauSynchro {
   @@map("crm_reseau_synchro")
 }
 
+/// Suivi de l'envoi au CRM des déclarations de prospect, UNE ligne par présentation.
+/// `emisLe` / `acquitteLe` / `refuseLe` : dates d'envoi, d'acquittement et de refus ;
+/// `resultat` / `dernierCode` : réponse reçue ; `dernierEssaiLe` / `essais` : tentatives.
+/// Aucun code ne la lit ni ne l'écrit pour l'instant. Sans clé étrangère, et c'est voulu.
+/// rgpd: technique — identifiant interne de présentation, dates, résultat, code de réponse et compteur d'essais ; aucune donnée personnelle
+model CrmReseauDeclarationSynchro {
+  presentationId String    @id @map("presentation_id") @db.Uuid
+  emisLe         DateTime? @map("emis_le") @db.Timestamptz(3)
+  acquitteLe     DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  refuseLe       DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierEssaiLe DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  resultat       String?   @db.VarChar(64)
+  dernierCode    String?   @map("dernier_code") @db.VarChar(32)
+  essais         Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("crm_reseau_declaration_synchro")
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // FILE DE SORTIE vers Axion Partners (INT-T02, partners/ADR-0022 point 15).
 //
@@ -19864,6 +19884,30 @@ model GscApparenceJour {
   @@map("gsc_apparence_jours")
 }
 
+/// Résultats enrichis lus à l'inspection d'URL, un état par chemin × jour × type (P-mesure-3).
+/// Type `_aucun` = page sans aucun résultat enrichi. Aucune purge ici (P-mesure-7).
+/// rgpd: technique — types et compteurs de données structurées de pages publiques ; aucune donnée sur une personne
+model GscInspectionEnrichi {
+  id                  Int       @id @default(autoincrement())
+  chemin              String    @db.VarChar(1000)
+  jour                DateTime  @db.Date
+  type                String    @db.VarChar(80)
+  elements            Int       @default(0)
+  /// Éléments sans aucun problème ERROR.
+  valides             Int       @default(0)
+  erreurs             Int       @default(0)
+  avertissements      Int       @default(0)
+  verdict             String?   @db.VarChar(40)
+  problemes           Json?
+  dernierPassageRobot DateTime? @map("dernier_passage_robot") @db.Timestamptz(3)
+  creeLe              DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([chemin, jour, type], map: "gsc_inspection_enrichi_chemin_jour_type_key")
+  @@index([type, jour], map: "gsc_inspection_enrichi_type_jour_idx")
+  @@index([jour], map: "gsc_inspection_enrichi_jour_idx")
+  @@map("gsc_inspection_enrichi")
+}
+
 /// Dictionnaire des requêtes (texte unique). Le texte passe le filtre de données personnelles
 /// AVANT stockage (e-mail, téléphone, nom connu) ; ligne purgée sous 3 impressions cumulées
 /// sur 90 jours (seul l'agrégat de la page reste).
@@ -21579,4 +21623,44 @@ model ApporteurPaiementTelegramJeton {
 
   @@index([expireAt], map: "apporteur_paiement_telegram_jeton_expire_idx")
   @@map("apporteur_paiement_telegram_jeton")
+}
+
+/// Opposition d'un apporteur, reçue du CRM Pro : une ligne par apporteur. `opposeeLe` : date de
+/// l'opposition ; `source` : `crm_optout` ou `crm_newsletter` (CHECK en base) ; `eventId` :
+/// évènement reçu. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
+/// rgpd: dossier-client
+model ApporteurReseauOpposition {
+  apporteurId String   @id @map("apporteur_id") @db.Uuid
+  opposeeLe   DateTime @map("opposee_le") @db.Timestamptz(3)
+  source      String
+  eventId     String?  @map("event_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("apporteur_reseau_opposition")
+}
+
+/// Démenti d'une présentation et suivi de son envoi au CRM Pro : une ligne par présentation.
+/// `dementiPar` : `entreprise` ou `personne` (CHECK en base) ; `saisiLe` / `confirmeLe` : saisie puis
+/// confirmation ; `emisLe` / `acquitteLe` / `resultat` : envoi et réponse ; `refuseLe` / `dernierCode` /
+/// `dernierEssaiLe` / `essais` : refus et essais. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
+/// rgpd: dossier-client
+model CrmReseauDementi {
+  presentationId String    @id @map("presentation_id") @db.Uuid
+  dementiPar     String    @map("dementi_par")
+  saisiLe        DateTime  @map("saisi_le") @db.Timestamptz(3)
+  confirmeLe     DateTime? @map("confirme_le") @db.Timestamptz(3)
+  emisLe         DateTime? @map("emis_le") @db.Timestamptz(3)
+  acquitteLe     DateTime? @map("acquitte_le") @db.Timestamptz(3)
+  resultat       String?
+  refuseLe       DateTime? @map("refuse_le") @db.Timestamptz(3)
+  dernierCode    String?   @map("dernier_code")
+  dernierEssaiLe DateTime? @map("dernier_essai_le") @db.Timestamptz(3)
+  essais         Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("crm_reseau_dementi")
 }

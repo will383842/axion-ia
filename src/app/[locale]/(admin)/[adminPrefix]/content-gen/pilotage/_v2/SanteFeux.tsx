@@ -18,7 +18,7 @@ import {
 import type { LigneControle } from "@/server/seo-pilotage/ci-releve/lecture";
 
 const LIEN =
-  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent)]";
+  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent-strong)]";
 
 /** « 7 déc. à 06 h 12 », heure de Paris. */
 export function dateParis(iso: string): string {

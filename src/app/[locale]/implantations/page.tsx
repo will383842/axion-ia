@@ -7,6 +7,9 @@
  */
 
 import type { Metadata } from "next";
+import { SOURCE_POPULATIONS_REGIONS } from "@/content/sources-locales";
+import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
+import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -23,6 +26,7 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
+import { LienSimple } from "@/components/nav/LienSimple";
 
 import { REGIONS } from "@/content/regions";
 import { getIndexableVillesCore } from "@/content/villes/core";
@@ -222,7 +226,8 @@ export default async function ImplantationsHub({ params }: Props) {
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {REGIONS.map((region) => (
             <li key={region.slug}>
-              <Link
+              <LienSimple
+                locale={locale}
                 href={`/implantations/${region.slug}` as never}
                 data-cta-tracking="hub_region"
                 data-source-region={region.slug}
@@ -249,10 +254,12 @@ export default async function ImplantationsHub({ params }: Props) {
                   aria-hidden="true"
                   className="text-fg-muted group-hover:text-terracotta mt-1 h-4 w-4 shrink-0 transition"
                 />
-              </Link>
+              </LienSimple>
             </li>
           ))}
         </ul>
+        <SourceChiffre source={SOURCE_POPULATIONS_REGIONS} />
+        <SignaturePageLocale />
       </Section>
 
       {/* ── Villes principales (les autres : via leur région et le sitemap) ── */}
@@ -266,14 +273,15 @@ export default async function ImplantationsHub({ params }: Props) {
           <ul className="flex flex-wrap justify-center gap-2">
             {principales.map((v) => (
               <li key={v.slug}>
-                <Link
+                <LienSimple
+                  locale={locale}
                   href={`/implantations/${v.region}/${v.slug}` as never}
                   data-cta-tracking="hub_ville_principale"
                   data-source-ville={v.slug}
                   className="bg-sand text-fg hover:text-terracotta focus-visible:ring-terracotta inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
                 >
                   {`La Journée IA ${aVille(v.nameFr)}`}
-                </Link>
+                </LienSimple>
               </li>
             ))}
           </ul>

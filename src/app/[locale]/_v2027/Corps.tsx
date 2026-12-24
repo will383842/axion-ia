@@ -56,8 +56,13 @@ const GAINS_HERO: ReadonlyArray<{ titre: string; texte: string; baisse?: boolean
 ];
 
 /**
- * Les six prestations de la grille bento (mêmes liens et mêmes noms que l'ItemList). `cle` = fichier de l'image.
- * Chaque carte se lit seule : son gain, son lien. `devis` = la ligne de prix d'une offre chiffrée sur devis.
+ * Les cinq offres de la grille bento, dans l'ordre décidé par le dirigeant : La Journée IA, Audit IA approfondi,
+ * Formations IA, Automatisations, Mise en place de l'IA. Le coaching et les sites web ne sont jamais présentés comme
+ * une offre (leurs pages restent en ligne). `cle` = classe de la carte et, par défaut, fichier de l'image
+ * (`carte-<cle>.svg`) ; `image` = nom du fichier quand il diffère de la clé (la mise en place : `carte-mise-en-place-ia.svg`).
+ * Chaque carte a son propre visuel, dessiné pour elle : la chaîne qui trie seule le courrier et les factures pour les
+ * automatisations ; l'IA branchée sur la messagerie, l'agenda, le tableur et les dossiers, avec l'équipe au bureau,
+ * pour la mise en place. Chaque carte se lit seule : son gain, son lien. `devis` = la ligne de prix d'une offre chiffrée sur devis.
  * L'audit IA approfondi est une offre à part : ni montant, ni durée, ni délai ; la Journée IA n'est pas cet audit.
  */
 const CARTES_OFFRE: ReadonlyArray<{
@@ -66,6 +71,7 @@ const CARTES_OFFRE: ReadonlyArray<{
   titre: string;
   texte: string;
   devis?: string;
+  image?: string;
 }> = [
   {
     cle: "journee-ia",
@@ -87,22 +93,17 @@ const CARTES_OFFRE: ReadonlyArray<{
     texte: "Plus d’activité avec la même équipe, formée à bien utiliser l’IA.",
   },
   {
+    cle: "automatisations",
+    href: "/fr/implementation/par-fonction",
+    titre: "Automatisations",
+    texte: "Vos tâches répétitives faites par l’IA, fonction par fonction.",
+  },
+  {
     cle: "mise-en-place",
     href: "/fr/implementation",
     titre: "Mise en place de l’IA",
-    texte: "Vos tâches répétitives automatisées, l’IA branchée sur vos outils.",
-  },
-  {
-    cle: "coaching-ia",
-    href: "/fr/un-a-un",
-    titre: "Coaching IA",
-    texte: "Un expert, en tête-à-tête, sur vos vraies tâches.",
-  },
-  {
-    cle: "sites-web-ia",
-    href: "/fr/sites-web-augmentes",
-    titre: "Sites web IA",
-    texte: "Votre site répond à vos clients, même le soir.",
+    texte: "L’IA branchée sur vos outils, vos équipes accompagnées.",
+    image: "mise-en-place-ia",
   },
 ];
 
@@ -232,14 +233,14 @@ export async function CorpsAccueil2027() {
           ))}
         </ul>
       </section>
-      {/* 2. Les six prestations en grille bento : la Journée IA en grande tuile, les autres de tailles inégales. */}
+      {/* 2. Les cinq offres en grille bento : la Journée IA en grande tuile, les autres de tailles inégales. */}
       <section className="band faisons" id="offre" aria-labelledby="t-offre">
         <div className="in">
           <h2 className="h2 petit" id="t-offre">
             Ce que nous faisons <em className="acc">pour vous</em>
           </h2>
           <p className="f-seul">Chaque offre se prend seule, ou avec les autres.</p>
-          <ul className="bento" role="list" aria-label="Nos 6 prestations">
+          <ul className="bento" role="list" aria-label="Nos 5 offres">
             {CARTES_OFFRE.map((c, k) => (
               <li
                 key={c.href}
@@ -249,7 +250,7 @@ export async function CorpsAccueil2027() {
                 {k === 0 ? <span className="pc-tag">Pour commencer</span> : null}
                 <img
                   className="pc-img"
-                  src={`/refonte/pages/accueil/visuels/dir-a/carte-${c.cle}.svg`}
+                  src={`/refonte/pages/accueil/visuels/dir-a/carte-${c.image ?? c.cle}.svg`}
                   alt=""
                   width="480"
                   height="320"
@@ -651,11 +652,10 @@ export async function CorpsAccueil2027() {
                 <span className="etq">Avec nous</span>
                 <p>sur devis, vous choisissez la suite</p>
                 <ul className="prest pastilles">
-                  <li>Mise en place de l’IA</li>
+                  <li>Audit IA approfondi</li>
                   <li>Formations IA</li>
-                  <li>Coaching IA</li>
-                  <li>Sites web IA</li>
-                  <li>Audit IA</li>
+                  <li>Automatisations</li>
+                  <li>Mise en place de l’IA</li>
                 </ul>
                 <a className="lien-fl" href="#offre">
                   Voir tout ce que nous faisons{" "}
@@ -1861,9 +1861,9 @@ export async function CorpsAccueil2027() {
             </h2>
             <p className="bref reponse" data-en-bref>
               <b>En bref.</b> Axion-IA.com met l’IA au travail dans les entreprises, associations,
-              collectivités et administrations, partout en France. Formations, coaching, mise en
-              place de l’IA, sites web IA et audit{"\u202f"}; la Journée IA est le point de départ
-              {"\u202f"}: {PRIX}, dans vos locaux.
+              collectivités et administrations, partout en France. Audit IA approfondi, formations,
+              automatisations et mise en place de l’IA{"\u202f"}; la Journée IA est le point de
+              départ{"\u202f"}: {PRIX}, dans vos locaux.
             </p>
           </div>
           <div className="b12-l">

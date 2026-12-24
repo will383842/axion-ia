@@ -319,3 +319,40 @@ describe("retrait signalé aux moteurs (D1)", () => {
     expect(point).toBe(false);
   });
 });
+
+describe("AU25 B2 : revalidation non faite au masquage ou au réaffichage", () => {
+  const dossier = (resilieAt: Date | null) => [
+    { id: "a1", statut: "signe", resilieAt, effaceLe: null, contratSigneCle: "c", siren: "0" },
+  ];
+  const aRefaire = () =>
+    h.evenementCree.mock.calls.filter(
+      (c) => c[0].data.action === "provisoire.revalidation_a_faire",
+    );
+
+  it.each([
+    ["masquage", jours(1), null],
+    ["réaffichage", null, { action: "provisoire.masquee", details: {} }],
+  ])("%s : `false` note la revalidation à refaire", async (_cas, resilieAt, dernier) => {
+    h.membres.mockResolvedValue([{ ...fiche("p", "a1", jours(5)), showOnMap: dernier === null }]);
+    h.dossiers.mockResolvedValue(dossier(resilieAt));
+    h.accords.mockResolvedValue([]);
+    h.evenementDernier.mockResolvedValue(dernier);
+    await masquerPagesProvisoiresInvisibles(
+      T,
+      vi.fn(async () => false),
+    );
+    expect(aRefaire()).toHaveLength(1);
+    expect(aRefaire()[0]![0].data.memberId).toBe("p");
+  });
+
+  it("revalidation faite : rien n'est noté", async () => {
+    h.membres.mockResolvedValue([fiche("p", "a1", jours(5))]);
+    h.dossiers.mockResolvedValue(dossier(jours(1)));
+    h.accords.mockResolvedValue([]);
+    await masquerPagesProvisoiresInvisibles(
+      T,
+      vi.fn(async () => true),
+    );
+    expect(aRefaire()).toHaveLength(0);
+  });
+});

@@ -11,15 +11,16 @@
 import { estCategorieEquipe } from "./categories";
 import {
   getQuestionnaire,
+  MINIMUMS_MA_PAGE_V2,
   QUESTIONNAIRE_VERSION_COURANTE,
   type QuestionIndexabilite,
 } from "./questionnaires";
 
 export const SEUIL_ELEMENTS_PROPRES = 3;
-export const PRESENTATION_MIN_CARACTERES = 300;
+export const PRESENTATION_MIN_CARACTERES = MINIMUMS_MA_PAGE_V2.presentation;
 export const COMPETENCES_MIN = 3;
 export const EXEMPLE_MIN_CARACTERES = 120;
-export const PARCOURS_MIN_CARACTERES = 20;
+export const PARCOURS_MIN_CARACTERES = MINIMUMS_MA_PAGE_V2.parcours;
 /** Même valeur que `SEUIL_SIMILARITE` (DUP-1a) : un test les compare. 30 % ou plus de ressemblance = simple constat pour la console (jamais `noindex`). */
 export const SEUIL_SIMILARITE_INDEXATION = 0.3;
 

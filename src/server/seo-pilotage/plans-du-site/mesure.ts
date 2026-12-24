@@ -46,8 +46,9 @@ export const PLAFONDS_INTERNES: Readonly<Record<string, number>> = {
 };
 
 /** Les limites qui s'appliquent à un plan : celles de Google, plus son plafond interne s'il en a un. */
-export function limitesDe(chemin: string): ReadonlyArray<Limite> {
-  const max = PLAFONDS_INTERNES[chemin];
+export function limitesDe(chemin: string, decoupe = false): ReadonlyArray<Limite> {
+  // Plan découpé (P-sitemap-5, l'index liste sa page 2) : une page pleine est normale.
+  const max = decoupe ? undefined : PLAFONDS_INTERNES[chemin];
   if (max === undefined) return LIMITES_GOOGLE;
   return [
     {
@@ -93,14 +94,20 @@ export function palierDe(part: number): Palier {
 }
 
 /** La limite la plus proche d'être atteinte (Google, ou plafond interne du plan `chemin`). */
-export function evaluer(m: MesurePlan, chemin = ""): Evaluation {
+export function evaluer(m: MesurePlan, chemin = "", decoupe = false): Evaluation {
   let pire: Evaluation | null = null;
-  for (const l of limitesDe(chemin)) {
+  for (const l of limitesDe(chemin, decoupe)) {
     const part = valeur(m, l.id) / l.max;
     if (pire === null || part > pire.part) pire = { part, limite: l, palier: palierDe(part) };
   }
   // Les limites de Google ne sont jamais vides.
   return pire as Evaluation;
+}
+
+/** `/sitemap-images-blog.xml` est découpé si l'index liste `/sitemaps/images-blog/2.xml`. */
+export function estDecoupe(chemin: string, chemins: ReadonlySet<string>): boolean {
+  const nom = /^\/(?:sitemap-|sitemaps\/)([a-z-]+)\.xml$/.exec(chemin)?.[1];
+  return nom !== undefined && chemins.has(`/sitemaps/${nom}/2.xml`);
 }
 
 export interface Releve {

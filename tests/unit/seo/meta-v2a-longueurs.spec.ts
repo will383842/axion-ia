@@ -41,7 +41,8 @@ function texte(v: unknown): string {
   return "";
 }
 
-describe("métadonnées V2a : longueurs (FR)", () => {
+// Chaque cas importe une page entière (et ses textes de ville) : plus de 5 s à froid.
+describe("métadonnées V2a : longueurs (FR)", { timeout: 30_000 }, () => {
   it.each(PAGES)("%s : titre ≤ 60 et description ≤ 160", async (_nom, charger) => {
     const { generateMetadata } = await charger();
     const meta = await generateMetadata({

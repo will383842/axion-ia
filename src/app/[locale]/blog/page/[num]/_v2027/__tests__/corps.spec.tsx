@@ -3,6 +3,8 @@
  * voisines), page 1 liée à l'adresse du hub, recherche vers /fr/recherche, illustrations jamais deux fois de suite,
  * titre et description propres à chaque numéro.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -132,7 +134,40 @@ describe("blog v2027, page N", () => {
       const d = descriptionPageBlog2027(p);
       expect(d).toContain(`Page ${p}`);
       expect(d.length).toBeGreaterThanOrEqual(120);
-      expect(d.length).toBeLessThanOrEqual(155);
+      expect(d.length).toBeLessThanOrEqual(150);
     }
+  });
+
+  it("titres d'articles : « : » et « ? » collés au mot qui précède, données structurées inchangées", async () => {
+    const avant = articles[21]!.title;
+    articles[21]!.title = "Coaching IA : par où commencer ?";
+    try {
+      const html = await rendre(2);
+      expect(html).toContain("Coaching IA\u00a0: par où commencer\u202f?</a>");
+      expect(html).toContain('"name":"Coaching IA : par où commencer ?"');
+    } finally {
+      articles[21]!.title = avant;
+    }
+  });
+
+  it("numéro hors bornes : 404", async () => {
+    await expect(CorpsBlogPage2027({ page: 11 })).rejects.toThrow(/404|NOT_FOUND/);
+  });
+
+  it("feuille : rang de 14 px, titre de tête sur deux lignes sans jambages coupés", () => {
+    const css = readFileSync(
+      resolve(__dirname, "../../../../../../../../public/refonte/pages/blog-page.css"),
+      "utf8",
+    );
+    expect(css).not.toContain("0.8125rem");
+    expect(css).toMatch(/-webkit-line-clamp: 2;[^}]*padding-bottom: 0\.1em;/);
+  });
+
+  it("à 320 px, un mot long de la rubrique ou du titre n'élargit pas la carte", () => {
+    const css = readFileSync(resolve(process.cwd(), "public/refonte/pages/blog-page.css"), "utf8");
+    expect(css).toMatch(/\.bp-card \.b-txt \{\s*min-width: 0;/);
+    expect(css).toMatch(
+      /\.bp-card \.b-kick,\s*\.p27 \.bgp\.bp \.bp-card \.b-ct \{\s*overflow-wrap: anywhere;/,
+    );
   });
 });

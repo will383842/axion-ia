@@ -43,7 +43,6 @@ const appelant =
   (besoins: unknown[]): AppelModele =>
   async () => ({ texte: JSON.stringify({ besoins }), coutUsd: 0.05 });
 
-// Le nom de la ville du siège n'est jamais écrit en clair : il est construit ici.
 const VILLE = ["Gre", "noble"].join("");
 
 describe("chercherBesoins (R1)", () => {
@@ -150,6 +149,7 @@ describe("chercherBesoins (R1)", () => {
   it("propose (sans écarter) une intention hors article : prix, devis, ville", () => {
     expect(proposerIntention("Quel est le prix d'un audit IA ?")).toBe("transactional");
     expect(proposerIntention("Formation IA entreprise à Lyon")).toBe("local");
+    expect(proposerIntention("Formation IA à Grenoble")).toBe("local");
     expect(proposerIntention("axion ia contact")).toBe("navigational");
     expect(proposerIntention("Comment fixer ses prix avec l'IA ?")).toBeNull();
     expect(proposerIntention("Comment faire une veille tarifaire ?")).toBeNull();
@@ -215,10 +215,10 @@ describe("selectionnerBesoins : tous les publics, sans pourcentage fixe", () => 
     const r = await chercherBesoins(
       entree({
         themesAgreges: [{ theme: "ia", nombre: 3, sur: 20 }],
-        questionsDirigeants: [{ question: `Formation IA à ${VILLE} ?`, reference: "l" }],
+        questionsDirigeants: [{ question: `Formation IA uniquement à ${VILLE} ?`, reference: "l" }],
       }),
       appelant([
-        brut({ question: `Formation IA à ${VILLE} ?` }),
+        brut({ question: `Formation IA uniquement à ${VILLE} ?` }),
         brut({
           question: "Une question inventée sur l'ia ?",
           source: "demandes-agregees",

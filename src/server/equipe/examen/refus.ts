@@ -100,14 +100,16 @@ export function codesConseils(e: EtatExamenPourPublication): string[] {
   return codes.length > 0 ? [...new Set(codes)] : ["a_reprendre"];
 }
 
-/**
- * Protection de la personne, rejouée même examen éteint : SIREN, e-mail ou téléphone dans les textes.
- * `null` : rien à refuser. Un contrôle qui ne peut pas se faire refuse aussi.
- */
-export async function refusProtection(memberId: string): Promise<string | null> {
+type BaseDossier = Parameters<typeof construireDossierPage>[1];
+
+/** Les textes qui portent un SIREN, un e-mail ou un téléphone ; `null` : le contrôle n'a pas pu se faire. */
+async function textesPrives(
+  memberId: string,
+  db: BaseDossier,
+): Promise<Array<{ champ: string; texte: string }> | null> {
   try {
-    const dossier = await construireDossierPage(memberId);
-    if (!dossier) return MESSAGE_CONTROLE_IMPOSSIBLE;
+    const dossier = await construireDossierPage(memberId, db);
+    if (!dossier) return null;
     const { textesPersonne, textesPage, textesAffiches = [] } = dossier.etatGardes;
     // Les champs affichés d'abord : ils donnent le nom le plus précis à corriger.
     const tous = [
@@ -115,13 +117,44 @@ export async function refusProtection(memberId: string): Promise<string | null> 
       ...textesPersonne.map((texte) => ({ champ: "Réponses au questionnaire", texte })),
       ...textesPage.map((texte) => ({ champ: "Texte de la page", texte })),
     ];
-    const prive = tous.find(
+    return tous.filter(
       ({ texte }) => contientNumeroEntreprise(texte) || contientEmailOuTelephone([texte]),
     );
-    return prive ? messageDonneePrivee(prive.champ) : null;
   } catch {
-    return MESSAGE_CONTROLE_IMPOSSIBLE;
+    return null;
   }
+}
+
+/**
+ * Protection de la personne, rejouée même examen éteint : SIREN, e-mail ou téléphone dans les textes.
+ * `null` : rien à refuser. Un contrôle qui ne peut pas se faire refuse aussi.
+ * `db` : la transaction en cours, pour juger la fiche telle qu'elle serait enregistrée.
+ */
+export async function refusProtection(
+  memberId: string,
+  db: BaseDossier = prisma,
+): Promise<string | null> {
+  const prives = await textesPrives(memberId, db);
+  if (!prives) return MESSAGE_CONTROLE_IMPOSSIBLE;
+  return prives[0] ? messageDonneePrivee(prives[0].champ) : null;
+}
+
+/**
+ * Pour un enregistrement : prend l'état AVANT l'écriture et rend le contrôle à jouer APRÈS, dans la même
+ * transaction. Il ne refuse que ce que l'écriture a fait apparaître : un texte déjà en place, inchangé, passe.
+ */
+export async function preparerRefusNouveau(
+  memberId: string,
+  db: BaseDossier,
+): Promise<() => Promise<string | null>> {
+  // Le texte seul : un champ renommé ne fait pas un texte nouveau.
+  const dejaLa = new Set((await textesPrives(memberId, db))?.map((p) => p.texte));
+  return async () => {
+    const apres = await textesPrives(memberId, db);
+    if (!apres) return MESSAGE_CONTROLE_IMPOSSIBLE;
+    const nouveau = apres.find((p) => !dejaLa.has(p.texte));
+    return nouveau ? messageDonneePrivee(nouveau.champ) : null;
+  };
 }
 
 /** Lit l'interrupteur, le dernier examen et l'empreinte actuelle. Une erreur de lecture se lit comme « pas prête ». */

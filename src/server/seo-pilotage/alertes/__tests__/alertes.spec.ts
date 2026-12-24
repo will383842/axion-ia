@@ -275,6 +275,17 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     return { deps, redis, envoyer, journaliser };
   }
 
+  it("les alertes Bing sont bien collectées (relevé élargi allumé)", async () => {
+    const f = fabrique({ env: { BING_RELEVE_ELARGI_ENABLED: "true" } });
+    Object.assign(f.deps.prisma, {
+      seoMotifJour: {
+        findMany: vi.fn(async () => [{ date: MAINTENANT, motif: "cle_refusee", nombre: 1 }]),
+      },
+    });
+    await tacheAlertes(f.deps);
+    expect(f.envoyer.mock.calls[0]?.[0].text).toContain("Clé Bing refusée");
+  });
+
   it("éteint par défaut : rien lu, rien envoyé", async () => {
     const { deps, envoyer, redis } = fabrique({ env: { CONTENT_PILOTAGE_ALERTES: "" } });
     expect(await tacheAlertes(deps)).toEqual({ issue: "saute", motif: "alertes_eteintes" });
@@ -284,6 +295,18 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     }
     expect(envoyer).not.toHaveBeenCalled();
     expect(redis.set).not.toHaveBeenCalled();
+  });
+  it("apparences : archive lue seulement avec GSC_APPARENCES_ALERTE_ENABLED", async () => {
+    for (const [env, fois] of [
+      [{}, 0],
+      [{ GSC_APPARENCES_ALERTE_ENABLED: "true" }, 1],
+    ] as const) {
+      const f = fabrique({ env });
+      const findMany = vi.fn(async () => []);
+      Object.assign(f.deps.prisma, { gscApparenceJour: { findMany } });
+      await tacheAlertes(f.deps);
+      expect(findMany).toHaveBeenCalledTimes(fois);
+    }
   });
   it("pilotage éteint ou build stub : saute", async () => {
     expect(await tacheAlertes(fabrique({ env: { CONTENT_PILOTAGE_SEO: "" } }).deps)).toEqual({
@@ -558,6 +581,25 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     });
     expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 1, envoyees: 1 });
     expect(f.envoyer.mock.calls[0]![0].text).toContain("21");
+  });
+  it("départements passés en noindex exprès : aucune alerte de sorties du plan", async () => {
+    const disparues = Object.fromEntries(
+      Array.from({ length: 60 }, (_, i) => [
+        `https://axion-ia.com/fr/implantations/r/departement/${i}`,
+        { le: "2026-12-04", cause: "departement_sans_contenu" },
+      ]),
+    );
+    const f = fabrique({
+      registre: {
+        version: 1,
+        dernierTotal: 500,
+        dernierJour: "2026-12-04",
+        dernierPassage: { jour: "2026-12-04", issue: "fait" },
+        disparues,
+      },
+    });
+    expect(await tacheAlertes(f.deps)).toMatchObject({ detectees: 0 });
+    expect(f.envoyer).not.toHaveBeenCalled();
   });
   it("Redis illisible : on se tait", async () => {
     const f = fabrique({

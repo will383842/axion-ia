@@ -19,6 +19,9 @@
  * Doc : <https://developers.google.com/webmaster-tools/v1/searchanalytics/query>
  */
 
+import { appelsGscReportes, noterAppelGsc } from "./gsc-quota";
+import { resoudreSiteUrl } from "@/server/seo-pilotage/adaptateur/propriete";
+
 interface CachedAccessToken {
   readonly token: string;
   readonly expiresAt: number; // epoch ms
@@ -115,6 +118,7 @@ export async function gscTopKeywordsForUrl(
   targetUrl: string,
   daysWindow = 28,
   topN = 10,
+  propriete?: string,
 ): Promise<ReadonlyArray<{
   keyword: string;
   position: number;
@@ -122,7 +126,7 @@ export async function gscTopKeywordsForUrl(
   impressions: number;
   clicks: number;
 }> | null> {
-  const propertyUrl = process.env["GSC_PROPERTY_URL"];
+  const propertyUrl = resoudreSiteUrl(propriete);
   if (!propertyUrl) return null;
 
   // Test des autres credentials avant l'appel coûteux.
@@ -211,13 +215,14 @@ export async function gscTopKeywordsForUrl(
 export async function gscPageMetricsForUrl(
   targetUrl: string,
   daysWindow = 28,
+  propriete?: string,
 ): Promise<{
   ctr: number; // 0-1
   impressions: number;
   clicks: number;
   position: number; // 1.0 = #1 SERP
 } | null> {
-  const propertyUrl = process.env["GSC_PROPERTY_URL"];
+  const propertyUrl = resoudreSiteUrl(propriete);
   if (!propertyUrl) return null;
   if (
     !process.env["GSC_OAUTH_CLIENT_ID"] ||
@@ -344,8 +349,9 @@ export interface GscUrlInspectionResult {
 export async function gscInspectUrl(
   inspectedUrl: string,
   languageCode = "fr-FR",
+  propriete?: string,
 ): Promise<GscUrlInspectionResult | null> {
-  const propertyUrl = process.env["GSC_PROPERTY_URL"];
+  const propertyUrl = resoudreSiteUrl(propriete);
   if (!propertyUrl) return null;
   if (
     !process.env["GSC_OAUTH_CLIENT_ID"] ||
@@ -421,6 +427,7 @@ export const TYPES_RECHERCHE = [
   "discover",
   "googleNews",
   "webMultimodal",
+  "news",
 ] as const;
 export type GscTypeRecherche = (typeof TYPES_RECHERCHE)[number];
 /** `hourly_all` : données partielles, ventilées par heure (avec la dimension `hour`). */
@@ -460,6 +467,8 @@ export interface GscLotDeps {
   /** Nombre maximal de pages lues (défaut 40, soit 1 M de lignes). */
   readonly pagesMax?: number;
   readonly maintenant?: () => Date;
+  /** P-gsc-12 : autre propriété (défaut : `GSC_PROPERTY_URL`). */
+  readonly propriete?: string;
 }
 
 export interface GscLotResultat {
@@ -488,9 +497,9 @@ const ATTENTE_RETRY_AFTER_MAX_MS = 60_000;
 const attendreParDefaut = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
-function identifiantsPresents(): boolean {
+function identifiantsPresents(propriete?: string): boolean {
   return Boolean(
-    process.env["GSC_PROPERTY_URL"] &&
+    resoudreSiteUrl(propriete) &&
     process.env["GSC_OAUTH_CLIENT_ID"] &&
     process.env["GSC_OAUTH_CLIENT_SECRET"] &&
     process.env["GSC_OAUTH_REFRESH_TOKEN"],
@@ -580,10 +589,10 @@ export async function gscSearchAnalytics(
     return resultatVide("erreur", "Valeur brandedClassification inconnue.");
   }
 
-  if (!identifiantsPresents()) {
+  if (!identifiantsPresents(deps.propriete)) {
     return resultatVide("identifiants_absents", "Identifiants Search Console absents.");
   }
-  const propertyUrl = process.env["GSC_PROPERTY_URL"] as string;
+  const propertyUrl = resoudreSiteUrl(deps.propriete) as string;
 
   let accessToken: string;
   try {
@@ -646,6 +655,9 @@ export async function gscSearchAnalytics(
     let essai = 0;
     let res: Response;
     for (;;) {
+      if (appelsGscReportes()) {
+        return echec("quota", "Reporté : 3 refus 429 de Search Console en 10 minutes.");
+      }
       try {
         res = await fetchImpl(url, {
           method: "POST",
@@ -655,6 +667,7 @@ export async function gscSearchAnalytics(
       } catch {
         return echec("erreur", "Appel Search Console impossible (réseau).");
       }
+      noterAppelGsc(res.status);
       if (res.status !== 429) break;
       await res.body?.cancel().catch(() => undefined);
       if (essai >= essaisMax) return echec("quota", "Search Console limite le débit (429).");
@@ -822,9 +835,9 @@ export interface GscInspectionDetail {
 
 export async function gscInspecterUrlDetaille(
   url: string,
-  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete"> = {},
 ): Promise<GscInspectionDetail> {
-  if (!identifiantsPresents()) return { etat: "identifiants_absents" };
+  if (!identifiantsPresents(deps.propriete)) return { etat: "identifiants_absents" };
   const fetchImpl = deps.fetchImpl ?? fetch;
   let accessToken: string;
   try {
@@ -839,7 +852,7 @@ export async function gscInspecterUrlDetaille(
       headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         inspectionUrl: url,
-        siteUrl: process.env["GSC_PROPERTY_URL"],
+        siteUrl: resoudreSiteUrl(deps.propriete),
         languageCode: "fr-FR",
       }),
     });
@@ -876,9 +889,9 @@ export type GscSoumissionSitemapEtat =
 
 export async function gscSoumettreSitemap(
   urlSitemap: string,
-  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete"> = {},
 ): Promise<{ etat: GscSoumissionSitemapEtat }> {
-  if (!identifiantsPresents()) return { etat: "identifiants_absents" };
+  if (!identifiantsPresents(deps.propriete)) return { etat: "identifiants_absents" };
   const fetchImpl = deps.fetchImpl ?? fetch;
   let accessToken: string;
   try {
@@ -886,7 +899,7 @@ export async function gscSoumettreSitemap(
   } catch {
     return { etat: "erreur" };
   }
-  const site = process.env["GSC_PROPERTY_URL"] as string;
+  const site = resoudreSiteUrl(deps.propriete) as string;
   let res: Response;
   try {
     res = await fetchImpl(
@@ -961,9 +974,9 @@ function normaliserSitemap(brut: unknown): GscSitemap | null {
 
 async function lireSitemapsApi(
   feedpath: string | null,
-  deps: Pick<GscLotDeps, "fetchImpl">,
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete">,
 ): Promise<{ etat: GscSitemapsEtat; brut?: unknown }> {
-  if (!identifiantsPresents()) return { etat: "identifiants_absents" };
+  if (!identifiantsPresents(deps.propriete)) return { etat: "identifiants_absents" };
   const fetchImpl = deps.fetchImpl ?? fetch;
   let accessToken: string;
   try {
@@ -971,7 +984,7 @@ async function lireSitemapsApi(
   } catch {
     return { etat: "erreur" };
   }
-  const site = process.env["GSC_PROPERTY_URL"] as string;
+  const site = resoudreSiteUrl(deps.propriete) as string;
   const base = `${WEBMASTERS_API}/sites/${encodeURIComponent(site)}/sitemaps`;
   let res: Response;
   try {
@@ -997,7 +1010,7 @@ async function lireSitemapsApi(
 }
 
 export async function gscListerSitemaps(
-  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete"> = {},
 ): Promise<{ etat: GscSitemapsEtat; sitemaps?: GscSitemap[] }> {
   const r = await lireSitemapsApi(null, deps);
   if (r.etat !== "ok") return { etat: r.etat };
@@ -1010,7 +1023,7 @@ export async function gscListerSitemaps(
 
 export async function gscLireSitemap(
   chemin: string,
-  deps: Pick<GscLotDeps, "fetchImpl"> = {},
+  deps: Pick<GscLotDeps, "fetchImpl" | "propriete"> = {},
 ): Promise<{ etat: GscSitemapsEtat; sitemap?: GscSitemap }> {
   const r = await lireSitemapsApi(chemin, deps);
   if (r.etat !== "ok") return { etat: r.etat };

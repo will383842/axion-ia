@@ -9,6 +9,7 @@
 // glossaire). Une entrée qui porte un mot ou un sujet hors de ce canal (`propreLlms`) est
 // écartée d'ici, sans toucher à sa source : elle reste servie par sa page.
 
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import {
   ACCESSIBILITE_LLMS,
   auFormatNorme,
@@ -23,6 +24,7 @@ import {
   propreLlms,
 } from "@/app/_llms/faits-communs";
 import {
+  ligneCartographieLlms,
   ligneObservatoireLlms,
   offresLlms,
   sectionGlossaireLlms,
@@ -94,6 +96,9 @@ export const dynamic = "force-dynamic";
 const FAQ_HORS_CANAL =
   /%|\d\s?×|×\s?\d|\bROI\b|senior|constaté|\d+\s?h(?:eures)?\s(?:ouvrées|par (?:jour|semaine))|sous \d+\s?(?:h|heures|jours)\b|en \d+ (?:jours|semaines|mois)|\bParis\b|Lyon|Marseille|garanti|international|étranger/i;
 
+/** Ce qui n'est pas une des cinq offres du guide : aucune question qui le présente. */
+const HORS_OFFRES = /coaching|sites? (?:web|internet)|sites? vitrines?/i;
+
 /** Compare deux questions sans tenir compte de la casse ni du dessin de l'apostrophe. */
 const cleQuestion = (q: string) =>
   q.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
@@ -146,6 +151,7 @@ export async function GET() {
     return (
       propreLlms(texte) &&
       !FAQ_HORS_CANAL.test(texte) &&
+      !HORS_OFFRES.test(f.fr.question) &&
       !questionsDeReference.has(cleQuestion(f.fr.question))
     );
   })
@@ -179,6 +185,7 @@ export async function GET() {
           "",
           ligneConditionsLlms(SITE_URL),
           ligneTarifsLlms(SITE_URL),
+          ligneCartographieLlms(SITE_URL),
         ]
       : []),
     ...autourDeLaJournee.flatMap((o) => [
@@ -215,7 +222,7 @@ ${faqBlock}
 
 ${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionSituations}${sectionAvis}## Qui sommes-nous, contact
 
-Axion-IA.com est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises.
+Axion-IA.com est ${sansDateDeCreation() ? `dirigée par ${FOUNDER.fullName}` : `une start-up française fondée par ${FOUNDER.fullName}, son dirigeant`} ; ses collaborateurs interviennent dans les locaux des entreprises.
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, sa fondation et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
