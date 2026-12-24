@@ -6,15 +6,11 @@ import {
   refuserPropositionSeo,
   validerPropositionSeo,
 } from "@/server/actions/content-gen/pilotage-decider";
+import { libelleChampModifie } from "@/server/seo-pilotage/ecran/libelles-champs";
 import { ConfirmerAction } from "./ConfirmerAction";
 import type { PropositionEcran } from "@/server/seo-pilotage/ecran/decisions";
 
-export const CHAMPS: Readonly<Record<string, string>> = {
-  metaTitle: "Titre dans Google",
-  metaDescription: "Description dans Google",
-  body: "Texte de l'article",
-};
-export const libelleChamp = (c: string): string => CHAMPS[c] ?? c;
+export const libelleChamp = libelleChampModifie;
 export const jourFr = (iso: string): string =>
   `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 

@@ -210,7 +210,8 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
   "contact-confirmed": {
     categorie: "rendez-vous",
-    quand: "Formulaire /contact envoyé, demande générale",
+    quand:
+      "Formulaire /contact envoyé, toute demande sauf audit, mise en place et devis (Journée IA, formation, presse, candidature…), et toute demande adressée à un membre de l'équipe",
     destinataire: "le demandeur",
     source: "features/unified-contact/traiter.ts",
   },
@@ -1185,9 +1186,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "questionnaire-cadrage-recu": {
     categorie: "rendez-vous",
     quand:
-      "Accusé au client de ses réponses au questionnaire de cadrage en ligne — pas encore branché",
-    destinataire: "le client",
-    source: null,
+      "Un client envoie ses réponses au questionnaire de cadrage en ligne — accusé au seul contact désigné du questionnaire, une fois, sans aucune réponse recopiée",
+    destinataire: "le contact désigné du questionnaire",
+    source: "app/questionnaire/[id]/[jeton]/actions.ts",
   },
 
   // ── RGPD ──────────────────────────────────────────────────────────────────

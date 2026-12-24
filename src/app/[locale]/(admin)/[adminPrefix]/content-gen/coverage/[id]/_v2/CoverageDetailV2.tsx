@@ -6,11 +6,7 @@
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  AdminPageShell,
-  AdminPageHeader,
-  AdminCard,
-} from "@/components/admin/ui";
+import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
   cancelCampaign,
   incrementCampaignTarget,
@@ -34,6 +30,7 @@ import {
 import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
 import { perimetreCampagneAvecVillesLabelFr } from "@/server/content-gen/shared/campaign-labels";
 import { SERVICE_SECTOR_LABELS } from "@/server/content-gen/shared/editorial-mix-rules";
+import { montantUsd } from "@/lib/montant-usd";
 
 type ServiceSector = keyof typeof SERVICE_SECTOR_LABELS;
 
@@ -260,7 +257,9 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
           <div className="flex flex-wrap gap-[var(--space-admin-3)]">
             {campaign.status === "draft" ? (
               <FormulaireAction action={launch.bind(null, "draft")}>
-                <button type="submit" className="admin-button">Lancer</button>
+                <button type="submit" className="admin-button">
+                  Lancer
+                </button>
               </FormulaireAction>
             ) : null}
             {campaign.status === "scheduled" ? (
@@ -276,25 +275,38 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
             ) : null}
             {campaign.status === "running" ? (
               <FormulaireAction action={pause}>
-                <button type="submit" className="admin-button-ghost"><Pause size={14} aria-hidden="true" className="inline-block shrink-0 align-[-0.125em]" /> Pause</button>
+                <button type="submit" className="admin-button-ghost">
+                  <Pause
+                    size={14}
+                    aria-hidden="true"
+                    className="inline-block shrink-0 align-[-0.125em]"
+                  />{" "}
+                  Pause
+                </button>
               </FormulaireAction>
             ) : null}
             {campaign.status === "paused" ? (
               <FormulaireAction action={resume}>
-                <button type="submit" className="admin-button">Reprendre</button>
+                <button type="submit" className="admin-button">
+                  Reprendre
+                </button>
               </FormulaireAction>
             ) : null}
             {(campaign.status === "running" || campaign.status === "paused") && (
               <form action={addSlots} className="flex items-center gap-[var(--space-admin-2)]">
-                <input aria-label="Nombre de villes à ajouter"
+                <input
+                  aria-label="Nombre de villes à ajouter"
                   type="number"
                   name="delta"
                   defaultValue={50}
                   min={1}
                   max={1000}
-                  className="admin-input" style={{ width: 70 }}
+                  className="admin-input"
+                  style={{ width: 70 }}
                 />
-                <button type="submit" className="admin-button-ghost">+ Ajouter des villes</button>
+                <button type="submit" className="admin-button-ghost">
+                  + Ajouter des villes
+                </button>
               </form>
             )}
             {!campaign.archivedAt &&
@@ -324,7 +336,12 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
             {campaign.archivedAt ? (
               <form action={unarchive}>
                 <button type="submit" className="admin-button-ghost">
-                  <RotateCcw size={14} aria-hidden="true" className="inline-block shrink-0 align-[-0.125em]" /> Réactiver (désarchiver)
+                  <RotateCcw
+                    size={14}
+                    aria-hidden="true"
+                    className="inline-block shrink-0 align-[-0.125em]"
+                  />{" "}
+                  Réactiver (désarchiver)
                 </button>
               </form>
             ) : (
@@ -471,7 +488,8 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
         <h2 className="admin-h2">Coût &amp; durée</h2>
         <ul className="admin-inline-list">
           <li>
-            Estimé : {campaign.estimatedCostUsd ? `$${Number(campaign.estimatedCostUsd).toFixed(2)}` : "—"}
+            Estimé :{" "}
+            {campaign.estimatedCostUsd ? montantUsd(Number(campaign.estimatedCostUsd)) : "—"}
           </li>
           <li>
             Durée est. :{" "}
@@ -483,7 +501,10 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
       </AdminCard>
 
       {/* Sprint Campaign Controls badges */}
-      {(campaign.startDate || campaign.endDate || campaign.recurringSchedule || campaign.cityProcessingMode === "sequential") ? (
+      {campaign.startDate ||
+      campaign.endDate ||
+      campaign.recurringSchedule ||
+      campaign.cityProcessingMode === "sequential" ? (
         <AdminCard className="mt-[var(--space-admin-5)]">
           <h2 className="admin-h2">Planification</h2>
           <div className="flex flex-wrap gap-2 pt-2">

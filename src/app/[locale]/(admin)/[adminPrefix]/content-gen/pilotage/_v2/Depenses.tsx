@@ -214,12 +214,12 @@ function JournalEquipeBloc({ j }: { readonly j: JournalEquipe }) {
           <AdminStatCard
             label="Plafond par passage"
             value="secret GitHub"
-            meta="appliqué : secret GitHub ; calcul console = variables serveur"
+            meta="Appliqué : le secret GitHub. Ici, la console calcule avec les réglages du serveur."
           />
           <AdminStatCard
             label="Plafond du mois"
             value="secret GitHub"
-            meta="appliqué : secret GitHub ; calcul console = variables serveur"
+            meta="Appliqué : le secret GitHub. Ici, la console calcule avec les réglages du serveur."
           />
         </div>
         <p className="text-sm">

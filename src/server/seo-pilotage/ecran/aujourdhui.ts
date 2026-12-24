@@ -3,6 +3,7 @@
  * Entrée = ce que les lectures ont rendu ; `null` = source illisible. Une source illisible produit
  * une phrase qui le dit, JAMAIS un zéro ni un « tout va bien ».
  */
+import { libelleChampModifie } from "./libelles-champs";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import type { IndexationEcran } from "./indexation";
 import type { EtalonnageIndexation } from "../lecture-unique/etalonnage-indexation";
@@ -454,11 +455,6 @@ export interface VueAujourdhui {
   readonly horaire?: VueHoraire;
 }
 
-const CHAMPS: Readonly<Record<string, string>> = {
-  metaTitle: "Titre dans Google",
-  metaDescription: "Description dans Google",
-  body: "Texte de l'article",
-};
 const FOURNISSEURS: Readonly<Record<string, string>> = {
   openai: "OpenAI",
   anthropic: "Claude (Anthropic)",
@@ -520,7 +516,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
       .map<FaitAujourdhui>((c) => ({
         id: c.id,
         page: c.page,
-        champ: CHAMPS[c.champ] ?? c.champ,
+        champ: libelleChampModifie(c.champ),
         le: c.appliqueeLe,
         // Le retour arrière existe (bouton « Annuler » de l'onglet des changements publiés) : on
         // n'y renvoie que pour un changement encore appliqué ou en suivi.

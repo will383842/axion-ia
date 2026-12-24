@@ -6,8 +6,9 @@
 import { AdminCard } from "@/components/admin/ui";
 import { LIBELLES_ROLES, lireJournalEquipe } from "./journal-equipe";
 import { lireNoteVerificationWeb } from "./note-verification-web";
+import { montantUsd } from "@/lib/montant-usd";
 
-const usd = (n: number): string => `${n.toFixed(2)} $`;
+const usd = (n: number): string => montantUsd(n);
 
 export function PanneauEquipe({
   outputJsonRaw,

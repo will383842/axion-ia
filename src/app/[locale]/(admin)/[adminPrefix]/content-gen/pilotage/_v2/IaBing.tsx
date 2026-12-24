@@ -121,8 +121,11 @@ export function BingBloc({ donnees }: { readonly donnees: BingSemaines | null })
       <div className="space-y-3">
         <h3 className="text-base font-semibold">{titre}</h3>
         <p className="admin-meta-block">
-          Clics et affichages dans Bing, semaine par semaine ({donnees.semaines.length} dernières
-          semaines relevées).
+          Clics et affichages dans Bing, semaine par semaine
+          {donnees.semaines.length > 0
+            ? ` (${donnees.semaines.length} dernières semaines relevées)`
+            : ""}
+          .
         </p>
         {donnees.etat === "vide" ? (
           <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />

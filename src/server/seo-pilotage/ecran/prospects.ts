@@ -166,6 +166,8 @@ export type ArriveesEcran =
       /** `null` : passages vers /appel illisibles, liste non établie. */
       readonly sansPassage: ReadonlyArray<LigneSansPassage> | null;
     }
+  /** La ligne de relevé n'a jamais été écrite ; toute autre absence de chiffres est une panne. */
+  | { readonly statut: "pas_de_releve" }
   | { readonly statut: "indisponible" };
 
 /**
@@ -272,7 +274,9 @@ const LIBELLE_TYPE: Readonly<Record<string, string>> = {
 
 async function lireArrivees(db: LecteurProspects, maintenant: Date): Promise<ArriveesEcran> {
   const { pages, calculeLe } = await lireInstantanePagesArrivee(db);
-  if (pages.statut !== "ok") return { statut: "indisponible" };
+  if (pages.statut !== "ok") {
+    return { statut: pages.raison === "instantane_absent" ? "pas_de_releve" : "indisponible" };
+  }
   // Défense en profondeur : une page privée ou porteuse d'un jeton n'est jamais nommée.
   const publiques = pages.pages.filter((p) => cheminArriveeEstPublic(p.page));
   const somme = (cle: CleCanal): number => pages.pages.reduce((s, p) => s + p[cle], 0);

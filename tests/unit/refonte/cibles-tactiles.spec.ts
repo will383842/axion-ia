@@ -41,13 +41,14 @@ describe("zones tactiles de 44 px au téléphone", () => {
     expect(balise(lire(fichier), nom, repere)).toMatch(/[\s"`]min-h-11[\s"`]/);
   });
 
-  it("calendrier : jour de 44 × 44 px, et sept jours tiennent dans la boîte de 320 px", () => {
+  it("calendrier : jour de 44 × 44 px, et sept jours tiennent dans la boîte de 320 px, marge de 16 px dès 386 px", () => {
     const src = lire("src/components/booking/CalendlySlotPicker.tsx");
     const jour = balise(src, "a", 'data-cta="appel_cal_day"');
     expect(jour).toMatch(/ h-11 w-11 /);
     // 320 - 2 (bordures) - 2 × 4 (`px-1`) = 310 px pour 7 × 44 = 308 px, sans écart horizontal.
+    // Seuil : 308 + 2 × 16 (`px-4`) + 2 (bordures) + 2 × 16 (page) + 2 × 6 (cadre autour du calendrier) = 386 px.
     expect(src).toContain('minWidth: "320px"');
-    expect(src).toContain('className="border-border shrink-0 px-1 py-4 sm:px-4');
+    expect(src).toContain('className="border-border shrink-0 px-1 py-4 min-[386px]:px-4');
     expect(src).toContain('className="grid grid-cols-7 gap-y-1.5"');
   });
 

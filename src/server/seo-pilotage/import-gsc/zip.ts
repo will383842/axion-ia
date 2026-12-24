@@ -25,7 +25,7 @@ const estZip = (o: Uint8Array): boolean => o.length > 3 && o[0] === 0x50 && o[1]
 export async function lireDepot(nom: string, octets: Uint8Array): Promise<ResultatZip> {
   if (octets.length > OCTETS_MAX) return { refus: "Fichier trop gros (2 Mo au plus)." };
   if (!estZip(octets)) {
-    if (!/\.csv$/i.test(nom)) return { refus: "Dépose un fichier .zip ou .csv." };
+    if (!/\.csv$/i.test(nom)) return { refus: "Déposez un fichier .zip ou .csv." };
     const texte = decoder(octets);
     if (texte === null) return { refus: "Encodage illisible : enregistre le CSV en UTF-8." };
     return { fichiers: [{ nom, texte }] };
