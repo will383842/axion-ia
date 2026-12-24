@@ -87,6 +87,7 @@ const INTERDITES: ReadonlyArray<readonly [string, RegExp]> = [
     /(?<![\p{L}\p{N}\-/{_])(?:apres|sante|qualite|activites|commercants|liberales|proximite|adaptees|agglomeration|gerants)(?![\p{L}\p{N}\-/}_])/u,
   ],
   ["formules bannies", /aucun gain garanti|qualiopi/iu],
+  ["« ROI chiffré » promis", /\bROI (?:\p{L}+ (?:et )?)?chiffrés?(?![\p{L}])/iu],
   [
     "ROI annoncé dès la première étape",
     /\bROI (?:est )?(?:chiffré|mesurable) dès|avec ROI chiffré dès/iu,

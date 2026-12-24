@@ -227,7 +227,7 @@ export function TrameEchangeApporteur({
                   <b>L&apos;après-midi</b>
                 </td>
                 <td>
-                  Formation de l&apos;équipe sur ses vrais cas. Attestations remises aux
+                  Formation de l&apos;équipe sur ses propres cas. Attestations remises aux
                   participants.
                 </td>
               </tr>
