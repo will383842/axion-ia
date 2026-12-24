@@ -6,7 +6,7 @@
 // Le fichier est relu par `resoudrePiecesJointes`, la fonction même du worker.
 //
 // Ordre : garde console (préfixe, locale : 404) → session (401) → rôle (403) → référence (404)
-// → SEULEMENT ALORS le stockage. `GET` seul, jamais de cache. N'envoie rien, ne marque rien.
+// → PDF réservé aux administrateurs (403) → SEULEMENT ALORS le stockage. `GET` seul, jamais de cache. N'envoie rien, ne marque rien.
 
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
@@ -17,6 +17,7 @@ import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { peutConsulter } from "@/server/auth/habilitations";
 import { resoudrePiecesJointes } from "@/server/email/pieces-jointes";
 import { pieceDeLaReference } from "@/server/email/pieces-jointes-apercu";
+import { peutOuvrirPieceJointe } from "@/server/qualiopi/documents/acces-piece";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,6 +71,9 @@ export async function GET(
   if (!piece) {
     return texte("Ce lien a expiré ou n'est pas valable : rouvrez l'aperçu de l'e-mail.", 404);
   }
+
+  // Masquer le lien ne suffit pas : un PDF Qualiopi suit la règle de `documents/[id]`.
+  if (!peutOuvrirPieceJointe(role, piece)) return new NextResponse("Forbidden", { status: 403 });
 
   let fichier;
   try {

@@ -28,6 +28,11 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { RegenererFacturePdfButton } from "@/components/admin/qualiopi/RegenererFacturePdfButton";
 import { PiecesFacturationOpcoButton } from "@/components/admin/qualiopi/PiecesFacturationOpcoButton";
 import { circuitPaiementSession } from "@/server/qualiopi/financements/circuit-paiement-opco";
+import {
+  factureEteinteParAvoir,
+  resteReclamableCents,
+  ttcCents,
+} from "@/server/qualiopi/financements/facture-vivante";
 import { factureCommissionneeParApporteur } from "@/server/qualiopi/financements/avoir-commission-apporteur";
 import { FactureFormationActions } from "@/components/admin/qualiopi/FactureFormationActions";
 import { lienTelechargement } from "@/lib/content-disposition";
@@ -181,6 +186,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
           statut: true,
           montantTtcCents: true,
           montantHtCents: true,
+          montantTvaCents: true,
           documentId: true,
           createdAt: true,
         },
@@ -209,10 +215,17 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
     .reduce((acc, p) => acc + p.amountCents, 0);
   const avoirsTtc = facture.avoirs
     .filter((a) => a.statut !== "annulee")
-    .reduce((acc, a) => acc + (a.montantTtcCents ?? a.montantHtCents), 0);
-  const ttc = facture.montantTtcCents ?? facture.montantHtCents;
+    .reduce((acc, a) => acc + ttcCents(a), 0);
+  const ttc = ttcCents(facture);
   const resteDuCents = ttc + avoirsTtc - encaisse;
   const estAvoir = facture.avoirDeId !== null;
+  // Le statut stocké reste « en_retard » ; l'affichage ne le réclame plus s'il ne reste rien.
+  const libelleStatut =
+    !estAvoir && facture.statut === "en_retard" && resteReclamableCents(facture) <= 0
+      ? factureEteinteParAvoir(facture)
+        ? "Annulée par avoir"
+        : "Soldée"
+      : (STATUT_LABELS[facture.statut] ?? facture.statut);
 
   const canal =
     CANAL_LABELS[
@@ -252,7 +265,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
 
       <AdminPageHeader
         title={`Facture ${facture.numero}${estAvoir ? " (avoir)" : ""}`}
-        description={`${facture.destinataireNom} · ${STATUT_LABELS[facture.statut] ?? facture.statut}`}
+        description={`${facture.destinataireNom} · ${libelleStatut}`}
       />
 
       {/* ── Téléchargement du PDF (route qualiopi/documents re-signe R2) ──── */}
@@ -298,7 +311,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
         <div className="grid grid-cols-2 gap-[var(--space-admin-4)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)] sm:grid-cols-4">
           <div>
             <p className={infoLabelCls}>Statut</p>
-            <p className={infoValueCls}>{STATUT_LABELS[facture.statut] ?? facture.statut}</p>
+            <p className={infoValueCls}>{libelleStatut}</p>
           </div>
           <div>
             <p className={infoLabelCls}>Activité</p>
@@ -484,7 +497,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
                 >
                   {a.numero}
                 </Link>
-                <span className="tabular-nums">{eur(a.montantTtcCents ?? a.montantHtCents)}</span>
+                <span className="tabular-nums">{eur(ttcCents(a))}</span>
                 <span className="text-[color:var(--color-admin-fg-muted)]">
                   {STATUT_LABELS[a.statut] ?? a.statut} · {fmtDate(a.createdAt)}
                 </span>
@@ -516,6 +529,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
           resteDuCents={resteDuCents}
           montantHtCents={facture.montantHtCents}
           estAvoir={estAvoir}
+          eteinteParAvoir={factureEteinteParAvoir(facture)}
           contactEmail={facture.client?.contactEmail ?? null}
           canWrite={peutEcrire}
           commissionApporteur={

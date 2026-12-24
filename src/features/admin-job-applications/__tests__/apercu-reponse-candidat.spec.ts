@@ -20,6 +20,7 @@ const d = vi.hoisted(() => ({
       bodyHtml: string;
       deliveryStatus: string;
       repliedAt?: Date;
+      sentAt?: Date;
       errorMsg?: string;
     };
   }>,
@@ -71,6 +72,7 @@ vi.mock("@/lib/prisma", () => {
           OR: Array<{
             deliveryStatus: string;
             repliedAt?: { gte: Date };
+            sentAt?: { gte: Date };
             errorMsg?: { startsWith: string };
           }>;
         };
@@ -85,6 +87,7 @@ vi.mock("@/lib/prisma", () => {
                 (f) =>
                   c.deliveryStatus === f.deliveryStatus &&
                   (!f.repliedAt || c.repliedAt! >= f.repliedAt.gte) &&
+                  (!f.sentAt || (c.sentAt !== undefined && c.sentAt >= f.sentAt.gte)) &&
                   (!f.errorMsg || (c.errorMsg ?? "").startsWith(f.errorMsg.startsWith)),
               ),
           ),
@@ -365,6 +368,17 @@ describe("envoi groupé", () => {
     for (const id of ids) f.append("ids", id);
     return repondreEnMasseAction({ ok: false, error: "" }, f);
   };
+
+  it("🔴 écrite il y a 25 h mais partie il y a 10 min : l'envoi groupé ne la renvoie pas", async () => {
+    expect(await envoyerA(A)).toMatchObject({ envoyees: 1 });
+    Object.assign(d.creations[0]!.data, {
+      deliveryStatus: "sent",
+      repliedAt: new Date(Date.now() - 25 * 3600_000),
+      sentAt: new Date(Date.now() - 600_000),
+    });
+    expect(await envoyerA(A)).toMatchObject({ envoyees: 0, dejaEnFile: 1 });
+    expect(d.enqueue).toHaveBeenCalledTimes(1);
+  });
 
   it("🔴 lot interrompu, repris 2 min plus tard : seuls les non servis partent", async () => {
     expect(await envoyerA(A)).toMatchObject({ envoyees: 1 });
