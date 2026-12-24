@@ -94,7 +94,7 @@ export function SitesWebLandingPage({
         encodingFormat: "image/avif",
       },
       {
-        src: "/illustrations/home-founder-william.avif",
+        src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
         name: isFr
           ? "Williams — Fondateur Axion-IA.com, architecte sites web IA"
           : "Williams — Axion-IA.com founder, AI website architect",
