@@ -1,0 +1,367 @@
+// @vitest-environment node
+
+/**
+ * Lot L8-5 (F30/F31) — le moteur des missions et l'indemnité d'annulation
+ * (contrat-cadre art. 11) : due à MOINS de 72 heures de la première demi-journée
+ * annulée. Due (ou instant inconnu) : l'e-mail est RETENU en corbeille et la
+ * mission attend une décision ; sinon le comportement d'avant.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const MISSION = "00000000-0000-4000-8000-000000000021";
+const TRAINER = "00000000-0000-4000-8000-000000000011";
+const AUTRE = "00000000-0000-4000-8000-000000000012";
+const LETTRE = "00000000-0000-4000-8000-000000000031";
+
+const h = vi.hoisted(() => {
+  const etat = {
+    mission: null as Record<string, unknown> | null,
+    /** Instant de la dernière transition de la session, ou `null` (introuvable). */
+    transition: null as Date | null,
+    retrait: null as Date | null,
+  };
+  const prisma = {
+    setting: {
+      findUnique: vi.fn(async ({ where }: { where: { key: string } }) =>
+        ["formateurs.lettre_auto", "formateurs.lettre_v2"].includes(where.key)
+          ? { value: { actif: true } }
+          : null,
+      ),
+    },
+    formationTransition: {
+      findFirst: vi.fn(async (_q: unknown) =>
+        etat.transition === null ? null : { createdAt: etat.transition },
+      ),
+    },
+    sessionFormateurRetire: {
+      findFirst: vi.fn(async (_q: unknown) =>
+        etat.retrait === null ? null : { retireAt: etat.retrait },
+      ),
+    },
+    missionFormateur: {
+      findUnique: vi.fn(async () => structuredClone(etat.mission)),
+      update: vi.fn(async () => ({})),
+      updateMany: vi.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        Object.assign(etat.mission!, data);
+        return { count: 1 };
+      }),
+      findMany: vi.fn(async (_q: unknown) => [] as unknown[]),
+      count: vi.fn(async () => 0),
+    },
+    documentGenere: {
+      count: vi.fn(async () => 1),
+      findUnique: vi.fn(async () => ({ metadata: {} })),
+      findFirst: vi.fn(async () => null),
+      update: vi.fn(async () => ({})),
+      updateMany: vi.fn(async () => ({ count: 1 })),
+    },
+    $transaction: vi.fn(async (f: ((tx: unknown) => unknown) | Promise<unknown>[]) =>
+      Array.isArray(f) ? Promise.all(f) : f({ $executeRaw: vi.fn() }),
+    ),
+  };
+  return {
+    etat,
+    prisma,
+    envoyer: vi.fn(async (_e: unknown) => "en-validation"),
+    telegram: vi.fn(async (_m: unknown) => true),
+    journaliser: vi.fn(async () => true),
+  };
+});
+
+vi.mock("@/lib/prisma", () => ({ prisma: h.prisma }));
+vi.mock("@/lib/telegram", () => ({ sendTelegram: h.telegram }));
+vi.mock("@/server/journal/journaliser", () => ({ journaliser: h.journaliser }));
+vi.mock("@/server/qualiopi/documents/lettre-mission-v2-generation", () => ({
+  genererLettreMissionV2: vi.fn(),
+  MOTIF_CHANGEMENT_FORMATEUR: "Formateur remplacé sur cette session",
+}));
+vi.mock("../envois", () => ({ envoyer: h.envoyer }));
+vi.mock("../garde-mission-portes", () => ({
+  controlerGardeMission: vi.fn(async () => ({ mode: "coupee", refus: [], avertissements: [] })),
+}));
+
+import {
+  MOTIF_AUCUNE_INDEMNITE,
+  MOTIF_FERMEE_LETTRE_SIGNEE,
+  MOTIF_FERMEE_SANS_LETTRE,
+  MOTIF_INDEMNITE_A_DECIDER,
+  passerMoteurMissions,
+  reevaluerMission,
+} from "../moteur-mission";
+
+interface Jour {
+  date: string;
+  heureDebut?: string;
+  trainerId?: string | null;
+}
+
+/** Une mission dont la session est annulée ; début : 4/11/2026 à 9 h (08:00Z). */
+function mission(
+  o: {
+    lettre?: "aucune" | "non_signee";
+    sessionStatut?: string;
+    statut?: string;
+    affecte?: boolean;
+    jours?: Jour[];
+    reponduAt?: Date | null;
+    accordHorsOutilAt?: Date | null;
+    blocage?: string | null;
+  } = {},
+) {
+  const jours = o.jours ?? [{ date: "2026-11-04" }];
+  const avecLettre = (o.lettre ?? "aucune") === "non_signee";
+  const affecte = o.affecte ?? true;
+  return {
+    id: MISSION,
+    statut: o.statut ?? "acceptee",
+    role: "principal",
+    trainerId: TRAINER,
+    sessionId: "s-1",
+    lettreMissionId: avecLettre ? LETTRE : null,
+    lettreBlocageMotif: o.blocage ?? null,
+    reponduAt: o.reponduAt === undefined ? new Date("2026-10-01T08:00:00Z") : o.reponduAt,
+    accordHorsOutilAt: o.accordHorsOutilAt ?? null,
+    tarifHtCents: 35_000,
+    forfaitDeplacementParJourHtCents: 0,
+    regimeTvaFige: "franchise_293b",
+    trainer: {
+      statut: "sous_traitant",
+      organismeSousTraitantId: null,
+      regimeTvaHonoraires: "franchise_293b",
+      prenom: "Marie",
+      nom: "Dupont",
+      email: "marie@example.test",
+    },
+    session: {
+      numero: "AXI-SESS-TEST",
+      titreSession: "IA pour managers",
+      statut: o.sessionStatut ?? "annulee",
+      dateDebut: new Date(`${jours[0]!.date}T00:00:00Z`),
+      dateFin: new Date(`${jours.at(-1)!.date}T16:00:00Z`),
+      formateurPrincipalId: affecte ? TRAINER : AUTRE,
+      lieuType: "sur_site",
+      lieuAdresse: "12 rue Exemple",
+      lieuCodePostal: "69003",
+      lieuVille: "Lyon",
+      sessionFormateurs: affecte ? [{ trainerId: TRAINER }] : [{ trainerId: AUTRE }],
+      emargementContresignatures: [],
+      jours: jours.map((j) => ({
+        date: new Date(`${j.date}T00:00:00Z`),
+        heureDebut: j.heureDebut ?? "09:00",
+        heureFin: "17:00",
+        trainerId: j.trainerId ?? null,
+      })),
+    },
+    lettreMission: avecLettre ? { annuleeAt: null, metadata: {}, signatures: [] } : null,
+  };
+}
+
+async function jouer(
+  o: Parameters<typeof mission>[0],
+  transition: string | null,
+  maintenant: string,
+) {
+  h.etat.mission = mission(o);
+  h.etat.transition = transition === null ? null : new Date(transition);
+  return reevaluerMission(MISSION, "passage", new Date(maintenant));
+}
+
+const envoi = () => h.envoyer.mock.calls[0]?.[0] as Record<string, unknown> | undefined;
+const etape = () => (envoi()?.payload as { etape?: number } | undefined)?.etape;
+const marqueur = () => h.etat.mission!.lettreBlocageMotif;
+
+/** La demande est retenue en corbeille et la mission attend une décision. */
+function retenue(n: 4 | 5) {
+  expect(h.envoyer).toHaveBeenCalledTimes(1);
+  expect(etape()).toBe(n);
+  expect(envoi()!.exigerValidation).toBe(true);
+  expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+}
+
+/** Comportement d'avant : envoi automatique, rien à décider. */
+function automatique(n: 2 | 3) {
+  expect(h.envoyer).toHaveBeenCalledTimes(1);
+  expect(etape()).toBe(n);
+  expect(envoi()!.exigerValidation).toBeUndefined();
+  expect(marqueur()).not.toBe(MOTIF_INDEMNITE_A_DECIDER);
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.etat.retrait = null;
+  h.etat.transition = null;
+});
+
+describe("la borne des 72 heures (instant réel de la transition)", () => {
+  // Début 4/11 à 9 h à Paris = 08:00Z ; la limite est le 1/11 à 08:00Z. Le passage a lieu
+  // plus tard (à 70 h du début) : seul l'instant RÉEL dit que rien n'est dû.
+  const passage = "2026-11-01T10:00:00Z";
+  it("72 h pile : rien n'est dû, envoi automatique", async () => {
+    await jouer({}, "2026-11-01T08:00:00.000Z", passage);
+    automatique(3);
+  });
+  it("72 h + 1 ms : rien n'est dû", async () => {
+    await jouer({}, "2026-11-01T07:59:59.999Z", passage);
+    automatique(3);
+  });
+  it("72 h - 1 ms : retenu, à décider", async () => {
+    await jouer({}, "2026-11-01T08:00:00.001Z", passage);
+    retenue(5);
+  });
+  it("lettre non signée : étape 2 si non due, étape 4 si due, lettre annulée dans les deux cas", async () => {
+    await jouer({ lettre: "non_signee" }, "2026-11-01T08:00:00.000Z", passage);
+    automatique(2);
+    expect(h.prisma.documentGenere.updateMany).toHaveBeenCalledTimes(1);
+    vi.clearAllMocks();
+    await jouer({ lettre: "non_signee" }, "2026-11-01T08:00:00.001Z", passage);
+    retenue(4);
+    expect(h.prisma.documentGenere.updateMany).toHaveBeenCalledTimes(1);
+  });
+  it("changement d'heure de mars : début lundi 29/03 9 h, limite vendredi 8 h", async () => {
+    const o = { jours: [{ date: "2027-03-29" }] };
+    await jouer(o, "2027-03-26T07:00:00.000Z", "2027-03-27T09:00:00Z");
+    automatique(3);
+    vi.clearAllMocks();
+    await jouer(o, "2027-03-26T07:00:00.001Z", "2027-03-27T09:00:00Z");
+    retenue(5);
+  });
+  it("changement d'heure de novembre : début 1/11 9 h, limite 29/10 10 h", async () => {
+    const o = { jours: [{ date: "2027-11-01" }] };
+    await jouer(o, "2027-10-29T08:00:00.000Z", "2027-10-30T09:00:00Z");
+    automatique(3);
+    vi.clearAllMocks();
+    await jouer(o, "2027-10-29T08:00:00.001Z", "2027-10-30T09:00:00Z");
+    retenue(5);
+  });
+  it("annulée à 86 h, vue à 66 h : rien n'est dû", async () => {
+    await jouer({}, "2026-10-31T17:30:00Z", "2026-11-01T14:00:00Z");
+    automatique(3);
+  });
+  it("instant introuvable et moins de 72 h au passage : retenu, l'humain vérifie", async () => {
+    await jouer({}, null, "2026-11-01T14:00:00Z");
+    retenue(5);
+  });
+  it("instant introuvable mais encore à plus de 72 h au passage : rien n'est dû", async () => {
+    await jouer({}, null, "2026-10-20T09:00:00Z");
+    automatique(3);
+  });
+  it("une transition antérieure à l'acceptation est ignorée", async () => {
+    await jouer(
+      { reponduAt: new Date("2026-11-01T09:00:00Z") },
+      "2026-10-20T09:00:00Z",
+      "2026-11-01T14:00:00Z",
+    );
+    retenue(5);
+  });
+});
+
+describe("les journées du formateur", () => {
+  it("mission commençant l'après-midi : la demi-journée part à 14 h, pas à 9 h", async () => {
+    await jouer(
+      { jours: [{ date: "2026-11-04", heureDebut: "14:00" }] },
+      "2026-11-01T10:00:00Z",
+      "2026-11-01T11:00:00Z",
+    );
+    automatique(3);
+  });
+  it("co-animation : la journée proche d'un AUTRE formateur ne compte pas", async () => {
+    await jouer(
+      {
+        jours: [
+          { date: "2026-11-04", trainerId: AUTRE },
+          { date: "2026-11-09", trainerId: TRAINER },
+        ],
+      },
+      "2026-11-01T12:00:00Z",
+      "2026-11-01T13:00:00Z",
+    );
+    automatique(3);
+  });
+  it("formateur RETIRÉ (plus affecté) : ses journées sans formateur désigné comptent", async () => {
+    h.etat.retrait = new Date("2026-11-01T12:00:00Z");
+    await jouer(
+      { sessionStatut: "planifiee", statut: "retiree", affecte: false },
+      null,
+      "2026-11-01T13:00:00Z",
+    );
+    retenue(5);
+    expect(envoi()!.gabarit).toBe("formateur-mission-retiree");
+  });
+});
+
+describe("report, session commencée, accord hors outil", () => {
+  it("report à moins de 72 h : à décider, AUCUN e-mail (avec ou sans lettre)", async () => {
+    for (const lettre of ["aucune", "non_signee"] as const) {
+      vi.clearAllMocks();
+      await jouer(
+        { lettre, sessionStatut: "reportee" },
+        "2026-11-02T10:00:00Z",
+        "2026-11-02T11:00:00Z",
+      );
+      expect(h.envoyer).not.toHaveBeenCalled();
+      expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+      expect(h.telegram).toHaveBeenCalled();
+      expect(JSON.stringify(h.telegram.mock.calls)).not.toMatch(/Marie|IA pour managers|€/);
+    }
+  });
+  it("report à plus de 72 h : comme avant", async () => {
+    await jouer({ sessionStatut: "reportee" }, "2026-10-20T10:00:00Z", "2026-10-20T11:00:00Z");
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(marqueur()).toBe(MOTIF_FERMEE_SANS_LETTRE);
+  });
+  it("session commencée, annulée à moins de 72 h : à décider, aucun e-mail", async () => {
+    await jouer({}, "2026-11-03T10:00:00Z", "2026-11-04T09:30:00Z");
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+  });
+  it("session commencée, instant introuvable : à décider", async () => {
+    await jouer({}, null, "2026-11-04T09:30:00Z");
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+  });
+  it("accord HORS OUTIL seul, mission retirée : la mission n'est plus ignorée", async () => {
+    h.etat.retrait = new Date("2026-11-02T10:00:00Z");
+    await jouer(
+      {
+        sessionStatut: "planifiee",
+        statut: "retiree",
+        affecte: false,
+        reponduAt: null,
+        accordHorsOutilAt: new Date("2026-10-01T08:00:00Z"),
+      },
+      null,
+      "2026-11-02T11:00:00Z",
+    );
+    retenue(5);
+  });
+});
+
+describe("un seul e-mail, une seule décision", () => {
+  it("deux passages : un seul e-mail garé", async () => {
+    await jouer({}, "2026-11-02T10:00:00Z", "2026-11-02T11:00:00Z");
+    await reevaluerMission(MISSION, "passage", new Date("2026-11-02T12:00:00Z"));
+    expect(h.envoyer).toHaveBeenCalledTimes(1);
+  });
+  it("« aucune indemnité » décidée : plus rien, lettre signée comprise", async () => {
+    await jouer({ blocage: MOTIF_AUCUNE_INDEMNITE }, null, "2026-11-02T11:00:00Z");
+    const m = mission({ lettre: "non_signee", blocage: MOTIF_AUCUNE_INDEMNITE });
+    m.lettreMission!.signatures = [{ partie: "formateur" }] as never;
+    h.etat.mission = m;
+    await reevaluerMission(MISSION, "passage", new Date("2026-11-02T11:00:00Z"));
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.prisma.missionFormateur.updateMany).not.toHaveBeenCalled();
+  });
+  it("le passage ne relit plus les missions marquées « à décider » ni « aucune indemnité »", async () => {
+    await passerMoteurMissions(new Date("2026-11-02T11:00:00Z"));
+    const fermees = JSON.stringify(h.prisma.missionFormateur.findMany.mock.calls[1]![0]);
+    for (const motif of [
+      MOTIF_FERMEE_LETTRE_SIGNEE,
+      MOTIF_FERMEE_SANS_LETTRE,
+      MOTIF_INDEMNITE_A_DECIDER,
+      MOTIF_AUCUNE_INDEMNITE,
+    ]) {
+      expect(fermees).toContain(JSON.stringify(motif));
+    }
+  });
+});

@@ -152,6 +152,11 @@ export interface EnvoiFormateur {
    * signature) : le texte, lui, reste exigé validé.
    */
   sansValidation?: boolean;
+  /**
+   * L8-5 — TOUJOURS garé en corbeille, quelles que soient les règles d'envoi : l'e-mail
+   * annonce une indemnité et attend une action humaine. Base muette : rien ne part.
+   */
+  exigerValidation?: boolean;
 }
 
 /** Le texte principal par défaut (pré-remplit « Modifier le texte »). */
@@ -255,6 +260,7 @@ export async function envoyer(e: EnvoiFormateur): Promise<ResultatEnvoiFormateur
       ...(e.attachments ? { attachments: e.attachments } : {}),
       ...(e.priority !== undefined ? { priority: e.priority } : {}),
       ...(e.sansValidation ? { bypassValidation: true } : {}),
+      ...(e.exigerValidation ? { exigerValidation: true } : {}),
     });
     return resultatDeLEnfilage(r);
   } catch {
