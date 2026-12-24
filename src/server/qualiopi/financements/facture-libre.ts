@@ -370,11 +370,63 @@ export interface OptionsAvoir {
   apres?: (tx: Prisma.TransactionClient, avoir: AvoirCree) => Promise<void>;
 }
 
+/** Statuts d'une facture qui attend encore de l'argent. */
+const STATUTS_OUVERTS: ReadonlySet<string> = new Set(["emise", "partiellement_payee", "en_retard"]);
+
+/**
+ * AU32 — après un avoir : une facture déjà en partie encaissée dont l'avoir éteint le reste dû
+ * passe `payee`. Rien si elle n'a jamais été encaissée, si tout est rendu (dû net nul), s'il
+ * reste dû, ou si un geste commercial (cet avoir ou un précédent) est posé sur elle.
+ * `paidAt` = la plus TARDIVE de la date de solde calculée et de la date de l'avoir.
+ * À appeler dans la transaction de l'avoir, facture d'origine verrouillée. Aucune reprise du passé.
+ */
+async function solderParAvoir(
+  tx: Prisma.TransactionClient,
+  factureId: string,
+  dateAvoir: Date,
+): Promise<boolean> {
+  const facture = await tx.factureFormation.findUniqueOrThrow({
+    where: { id: factureId },
+    select: { statut: true, montantTtcCents: true, montantHtCents: true },
+  });
+  if (!STATUTS_OUVERTS.has(facture.statut)) return false;
+
+  const avoirs = await tx.factureFormation.findMany({
+    where: { avoirDeId: factureId, statut: { not: "annulee" } },
+    select: { montantTtcCents: true, gesteCommercial: true },
+  });
+  if (avoirs.some((a) => a.gesteCommercial)) return false;
+
+  const paiements = await tx.payment.findMany({
+    where: { factureFormationId: factureId, status: "succeeded" },
+    select: { amountCents: true, paidAt: true },
+  });
+  const encaisse = paiements.reduce((somme, p) => somme + p.amountCents, 0);
+  // Même dû net que l'encaissement : TTC (repli HT) moins les avoirs (montants négatifs).
+  const duNet = avoirs.reduce(
+    (somme, a) => somme + (a.montantTtcCents ?? 0),
+    facture.montantTtcCents ?? facture.montantHtCents,
+  );
+  if (encaisse <= 0 || duNet <= 0 || encaisse < duNet) return false;
+
+  const solde = dateDeSolde(paiements, duNet);
+  await tx.factureFormation.update({
+    where: { id: factureId },
+    // En littéral : le cliquet des écrivains (INT-T05) lit l'état posé.
+    data: { statut: "payee", paidAt: solde !== null && solde > dateAvoir ? solde : dateAvoir },
+  });
+  return true;
+}
+
 /**
  * Émet un avoir (facture rectificative à montants négatifs) lié à la facture
  * d'origine. Une facture émise ne se modifie jamais : l'avoir est LE mécanisme
  * légal de correction. Le régime de TVA de l'ORIGINE est conservé (on rectifie
  * la TVA facturée à l'époque, pas celle d'aujourd'hui).
+ *
+ * Si l'avoir éteint le reste dû d'une facture déjà en partie encaissée, elle passe `payee`
+ * (`solderParAvoir`). Le pont vers le dossier de financement ne joue qu'après NOTRE commit
+ * (pas avec `options.tx`), et aucune transmission OPCO n'est lancée ici.
  */
 export async function genererAvoirFacture(
   input: GenererAvoirInput,
@@ -509,6 +561,7 @@ export async function genererAvoirFacture(
   const formatDate = (d: Date) => d.toLocaleDateString("fr-FR");
 
   let avoirCree: AvoirCree | null = null;
+  let soldeeParAvoir = false;
   const avecCrochets = Boolean(options.avant || options.apres || options.tx);
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -528,20 +581,24 @@ export async function genererAvoirFacture(
 
     try {
       // INT-T05 : l'avoir et `avoir.emis` vivent et meurent ensemble (même patron que la facture).
-      // Crochets fournis → vraie transaction, même canal partners fermé (là, `transactionFaitFacturation`
-      // n'en ouvre pas) : l'avoir et l'écriture de la garantie vivent et meurent ensemble.
+      // Toujours une VRAIE transaction, même canal partners fermé : le verrou de la facture
+      // d'origine, l'avoir, le solde éventuel et l'écriture de la garantie vivent et meurent
+      // ensemble. Avec `tx`, c'est celle de l'appelant.
       // Un seul `$transaction(travail)` ci-dessous (cliquet E3 : le travail est l'argument direct de
-      // l'appel) ; l'exécuteur choisit la voie, mêmes trois branches qu'avant.
+      // l'appel) ; l'exécuteur choisit la voie.
       const executeur: ExecuteurTransaction = options.tx
         ? { $transaction: (f) => f(options.tx as Prisma.TransactionClient) }
-        : avecCrochets
-          ? prisma
-          : { $transaction: (f) => transactionFaitFacturation(prisma, f) };
+        : prisma;
       const avoir = await executeur.$transaction(async (tx): Promise<AvoirCree> => {
         if (avecCrochets) {
           // Verrou par facture d'origine : deux avoirs de GARANTIE simultanés se sérialisent, le second
           // relit. ⚠️ Le Hub factures (sans crochet) ne prend pas ce verrou : limite connue.
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`avoir-origine:${origine.id}`}))`;
+        }
+        // 🔒 Même verrou que l'encaissement, AVANT la création de l'avoir : un encaissement ou un
+        // autre avoir sur cette facture attend, et le solde ci-dessous lit ce qui est validé.
+        await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ${origine.id}::uuid FOR UPDATE`;
+        if (avecCrochets) {
           const relu = await tx.factureFormation.aggregate({
             where: { avoirDeId: origine.id, statut: { not: "annulee" } },
             _sum: { montantHtCents: true },
@@ -591,6 +648,7 @@ export async function genererAvoirFacture(
           montantTtcCents: Math.abs(totaux.totalTtcCents),
         };
         await options.apres?.(tx, complet);
+        soldeeParAvoir = await solderParAvoir(tx, origine.id, now);
         return complet;
       });
       avoirCree = avoir;
@@ -610,6 +668,11 @@ export async function genererAvoirFacture(
     throw new Error(
       `[genererAvoirFacture] Impossible d'allouer un numéro unique après ${MAX_ATTEMPTS} tentatives.`,
     );
+  }
+
+  // Pont dossier de financement (best-effort), après NOTRE commit seulement.
+  if (soldeeParAvoir && !options.tx && origine.dossierFinancementId !== null) {
+    await marquerPaiementRecuSiSoldee(origine.dossierFinancementId);
   }
 
   // PDF APRÈS le create réussi (revue C2) : numéro DB, jamais celui du registre.

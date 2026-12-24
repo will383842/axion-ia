@@ -11,7 +11,22 @@ const h = vi.hoisted(() => {
     $executeRaw: vi.fn(async () => {
       ordre.push("verrou");
     }),
+    $queryRaw: vi.fn(async () => {
+      ordre.push("ligne");
+    }),
+    payment: {
+      findMany: vi.fn(async (): Promise<{ amountCents: number; paidAt: Date | null }[]> => []),
+    },
     factureFormation: {
+      findUniqueOrThrow: vi.fn(async () => ({
+        statut: "emise",
+        montantTtcCents: 178_800,
+        montantHtCents: 149_000,
+      })),
+      findMany: vi.fn(
+        async (): Promise<{ montantTtcCents: number; gesteCommercial: boolean }[]> => [],
+      ),
+      update: vi.fn(async () => ({})),
       aggregate: vi.fn(async () => ({ _sum: { montantHtCents: 0 } })),
       create: vi.fn(async (a: { data: Record<string, unknown> }) => {
         ordre.push("create");
@@ -52,6 +67,15 @@ vi.mock("@/server/partners-sync/producteurs/facturation", () => ({
   transactionFaitFacturation: (...a: [unknown, (t: unknown) => unknown]) => transactionFait(...a),
   emettreFaitFacture: vi.fn(async () => null),
   emettreFaitPaiement: vi.fn(async () => null),
+}));
+
+const pontDossier = vi.fn(async (_dossierId: string) => undefined);
+vi.mock("@/server/qualiopi/financements/dossier-financement", () => ({
+  marquerPaiementRecuSiSoldee: (id: string) => pontDossier(id),
+}));
+const transmissionOpco = vi.fn();
+vi.mock("../transmission-remboursement-opco", () => ({
+  preparerTransmissionRemboursementOpco: (id: string) => transmissionOpco(id),
 }));
 
 import { genererAvoirFacture } from "../facture-libre";
@@ -100,7 +124,7 @@ describe("genererAvoirFacture avec crochets", () => {
     );
     expect(h.prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(transactionFait).not.toHaveBeenCalled();
-    expect(h.ordre).toEqual(["verrou", "avant", "create", "apres"]);
+    expect(h.ordre).toEqual(["verrou", "ligne", "avant", "create", "apres"]);
     expect(r).toMatchObject({ montantHtCents: 50_000, montantTtcCents: 60_000 });
   });
   it("TTC = reste, sans avoir antérieur → négation intégrale : 1 788,00 € TTC / 1 490,00 € HT", async () => {
@@ -152,12 +176,12 @@ describe("genererAvoirFacture avec crochets", () => {
     ).rejects.toThrow(/autre avoir/);
     expect(h.tx.factureFormation.create).not.toHaveBeenCalled();
   });
-  it("sans crochet : chemin historique (transactionFaitFacturation), pas de verrou", async () => {
-    transactionFait.mockImplementationOnce(async (_p, fn) => fn(h.tx));
+  it("sans crochet : vraie transaction, facture d'origine verrouillée, pas de verrou advisory", async () => {
     await genererAvoirFacture({ factureId: "fac-1", montantPartielHtCents: 50_000, motif: "m" });
-    expect(transactionFait).toHaveBeenCalledTimes(1);
-    expect(h.prisma.$transaction).not.toHaveBeenCalled();
+    expect(h.prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(transactionFait).not.toHaveBeenCalled();
     expect(h.tx.$executeRaw).not.toHaveBeenCalled();
+    expect(h.ordre).toEqual(["ligne", "create"]);
   });
   it("HT et TTC ensemble, TTC > reste, TTC inatteignable : refus avant toute création", async () => {
     await expect(
@@ -194,7 +218,7 @@ describe("genererAvoirFacture avec crochets", () => {
     );
     expect(h.prisma.$transaction).not.toHaveBeenCalled();
     expect(transactionFait).not.toHaveBeenCalled();
-    expect(h.ordre).toEqual(["verrou", "create"]);
+    expect(h.ordre).toEqual(["verrou", "ligne", "create"]);
     // Rien n'est validé : pas de PDF ici, l'appelant le produit après commit.
     expect(h.prisma.factureFormation.update).not.toHaveBeenCalled();
     expect(r.documentId).toBeNull();
@@ -213,5 +237,93 @@ describe("genererAvoirFacture avec crochets", () => {
       ),
     ).rejects.toThrow("dup");
     expect(h.tx.factureFormation.create).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("genererAvoirFacture : l'avoir éteint le reste dû (AU32)", () => {
+  /** 1 788,00 € TTC ; avoir de 600,00 € TTC : reste dû net 1 188,00 €. */
+  const AVOIR = { montantTtcCents: -60_000, gesteCommercial: false };
+  const passe = (o: {
+    statut?: string;
+    encaisse?: number;
+    payeLe?: Date;
+    avoirs?: (typeof AVOIR)[];
+  }) => {
+    h.tx.factureFormation.findUniqueOrThrow.mockResolvedValue({
+      statut: o.statut ?? "partiellement_payee",
+      montantTtcCents: 178_800,
+      montantHtCents: 149_000,
+    });
+    h.tx.factureFormation.findMany.mockResolvedValue(o.avoirs ?? [AVOIR]);
+    const encaisse = o.encaisse ?? 118_800;
+    h.tx.payment.findMany.mockResolvedValue(
+      encaisse > 0
+        ? [{ amountCents: encaisse, paidAt: o.payeLe ?? new Date("2026-01-05T10:00:00Z") }]
+        : [],
+    );
+  };
+  const emettre = (options?: Parameters<typeof genererAvoirFacture>[1]) =>
+    genererAvoirFacture({ factureId: "fac-1", montantTtcCents: 60_000, motif: "m" }, options);
+
+  beforeEach(() => {
+    h.prisma.factureFormation.findUniqueOrThrow.mockResolvedValue({
+      ...ORIGINE,
+      statut: "partiellement_payee",
+      dossierFinancementId: "dos-1",
+    });
+  });
+
+  it.each(["emise", "partiellement_payee", "en_retard"])(
+    "facture %s : passe `payee`, à la date de l'avoir ; dossier prévenu, aucune transmission OPCO",
+    async (statut) => {
+      passe({ statut });
+      const avant = Date.now();
+      await emettre();
+      expect(h.tx.factureFormation.update).toHaveBeenCalledTimes(1);
+      const [appel] = h.tx.factureFormation.update.mock.calls[0] as unknown as [
+        { where: unknown; data: { statut: string; paidAt: Date } },
+      ];
+      expect(appel.where).toEqual({ id: "fac-1" });
+      expect(appel.data.statut).toBe("payee");
+      expect(appel.data.paidAt.getTime()).toBeGreaterThanOrEqual(avant);
+      expect(pontDossier).toHaveBeenCalledWith("dos-1");
+      expect(transmissionOpco).not.toHaveBeenCalled();
+    },
+  );
+
+  it("encaissement daté après l'avoir : `paidAt` = la date de solde, plus tardive", async () => {
+    const plusTard = new Date("2099-01-01T00:00:00Z");
+    passe({ payeLe: plusTard });
+    await emettre();
+    expect(h.tx.factureFormation.update).toHaveBeenCalledWith({
+      where: { id: "fac-1" },
+      data: { statut: "payee", paidAt: plusTard },
+    });
+  });
+
+  it("avec `tx` de l'appelant : soldée dans sa transaction, pas de pont dossier avant son commit", async () => {
+    passe({});
+    await emettre({ tx: h.tx as never });
+    expect(h.tx.factureFormation.update).toHaveBeenCalledTimes(1);
+    expect(pontDossier).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["avoir total", { avoirs: [{ montantTtcCents: -178_800, gesteCommercial: false }] }],
+    ["reste dû > 0", { encaisse: 100_000 }],
+    ["jamais encaissée", { encaisse: 0 }],
+    ["déjà payée", { statut: "payee" }],
+    ["annulée", { statut: "annulee" }],
+    ["geste commercial (cet avoir)", { avoirs: [{ ...AVOIR, gesteCommercial: true }] }],
+    [
+      "geste commercial (avoir précédent)",
+      { avoirs: [{ montantTtcCents: -1, gesteCommercial: true }, AVOIR] },
+    ],
+  ])("%s : aucune mise à jour du statut, pas de pont dossier", async (_cas, o) => {
+    passe(o);
+    await emettre();
+    expect(h.tx.factureFormation.create).toHaveBeenCalledTimes(1);
+    expect(h.tx.factureFormation.update).not.toHaveBeenCalled();
+    expect(pontDossier).not.toHaveBeenCalled();
   });
 });
