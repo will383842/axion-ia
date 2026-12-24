@@ -561,6 +561,25 @@ describe("L5f : un seul e-mail par entreprise", () => {
     expect(bilan.echecs).toEqual([]);
   });
 
+  it("validation réussie mais réponse perdue : mêmes identifiants rejoués, P2002 vaut succès", async () => {
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    demandees(["enr-1"]);
+    h.sessions = [session({})];
+    db.$transaction
+      .mockRejectedValueOnce(new Error("réponse perdue"))
+      .mockRejectedValueOnce(Object.assign(new Error("doublon"), { code: "P2002" }));
+    const bilan = await envoyerConfirmationsPresence(J1_12H);
+    const ids = db.remiseRetour.create.mock.calls.map(
+      (c) => (c[0] as { data: { id: string } }).data.id,
+    );
+    expect(ids).toHaveLength(2);
+    expect(ids[0]).toBeTruthy();
+    expect(ids[1]).toBe(ids[0]);
+    expect(bilan.informations).toBe(1);
+    expect(bilan.echecs).toEqual([]);
+  });
+
   it("inter-entreprises : un stagiaire sans employeur n'est rattaché à personne", async () => {
     demandees(["enr-1"]);
     h.sessions = [session({ interEntreprises: true })];

@@ -34,7 +34,7 @@ import {
   estInscriptionActive,
   inscriptionsActives,
 } from "@/server/qualiopi/inscriptions/inscriptions-actives";
-import { fmtDate, libellePiece, lieuSiConnu } from "./champs-convocation";
+import { fmtDate, libellePiece, lieuSiConnu, payeurDe } from "./champs-convocation";
 
 /** Prudence : la limite de taille d'un message chez le prestataire n'est pas vérifiée. */
 export const STAGIAIRES_PAR_COPIE = 15;
@@ -48,14 +48,6 @@ const PREFIXE_GROUPE = `${PREFIXE_ANCIEN}groupe-`;
 /** Motif du retrait automatique. Constant et sans nom : il est relu pour la couverture. */
 export const MOTIF_COPIE_PERIMEE =
   "Retrait automatique : un stagiaire nommé n'est plus inscrit à cette session pour cette entreprise.";
-
-/** En inter-entreprises, un stagiaire sans employeur n'est rattaché à personne. */
-function payeurDe(i: {
-  clientId: string | null;
-  session: { interEntreprises: boolean; clientId: string | null };
-}): string | null {
-  return i.clientId ?? (i.session.interEntreprises ? null : i.session.clientId);
-}
 
 function idsCouverts(payload: unknown): string[] {
   const ids = (payload as { inscriptions?: unknown } | null)?.inscriptions;
@@ -317,6 +309,21 @@ async function piecesRemises(inscriptions: readonly Candidate[]): Promise<Remise
   const lues = await Promise.all(ids.map(lirePiece));
   const parId = new Map(lues.flatMap((p) => (p ? [[p.id, p] as const] : [])));
 
+  // Parmi les pièces remises qu'on ne retrouve plus, lesquelles étaient des programmes ?
+  // La trace ne dit pas le type : relu par identifiant, seulement pour qui n'en a plus.
+  const sansProgramme = inscriptions.filter(
+    (i) => !i.documentIds.some((id) => parId.get(id)?.type === "programme"),
+  );
+  const programmesPerdus = new Set<string>();
+  for (const id of new Set(sansProgramme.flatMap((i) => i.documentIds))) {
+    if (parId.has(id)) continue;
+    const perdue = await prisma.documentGenere.findUnique({
+      where: { id },
+      select: { type: true },
+    });
+    if (perdue?.type === "programme") programmesPerdus.add(id);
+  }
+
   return inscriptions.flatMap((inscription) => {
     const siennes = [...new Set(inscription.documentIds)].flatMap((id) => parId.get(id) ?? []);
     const [convocation, autreConvocation] = siennes.filter((p) => p.type === "convocation");
@@ -333,6 +340,12 @@ async function piecesRemises(inscriptions: readonly Candidate[]): Promise<Remise
           `plusieurs pièces (inscription ${inscription.id}), non préparée`,
       );
       return [];
+    }
+    if (!programme && inscription.documentIds.some((id) => programmesPerdus.has(id))) {
+      console.warn(
+        "[convocation] copie entreprise : le programme remis n'est plus joignable " +
+          `(inscription ${inscription.id}), copie préparée sans lui`,
+      );
     }
     return [{ inscription, convocation, programme }];
   });
@@ -400,8 +413,10 @@ async function preparerPourEntreprise(groupe: Groupe): Promise<number> {
           convocations.length > 1 ? "convocations" : libellePiece("convocation"),
           ...(programme ? [libellePiece("programme")] : []),
         ],
-        /** Identifiants des inscriptions couvertes — relus ici, jamais affichés. */
+        /** Identifiants des inscriptions couvertes — relus ici et au départ, jamais affichés. */
         inscriptions: lot.map((i) => i.id),
+        /** L'entreprise destinataire, relue au départ. Jamais affichée. */
+        entrepriseId: groupe.clientId,
       },
       {
         jobId: `${PREFIXE_GROUPE}${session.id}-${groupe.clientId}-${empreinte}`,

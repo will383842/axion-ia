@@ -51,6 +51,7 @@ import {
   VERSION_CHARGE_APPEL,
 } from "@/lib/email/templates/demande-appel-noms";
 import { decryptPii } from "@/lib/pii-crypto";
+import { relireCopieConvocation } from "@/server/email/relecture-copie-convocation";
 import {
   MOTIF_ATTRIBUEE_PAR_AXION,
   motifRetenueAppel,
@@ -1061,6 +1062,8 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [F17, relireCodeSignature],
   ["apporteur-page-invitation", relireInvitationPageRang0],
   ["devis-code-signature", relireCodeDevis],
+  // L5f : la copie de convocation groupée (le même gabarit, chez le stagiaire, n'est pas relu).
+  ["qualiopi-convocation", relireCopieConvocation],
   ["relance-devis-client", relireRelanceDevisClient],
   // Règle « appel réel » (lot S3) : relus juste avant l'envoi. Les noms viennent de `demande-appel-noms.ts`.
   [NOMS_APPEL_APPORTEUR.offre, lecteurApporteurAppel(reglePartagee)],

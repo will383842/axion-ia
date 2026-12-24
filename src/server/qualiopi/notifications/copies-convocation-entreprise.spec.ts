@@ -634,3 +634,25 @@ it("énumération des noms", () => {
   expect(enumererNoms(["A", "B"])).toBe("A et B");
   expect(enumererNoms(["A", "B", "C"])).toBe("A, B et C");
 });
+
+describe("programme remis devenu introuvable", () => {
+  it("la copie est préparée sans lui, et le journal le dit, sans nom", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    poser([inscrit("e1", "Ana")]);
+    documentFindUnique.mockImplementation(
+      async (a: { where: { id: string; annuleeAt?: null } }) => {
+        const p = registre.find((x) => x.id === a.where.id) ?? null;
+        // Annulé : absent de la lecture « joignable », présent à la lecture du seul type.
+        return a.where.id === "prog" && "annuleeAt" in a.where ? null : p;
+      },
+    );
+    await preparerCopiesConvocationEntreprise(MAINTENANT);
+    expect(appels()[0]![3]["entrepriseId"]).toBe("c-a");
+    expect(appels()[0]![4].attachments).toHaveLength(1);
+    const lignes = warn.mock.calls.flat().join(" ");
+    expect(lignes).toContain("programme");
+    expect(lignes).toContain("e1");
+    expect(lignes).not.toContain("Ana");
+    warn.mockRestore();
+  });
+});
