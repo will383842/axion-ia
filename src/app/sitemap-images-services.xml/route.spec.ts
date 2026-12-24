@@ -79,7 +79,8 @@ describe("photos du fondateur : tous droits réservés", () => {
     const blocs = (await (await GET()).text()).split("<image:image>").slice(1);
     const loc = (b: string) => /<image:loc>([^<]+)/.exec(b)?.[1] ?? "";
     const portraits = blocs.filter((b) => estFichierPhotoDuFondateur(loc(b)));
-    expect(portraits.length).toBeGreaterThan(20);
+    // IMAGES-145 : a-propos, equipe/williams et les 4 portraits de la presse.
+    expect(portraits).toHaveLength(6);
     expect(portraits.filter((b) => b.includes("<image:license>"))).toEqual([]);
     expect(blocs.some((b) => b.includes("<image:license>"))).toBe(true);
   });

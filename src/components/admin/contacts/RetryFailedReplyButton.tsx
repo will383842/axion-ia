@@ -1,17 +1,28 @@
 "use client";
 // use-client: bouton interactif pour retry reply failed/bounced.
+// Comme `MarquerEnvoyeeButton`, les actions serveur sont importées AU CLIC.
 
 import { useId, useState, useTransition } from "react";
-import { retryFailedReplyAction } from "@/features/admin-submissions/reply-actions";
 import { libelleRefusEnvoi } from "@/features/admin-submissions/libelles-renvoi";
+import { LIBELLES_ERREUR_REPONSE } from "@/features/admin-job-applications/libelles-erreurs";
+import type { GabaritReponse } from "@/lib/email/reponse-manuelle-etat";
 
 interface Props {
   readonly replyId: string;
   /** Issue inconnue : on ne sait pas si l'e-mail est parti. Une case à cocher précède le renvoi. */
   readonly incertain?: boolean;
+  /** Réponse à un message (défaut) ou à une candidature. */
+  readonly gabarit?: GabaritReponse;
+  /** Appelé une fois la réponse remise en file (le composeur de candidature s'en sert). */
+  readonly onDone?: () => void;
 }
 
-export function RetryFailedReplyButton({ replyId, incertain = false }: Props): React.ReactElement {
+export function RetryFailedReplyButton({
+  replyId,
+  incertain = false,
+  gabarit = "submission-reply",
+  onDone,
+}: Props): React.ReactElement {
   const [isPending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,13 +53,24 @@ export function RetryFailedReplyButton({ replyId, incertain = false }: Props): R
         onClick={() => {
           setError(null);
           startTransition(async () => {
-            const r = await retryFailedReplyAction(replyId, {
-              ...(incertain ? { confirmeVerification: verifie } : {}),
-            });
+            const options = incertain ? { confirmeVerification: verifie } : {};
+            const r =
+              gabarit === "submission-reply"
+                ? await (
+                    await import("@/features/admin-submissions/reply-actions")
+                  ).retryFailedReplyAction(replyId, options)
+                : await (
+                    await import("@/features/admin-job-applications/reply-actions")
+                  ).rejouerReponseEchoueeAction(replyId, options);
             if (r.ok) {
               setDone(true);
+              onDone?.();
             } else {
-              setError(libelleRefusEnvoi(r.error ?? "retry_failed"));
+              const code = r.error ?? "retry_failed";
+              setError(
+                (gabarit === "candidature-reponse" ? LIBELLES_ERREUR_REPONSE[code] : undefined) ??
+                  libelleRefusEnvoi(code),
+              );
             }
           });
         }}

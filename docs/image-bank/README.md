@@ -28,6 +28,29 @@ audits, implementations).
 
 **2 sub-sitemaps** Image Sitemap 1.1 : `/sitemaps/images-{fr,en}.xml`.
 
+## Texte gravé dans les images (« Ce que dit l'image »)
+
+`src/content/galerie/textes-des-images.json` : une entrée par slug public, lue à l'œil sur
+l'image, une ligne par bloc de sens. Affichée par la page `/galerie/[slug]`
+(`src/server/image-bank/texte-image.ts`), avant le champ `embeddedText` de la base ; rien n'est écrit
+en base. Ajouter une image à texte = ajouter une entrée (slugs triés).
+
+- Mot pour mot, mais le texte sert à lire : fautes gravées corrigées, nombres au format français,
+  « Axion-IA.com » entier, capitales de mise en page en casse de phrase.
+- Phrase coupée au bord ou en partie illisible : omise en entier, jamais de « … » de trou.
+- Ni marque de tiers présentée comme cliente ou partenaire, ni ancien slogan, ni graduations d'axes.
+- `langue: "en"` si tout le texte est en anglais.
+- `promesse: true` si le visuel annonce un résultat, un chiffre, un prix ou un délai (données d'écran
+  de démonstration comprises) : ni bloc, ni propriété `text` dans les données structurées.
+- Jamais de ligne avec « ETI », « garanti », « offert », « zéro risque », « 100 % gain », « diagnostic
+  complet », « certifié », « Qualiopi », « 4 pays » ou « international » : la ligne est omise.
+- Le texte de la base (`embeddedText`), non relu, est écarté dès qu'il porte un nombre (hors année)
+  ou un mot de promesse.
+- Si la description dit déjà tout, la page n'affiche pas le bloc.
+- Pas d'entrée pour une image sans texte ou qui ne porte que le nom de la marque.
+
+`docs/image-bank/transcriptions.json` reste la source du script d'écriture en base.
+
 ## Quick start
 
 ```bash

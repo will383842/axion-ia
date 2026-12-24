@@ -12,6 +12,7 @@ const h = vi.hoisted(() => {
     oppositions: [] as Ligne[],
     photos: [] as Ligne[],
     suivis: [] as Ligne[],
+    dementis: [] as Ligne[],
     rebonds: [] as Ligne[],
     lectures: 0,
     /** Panne d'une table : lève à la lecture. */
@@ -102,6 +103,19 @@ const h = vi.hoisted(() => {
         return l ? { id: "x" } : null;
       }),
     },
+    // Pour l'enchaînement jusqu'au démenti.
+    crmReseauDementi: {
+      ...table("dementis", "presentationId"),
+      updateMany: vi.fn(async (a: { where: Ligne; data: Ligne }) => {
+        const cibles = etat.dementis.filter((d) => correspond(d, a.where));
+        for (const l of cibles) {
+          const { essais, ...reste } = a.data;
+          Object.assign(l, reste);
+          if (essais) l["essais"] = (l["essais"] as number) + 1;
+        }
+        return { count: cibles.length };
+      }),
+    },
     crmReseauDeclarationSynchro: {
       ...table("suivis", "presentationId"),
       upsert: vi.fn(async (a: { where: Ligne; create: Ligne; update: Ligne }) => {
@@ -152,6 +166,7 @@ import {
   PLAFOND_DECLARATIONS,
   balayerDeclarationsReseau,
 } from "../reseau-declaration";
+import { balayerDementisReseau } from "../reseau-dementi";
 import { CHEMIN_RESEAU_DECLARATION, signatureReseau } from "../reseau-signature";
 
 const SECRET = "x".repeat(40);
@@ -247,6 +262,7 @@ beforeEach(() => {
   h.etat.oppositions = [];
   h.etat.photos = [{ apporteurId: APPORTEUR, acquitteLe: CONTACT, refuseLe: null }];
   h.etat.suivis = [];
+  h.etat.dementis = [];
   h.etat.rebonds = Array.from({ length: 501 }, (_, i) => courriel(i + 1));
   h.etat.lectures = 0;
   h.etat.panne = null;
@@ -545,6 +561,72 @@ describe("envoi", () => {
       presentation(i + 1, i < 500 ? { siren: "552100554" } : {}),
     );
     expect((await passage()).envoyes).toBe(1);
+  });
+});
+
+describe("nouvel essai après un refus : l'ancien refus est effacé", () => {
+  const refus = () => json(422, {});
+  const perdue = () => Promise.reject(Object.assign(new Error("x"), { name: "TimeoutError" }));
+
+  async function dementir() {
+    h.etat.presentations[0]!["statut"] = "dementie";
+    h.etat.dementis = [
+      {
+        presentationId: id(1),
+        dementiPar: "entreprise",
+        confirmeLe: T0,
+        emisLe: null,
+        acquitteLe: null,
+        refuseLe: null,
+        dernierCode: null,
+        dernierEssaiLe: null,
+        essais: 0,
+      },
+    ];
+    vi.stubEnv("CRM_SYNC_RESEAU_DEMENTIS_ENABLED", "true");
+    fetchMock.mockImplementation(async () =>
+      json(200, { ok: true, resultat: "presentation_dementie" }),
+    );
+    return balayerDementisReseau(new Date());
+  }
+
+  it("422, puis réponse perdue : le démenti part", async () => {
+    fetchMock.mockImplementationOnce(async () => refus()).mockImplementationOnce(perdue);
+    await passage();
+    expect((await passage(25 * HEURE)).arret).toBe("delai");
+    expect(await dementir()).toMatchObject({ envoyes: 1, acquittes: 1 });
+  });
+
+  it("422 puis 422 : le refus est reposé, même délai, et le démenti ne part pas", async () => {
+    fetchMock.mockImplementation(async () => refus());
+    await passage();
+    expect(await passage(25 * HEURE)).toMatchObject({ refus: 1 });
+    expect(suivi(1)["refuseLe"]).toEqual(new Date(T0.getTime() + 25 * HEURE));
+    expect(await passage(48 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(await passage(50 * HEURE)).toMatchObject({ envoyes: 1 });
+    expect(await dementir()).toMatchObject({ envoyes: 0 });
+  });
+
+  it("422, réponse perdue, puis réussite : même corps et même clé", async () => {
+    fetchMock.mockImplementationOnce(async () => refus()).mockImplementationOnce(perdue);
+    await passage();
+    await passage(25 * HEURE);
+    expect(suivi(1)["refuseLe"]).toBeNull();
+    expect(await passage(26 * HEURE)).toMatchObject({ envoyes: 1, acquittes: 1 });
+    expect(appel(2).corps).toBe(appel(0).corps);
+    expect(appel(2).entetes["Idempotency-Key"]).toBe(appel(0).entetes["Idempotency-Key"]);
+    expect(await passage(60 * HEURE)).toMatchObject({ envoyes: 0 });
+  });
+
+  it("422 puis 409 : figée", async () => {
+    fetchMock
+      .mockImplementationOnce(async () => refus())
+      .mockImplementationOnce(async () => json(409, {}));
+    await passage();
+    expect(await passage(25 * HEURE)).toMatchObject({ conflits: 1 });
+    expect(suivi(1)["refuseLe"]).toBeInstanceOf(Date);
+    expect(await passage(30 * 24 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(await dementir()).toMatchObject({ envoyes: 0 });
   });
 });
 

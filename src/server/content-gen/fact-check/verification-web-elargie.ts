@@ -49,7 +49,13 @@ export interface DependancesVerificationWeb extends DependancesFactCheck {
     message: string,
     metadata: Record<string, unknown>,
   ) => Promise<void>;
+  /** Le coût perdu d'une exécution précédente entre dans `totalCostUsd`. */
+  readonly compterDejaPaye?: boolean;
+  /** Sortie précédente : sa note est gardée si le registre refuse de revérifier le texte neuf. */
+  readonly ancienne?: Parameters<typeof reporterNote>[0];
 }
+
+const RAISON_DEJA_PAYEE = "déjà payée lors d'une exécution précédente, résultat perdu";
 
 const message = (err: unknown): string =>
   (err instanceof Error ? err.message : String(err)).slice(0, 300);
@@ -139,6 +145,38 @@ const estPlafondArgent = (err: unknown): boolean => {
   return typeof code === "string" && (code.startsWith("plafond_") || code === "reserve_qualiopi");
 };
 
+/** Lecteur du cumul pour un budget de rédaction : la vérification web n'y entre pas. */
+export function cumulRedaction<T>(
+  type: string,
+  total: T,
+  horsVerification: T,
+  env: EnvFactCheck = process.env,
+): T {
+  return verificationWebActive(type, env) ? horsVerification : total;
+}
+
+/**
+ * Texte réécrit : la note déjà payée (avec au moins un verdict) est gardée et signalée « texte
+ * réécrit depuis », sans nouvel appel. Ne touche ni au texte ni au coût.
+ */
+export function reporterNote(
+  ancienne:
+    Pick<GeneratorOutput, "verificationWeb" | "verificationWebAbandonnee"> | null | undefined,
+  nouvelle: GeneratorOutput,
+): GeneratorOutput {
+  if (nouvelle.verificationWeb !== undefined || nouvelle.verificationWebAbandonnee !== undefined) {
+    return nouvelle;
+  }
+  const note = ancienne?.verificationWeb;
+  // Une note sans aucun verdict n'est pas reportée : la vérification pourra avoir lieu (le registre
+  // empêche déjà tout double paiement).
+  if (note && typeof note === "object" && note.verdicts?.length) {
+    return { ...nouvelle, verificationWeb: { ...note, texteReecrit: true } };
+  }
+  const marqueur = ancienne?.verificationWebAbandonnee;
+  return marqueur === undefined ? nouvelle : { ...nouvelle, verificationWebAbandonnee: marqueur };
+}
+
 /** Ne lève JAMAIS. */
 export async function verifierSortie(
   output: GeneratorOutput,
@@ -154,31 +192,39 @@ export async function verifierSortie(
   // Délai dépassé ou erreur levée (hors plafond d'argent) : signalé par `console.warn`.
   let abandon = false;
   let plafondAtteint = false;
+  // AUD-L5b-6 — lot refusé parce que déjà payé, et dépense relevée au registre.
+  let dejaPayee = false;
+  let dejaPayeUsd = 0;
+  let lots = 0;
+  let recherches = 0;
   try {
     const affirmations = affirmationsDe(output);
     total = affirmations.length;
     if (total > 0) {
       const { verifierAffirmationsAvecClaude, MAX_AFFIRMATIONS } =
         await import("../clients/claude-search");
-      const reserver: NonNullable<DependancesFactCheck["reserver"]> =
-        deps.reserver ??
-        (async (req, role, maintenant, frais) => {
-          const { assertPlafondsClaude } = await import("../providers/blog-claude");
-          return assertPlafondsClaude(req, role, maintenant, frais, undefined, undefined, {
-            plafondJobUsd: PLAFOND_CONTENU_USD,
-          });
-        });
       for (let lot = 0; lot < MAX_LOTS && lot * MAX_AFFIRMATIONS < total; lot++) {
         if (deps.tempsRestantMs && deps.tempsRestantMs() < TEMPS_MINIMAL_PAR_LOT_MS) {
-          raison = "délai insuffisant";
-          abandon = true;
+          raison ??= "délai insuffisant";
+          abandon = !dejaPayee;
           break;
         }
         // Contrôle en panne = non annulé.
         if (lot > 0 && (await (async () => deps.estAnnule?.())().catch(() => false))) {
-          raison = "job annulé";
+          raison ??= "job annulé";
           break;
         }
+        // AUD-L5b-6 — le rang du lot part avec la réservation : un lot déjà payé n'est pas repayé.
+        const reserver: NonNullable<DependancesFactCheck["reserver"]> =
+          deps.reserver ??
+          (async (req, role, maintenant, frais) => {
+            const { assertPlafondsClaude } = await import("../providers/blog-claude");
+            return assertPlafondsClaude(req, role, maintenant, frais, undefined, undefined, {
+              plafondJobUsd: PLAFOND_CONTENU_USD,
+              lot,
+            });
+          });
+        let lotDejaPaye = false;
         let solde: number | undefined;
         // Montant réservé au registre : reste compté si le lot échoue avant d'être soldé.
         let reserve = 0;
@@ -200,6 +246,16 @@ export async function verifierSortie(
                   return accord;
                 } catch (err) {
                   plafondAtteint = estPlafondArgent(err);
+                  // Lu ICI : le client de recherche réemballe l'erreur et perd son code.
+                  const refus = err as {
+                    code?: unknown;
+                    chiffres?: { cumulUsd?: number };
+                  } | null;
+                  if (refus?.code === "verification_deja_payee") {
+                    dejaPayee = true;
+                    lotDejaPaye = true;
+                    dejaPayeUsd = refus.chiffres?.cumulUsd ?? 0;
+                  }
                   throw err;
                 }
               },
@@ -214,6 +270,8 @@ export async function verifierSortie(
             },
           );
           coutUsd += r.coutUsd;
+          lots += 1;
+          recherches += r.recherches ?? 0;
           // Aucun verdict lisible dans tout le lot : on s'arrête, sans rien tenir pour lu.
           if ((r.sansVerdict ?? 0) >= r.verdicts.length) {
             raison = "réponse du modèle sans verdict exploitable";
@@ -225,8 +283,13 @@ export async function verifierSortie(
         } catch (err) {
           // Arrêt à la première erreur : les résultats déjà obtenus sont gardés.
           coutUsd += solde ?? Math.max(reserve, (err as { coutUsd?: number }).coutUsd ?? 0);
-          raison = message(err);
-          abandon = !plafondAtteint;
+          // Lot déjà payé : on passe au suivant, qui ne l'est peut-être pas.
+          if (lotDejaPaye) {
+            raison = RAISON_DEJA_PAYEE;
+            continue;
+          }
+          raison ??= message(err);
+          abandon = !plafondAtteint && !dejaPayee;
           break;
         }
       }
@@ -260,13 +323,27 @@ export async function verifierSortie(
     await journaliser(
       contexte.jobId,
       `Vérification web élargie : ${statut}, ${verdicts.length}/${total} affirmation(s), ${contredites} contredite(s)${raison ? ` (${raison})` : ""}`,
-      { statut, affirmations: total, contredites, cout_usd: coutUsd },
+      {
+        statut,
+        affirmations: total,
+        contredites,
+        cout_usd: coutUsd,
+        lots,
+        recherches,
+        ...(dejaPayee ? { cout_deja_paye_usd: dejaPayeUsd } : {}),
+      },
     );
   } catch {
     // Le journal n'est jamais bloquant.
   }
 
-  const totalCostUsd = output.totalCostUsd + coutUsd;
+  const totalCostUsd = output.totalCostUsd + coutUsd + (deps.compterDejaPaye ? dejaPayeUsd : 0);
+  // Revérification refusée par le registre : l'ancienne note vaut mieux qu'une note vide.
+  if (dejaPayee && verdicts.length === 0) {
+    const base = { ...output, totalCostUsd };
+    const reportee = reporterNote(deps.ancienne, base);
+    if (reportee !== base) return reportee;
+  }
   // Rien de vérifié et abandon : pas de note. Déjà payé : marqué, une reprise ne repaie pas.
   if (abandon && verdicts.length === 0) {
     return {

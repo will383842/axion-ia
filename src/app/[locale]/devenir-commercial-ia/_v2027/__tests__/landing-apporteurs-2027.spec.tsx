@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import sharp from "sharp";
 
 import { lienResolu, pageSurDisque } from "../../../../../../tests/unit/refonte/outils/liens";
 import {
@@ -215,6 +216,10 @@ describe("rendu du corps", () => {
     }
   });
 
+  it("aucune durée d'échange dans la FAQ", () => {
+    for (const f of contenu.FAQ) expect(f.r, f.q).not.toMatch(/\d+\s*min/);
+  });
+
   it("la FAQ visible est exactement le FAQPage ; le JobPosting prudent est conservé", async () => {
     const html = await rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
@@ -233,6 +238,22 @@ describe("rendu du corps", () => {
       expect(blocs, t).toContain(`"@type":"${t}"`);
     }
     expect(blocs).not.toMatch(/"salary"|baseSalary|"@type":"Offer"|AggregateRating/);
+  });
+});
+
+describe("fichiers des captures", () => {
+  it("chaque capture posée existe et ses dimensions déclarées sont celles du fichier", async () => {
+    const PUBLIC = resolve(__dirname, "../../../../../../public");
+    for (const c of Object.values(CAPTURES)) {
+      if (!c) continue;
+      // `metadata()` lève si le fichier n'existe pas.
+      const { width, height } = await sharp(resolve(PUBLIC, `.${c.src}`)).metadata();
+      expect({ src: c.src, largeur: width, hauteur: height }).toEqual({
+        src: c.src,
+        largeur: c.largeur,
+        hauteur: c.hauteur,
+      });
+    }
   });
 });
 

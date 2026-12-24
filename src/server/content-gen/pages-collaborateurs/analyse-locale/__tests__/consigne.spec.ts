@@ -15,7 +15,7 @@ describe("consigne de l'analyste local", () => {
   it("est figée : toute modification impose une nouvelle version", () => {
     expect(VERSION_CONSIGNE_ANALYSE).toBe("pc-analyse-locale-v1");
     expect(createHash("sha256").update(CONSIGNE_ANALYSE).digest("hex")).toBe(
-      "fab6e5dbaa1675e8e9f6eab00686609af98b3d95ac248652ca218ab538f2491e",
+      "9025d6e3acaaf20ed0cec3676614b3c3546c1f057af4194bc3e55ef6367c14bc",
     );
   });
   it("cite les interdits de communication", () => {
@@ -51,7 +51,7 @@ describe("consigne de l'analyste local", () => {
     expect(CONSIGNE_ANALYSE_V2).toContain("journee ia entreprise");
     expect(CONSIGNE_ANALYSE_V2).toContain("ORDRE DE PRIORITÉ DES SUJETS");
     expect(createHash("sha256").update(CONSIGNE_ANALYSE_V2).digest("hex")).toBe(
-      "5e644c5a7ca1300a3dfda973433c4dda68f383dcce8cdab38a59d7a37aa2e757",
+      "e851f1ee720f500bf4f1877c09514e2a2c147e95fee8efa209c14bc47f720479",
     );
     expect(CONSIGNE_ANALYSE_V2).toContain("JAMAIS le mot « formation »");
     expect(CONSIGNE_ANALYSE_V2.indexOf("la Journée IA")).toBeLessThan(

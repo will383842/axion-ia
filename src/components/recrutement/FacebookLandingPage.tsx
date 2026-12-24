@@ -10,7 +10,8 @@
 // cette page → bouton « Réserver un rendez-vous en visio » (`/appel/apporteur`) → Will décide
 // seul après la visio → contrat. Les anciennes candidatures restent en base.
 //
-// 🔴 `noindex` : page de réception d'une campagne. L'indexer cannibaliserait la page principale.
+// Visible des moteurs de recherche en français (décision du dirigeant, 24/12/2026) : canonique vers
+// elle-même. Elle était en `noindex` jusque-là. L'anglais, jamais servi, reste en `noindex`.
 //
 // 🔴 GATE QUALIOPI — cette page n'affirme AUCUNE certification (décision du 09/11). Le drapeau est
 // pourtant lu ici : la page figure au registre `ASSERTION_SURFACES` du test
@@ -30,6 +31,8 @@ import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { LandingViewTracker } from "@/components/lp/LandingViewTracker";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { TUNNEL_FACEBOOK_META } from "@/content/recrutement/tunnel-facebook";
+import { TUNNEL_FACEBOOK_PATH } from "@/lib/commercial-application/lead-apporteur";
+import { buildProductMetadata } from "@/lib/seo";
 import { TunnelFacebookShell } from "./TunnelFacebookShell";
 import { ShellLanding } from "./landings/ShellLanding";
 import { SectionsPub } from "./landings/SectionsPub";
@@ -51,10 +54,14 @@ interface Props {
 
 export async function buildFacebookLandingMetadata(locale: string): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
+  const { title, description } = TUNNEL_FACEBOOK_META;
+  if (locale !== "fr") {
+    return { title: { absolute: title }, description, robots: { index: false, follow: true } };
+  }
   return {
-    title: { absolute: TUNNEL_FACEBOOK_META.title },
-    description: TUNNEL_FACEBOOK_META.description,
-    robots: { index: false, follow: true },
+    ...(await buildProductMetadata({ locale, path: TUNNEL_FACEBOOK_PATH, title, description })),
+    title: { absolute: title },
+    description,
   };
 }
 

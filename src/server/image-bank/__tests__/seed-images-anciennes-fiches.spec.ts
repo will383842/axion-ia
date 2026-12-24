@@ -58,7 +58,9 @@ const DOSSIER = mkdtempSync(join(tmpdir(), "anciennes-"));
 describe("anciennes fiches : le fichier embarqué", () => {
   it("est à jour avec fiches-validees.json", () => {
     expect(FICHES, "lancer : node scripts/image-bank/anciennes-fiches.cjs").toEqual(construire());
-    expect(FICHES).toHaveLength(188);
+    // 208 : 188 fiches visibles avant le 23/12, plus les 18 villes et les 2 bannières remises
+    // en ligne ; 207 depuis que la copie de « bénéfices premier jour » est cachée elle aussi.
+    expect(FICHES).toHaveLength(207);
   });
 
   it("exclut les images cachées", () => {

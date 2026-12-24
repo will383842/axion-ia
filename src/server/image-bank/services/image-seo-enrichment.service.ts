@@ -48,7 +48,7 @@ function creerMessage(
 }
 const detector = new ImageCountryDetectorService();
 
-const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA (Axion IA SAS), start-up française avec des collaborateurs.
+const SYSTEM_PROMPT = `Tu es un expert SEO/AEO/GEO 2026 pour la banque d'images d'Axion-IA (Axion IA SAS), entreprise française avec des collaborateurs.
 
 Tu analyses des images et produis des métadonnées optimisées pour :
 1. Google Images (alt, caption, license, geo)

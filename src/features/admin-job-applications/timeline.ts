@@ -31,6 +31,7 @@ import type {
 } from "../../../prisma/generated/client";
 
 export interface LivraisonReponse {
+  readonly replyId: string;
   readonly statut: JobApplicationReplyStatus;
   readonly erreur: string | null;
   readonly envoyeeAt: Date | null;
@@ -94,6 +95,7 @@ export async function lireFrise(
     });
     for (const r of reponses) {
       livraisons.set(r.id, {
+        replyId: r.id,
         statut: r.deliveryStatus,
         erreur: r.errorMsg,
         envoyeeAt: r.sentAt,
