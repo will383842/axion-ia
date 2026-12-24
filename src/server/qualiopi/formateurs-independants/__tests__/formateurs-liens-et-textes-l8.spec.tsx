@@ -1,14 +1,13 @@
 /** L8-2 : e-mails aux formateurs (lien personnel, salutation, textes corrigés). */
 import { describe, expect, it } from "vitest";
 
+import { renderEmailTemplate } from "@/lib/email/templates";
+import { TEXTES_FORMATEUR } from "@/lib/email/templates/formateur-independant-textes";
 import {
   avecPreavis,
   MOTIFS_FIN,
 } from "@/server/qualiopi/formateurs-independants/fin-collaboration";
 import { texteFinCollaboration } from "@/server/qualiopi/formateurs-independants/fin-collaboration-texte";
-
-import { renderEmailTemplate } from "..";
-import { TEXTES_FORMATEUR } from "../formateur-independant-textes";
 
 const LIEN = "https://axion-ia.com/fr/espace-formateur/connexion/JETON-ESSAI-123";
 
