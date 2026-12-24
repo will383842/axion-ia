@@ -45,6 +45,11 @@
   margin: var(--s-4) 0 0;
   padding: 0;
 }
+@media (min-width: 640px) {
+  .p27 .gg-gal {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (min-width: 900px) {
   .p27 .gg-gal {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -56,14 +61,23 @@
 .p27 .gg-gal figure {
   margin: 0;
 }
+/* Même cadre que les fiches : carré au téléphone, 5:4 ensuite. L'image y est entière. */
+.p27 .gg-gal .gg-contain {
+  aspect-ratio: 1 / 1;
+  background: var(--color-paper);
+}
+@media (min-width: 640px) {
+  .p27 .gg-gal .gg-contain {
+    aspect-ratio: 5 / 4;
+  }
+}
 .p27 .gg-img {
-  position: relative;
   display: block;
 }
+/* Sous l'image, jamais dessus : elle cachait le texte des visuels. */
 .p27 .gg-lic {
-  position: absolute;
-  left: 0.5rem;
-  bottom: 0.5rem;
+  display: inline-block;
+  margin-top: 0.5rem;
   padding: 0.3rem 0.6rem;
   border-radius: var(--radius-pill);
   background: var(--color-ink);
@@ -84,6 +98,13 @@
   min-height: 44px;
   color: inherit;
   text-decoration: none;
+  /* Texte agrandi à 200 % : un mot long ne sort pas de sa colonne. */
+  overflow-wrap: anywhere;
+}
+/* La marque garde sa ligne tant qu'elle tient dans la colonne (charte § 0), et ne se coupe que si elle en sortait. */
+.p27 .gg-gal .nw {
+  display: inline-block;
+  max-width: 100%;
 }
 .p27 .gg-gal figcaption a:hover {
   text-decoration: underline;
@@ -504,98 +525,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Fiche d'une image de la galerie */
-.p27 .gg-fgrid {
-  display: grid;
-  gap: var(--s-4);
-  align-items: start;
-}
-.p27 .gg-fgrid > * {
-  min-width: 0;
-}
-@media (min-width: 900px) {
-  .p27 .gg-fgrid {
-    grid-template-columns: minmax(0, 1fr) 24rem;
-    gap: var(--s-6);
-  }
-}
-.p27 .gg-fimg {
-  margin: 0;
-}
-.p27 .gg-fimg img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius-card);
-  background: var(--color-sand);
-}
-.p27 .gg-fimg figcaption {
-  margin-top: 0.5rem;
-  color: var(--color-fg-muted);
-}
-.p27 .gg-fcard {
-  padding: var(--s-3);
-  background: var(--color-paper);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-}
-.p27 .gg-fcard h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
-.p27 .gg-dl {
-  display: grid;
-  gap: var(--s-2);
-  margin: var(--s-2) 0 0;
-}
-.p27 .gg-dl dt {
-  font-size: var(--fs-small);
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-terracotta-deep);
-}
-.p27 .gg-dl dd {
-  margin: 0.15rem 0 0;
-  overflow-wrap: anywhere;
-}
-.p27 .gg-dl a {
-  color: var(--color-terracotta-deep);
-  text-underline-offset: 3px;
-}
-.p27 .gg-vois {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-2);
-  list-style: none;
-  margin: var(--s-3) 0 0;
-  padding: 0;
-}
-@media (min-width: 900px) {
-  .p27 .gg-vois {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.p27 .gg-vois a {
-  display: grid;
-  gap: 0.4rem;
-  color: inherit;
-  font-weight: 700;
-  line-height: 1.3;
-  text-decoration: none;
-}
-.p27 .gg-vois a:hover span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.p27 .gg-vois span:last-child {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
 /* Pagination de la galerie */
 .p27 .gg-pages {
   display: flex;
@@ -650,40 +579,6 @@
   font-family: var(--font-serif);
   font-size: var(--fs-h3);
   line-height: 1.2;
-}
-.p27 .gg-code {
-  display: block;
-  margin: var(--s-1) 0 0;
-  padding: var(--s-2);
-  background: var(--color-sand);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-card);
-  font-family: var(--font-mono, monospace);
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-.p27 .gg-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  margin: var(--s-3) 0 0;
-}
-.p27 .gg-actions a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 1.25rem;
-  border: 2px solid var(--color-terracotta);
-  border-radius: var(--radius-pill);
-  color: var(--color-terracotta-deep);
-  font-weight: 700;
-  text-decoration: none;
-}
-.p27 .gg-actions a.gg-plein {
-  background: var(--color-terracotta-deep);
-  border-color: var(--color-terracotta-deep);
-  color: var(--color-paper);
 }
 .p27 .gg-trois h3 {
   display: flex;

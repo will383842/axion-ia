@@ -26,7 +26,8 @@ export const CRITERES_FORME_NON_BLOQUANTS: ReadonlySet<string> = new Set([
  * Critères qui dépendent d'une SOURCE réelle (intention, voisins sémantiques, liens testés). Source
  * indisponible = « non évalué » : noté, jamais bloquant (une panne de source n'est pas un défaut du
  * texte). Une ERREUR du contrôle lui-même, ou un échec réel (B06 : doublon trouvé), reste du fond.
- * Exception : sans relecture humaine, B06 « non évalué » retient la publication (`point-final.ts`).
+ * Exception : sans relecture humaine, B06 « non évalué » retient la publication, sauf si le contrôle
+ * de doublon de sujet, rejoué, ne trouve rien (`point-final.ts`).
  */
 export const CRITERES_SOURCE_INDISPONIBLE_NOTEE: ReadonlySet<string> = new Set([
   "B05",

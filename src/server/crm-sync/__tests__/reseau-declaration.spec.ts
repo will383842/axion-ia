@@ -647,6 +647,15 @@ describe("l'e-mail de prise de contact doit être parti", () => {
     expect(h.etat.suivis).toEqual([]);
   });
 
+  it("comptées « en attente » tant qu'elle n'est pas partie, pas après un rebond", async () => {
+    h.etat.rebonds = [];
+    expect((await passage()).enAttente).toBe(1);
+    h.etat.rebonds = [courriel(1, { bounceType: "hard" })];
+    expect((await passage()).enAttente).toBe(0);
+    h.etat.rebonds = [courriel(1)];
+    expect(await passage()).toMatchObject({ enAttente: 0, acquittes: 1 });
+  });
+
   it.each([
     ["sans rebond", null],
     ["rebond temporaire", "soft"],

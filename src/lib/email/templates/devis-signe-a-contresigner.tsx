@@ -46,6 +46,7 @@ export function DevisSigneAContresignerEmail({
   return (
     <EmailLayout
       famille="C"
+      interne
       preview={
         complet
           ? `Le devis ${numero} est signé des deux parties.`

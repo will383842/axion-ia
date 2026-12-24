@@ -57,7 +57,9 @@ const h = vi.hoisted(() => {
   );
   const logActivity = vi.fn(async () => undefined);
   const ficheUpdateMany = vi.fn(async (_a: unknown) => ({ count: 1 }));
+  const getJob = vi.fn(async (_id: string) => null);
   return {
+    getJob,
     ficheUpdateMany,
     etat,
     campaignUpdateMany,
@@ -68,6 +70,10 @@ const h = vi.hoisted(() => {
   };
 });
 
+const libererSujets = vi.hoisted(() => vi.fn());
+vi.mock("@/server/content-gen/porte-qualite-contexte-reel-io", () => ({
+  libererIntentionsDeJobsEcartes: libererSujets,
+}));
 vi.mock("@/auth", () => ({
   auth: async () => ({ user: { id: "u1", email: "admin@exemple.test", role: "admin" } }),
 }));
@@ -86,7 +92,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("bullmq", () => ({
   Queue: vi.fn().mockImplementation(() => ({
-    getJob: vi.fn(async () => null),
+    getJob: h.getJob,
     add: vi.fn(),
     removeRepeatable: vi.fn(),
   })),
@@ -156,6 +162,33 @@ describe("cancelCampaign — écritures gardées", () => {
       },
       data: { status: "pending", reviewedBy: null, reviewedAt: null },
     });
+  });
+
+  it("les sujets réservés par les jobs réellement annulés sont rendus (pas ceux publiés)", async () => {
+    h.etat.apresLecture = () => {
+      h.etat.apresLecture = undefined;
+      h.etat.jobs.find((j) => j.id === "j-review")!.status = "published";
+    };
+    await cancelCampaign(ID, "all");
+    expect(libererSujets).toHaveBeenCalledWith(["j-queued", "j-running"]);
+  });
+
+  it("relecture des jobs annulés en panne : l'annulation va au bout (purge et journal)", async () => {
+    const avertir = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const lecture = h.jobFindMany.getMockImplementation()!;
+    h.jobFindMany
+      .mockImplementationOnce(lecture)
+      .mockImplementationOnce(async () => Promise.reject(new Error("base coupée")));
+    const r = await cancelCampaign(ID, "running_only");
+    expect(r.cancelledJobs).toBe(2);
+    expect(libererSujets).not.toHaveBeenCalled();
+    expect(h.getJob).toHaveBeenCalledWith("gen-j-queued");
+    expect(h.getJob).toHaveBeenCalledWith("gen-j-running");
+    expect(h.logActivity).toHaveBeenCalledTimes(1);
+    expect(avertir).toHaveBeenCalledWith(
+      expect.stringContaining("content_gen.liberation_apres_annulation_campagne_echouee"),
+    );
+    avertir.mockRestore();
   });
 
   it("aucun job réellement annulé : aucune fiche touchée", async () => {

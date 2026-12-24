@@ -127,6 +127,23 @@ export function configReseauDeclaration(): ConfigReseau | null {
   return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_DECLARATION) };
 }
 
+/**
+ * Huitième verrou : l'envoi des INDICATEURS des apporteurs (`reseau-indicateurs.ts`). FERMÉ par
+ * défaut. Soumis au drapeau MAÎTRE et à celui du réseau apporteurs.
+ */
+export function isCrmSyncReseauIndicateursEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED === "true";
+}
+
+/** Dernier segment du chemin des indicateurs. */
+const SEGMENT_INDICATEURS = "reseau-apporteur-indicateurs";
+
+/** Même canal que la photo, dernier segment de l'URL remplacé. */
+export function configReseauIndicateurs(): ConfigReseau | null {
+  const config = configReseau();
+  return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_INDICATEURS) };
+}
+
 /** Aucun contact antérieur ne part, quelle que soit la date réglée. */
 export const PLANCHER_DECLARATIONS = new Date("2026-12-23T00:00:00+01:00");
 
