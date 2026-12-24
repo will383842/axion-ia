@@ -62,12 +62,12 @@
       "reponse": "Les premiers prospects à appeler se trouvent souvent dans vos anciens devis, vos contacts et les entreprises proches de vos meilleurs clients. L'outil les rassemble et propose un ordre. Le commercial retire ceux qu'il sait hors sujet, ajoute ses propres pistes et garde la liste finale."
     },
     {
-      "question": "Faut-il baisser ses prix pour remplacer ce client ?",
+      "question": "Faut-il baisser ses prix pour remplacer un client perdu ?",
       "reponse": "Baisser vos prix pour remplacer un client perdu n'est pas une réponse automatique, et l'IA ne décide pas à votre place. Regardez d'abord ce que chaque commande vous rapporte et la capacité libérée dans l'atelier. La direction fixe les tarifs, avec l'aide de votre expert-comptable si besoin."
     },
     {
-      "question": "Ce tableau sert-il encore quand aucun client n'est perdu ?",
-      "reponse": "Oui, ce tableau des clients sert aussi avant toute perte, pour voir une dépendance se former au fil des ventes. Actualisé avec vos factures, il signale un client qui dépasse votre seuil. Vous pouvez alors prospecter tant que les commandes en cours occupent encore l'équipe."
+      "question": "Le tableau des clients sert-il encore quand aucun client n'est perdu ?",
+      "reponse": "Oui, le tableau des clients sert aussi avant toute perte, pour voir une dépendance se former au fil des ventes. Actualisé avec vos factures, il signale un client qui dépasse votre seuil. Vous pouvez alors prospecter tant que les commandes en cours occupent encore l'équipe."
     }
   ],
   "chiffre_public": null,

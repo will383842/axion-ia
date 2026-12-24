@@ -3,7 +3,7 @@
   "requete_principale": "liste des informations de l'entreprise",
   "titre_question": "Tenir la liste des informations de l'entreprise avec l'IA ?",
   "meta_description": "Tenir la liste des informations de l'entreprise avec l'IA : outil, usage et personne chargée. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à tenir la liste des informations de l'entreprise : quoi, dans quel outil, pour quel usage et qui met à jour. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée pour un client.",
+  "reponse_directe": "L'IA peut aider à tenir la liste des informations de l'entreprise : quoi, dans quel outil, pour quel usage et qui met à jour. Axion-IA.com met en place cette liste avec les TPE et les PME ; vous relisez la réponse préparée quand un client vous interroge.",
   "definition": "La liste des informations de l'entreprise est un tableau interne qui dit quelles informations sont gardées, dans quel outil, pour quel usage et qui les met à jour.",
   "intertitres": {
     "gain": "Répondre au questionnaire sans tout rechercher",
@@ -59,11 +59,11 @@
     },
     {
       "question": "La réponse part-elle automatiquement au client ?",
-      "reponse": "Non, la réponse ne part pas automatiquement. L'IA prépare un brouillon à partir des lignes prêtes, et vous le relisez avant l'envoi. Retirez tout détail que le client n'a pas demandé, en particulier sur vos méthodes et vos tarifs internes."
+      "reponse": "Non, la réponse au questionnaire d'un client ne part pas automatiquement. L'IA prépare un brouillon à partir des lignes prêtes, et vous le relisez avant l'envoi. Retirez tout détail que le client n'a pas demandé, en particulier sur vos méthodes et vos tarifs internes."
     },
     {
       "question": "Faut-il un logiciel spécial pour la liste ?",
-      "reponse": "Un logiciel spécial n'est pas nécessaire pour commencer : un tableau partagé suffit souvent. L'important est que chaque ligne ait un responsable et une date de revue. L'outil choisi peut évoluer ensuite, selon le nombre de services et de lignes à suivre."
+      "reponse": "Un logiciel spécial n'est pas nécessaire pour tenir la liste des informations : un tableau partagé suffit souvent. L'important est que chaque ligne ait un responsable et une date de revue. L'outil choisi peut évoluer ensuite, selon le nombre de services et de lignes à suivre."
     }
   ],
   "chiffre_public": null,

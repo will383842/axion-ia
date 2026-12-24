@@ -3,7 +3,7 @@
   "requete_principale": "retours sur une maquette",
   "titre_question": "Designer : trier les retours sur une maquette avec l'IA ?",
   "meta_description": "Trier les retours sur une maquette avec l'IA : une liste par sujet, les demandes contraires visibles. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut rassembler les retours sur une maquette en une liste classée par sujet, où les demandes contraires ressortent. Axion-IA.com met en place cette liste avec les TPE et les PME ; le client confirme les points retenus et vous arbitrez les désaccords avec lui.",
+  "reponse_directe": "L'IA peut rassembler les retours sur une maquette en une liste classée par sujet, où les demandes contraires ressortent. Axion-IA.com met en place cette liste avec les TPE et les PME ; le client confirme les points retenus et le chef de projet arbitre les désaccords.",
   "definition": "Les retours sur une maquette sont les remarques et demandes de changement qu'un client transmet après avoir vu une première version, avant les retouches.",
   "intertitres": {
     "gain": "Une seule base avant de retoucher",

@@ -69,7 +69,7 @@
     },
     {
       "question": "Et si deux stagiaires demandent des choses opposées ?",
-      "reponse": "Deux demandes opposées sont affichées côte à côte, avec leur nombre de mentions. L'un veut davantage de théorie, l'autre davantage de pratique. Le tri ne tranche pas : vous pouvez prévoir un complément à lire, un exercice en option ou garder la séquence telle quelle."
+      "reponse": "Deux demandes opposées de stagiaires sont affichées côte à côte, avec leur nombre de mentions. L'un veut davantage de théorie, l'autre davantage de pratique. Le tri ne tranche pas : vous pouvez prévoir un complément à lire, un exercice en option ou garder la séquence telle quelle."
     }
   ],
   "chiffre_public": null,

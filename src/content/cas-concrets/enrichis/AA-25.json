@@ -57,7 +57,7 @@
     },
     {
       "question": "Combien de temps avant la date faut-il être alerté ?",
-      "reponse": "L'alerte doit arriver assez tôt pour demander d'autres offres, les comparer et préparer votre réponse. Une assurance ou un bail demande souvent plus de préparation qu'un petit forfait logiciel. Réglez le délai contrat par contrat, avec un rappel intermédiaire pour ceux qui comptent le plus."
+      "reponse": "L'alerte avant la date de préavis d'un contrat doit arriver assez tôt pour demander d'autres offres, les comparer et préparer votre réponse. Une assurance ou un bail demande souvent plus de préparation qu'un petit forfait logiciel. Réglez le délai contrat par contrat, avec un rappel intermédiaire pour ceux qui comptent le plus."
     },
     {
       "question": "Faut-il saisir à la main les anciens contrats ?",
@@ -65,7 +65,7 @@
     },
     {
       "question": "Les contrats conclus avec vos clients entrent-ils aussi ?",
-      "reponse": "Oui, les contrats clients peuvent entrer dans le même calendrier que ceux des fournisseurs. Vous voyez alors les affaires à renouveler et pouvez appeler le client avant la fin. Distinguez les deux dans la liste, car la personne chargée de suivre n'est pas forcément la même."
+      "reponse": "Oui, les contrats clients peuvent entrer dans le même calendrier de préavis que ceux des fournisseurs. Vous voyez alors les affaires à renouveler et pouvez appeler le client avant la fin. Distinguez les deux dans la liste, car la personne chargée de suivre n'est pas forcément la même."
     },
     {
       "question": "Que faire d'un contrat dont le préavis est introuvable ?",

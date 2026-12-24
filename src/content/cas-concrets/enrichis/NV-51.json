@@ -2,8 +2,8 @@
   "id": "NV-51",
   "requete_principale": "commandes de colis de viande",
   "titre_question": "Prendre des commandes de colis de viande avec l'IA ?",
-  "meta_description": "Prendre des commandes de colis de viande avec l'IA : formulaire simple et tableau des morceaux restants. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider un couple d'éleveurs à prendre ses commandes de colis de viande, avec un formulaire et un tableau des morceaux restants, colis par colis. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous fixez les prix et relisez l'annonce.",
+  "meta_description": "Prendre des commandes de colis de viande avec l'IA : formulaire simple et tableau des colis restants. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un couple d'éleveurs à prendre ses commandes de colis de viande, avec un formulaire et un tableau des colis restant à vendre. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous fixez les prix et relisez l'annonce.",
   "definition": "Les commandes de colis de viande sont les réservations passées par des clients pour une vente à la ferme, chaque colis regroupant des morceaux choisis à l'avance.",
   "intertitres": {
     "gain": "Voir ce qui reste à vendre",
@@ -94,7 +94,7 @@
     "resume_court": "Une annonce part aux clients volontaires, un formulaire reçoit les commandes et un tableau montre les morceaux restants, colis par colis.",
     "ce_que_ca_change": "Les commandes arrivent au même endroit et vous voyez avant la vente quels colis restent, pour ajuster votre offre.",
     "ligne_des_comptes": "Chiffre d'affaires",
-    "situation_depart": "Dans ce couple d'éleveurs, l'un s'occupe du troupeau, l'autre des clients. Les commandes arrivent par téléphone, par message ou sur un papier au marché. Au moment de la vente, personne ne sait clairement ce qui reste.",
+    "situation_depart": "Dans un couple d'éleveurs, l'un s'occupe du troupeau, l'autre des clients. Les commandes arrivent par téléphone, par message ou sur un papier au marché. Au moment de la vente, personne ne sait clairement ce qui reste.",
     "moyen": "L'annonce est préparée pour les clients volontaires, avec un formulaire de commande. Chaque réponse met à jour le tableau, colis par colis. Vous relisez avant que l'annonce parte.",
     "etapes": [
       "Vous réunissez les clients qui veulent être prévenus",

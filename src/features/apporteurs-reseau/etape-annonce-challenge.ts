@@ -78,7 +78,7 @@ function regleDe(c: ChallengeAAnnoncer): { principale: string; rassurance: strin
 /**
  * Les personnes à qui l'annonce est due (plan § 3.2), triées par identifiant, SANS celles qui ont déjà une
  * ligne pour ce challenge. Contrat en cours, signé avant le jour d'annonce, non retiré, fiche non effacée,
- * entreprise non fermée ni introuvable, pas le dossier d'essai.
+ * entreprise non fermée ni introuvable, pas le dossier d'essai, pas opposé à l'animation du réseau.
  */
 async function destinatairesDe(
   c: ChallengeAAnnoncer & { annonceDecideeAt: Date },
@@ -126,6 +126,17 @@ async function destinatairesDe(
     // Jamais contrôlée : la table peut manquer ; aucune ligne = l'entreprise reçoit l'annonce.
     if (!migrationAbsente(err)) throw err;
   }
+  // Opposition « réseau » reçue du CRM. Table pas encore migrée : personne n'est opposé.
+  let opposes = new Set<string>();
+  try {
+    const lignes = await prisma.apporteurReseauOpposition.findMany({
+      where: { apporteurId: { in: lus.map((a) => a.id) } },
+      select: { apporteurId: true },
+    });
+    opposes = new Set(lignes.map((l) => l.apporteurId));
+  } catch (err) {
+    if (!migrationAbsente(err)) throw err;
+  }
   const traites = new Set(
     (
       await prisma.challengeAnnonce.findMany({
@@ -158,7 +169,8 @@ async function destinatairesDe(
       a.resilieAt !== null ||
       a.effaceLe !== null ||
       retires.has(a.id) ||
-      exclus.has(a.id)
+      exclus.has(a.id) ||
+      opposes.has(a.id)
     )
       continue;
     const clair = lire(a);

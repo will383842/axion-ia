@@ -46,7 +46,7 @@
   "limites": [
     "Un concurrent qui ne publie rien en ligne peut rester invisible plusieurs mois.",
     "Une annonce ancienne republiée peut passer pour nouvelle : vérifiez la date sur la page d'origine.",
-    "La note signale un fait, mais ne dit pas si vos clients sont réellement tentés."
+    "La note de veille signale un fait, mais ne dit pas si vos clients sont réellement tentés."
   ],
   "questions_longues": [
     {
@@ -59,7 +59,7 @@
     },
     {
       "question": "La note contacte-t-elle vos clients à votre place ?",
-      "reponse": "Non, la note ne contacte aucun client : elle vous est adressée, à vous ou aux personnes que vous désignez. Vous décidez qui appeler, avec quel message et à quel moment. Une nouveauté se vérifie à sa source avant d'en parler à un acheteur."
+      "reponse": "Non, la note de veille ne contacte aucun client : elle vous est adressée, à vous ou aux personnes que vous désignez. Vous décidez qui appeler, avec quel message et à quel moment. Une nouveauté se vérifie à sa source avant d'en parler à un acheteur."
     },
     {
       "question": "Que faire si la note mélange des entreprises homonymes ?",

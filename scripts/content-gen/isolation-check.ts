@@ -779,6 +779,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/server/seo-pilotage/ingestion/__tests__/types-recherche.spec.ts",
   "src/server/seo-pilotage/ingestion/apparences-archive.ts",
   "src/server/seo-pilotage/ingestion/apparences.ts",
+  // P-gsc-2 : lit le client Search Console par l'adaptateur et écrit une ligne de `ContentGenConfig`.
+  "src/server/seo-pilotage/ingestion/__tests__/ia-generative-api.spec.ts",
+  "src/server/seo-pilotage/ingestion/ia-generative-api.ts",
   "src/server/seo-pilotage/ingestion/horaire.ts",
   "src/server/seo-pilotage/ingestion/types-recherche.ts",
   "src/server/seo-pilotage/maj-propositions/__tests__/maj-propositions.spec.ts",
@@ -819,6 +822,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "prisma/seeds/image-bank/publier-photos-fondateur.run.ts",
   "prisma/seeds/image-bank/retirer-mise-en-situation.run.ts",
   "scripts/contenu/essai-chaine-souple.ts",
+  // Mesure à blanc du contrôle « chiffre dans l'extrait » (lecture seule, lancée à la main).
+  "scripts/contenu/mesure-chiffre-dans-extrait.ts",
   "scripts/seo/liens-kb-fact-retirees.ts",
   "scripts/seo/notifier-offres-google.ts",
   // Tests : ils importent le domaine pour le vérifier ou le simuler, rien ne part en production.

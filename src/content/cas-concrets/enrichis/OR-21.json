@@ -56,7 +56,7 @@
     },
     {
       "question": "Faut-il noter le nom des personnes qui viennent ?",
-      "reponse": "Le nom des personnes n'est pas utile à ce rapport : un trait par passage et un total suffisent. Le bilan porte sur l'activité du jardin, pas sur les visiteurs. Cette règle simple rend la saisie rapide et évite de tenir une liste que personne ne relira."
+      "reponse": "Le nom des personnes n'est pas utile au rapport d'activité du jardin : un trait par passage et un total suffisent. Le bilan porte sur l'activité du jardin, pas sur les visiteurs. Cette règle simple rend la saisie rapide et évite de tenir une liste que personne ne relira."
     },
     {
       "question": "L'IA peut-elle rédiger les conclusions du bilan ?",
@@ -64,7 +64,7 @@
     },
     {
       "question": "Que faire quand une saison montre une baisse ?",
-      "reponse": "Une baisse sur une saison se discute avant d'être commentée. Regardez d'abord les heures d'ouverture et les ateliers proposés, puis les événements connus de l'équipe. Écrivez la cause seulement si vous la connaissez, et indiquez sinon qu'elle reste à comprendre."
+      "reponse": "Une baisse des accueils sur une saison se discute avant d'être commentée. Regardez d'abord les heures d'ouverture et les ateliers proposés, puis les événements connus de l'équipe. Écrivez la cause seulement si vous la connaissez, et indiquez sinon qu'elle reste à comprendre."
     },
     {
       "question": "Le même bilan sert-il à plusieurs financeurs ?",

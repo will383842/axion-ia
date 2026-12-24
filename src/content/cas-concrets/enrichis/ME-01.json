@@ -63,7 +63,7 @@
     },
     {
       "question": "Un avenant sans accord écrit entre-t-il dans la facture ?",
-      "reponse": "Un avenant sans accord écrit reste hors du total dans cette méthode, et il est signalé à part. Envoyez au client une description courte avec le prix, puis attendez sa réponse. Une fois l'accord rangé dans le dossier, l'avenant rejoint la facture suivante s'il est réalisé."
+      "reponse": "Un avenant sans accord écrit reste hors du total de la facture d'avancement, et il est signalé à part. Envoyez au client une description courte avec le prix, puis attendez sa réponse. Une fois l'accord rangé dans le dossier, l'avenant rejoint la facture suivante s'il est réalisé."
     },
     {
       "question": "Comment éviter de facturer deux fois le même travail ?",

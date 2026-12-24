@@ -47,7 +47,7 @@
   "limites": [
     "Une disponibilité donnée il y a longtemps peut ne plus être vraie le jour venu.",
     "Le planning ignore les affinités et les tensions entre personnes que seul le responsable connaît.",
-    "Quand aucun bénévole n'est libre, l'outil ne peut que montrer le poste vide."
+    "Quand aucun bénévole n'est libre, le planning ne peut que montrer le poste vide."
   ],
   "questions_longues": [
     {

@@ -63,7 +63,7 @@
     },
     {
       "intertitre": "Ne plus faire d'une personne le guichet unique",
-      "texte": "Souvent, la personne clé reçoit tout : la panne, la demande de matériel, la question d'un client. Décidez qui répond à chaque type de demande, et qui prend le relais en son absence.\n\nLa demande suivie par écrit évite qu'elle reste dans un téléphone ou dans une mémoire.\n\nCommencez avec un seul type de demande, celui qui revient le plus. Élargissez quand l'équipe a pris l'habitude.",
+      "texte": "Souvent, la personne clé reçoit tout : la panne, la demande de matériel, la question d'un client. Décidez qui répond à chaque type de demande, et qui prend le relais en son absence.\n\nSuivre la demande par écrit évite qu'elle reste dans un téléphone ou dans une mémoire.\n\nCommencez avec un seul type de demande, celui qui revient le plus. Élargissez quand l'équipe a pris l'habitude.",
       "cas": [
         {
           "id": "OC-46",
@@ -116,7 +116,7 @@
   "questions": [
     {
       "question": "Comment demander à un salarié d'écrire ce qu'il sait sans le braquer ?",
-      "reponse": "Expliquez à ce salarié que vous voulez protéger l'équipe et lui permettre de partir en congé sans être appelé. Proposez des échanges courts où une autre personne prend les notes. Faites-lui relire le résultat et reconnaissez son travail. Évitez de présenter la démarche comme la préparation de son remplacement."
+      "reponse": "Pour qu'un salarié écrive ce qu'il sait sans se braquer, expliquez-lui que vous voulez protéger l'équipe et lui permettre de partir en congé sans être appelé. Proposez des échanges courts où une autre personne prend les notes. Faites-lui relire le résultat et reconnaissez son travail. Évitez de présenter la démarche comme la préparation de son remplacement."
     },
     {
       "question": "Par quoi commencer si la personne clé part bientôt ?",
@@ -127,8 +127,8 @@
       "reponse": "Le dirigeant indispensable commence par noter, pendant une semaine, chaque question qu'on vient lui poser. Cette liste montre ce qui peut être écrit ou délégué. Traitez d'abord les demandes les plus fréquentes et nommez une personne pour chacune. Gardez pour vous les décisions qui engagent vraiment l'entreprise."
     },
     {
-      "question": "Combien de temps faut-il consacrer à cette transmission ?",
-      "reponse": "Mieux vaut un petit créneau chaque semaine qu'un grand chantier repoussé sans cesse. Choisissez une heure fixe, traitez une seule tâche à la fois et arrêtez-vous quand un collègue réussit à la faire seul. Vous avancez ainsi sans désorganiser le travail courant, et vous corrigez au fil des essais."
+      "question": "Combien de temps consacrer à la transmission du savoir d'un salarié clé ?",
+      "reponse": "Pour transmettre le savoir d'un salarié clé, mieux vaut un petit créneau chaque semaine qu'un grand chantier repoussé sans cesse. Choisissez une heure fixe, traitez une seule tâche à la fois et arrêtez-vous quand un collègue réussit à la faire seul. Vous avancez ainsi sans désorganiser le travail courant, et vous corrigez au fil des essais."
     },
     {
       "question": "Comment savoir si une fiche est vraiment utilisable ?",

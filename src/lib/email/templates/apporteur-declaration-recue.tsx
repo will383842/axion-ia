@@ -43,6 +43,7 @@ export function ApporteurDeclarationRecueEmail({
   return (
     <EmailLayout
       famille="C"
+      interne
       preview={`${apporteur} a déclaré ${entreprise} : à traiter dans la console.`}
       title="Une entreprise est déclarée"
       {...(consoleUrl

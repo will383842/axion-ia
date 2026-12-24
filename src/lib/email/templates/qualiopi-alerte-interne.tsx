@@ -125,6 +125,7 @@ export function QualiopiAlerteInterneEmail({
   return (
     <EmailLayout
       famille="C"
+      interne
       /* Le pré-en-tête porte ce que le titre ne dit pas : le GUICHET concerné et
          le nombre d'occurrences. Le code technique n'y figure plus (certains
          codes portent le mot de la certification) ; la console le garde. */

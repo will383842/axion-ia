@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "Le circuit ralentit-il les petits achats ?",
-      "reponse": "Le circuit n'a pas à ralentir les petits achats : sous les limites que vous fixez, chacun commande comme aujourd'hui. Seules les dépenses plus lourdes ou plus longues passent par une demande. Si trop de demandes arrivent pour des broutilles, relevez le montant et observez le résultat."
+      "reponse": "Le circuit d'accord avant achat n'a pas à ralentir les petits achats : sous les limites que vous fixez, chacun commande comme aujourd'hui. Seules les dépenses plus lourdes ou plus longues passent par une demande. Si trop de demandes arrivent pour des broutilles, relevez le montant et observez le résultat."
     },
     {
       "question": "Que contient une demande d'accord utile ?",
@@ -64,12 +64,12 @@
       "reponse": "Un achat urgent pendant une absence va au remplaçant désigné, qui répond dans les limites que vous avez écrites. La demande porte la mention « urgent » et la raison. Si le montant dépasse ce qu'il peut accepter, prévoyez à l'avance comment vous joindre, ou l'achat attend."
     },
     {
-      "question": "Peut-on changer les montants en cours d'année ?",
-      "reponse": "Les montants peuvent être changés en cours d'année par le dirigeant, quand l'activité ou l'équipe évolue. Notez la date du changement et prévenez les personnes concernées. L'écran de demande affiche la règle en vigueur, pour que personne ne se fie à un ancien message ou à sa mémoire."
+      "question": "Peut-on changer en cours d'année les montants soumis à accord ?",
+      "reponse": "Les montants soumis à accord peuvent être changés en cours d'année par le dirigeant, quand l'activité ou l'équipe évolue. Notez la date du changement et prévenez les personnes concernées. L'écran de demande affiche la règle en vigueur, pour que personne ne se fie à un ancien message ou à sa mémoire."
     },
     {
       "question": "Que fait-on d'une demande restée sans réponse ?",
-      "reponse": "Une demande restée sans réponse reste affichée comme en attente, avec la date d'envoi et le nom de la personne prévenue. Un rappel lui est adressé au délai choisi. Aucune commande ne part sur ce silence : le demandeur relance ou passe par le remplaçant."
+      "reponse": "Une demande d'accord d'achat restée sans réponse reste affichée comme en attente, avec la date d'envoi et le nom de la personne prévenue. Un rappel lui est adressé au délai choisi. Aucune commande ne part sur ce silence : le demandeur relance ou passe par le remplaçant."
     }
   ],
   "chiffre_public": null,

@@ -96,11 +96,11 @@
   "questions": [
     {
       "question": "Comment trouver de nouveaux bénévoles ?",
-      "reponse": "Proposez une mission précise, courte et datée, plutôt qu'un engagement général. Demandez à vos bénévoles actuels d'inviter une personne de leur entourage. Présentez la tâche, l'horaire et le nom de la personne qui accueillera. Après la première venue, demandez ce qui a plu et ce qui a gêné."
+      "reponse": "Pour trouver de nouveaux bénévoles, proposez une mission précise, courte et datée, plutôt qu'un engagement général. Demandez à vos bénévoles actuels d'inviter une personne de leur entourage. Présentez la tâche, l'horaire et le nom de la personne qui accueillera. Après la première venue, demandez ce qui a plu et ce qui a gêné."
     },
     {
       "question": "Que faire après un désistement la veille ?",
-      "reponse": "Regardez d'abord quel poste devient vide et s'il est indispensable. Appelez ensuite les remplaçants qui ont accepté d'être sollicités, ou déplacez une personne d'un poste mieux pourvu avec son accord. Si personne ne peut venir, réduisez l'activité et prévenez l'équipe avant son arrivée."
+      "reponse": "Après le désistement d'un bénévole, regardez d'abord quel poste devient vide et s'il est indispensable. Appelez ensuite les remplaçants qui ont accepté d'être sollicités, ou déplacez une personne d'un poste mieux pourvu avec son accord. Si personne ne peut venir, réduisez l'activité et prévenez l'équipe avant son arrivée."
     },
     {
       "question": "Faut-il une application pour le planning ?",
@@ -108,7 +108,7 @@
     },
     {
       "question": "Comment éviter d'épuiser les plus fidèles ?",
-      "reponse": "Protégez les plus fidèles en répartissant les tâches par écrit et en prévoyant un second pour chaque poste sensible. Demandez à chacun ce qu'il veut faire et à quel rythme. Acceptez qu'une personne dise non. Si tout repose encore sur elle, revoyez le programme avec le bureau."
+      "reponse": "Protégez les bénévoles les plus fidèles en répartissant les tâches par écrit et en prévoyant un second pour chaque poste sensible. Demandez à chacun ce qu'il veut faire et à quel rythme. Acceptez qu'une personne dise non. Si tout repose encore sur elle, revoyez le programme avec le bureau."
     },
     {
       "question": "Que peut préparer l'IA dans une petite mairie ?",

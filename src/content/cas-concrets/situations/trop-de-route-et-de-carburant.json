@@ -121,11 +121,11 @@
     },
     {
       "question": "Que faire si un client refuse le jour proposé pour son secteur ?",
-      "reponse": "Proposez au client un second créneau, puis acceptez la date qui lui convient si le travail le justifie. Le regroupement par secteur est un repère, pas une règle imposée à vos clients. Notez ces exceptions : si elles reviennent souvent, revoyez le jour attribué à ce secteur."
+      "reponse": "Au client qui refuse le jour prévu pour son secteur, proposez un second créneau, puis acceptez la date qui lui convient si le travail le justifie. Le regroupement par secteur est un repère, pas une règle imposée à vos clients. Notez ces exceptions : si elles reviennent souvent, revoyez le jour attribué à ce secteur."
     },
     {
       "question": "Comment savoir si une livraison lointaine reste rentable ?",
-      "reponse": "Comparez le prix facturé au coût complet du trajet : kilomètres aller et retour, temps de conduite, attente, carburant et usure du véhicule. Ajoutez la marge des marchandises livrées. Si le compte ne tient pas, vous pouvez revoir le prix, grouper avec une autre livraison du secteur ou refuser."
+      "reponse": "Pour une livraison lointaine, comparez le prix facturé au coût complet du trajet : kilomètres aller et retour, temps de conduite, attente, carburant et usure du véhicule. Ajoutez la marge des marchandises livrées. Si le compte ne tient pas, vous pouvez revoir le prix, grouper avec une autre livraison du secteur ou refuser."
     },
     {
       "question": "L'équipe sur le terrain va-t-elle accepter un ordre préparé à l'avance ?",

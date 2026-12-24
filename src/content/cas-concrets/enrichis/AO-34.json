@@ -68,7 +68,7 @@
     },
     {
       "question": "L'IA classe-t-elle les candidats ?",
-      "reponse": "L'IA ne classe ni ne note les candidats dans ce fonctionnement : elle prépare les questions et range vos notes. Le compte rendu montre ce qui a été dit et ce qui manque. La comparaison et le choix restent les vôtres, après relecture de chaque trame."
+      "reponse": "L'IA ne classe ni ne note les candidats avec la grille d'entretien : elle prépare les questions et range vos notes. Le compte rendu montre ce qui a été dit et ce qui manque. La comparaison et le choix restent les vôtres, après relecture de chaque trame."
     },
     {
       "question": "Peut-on réutiliser la grille pour un autre poste ?",

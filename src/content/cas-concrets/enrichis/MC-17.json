@@ -63,11 +63,11 @@
     },
     {
       "question": "Que faire quand une entreprise ne confirme pas la réception ?",
-      "reponse": "Quand une entreprise ne confirme pas, la ligne reste ouverte et une relance est préparée. Un appel est souvent plus sûr si les travaux concernés commencent bientôt. Notez la date et la personne jointe, puis évoquez le point à la réunion de chantier suivante."
+      "reponse": "Quand une entreprise ne confirme pas la réception du plan, la ligne reste ouverte et une relance est préparée. Un appel est souvent plus sûr si les travaux concernés commencent bientôt. Notez la date et la personne jointe, puis évoquez le point à la réunion de chantier suivante."
     },
     {
       "question": "Le suivi fonctionne-t-il avec plusieurs chantiers en même temps ?",
-      "reponse": "Le suivi peut couvrir plusieurs chantiers, à condition que chaque dépôt soit rattaché au bon projet. Chaque chantier garde sa liste de destinataires et sa version en cours. Une vue commune montre les réceptions encore ouvertes, ce qui aide à choisir qui rappeler en premier."
+      "reponse": "Le suivi des plans peut couvrir plusieurs chantiers, à condition que chaque dépôt soit rattaché au bon projet. Chaque chantier garde sa liste de destinataires et sa version en cours. Une vue commune montre les réceptions encore ouvertes, ce qui aide à choisir qui rappeler en premier."
     }
   ],
   "chiffre_public": null,

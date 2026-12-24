@@ -59,7 +59,7 @@
     },
     {
       "question": "L'IA crée-t-elle elle-même les comptes et les mots de passe ?",
-      "reponse": "Non, dans cet exemple l'IA ne crée ni comptes ni mots de passe : elle suit les tâches et relance les personnes désignées. La création reste faite par Marc, après validation des droits. Les mots de passe sont remis en main propre et ne figurent pas dans la liste."
+      "reponse": "Non, l'IA ne crée ni comptes ni mots de passe : elle suit les tâches et relance les personnes désignées. La création reste faite par votre équipe, après validation des droits. Les mots de passe sont remis en main propre et ne figurent pas dans la liste."
     },
     {
       "question": "Faut-il donner les mêmes droits à tous les postes ?",

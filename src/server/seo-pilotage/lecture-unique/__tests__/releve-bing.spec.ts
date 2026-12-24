@@ -61,3 +61,18 @@ describe("construireReleveBing, liens et quota vus", () => {
     ).toBe(false);
   });
 });
+
+describe("relevé Bing : les compteurs du médecin (P-bing-6)", () => {
+  it("ne datent pas le relevé : un relevé arrêté reste périmé", () => {
+    const r = construireReleveBing(
+      [
+        { date: new Date("2027-01-01T00:00:00Z"), motif: "pages_en_erreur", nombre: 3 },
+        { date: new Date("2027-01-10T00:00:00Z"), motif: "medecin_plans_soumis", nombre: 1 },
+      ],
+      new Date("2027-01-10T09:00:00Z"),
+    );
+    expect(r.dernierReleve).toBe("2027-01-01");
+    expect(r.perime).toBe(true);
+    expect(r.dernier).toEqual({ pages_en_erreur: 3 });
+  });
+});

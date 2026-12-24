@@ -64,7 +64,7 @@ export async function sendFormateurLinkAction(
   if (!parsed.success) return { ok: false, error: "Requête invalide." };
   const trainer = await prisma.trainer.findUnique({
     where: { id: parsed.data.trainerId },
-    select: { id: true, email: true, prenom: true, nom: true, actif: true },
+    select: { id: true, email: true, prenom: true, actif: true },
   });
   if (!trainer) return { ok: false, error: "Formateur introuvable." };
   if (!trainer.actif) return { ok: false, error: "Compte désactivé : réactivez-le d'abord." };
@@ -72,9 +72,9 @@ export async function sendFormateurLinkAction(
   const token = await createFormateurMagicLink(trainer.id, null);
   await enqueueEmail("formateur-magic-link", trainer.email, "fr", {
     magicLink: buildFormateurMagicLinkUrl(token),
-    formateurNom: trainer.prenom || trainer.nom || undefined,
     prenom: trainer.prenom || undefined,
     expiresInMin: 15,
+    ouvertParOrganisme: true,
   });
   return { ok: true };
 }

@@ -45,14 +45,14 @@
     "Une seconde personne pour accepter tout changement, au besoin votre comptable externe."
   ],
   "limites": [
-    "Ces contrôles réduisent le risque sans le supprimer : un fraudeur patient peut passer au travers.",
+    "Les contrôles de RIB réduisent le risque sans le supprimer : un fraudeur patient peut passer au travers.",
     "Si la fiche contient déjà un mauvais compte, la comparaison ne verra aucune différence.",
     "Une alerte ignorée ou validée dans l'urgence ne protège pas le paiement concerné."
   ],
   "questions_longues": [
     {
       "question": "Que faire quand un fournisseur annonce un nouveau RIB ?",
-      "reponse": "Ne modifiez rien à partir du seul message reçu, même s'il semble venir de la bonne personne. Appelez le fournisseur au numéro déjà enregistré chez vous, notez qui a répondu et ce qui a été dit, puis faites valider le changement par une seconde personne."
+      "reponse": "Ne changez aucun RIB à partir du seul message reçu, même s'il semble venir de la bonne personne. Appelez le fournisseur au numéro déjà enregistré chez vous, notez qui a répondu et ce qui a été dit, puis faites valider le changement par une seconde personne."
     },
     {
       "question": "Pourquoi ne pas appeler le numéro indiqué dans le courriel ?",
@@ -64,15 +64,15 @@
     },
     {
       "question": "Que faire si le virement est déjà parti vers un faux compte ?",
-      "reponse": "Appelez tout de suite votre banque et demandez ce qu'elle peut encore faire. Gardez le courriel, la facture et la preuve du virement sans les modifier. Prévenez le vrai fournisseur, puis demandez à votre conseil habituel les démarches à suivre."
+      "reponse": "Après un virement vers un faux compte, appelez tout de suite votre banque et demandez ce qu'elle peut encore faire. Gardez le courriel, la facture et la preuve du virement sans les modifier. Prévenez le vrai fournisseur, puis demandez à votre conseil habituel les démarches à suivre."
     },
     {
       "question": "L'IA peut-elle dire qu'un RIB est faux ?",
-      "reponse": "Non, l'IA ne peut pas le prouver : elle signale un écart avec ce que vous connaissez déjà. Un nouveau compte peut être parfaitement réel. Seul le contact direct avec le fournisseur, au numéro vérifié, permet à votre équipe de décider s'il faut l'accepter."
+      "reponse": "Non, l'IA ne peut pas prouver qu'un RIB est faux : elle signale un écart avec ce que vous connaissez déjà. Un nouveau compte peut être parfaitement réel. Seul le contact direct avec le fournisseur, au numéro vérifié, permet à votre équipe de décider s'il faut l'accepter."
     }
   ],
   "chiffre_public": {
-    "phrase": "En 2025, la police judiciaire a été informée de 640 fraudes au faux ordre de virement visant des personnes morales, pour 43 millions d’euros de préjudice (recensement non exhaustif).",
+    "phrase": "Selon la Banque de France, la police judiciaire a été informée en 2025 de 640 fraudes au faux ordre de virement visant des personnes morales, pour 43 millions d’euros de préjudice (recensement non exhaustif).",
     "valeur": "640 affaires",
     "periode": "2025",
     "source": "Observatoire de la sécurité des moyens de paiement (Banque de France)",

@@ -50,10 +50,10 @@
   "questions_longues": [
     {
       "question": "Mes clients peu à l'aise avec le téléphone y arriveront-ils ?",
-      "reponse": "Les clients peu à l'aise avec le téléphone peuvent continuer à apporter du papier au début. Le cabinet numérise alors leurs pièces à leur place. Pour les autres, le dépôt se limite à une photo, et une consigne courte avec un exemple net aide à commencer."
+      "reponse": "Les clients du cabinet peu à l'aise avec le téléphone peuvent continuer à apporter leurs pièces comptables sur papier au début. Le cabinet les numérise alors à leur place. Pour les autres, le dépôt se limite à une photo, et une consigne courte avec un exemple net aide à commencer."
     },
     {
-      "question": "Mon logiciel de tenue ne fait-il pas déjà cela ?",
+      "question": "Mon logiciel de tenue ne collecte-t-il pas déjà les pièces ?",
       "reponse": "Certains logiciels de tenue couvrent déjà une partie de la collecte ou du rapprochement. Il faut donc regarder ce que votre cabinet utilise avant d'ajouter un outil. Si la fonction existe et vous convient, le travail porte sur son réglage et sur les habitudes des clients."
     },
     {
@@ -62,11 +62,11 @@
     },
     {
       "question": "À quel moment envoyer les demandes au client ?",
-      "reponse": "Les demandes peuvent partir à un rythme convenu avec le cabinet, par exemple chaque semaine, après relecture. Regroupez les manques d'un même client dans un seul message. Une pièce reçue entre-temps sort de la liste dès qu'elle est lue et rapprochée."
+      "reponse": "Les demandes de pièces comptables peuvent partir à un rythme convenu avec le cabinet, par exemple chaque semaine, après relecture. Regroupez les manques d'un même client dans un seul message. Une pièce reçue entre-temps sort de la liste dès qu'elle est lue et rapprochée."
     },
     {
       "question": "Peut-on adapter les pièces attendues à chaque client ?",
-      "reponse": "Les pièces attendues peuvent être réglées par type de client, puis ajustées dossier par dossier. Un artisan et un commerce n'envoient pas les mêmes documents. La collaboratrice retire une attente devenue inutile, pour que le client ne reçoive pas de demande sans objet."
+      "reponse": "Les pièces attendues peuvent être définies par type de client, puis ajustées dossier par dossier. Un artisan et un commerce n'envoient pas les mêmes documents. La collaboratrice retire une attente devenue inutile, pour que le client ne reçoive pas de demande sans objet."
     }
   ],
   "chiffre_public": null,

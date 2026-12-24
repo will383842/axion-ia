@@ -93,9 +93,20 @@ export function ActionsPresentation({
       {peutDementir ? (
         <form action={dementir} className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
           <input type="hidden" name="id" value={id} />
+          <fieldset className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+            <legend>Qui le dit ?</legend>
+            <label className="inline-flex items-center gap-[var(--space-admin-2)]">
+              <input type="radio" name="dementiPar" value="entreprise" required />
+              L&apos;entreprise
+            </label>
+            <label className="inline-flex items-center gap-[var(--space-admin-2)]">
+              <input type="radio" name="dementiPar" value="personne" required />
+              La personne contactée
+            </label>
+          </fieldset>
           <label className="inline-flex items-center gap-[var(--space-admin-2)]">
             <input type="checkbox" name="confirmer" value="oui" required />
-            L&apos;entreprise dit ne pas connaître l&apos;apporteur
+            On nous a dit ne pas connaître l&apos;apporteur
           </label>
           <button type="submit" className="admin-button-secondary" disabled={dEnCours}>
             Noter le démenti

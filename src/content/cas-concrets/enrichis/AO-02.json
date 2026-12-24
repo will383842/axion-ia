@@ -54,7 +54,7 @@
     },
     {
       "question": "Que se passe-t-il quand deux documents se contredisent ?",
-      "reponse": "Deux documents qui se contredisent sont signalés sur la fiche, avec les deux passages côte à côte. La fiche ne choisit pas la bonne version. Vous posez la question à l'acheteur par le canal prévu dans son dossier, puis vous ajoutez sa réponse avant de chiffrer."
+      "reponse": "Deux documents qui se contredisent sont signalés sur la fiche de lecture du cahier des charges, avec les deux passages côte à côte. La fiche ne choisit pas la bonne version. Vous posez la question à l'acheteur par le canal prévu dans son dossier, puis vous ajoutez sa réponse avant de chiffrer."
     },
     {
       "question": "Peut-on choisir les rubriques de la fiche de lecture ?",

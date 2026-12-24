@@ -70,6 +70,7 @@ import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
 import { signalerRelanceDevisRetenue } from "@/server/qualiopi/devis/alerte-relance-retenue";
 import { RELECTURES_AU_DEPART } from "@/server/email/relecture-au-depart";
 import { lienSignatureRefuseAuRendu } from "@/lib/email/lien-signature";
+import { corpsPorteLienDeDesabonnement } from "@/lib/email/v2027/regles";
 import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
 import {
   MOTIF_ECHEC_SANS_ENVOI,
@@ -224,6 +225,15 @@ export const REPORTS_GABARIT_INCONNU_MAX = 9;
 export const DELAI_REPORT_GABARIT_INCONNU_MS = 10 * 60_000;
 
 /**
+ * S3-S1 — jamais un repli : une réponse écrite à la main a son propre circuit (ligne en base,
+ * verrou, marqueur d'envoi), qu'un repli contournerait.
+ */
+export const GABARITS_INTERDITS_EN_REPLI: readonly string[] = [
+  "submission-reply",
+  "candidature-reponse",
+];
+
+/**
  * Lot S3 — ce worker connaît-il ce gabarit ? Tolérant : si le contrôle lui-même est indisponible
  * (export absent), on rend « connu » et le chemin historique s'applique inchangé.
  */
@@ -244,10 +254,17 @@ const LIMITE_ENVOIS_PAR_HEURE = 40;
  */
 export type EmailRetenu = { retenu: string };
 
-/** Vrai seulement pour le résultat d'un job retenu ; tout autre résultat = le relais a accepté. */
+/** Vrai seulement pour le résultat d'un job retenu (les autres sorties : cf. les ensembles plus bas). */
 export function estEmailRetenu(r: unknown): r is EmailRetenu {
   return typeof r === "object" && r !== null && typeof (r as EmailRetenu).retenu === "string";
 }
+
+/** Jobs pour lesquels `sendEmail` a abouti : sert au seul journal `completed` (cf. plus bas). */
+const jobsAyantEnvoye = new WeakSet<object>();
+/** Jobs terminés sur une réponse dont on ne sait pas si elle est partie : même usage. */
+const jobsIssueInconnue = new WeakSet<object>();
+/** Reprise qui a trouvé le marqueur « le relais a accepté » et remis la ligne en `sent`. */
+const jobsEtatRepare = new WeakSet<object>();
 
 export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, EmailJobName> {
   const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
@@ -310,14 +327,20 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           throw new DelayedError();
         }
         const repli = (payload as { gabaritRepli?: unknown } | null | undefined)?.gabaritRepli;
-        if (typeof repli === "string" && gabaritConnu(repli)) {
+        // Le contrôle du sommeil plus haut ne voit que le gabarit d'origine : il se redit ici.
+        if (
+          typeof repli === "string" &&
+          gabaritConnu(repli) &&
+          !GABARITS_INTERDITS_EN_REPLI.includes(repli) &&
+          !gabaritEnSommeil(repli)
+        ) {
           console.warn(
             `[email-worker] rendu par repli : ${repli} (gabarit « ${template} » inconnu)`,
           );
           template = repli as EmailJobName;
           noteRepli = `rendu par le gabarit de repli ${repli}`;
         } else {
-          const motif = `gabarit inconnu de ce worker : « ${template} » (aucun gabarit de repli connu)`;
+          const motif = `gabarit inconnu de ce worker : « ${template} » (gabarit de repli absent ou refusé)`;
           await cloturerJournal({
             template,
             recipient: to,
@@ -492,7 +515,6 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           subject: subjectRendu,
           html,
           text,
-          famille,
         } = await renderEmailTemplate(template, locale, payloadDuRendu, {
           destinataire: to,
         });
@@ -502,16 +524,10 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
         // Lot 2 : l'objet forcé depuis la corbeille prime sur celui du gabarit.
         const subject = job.data.sujet?.trim() ? job.data.sujet.trim() : subjectRendu;
         // RFC 8058 List-Unsubscribe (P0-RGPD-3 fix audit final 2026-05-09).
-        // Marketing emails ET transactionnels qui contiennent un lien
-        // unsubscribe DOIVENT exposer les headers `List-Unsubscribe` +
-        // `List-Unsubscribe-Post` pour Gmail/Yahoo/Apple/Outlook 2024+.
-        //
-        // Lot 1b (2026-09-02) : hors famille A, l'en-tête porte le jeton
-        // d'OPPOSITION du destinataire quand le gabarit n'apporte pas de jeton
-        // newsletter. Le bouton natif « Se désabonner » de Gmail existe donc
-        // sur le rapport ROI, la confirmation de contact, le rappel — et il
-        // fait la même chose que le lien du pied de page. Jamais en famille A :
-        // une facture ou un lien de connexion ne se « désabonne » pas.
+        // En-tête posé SI ET SEULEMENT SI le corps rendu porte un lien d'opposition ou de
+        // désabonnement (S2-S1) : ni famille, ni liste de gabarits, qui divergeraient du corps.
+        // Jeton : celui de la lettre s'il y en a un, sinon celui de la page du guide, sinon
+        // le jeton d'OPPOSITION du destinataire (lot 1b).
         const jetonNewsletter =
           payload && typeof payload === "object" && "unsubscribeToken" in payload
             ? typeof (payload as { unsubscribeToken?: unknown }).unsubscribeToken === "string"
@@ -531,10 +547,9 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           lireJetonOpposition(jetonPage) === normaliserAdresse(to)
             ? jetonPage
             : undefined;
-        const unsubscribeToken =
-          jetonNewsletter ??
-          jetonOppositionPage ??
-          (famille !== null && famille !== "A" ? jetonOpposition(to) : undefined);
+        const unsubscribeToken = corpsPorteLienDeDesabonnement(html)
+          ? (jetonNewsletter ?? jetonOppositionPage ?? jetonOpposition(to))
+          : undefined;
         transmissionTentee = true;
         const result = await sendEmail({
           to,
@@ -545,6 +560,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           ...(unsubscribeToken ? { unsubscribeToken } : {}),
           ...(attachments ? { attachments } : {}),
         });
+        jobsAyantEnvoye.add(job);
         // Journalisation fail-soft : ne jamais rethrow après un envoi réussi
         // (sinon retry BullMQ → email renvoyé).
         await cloturerJournal({
@@ -739,15 +755,24 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
   // deja comme donnee personnelle et la masque avant Sentry. On ne protegeait
   // que le canal SaaS, jamais les journaux du conteneur. Le domaine reste
   // visible : c'est lui qui sert au diagnostic, et il n'identifie personne.
-  // « sent » seulement si le relais a accepté ; un job retenu au départ « termine » aussi côté
-  // BullMQ (sans throw), mais rien n'est parti : on journalise « retenu », jamais « sent ».
-  worker.on("completed", (job, resultat) =>
-    console.log(
-      estEmailRetenu(resultat)
-        ? `[email-worker] retenu: ${job.name} → ${redactEmailValue(String(job.data.to))} (${resultat.retenu})`
-        : `[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`,
-    ),
-  );
+  // 🔑 « sent: » seulement si `sendEmail` a réellement abouti pour CE job (BullMQ rend au
+  // gestionnaire la même instance que celle du processeur). Un job « termine » aussi sans throw
+  // quand rien n'est parti (retenu au départ, déjà parti, écarté, verrou perdu) ou quand l'issue
+  // est inconnue : chacun a son libellé, jamais « sent: ».
+  worker.on("completed", (job, resultat) => {
+    const cible = `${job.name} → ${redactEmailValue(String(job.data.to))}`;
+    if (estEmailRetenu(resultat)) {
+      console.log(`[email-worker] retenu: ${cible} (${resultat.retenu})`);
+    } else if (jobsAyantEnvoye.has(job)) {
+      console.log(`[email-worker] sent: ${cible}`);
+    } else if (jobsIssueInconnue.has(job)) {
+      console.log(`[email-worker] issue inconnue, à vérifier dans ZeptoMail : ${cible}`);
+    } else if (jobsEtatRepare.has(job)) {
+      console.log(`[email-worker] déjà parti, état réparé : ${cible}`);
+    } else {
+      console.log(`[email-worker] terminé sans envoi : ${cible}`);
+    }
+  });
   worker.on("failed", (job, err) => {
     // STOP-T1b — jamais `err.message` brut : un refus du relais y cite l'adresse. Nom et code
     // de l'erreur seulement ; le détail reste dans Sentry (message masqué) et dans le journal.
@@ -1073,6 +1098,7 @@ async function dejaParti<L extends LigneReponse>(
       marqueur = await redis.get(cleMarqueur(a.gabarit, replyId));
     } catch (e) {
       captureWorkerError("email", "emails", ctx.job as Job, e);
+      jobsIssueInconnue.add(ctx.job as object);
       return true; // ni envoi, ni écriture, ni erreur relevée
     }
   } else {
@@ -1086,9 +1112,11 @@ async function dejaParti<L extends LigneReponse>(
       captureWorkerError("email", "emails", ctx.job as Job, echec);
       await reporter(ctx, delaiReportCroissant(ctx, REPORT_ECRITURE_MS));
     }
+    jobsEtatRepare.add(ctx.job as object);
     return true;
   }
   // Issue inconnue : seul un humain la débloque (« Réessayer » remet `errorMsg: null`).
+  if (issueInconnue) jobsIssueInconnue.add(ctx.job as object);
   return issueInconnue;
 }
 
@@ -1141,6 +1169,7 @@ async function cloreIssueInconnue<L extends LigneReponse>(
       } catch (err) {
         return echecEcriture(err);
       }
+      if (job) jobsIssueInconnue.add(job);
       captureWorkerError(
         "email",
         "emails",
@@ -1312,9 +1341,15 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         html: ligne.bodyHtml,
         text: ligne.bodyText,
         replyTo,
+        // S2-S1 : même règle que les gabarits — l'en-tête suit le corps déjà rendu (la réponse à
+        // un candidat apporteur porte le lien d'opposition).
+        ...(corpsPorteLienDeDesabonnement(ligne.bodyHtml)
+          ? { unsubscribeToken: jetonOpposition(to) }
+          : {}),
         ...(fil ? fil : {}),
       });
       messageId = resultat.messageId;
+      jobsAyantEnvoye.add(ctx.job as object);
     } catch (e) {
       if (classerEchecEnvoi(e) === "ambigu") {
         // Le relais a pu prendre le message : issue inconnue tout de suite, aucun nouvel essai,

@@ -185,6 +185,7 @@ export function RecapDemandesClientsEmail({
   return (
     <EmailLayout
       famille="C"
+      interne
       preview={
         total > 0
           ? `Le détail de chaque demande reçue${jour ? ` le ${jour}` : ""}.`

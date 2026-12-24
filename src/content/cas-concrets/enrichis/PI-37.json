@@ -63,8 +63,8 @@
       "reponse": "Un coût commun se répartit avec une règle simple, choisie par vous et écrite une fois : par livraison, par heure passée ou selon les ventes. Gardez la même règle d'une période à l'autre pour comparer. Quand la répartition serait trop arbitraire, laissez ce coût à part."
     },
     {
-      "question": "La même page peut-elle classer les produits ou les zones ?",
-      "reponse": "Oui, la même page peut classer les produits ou les zones si chaque vente porte cette information. Les produits non identifiés sont alors réunis dans une ligne à compléter. Croisez avec les clients : un produit peu rentable en moyenne peut l'être beaucoup chez un seul d'entre eux."
+      "question": "Peut-on aussi classer les produits ou les zones par marge ?",
+      "reponse": "Oui, la page de classement des clients par marge peut aussi classer les produits ou les zones si chaque vente porte cette information. Les produits non identifiés sont alors réunis dans une ligne à compléter. Croisez avec les clients : un produit peu rentable en moyenne peut l'être beaucoup chez un seul d'entre eux."
     },
     {
       "question": "À quel rythme refaire le classement des clients ?",

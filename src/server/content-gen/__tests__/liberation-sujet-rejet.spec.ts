@@ -132,4 +132,34 @@ describe("libererIntentionsDeJobsEcartes (annulation ou écartement à la main)"
     await expect(libererIntentionsDeJobsEcartes(["job-1"])).resolves.toBeUndefined();
     expect(intentionUpdateMany).not.toHaveBeenCalled();
   });
+
+  it("article rafraîchi (rattaché à J2) : annuler J1 ne rend pas son sujet", async () => {
+    jobFindMany.mockResolvedValue([{ id: "job-1", outputBlogPostId: "art-1" }]);
+    articleFindMany.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: "art-1" }]);
+    await libererIntentionsDeJobsEcartes(["job-1"]);
+    expect(jobFindMany).toHaveBeenCalledWith({
+      where: { id: { in: ["job-1"] } },
+      select: { id: true, outputBlogPostId: true },
+    });
+    expect(articleFindMany).toHaveBeenLastCalledWith({
+      where: { id: { in: ["art-1"] } },
+      select: { id: true },
+    });
+    expect(intentionUpdateMany).not.toHaveBeenCalled();
+    expect(registre.map((i) => i.etat)).toEqual(["reservee", "couverte", "reservee", "couverte"]);
+  });
+
+  it("article supprimé : le sujet est rendu", async () => {
+    jobFindMany.mockResolvedValue([{ id: "job-1", outputBlogPostId: "art-1" }]);
+    articleFindMany.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    await libererIntentionsDeJobsEcartes(["job-1"]);
+    expect(articleFindMany).toHaveBeenCalledTimes(2);
+    expect(registre.map((i) => i.etat)).toEqual(["libre", "couverte", "reservee", "couverte"]);
+  });
+
+  it("lecture des jobs en panne : aucune écriture, ne lève jamais", async () => {
+    jobFindMany.mockRejectedValueOnce(new Error("base coupée"));
+    await expect(libererIntentionsDeJobsEcartes(["job-1"])).resolves.toBeUndefined();
+    expect(intentionUpdateMany).not.toHaveBeenCalled();
+  });
 });

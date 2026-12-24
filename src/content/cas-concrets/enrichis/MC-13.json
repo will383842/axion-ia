@@ -47,7 +47,7 @@
   "limites": [
     "Une échéance saisie avec une mauvaise date fait remonter le client trop tôt ou trop tard.",
     "Un appel passé mais non noté reste affiché à faire et fausse la lecture des agences.",
-    "La liste dit qui appeler, elle ne prépare ni ne remplace l'échange avec le client."
+    "La liste des échéances dit qui appeler, elle ne prépare ni ne remplace l'échange avec le client."
   ],
   "questions_longues": [
     {

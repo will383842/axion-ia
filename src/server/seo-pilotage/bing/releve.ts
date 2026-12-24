@@ -184,6 +184,8 @@ export interface LecturesBingJour {
   readonly infoUrl: (url: string) => Promise<{ readonly explored: boolean } | null>;
   /** P-bing-5 : relevé élargi, éteint par `BING_RELEVE_ELARGI_ENABLED`. */
   readonly elargi?: (pages: ReadonlyArray<string>) => Promise<void>;
+  /** P-bing-6 : médecin Bing, éteint par `BING_MEDECIN_ENABLED`. */
+  readonly medecin?: () => Promise<void>;
 }
 
 export interface DepsBingReleveJour {
@@ -272,6 +274,11 @@ export async function tacheBingReleveJour(deps: DepsBingReleveJour): Promise<Iss
     await l.elargi?.(pages.map((p) => `${site}${p}`));
   } catch {
     console.error("[bing-releve-jour] relevé élargi en échec");
+  }
+  try {
+    await l.medecin?.();
+  } catch {
+    console.error("[bing-releve-jour] médecin Bing en échec");
   }
   let lues = 0;
   let explorees = 0;

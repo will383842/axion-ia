@@ -67,7 +67,7 @@
     },
     {
       "question": "L'IA peut-elle payer une facture toute seule ?",
-      "reponse": "Non, l'IA ne paie aucune facture dans ce circuit. Elle transmet le document, envoie les rappels et garde la trace des réponses. L'approbateur désigné décide, puis la comptable prépare le paiement avec vos outils habituels, après avoir vérifié le montant et les coordonnées du fournisseur."
+      "reponse": "Non, l'IA ne paie aucune facture dans le circuit d'approbation. Elle transmet le document, envoie les rappels et garde la trace des réponses. L'approbateur désigné décide, puis la comptable prépare le paiement avec vos outils habituels, après avoir vérifié le montant et les coordonnées du fournisseur."
     },
     {
       "question": "Et si la facture n'indique ni service ni chantier ?",

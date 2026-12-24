@@ -47,7 +47,7 @@
   ],
   "limites": [
     "Un transporteur qui met son suivi à jour avec retard fait paraître bloqué un colis qui avance.",
-    "Un colis marqué livré mais introuvable chez le destinataire ne déclenche pas d'alerte avec ces règles.",
+    "Un colis marqué livré mais introuvable chez le destinataire ne déclenche aucune alerte fondée sur la date ou l'immobilité.",
     "Si la date annoncée manque dans la commande, le retard ne peut pas être mesuré pour cet envoi."
   ],
   "questions_longues": [

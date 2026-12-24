@@ -68,7 +68,7 @@
     },
     {
       "question": "Que faire une fois la cause trouvée ?",
-      "reponse": "Une fois la cause trouvée, changez une seule chose à la fois, par exemple la quantité de la dernière fournée. Notez la date du changement. Le comparatif du mois suivant montre si l'écart bouge. Gardez aussi un œil sur les ruptures en fin de journée."
+      "reponse": "Une fois trouvée la cause d'un écart entre les deux boulangeries, changez une seule chose à la fois, par exemple la quantité de la dernière fournée. Notez la date du changement. Le comparatif du mois suivant montre si l'écart bouge. Gardez aussi un œil sur les ruptures en fin de journée."
     }
   ],
   "chiffre_public": null,
