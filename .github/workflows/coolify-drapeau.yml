@@ -84,6 +84,9 @@ on:
           # Envoi au CRM des indicateurs des apporteurs (département, cooptations, ventes par jour).
           # WORKER seulement. ÉTEINT par défaut ; exige aussi CRM_SYNC_RESEAU_ENABLED.
           - "CRM_SYNC_RESEAU_INDICATEURS_ENABLED"
+          # Envoi au CRM des démentis de présentation. WORKER seulement. ÉTEINT par défaut ; exige
+          # aussi CRM_SYNC_RESEAU_ENABLED et CRM_SYNC_RESEAU_DECLARATIONS_ENABLED.
+          - "CRM_SYNC_RESEAU_DEMENTIS_ENABLED"
           - "CRM_INBOUND_DOSSIER_ENABLED"
           # Retour du CRM : opposition « réseau » d'un apporteur. Cible : site seulement (routes signées).
           # Valeurs : true | false. ÉTEINT par défaut.
@@ -450,6 +453,9 @@ jobs:
           fi
           if [ "$CLE" = "CRM_INBOUND_RESEAU_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "CRM_SYNC_RESEAU_DEMENTIS_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "REPONSES_ENTETES_FIL" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1

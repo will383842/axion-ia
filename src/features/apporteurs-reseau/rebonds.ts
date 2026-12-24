@@ -1,6 +1,15 @@
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
 import { prisma } from "@/lib/prisma";
+import { lireRebondDur } from "@/server/email/verdict-envoi";
+
+/**
+ * L'adresse a-t-elle un rebond DUR, quel que soit l'envoi qui l'a relevé (ligne `rebond-consigne`
+ * sans entité comprise) ? Même lecture que l'envoi des e-mails. Peut lever.
+ */
+export async function adresseEnRebondDur(email: string): Promise<boolean> {
+  return (await lireRebondDur(email)) !== null;
+}
 
 /** Présentations dont l'e-mail de prise de contact a rebondi en erreur DÉFINITIVE (adresse morte). */
 export async function idsPriseDeContactRebondie(ids: readonly string[]): Promise<Set<string>> {

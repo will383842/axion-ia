@@ -31,7 +31,11 @@ export const COPY_AVIS_REFUSE = {
   motifIntro: "Le motif :",
   motifGenerique: "Il ne respecte pas les règles de publication de nos avis.",
   suite:
-    "Ce n'est pas un jugement sur votre opinion : seuls les avis vérifiables et respectueux sont publiés, qu'ils soient positifs ou critiques. Vous pouvez en déposer un nouveau, ou répondre à ce message si vous pensez à une erreur.",
+    "Ce n'est pas un jugement sur votre opinion : seuls les avis vérifiables et respectueux sont publiés, qu'ils soient positifs ou critiques.",
+  avecLien:
+    "Vous pouvez en déposer un nouveau, ou répondre à ce message si vous pensez à une erreur.",
+  sansLien:
+    "Pour en déposer un nouveau, répondez à ce message. Répondez aussi si vous pensez à une erreur.",
   cta: "Déposer un nouvel avis",
 } as const;
 
@@ -63,7 +67,9 @@ export function AvisRefuseEmail({
       <Text style={emailStyles.paragraphStyle}>
         {t.motifIntro} {motif}
       </Text>
-      <Text style={emailStyles.paragraphStyle}>{t.suite}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {t.suite} {lien ? t.avecLien : t.sansLien}
+      </Text>
     </EmailLayout>
   );
 }

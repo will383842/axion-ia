@@ -36,7 +36,12 @@ import {
   VisioEmailSuiviEmail,
 } from "@/lib/email/templates/visio-email-suivi";
 import type { ContexteEtape } from "../../etapes";
-import { emailSuivi, lireDonneesEmailSuivi, type DonneesEmail } from "../etapes-a-la-demande";
+import {
+  emailSuivi,
+  lireDonneesEmailSuivi,
+  payloadEmailSuivi,
+  type DonneesEmail,
+} from "../etapes-a-la-demande";
 
 function ctx(donnees: DonneesEmail, mettreEnValidation: ReturnType<typeof vi.fn>) {
   const sortie = {
@@ -216,5 +221,20 @@ describe("⛔ un premier message à une personne citée porte l'information", ()
     expect(compter(/origine === "mention"/g)).toBe(1);
     expect(compter(/emailSuivi\.count\(/g)).toBe(1);
     expect(compter(/contactActif: p\.contactId ===/g)).toBe(1);
+  });
+});
+
+describe("la charge du suivi porte les champs de salutation de la fiche", () => {
+  it("les recopie, et les omet quand la fiche ne les a pas", () => {
+    const base = donnees("saisie", false);
+    const email = { objet: "Suite", paragraphes: ["Texte."] };
+    const avec = payloadEmailSuivi(
+      { ...base, contact: { ...base.contact, civilite: "monsieur", nomFamille: "Dupont" } },
+      email,
+    );
+    expect(avec).toMatchObject({ civilite: "monsieur", nomFamille: "Dupont" });
+    const sans = payloadEmailSuivi(base, email);
+    expect(Object.keys(sans)).not.toContain("civilite");
+    expect(Object.keys(sans)).not.toContain("prenom");
   });
 });

@@ -20,7 +20,7 @@
  * gabarit ne dit pas, elle ne le dit pas.
  */
 import { canalDuRendezVous, type CanalRendezVous } from "@/server/calendly/canal";
-import { quandLisible } from "../../templates/rencontre-invitation";
+import { estLienGoogleMeet, quandLisible } from "../../templates/rencontre-invitation";
 
 export interface LigneRecapRendezVous {
   readonly cle: string;
@@ -171,8 +171,8 @@ export function recapRendezVous(
         [t.quand, quandRencontre],
         // Le corps ne donne la durée qu'avec la date.
         [t.duree, quandRencontre === null ? null : dureeLisible(p["dureeMin"], t.minutes)],
-        // Le corps du gabarit dit toujours « en visioconférence Google Meet ».
-        [t.ou, t.meet],
+        // Comme le corps : « Google Meet » seulement pour un lien de ce service.
+        [t.ou, estLienGoogleMeet(p["lienVisio"]) ? t.meet : t.visio],
       ]);
     }
     case "questionnaire-avant-audit": {
