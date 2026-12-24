@@ -26,8 +26,15 @@ interface Mod {
   groupe: string | null;
 }
 
-function faux(opts: { mods: Mod[]; taux: Taux; retourAuto?: unknown }) {
+function faux(opts: {
+  mods: Mod[];
+  taux: Taux;
+  retourAuto?: unknown;
+  /** Redirections 301 du registre, vers `url`. */
+  arrivees?: Array<{ url: string; appliqueeLe: Date }>;
+}) {
   const ecritures: Array<{ id: string; data: Record<string, unknown> }> = [];
+  const fermees = new Set<string>();
   const prisma = {
     contentGenConfig: {
       findUnique: async (a: { where: { key: string } }) =>
@@ -36,11 +43,20 @@ function faux(opts: { mods: Mod[]; taux: Taux; retourAuto?: unknown }) {
           : null,
     },
     seoModification: {
+      findFirst: async (a: { where: { url: string; appliqueeLe: { gte: Date } } }) =>
+        (opts.arrivees ?? []).find(
+          (r) => r.url === a.where.url && r.appliqueeLe >= a.where.appliqueeLe.gte,
+        ) ?? null,
       findMany: async (a: { where?: { etat?: unknown } }) =>
         a.where?.etat !== undefined
           ? opts.mods.filter((m) => ["appliquee", "mesuree"].includes(m.etat))
           : opts.mods,
-      update: async (a: { where: { id: string }; data: Record<string, unknown> }) => {
+      update: async (a: {
+        where: { id: string; verdict?: null };
+        data: Record<string, unknown>;
+      }) => {
+        if (a.where.verdict === null && fermees.has(a.where.id))
+          throw Object.assign(new Error("absente"), { code: "P2025" });
         ecritures.push({ id: a.where.id, data: a.data });
         const m = opts.mods.find((x) => x.id === a.where.id)!;
         Object.assign(m, a.data);
@@ -80,7 +96,7 @@ function faux(opts: { mods: Mod[]; taux: Taux; retourAuto?: unknown }) {
       },
     },
   } as unknown as BaseMesure;
-  return { prisma, ecritures };
+  return { prisma, ecritures, fermees };
 }
 
 const mod = (id: string, joursEcoules: number, extra: Partial<Mod> = {}): Mod => ({
@@ -193,6 +209,45 @@ describe("tâche mesure-effets (P15 branché)", () => {
     expect(r.issue).toBe("fait");
     const apres = ecritures.at(-1)!.data["mesureApres"] as { retour: string };
     expect(apres.retour).toBe("conflit");
+  });
+
+  describe("page d'arrivée d'une redirection 301 (constat 465)", () => {
+    const juger = async (taux: Taux, arrivees: Array<{ url: string; appliqueeLe: Date }>) => {
+      const { prisma, ecritures } = faux({ mods: [mod("m8", 32)], taux, arrivees });
+      await tacheMesureEffets({ prisma, maintenant: () => MAINTENANT, annuler: vi.fn() });
+      const data = ecritures.at(-1)!.data;
+      expect(data["verdict"]).toBe((data["mesureApres"] as { verdict: string }).verdict);
+      return data["verdict"];
+    };
+
+    it("clics reçus pendant la mesure : non concluant, donc jamais une preuve du mode auto", async () => {
+      expect(await juger(stable, [])).toBe("neutre");
+      expect(await juger(stable, [{ url: PAGE, appliqueeLe: ilYa(10) }])).toBe("non_concluant");
+    });
+    it("redirection juste avant la modification : la fenêtre « avant » est faussée aussi", async () => {
+      expect(await juger(stable, [{ url: PAGE, appliqueeLe: ilYa(50) }])).toBe("non_concluant");
+    });
+    it("redirection ancienne ou vers une autre page : verdict gardé", async () => {
+      expect(await juger(stable, [{ url: PAGE, appliqueeLe: ilYa(70) }])).toBe("neutre");
+      expect(await juger(stable, [{ url: AUTRES[0]!, appliqueeLe: ilYa(10) }])).toBe("neutre");
+    });
+    it("une dégradation reste une dégradation : les clics reçus ne l'expliquent pas", async () => {
+      expect(await juger(chute, [{ url: PAGE, appliqueeLe: ilYa(10) }])).toBe(
+        "degradation_confirmee",
+      );
+    });
+  });
+
+  it("article fusionné PENDANT la mesure : la fermeture n'est jamais écrasée", async () => {
+    const { prisma, ecritures, fermees } = faux({ mods: [mod("m9", 32)], taux: chute });
+    const { groupBy } = prisma.gscPageJour;
+    (prisma.gscPageJour as { groupBy: unknown }).groupBy = async (a: never) => {
+      fermees.add("m9"); // la fusion ferme la ligne après sa lecture par le worker
+      return groupBy(a);
+    };
+    const r = await tacheMesureEffets({ prisma, maintenant: () => MAINTENANT, annuler: vi.fn() });
+    expect(r.issue).toBe("fait");
+    expect(ecritures.filter((e) => "mesureApres" in e.data)).toHaveLength(0);
   });
 
   it("sans URL exploitable : ignorée", async () => {
