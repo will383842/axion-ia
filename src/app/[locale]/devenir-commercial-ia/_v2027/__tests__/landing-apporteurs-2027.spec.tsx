@@ -1,6 +1,6 @@
 /**
- * Landing apporteurs v2027 : garde des valeurs interdites, argent lu des sources (commission = pricing.ts, primes =
- * primes-2027.ts), vocabulaire du lexique, liens finaux, un seul H1, FAQ visible = FAQPage, JobPosting conservé,
+ * Landing apporteurs v2027 : garde des valeurs interdites, argent lu de sa source (commission = pricing.ts), primes et
+ * challenges du mois SANS montant ni palier, vocabulaire du lexique, liens finaux, un seul H1, FAQ visible = FAQPage, JobPosting conservé,
  * interrupteur (page.tsx : après le choix équipe, import dynamique), aucun JavaScript client, feuille sans hex.
  */
 import { readFileSync } from "node:fs";
@@ -21,7 +21,6 @@ import { lireDepuis } from "@/server/calendly/choix-rendez-vous";
 import * as contenu from "../contenu-2027";
 import { CAPTURES } from "../captures-2027";
 import { jsonLdLandingApporteurs2027 } from "../jsonld-2027";
-import { PALIERS_DU_MOIS, PREMIERS_PAS } from "../primes-2027";
 
 const DOSSIER = resolve(__dirname, "..");
 const PAGE = resolve(DOSSIER, "../page.tsx");
@@ -57,20 +56,18 @@ describe("source du texte", () => {
     for (const c of chaines) expect(trouverInterdits(c), c).toEqual([]);
   });
 
-  it("« à titre indicatif » près de chaque montant : premier écran, primes, commission, FAQ (23/12/2026)", async () => {
+  it("« à titre indicatif » près de chaque montant : premier écran, commission, FAQ (23/12/2026)", async () => {
     const html = await rendu();
     const section = (debut: string) => {
       const i = html.indexOf(debut);
       expect(i, debut).toBeGreaterThan(-1);
       return html.slice(i, html.indexOf("</section>", i));
     };
-    for (const debut of ['class="lap-hero"', 'id="primes"']) {
-      const bloc = section(debut);
-      // Texte court (mobile) ET texte long (bureau) : la mention est visible aux deux largeurs.
-      for (const classe of ["lap-m", "lap-d"]) {
-        const m = bloc.match(new RegExp(`<span class="${classe}">([^<]*)</span>`));
-        expect(m?.[1], `${debut} ${classe}`).toMatch(/à titre indicatif/);
-      }
+    const hero = section('class="lap-hero"');
+    // Texte court (mobile) ET texte long (bureau) : la mention est visible aux deux largeurs.
+    for (const classe of ["lap-m", "lap-d"]) {
+      const m = hero.match(new RegExp(`<span class="${classe}">([^<]*)</span>`));
+      expect(m?.[1], classe).toMatch(/à titre indicatif/);
     }
     expect(html).toMatch(/aria-label="[^"]*€[^"]*à titre indicatif"/);
     expect(texteDe(section('id="commission"'))).toContain("à titre indicatif");
@@ -79,7 +76,7 @@ describe("source du texte", () => {
     expect(contenu.PRIMES.court.length).toBeLessThanOrEqual(60);
   });
 
-  it("aucun montant tapé dans les sources du corps : tout vient de pricing.ts ou de primes-2027.ts", () => {
+  it("aucun montant tapé dans les sources du corps : tout vient de pricing.ts", () => {
     for (const f of SOURCES) {
       expect(sansCommentaires(lire(f)), f).not.toMatch(
         /\b(?:500|150|600|700|900|2[\s\u00a0\u202f]?000|1[\s\u00a0\u202f]?[46]90)\b/,
@@ -88,38 +85,51 @@ describe("source du texte", () => {
   });
 
   it("aucun JavaScript client dans _v2027", () => {
-    for (const f of [...SOURCES, "primes-2027.ts", "captures-2027.ts"]) {
+    for (const f of [...SOURCES, "captures-2027.ts"]) {
       expect(lire(f), f).not.toMatch(/["']use client["']/);
     }
   });
 });
 
 describe("l'argent", () => {
-  it("la commission rendue est celle de pricing.ts ; les primes sont celles du plan des challenges", async () => {
-    const t = texteDe(await rendu());
-    expect(t).toContain(
-      `${COMMISSION_FORMATION_PAR_JOURNEE_EUR.toLocaleString("fr-FR")} € HT`.replace(/\s+/g, " "),
+  it("la commission affichée (premier écran et section commission) vient de pricing.ts", async () => {
+    const html = await rendu();
+    const attendu = `${COMMISSION_FORMATION_PAR_JOURNEE_EUR.toLocaleString("fr-FR")} €`.replace(
+      /\s+/g,
+      " ",
     );
-    expect(PREMIERS_PAS).toEqual({ journees: 4, jours: 120, parJourneeEur: 150, maxEur: 600 });
-    expect(PALIERS_DU_MOIS.map((p) => [p.journees, p.montantEur])).toEqual([
-      [2, 150],
-      [6, 600],
-      [10, 2000],
-    ]);
-    expect(t).toContain(
-      "600 € HT au plus, à 150 € HT par Journée, jusqu’à 4 Journées, dans vos 120 premiers jours",
-    );
-    expect(t).toContain("150 € HT à 2 Journées, 600 € HT à 6 Journées, 2 000 € HT à 10 Journées");
-    expect(t).toContain("les mêmes paliers, chaque mois");
+    for (const debut of ['class="lap-hero"', 'id="commission"']) {
+      const i = html.indexOf(debut);
+      expect(i, debut).toBeGreaterThan(-1);
+      const montants = texteDe(html.slice(i, html.indexOf("</section>", i))).match(
+        /\d[\d ]*€(?= HT)/g,
+      );
+      expect(montants, debut).toEqual([attendu]);
+    }
   });
 
-  it("les paliers croissent ; un palier est un total, jamais une somme", async () => {
-    for (let i = 1; i < PALIERS_DU_MOIS.length; i++) {
-      expect(PALIERS_DU_MOIS[i]!.journees).toBeGreaterThan(PALIERS_DU_MOIS[i - 1]!.journees);
-      expect(PALIERS_DU_MOIS[i]!.montantEur).toBeGreaterThan(PALIERS_DU_MOIS[i - 1]!.montantEur);
+  it("la section des primes ne porte ni montant ni palier : ils changent chaque mois (24/12/2026)", async () => {
+    const html = await rendu();
+    const i = html.indexOf('id="primes"');
+    expect(i).toBeGreaterThan(-1);
+    const section = html.slice(i, html.indexOf("</section>", i));
+    // Le HTML brut aussi : attributs (alt, aria-label) compris.
+    for (const t of [texteDe(section), section]) {
+      expect(t).not.toMatch(/€|&euro;|\d[\d\s\u00a0\u202f]*(?:euros?|eur)\b/i);
+      expect(t).not.toMatch(/paliers?\b|premiers[\s\u00a0]jours/i);
     }
-    const t = texteDe(await rendu());
-    expect(t).toContain("seul le plus haut palier atteint est payé");
+    expect(texteDe(section)).toContain("Ils changent chaque mois.");
+    expect(texteDe(section)).toContain("dans votre espace apporteur, avec leur règlement");
+    // Trois cartes pleines, sans aucun chiffre.
+    expect(contenu.PRIMES.cartes).toHaveLength(3);
+    for (const c of contenu.PRIMES.cartes) {
+      for (const v of [c.titre, c.gros, c.texte]) {
+        expect(v.trim()).not.toBe("");
+        expect(v).not.toMatch(/\d/);
+      }
+    }
+    // Ailleurs sur la page (FAQ comprise) : même règle pour les paliers.
+    expect(texteDe(html)).not.toMatch(/palier|primes décrites|premiers jours/i);
   });
 
   it("jamais de prime sans Journée IA apportée ET payée ; aucun revenu promis", async () => {
@@ -143,7 +153,7 @@ describe("vocabulaire et conformité", () => {
     const t = texteDe(await rendu());
     expect(trouverInterdits(t)).toEqual([]);
     expect(t).not.toMatch(
-      /parrain|présenter un contact|challenge|objectif|classement|performance|recrut/i,
+      /parrain|présenter un contact|palier|objectif|classement|performance|recrut/i,
     );
     expect(t).not.toMatch(/depuis 2023|williams/i);
   });
