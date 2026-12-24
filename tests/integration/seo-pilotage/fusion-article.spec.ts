@@ -1,0 +1,159 @@
+/**
+ * @vitest-environment node
+ * O8-2 sur une vraie base Postgres : fusion, retour arrière complet, et transaction réellement annulée
+ * quand une écriture échoue après l'archivage.
+ *
+ * Opt-in : `FUSION_TEST_DATABASE_URL` doit pointer une base JETABLE, migrations du dépôt appliquées
+ * (`prisma migrate deploy`). Sans la variable, le fichier est ignoré.
+ */
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { PrismaClient } from "../../../prisma/generated/client";
+import { SITE_URL } from "@/lib/seo";
+import { listerRedirectionsServies } from "@/server/seo-redirections/liste";
+import {
+  annulerRedirection,
+  fusionnerArticle,
+  validerRedirection,
+} from "@/server/seo-pilotage/redirections";
+
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+
+const URL_BASE = process.env["FUSION_TEST_DATABASE_URL"];
+const S = `fusion-${process.pid}`;
+const SOURCE = `/fr/blog/${S}-source`;
+const CIBLE = `/fr/blog/${S}-cible`;
+const T = new Date("2026-12-24T10:00:00.000Z");
+const ENV = { SEO_REDIRECTIONS_ENABLED: "true" };
+const ORIGINE = {
+  status: "published",
+  indexationTier: "tier_1_indexable",
+  promotedAt: new Date("2026-10-02T08:00:00.456Z"),
+  updatedAt: new Date("2026-11-03T08:00:00.123Z"),
+} as const;
+const CORPS = "<p>Corps intact, avec des accents : é à ç.</p>";
+
+const reponse = (async (u: string | URL | Request) =>
+  new Response(`<link rel="canonical" href="${String(u)}">`, {
+    status: 200,
+    headers: { "content-type": "text/html" },
+  })) as typeof fetch;
+
+describe.skipIf(!URL_BASE)("fusion d'article (Postgres)", () => {
+  const db = new PrismaClient({ datasources: { db: { url: URL_BASE ?? "" } } });
+  let id = "";
+
+  const creer = async (slug: string) =>
+    (
+      await db.article.create({
+        data: {
+          ...ORIGINE,
+          translations: { create: { locale: "fr", slug, title: slug, body: CORPS } },
+        },
+      })
+    ).id;
+  const nettoyer = async () => {
+    await db.$executeRawUnsafe(`DROP TRIGGER IF EXISTS panne ON seo_modifications`);
+    await db.seoRedirection.deleteMany({ where: { source: { startsWith: `/fr/blog/${S}` } } });
+    await db.seoModification.deleteMany({ where: { url: CIBLE } });
+    await db.article.deleteMany({ where: { translations: { some: { slug: { startsWith: S } } } } });
+  };
+  const lire = () =>
+    db.article.findUniqueOrThrow({ where: { id }, include: { translations: true } });
+  const fusionner = () =>
+    fusionnerArticle(
+      { prisma: db, env: ENV, fetchImpl: reponse, maintenant: () => T },
+      { articleId: id, cible: CIBLE },
+      "u1",
+    );
+  const idRedirection = async () =>
+    (await db.seoRedirection.findUniqueOrThrow({ where: { source: SOURCE } })).id;
+
+  beforeEach(async () => {
+    await nettoyer();
+    id = await creer(`${S}-source`);
+    await creer(`${S}-cible`);
+  });
+  afterAll(async () => {
+    await nettoyer();
+    await db.$disconnect();
+  });
+
+  it("fusion puis annulation : les quatre valeurs d'origine, au millième près", async () => {
+    expect(SITE_URL).toBeTruthy();
+    expect(await fusionner()).toEqual({ ok: true, source: SOURCE, cible: CIBLE });
+    const fusionne = await lire();
+    expect(fusionne).toMatchObject({
+      status: "archived",
+      indexationTier: "tier_3_noindex_nofollow",
+      updatedAt: T,
+    });
+    expect(fusionne.translations[0]!.body).toBe(CORPS);
+    expect(await listerRedirectionsServies(db)).toContainEqual({ source: SOURCE, cible: CIBLE });
+
+    expect(await annulerRedirection(db, await idRedirection(), "u2")).toBe(SOURCE);
+    const rendu = await lire();
+    expect(rendu).toMatchObject(ORIGINE);
+    expect(rendu.translations[0]!.body).toBe(CORPS);
+    expect(await listerRedirectionsServies(db)).not.toContainEqual({
+      source: SOURCE,
+      cible: CIBLE,
+    });
+  });
+
+  it("source qui répond 200 : validerRedirection refuse toujours", async () => {
+    const o = await db.seoOpportunite.create({
+      data: {
+        semaine: T,
+        cible: SOURCE,
+        detecteur: "m",
+        etat: "ouverte",
+        details: { action: "redirection_301", chemin: SOURCE, cibleProposee: CIBLE },
+      },
+    });
+    try {
+      expect(
+        await validerRedirection({ prisma: db, env: ENV, fetchImpl: reponse }, o.id, "u1"),
+      ).toEqual({ ok: false, motif: "source_vivante" });
+    } finally {
+      await db.seoOpportunite.delete({ where: { id: o.id } });
+    }
+  });
+
+  it("journal en échec : transaction annulée, article publié, aucune 301", async () => {
+    await db.$executeRawUnsafe(
+      `CREATE OR REPLACE FUNCTION panne_fusion() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'panne'; END $$ LANGUAGE plpgsql`,
+    );
+    await db.$executeRawUnsafe(
+      `CREATE TRIGGER panne BEFORE INSERT ON seo_modifications FOR EACH ROW EXECUTE FUNCTION panne_fusion()`,
+    );
+    await expect(fusionner()).rejects.toThrow(/panne/);
+    expect(await lire()).toMatchObject(ORIGINE);
+    expect(await db.seoRedirection.findUnique({ where: { source: SOURCE } })).toBeNull();
+  });
+
+  it("chaîne : l'article reste publié", async () => {
+    await db.seoRedirection.create({
+      data: { source: CIBLE, cible: `/fr/blog/${S}-autre`, motif: "test", auteur: "u0" },
+    });
+    expect(await fusionner()).toEqual({ ok: false, motif: "chaine" });
+    expect(await lire()).toMatchObject(ORIGINE);
+  });
+
+  it("cinq clics ensemble : une seule fusion", async () => {
+    const r = await Promise.all(Array.from({ length: 5 }, fusionner));
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(await db.seoModification.count({ where: { url: CIBLE } })).toBe(1);
+  });
+
+  it("article remis en ligne entre-temps : intact après annulation", async () => {
+    await fusionner();
+    await db.article.update({
+      where: { id },
+      data: { status: "published", indexationTier: "tier_2_noindex_follow" },
+    });
+    const avant = await lire();
+    await annulerRedirection(db, await idRedirection(), "u2");
+    expect(await lire()).toEqual(avant);
+  });
+});
