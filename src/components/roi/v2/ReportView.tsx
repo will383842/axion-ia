@@ -779,7 +779,7 @@ function EmptyReport({ onBack, onRestart }: { onBack: () => void; onRestart: () 
           : les compter est justement la première chose que fait un audit.
         </p>
         <Cta href="/appel" variant="outline" size="md" className="mt-4" track="roi-vide-appel">
-          En parler vingt minutes
+          Réserver un appel
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </Cta>
       </div>
