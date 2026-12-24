@@ -53,7 +53,7 @@ describe("aucune page ne promet ce que l'e-mail ne contient pas", () => {
       for (const re of PROMESSES_FAUSSES) expect(src).not.toMatch(re);
     });
   }
-  it("l'échange de 15 minutes est annoncé comme réservable depuis l'e-mail, pas « sur invitation »", () => {
+  it("l'échange est annoncé comme réservable depuis l'e-mail, pas « sur invitation »", () => {
     const src = lire("src/components/recrutement/landings/SectionsDossier.tsx");
     expect(src).not.toContain("sur invitation");
     expect(src).toContain("e-mail de confirmation");
