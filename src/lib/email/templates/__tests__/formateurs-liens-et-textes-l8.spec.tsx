@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import {
   avecPreavis,
   MOTIFS_FIN,
-  texteFinCollaboration,
 } from "@/server/qualiopi/formateurs-independants/fin-collaboration";
+import { texteFinCollaboration } from "@/server/qualiopi/formateurs-independants/fin-collaboration-texte";
 
 import { renderEmailTemplate } from "..";
 import { TEXTES_FORMATEUR } from "../formateur-independant-textes";

@@ -13,10 +13,9 @@
  * - **Conservation** (G5) : contrat et preuves de vigilance 5 ans après la fin de la
  *   relation, pièces comptables 10 ans. **Aucune purge.**
  *
- * Seul import : les textes des e-mails (module pur) : sûr partout.
+ * Aucun import : sûr partout. L'écran de la console (« use client ») lit ce module : le
+ * texte F47, qui a besoin de tous les textes formateurs, vit dans `fin-collaboration-texte.ts`.
  */
-
-import { TEXTES_FORMATEUR } from "@/lib/email/templates/formateur-independant-textes";
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
 
@@ -175,33 +174,9 @@ export function conservationApresFin(dateEffet: Date): {
   };
 }
 
-// ── Textes F47 et F49 (validés par Will avant tout envoi) ────────────────
+// ── Valeurs de F49 (texte validé avant tout envoi) ───────────────────────
 
 const DATE_FR = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
-
-/**
- * Le texte F47 tel qu'il part : la variante (avec ou sans préavis) du texte soumis à la
- * validation, date et motif remplis. `null` : aucun e-mail (décès).
- */
-export function texteFinCollaboration(
-  motif: MotifFin,
-  dateEffet: Date,
-  preavis: 30 | 60 | 90,
-): string | null {
-  if (motif === "deces") return null;
-  const raison: Record<Exclude<MotifFin, "deces">, string> = {
-    initiative_formateur: "à votre demande",
-    initiative_axion: `à notre demande, avec un préavis de ${preavis} jours`,
-    siret_cesse: "entreprise ou numéro de déclaration devenus caducs",
-    nda_caduc: "entreprise ou numéro de déclaration devenus caducs",
-    manquement: "manquement grave",
-  };
-  const [avec, sans] = TEXTES_FORMATEUR["formateur-fin-collaboration"].variantes;
-  return (avecPreavis(motif) ? avec : sans).paragraphes
-    .join("\n\n")
-    .replace("[date]", DATE_FR.format(dateEffet))
-    .replace(/\[motif[^\]]*\]/, raison[motif]);
-}
 
 /** Les valeurs des crochets de F49 : le fait écrit par Will, la date limite (+ 8 jours). */
 export function valeursAvertissement(fait: string, maintenant: Date): Record<string, string> {

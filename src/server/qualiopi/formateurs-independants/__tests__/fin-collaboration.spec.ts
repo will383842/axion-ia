@@ -1,4 +1,7 @@
 // Lot L14 — fin de collaboration : préavis, motifs, avertissement, textes F47/F49.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,10 +10,10 @@ import {
   dateEffetParDefaut,
   preavisJours,
   refusFin,
-  texteFinCollaboration,
   valeursAvertissement,
   type DemandeFin,
 } from "../fin-collaboration";
+import { texteFinCollaboration } from "../fin-collaboration-texte";
 import {
   CROCHET_NON_REMPLI,
   TEXTES_FORMATEUR,
@@ -176,5 +179,15 @@ describe("textes F47 et F49", () => {
     const v = valeursAvertissement("  Absence non prévenue le 2 octobre.  ", DECISION);
     expect(v["fait précis, écrit par Will"]).toBe("Absence non prévenue le 2 octobre.");
     expect(v.date).toBe("21 octobre 2026");
+  });
+});
+
+describe("les règles restent légères pour l'écran de la console", () => {
+  it("fin-collaboration.ts n'importe rien (lu par un composant « use client »)", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/server/qualiopi/formateurs-independants/fin-collaboration.ts"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/^import /m);
   });
 });
