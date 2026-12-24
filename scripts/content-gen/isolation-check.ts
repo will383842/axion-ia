@@ -539,6 +539,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // dossier sont nommés un par un plus bas. Son test cite ces chemins pour prouver la règle.
   /^src\/server\/seo-pilotage\/adaptateur\/axion-[a-z0-9-]+\.ts$/,
   /^src\/server\/seo-pilotage\/__tests__\/frontiere-adaptateur\.spec\.ts$/,
+  // Redirections 301 validées à l'écran (K10) : lit la rubrique d'un article (`resolveArticleRoute`)
+  // pour ne servir qu'une arrivée publiée sous /fr/blog. Consommateur, lecture seule.
+  /^src\/server\/seo-redirections\/liste\.ts$/,
   // Exceptions 2026-11-27 (pilotage SEO, P7 « opportunités »). CONSOMMATEURS LÉGITIMES
   // en lecture seule de deux fonctions pures de content-gen, pas du code content-gen :
   // - analyser.ts : `construireCarte` / `normaliserUrl`
