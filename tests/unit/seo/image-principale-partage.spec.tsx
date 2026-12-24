@@ -64,6 +64,9 @@ describe("format annoncé d'une image de partage", () => {
     ["fichier JPEG avec version", `${SITE_URL}/refonte/secteurs/og/btp.jpg?v=2`, "image/jpeg"],
     ["adresse relative avec version", "/refonte/secteurs/og/btp.jpg?v=2", "image/jpeg"],
     ["carte calculée", `${SITE_URL}/api/og/carte/page/faq?v=3`, undefined],
+    ["nom de fichier en paramètre seulement", `${SITE_URL}/api/og?f=btp.jpg`, undefined],
+    ["adresse vide, mal saisie", "https://", undefined],
+    ["adresse avec espace, mal saisie", "http://a b/c.jpg", "image/jpeg"],
   ])("%s", (_cas, url, format) => {
     const noeud: Noeud = noeudImageDePartage({ url, alt: "Aperçu" });
     expect(noeud.encodingFormat).toBe(format);

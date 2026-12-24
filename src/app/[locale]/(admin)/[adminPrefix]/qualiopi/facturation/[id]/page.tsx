@@ -20,7 +20,7 @@ import {
   classifierCanalReglementaire,
   CANAL_LABELS,
 } from "@/server/qualiopi/financements/e-invoicing/canal";
-import { isRegimeTva, REGIME_TVA_DEFAUT } from "@/server/qualiopi/legal/tva";
+import { htLigneCents, isRegimeTva, REGIME_TVA_DEFAUT } from "@/server/qualiopi/legal/tva";
 import { getHistoriqueRelancesFacture } from "@/server/qualiopi/financements/relance-contexte";
 import { genererFacturePdfAction } from "@/server/actions/qualiopi/financements";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
@@ -416,7 +416,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
                       {ligne.tauxTvaPercent !== undefined ? `${ligne.tauxTvaPercent} %` : "—"}
                     </td>
                     <td className={`${cellCls} text-right font-medium tabular-nums`}>
-                      {eur(Math.round(ligne.quantite * ligne.prixUnitaireHtCents))}
+                      {eur(htLigneCents(ligne))}
                     </td>
                   </tr>
                 ))}

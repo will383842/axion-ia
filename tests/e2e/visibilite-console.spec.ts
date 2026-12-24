@@ -30,10 +30,13 @@ import { ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-
 import {
   baseLocaleDeTest,
   poserChiffresGoogle,
+  poserEssaiExplorees,
   poserImportEnEchec,
   poserRapportEquipe,
+  poserReleves,
   retirerChiffresGoogle,
   retirerRapportEquipe,
+  retirerReleves,
 } from "./fixtures/visibilite-donnees";
 import { motifDeSautHorsCi } from "./fixtures/saut-ou-echec";
 import {
@@ -416,6 +419,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
       if (baseLocaleDeTest()) {
         retirerChiffresGoogle();
         retirerRapportEquipe();
+        retirerReleves();
       }
     } finally {
       await contexte?.close();
@@ -630,6 +634,84 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
       depenses: /Mis à jour le[\s\S]*Appels facturés par poste[\s\S]*Équipe d'agents/,
     };
     await parcourirLesOnglets(page, allume, false);
+  });
+
+  // Écrans neufs : sans relevé puis avec, sur ordinateur et à 390 px.
+  test("relevés (redirections, robots, vitesse) : « Pas encore mesuré » puis les mots", async () => {
+    retirerReleves();
+    const veille = surveiller(page);
+    const zone = principal(page);
+    await ouvrir(page, "exploration");
+    await expect(zone.locator("section[aria-labelledby='expl-redirections']")).toContainText(
+      "Pas encore mesuré.",
+    );
+    await ouvrir(page, "sante");
+    await expect(zone.locator("section[aria-labelledby='sante-psi']")).toContainText(
+      "Pas encore mesuré.",
+    );
+    poserReleves();
+    await ouvrir(page, "exploration");
+    await expect(zone).toContainText("57 contrôlées, 2 non lues");
+    await expect(zone).toContainText("plusieurs sauts");
+    await expect(zone).toContainText("texte trop court");
+    await ouvrir(page, "sante");
+    await expect(zone).toContainText("affichage principal 1,4 s, blocage pas encore mesuré");
+    await page.setViewportSize({ width: 390, height: 844 });
+    try {
+      await ouvrir(page, "exploration");
+      const largeur = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(largeur, "pas de défilement horizontal à 390 px").toBeLessThanOrEqual(390);
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+    veille.verifier("relevés des sondes et vitesse");
+  });
+
+  test("contrôle des images : les défauts sont écrits en français", async () => {
+    test.skip(
+      PRINCIPAL_ALLUME && process.env["SEO_ECRAN_IMAGES_ENABLED"] !== "true",
+      "Serveur fourni sans SEO_ECRAN_IMAGES_ENABLED.",
+    );
+    poserReleves();
+    await ouvrir(page, "google");
+    const table = principal(page).getByRole("table", { name: "Images des pages" });
+    await expect(table).toContainText("Texte alternatif absent");
+    await expect(table).toContainText("Image de partage absente");
+    await expect(table).not.toContainText("_");
+  });
+
+  test("essai « lus sans les garder » : écarter au clavier, un second envoi ne redécide pas", async () => {
+    test.skip(
+      PRINCIPAL_ALLUME && process.env["SEO_EXPLOREES_ENABLED"] !== "true",
+      "Serveur fourni sans SEO_EXPLOREES_ENABLED.",
+    );
+    poserEssaiExplorees();
+    const veille = surveiller(page);
+    const second = await (contexte as BrowserContext).newPage();
+    try {
+      await ouvrir(page, "equipe");
+      await ouvrir(second, "equipe");
+      const carteDe = (p: Page) =>
+        principal(p).getByRole("listitem").filter({ hasText: "Article e2e-traite" });
+      const bouton = carteDe(page).locator("summary", { hasText: "Écarter" });
+      await bouton.focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await expect(principal(page)).toContainText("Article écarté de l'essai");
+      await expect(carteDe(page)).toContainText("Écarté le");
+      await expect(carteDe(page).locator("summary")).toHaveCount(0);
+      // L'onglet resté ouvert montre encore le bouton : renvoyé aussitôt par la même personne (double
+      // clic), le geste rend le résultat du premier envoi.
+      await carteDe(second).locator("summary", { hasText: "Écarter" }).click();
+      await carteDe(second).getByRole("button", { name: "Écarter", exact: true }).click();
+      await expect(principal(second)).toContainText("Article écarté de l'essai");
+      await expect(carteDe(second)).toContainText("Écarté le");
+    } finally {
+      await second.close();
+      retirerReleves();
+    }
+    veille.verifier("essai O8");
   });
 
   test("dépôt « IA générative » : un fichier aux mauvaises colonnes est refusé clairement", async () => {

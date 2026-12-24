@@ -38,3 +38,11 @@ export function libellePiece(type: PieceAJoindre["type"]): string {
       return "livret d'accueil";
   }
 }
+
+/** Qui reçoit la copie. En inter-entreprises, un stagiaire sans employeur n'est rattaché à personne. */
+export function payeurDe(i: {
+  clientId: string | null;
+  session: { interEntreprises: boolean; clientId: string | null };
+}): string | null {
+  return i.clientId ?? (i.session.interEntreprises ? null : i.session.clientId);
+}

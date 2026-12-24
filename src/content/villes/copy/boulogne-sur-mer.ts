@@ -14,7 +14,7 @@ export const BOULOGNE_SUR_MER_COPY: VilleCopy = {
     "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Boulogne-sur-Mer et sur toute la Côte d'Opale. Nous accompagnons en priorité les TPE et PME locales — mareyeurs et transformateurs de produits de la mer de Capécure, logistique du froid, tourisme et restauration, commerces. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "port de pêche & produits de la mer",
   ecosystemFr:
-    "Boulogne-sur-Mer structure la première filière française des produits de la mer : pêche, mareyage et transformation agroalimentaire sur la zone de Capécure, logistique du froid, complétés par le tourisme (Nausicaá) et le commerce. Un tissu de TPE/PME spécialisées, avec quelques ETI agroalimentaires.",
+    "Boulogne-sur-Mer structure la première filière française des produits de la mer : pêche, mareyage et transformation agroalimentaire sur la zone de Capécure, logistique du froid, complétés par le tourisme (Nausicaá) et le commerce. Un tissu de TPE/PME spécialisées.",
   ecosystemEn:
     "Boulogne-sur-Mer structure la première filière française des produits de la mer : pêche, mareyage et transformation agroalimentaire sur la zone de Capécure, logistique du froid, complétés par le tourisme (Nausicaá) et le commerce. Un tissu de TPE/PME spécialisées, avec quelques ETI agroalimentaires.",
   distancesFr:

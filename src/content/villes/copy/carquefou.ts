@@ -14,7 +14,7 @@ export const CARQUEFOU_COPY: VilleCopy = {
     "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Carquefou et dans la métropole nantaise. Nous accompagnons en priorité les TPE et PME locales — PMI et sous-traitants industriels, négoce et commerce de gros, logistique et transport, services aux entreprises du parc de la Fleuriaye. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "industrie, commerce de gros & logistique",
   ecosystemFr:
-    "Carquefou est un pôle d'activités industriel et logistique du nord nantais, structuré autour du parc de la Fleuriaye : PMI, sous-traitance, commerce de gros, distribution et services aux entreprises. Le tissu est dominé par les TPE/PME, complété par quelques ETI industrielles.",
+    "Carquefou est un pôle d'activités industriel et logistique du nord nantais, structuré autour du parc de la Fleuriaye : PMI, sous-traitance, commerce de gros, distribution et services aux entreprises. Le tissu est dominé par les TPE/PME.",
   ecosystemEn:
     "Carquefou est un pôle d'activités industriel et logistique du nord nantais, structuré autour du parc de la Fleuriaye : PMI, sous-traitance, commerce de gros, distribution et services aux entreprises. Le tissu est dominé par les TPE/PME, complété par quelques ETI industrielles.",
   distancesFr:

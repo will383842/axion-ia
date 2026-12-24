@@ -44,6 +44,10 @@ import {
   appliquer,
   restaurer,
 } from "../../src/server/content-gen/retrait-financement/ecriture";
+import {
+  estModifie,
+  listeAPurger,
+} from "../../src/server/content-gen/retrait-financement/urls-a-purger";
 import { construireRapport } from "../../src/server/content-gen/retrait-financement/rapport";
 
 const prisma = new PrismaClient();
@@ -129,9 +133,10 @@ async function construirePlan(
     // Un override présent est appliqué (ou signalé) même quand le contenu n'a plus rien à retirer.
     const r = integrerOverrides(p, cle, originaux, overrides);
     ignores.push(...r.ignores);
-    if (!r.proposition) return;
+    if (!r.proposition) return null;
     propositions.push(r.proposition);
-    if (url && Object.keys(r.proposition.apres).length > 0) urls.push(url);
+    if (url && estModifie(r.proposition)) urls.push(url);
+    return r.proposition;
   };
 
   for (const t of await prisma.articleTranslation.findMany()) {
@@ -158,16 +163,16 @@ async function construirePlan(
   })) {
     if (!garde(a.id)) continue;
     const p = proposerArticle({ ...a, faqJson: json(a.faqJson) });
-    ajouter(p, `article:${a.id}`, a as unknown as Champs, null);
-    if (p && Object.keys(p.apres).length > 0)
+    const finale = ajouter(p, `article:${a.id}`, a as unknown as Champs, null);
+    if (estModifie(finale))
       for (const t of a.translations) urls.push(`/${t.locale}/blog/${t.slug}`);
   }
   for (const f of await prisma.fAQ.findMany({ where: { parentArticleId: { not: null } } })) {
     if (!garde(f.id)) continue;
     const p = proposerFaq(f);
-    ajouter(p, `faq:${f.id}`, f as unknown as Champs, null);
+    const finale = ajouter(p, `faq:${f.id}`, f as unknown as Champs, null);
     // La FAQ fille se rend sur la page de l'article parent : purger cette page aussi.
-    if (p && Object.keys(p.apres).length > 0) urls.push(...(await urlsDe("faq", f)));
+    if (estModifie(finale)) urls.push(...(await urlsDe("faq", f)));
   }
   for (const j of await prisma.jobOffer.findMany()) {
     if (!garde(j.id)) continue;
@@ -182,7 +187,7 @@ async function construirePlan(
   for (const cle of Object.keys(overrides))
     if (!vus.has(cle) && garde(cle.slice(cle.indexOf(":") + 1)))
       ignores.push(`${cle} : contenu introuvable (ou hors périmètre), override ignoré`);
-  return { propositions, ignores, urls: [...new Set(urls)].sort() };
+  return { propositions, ignores, urls: listeAPurger(urls) };
 }
 
 // ───────────────────────────── écriture ─────────────────────────────

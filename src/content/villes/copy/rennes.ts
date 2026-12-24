@@ -91,7 +91,7 @@ export const RENNES_COPY: VilleCopy = {
         hero: "L'audit IA Axion-IA.com à Rennes cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Établi sur devis, l'audit s'adresse aux TPE du centre-ville, aux PME du numérique installées sur Rennes Atalante Beaulieu, aux associations et aux collectivités. Nos consultants interviennent directement dans vos locaux — centre historique, technopoles, zones La Janais et ViaSilva.",
         whyHere: [
           "Nous intervenons régulièrement à Rennes pour les structures du numérique (Atalante), de l'agroalimentaire (Valorial, CFIA), de l'industrie (Stellantis, Safran) et des services tertiaires (banque, conseil, santé).",
-          "Tissu économique rennais dense et contrasté : TPE du centre historique, PME en croissance à ViaSilva, ETI numériques à Atalante Beaulieu, sites GE comme Canon CRF et Orange Innovation à Cesson-Sévigné.",
+          "Tissu économique rennais dense et contrasté : TPE du centre historique, PME en croissance à ViaSilva, entreprises numériques à Atalante Beaulieu, sites GE comme Canon CRF et Orange Innovation à Cesson-Sévigné.",
           "Présence forte de l'écosystème French Tech Rennes Saint-Malo : scale-ups deep-tech et IA nées de l'IRISA et de l'Inria, souvent en phase de passage du POC à la production.",
           "Restitutions toujours en présentiel à Rennes : ateliers d'idéation dans vos locaux, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous engagez avant de signer. Axion-IA.com intervient partout en France, dans vos locaux.",

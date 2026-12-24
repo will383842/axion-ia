@@ -152,10 +152,10 @@ describe("demarrerEssai", () => {
     expect(await demarrer(base(), [explore(1), ...liste(5, "laisser")]).issue).toBe("trop_peu");
     expect(await demarrer(base(), [explore(1, "enrichir", "t2")]).issue).toBe("trop_peu");
   });
-  it("deux démarrages simultanés : un seul essai", async () => {
+  it("double clic sur « Démarrer » : un seul essai, et les deux envois disent « démarré »", async () => {
     const b = base();
     const r = await Promise.all([demarrer(b, liste(4)).issue, demarrer(b, liste(4)).issue]);
-    expect(r.sort()).toEqual(["deja_en_cours", "demarre"]);
+    expect(r).toEqual(["demarre", "demarre"]);
     expect(b.essais()).toHaveLength(1);
   });
   it("refusé jusqu'à J+35 du dernier geste, permis après un arrêt ; 5 essais gardés", async () => {
@@ -217,6 +217,16 @@ describe("gestes : qui, quand", () => {
     const b = avec(essai(l), { corps });
     expect(await gestes[g](b, id, DEMAIN, {})).toBe("eteint");
     expect(b.lectures).not.toHaveBeenCalled();
+  });
+  it("double clic : le second envoi rend le résultat du premier, sans rien réécrire", async () => {
+    const b = avec(essai([article("a")]), { corps });
+    expect(await gestes.ecarter(b, "a")).toBe("ecarte");
+    const ecrit = structuredClone(b.essais());
+    expect(await gestes.ecarter(b, "a", () => new Date(jours(1).getTime() + 2_000))).toBe("ecarte");
+    expect(b.essais()).toEqual(ecrit);
+    // Un autre geste, ou le même bien plus tard, reste refusé.
+    expect(await gestes.enrichi(b, "a")).toBe("deja_decide");
+    expect(await gestes.ecarter(b, "a", () => jours(2))).toBe("deja_decide");
   });
   it("un article déjà décidé ne l'est pas deux fois", async () => {
     const e = essai([article("a", { fait: "ecarte" })]);
@@ -331,6 +341,7 @@ describe("fusionnerDansEssai", () => {
     const f = essai([article("f", { action: "fusionner", cible, fait: "fusionne" })]);
     const vu = avecRedirections(f, [redirection({ etat: "annulee" })]);
     expect(vu.articles[0]!.geste).toBeUndefined();
+    expect(vu.articles[0]!.fusionAnnulee).toBe(true);
     expect(calendrierEssai(vu, jours(15)).enCours).toBe(false);
   });
 });

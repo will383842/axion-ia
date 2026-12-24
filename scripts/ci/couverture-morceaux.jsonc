@@ -1410,7 +1410,7 @@
         "src/app/[locale]/faq/par-thematique/[categorie]/page.spec.tsx": 1.13,
         "src/app/[locale]/galerie/[slug]/__tests__/droits-reserves-telechargement.spec.ts": 0.78,
         "src/app/[locale]/galerie/[slug]/__tests__/panne-base.spec.tsx": 1.29,
-        "src/app/[locale]/galerie/__tests__/hub-sans-grenoble.spec.tsx": 1.02,
+        "src/app/[locale]/galerie/__tests__/hub-avec-grenoble.spec.tsx": 1.02,
         "src/app/[locale]/galerie/__tests__/hub-textes.spec.tsx": 1.41,
         "src/app/[locale]/guide-ia/_v2027/__tests__/guide-ia-2027.spec.tsx": 2.62,
         "src/app/[locale]/implantations/_v2027/__tests__/implantations-2027.spec.tsx": 2.05,

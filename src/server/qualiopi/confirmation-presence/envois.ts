@@ -31,7 +31,7 @@
  * l'entreprise peuvent partir au même passage : la règle est écrite ainsi, et assumée.
  */
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   identiteContact,
   SELECT_CONTACT_CLIENT,
@@ -174,12 +174,19 @@ async function informerEntreprise(
   );
   if (!envoi.enqueued) return false;
   // L'e-mail est parti : la transaction, atomique, se rejoue avant de laisser remonter l'erreur.
-  // Les créations sont refaites à chaque essai.
+  // Les créations sont refaites à chaque essai, avec les MÊMES identifiants : si une validation
+  // a réussi sans que la réponse arrive, le rejeu heurte la clé (P2002) au lieu de doubler.
+  const traces = ids.map((enrollmentId) => ({
+    enrollmentId,
+    remiseId: randomUUID(),
+    relanceId: randomUUID(),
+  }));
   const tracer = () =>
     prisma.$transaction(
-      ids.flatMap((enrollmentId) => [
+      traces.flatMap(({ enrollmentId, remiseId, relanceId }) => [
         prisma.remiseRetour.create({
           data: {
+            id: remiseId,
             sessionId: s.id,
             enrollmentId,
             nature: "remise",
@@ -191,6 +198,7 @@ async function informerEntreprise(
         }),
         prisma.relanceJournal.create({
           data: {
+            id: relanceId,
             sessionId: s.id,
             enrollmentId,
             objet: OBJET_PRESENCE_INFO_ENTREPRISE,
@@ -207,6 +215,8 @@ async function informerEntreprise(
       await tracer();
       break;
     } catch (err) {
+      // Déjà écrites par un essai précédent : c'est un succès.
+      if ((err as { code?: unknown } | null)?.code === "P2002") break;
       if (essai >= ESSAIS_TRACES) throw err;
       await new Promise((resolve) => setTimeout(resolve, PAUSE_TRACES_MS));
     }
