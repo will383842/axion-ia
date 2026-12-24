@@ -30,7 +30,7 @@ function ligne(slug: string, extra: Record<string, unknown> = {}) {
     embedCount: 0,
     keywordsPrimary: null,
     keywordsSecondary: null,
-    translations: [{ slug, languageCode: "fr", title: slug }],
+    translations: [{ slug, languageCode: "fr", title: slug, description: "x".repeat(120) }],
     ...extra,
   };
 }
@@ -65,6 +65,27 @@ describe("images voisines", () => {
     const res = await voisines(charges[0]!);
     expect(res).not.toContain(cachee);
     expect(res).toContain(charges[1]);
+  });
+
+  it("une page que `isGalleryPageIndexable` refuse n'est jamais proposée (ville, texte court)", async () => {
+    const [ok, lyon, nanterre, court] = [`${A}ok`, `${A}lyon`, `${A}nanterre`, `${A}court`];
+    bd.pool = [
+      ligne(ok),
+      ligne(lyon, { module: "ville", targetCity: "Lyon, France" }),
+      ligne(nanterre, { module: "ville", targetCity: "Nanterre, France" }),
+      ligne(court, { translations: [{ slug: court, title: court, description: "court" }] }),
+    ];
+    expect((await voisines(`${A}courante`)).sort()).toEqual([lyon, ok]);
+  });
+
+  it("une page anglaise garde ses voisines : la langue seule n'écarte rien", async () => {
+    bd.pool = [ligne(`${A}ok`)];
+    const res = await imageBankService.findRelatedImages({
+      imageId: "id-courante",
+      slug: `${A}courante`,
+      lang: "en",
+    });
+    expect(res).toHaveLength(1);
   });
 
   it("les fiches à pourcentage sans source ne sont jamais proposées en voisines", async () => {

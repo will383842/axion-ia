@@ -48,7 +48,15 @@ export function estPhotoDuFondateur(image: {
  * Test croisé : `src/server/image-bank/__tests__/depot-console-photo-fondateur.spec.ts`.
  */
 export function estNomDePhotoDuFondateur(slug: string): boolean {
-  return /(^|-)williams-jullin-/.test(slug);
+  return /(^|-)williams-jullin(-|$)/.test(slug);
+}
+
+/**
+ * Règle unique au DÉPÔT d'une image (console, semis, conversion) : la liste connue OU le nom.
+ * Vrai : tous droits réservés, jamais CC BY.
+ */
+export function photoDuFondateurAuDepot(slug: string): boolean {
+  return estPhotoDuFondateur({ slug }) || estNomDePhotoDuFondateur(slug);
 }
 
 /**

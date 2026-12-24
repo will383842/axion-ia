@@ -8,6 +8,7 @@
 //   - Les shapes exportées miroitent EXACTEMENT celles attendues par les
 //     composants `PressReleases.tsx` / `PressKit.tsx`.
 
+import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { prisma } from "@/lib/prisma";
 import type { Locale } from "@/i18n/routing";
@@ -317,7 +318,11 @@ export async function getPressGalleryImages(
         isActive: true,
         publishedAt: { not: null },
         translations: { some: { languageCode: locale, isPublished: true } },
-        AND: [SANS_IMAGES_RETIREES, SANS_IMAGES_MASQUEES],
+        AND: [
+          SANS_IMAGES_RETIREES,
+          SANS_IMAGES_MASQUEES,
+          { id: { notIn: await idsFichesNoindex(locale) } },
+        ],
       },
       orderBy: [{ isFeatured: "desc" }, { embedCount: "desc" }, { publishedAt: "desc" }],
       take: limit,

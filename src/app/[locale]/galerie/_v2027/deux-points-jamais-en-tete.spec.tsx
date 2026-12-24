@@ -43,7 +43,8 @@ function image(id: string, slug: string, title: string) {
     publishedAt: new Date("2026-12-01T10:00:00Z"),
     updatedAt: new Date("2026-12-01T10:00:00Z"),
     createdAt: new Date("2026-12-01T10:00:00Z"),
-    translations: [{ slug, title, alt: "Alt" }],
+    // Texte assez long : sinon la page serait `noindex`, donc jamais proposée en voisine.
+    translations: [{ slug, title, alt: "Alt", description: "x".repeat(120) }],
   };
 }
 

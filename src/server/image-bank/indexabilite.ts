@@ -7,6 +7,7 @@
  */
 
 import { imageEstMasquee } from "@/content/galerie/images-masquees";
+import { principaleDe } from "@/content/galerie/images-jumelles";
 import { VILLES_INDEXEES } from "@/content/villes/villes-indexees";
 
 /** Champs de l'image qui décident de la règle « ville ». */
@@ -67,4 +68,28 @@ export function isGalleryPageIndexable(
     villeImageIndexable(image) &&
     !imageEstMasquee(tr.slug)
   );
+}
+
+/** Ce qu'il faut savoir d'une fiche française pour juger si une jumelle peut pointer vers elle. */
+export interface FichePrincipale {
+  slug: string;
+  description: string | null;
+  aiSummary: string | null;
+  image: ImageVille;
+}
+
+/**
+ * Fiche vers laquelle pointe la canonique de `slug` (image jumelle, `images-jumelles.ts`), ou `null`
+ * si la fiche est sa propre canonique : image non jumelle, principale absente, dépubliée ou `noindex`.
+ * `lire` ne rend que des fiches françaises PUBLIÉES. La page lit la base, le plan du site ses lignes :
+ * les deux suivent donc la même règle.
+ */
+export async function slugCanoniqueJumelle(
+  slug: string,
+  lire: (slug: string) => Promise<FichePrincipale | null> | FichePrincipale | null,
+): Promise<string | null> {
+  const principale = principaleDe(slug);
+  if (!principale) return null;
+  const fiche = await lire(principale);
+  return fiche && isGalleryPageIndexable("fr", fiche, fiche.image) ? principale : null;
 }
