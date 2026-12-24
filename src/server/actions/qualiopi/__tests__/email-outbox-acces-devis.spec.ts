@@ -1,0 +1,103 @@
+/**
+ * B3-S1 — valider un e-mail de devis à lien de signature exige l'accès aux échanges.
+ * La vraie garde `exigerAccesEchanges` tourne : seule la session est simulée.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const ID = "00000000-0000-4000-8000-000000000001";
+
+const h = vi.hoisted(() => ({
+  role: { v: "editor" as string },
+  findUnique: vi.fn(),
+  updateMany: vi.fn(),
+  envoyer: vi.fn(),
+  log: vi.fn(),
+}));
+
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u-1", role: h.role.v } }) }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
+vi.mock("@/server/actions/qualiopi/_guards", () => ({
+  requireAdminWrite: async () => ({ userId: "u-1", role: h.role.v }),
+  logQualiopiActivity: (...a: unknown[]) => h.log(...a),
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { emailOutbox: { findUnique: h.findUnique, updateMany: h.updateMany } },
+}));
+vi.mock("@/server/queue/queues", () => ({
+  enqueueEmail: vi.fn(),
+  sonderEnvoiOutboxAvecLien: vi.fn(),
+}));
+vi.mock("@/server/qualiopi/documents/signature/lien-a-l-envoi", () => ({
+  CLE_MARQUEUR: "lienSignatureALEnvoi",
+  EnvoiOccupe: class extends Error {},
+  envoyerAvecLienALEnvoi: (...a: unknown[]) => h.envoyer(...a),
+}));
+
+import { approuverEmailAction } from "../email-outbox";
+
+const LIEN = "https://exemple.test/fr/portail/signer/JETON-FICTIF";
+const MARQUEUR = { lienSignatureALEnvoi: { v: 1, nature: "devis-renvoi" } };
+
+const ligne = (template: string, payload: Record<string, unknown>) => ({
+  id: ID,
+  template,
+  recipient: "destinataire@exemple.test",
+  locale: "fr",
+  payload,
+  sujet: "Objet",
+  statut: "a_valider",
+  clientId: null,
+  entityType: "Devis",
+  entityId: "devis-1",
+  attachments: null,
+});
+
+const DEVIS_A_LIEN: [string, Record<string, unknown>][] = [
+  ["devis-envoi", MARQUEUR],
+  ["devis-envoi", { signatureUrl: LIEN }],
+  ["relance-devis-client", MARQUEUR],
+  ["relance-devis-client", { signatureUrl: LIEN }],
+];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.updateMany.mockResolvedValue({ count: 1 });
+  h.envoyer.mockResolvedValue({ type: "enfile", res: { enqueued: true } });
+});
+
+describe("B3-S1 — accès aux échanges pour un devis à lien de signature", () => {
+  for (const role of ["editor", "secretaire", "responsable_qualite"]) {
+    it.each(DEVIS_A_LIEN)(`refuse %s %o au rôle ${role}, sans rien écrire`, async (t, p) => {
+      h.role.v = role;
+      h.findUnique.mockResolvedValue(ligne(t, p));
+      const r = await approuverEmailAction({ id: ID });
+      expect(r).toEqual({ error: expect.stringContaining("lien de signature de devis") });
+      expect(h.updateMany).not.toHaveBeenCalled();
+      expect(h.envoyer).not.toHaveBeenCalled();
+      expect(h.log).not.toHaveBeenCalled();
+    });
+  }
+
+  for (const role of ["super_admin", "admin"]) {
+    it.each(DEVIS_A_LIEN)(`accorde %s %o au rôle ${role}`, async (t, p) => {
+      h.role.v = role;
+      h.findUnique.mockResolvedValue(ligne(t, p));
+      const r = await approuverEmailAction({ id: ID });
+      expect(r).toEqual({ data: { id: ID, envoye: true } });
+      expect(h.envoyer).toHaveBeenCalledTimes(1);
+    });
+  }
+
+  it.each([
+    ["convention-envoi", { signatureUrl: LIEN }],
+    ["devis-envoi", {}],
+    ["contact-confirmed", {}],
+  ])("%s garde la règle actuelle (rôle qui écrit)", async (t, p) => {
+    h.role.v = "editor";
+    h.findUnique.mockResolvedValue(ligne(t, p));
+    const r = await approuverEmailAction({ id: ID });
+    expect(r).toEqual({ data: { id: ID, envoye: true } });
+  });
+});

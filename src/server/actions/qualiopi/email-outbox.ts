@@ -40,6 +40,8 @@ import {
   envoyerAvecLienALEnvoi,
 } from "@/server/qualiopi/documents/signature/lien-a-l-envoi";
 import * as Sentry from "@sentry/nextjs";
+import { AccesRefuse, exigerAccesEchanges } from "@/features/dossier-client/acces";
+import { porteUnLienDeSignatureDevis } from "@/server/qualiopi/emails/outbox-devis";
 import type { Prisma } from "../../../../prisma/generated/client";
 
 type ActionResult<T> = { data: T } | { error: string };
@@ -123,6 +125,21 @@ export async function approuverEmailAction(
   if (refusFormateur) return { error: refusFormateur };
   if (email.statut !== "a_valider") {
     return { error: `Cet email a déjà été traité (statut : ${email.statut}).` };
+  }
+
+  // B3-S1 — un e-mail de devis à lien de signature engage le dossier client : écrire dans la
+  // console ne suffit pas, il faut l'accès aux échanges. AVANT le verrou et avant tout jeton.
+  if (porteUnLienDeSignatureDevis(email.template, email.payload)) {
+    try {
+      await exigerAccesEchanges(
+        () =>
+          "Cet e-mail porte un lien de signature de devis : sa validation est réservée à " +
+          "Williams et aux administrateurs.",
+      );
+    } catch (err) {
+      if (err instanceof AccesRefuse) return { error: err.message };
+      throw err;
+    }
   }
 
   // Verrou : seule la première approbation passe.
