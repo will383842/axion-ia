@@ -140,6 +140,7 @@ import {
   coutHorsVerificationWebJobUsd,
 } from "@/server/content-gen/providers/blog-claude-ledger";
 import {
+  cumulRedaction,
   reporterNote,
   verificationWebActive,
 } from "@/server/content-gen/fact-check/verification-web-elargie";
@@ -1535,9 +1536,17 @@ async function processJobInterne(
         ).catch(() => undefined);
       }
     }
+    // AUD-L5b-6 — la vérification web n'entre pas dans le plafond de l'équipe : elle ne retient
+    // jamais l'article. Éteinte : le cumul total, comme avant.
+    // Fonctions différées : éteint, le lecteur « hors vérification » n'est jamais touché.
+    const cumulEquipe = cumulRedaction(
+      contentType,
+      (jobId: string) => coutCumuleJobUsd(jobId),
+      (jobId: string) => coutHorsVerificationWebJobUsd(jobId),
+    );
     const suiviEquipe =
       equipeOrchestree && !carteEchec
-        ? new SuiviEquipe(() => coutCumuleJobUsd(contentGenJobId))
+        ? new SuiviEquipe(() => cumulEquipe(contentGenJobId))
         : undefined;
     // Plafond de 3,00 $ vérifié avant CHAQUE appel du routeur de ce job (générateur, réparation de
     // la réponse directe…). Retirée en sortie du traitement (finally plus bas).
@@ -1620,7 +1629,7 @@ async function processJobInterne(
     if (suiviEquipe) {
       const titreBrief = title || resolvedKeyword || contentType;
       const briefRepli = equipePrecedente?.brief;
-      if (reprise) debutRegistreEquipe = await coutCumuleJobUsd(contentGenJobId).catch(() => 0);
+      if (reprise) debutRegistreEquipe = await cumulEquipe(contentGenJobId).catch(() => 0);
       const avant = await avantEcriture(suiviEquipe, {
         // Reprise de la boucle qualité : même article, déjà arbitré (pas de second brief payé).
         brief: async () =>
@@ -2462,7 +2471,8 @@ async function processJobInterne(
           await leverSiAnnule(contentGenJobId, jeton);
           const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
           return {
-            output: nouveau,
+            // AUD-L5b-6 — la note déjà payée suit le texte régénéré, sans nouvel appel.
+            output: verificationWebActive(contentType) ? reporterNote(o, nouveau) : nouveau,
             decision: "réécrit",
             coutUsd: nouveau.totalCostUsd,
             detail: renvois.map((r) => `${r.role}:${r.criteres.join("+")}`).join(" ; "),
@@ -3302,9 +3312,25 @@ async function processJobInterne(
     leverSiDelaiDepasse(contentGenJobId);
     await leverSiAnnule(contentGenJobId, jeton);
     const depenseDeclareeUsd = output.totalCostUsd + coutFactCheckUsd + coutFideliteLlmUsd;
+    // AUD-L5b-6 — équipe et vérification web : son cumul exclut la vérification, le coût final du
+    // job la garde (registre total).
+    const debutTotalUsd = reprise ? debutRegistreReprise : 0;
+    const totalJobUsd =
+      suiviEquipe &&
+      journalEquipe &&
+      verificationWebActive(contentType) &&
+      debutTotalUsd !== undefined
+        ? await coutCumuleJobUsd(contentGenJobId).catch(() => undefined)
+        : undefined;
     const depenseExecutionUsd =
       suiviEquipe && journalEquipe
-        ? Math.max(depenseDeclareeUsd, await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe))
+        ? Math.max(
+            depenseDeclareeUsd,
+            await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe),
+            totalJobUsd === undefined || debutTotalUsd === undefined
+              ? 0
+              : totalJobUsd - debutTotalUsd,
+          )
         : depenseDeclareeUsd;
     // Cause de la retenue à la génération (barrière « porte-qualite »), ou effacement d'une cause
     // `porte_…` périmée (régénération conforme après « Demander des modifications »).
