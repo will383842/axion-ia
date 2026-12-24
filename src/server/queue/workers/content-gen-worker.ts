@@ -139,7 +139,10 @@ import {
   coutCumuleJobUsd,
   coutHorsVerificationWebJobUsd,
 } from "@/server/content-gen/providers/blog-claude-ledger";
-import { verificationWebActive } from "@/server/content-gen/fact-check/verification-web-elargie";
+import {
+  reporterNote,
+  verificationWebActive,
+} from "@/server/content-gen/fact-check/verification-web-elargie";
 import {
   BudgetJobEpuiseError,
   CLE_CONTEXTE_GENERATION,
@@ -2022,6 +2025,12 @@ async function processJobInterne(
       );
     }
 
+    // AUD-L5b-6 — réécriture : la note déjà payée suit le nouveau texte, sans nouvel appel.
+    if (improvementFeedback !== undefined && !parChaine && verificationWebActive(contentType)) {
+      output = reporterNote(prevOutput as Partial<GeneratorOutput> | null, output);
+      sortieEcrite = output;
+    }
+
     // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
     // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
     if (
@@ -2040,6 +2049,8 @@ async function processJobInterne(
           {
             tempsRestantMs,
             estAnnule: async () => (await etatExecution(contentGenJobId, jeton)) !== "a_nous",
+            // AUD-L5b-6 — hors réécriture, un paiement perdu reste compté dans le coût du contenu.
+            compterDejaPaye: improvementFeedback === undefined,
           },
         );
         sortieEcrite = output;
