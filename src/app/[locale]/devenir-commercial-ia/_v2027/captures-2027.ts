@@ -53,6 +53,6 @@ export const CAPTURES: {
     src: "/refonte/pages/landing-apporteurs/espace-bureau.webp",
     largeur: 2880,
     hauteur: 1800,
-    alt: "Exemple sur ordinateur : l’accueil de l’espace apporteur, avec le menu, le prochain virement, trois entreprises fictives et un challenge à venir.",
+    alt: "Exemple sur ordinateur : l’accueil de l’espace apporteur, avec le menu, le prochain virement, et trois entreprises fictives.",
   },
 };
