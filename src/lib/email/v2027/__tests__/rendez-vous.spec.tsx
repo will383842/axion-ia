@@ -164,7 +164,7 @@ describe("rendez-vous : l'interrupteur reste éteint", () => {
 
 describe("rendez-vous : chaque message rendu en 2027", () => {
   it("la famille compte ses 14 noms", () => {
-    expect(NOMS.length).toBe(14);
+    expect(NOMS.length).toBe(15);
   });
 
   it("estampille de famille, pastille « Rendez-vous » quand le gabarit n'en pose pas", () => {

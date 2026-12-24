@@ -32,8 +32,10 @@ import type { SeoScoreBreakdown } from "../types";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { titreAffiche } from "../utils/titre-affiche";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { imageEstFaiteParIa, SOURCE_NUMERIQUE_IA } from "@/content/galerie/images-ia";
 import {
   estPhotoFondateur,
+  estSansLicenceAnnoncee,
   estSousDroitsReserves,
   licenceAffichee,
   mentionDroitsReserves,
@@ -125,6 +127,20 @@ export function proprietesLicence(args: {
   // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
   const licence = licenceAffichee(image);
   const reservee = estSousDroitsReserves({ licenseType: licence });
+  // Image faite par IA : aucune licence annoncée, donc ni titulaire ni mention « © ».
+  const sansLicence = estSansLicenceAnnoncee({ licenseType: licence });
+  const droits = {
+    copyrightHolder: {
+      "@type": "Organization",
+      name: creditHolder,
+    },
+    copyrightYear: referenceDate.getFullYear(),
+    copyrightNotice: logo
+      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
+      : reservee
+        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale, licence)
+        : buildCopyrightNotice(image, referenceDate, args.locale),
+  };
   return {
     // Créateur : la Person « Williams Jullin » seulement si l'image porte son
     // portrait ; sinon l'Organization (même @id que le graphe).
@@ -140,18 +156,9 @@ export function proprietesLicence(args: {
           "@id": args.organizationId,
           name: CREDIT_ORGANISATION,
         },
-    copyrightHolder: {
-      "@type": "Organization",
-      name: creditHolder,
-    },
-    copyrightYear: referenceDate.getFullYear(),
-    copyrightNotice: logo
-      ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
-      : reservee
-        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale, licence)
-        : buildCopyrightNotice(image, referenceDate, args.locale),
+    ...(sansLicence ? {} : droits),
     creditText,
-    ...(logo || reservee
+    ...(logo || reservee || sansLicence
       ? {}
       : {
           license: image.licenseUrl || DEFAULT_LICENSE_URL,
@@ -177,8 +184,11 @@ export class ImageSeoService {
     image: ImageAsset,
     translation: ImageAssetTranslation,
     lang: ImageBankLocale,
+    /** Adresse canonique d'une image jumelle ; absente = la fiche elle-même. */
+    canonicalUrl?: string,
   ): Record<string, unknown> {
     const pageUrl = pageUrlFor(this.config.siteUrl, lang, translation.slug);
+    const urlDeclaree = canonicalUrl ?? pageUrl;
     // D3 — l'URL déclarée porte l'empreinte de contenu (`?v=…`), exactement
     // comme le `<img>` de la page détail et le sitemap images : une seule URL.
     const contentUrl = versionedImageUrl(this.config.siteUrl, image.filePath, image);
@@ -199,7 +209,7 @@ export class ImageSeoService {
       "@type": "ImageObject",
       "@id": `${pageUrl}#image`,
       contentUrl,
-      url: pageUrl,
+      url: urlDeclaree,
       name: titreAffiche(translation.title, image),
       alternateName: translation.alt,
       caption: translation.caption ?? translation.title,
@@ -221,7 +231,7 @@ export class ImageSeoService {
       ...proprietesLicence({
         image: { ...image, slug: translation.slug, slugCanonique: image.slug },
         locale: lang,
-        pageUrl,
+        pageUrl: urlDeclaree,
         organizationId: this.config.organizationId,
       }),
       // Pas de `speakable` ici : la propriété n'existe pas sur ImageObject
@@ -322,8 +332,11 @@ export class ImageSeoService {
       schema.additionalProperty = additionalProperty;
     }
 
-    // Règle de fer : aucune mention du procédé de création (ni isBasedOn, ni
-    // digitalSourceType). Le créateur est l'Organization, sauf portrait du fondateur.
+    // Procédé de création : dit SEULEMENT quand la preuve existe (liste fermée `images-ia`), jamais
+    // d'après la base. Jamais d'`isBasedOn`. Le créateur reste inchangé.
+    if (imageEstFaiteParIa(translation.slug) || imageEstFaiteParIa(image.slug)) {
+      schema.digitalSourceType = SOURCE_NUMERIQUE_IA;
+    }
 
     return schema;
   }
@@ -458,6 +471,7 @@ export function buildImageObjectJsonLd(args: {
   locale: ImageBankLocale;
   cdnUrl: string;
   pageUrl: string;
+  canonicalUrl?: string;
 }): ImageObjectJsonLd {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   const service = new ImageSeoService({
@@ -465,5 +479,10 @@ export function buildImageObjectJsonLd(args: {
     siteName: "Axion-IA.com",
     organizationId: `${siteUrl}/#organization`,
   });
-  return service.generateImageObjectJsonLd(args.image, args.translation, args.locale);
+  return service.generateImageObjectJsonLd(
+    args.image,
+    args.translation,
+    args.locale,
+    args.canonicalUrl,
+  );
 }

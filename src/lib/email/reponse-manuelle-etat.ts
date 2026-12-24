@@ -37,3 +37,9 @@ export function estIssueInconnue(errorMsg: string | null | undefined): boolean {
 
 /** `cibleType` de l'alerte récapitulative des réponses interrompues (liste dans ses métadonnées). */
 export const CIBLE_LOT_REPONSES = "ReponsesEcritesLot";
+
+/**
+ * Réponses signalées au plus par liste et par passage de la veille ; la suite attend le passage
+ * suivant. Une liste qui atteint ce nombre est peut-être incomplète.
+ */
+export const LOT_PAR_PASSAGE = 50;

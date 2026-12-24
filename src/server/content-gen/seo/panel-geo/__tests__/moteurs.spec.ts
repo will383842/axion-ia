@@ -167,6 +167,13 @@ describe("intervalle de Wilson", () => {
   it("échantillon nul : « indisponible », jamais 0", () => {
     expect(tauxCitation(0, 0)).toBe("indisponible");
   });
+  it("à 95 % comme l'écran l'annonce : valeurs de référence", () => {
+    const t = tauxCitation(3, 10);
+    if (t === "indisponible") throw new Error("attendu un taux");
+    expect(t.bas).toBeCloseTo(0.1078, 4);
+    expect(t.haut).toBeCloseTo(0.6032, 4);
+    expect(tauxCitation(0, 90)).toMatchObject({ bas: 0, haut: expect.closeTo(0.0409, 4) });
+  });
   it("taux, bornes cohérentes et n affiché", () => {
     const t = tauxCitation(3, 10);
     if (t === "indisponible") throw new Error("attendu un taux");

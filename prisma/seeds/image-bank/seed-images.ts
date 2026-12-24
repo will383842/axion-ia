@@ -14,6 +14,7 @@ import {
   REDIRECTIONS_DOUBLONS,
   cibleSlugGalerie,
 } from "../../../src/lib/galerie/redirections-g9-3";
+import { photoDuFondateurAuDepot } from "../../../src/content/galerie/photos-fondateur";
 
 const prisma = new PrismaClient();
 
@@ -2261,8 +2262,13 @@ async function main() {
       orientation: dims.orientation,
       aspectRatio: dims.aspectRatio,
       keywordsPrimary: entry.keywordsPrimary ?? null,
-      licenseType: "cc-by-4.0",
-      licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+      // Portrait du fondateur : tous droits réservés, jamais CC BY.
+      ...(photoDuFondateurAuDepot(entry.slug)
+        ? { licenseType: "all-rights-reserved", licenseUrl: null }
+        : {
+            licenseType: "cc-by-4.0",
+            licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+          }),
       copyrightHolder: "Axion-IA",
       sourceType,
       aiModel: null,

@@ -188,6 +188,8 @@ describe("le catalogue décrit le code réel", () => {
       "payment-failed",
       "payment-link",
       "payment-receipt",
+      // L5c, temps 1 : connu du worker, son émetteur arrive au lot suivant.
+      "questionnaire-cadrage-recu",
       // 11/11/2026 (décision de Williams) : la demande d'effacement met à l'écart ; le courriel
       // « vos données ont été effacées » ne part plus (il serait faux).
       "rgpd-effacement-confirme",

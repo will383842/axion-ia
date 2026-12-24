@@ -156,6 +156,8 @@
 :root:has(.gf-vue:popover-open) {
   overflow: hidden;
   scrollbar-gutter: stable;
+  /* La place gardée pour la barre de défilement prend le fond de la vue, pas le fond clair du site. */
+  background: var(--color-mocha);
 }
 body:has(.gf-vue:popover-open),
 body:has(.gf-vue:popover-open) .gf-pli > summary :is(h2, .gf-ico) {

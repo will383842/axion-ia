@@ -41,6 +41,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 
+import { jsonLdImagePrincipaleDePartage } from "@/lib/seo/image-de-partage";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { porteeSecteur } from "@/lib/reviews/portees";
@@ -135,7 +136,17 @@ export default async function SecteurPilier({ params }: Props) {
   // Refonte 2027 : nouveau corps (serveur seulement, contenu-2027). L'ancien code suit, inchangé.
   if (await nouvelle2027(locale)) {
     const { CorpsSecteur2027 } = await import("../_v2027/CorpsSecteur");
-    return <CorpsSecteur2027 slug={sector.slug} />;
+    const { metaSecteur } = await import("../_v2027/meta-2027");
+    const imagePrincipale = jsonLdImagePrincipaleDePartage(await metaSecteur(sector.slug), {
+      id: `${SITE_URL}/fr/secteurs/${sector.slug}#webpage`,
+      type: "WebPage",
+    });
+    return (
+      <>
+        <CorpsSecteur2027 slug={sector.slug} />
+        {imagePrincipale ? <JsonLd data={imagePrincipale} /> : null}
+      </>
+    );
   }
   const slug = sector.slug as ClientSectorSlug;
 

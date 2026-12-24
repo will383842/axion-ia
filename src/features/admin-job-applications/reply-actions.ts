@@ -295,7 +295,13 @@ export async function rejouerReponseEchoueeAction(
   const prise = await prisma.jobApplicationReply.updateMany({
     // `retryCount` lu : une ligne rejouée et de nouveau échouée depuis la lecture (peut-être en
     // issue inconnue, sans vérification) n'est pas reprise sur la foi de l'ancien état.
-    where: { id: reponse.id, deliveryStatus: "failed", retryCount: reponse.retryCount },
+    // Motif lu : une issue inconnue peut aussi s'écrire sans toucher au compteur.
+    where: {
+      id: reponse.id,
+      deliveryStatus: "failed",
+      retryCount: reponse.retryCount,
+      errorMsg: reponse.errorMsg,
+    },
     data: {
       deliveryStatus: "pending",
       retryCount: { increment: 1 },

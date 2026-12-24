@@ -60,7 +60,7 @@ export const GRILLE: ReadonlyArray<Critere> = [
   ),
   c(
     4,
-    "Start-up française avec collaborateurs ; ni « cabinet », ni freelance, ni effectif",
+    "Entreprise française avec collaborateurs ; ni « cabinet », ni freelance, ni effectif",
     ["script", "fidelite"],
     ["DIRECTION"],
     B,

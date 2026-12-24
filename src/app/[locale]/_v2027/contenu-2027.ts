@@ -27,7 +27,7 @@ export const TITRE = "L\u2019IA au travail dans votre entreprise \u00b7 Axion-IA
 /** Nom de la page (WebPage.name, og:title) : le title sans la marque. */
 export const NOM_PAGE = "L\u2019IA au travail dans votre entreprise";
 export const DESCRIPTION_META =
-  "L\u2019IA au travail dans votre entreprise\u202f: audit, formations, automatisations et mise en place. Pour commencer, la Journ\u00e9e IA\u202f: {{PRIX}}.";
+  "L\u2019IA au travail dans votre entreprise\u202f: audit, formations, automatisations et mise en place. Notre offre phare, la Journ\u00e9e IA\u202f: {{PRIX}}.";
 export const OG_EYEBROW = "La Journ\u00e9e IA, dans vos locaux";
 export const OG_IMAGE_ALT = `${NOM_PAGE} \u00b7 ${OG_EYEBROW}`;
 
@@ -59,15 +59,15 @@ export const PRESTATIONS = [
 const FAQ_BRUTE: ReadonlyArray<{ q: string; r: string }> = [
   {
     q: "Par où commencer avec l’IA dans une entreprise\u202f?",
-    r: "Pour commencer avec l’IA, partez de vos tâches, pas d’un outil. Axion-IA.com examine votre organisation service par service, retient vos priorités et les chiffre en heures et en euros. Premier pas\u202f: un échange, en visio ou par téléphone, gratuit et sans engagement, avant la Journée IA.",
+    r: "Pour commencer avec l’IA, partez de vos tâches, pas d’un outil. Axion-IA.com examine votre organisation service par service, retient vos priorités et les chiffre en heures et en euros. Premier pas\u202f: un échange, en visio ou par téléphone, gratuit et sans engagement.",
   },
   {
     q: "Que fait Axion-IA.com, au-delà de la Journée IA\u202f?",
-    r: "Axion-IA.com propose la Journée IA pour commencer, l’audit IA approfondi (sur devis, après un échange), des formations IA, des automatisations et la mise en place de l’IA. Hors Journée IA ({{PRIX}}), chaque prestation se chiffre sur devis écrit, après un premier échange gratuit.",
+    r: "Axion-IA.com propose la Journée IA, son offre phare, l’audit IA approfondi (sur devis, après un échange), des formations IA, des automatisations et la mise en place de l’IA. Hors Journée IA ({{PRIX}}), chaque prestation se chiffre sur devis écrit, après un premier échange gratuit.",
   },
   {
     q: "Quelle offre pour commencer avec Axion-IA.com\u202f?",
-    r: "Pour commencer, Axion-IA.com propose la Journée IA\u202f: un audit de vos tâches le matin, dans vos locaux, puis la formation de vos équipes l’après-midi, jusqu’à 15\u00a0personnes. Vous recevez ensuite un rapport chiffré, en heures et en euros. Elle coûte {{PRIX}}\u202f: au moins {{SEUIL}} HT de gains identifiés par an, sinon la journée est remboursée intégralement, sous conditions ([CGV, art. 47.10](/fr/conditions-generales#article-47)).",
+    r: "Le premier pas est un échange gratuit, en visio ou par téléphone. Ensuite vous choisissez\u202f: la Journée IA, notre offre phare, ou directement un audit, une formation ou une automatisation. La Journée IA\u202f: un audit de vos tâches le matin, dans vos locaux, puis la formation de vos équipes l’après-midi, jusqu’à 15\u00a0personnes. Vous recevez ensuite un rapport chiffré, en heures et en euros. Elle coûte {{PRIX}}\u202f: au moins {{SEUIL}} HT de gains identifiés par an, sinon la journée est remboursée intégralement, sous conditions ([CGV, art. 47.10](/fr/conditions-generales#article-47)).",
   },
   {
     q: "Quelles tâches l’IA peut-elle prendre en charge\u202f?",

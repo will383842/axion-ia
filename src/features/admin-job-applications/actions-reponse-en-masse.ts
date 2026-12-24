@@ -218,6 +218,7 @@ export async function repondreEnMasseAction(
         garderContreDoublon: true,
         fenetreEnvoyeMs: FENETRE_DOUBLON_ENVOI_GROUPE_MS,
         retenirIssueInconnue: true,
+        retenirDepartRecent: true,
       },
     );
 

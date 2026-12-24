@@ -54,7 +54,7 @@ for (const t of TAILLES) {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toContainText("Mettez l’IA au travail");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /^index, follow/);
-    // `.pc-tag` (pastille « Pour commencer ») fait 12 px sur ordinateur : défaut de la page, hors périmètre de cette PR (aucun fichier de page modifié). À corriger dans accueil.css, puis retirer cette exclusion.
+    // `.pc-tag` (pastille « Notre offre phare ») fait 12 px sur ordinateur : défaut de la page, hors périmètre de cette PR (aucun fichier de page modifié). À corriger dans accueil.css, puis retirer cette exclusion.
     await exigerForme(page, { exclure: ".pc-tag" });
     await axeSansErreur(page);
     expect(erreurs).toEqual([]);

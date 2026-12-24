@@ -12,6 +12,7 @@
  * charges techniques, aucune fiche de personne).
  */
 import { prisma } from "@/lib/prisma";
+import { EVENEMENT_HISTORIQUE } from "@/server/crm-sync/config";
 import { CONSENT_FORM_REFS } from "@/lib/consents";
 import { FORM_REF_LETTRE, FORM_REF_REINSCRIPTION } from "@/content/guide-ia-formulaire";
 
@@ -102,6 +103,10 @@ export function dureesDepuisEnvironnement(): DureesLettreGuide {
  * `pending`, `failed` et `gave_up` ne sont JAMAIS purgées par l'âge : ce sont
  * des envois non aboutis, qu'un humain doit voir (même doctrine que la
  * corbeille `a_valider` d'`email_outbox`).
+ *
+ * Exception : l'historique d'attribution (`EVENEMENT_HISTORIQUE`) reste. Ces lignes ne portent ni
+ * nom ni coordonnée, et leur présence dit qu'une étape est partie : sans elles, la même étape
+ * serait remise en file et la fin d'une période d'un apporteur résilié ne partirait pas.
  */
 export const OUTBOX_CRM_ENVOYEE_JOURS = 30;
 
@@ -113,6 +118,7 @@ export async function purgerOutboxCrm(
   const r = await prisma.crmSyncOutbox.deleteMany({
     where: {
       status: "sent",
+      NOT: { eventType: EVENEMENT_HISTORIQUE },
       OR: [{ sentAt: { lt: limite } }, { sentAt: null, createdAt: { lt: limite } }],
     },
   });

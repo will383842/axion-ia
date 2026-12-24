@@ -289,6 +289,54 @@ function horsExceptionAbstentions(texte: string): string[] {
 }
 
 /**
+ * HUITIÈME EXCEPTION : l'historique d'attribution (éteint par défaut). Il n'envoie qu'un SIREN ou
+ * un SIRET, un état et une date. UN fichier, une seule lecture des présentations et une seule des
+ * démentis (l'instant confirmé date la fin), sous leur forme ENTIÈRE : ni nom, ni coordonnée, ni
+ * besoin, ni note.
+ */
+const FICHIER_DE_L_HISTORIQUE = "src/server/crm-sync/reseau-historique.ts";
+const LECTURE_DE_L_HISTORIQUE = `.presentationEntreprise.findMany({
+    where: {
+      recueAt: { gte: depuis },
+      statut: { in: ["reservee", "confirmee", "terminee", "dementie"] },
+      apporteur: {
+        statut: { in: ["signe", "resilie"] },
+        signeParApporteurAt: { not: null },
+        signeParSocieteAt: { not: null },
+        contratSigneCle: { not: null },
+      },
+      ...(apres ? { id: { gt: apres } } : {}),
+    },
+    select: {
+      id: true,
+      apporteurId: true,
+      siren: true,
+      statut: true,
+      recueAt: true,
+      confirmeeAt: true,
+      protegeeJusquAt: true,
+      contactEnvoyeAt: true,
+      apporteur: { select: { siren: true, statut: true, resilieAt: true } },
+    },
+    orderBy: { id: "asc" },
+    take: PAGE,
+  })`;
+
+const LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE = `.crmReseauDementi.findMany({
+    where: { presentationId: { in: dementies } },
+    select: { presentationId: true, confirmeLe: true },
+  })`;
+
+/** Les lectures du dossier qui sortent de la huitième exception (vide = conforme). */
+function horsExceptionHistorique(texte: string): string[] {
+  const source = [LECTURE_DE_L_HISTORIQUE, LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE].reduce(
+    (s, forme) => s.replace(compacter(forme), ";"),
+    compacter(texte),
+  );
+  return [...source.matchAll(new RegExp(lectureDuDossier().source, "g"))].map((m) => m[0]);
+}
+
+/**
  * La liste fermée doit être CELLE d'`instantane-apporteur` : importée, jamais redéclarée ni
  * remplacée sur place par une liste plus large du même nom.
  */
@@ -375,7 +423,8 @@ describe("le dossier client ne part pas au CRM", () => {
           f !== FICHIER_DES_INDICATEURS &&
           f !== FICHIER_DU_RETOUR_RESEAU &&
           f !== FICHIER_DES_DEMENTIS &&
-          f !== FICHIER_DES_ABSTENTIONS,
+          f !== FICHIER_DES_ABSTENTIONS &&
+          f !== FICHIER_DE_L_HISTORIQUE,
       )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
@@ -463,6 +512,25 @@ describe("le dossier client ne part pas au CRM", () => {
       `${source}\nawait prisma.presentationCoordonnees.findMany({});`,
     ])
       expect(horsExceptionAbstentions(faute), faute.slice(-200)).not.toEqual([]);
+    expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
+  });
+
+  it("l'exception de l'historique : deux lectures, sous leur forme entière", () => {
+    const source = sansCommentaires(lire(FICHIER_DE_L_HISTORIQUE));
+    expect(lectureDuDossier().test(source)).toBe(true);
+    expect(horsExceptionHistorique(source)).toEqual([]);
+    for (const faute of [
+      `${LECTURE_DE_L_HISTORIQUE};${LECTURE_DE_L_HISTORIQUE}`,
+      `${LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE};${LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE}`,
+      LECTURE_DES_DEMENTIS_DE_L_HISTORIQUE.replace(
+        "confirmeLe: true",
+        "confirmeLe: true, dementiPar: true",
+      ),
+      LECTURE_DE_L_HISTORIQUE.replace("siren: true,", "siren: true, personneNom: true,"),
+      LECTURE_DE_L_HISTORIQUE.replace("contratSigneCle: { not: null },", ""),
+      "prisma.presentationCoordonnees.findMany({})",
+    ])
+      expect(horsExceptionHistorique(faute), faute).not.toEqual([]);
     expect(source).not.toMatch(/\$(?:queryRaw|executeRaw)/);
   });
 

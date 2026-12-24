@@ -40,6 +40,8 @@ import {
 import {
   lireBingSemaines,
   lireIndexNowJours,
+  lirePanelIa,
+  type PanelIaEcran,
   lireReleveBing,
   type ReleveBingEcran,
   lireRobotsIa,
@@ -47,6 +49,7 @@ import {
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import { panelGeoV2Actif } from "@/server/content-gen/seo/panel-geo/tirages";
 import { lireSuiviBing, type ResumeSuiviBing } from "@/server/seo-pilotage/bing/temoin";
 import {
   lireSourcesEcran,
@@ -265,6 +268,8 @@ export interface DonneesIaBing {
   readonly sources?: SourcesEcran | null;
   /** P-bing-6 : demandes à Bing face au témoin (`null` = illisible). L'interrupteur est au worker. */
   readonly temoinBing?: ResumeSuiviBing | null;
+  /** P-ia-5 : absent tant que `PANEL_GEO_V2_ENABLED` est éteint ; `null` = illisible. */
+  readonly panelIa?: PanelIaEcran | null;
 }
 
 /** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
@@ -353,6 +358,7 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
       : {}),
     iaGoogleApi,
     temoinBing: await lireSuiviBing(prisma),
+    ...(panelGeoV2Actif() ? { panelIa: await lirePanelIa(prisma, maintenant) } : {}),
   };
 }
 

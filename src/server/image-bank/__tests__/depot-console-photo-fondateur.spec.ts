@@ -55,6 +55,7 @@ describe("règle de nom : la même à la console et au semis", () => {
     "williams-jullinette-au-bureau",
     "xwilliams-jullin-atelier",
     "atelier-en-entreprise",
+    "portrait-williams-jullinette",
   ])("%s", (slug) => {
     expect(estNomDePhotoDuFondateur(slug)).toBe(
       seed.licenceDe({ slug, module: "audit" }).licenseType === "all-rights-reserved",
