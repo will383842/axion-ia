@@ -267,11 +267,16 @@ jobs:
         if: ${{ inputs.mode == 'apply' && !cancelled() }}
         env:
           WORKER: ${{ steps.worker.outputs.name }}
+          ONLY: ${{ inputs.only }}
         timeout-minutes: 30
         run: |
           set -euo pipefail
+          # Même périmètre que l'apply : avec `only`, la relecture ne porte que sur les contenus écrits
+          # (sans lui, elle lisait toute la base et rougissait sur les ambigus des autres contenus).
+          FLAGS="--dry-run --overrides=scripts/content-gen/retrait-financement-overrides.json --report=/tmp/rapport-apres-apply.md --urls=/tmp/urls-apres-apply.txt"
+          if [ -n "$ONLY" ]; then FLAGS="$FLAGS --only=$ONLY"; fi
           ssh -o BatchMode=yes root@178.105.55.15 \
-            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/content-gen/retrait-mentions-financement.ts --dry-run --overrides=scripts/content-gen/retrait-financement-overrides.json --report=/tmp/rapport-apres-apply.md --urls=/tmp/urls-apres-apply.txt'" 2>&1 | tee apres-apply.log
+            "docker exec '$WORKER' sh -ec 'cd /app && node_modules/.bin/tsx scripts/content-gen/retrait-mentions-financement.ts $FLAGS'" 2>&1 | tee apres-apply.log
           grep -q "à réécrire : 0" apres-apply.log || { echo "::error::Le plan n'est pas vide après apply."; exit 1; }
           grep -q "ambigus : 0" apres-apply.log || { echo "::error::Il reste des ambigus après apply."; exit 1; }
 
