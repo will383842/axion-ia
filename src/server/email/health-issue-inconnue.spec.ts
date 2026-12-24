@@ -257,7 +257,7 @@ describe("balayage des « approuvé » — une issue douteuse n'est jamais « ri
     "Timeout",
     "Connection closed unexpectedly",
     "Unexpected socket close",
-    "Reached maximum number of retries after connection was closed",
+    "read ECONNRESET",
   ])("« %s » : issue inconnue, tâche échouée ou absente", (motif) => {
     for (const tache of ["echouee", "absente"] as const) {
       for (const status of ["pending", "failed"]) {
@@ -266,10 +266,13 @@ describe("balayage des « approuvé » — une issue douteuse n'est jamais « ri
     }
   });
 
-  it.each(["Connection timeout", "Greeting never received", "550 boîte inconnue", null])(
-    "« %s » : rien n'est parti, comme avant",
-    (motif) => {
-      expect(trancher("echouee", "failed", motif)).toBe("rien_parti");
-    },
-  );
+  it.each([
+    "Connection timeout",
+    "Greeting never received",
+    "Reached maximum number of retries after connection was closed",
+    "550 boîte inconnue",
+    null,
+  ])("« %s » : rien n'est parti", (motif) => {
+    expect(trancher("echouee", "failed", motif)).toBe("rien_parti");
+  });
 });

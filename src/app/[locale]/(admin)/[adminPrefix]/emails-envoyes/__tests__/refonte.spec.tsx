@@ -34,7 +34,7 @@ const ligne = (o: Partial<LigneEmail>): LigneEmail => ({
   ...o,
 });
 
-function vue(lignes: LigneEmail[]) {
+function vue(lignes: LigneEmail[], bandeau: Record<string, unknown> = {}) {
   const donnees = {
     lignes,
     total: lignes.length,
@@ -57,6 +57,8 @@ function vue(lignes: LigneEmail[]) {
           panneEnCours: false,
           motif: null,
           luA: new Date(),
+          lienRefuse: 0,
+          ...bandeau,
         } as never
       }
       issueRenvoi={null}
@@ -118,6 +120,35 @@ describe("E-mails envoyés — refonte visuelle", () => {
       .slice(src.indexOf("const NUMERO_DEVIS"), src.indexOf("const PUCE"))
       .replace(/\/qualiopi\/clients\//g, "");
     expect(ajoutes).not.toMatch(/qualiopi|opco|financement|prise en charge|certification|cpf/i);
+  });
+});
+
+describe("lien de signature refusé", () => {
+  it("aucun bouton « Renvoyer » sur la carte", () => {
+    vue([ligne({ status: "failed", jobId: "j1", lienRefuse: true })]);
+    expect(screen.queryByRole("button", { name: "Renvoyer" })).toBeNull();
+  });
+});
+
+describe("issue inconnue", () => {
+  it("aucun bouton « Renvoyer », et la carte dit quoi vérifier", () => {
+    vue([ligne({ status: "failed", jobId: "j1", issueDouteuse: true })]);
+    expect(screen.queryByRole("button", { name: "Renvoyer" })).toBeNull();
+    expect(screen.getByText(/Peut-être déjà arrivé/)).toBeTruthy();
+  });
+});
+
+describe("bandeau", () => {
+  it("un devis au lien refusé a sa mention, sans être compté « jamais arrivé »", () => {
+    const { container } = vue([], { lienRefuse: 1 });
+    expect(container.textContent).toContain("1 devis non envoyé (lien de signature refusé)");
+    expect(container.textContent).not.toContain("jamais arrivés");
+  });
+
+  it("panne en cours sans rien à renvoyer : le bandeau reste", () => {
+    const { container } = vue([], { panneEnCours: true });
+    expect(container.textContent).toContain("en panne EN CE MOMENT");
+    expect(container.textContent).not.toContain("jamais arrivés");
   });
 });
 
