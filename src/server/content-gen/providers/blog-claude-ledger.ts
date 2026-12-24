@@ -60,6 +60,18 @@ export type CodeRefusBlogClaude =
 /** Rôle écrit dans `CostLedger.role` par la vérification web élargie. */
 export const ROLE_VERIFICATION_WEB = "verification-web";
 
+/** Rôles jugés sur l'engagé AVANT réservation. Même texte que `ROLE_LEDGER_VERIFICATION` (import circulaire sinon). */
+export const ROLES_PLAFOND_AVANT_RESERVATION: ReadonlySet<string> = new Set([
+  "verification_finale",
+]);
+
+/** Éteint par défaut : seule la valeur exacte « true » l'allume. Relu à chaque réservation. */
+export function plafondVerificationActif(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["CONTENU_PLAFOND_VERIFICATION_V1"] === "true";
+}
+
 export interface OptionVerificationWeb {
   readonly plafondJobUsd: number;
   /** Rang du lot (0, 1…) : un lot déjà réservé pour ce job n'est jamais repayé. */
@@ -327,7 +339,16 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           const lignes = await tx.$queryRaw<Array<{ total: number | string | null }>>(
             Prisma.sql`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total FROM cost_ledger WHERE "jobId" = ${p.jobId}`,
           );
-          if (Number(lignes[0]?.total ?? 0) > Math.min(...bornes)) {
+          const total = Number(lignes[0]?.total ?? 0);
+          const plafond = Math.min(...bornes);
+          const surEngageAvant =
+            p.verificationWeb === undefined &&
+            p.role !== undefined &&
+            ROLES_PLAFOND_AVANT_RESERVATION.has(p.role) &&
+            plafondVerificationActif();
+          // `total` inclut la ligne posée plus haut : on la retire (4 décimales, comme la colonne).
+          const engageAvant = Math.round((total - coutMaxUsd) * 1e4) / 1e4;
+          if (surEngageAvant ? !(engageAvant < plafond) : total > plafond) {
             throw new BlogClaudeRefusError("Plafond du job atteint", "plafond_job");
           }
         }
