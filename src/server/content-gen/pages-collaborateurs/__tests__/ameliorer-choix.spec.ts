@@ -97,7 +97,7 @@ describe("amélioration : interrupteur equipe.redaction_choix", () => {
     expect(db.teamMemberTexte.create).not.toHaveBeenCalled();
     expect(db.teamPageAmelioration.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ versionConsigne: "pc-redaction-v1" }),
+        data: expect.objectContaining({ versionConsigne: "pc-redaction-v1.1" }),
       }),
     );
   });
@@ -115,7 +115,7 @@ describe("amélioration : interrupteur equipe.redaction_choix", () => {
     expect(db.teamMemberTexte.create.mock.calls[0]![0].data.texte).toBe(DEVELOPPE);
     expect(db.teamPageAmelioration.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ versionConsigne: "pc-redaction-v2" }),
+        data: expect.objectContaining({ versionConsigne: "pc-redaction-v2.1" }),
       }),
     );
   });
