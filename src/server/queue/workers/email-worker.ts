@@ -254,10 +254,15 @@ const LIMITE_ENVOIS_PAR_HEURE = 40;
  */
 export type EmailRetenu = { retenu: string };
 
-/** Vrai seulement pour le résultat d'un job retenu ; tout autre résultat = le relais a accepté. */
+/** Vrai seulement pour le résultat d'un job retenu (les autres sorties : cf. les ensembles plus bas). */
 export function estEmailRetenu(r: unknown): r is EmailRetenu {
   return typeof r === "object" && r !== null && typeof (r as EmailRetenu).retenu === "string";
 }
+
+/** Jobs pour lesquels `sendEmail` a abouti : sert au seul journal `completed` (cf. plus bas). */
+const jobsAyantEnvoye = new WeakSet<object>();
+/** Jobs terminés sur une réponse dont on ne sait pas si elle est partie : même usage. */
+const jobsIssueInconnue = new WeakSet<object>();
 
 export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, EmailJobName> {
   const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
@@ -553,6 +558,7 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           ...(unsubscribeToken ? { unsubscribeToken } : {}),
           ...(attachments ? { attachments } : {}),
         });
+        jobsAyantEnvoye.add(job);
         // Journalisation fail-soft : ne jamais rethrow après un envoi réussi
         // (sinon retry BullMQ → email renvoyé).
         await cloturerJournal({
@@ -747,15 +753,22 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
   // deja comme donnee personnelle et la masque avant Sentry. On ne protegeait
   // que le canal SaaS, jamais les journaux du conteneur. Le domaine reste
   // visible : c'est lui qui sert au diagnostic, et il n'identifie personne.
-  // « sent » seulement si le relais a accepté ; un job retenu au départ « termine » aussi côté
-  // BullMQ (sans throw), mais rien n'est parti : on journalise « retenu », jamais « sent ».
-  worker.on("completed", (job, resultat) =>
-    console.log(
-      estEmailRetenu(resultat)
-        ? `[email-worker] retenu: ${job.name} → ${redactEmailValue(String(job.data.to))} (${resultat.retenu})`
-        : `[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`,
-    ),
-  );
+  // 🔑 « sent: » seulement si `sendEmail` a réellement abouti pour CE job (BullMQ rend au
+  // gestionnaire la même instance que celle du processeur). Un job « termine » aussi sans throw
+  // quand rien n'est parti (retenu au départ, déjà parti, écarté, verrou perdu) ou quand l'issue
+  // est inconnue : chacun a son libellé, jamais « sent: ».
+  worker.on("completed", (job, resultat) => {
+    const cible = `${job.name} → ${redactEmailValue(String(job.data.to))}`;
+    if (estEmailRetenu(resultat)) {
+      console.log(`[email-worker] retenu: ${cible} (${resultat.retenu})`);
+    } else if (jobsAyantEnvoye.has(job)) {
+      console.log(`[email-worker] sent: ${cible}`);
+    } else if (jobsIssueInconnue.has(job)) {
+      console.log(`[email-worker] issue inconnue, à vérifier dans ZeptoMail : ${cible}`);
+    } else {
+      console.log(`[email-worker] terminé sans envoi : ${cible}`);
+    }
+  });
   worker.on("failed", (job, err) => {
     // STOP-T1b — jamais `err.message` brut : un refus du relais y cite l'adresse. Nom et code
     // de l'erreur seulement ; le détail reste dans Sentry (message masqué) et dans le journal.
@@ -1081,6 +1094,7 @@ async function dejaParti<L extends LigneReponse>(
       marqueur = await redis.get(cleMarqueur(a.gabarit, replyId));
     } catch (e) {
       captureWorkerError("email", "emails", ctx.job as Job, e);
+      jobsIssueInconnue.add(ctx.job as object);
       return true; // ni envoi, ni écriture, ni erreur relevée
     }
   } else {
@@ -1097,6 +1111,7 @@ async function dejaParti<L extends LigneReponse>(
     return true;
   }
   // Issue inconnue : seul un humain la débloque (« Réessayer » remet `errorMsg: null`).
+  if (issueInconnue) jobsIssueInconnue.add(ctx.job as object);
   return issueInconnue;
 }
 
@@ -1149,6 +1164,7 @@ async function cloreIssueInconnue<L extends LigneReponse>(
       } catch (err) {
         return echecEcriture(err);
       }
+      if (job) jobsIssueInconnue.add(job);
       captureWorkerError(
         "email",
         "emails",
@@ -1328,6 +1344,7 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         ...(fil ? fil : {}),
       });
       messageId = resultat.messageId;
+      jobsAyantEnvoye.add(ctx.job as object);
     } catch (e) {
       if (classerEchecEnvoi(e) === "ambigu") {
         // Le relais a pu prendre le message : issue inconnue tout de suite, aucun nouvel essai,

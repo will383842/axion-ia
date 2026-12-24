@@ -68,6 +68,16 @@ describe("ComposerReponse — rebond", () => {
     await envoyerPuisSonder("failed", "délai dépassé");
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeTruthy();
   });
+
+  it("W1-S3 : `failed` sans issue inconnue propose aussi « Marquer comme envoyée »", async () => {
+    await envoyerPuisSonder("failed", "délai dépassé");
+    expect(screen.getByRole("button", { name: "Marquer comme envoyée" })).toBeTruthy();
+  });
+
+  it("W1-S3 : un rebond ne propose pas « Marquer comme envoyée »", async () => {
+    await envoyerPuisSonder("bounced", "550 rejeté");
+    expect(screen.queryByRole("button", { name: "Marquer comme envoyée" })).toBeNull();
+  });
 });
 
 describe("ComposerReponse — après un envoi réussi", () => {
