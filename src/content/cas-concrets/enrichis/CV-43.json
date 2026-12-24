@@ -45,7 +45,7 @@
   ],
   "limites": [
     "Un geste accordé au comptoir et jamais noté diminue le coût affiché pour sa cause.",
-    "Le temps passé par l'équipe et les clients partis sans rien dire ne figurent pas dans ce total.",
+    "Le temps passé par l'équipe et les clients partis sans rien dire ne figurent pas dans le coût des réclamations.",
     "Une cause probable reste une hypothèse : vérifiez quelques dossiers avant de lancer une correction."
   ],
   "questions_longues": [
@@ -58,7 +58,7 @@
       "reponse": "Une réclamation à plusieurs causes doit être rattachée à une cause principale, pour ne pas compter deux fois la même dépense. Les autres peuvent figurer en remarque. Quand le doute revient souvent sur le même couple de causes, c'est un signe qu'il faut préciser votre liste avec l'équipe."
     },
     {
-      "question": "Cette analyse sert-elle à désigner un responsable ?",
+      "question": "L'analyse des réclamations sert-elle à désigner un responsable ?",
       "reponse": "Non, cette analyse sert à trouver la cause dans l'organisation, pas à désigner une personne. Les thèmes portent sur les faits : emballage, étiquette, délai annoncé. Présentez le tableau à l'équipe comme une liste de problèmes à régler ensemble, et demandez à ceux qui préparent ce qu'ils observent."
     },
     {

@@ -56,7 +56,7 @@
     },
     {
       "question": "Comment choisir la réserve d'un article ?",
-      "reponse": "La réserve d'un article se choisit d'après le risque que vous acceptez : ventes irrégulières, fournisseur peu ponctuel, produit difficile à remplacer. Dans l'exemple, elle couvre un à trois jours de vente ; ajustez-la après les premières alertes. Une réserve trop large immobilise de l'argent en rayon."
+      "reponse": "La réserve d'un article se choisit d'après le risque que vous acceptez : ventes irrégulières, fournisseur peu ponctuel, produit difficile à remplacer. Dans l'exemple fictif, elle couvre un à trois jours de vente ; ajustez-la après les premières alertes. Une réserve trop large immobilise de l'argent en rayon."
     },
     {
       "question": "Que faire si le fournisseur livre en retard ?",

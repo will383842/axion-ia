@@ -64,11 +64,11 @@
     },
     {
       "question": "Quand faut-il commencer à réunir les éléments ?",
-      "reponse": "Commencez à réunir les éléments quelques jours avant la date d'envoi au cabinet, pour laisser le temps de répondre. Une saisie au fil du mois réduit encore la recherche de dernière minute. La date de départ dépend surtout du nombre de personnes à interroger."
+      "reponse": "Commencez à réunir les éléments de paie quelques jours avant la date d'envoi au cabinet, pour laisser le temps de répondre. Une saisie au fil du mois réduit encore la recherche de dernière minute. La date de départ dépend surtout du nombre de personnes à interroger."
     },
     {
       "question": "Que faire si une question reste sans réponse à la clôture ?",
-      "reponse": "Une question restée sans réponse à la clôture doit rester visible, avec le nom de la personne attendue. Ne la remplacez pas par une estimation silencieuse. Relancez cette personne, puis demandez au cabinet comment traiter l'élément s'il manque encore. Notez la réponse reçue."
+      "reponse": "Une question restée sans réponse à la clôture de la paie doit rester visible, avec le nom de la personne attendue. Ne la remplacez pas par une estimation silencieuse. Relancez cette personne, puis demandez au cabinet comment traiter l'élément s'il manque encore. Notez la réponse reçue."
     }
   ],
   "chiffre_public": null,

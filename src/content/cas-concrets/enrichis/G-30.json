@@ -58,11 +58,11 @@
     },
     {
       "question": "Comment prévoir une baisse des commandes après l'embauche ?",
-      "reponse": "Une baisse des commandes se prépare en refaisant le calcul avec l'hypothèse basse, mois par mois, avant de décider. Vous voyez alors le manque à couvrir et la trésorerie nécessaire. Regardez aussi ce qui peut occuper la personne en saison creuse : entretien chez des clients réguliers, réparations, préparation des chantiers."
+      "reponse": "Une baisse des commandes après l'embauche se prépare en refaisant le calcul avec l'hypothèse basse, mois par mois, avant de décider. Vous voyez alors le manque à couvrir et la trésorerie nécessaire. Regardez aussi ce qui peut occuper la personne en saison creuse : entretien chez des clients réguliers, réparations, préparation des chantiers."
     },
     {
-      "question": "Faut-il comparer ce poste avec la sous-traitance ?",
-      "reponse": "Oui, comparer le poste avec la sous-traitance aide à choisir, surtout quand les chantiers arrivent par à-coups. Posez le prix hors taxes demandé par le sous-traitant face à la marge du même chantier. La marge restante est souvent plus faible, mais aucune charge fixe ne continue pendant les mois sans commande."
+      "question": "Faut-il comparer une embauche avec la sous-traitance ?",
+      "reponse": "Oui, comparer une embauche avec la sous-traitance aide à choisir, surtout quand les chantiers arrivent par à-coups. Posez le prix hors taxes demandé par le sous-traitant face à la marge du même chantier. La marge restante est souvent plus faible, mais aucune charge fixe ne continue pendant les mois sans commande."
     },
     {
       "question": "Qu'apporte l'IA de plus qu'un calcul sur papier ?",

@@ -51,11 +51,11 @@
   "questions_longues": [
     {
       "question": "Que faire quand une personne ne répond pas ?",
-      "reponse": "Une personne qui ne répond pas reste marquée sans réponse, sans autre mention. L'exploitant peut envoyer le même rappel à toutes les personnes dans ce cas, ou téléphoner. Le planning se construit sur les réponses reçues, en gardant visibles les places encore à pourvoir."
+      "reponse": "Un ancien saisonnier qui ne répond pas reste marqué sans réponse, sans autre mention. L'exploitant peut envoyer le même rappel à toutes les personnes dans ce cas, ou téléphoner. Le planning se construit sur les réponses reçues, en gardant visibles les places encore à pourvoir."
     },
     {
-      "question": "L'outil classe-t-il les saisonniers entre eux ?",
-      "reponse": "Non, l'outil ne note et ne classe personne. Il affiche seulement qui a répondu et pour quelles semaines, dans l'ordre alphabétique ou par semaine. L'exploitant choisit lui-même son équipe, avec ce qu'il connaît du travail à faire sur chaque parcelle."
+      "question": "L'IA classe-t-elle les saisonniers entre eux ?",
+      "reponse": "Non, l'IA ne note et ne classe personne. Elle affiche seulement qui a répondu et pour quelles semaines, dans l'ordre alphabétique ou par semaine. L'exploitant choisit lui-même son équipe, avec ce qu'il connaît du travail à faire sur chaque parcelle."
     },
     {
       "question": "Et si la météo décale la cueillette ?",
@@ -67,7 +67,7 @@
     },
     {
       "question": "Les réponses par téléphone comptent-elles aussi ?",
-      "reponse": "Oui, les réponses par téléphone se notent dans la même liste que les réponses écrites, avec la date de l'appel et les semaines annoncées. Sans ce report, la personne apparaît encore sans réponse et pourrait recevoir un rappel dont elle n'a plus besoin."
+      "reponse": "Oui, les réponses données par téléphone par les saisonniers se notent dans la même liste que les réponses écrites, avec la date de l'appel et les semaines annoncées. Sans ce report, la personne apparaît encore sans réponse et pourrait recevoir un rappel dont elle n'a plus besoin."
     }
   ],
   "chiffre_public": null,

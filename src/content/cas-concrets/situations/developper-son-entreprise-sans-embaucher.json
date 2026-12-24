@@ -37,7 +37,7 @@
     },
     {
       "intertitre": "Supprimer les ressaisies et les appels de suivi",
-      "texte": "Chaque information recopiée prend des heures et ouvre la porte à une erreur. Suivez une commande du premier message à la livraison et comptez le nombre de personnes qui la réécrivent.\n\nFaites de même avec les appels. Si les clients demandent souvent où en est leur dossier, prévenez-les aux étapes utiles. Les cas délicats restent traités de vive voix.",
+      "texte": "Chaque information recopiée prend du temps et ouvre la porte à une erreur. Suivez une commande du premier message à la livraison et comptez le nombre de personnes qui la réécrivent.\n\nFaites de même avec les appels. Si les clients demandent souvent où en est leur dossier, prévenez-les aux étapes utiles. Les cas délicats restent traités de vive voix.",
       "cas": [
         {
           "id": "NV-31",

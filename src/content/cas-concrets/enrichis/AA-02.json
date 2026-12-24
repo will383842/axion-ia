@@ -63,7 +63,7 @@
     },
     {
       "question": "Faut-il connaître le vocabulaire comptable ?",
-      "reponse": "Non, vous pouvez poser la question avec vos mots, comme vous la diriez à une personne de confiance. Précisez la période, le client ou le type de dépense. Si la demande reste ambiguë, l'assistant doit vous demander ce que vous voulez compter plutôt que de choisir."
+      "reponse": "Non, le vocabulaire comptable n'est pas nécessaire : vous pouvez poser la question avec vos mots, comme vous la diriez à une personne de confiance. Précisez la période, le client ou le type de dépense. Si la demande reste ambiguë, l'assistant doit vous demander ce que vous voulez compter plutôt que de choisir."
     },
     {
       "question": "Que répond l'assistant si la pièce manque ?",

@@ -66,8 +66,8 @@
       "reponse": "Une facture payée en partie reste suivie pour la somme qui manque. Le tableau sépare le montant reçu et le solde, et la date du premier virement reste visible. Vous demandez au client le motif de l'écart, par exemple une ligne contestée, avant de préparer un nouveau message."
     },
     {
-      "question": "Un financement de factures peut-il être préparé avec ce tableau ?",
-      "reponse": "Un financement de factures peut s'étudier avec votre banque à partir de ce tableau. Il montre les montants attendus, les dates prévues et l'historique des retards du client. La banque fixe ses conditions, et la décision vous revient, après avis de votre expert-comptable."
+      "question": "Un financement de factures peut-il être préparé avec le suivi des factures ?",
+      "reponse": "Un financement de factures peut s'étudier avec votre banque à partir du suivi des factures attendues. Il montre les montants attendus, les dates prévues et l'historique des retards du client. La banque fixe ses conditions, et la décision vous revient, après avis de votre expert-comptable."
     }
   ],
   "chiffre_public": null,

@@ -37,7 +37,7 @@
         ["Sans commentaire", "3", "Aucun", "Compté"]
       ]
     },
-    "lecture": "Le stationnement revient dans neuf réponses. Seize membres sur vingt-quatre se disent gênés ; quatorze membres consultés n'ont pas répondu, et la synthèse doit le dire."
+    "lecture": "Le stationnement revient dans neuf réponses. Seize membres sur vingt-quatre jugent les horaires gênants ; quatorze membres consultés n'ont pas répondu, et la synthèse doit le dire."
   },
   "prerequis": [
     "Une liste des membres à consulter, avec une adresse à jour.",
@@ -68,7 +68,7 @@
     },
     {
       "question": "Le résumé peut-il être publié tel quel ?",
-      "reponse": "Le résumé proposé par l'IA n'est pas publié tel quel. Le chargé d'études le compare aux réponses, précise combien de membres ont répondu et retire les formules trop générales. La direction décide ensuite de ce qui est diffusé, à qui, et sous quelle forme."
+      "reponse": "Le résumé de la consultation proposé par l'IA n'est pas publié tel quel. Le chargé d'études le compare aux réponses, précise combien de membres ont répondu et retire les formules trop générales. La direction décide ensuite de ce qui est diffusé, à qui, et sous quelle forme."
     }
   ],
   "chiffre_public": null,

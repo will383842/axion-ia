@@ -57,15 +57,15 @@
     },
     {
       "question": "Pourquoi vérifier la réception et pas seulement la page ?",
-      "reponse": "La réception se vérifie parce qu'une page peut s'afficher normalement et remercier le visiteur alors que rien ne part. L'essai suit le même chemin qu'une vraie demande, jusqu'à la boîte prévue. Son absence au bout du délai choisi déclenche l'alerte, avec l'heure de l'envoi."
+      "reponse": "La réception d'un envoi d'essai se vérifie parce qu'une page peut s'afficher normalement et remercier le visiteur alors que rien ne part. L'essai suit le même chemin qu'une vraie demande, jusqu'à la boîte prévue. Son absence au bout du délai choisi déclenche l'alerte, avec l'heure de l'envoi."
     },
     {
       "question": "Qui reçoit l'alerte quand le responsable est absent ?",
       "reponse": "L'alerte est envoyée à une seconde personne que vous désignez, en plus du responsable du site. Choisissez quelqu'un qui sait au moins joindre le prestataire ou publier un numéro de téléphone bien visible. Écrivez la marche à suivre en quelques lignes, à côté de la liste des formulaires."
     },
     {
-      "question": "L'outil peut-il réparer le formulaire de lui-même ?",
-      "reponse": "L'outil ne répare pas le formulaire de lui-même : il signale le constat et propose une piste de correction. La personne qui gère le site fait la modification, puis relance un essai. La ligne ne quitte l'état d'alerte que lorsque le message d'essai est bien arrivé."
+      "question": "L'IA peut-elle réparer d'elle-même un formulaire de contact en panne ?",
+      "reponse": "L'IA ne répare pas le formulaire d'elle-même : elle signale le constat et propose une piste de correction. La personne qui gère le site fait la modification, puis relance un essai. La ligne ne quitte l'état d'alerte que lorsque le message d'essai est bien arrivé."
     },
     {
       "question": "Que se passe-t-il quand un horaire change pour l'été ?",

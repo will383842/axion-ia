@@ -58,7 +58,7 @@
       "reponse": "Non, un client du portail ne doit pas voir les factures d'un autre : chacun a ses identifiants et son seul dossier. Ce cloisonnement s'essaie avant l'ouverture, avec des comptes d'essai. Le risque restant est un document rangé au mauvais endroit : c'est pourquoi les noms ambigus sont retenus jusqu'à votre vérification."
     },
     {
-      "question": "Mes clients vont-ils vraiment utiliser cet espace en ligne ?",
+      "question": "Mes clients vont-ils vraiment utiliser un espace en ligne ?",
       "reponse": "Vos clients utiliseront l'espace en ligne s'il leur évite une attente, ce qui dépend de leurs habitudes. Commencez par ceux qui vous appellent souvent pour une pièce. Montrez-leur la connexion une fois, puis regardez qui revient. Le téléphone et le courriel restent ouverts pour les autres."
     },
     {

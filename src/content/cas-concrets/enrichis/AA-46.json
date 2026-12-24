@@ -53,11 +53,11 @@
   "questions_longues": [
     {
       "question": "Les bons écrits à la main sont-ils lus ?",
-      "reponse": "Les bons écrits à la main sont lus en partie, avec plus d'erreurs qu'un document tapé. Chaque valeur issue de l'écriture manuscrite doit être comparée avec l'original, affiché à côté. Si un client écrit toujours ainsi, un formulaire simple à remplir peut lui être proposé."
+      "reponse": "Les bons de commande écrits à la main sont lus en partie, avec plus d'erreurs qu'un document tapé. Chaque valeur issue de l'écriture manuscrite doit être comparée avec l'original, affiché à côté. Si un client écrit toujours ainsi, un formulaire simple à remplir peut lui être proposé."
     },
     {
       "question": "Que faire quand chaque client a son format ?",
-      "reponse": "Les formats différents de vos clients sont essayés au départ sur de vrais exemples. Les présentations courantes se lisent plus facilement qu'un tableau collé en image. Un format jamais rencontré mérite une relecture ligne par ligne, jusqu'à ce que vous sachiez comment il est interprété."
+      "reponse": "Les formats de commande différents de vos clients sont essayés au départ sur de vrais exemples. Les présentations courantes se lisent plus facilement qu'un tableau collé en image. Un format jamais rencontré mérite une relecture ligne par ligne, jusqu'à ce que vous sachiez comment il est interprété."
     },
     {
       "question": "La commande part-elle seule en préparation ?",
@@ -69,7 +69,7 @@
     },
     {
       "question": "Peut-on traiter aussi les bons de livraison ?",
-      "reponse": "Les bons de livraison peuvent être lus selon le même principe, pour comparer les quantités reçues avec la commande passée. Il faut alors un document lisible et un accès à la commande d'origine. Ce second usage se règle à part, avec ses propres exemples et ses propres signaux."
+      "reponse": "Les bons de livraison peuvent être lus selon le même principe que les bons de commande, pour comparer les quantités reçues avec la commande passée. Il faut alors un document lisible et un accès à la commande d'origine. Ce second usage se règle à part, avec ses propres exemples et ses propres signaux."
     }
   ],
   "chiffre_public": null,

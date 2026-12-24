@@ -47,7 +47,7 @@
   "limites": [
     "Dans un lieu très bruyant, la phrase peut être mal comprise : un essai sur place reste nécessaire.",
     "Une livraison non dictée ne figure nulle part, comme un papier que personne n'a rempli.",
-    "La ligne reprend ce qui est annoncé ; elle ne compte pas les colis à votre place."
+    "La ligne dictée reprend ce qui est annoncé ; elle ne compte pas les colis à votre place."
   ],
   "questions_longues": [
     {
@@ -63,8 +63,8 @@
       "reponse": "Une quantité mal comprise se corrige au moment de la relecture, avant que la ligne n'entre dans le suivi. Les valeurs inhabituelles ou différentes de la commande sont signalées. Recomptez les colis concernés, saisissez le bon chiffre, puis faites entrer la ligne dans le suivi."
     },
     {
-      "question": "Peut-on noter un matériel en panne de la même façon ?",
-      "reponse": "Oui, un incident matériel se dicte de la même façon : l'équipement, ce qui se passe et ce qui a été tenté. La phrase devient une ligne du suivi des incidents, à relire. Pour une panne qui bloque le service, appelez d'abord la personne qui peut agir."
+      "question": "Peut-on aussi dicter une panne de matériel ?",
+      "reponse": "Oui, un incident matériel se dicte comme une livraison : l'équipement, ce qui se passe et ce qui a été tenté. La phrase devient une ligne du suivi des incidents, à relire. Pour une panne qui bloque le service, appelez d'abord la personne qui peut agir."
     },
     {
       "question": "Faut-il changer de logiciel de stock ?",

@@ -64,11 +64,11 @@
     },
     {
       "question": "Faut-il saisir toutes les références de l'officine ?",
-      "reponse": "Non, vous pouvez commencer par les produits achetés en quantité ou proposés avec des conditions spéciales. Ce sont ceux où le choix du fournisseur se discute le plus. Élargissez ensuite selon l'usage, une gamme après l'autre, en vérifiant que les codes produits se correspondent bien."
+      "reponse": "Non, vous pouvez saisir d'abord les produits achetés en quantité ou proposés avec des conditions spéciales. Ce sont ceux où le choix du fournisseur se discute le plus. Élargissez ensuite selon l'usage, une gamme après l'autre, en vérifiant que les codes produits se correspondent bien."
     },
     {
       "question": "Comment tenir compte du délai de livraison ?",
-      "reponse": "Le délai de livraison se compare au nombre de boîtes restant en rayon et à vos ventes. Dans l'exemple, huit boîtes couvrent deux semaines, soit plus que les huit jours du laboratoire. Avec un rayon presque vide, le grossiste livrant le jour même peut s'imposer."
+      "reponse": "Le délai de livraison se compare au nombre de boîtes restant en rayon et à vos ventes. Dans l'exemple fictif, huit boîtes couvrent deux semaines, soit plus que les huit jours du laboratoire. Avec un rayon presque vide, le grossiste livrant le jour même peut s'imposer."
     }
   ],
   "chiffre_public": null,

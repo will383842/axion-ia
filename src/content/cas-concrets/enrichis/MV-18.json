@@ -57,15 +57,15 @@
     },
     {
       "question": "Les mots de passe figurent-ils dans le dossier ?",
-      "reponse": "Non, les mots de passe ne figurent ni dans le dossier ni dans l'assistant. Ils restent dans un coffre sécurisé, à part. Le dossier mentionne seulement l'existence de ce coffre ; vous réglez séparément qui peut l'ouvrir et dans quelles circonstances, avec vos conseils habituels."
+      "reponse": "Non, les mots de passe ne figurent ni dans le dossier d'absence ni dans l'assistant. Ils restent dans un coffre sécurisé, à part. Le dossier mentionne seulement l'existence de ce coffre ; vous réglez séparément qui peut l'ouvrir et dans quelles circonstances, avec vos conseils habituels."
     },
     {
       "question": "Comment choisir qui prend le relais ?",
-      "reponse": "Vous choisissez vous-même les personnes, sujet par sujet : clients, atelier, achats, banque. Pour les pouvoirs qui vont avec, réglez la question à froid avec votre avocat et votre banque. Le dossier reprend les noms retenus et signale les sujets où personne n'est désigné."
+      "reponse": "Vous choisissez vous-même les personnes qui prennent le relais, sujet par sujet : clients, atelier, achats, banque. Pour les pouvoirs qui vont avec, réglez la question à froid avec votre avocat et votre banque. Le dossier reprend les noms retenus et signale les sujets où personne n'est désigné."
     },
     {
       "question": "Et si je travaille seul, sans salarié ?",
-      "reponse": "Quand vous travaillez seul, le dossier s'adresse à une personne de confiance que vous choisissez. Il liste les clients à prévenir, les rendez-vous à déplacer et l'emplacement des documents. Réglez à l'avance ses pouvoirs avec votre avocat et votre banque."
+      "reponse": "Quand vous travaillez seul, le dossier d'absence s'adresse à une personne de confiance que vous choisissez. Il liste les clients à prévenir, les rendez-vous à déplacer et l'emplacement des documents. Réglez à l'avance ses pouvoirs avec votre avocat et votre banque."
     },
     {
       "question": "Comment éviter qu'un dossier devienne périmé ?",

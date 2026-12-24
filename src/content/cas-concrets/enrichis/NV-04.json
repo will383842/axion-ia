@@ -52,15 +52,15 @@
   "questions_longues": [
     {
       "question": "Comment présenter le relevé sans crisper l'équipe ?",
-      "reponse": "Présentez le relevé à l'équipe avant de commencer : il note des causes et des chantiers, jamais des noms. Montrez un exemple de tableau et expliquez à quoi il servira. Partagez ensuite le résultat chaque mois, et demandez à l'équipe quels remèdes essayer."
+      "reponse": "Présentez le relevé des retards à l'équipe avant de commencer : il note des causes et des chantiers, jamais des noms. Montrez un exemple de tableau et expliquez à quoi il servira. Partagez ensuite le résultat chaque mois, et demandez à l'équipe quels remèdes essayer."
     },
     {
       "question": "Que dicter quand un retard survient ?",
-      "reponse": "Dictez le chantier, la cause parmi les quatre et un détail utile, par exemple la livraison attendue ou la pièce à refaire. Deux phrases suffisent. Aucun nom de personne n'est nécessaire : le but est de retrouver ce qui a bloqué le travail ce jour-là."
+      "reponse": "Quand un retard survient, dictez le chantier, sa cause parmi les quatre et un détail utile, par exemple la livraison attendue ou la pièce à refaire. Deux phrases suffisent. Aucun nom de personne n'est nécessaire : le but est de retrouver ce qui a bloqué le travail ce jour-là."
     },
     {
       "question": "Que faire si la cause vient du fournisseur ?",
-      "reponse": "Quand la cause vient du fournisseur, le tableau le montre chantier par chantier, avec les dates des retards. Vous pouvez lui demander une confirmation la veille et revoir l'heure prévue avec lui. Comparez ensuite le mois suivant avant de garder cette pratique."
+      "reponse": "Quand la cause d'un retard de chantier vient du fournisseur, le tableau le montre chantier par chantier, avec les dates des retards. Vous pouvez lui demander une confirmation la veille et revoir l'heure prévue avec lui. Comparez ensuite le mois suivant avant de garder cette pratique."
     },
     {
       "question": "Peut-on ajouter une cinquième cause ?",
@@ -68,7 +68,7 @@
     },
     {
       "question": "Le relevé demande-t-il un nouvel outil ?",
-      "reponse": "Non, le relevé peut partir d'un téléphone et d'un tableau que vous utilisez déjà. La note est dictée, puis rangée dans la bonne ligne. L'important est la régularité : une cause notée le jour même vaut mieux qu'un bilan reconstitué de mémoire."
+      "reponse": "Non, le relevé des retards peut partir d'un téléphone et d'un tableau que vous utilisez déjà. La note est dictée, puis rangée dans la bonne ligne. L'important est la régularité : une cause notée le jour même vaut mieux qu'un bilan reconstitué de mémoire."
     }
   ],
   "chiffre_public": null,

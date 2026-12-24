@@ -61,11 +61,11 @@
     },
     {
       "question": "Quand le rappel d'une formation est-il envoyé ?",
-      "reponse": "Le rappel d'une formation part à l'avance que vous choisissez, assez tôt pour trouver une session et organiser le planning. Il nomme la personne, la formation et la date notée. La liste se limite à ces dates : elle ne juge ni les compétences ni le travail de chacun."
+      "reponse": "Le rappel d'une formation part avec l'avance que vous choisissez, assez tôt pour trouver une session et organiser le planning. Il nomme la personne, la formation et la date notée. La liste se limite à ces dates : elle ne juge ni les compétences ni le travail de chacun."
     },
     {
       "question": "La liste remplace-t-elle le tour du matériel ?",
-      "reponse": "Non, la liste ne remplace pas le tour du matériel avant de commencer. Elle indique quels documents sont au dossier et lesquels manquent. Le chef de chantier regarde la réalité sur place : harnais, nacelle, accès et zone de travail, puis signale ce qui ne va pas."
+      "reponse": "Non, la liste des formations et contrôles ne remplace pas le tour du matériel avant de commencer. Elle indique quels documents sont au dossier et lesquels manquent. Le chef de chantier regarde la réalité sur place : harnais, nacelle, accès et zone de travail, puis signale ce qui ne va pas."
     },
     {
       "question": "Que faire d'un document introuvable avant démarrage ?",

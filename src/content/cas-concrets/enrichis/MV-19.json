@@ -53,7 +53,7 @@
   "questions_longues": [
     {
       "question": "La prévision donne-t-elle le jour exact du creux ?",
-      "reponse": "La prévision donne une date estimée, et non une certitude, à partir des montants et des dates connus. Un client qui avance ou recule son paiement déplace le creux. C'est pourquoi chaque règlement reçu ou annoncé est noté, puis le solde recalculé jusqu'à la fin de la période."
+      "reponse": "La prévision de trésorerie donne une date estimée du creux, et non une certitude, à partir des montants et des dates connus. Un client qui avance ou recule son paiement déplace le creux. C'est pourquoi chaque règlement reçu ou annoncé est noté, puis le solde recalculé jusqu'à la fin de la période."
     },
     {
       "question": "Que faire quand le solde passe sous zéro ?",
@@ -69,7 +69,7 @@
     },
     {
       "question": "Faut-il un logiciel de comptabilité particulier ?",
-      "reponse": "Non, la prévision peut partir d'exports simples : relevé bancaire, factures et liste des dépenses à venir. Quand vos outils le permettent, ils sont reliés pour limiter la saisie. Le point délicat reste la date réelle des règlements, que seule votre équipe connaît bien."
+      "reponse": "Non, la prévision de trésorerie peut partir d'exports simples : relevé bancaire, factures et liste des dépenses à venir. Quand vos outils le permettent, ils sont reliés pour limiter la saisie. Le point délicat reste la date réelle des règlements, que seule votre équipe connaît bien."
     }
   ],
   "chiffre_public": null,

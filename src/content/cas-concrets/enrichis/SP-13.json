@@ -51,7 +51,7 @@
   "questions_longues": [
     {
       "question": "Combien de jours avant l'échéance faut-il être prévenu ?",
-      "reponse": "Le délai d'alerte avant l'échéance se choisit selon le temps qu'il vous faut pour voir le vendeur et préparer le point. Le directeur le fixe et peut le changer. Essayez une durée, puis observez si les rendez-vous se prennent sans précipitation avant la fin."
+      "reponse": "Le délai d'alerte avant l'échéance d'un mandat de vente se choisit selon le temps qu'il vous faut pour voir le vendeur et préparer le point. Le directeur le fixe et peut le changer. Essayez une durée, puis observez si les rendez-vous se prennent sans précipitation avant la fin."
     },
     {
       "question": "Que contient le point préparé pour le vendeur ?",

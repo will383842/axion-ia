@@ -48,7 +48,7 @@
   "limites": [
     "Un client peut voir une affiche, chercher votre nom puis appeler : une seule origine sera notée.",
     "Avec très peu de contacts, un seul achat change l'avis proposé : attendez avant de conclure.",
-    "La page ne mesure pas la notoriété : une publicité peut préparer des ventes faites bien plus tard."
+    "La page hebdomadaire ne mesure pas la notoriété : une publicité peut préparer des ventes faites bien plus tard."
   ],
   "questions_longues": [
     {
@@ -65,11 +65,11 @@
     },
     {
       "question": "Faut-il suivre les réseaux et le site dans la même page ?",
-      "reponse": "Les réseaux et le site peuvent figurer sur la même page si chaque contact n'est compté qu'une fois. Une personne venue d'une annonce puis d'un formulaire ne fait pas deux clients. Décidez quelle origine retenir dans ce cas, et gardez la même règle chaque semaine."
+      "reponse": "Les réseaux et le site peuvent figurer sur la même page hebdomadaire des publicités si chaque contact n'est compté qu'une fois. Une personne venue d'une annonce puis d'un formulaire ne fait pas deux clients. Décidez quelle origine retenir dans ce cas, et gardez la même règle chaque semaine."
     },
     {
-      "question": "La page dit-elle combien investir le mois suivant ?",
-      "reponse": "La page ne fixe pas le budget du mois suivant : elle montre où l'argent a été dépensé et ce qui a été noté ensuite. La saison, votre capacité d'accueil et vos marges comptent aussi. Vous décidez du montant, puis la page suivante montre ce qui se passe."
+      "question": "La page hebdomadaire des publicités dit-elle combien investir le mois suivant ?",
+      "reponse": "La page hebdomadaire des publicités ne fixe pas le budget du mois suivant : elle montre où l'argent a été dépensé et ce qui a été noté ensuite. La saison, votre capacité d'accueil et vos marges comptent aussi. Vous décidez du montant, puis la page suivante montre ce qui se passe."
     }
   ],
   "chiffre_public": null,

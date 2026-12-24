@@ -3,7 +3,7 @@
   "requete_principale": "suivre les bilans du cabinet",
   "titre_question": "Suivre les bilans du cabinet comptable avec l'IA ?",
   "meta_description": "Suivre les bilans du cabinet avec l'IA : étape, responsable et blocage de chaque dossier sur un tableau. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut vous aider à suivre les bilans du cabinet en réunissant, dossier par dossier, l'étape, le responsable et le blocage. Axion-IA.com met en place ce tableau avec les cabinets comptables ; vous répartissez le travail et décidez des relances aux clients.",
+  "reponse_directe": "L'IA peut vous aider à suivre les bilans du cabinet en réunissant, dossier par dossier, l'étape, le responsable et le blocage. Axion-IA.com met en place un tableau de suivi avec les cabinets comptables ; vous répartissez le travail et décidez des relances aux clients.",
   "definition": "Suivre les bilans du cabinet consiste à savoir, pour chaque dossier de la campagne, à quelle étape il se trouve, qui s'en occupe et ce qui le retient.",
   "intertitres": {
     "gain": "Voir les blocages pendant qu'on peut agir",
@@ -46,7 +46,7 @@
   ],
   "limites": [
     "Un dossier avancé mais non mis à jour apparaît en retard et fausse la répartition.",
-    "Le tableau signale une pièce manquante sans juger la difficulté réelle du dossier à traiter.",
+    "Le tableau des bilans signale une pièce manquante sans juger la difficulté réelle du dossier à traiter.",
     "Si chaque collaborateur définit ses étapes à sa façon, la comparaison perd son sens."
   ],
   "questions_longues": [
@@ -56,7 +56,7 @@
     },
     {
       "question": "Le tableau peut-il lire le logiciel de comptabilité ?",
-      "reponse": "Le tableau peut lire le logiciel de comptabilité quand celui-ci permet une connexion ou un export, ce qui se vérifie au départ. Certaines étapes remontent alors sans ressaisie. Les autres, comme une relecture commencée, restent notées à la main par le collaborateur chargé du dossier."
+      "reponse": "Le tableau de suivi des bilans peut lire le logiciel de comptabilité quand celui-ci permet une connexion ou un export, ce qui se vérifie au départ. Certaines étapes remontent alors sans ressaisie. Les autres, comme une relecture commencée, restent notées à la main par le collaborateur chargé du dossier."
     },
     {
       "question": "Comment repérer un client qui tarde à répondre ?",
@@ -64,7 +64,7 @@
     },
     {
       "question": "Quand mettre en place le tableau de campagne ?",
-      "reponse": "Le tableau de campagne se met en place de préférence avant la saison des bilans, pendant une période plus calme. L'équipe l'essaie sur quelques dossiers, corrige les étapes mal nommées et choisit le moment de mise à jour. La date de départ se fixe avec vous."
+      "reponse": "Le tableau de suivi des bilans se met en place de préférence avant la saison des bilans, pendant une période plus calme. L'équipe l'essaie sur quelques dossiers, corrige les étapes mal nommées et choisit le moment de mise à jour. La date de départ se fixe avec vous."
     },
     {
       "question": "Le suivi remplace-t-il la réunion d'équipe ?",

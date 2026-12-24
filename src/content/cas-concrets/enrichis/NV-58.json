@@ -100,7 +100,7 @@
     "resume_court": "Prix, acompte, frais de route et solde tiennent sur une fiche par date de tournée, avec la facture préparée.",
     "ce_que_ca_change": "Après la représentation, la facture de solde peut être préparée avec les frais prévus. Vous voyez aussi quelles dates restent à encaisser et quels tickets manquent encore.",
     "ligne_des_comptes": "Chiffre d'affaires",
-    "situation_depart": "Une compagnie joue soixante dates par an. L'administratrice jongle entre les acomptes, les fiches techniques et les frais de route. Une date jouée en mars n'est soldée qu'en septembre : la facture n'est jamais partie et les tickets se sont perdus.",
+    "situation_depart": "Une compagnie joue soixante dates par an. L'administratrice jongle entre les acomptes, les fiches techniques et les frais de route. Une date jouée en mars n'est soldée qu'en septembre : la facture est partie tard et les tickets se sont perdus.",
     "moyen": "Chaque représentation a sa fiche : prix convenu, acompte reçu et frais de route, au forfait ou sur tickets photographiés. Quand tout est réuni, la facture de solde est préparée, et un tableau montre ce qui reste dû, date par date.",
     "etapes": [
       "Vous créez la fiche de chaque date",

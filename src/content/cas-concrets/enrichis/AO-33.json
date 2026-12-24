@@ -67,7 +67,7 @@
     },
     {
       "question": "L'IA choisit-elle les candidats à recevoir ?",
-      "reponse": "Non, l'IA présentée ici ne choisit pas les candidats : elle organise le rendez-vous avec les personnes que vous avez retenues. La lecture des candidatures, l'échange pendant l'entretien et la décision restent les vôtres. Le lien n'est envoyé qu'aux candidats que vous désignez."
+      "reponse": "Non, l'IA qui fixe les entretiens ne choisit pas les candidats : elle organise le rendez-vous avec les personnes que vous avez retenues. La lecture des candidatures, l'échange pendant l'entretien et la décision restent les vôtres. Le lien n'est envoyé qu'aux candidats que vous désignez."
     }
   ],
   "chiffre_public": null,

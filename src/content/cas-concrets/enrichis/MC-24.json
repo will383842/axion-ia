@@ -3,7 +3,7 @@
   "requete_principale": "disponibilité du matériel loué",
   "titre_question": "Suivre la disponibilité du matériel loué avec l'IA ?",
   "meta_description": "Suivre la disponibilité du matériel loué avec l'IA : retours en retard, réparations et réservations. Exemple sur données fictives et limites.",
-  "reponse_directe": "L'IA peut aider à suivre la disponibilité du matériel loué, entre les retours, les réparations et les réservations. Axion-IA.com met en place ce calendrier avec les loueurs TPE et PME ; vous relisez les messages de retard et arbitrez les demandes en conflit.",
+  "reponse_directe": "L'IA peut aider à suivre la disponibilité du matériel loué, entre les retours, les réparations et les réservations. Axion-IA.com met en place un calendrier du matériel avec les loueurs TPE et PME ; vous relisez les messages de retard et arbitrez les demandes en conflit.",
   "definition": "La disponibilité du matériel loué indique, pour chaque appareil et chaque date, s'il est libre, réservé, encore chez un client ou immobilisé pour une réparation.",
   "intertitres": {
     "gain": "Répondre au comptoir avec la bonne information",
@@ -50,7 +50,7 @@
     "Une personne qui signale les pannes et leur date de reprise."
   ],
   "limites": [
-    "Un retour noté le soir pour le matin laisse le comptoir travailler sur une information dépassée.",
+    "Un retour du matin noté seulement le soir laisse le comptoir travailler sur une information dépassée.",
     "Une date de fin de réparation reste une estimation : confirmez-la auprès de l'atelier avant de promettre."
   ],
   "questions_longues": [
@@ -68,11 +68,11 @@
     },
     {
       "question": "Le comptoir peut-il consulter le calendrier sur téléphone ?",
-      "reponse": "Le calendrier peut être consulté sur téléphone si l'outil retenu le permet, ce que l'on vérifie au départ. Un commercial en visite voit alors les mêmes états que le comptoir. La saisie des retours reste de préférence sur place, devant l'appareil."
+      "reponse": "Le calendrier du matériel loué peut être consulté sur téléphone si l'outil retenu le permet, ce que l'on vérifie au départ. Un commercial en visite voit alors les mêmes états que le comptoir. La saisie des retours reste de préférence sur place, devant l'appareil."
     },
     {
       "question": "Que faire quand deux agences se partagent un appareil ?",
-      "reponse": "Un appareil partagé entre deux agences figure une seule fois, avec l'agence où il se trouve. Une demande de l'autre agence s'inscrit comme un transfert à prévoir, avec une date. Les deux responsables s'accordent avant que la réservation soit confirmée au client."
+      "reponse": "Un appareil partagé entre deux agences figure une seule fois au calendrier, avec l'agence où il se trouve. Une demande de l'autre agence s'inscrit comme un transfert à prévoir, avec une date. Les deux responsables s'accordent avant que la réservation soit confirmée au client."
     }
   ],
   "chiffre_public": null,

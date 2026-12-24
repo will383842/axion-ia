@@ -46,7 +46,7 @@
   "limites": [
     "Un état de départ noté trop vite rend difficile la comparaison avec le matériel revenu.",
     "Une caution rendue sans être pointée dans le suivi reste affichée comme détenue.",
-    "Le suivi rassemble les faits notés, il ne décide pas ce que devient une somme."
+    "Le suivi des cautions rassemble les faits notés, il ne décide pas ce que devient une somme."
   ],
   "questions_longues": [
     {
@@ -67,7 +67,7 @@
     },
     {
       "question": "Qui explique au client une caution mise en attente ?",
-      "reponse": "Le responsable explique lui-même au client pourquoi sa caution est en attente, avec l'état noté au départ et au retour devant eux. Le suivi garde la date de l'échange et la suite décidée. Un appel rapide après le retour évite que le client découvre la situation plus tard."
+      "reponse": "Le responsable explique lui-même au client pourquoi sa caution est en attente, en lui montrant l'état noté au départ et au retour. Le suivi garde la date de l'échange et la suite décidée. Un appel rapide après le retour évite que le client découvre la situation plus tard."
     }
   ],
   "chiffre_public": null,

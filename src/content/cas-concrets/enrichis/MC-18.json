@@ -68,7 +68,7 @@
     },
     {
       "question": "Le suivi relie-t-il les permis aux notes d'honoraires ?",
-      "reponse": "Le suivi peut indiquer pour chaque dossier l'étape qui ouvre une note d'honoraires, si vos missions le prévoient. Vous voyez alors quels dossiers approchent de cette étape et lesquels sont retenus par une pièce. La facture reste établie et contrôlée par l'agence."
+      "reponse": "Le suivi des permis peut indiquer pour chaque dossier l'étape qui ouvre une note d'honoraires, si vos missions le prévoient. Vous voyez alors quels dossiers approchent de cette étape et lesquels sont retenus par une pièce. La facture reste établie et contrôlée par l'agence."
     }
   ],
   "chiffre_public": null,

@@ -60,7 +60,7 @@
     },
     {
       "question": "Faut-il équiper chaque site de compteurs connectés ?",
-      "reponse": "Non, les factures suffisent pour commencer à comparer vos sites et vos mois. Elles montrent les montants, les redevances mensuelles et souvent la consommation. Des relevés plus fins deviennent utiles quand une hausse reste inexpliquée, par exemple pour savoir si un appareil fonctionne la nuit."
+      "reponse": "Non, sans compteurs connectés, les factures suffisent pour commencer à comparer vos sites et vos mois. Elles montrent les montants, les redevances mensuelles et souvent la consommation. Des relevés plus fins deviennent utiles quand une hausse reste inexpliquée, par exemple pour savoir si un appareil fonctionne la nuit."
     },
     {
       "question": "Et si chaque fournisseur présente sa facture différemment ?",
@@ -68,7 +68,7 @@
     },
     {
       "question": "Le contrôle choisit-il une autre offre à votre place ?",
-      "reponse": "Non, le contrôle ne choisit aucune offre et n'envoie aucune résiliation. Il réunit les montants et les consommations pour préparer une discussion avec votre fournisseur ou un autre. Lisez les conditions de votre contrat avec lui, puis décidez de garder, renégocier ou arrêter."
+      "reponse": "Non, le contrôle des factures ne choisit aucune offre et n'envoie aucune résiliation. Il réunit les montants et les consommations pour préparer une discussion avec votre fournisseur ou un autre. Lisez les conditions de votre contrat avec lui, puis décidez de garder, renégocier ou arrêter."
     }
   ],
   "chiffre_public": null,

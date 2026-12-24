@@ -69,7 +69,7 @@
     },
     {
       "question": "Les montants peuvent-ils être comparés d'un contrat à l'autre ?",
-      "reponse": "Oui, les montants se comparent quand ils sont ramenés à la même base, ici par an et hors taxes. Un tarif variable ou à l'usage est noté comme tel, sans total inventé. Vous vérifiez les chiffres importants sur la page d'origine avant de les reprendre."
+      "reponse": "Oui, les montants se comparent quand ils sont ramenés à la même base, par exemple par an et hors taxes. Un tarif variable ou à l'usage est noté comme tel, sans total inventé. Vous vérifiez les chiffres importants sur la page d'origine avant de les reprendre."
     }
   ],
   "chiffre_public": null,

@@ -56,7 +56,7 @@
     },
     {
       "question": "Pourquoi la quantité proposée dépasse-t-elle parfois le besoin ?",
-      "reponse": "La quantité proposée peut dépasser le besoin parce que le fournisseur livre par colis entiers. Dans l'exemple, il faut 14 kg de poisson avant correction, et la proposition monte à 15 kg. Vous pouvez réduire d'un colis si un léger manque vous gêne moins qu'un reste."
+      "reponse": "La quantité proposée peut dépasser le besoin parce que le fournisseur livre par colis entiers. Dans l'exemple fictif, il faut 14 kg de poisson avant correction, et la proposition monte à 15 kg. Vous pouvez réduire d'un colis si un léger manque vous gêne moins qu'un reste."
     },
     {
       "question": "Une commande peut-elle partir sans ma validation ?",

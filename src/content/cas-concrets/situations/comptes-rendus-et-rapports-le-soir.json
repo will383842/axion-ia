@@ -27,7 +27,7 @@
     },
     {
       "intertitre": "Classer les images par zone et par date",
-      "texte": "Sur un chantier, les photos s'accumulent vite et se ressemblent. Annoncez la pièce ou la zone avant de photographier, puis signalez les réserves et ce qui bloque la suite.\n\nAvant diffusion, retirez les images floues, évitez de montrer des personnes et vérifiez les noms et les mesures. Seul ce texte relu part au client et aux autres métiers.\n\nGardez chaque version envoyée au même endroit, avec le nom du chantier. Quand une question revient plus tard, vous retrouvez ce qui a été constaté ce jour-là, sans fouiller dans les conversations du téléphone.",
+      "texte": "Sur un chantier, les photos s'accumulent vite et se ressemblent. Annoncez la pièce ou la zone avant de photographier, puis signalez les réserves et ce qui bloque la suite.\n\nAvant diffusion, retirez les images floues, évitez de montrer des personnes et vérifiez les noms et les mesures. Seul le compte rendu relu part au client et aux autres métiers.\n\nGardez chaque version envoyée au même endroit, avec le nom du chantier. Quand une question revient plus tard, vous retrouvez ce qui a été constaté ce jour-là, sans fouiller dans les conversations du téléphone.",
       "cas": [
         {
           "id": "ME-02",
@@ -69,7 +69,7 @@
         ["Demande", "Fuite sous l'évier", "Nom et adresse du client"],
         ["Travail fait", "Joint usé remplacé", "Référence de la pièce"],
         ["Résultat", "Essai sans fuite", "Essai bien effectué"],
-        ["Constat", "Meuble gonflé", "Photo jointe"],
+        ["Constat", "Meuble gonflé", "Photo à joindre"],
         ["Durée sur place", "De 9 h à 11 h, soit 2 h", "Heures à facturer"],
         ["Reste à faire", "Prix demandé pour le meuble", "Qui prépare le devis"]
       ]
@@ -81,7 +81,7 @@
     "L'IA ne sait pas ce qu'elle n'a pas reçu : un essai non dicté ou une mesure absente doit rester vide.",
     "L'IA peut mal entendre un nom, un chiffre ou une référence : l'auteur relit tout avant de signer.",
     "L'IA ne juge ni la qualité du travail ni la cause d'une panne : ce constat reste celui de la personne sur place.",
-    "Pour la valeur d'un document en cas de désaccord, adressez-vous à votre avocat ou à votre expert-comptable."
+    "Pour la valeur d'un compte rendu d'intervention en cas de désaccord, adressez-vous à votre avocat ou à votre expert-comptable."
   ],
   "chiffres_publics": [],
   "questions": [
@@ -99,7 +99,7 @@
     },
     {
       "question": "Comment éviter que l'IA invente des détails ?",
-      "reponse": "Demandez que le texte reprenne seulement ce qui figure dans vos notes et marque clairement les rubriques vides. Comparez ensuite les noms, les mesures et les heures avec la réalité. La personne qui est intervenue fait cette relecture, car elle seule peut repérer une phrase fausse."
+      "reponse": "Demandez à l'IA que le compte rendu reprenne seulement ce qui figure dans vos notes et marque clairement les rubriques vides. Comparez ensuite les noms, les mesures et les heures avec la réalité. La personne qui est intervenue fait cette relecture, car elle seule peut repérer une phrase fausse."
     },
     {
       "question": "Mon client impose son propre modèle, est-ce gênant ?",

@@ -38,7 +38,7 @@
         ["Total", "120 000 €", "72 000 €", "48 000 €"]
       ]
     },
-    "lecture": "Avec 50 000 € de charges fixes, il faut 125 000 € de ventes : il en manque 5 000 € ce jour. La grande surface représente les plus grosses ventes, mais c'est elle qui laisse le moins."
+    "lecture": "Avec 50 000 € de charges fixes, il faut 125 000 € de ventes : il en manque 5 000 € à ce jour. La grande surface représente les plus grosses ventes, mais c'est elle qui laisse le moins."
   },
   "prerequis": [
     "Des comptes récents et le détail des charges fixes.",
@@ -57,7 +57,7 @@
     },
     {
       "question": "Pourquoi le montant à atteindre change-t-il d'un mois à l'autre ?",
-      "reponse": "Le montant change parce que les charges bougent et que la part de chaque circuit n'est jamais tout à fait la même. Un mois où les circuits qui laissent peu pèsent davantage demande plus de ventes au total. Le tableau refait le calcul avec les données du mois."
+      "reponse": "Le montant des ventes à atteindre change parce que les charges bougent et que la part de chaque circuit n'est jamais tout à fait la même. Un mois où les circuits qui laissent peu pèsent davantage demande plus de ventes au total. Le tableau refait le calcul avec les données du mois."
     },
     {
       "question": "L'IA sait-elle séparer les charges fixes des autres dépenses ?",
@@ -65,7 +65,7 @@
     },
     {
       "question": "Comment décider d'une grosse commande à prix bas ?",
-      "reponse": "Regardez d'abord ce que la commande laisse une fois ses coûts directs payés, transport et emballage compris. Vérifiez ensuite qu'elle ne chasse pas une commande plus intéressante. Si le reste est très faible ou négatif, proposez un autre prix, une autre quantité, ou déclinez."
+      "reponse": "Pour une grosse commande à prix bas, regardez d'abord ce qu'elle laisse une fois ses coûts directs payés, transport et emballage compris. Vérifiez ensuite qu'elle ne chasse pas une commande plus intéressante. Si le reste est très faible ou négatif, proposez un autre prix, une autre quantité, ou déclinez."
     },
     {
       "question": "Quelles charges fixes regarder en premier pour les réduire ?",

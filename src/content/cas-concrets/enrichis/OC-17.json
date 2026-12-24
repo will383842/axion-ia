@@ -39,7 +39,7 @@
         ["Agenda", "Banque à 10 h", "Prévu"]
       ]
     },
-    "lecture": "La livraison Vidal arrive en tête, puis la facture Renard, en retard de sept jours. Vous pouvez appeler Vidal et demander une relance avant le rendez-vous de 10 h."
+    "lecture": "La livraison Vidal arrive en tête, puis la facture Renard, en retard de sept jours. Vous pouvez appeler Vidal et faire relancer Renard avant le rendez-vous de 10 h."
   },
   "prerequis": [
     "Des sources accessibles : banque, commandes, factures et agenda.",
@@ -53,11 +53,11 @@
   ],
   "questions_longues": [
     {
-      "question": "Faut-il ouvrir ses logiciels après avoir lu la page ?",
+      "question": "Faut-il ouvrir ses logiciels après le point du matin ?",
       "reponse": "Oui, vous ouvrez encore vos logiciels pour agir, mais seulement sur le point qui le demande. La page sert à repérer : elle ne passe pas de virement, ne modifie pas une commande et n'écrit pas au client. Pour un montant important, vérifiez toujours la source avant de décider."
     },
     {
-      "question": "Comment la page distingue-t-elle l'urgent du reste ?",
+      "question": "Comment le point du matin distingue-t-il l'urgent du reste ?",
       "reponse": "La page classe une ligne en urgence selon les règles que vous fixez au départ, par exemple une livraison promise et non partie. Elle ne devine pas vos priorités. Si une ligne urgente vous paraît secondaire plusieurs matins de suite, changez la règle plutôt que de l'ignorer."
     },
     {
@@ -65,12 +65,12 @@
       "reponse": "La page du matin peut être consultée sur un téléphone si le support choisi le permet, ce qui se décide au départ. Elle contient des montants et des noms de clients : protégez l'appareil par un code et limitez les destinataires. Évitez de la transférer dans des groupes de discussion."
     },
     {
-      "question": "Que montre la page quand une source ne répond pas ?",
+      "question": "Que montre le point du matin quand une source ne répond pas ?",
       "reponse": "Une source qui ne répond pas est signalée sur la page, avec l'heure de la dernière lecture réussie quand elle est connue. La rubrique ne reprend pas un ancien chiffre en silence. Vous consultez alors le logiciel concerné, puis la liaison est à contrôler avant le matin suivant."
     },
     {
       "question": "Une collectivité ou un cabinet peut-il s'en servir ?",
-      "reponse": "Une collectivité ou un cabinet peut utiliser la même page en changeant les rubriques : dossiers attendus, échéances internes, rendez-vous et demandes en attente. Les chiffres de la veille n'ont pas toujours de sens. Commencez par ce que la direction demande réellement chaque matin à ses équipes."
+      "reponse": "Une collectivité ou un cabinet peut utiliser le point du matin en changeant les rubriques : dossiers attendus, échéances internes, rendez-vous et demandes en attente. Les chiffres de la veille n'ont pas toujours de sens. Commencez par ce que la direction demande réellement chaque matin à ses équipes."
     }
   ],
   "chiffre_public": null,

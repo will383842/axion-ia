@@ -49,7 +49,7 @@
   ],
   "questions_longues": [
     {
-      "question": "Faut-il donner la main sur votre compte pour cette réserve ?",
+      "question": "Faut-il donner la main sur votre compte pour constituer une réserve ?",
       "reponse": "Non, vous gardez la main sur votre compte : la réserve est seulement proposée et vous faites vous-même chaque virement. La lecture du relevé se règle au départ, par export de fichier ou par une connexion limitée à la consultation quand votre banque la propose."
     },
     {

@@ -56,7 +56,7 @@
     },
     {
       "question": "L'IA rédige-t-elle la réponse à l'administration ?",
-      "reponse": "Non, l'IA ne rédige pas la réponse : elle retrouve les pièces et tient le registre. Votre expert-comptable ou votre avocat fiscaliste rédige, relit et signe chaque réponse. Vous lui transmettez un dossier rangé, avec la liste de ce qui a déjà été envoyé."
+      "reponse": "Non, l'IA ne rédige pas la réponse à l'administration : elle retrouve les pièces demandées et tient le registre. Votre expert-comptable ou votre avocat fiscaliste rédige, relit et signe chaque réponse. Vous lui transmettez un dossier rangé, avec la liste de ce qui a déjà été envoyé."
     },
     {
       "question": "Comment retrouver une pièce déjà transmise ?",
@@ -67,8 +67,8 @@
       "reponse": "Quand une facture reste introuvable, la ligne garde l'état « Pièces à réunir » et la pièce manquante est nommée. Demandez un duplicata au fournisseur, puis notez la date de cette demande. Signalez aussi le manque à votre expert-comptable, sans remplacer le document par une reconstitution."
     },
     {
-      "question": "Peut-on préparer ce classement hors de tout contrôle ?",
-      "reponse": "Oui, le même classement par année et par sujet peut se tenir toute l'année, sans courrier de l'administration. Les factures et les relevés sont alors rangés à leur arrivée. L'intérêt est surtout de retrouver une pièce pour votre comptable sans rouvrir des cartons."
+      "question": "Peut-on classer ses pièces par année hors de tout contrôle ?",
+      "reponse": "Oui, le classement des pièces par année et par sujet peut se tenir toute l'année, sans courrier de l'administration. Les factures et les relevés sont alors rangés à leur arrivée. L'intérêt est surtout de retrouver une pièce pour votre comptable sans rouvrir des cartons."
     }
   ],
   "chiffre_public": null,

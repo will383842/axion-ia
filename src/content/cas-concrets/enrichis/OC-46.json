@@ -50,7 +50,7 @@
   "limites": [
     "Une demande lancée à un collègue dans un couloir n'apparaît nulle part et ne sera pas suivie.",
     "Si le relevé du matériel est faux, on peut promettre un outil déjà sorti ou en panne.",
-    "Le suivi montre les retards, mais ne répare rien et ne remplace pas une décision du responsable."
+    "Le suivi des demandes montre les retards, mais ne répare rien et ne remplace pas une décision du responsable."
   ],
   "questions_longues": [
     {

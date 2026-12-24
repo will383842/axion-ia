@@ -129,7 +129,7 @@
     },
     {
       "question": "Que faire si chaque demande est différente ?",
-      "reponse": "Cherchez les morceaux qui reviennent, même dans un travail sur mesure : déplacement, préparation, fournitures, description des étapes. Préparez ces blocs une fois, puis assemblez-les. Pour la partie nouvelle, retrouvez un dossier proche et vérifiez ce qui diffère. Gardez une ligne à confirmer si nécessaire."
+      "reponse": "Cherchez les morceaux qui reviennent d'un devis à l'autre, même dans un travail sur mesure : déplacement, préparation, fournitures, description des étapes. Préparez ces blocs une fois, puis assemblez-les. Pour la partie nouvelle, retrouvez un dossier proche et vérifiez ce qui diffère. Gardez une ligne à confirmer si nécessaire."
     },
     {
       "question": "Puis-je confier mes devis à une autre personne ?",
@@ -137,11 +137,11 @@
     },
     {
       "question": "Que répondre au client qui attend son offre ?",
-      "reponse": "Donnez tout de suite au client une date que vous pouvez tenir et demandez-lui les informations manquantes. Un court message montre que sa demande est suivie. Si la date doit changer, prévenez-le avant qu'il ne vous relance. N'envoyez pas un prix incertain dans la précipitation."
+      "reponse": "Donnez tout de suite au client une date que vous pouvez tenir pour votre devis et demandez-lui les informations manquantes. Un court message montre que sa demande est suivie. Si la date doit changer, prévenez-le avant qu'il ne vous relance. N'envoyez pas un prix incertain dans la précipitation."
     },
     {
       "question": "Faut-il acheter un logiciel de devis ?",
-      "reponse": "Commencez par mettre vos prix et votre modèle au propre, car aucun logiciel ne le fera à votre place. Regardez ensuite ce que votre outil actuel sait déjà faire. Un achat se justifie si une étape précise reste lente ou source d'oublis. Testez avec d'anciens dossiers avant de choisir."
+      "reponse": "Commencez par mettre vos prix et votre modèle de devis au propre, car aucun logiciel ne le fera à votre place. Regardez ensuite ce que votre outil actuel sait déjà faire. Un achat se justifie si une étape précise reste lente ou source d'oublis. Testez avec d'anciens dossiers avant de choisir."
     }
   ],
   "image": {

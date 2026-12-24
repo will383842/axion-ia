@@ -47,7 +47,7 @@
   "limites": [
     "Un outil utilisé sur un appareil personnel et jamais déclaré n'apparaît pas dans la liste, même utilisé chaque jour.",
     "Une formation notée dit qu'une séance a eu lieu, pas que les règles sont appliquées au quotidien.",
-    "La page décrit vos pratiques à une date donnée ; elle n'est ni un label ni un avis extérieur."
+    "La page destinée aux clients décrit vos pratiques à une date donnée, sans être un label ni un avis extérieur."
   ],
   "questions_longues": [
     {
@@ -68,7 +68,7 @@
     },
     {
       "question": "Faut-il refaire la formation à intervalle fixe ?",
-      "reponse": "Un intervalle fixe n'est qu'un repère pour la formation, et vous choisissez le rythme des rappels selon vos usages. Un outil qui change beaucoup ou une nouvelle tâche peut justifier une séance plus tôt. L'exemple retient douze mois uniquement pour illustrer le calcul d'un rappel."
+      "reponse": "Un intervalle fixe n'est qu'un repère pour la formation, et vous choisissez le rythme des rappels selon vos usages. Un outil qui change beaucoup ou une nouvelle tâche peut justifier une séance plus tôt. Un rappel fixé à douze mois ne sert que d'exemple."
     }
   ],
   "chiffre_public": null,

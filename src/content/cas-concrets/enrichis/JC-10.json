@@ -48,7 +48,7 @@
   "limites": [
     "Un retour reçu sur une messagerie personnelle n'entre pas dans le tableau tant qu'il n'est pas transféré.",
     "Un numéro de dossier absent ou mal lu oblige à rattacher le retour à la main.",
-    "Le tableau dit où en est un envoi, sans juger le contenu des actes."
+    "Le tableau des formalités dit où en est un envoi, sans juger le contenu des actes."
   ],
   "questions_longues": [
     {
@@ -56,8 +56,8 @@
       "reponse": "Un rejet reçu pendant une absence apparaît en tête du tableau commun, avec sa date. Le remplaçant désigné le reprend et inscrit son nom comme responsable. Il n'a pas à fouiller une messagerie personnelle, à condition que les retours arrivent bien dans la boîte partagée de l'étude."
     },
     {
-      "question": "L'outil envoie-t-il les formalités à la place de l'équipe ?",
-      "reponse": "L'outil suit les formalités sans les envoyer à la place de l'équipe. Les envois se font dans vos logiciels et démarches habituels. Le tableau reçoit les dates et les retours, puis montre ce qui reste à faire. Une personne vérifie le rattachement proposé avant de changer un état."
+      "question": "L'IA envoie-t-elle les formalités à la place de l'équipe ?",
+      "reponse": "L'IA suit les formalités sans les envoyer à la place de l'équipe. Les envois se font dans vos logiciels et démarches habituels. Le tableau reçoit les dates et les retours, puis montre ce qui reste à faire. Une personne vérifie le rattachement proposé avant de changer un état."
     },
     {
       "question": "Comment reprendre les dossiers déjà en retard ?",

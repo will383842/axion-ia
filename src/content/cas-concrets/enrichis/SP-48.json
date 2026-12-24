@@ -44,13 +44,13 @@
     "Une responsable par agence qui complète les heures restées sans issue."
   ],
   "limites": [
-    "Une agence qui saisit ses heures en fin de mois rend la page du lundi inexacte et tardive.",
+    "Une agence qui saisit ses heures en fin de mois rend le suivi hebdomadaire inexact et tardif.",
     "Un total par cause ne dit pas pourquoi les annulations montent : il faut en parler avec l'équipe."
   ],
   "questions_longues": [
     {
       "question": "Comparer les agences ne crée-t-il pas des tensions ?",
-      "reponse": "Comparer les agences peut créer des tensions si la page sert à désigner des coupables. Présentez-la comme un point de départ pour s'entraider, avec les causes en clair. Des zones, des clientèles et des équipes différentes expliquent une partie des écarts entre elles."
+      "reponse": "Comparer les agences peut créer des tensions si le suivi des heures non réalisées sert à désigner des coupables. Présentez-le comme un point de départ pour s'entraider, avec les causes en clair. Des zones, des clientèles et des équipes différentes expliquent une partie des écarts entre elles."
     },
     {
       "question": "Comment classer une heure annulée puis reprise ?",
@@ -66,7 +66,7 @@
     },
     {
       "question": "Peut-on commencer avec une seule agence ?",
-      "reponse": "Oui, commencer avec une seule agence permet de régler les libellés de causes et la saisie avant d'élargir. Gardez la même liste pour les suivantes. Après quelques semaines, comparez la page avec la facture préparée pour vérifier que les totaux se recoupent."
+      "reponse": "Oui, commencer avec une seule agence permet de régler les libellés de causes et la saisie avant d'élargir. Gardez la même liste pour les suivantes. Après quelques semaines, comparez le suivi des heures avec la facture préparée pour vérifier que les totaux se recoupent."
     }
   ],
   "chiffre_public": null,

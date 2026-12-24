@@ -16,7 +16,7 @@
   "parties": [
     {
       "intertitre": "Localiser chaque équipement et son responsable",
-      "texte": "Faites le tour des locaux, des véhicules et des chantiers. Donnez à chaque équipement un nom ou un numéro, un lieu et une personne à prévenir. Gardez près de cette ligne la facture d'achat.\n\nDemandez une note à chaque sortie et à chaque retour. La liste ne vaut que si ce geste reste très court.",
+      "texte": "Faites le tour des locaux, des véhicules et des chantiers. Donnez à chaque équipement un nom ou un numéro, un lieu et une personne à prévenir. Gardez avec ces informations la facture d'achat.\n\nDemandez une note à chaque sortie et à chaque retour. La liste ne vaut que si ce geste reste très court.",
       "cas": [
         {
           "id": "PI-33",
@@ -129,7 +129,7 @@
         ["Chariot", "1", "5", "400 €", "700 €"]
       ]
     },
-    "lecture": "Le total atteint 5 200 €. La presse tombe le plus souvent en panne, mais la scie pèse le plus lourd, car ses arrêts sont longs. Le dirigeant fait examiner la scie d'abord, puis cherche pourquoi la presse s'arrête si souvent."
+    "lecture": "Les pannes du trimestre coûtent 5 200 € dans cet exemple fictif. La presse tombe le plus souvent en panne, mais la scie pèse le plus lourd, car ses arrêts sont longs. Le dirigeant fait examiner la scie d'abord, puis cherche pourquoi la presse s'arrête si souvent."
   },
   "premier_pas": "Lundi, prenez une feuille et listez les équipements sans lesquels le travail s'arrête. Pour chacun, écrivez où il est, qui s'en sert, sa dernière intervention et la prochaine prévue. Laissez une case vide quand vous ne savez pas.\n\nAffichez ensuite une feuille près de chaque machine critique. L'équipe y note l'heure de l'arrêt, ce qu'elle observe et l'heure de reprise. Vendredi, relisez tout avec elle.",
   "limites": [
@@ -141,11 +141,11 @@
   "questions": [
     {
       "question": "Quel matériel faut-il suivre en premier ?",
-      "reponse": "Commencez par les équipements dont l'absence ou la panne arrête le travail ou retarde un client. Ajoutez ensuite ceux qui coûtent cher à racheter ou à louer. Le petit outillage peut attendre : une liste courte et tenue vaut mieux qu'un inventaire complet que personne ne met à jour."
+      "reponse": "Commencez le suivi par les équipements dont l'absence ou la panne arrête le travail ou retarde un client. Ajoutez ensuite ceux qui coûtent cher à racheter ou à louer. Le petit outillage peut attendre : une liste courte et tenue vaut mieux qu'un inventaire complet que personne ne met à jour."
     },
     {
       "question": "Comment faire noter les sorties et les retours ?",
-      "reponse": "Choisissez un geste qui prend quelques secondes et se fait à l'endroit où l'on prend le matériel. Une feuille au dépôt ou un message dans un format fixe suffit au début. Désignez une personne qui relit chaque vendredi et relance les lignes sans retour."
+      "reponse": "Pour faire noter les sorties et les retours, choisissez un geste qui prend quelques secondes et se fait à l'endroit où l'on prend le matériel. Une feuille au dépôt ou un message dans un format fixe suffit au début. Désignez une personne qui relit chaque vendredi et relance les lignes sans retour."
     },
     {
       "question": "Comment choisir entre réparer et remplacer une machine ?",
@@ -153,7 +153,7 @@
     },
     {
       "question": "Faut-il poser des capteurs ou des balises ?",
-      "reponse": "Des capteurs ou des balises ne sont pas nécessaires pour démarrer. Les arrêts notés par l'équipe et les sorties inscrites montrent déjà où se concentrent les difficultés. Ces appareils se discutent ensuite, pour un équipement précis, quand leur coût et leur utilité sont clairs pour vous."
+      "reponse": "Des capteurs ou des balises ne sont pas nécessaires pour démarrer le suivi. Les arrêts notés par l'équipe et les sorties inscrites montrent déjà où se concentrent les difficultés. Ces appareils se discutent ensuite, pour un équipement précis, quand leur coût et leur utilité sont clairs pour vous."
     },
     {
       "question": "À quel rythme relire le carnet des pannes ?",
@@ -161,7 +161,7 @@
     },
     {
       "question": "Que faire si une seule personne connaît les machines ?",
-      "reponse": "Faites-lui décrire les gestes courants, les signes d'alerte et les contacts à appeler, machine par machine. Ajoutez des photos prises sur place. Une autre personne essaie ensuite la fiche. Pour une intervention délicate, faites appel au technicien plutôt que de laisser quelqu'un improviser seul."
+      "reponse": "Demandez à la personne qui connaît les machines de décrire les gestes courants, les signes d'alerte et les contacts à appeler, machine par machine. Ajoutez des photos prises sur place. Une autre personne essaie ensuite la fiche. Pour une intervention délicate, faites appel au technicien plutôt que de laisser quelqu'un improviser seul."
     }
   ],
   "image": {

@@ -65,12 +65,12 @@
       "reponse": "Un chantier qui démarre par de gros achats dépasse souvent le repère sans dériver pour autant. Indiquez un budget par poste, matériaux et main-d'œuvre, ou notez l'achat anticipé. Le signal invite à regarder le détail : il ne conclut pas que la marge est perdue."
     },
     {
-      "question": "Les clients voient-ils ce tableau de suivi ?",
-      "reponse": "Non, les clients ne voient pas ce tableau, sauf si vous choisissez de leur en montrer une partie. Il sert d'abord à piloter vos chantiers en interne. Définissez les accès au départ : les montants peuvent rester réservés à la direction, et le planning être ouvert à l'équipe."
+      "question": "Les clients voient-ils le tableau de suivi des chantiers ?",
+      "reponse": "Non, les clients ne voient pas le tableau de suivi des chantiers, sauf si vous choisissez de leur en montrer une partie. Il sert d'abord à piloter vos chantiers en interne. Définissez les accès au départ : les montants peuvent rester réservés à la direction, et le planning être ouvert à l'équipe."
     },
     {
       "question": "Que faire quand un chantier est signalé à vérifier ?",
-      "reponse": "Commencez par contrôler les saisies, car un achat affecté au mauvais chantier suffit à créer un faux signal. Si les chiffres sont justes, voyez avec le responsable ce qui a coûté plus que prévu. Vous pouvez alors revoir la suite du travail ou parler d'un supplément au client."
+      "reponse": "Pour un chantier signalé à vérifier, commencez par contrôler les saisies, car un achat affecté au mauvais chantier suffit à créer un faux signal. Si les chiffres sont justes, voyez avec le responsable ce qui a coûté plus que prévu. Vous pouvez alors revoir la suite du travail ou parler d'un supplément au client."
     }
   ],
   "chiffre_public": null,

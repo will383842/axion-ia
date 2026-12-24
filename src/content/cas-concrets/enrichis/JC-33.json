@@ -3,7 +3,7 @@
   "requete_principale": "rédiger un diagnostic de coûts",
   "titre_question": "Rédiger un diagnostic de coûts en cabinet avec l'IA ?",
   "meta_description": "Rédiger un diagnostic de coûts avec l'IA : une trame vide, des constats reliés aux chiffres et aux réponses du client. Exemple fictif et limites.",
-  "reponse_directe": "L'IA peut aider un cabinet de conseil à rédiger un diagnostic de coûts, en reliant chaque constat qu'elle propose à un chiffre ou à une réponse du client. Axion-IA.com met en place cette trame ; le consultant corrige, tranche et recommande.",
+  "reponse_directe": "L'IA peut aider un cabinet de conseil à rédiger un diagnostic de coûts, en reliant chaque constat qu'elle propose à un chiffre ou à une réponse du client. Axion-IA.com met en place cette trame de rapport ; le consultant corrige, tranche et recommande.",
   "definition": "Rédiger un diagnostic de coûts, c'est décrire où l'argent d'une entreprise est dépensé, avec des constats appuyés sur ses chiffres et ses réponses, puis recommander.",
   "intertitres": {
     "gain": "Relire un projet déjà structuré",
@@ -46,7 +46,7 @@
   ],
   "limites": [
     "Un constat relié à un chiffre faux reste faux, même s'il paraît bien documenté.",
-    "La rédaction ne devine ni le contexte de l'entreprise ni ce qui s'est dit hors des notes.",
+    "La rédaction par l'IA ne devine ni le contexte de l'entreprise ni ce qui s'est dit hors des notes.",
     "Deux années comparables sont nécessaires avant de parler d'une hausse ou d'une baisse."
   ],
   "questions_longues": [
@@ -68,7 +68,7 @@
     },
     {
       "question": "Les rapports du cabinet vont-ils tous se ressembler ?",
-      "reponse": "Les rapports partagent la même structure, ce qui facilite la relecture, mais leurs constats dépendent des chiffres et des réponses de chaque mission. Réécrivez les passages trop généraux et retirez les rubriques sans objet. Ce qui distingue votre travail reste l'analyse des causes et le choix des priorités."
+      "reponse": "Les rapports de diagnostic du cabinet partagent la même structure, ce qui facilite la relecture, mais leurs constats dépendent des chiffres et des réponses de chaque mission. Réécrivez les passages trop généraux et retirez les rubriques sans objet. Ce qui distingue votre travail reste l'analyse des causes et le choix des priorités."
     }
   ],
   "chiffre_public": null,

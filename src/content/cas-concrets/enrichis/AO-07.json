@@ -54,15 +54,15 @@
   "questions_longues": [
     {
       "question": "Le suivi d'un appel d'offres convient-il à une petite équipe ?",
-      "reponse": "Oui, si le parcours est réduit au nombre réel de personnes : l'une d'elles peut tenir plusieurs rôles. Retirez les étapes qui ne servent pas à votre type de marché. Pour une réponse très courte, une simple liste avec quatre dates et un responsable peut suffire."
+      "reponse": "Oui, si le parcours de réponse à l'appel d'offres est réduit au nombre réel de personnes : l'une d'elles peut tenir plusieurs rôles. Retirez les étapes qui ne servent pas à votre type de marché. Pour une réponse très courte, une simple liste avec quatre dates et un responsable peut suffire."
     },
     {
       "question": "Que se passe-t-il si une étape de la réponse n'est pas validée ?",
-      "reponse": "L'étape reste en attente, son responsable est relancé et les suivantes qui en dépendent ne sont pas lancées. Toute l'équipe voit ce qui bloque et pourquoi. La direction peut alors réaffecter la tâche, fournir la pièce manquante ou décider de ne pas déposer l'offre."
+      "reponse": "Une étape non validée de l'appel d'offres reste en attente, son responsable est relancé et les suivantes qui en dépendent ne sont pas lancées. Toute l'équipe voit ce qui bloque et pourquoi. La direction peut alors réaffecter la tâche, fournir la pièce manquante ou décider de ne pas déposer l'offre."
     },
     {
       "question": "Qu'apporte l'IA de plus qu'un tableau partagé pour suivre une offre ?",
-      "reponse": "L'IA déduit l'état de chaque étape des pièces reçues, qu'elle compare à la liste demandée. Un tableau partagé, lui, dépend de chacun pour rester à jour. Elle nomme aussi la pièce manquante et l'étape retenue : dans l'exemple, trois références bloquent le mémoire, puis la signature."
+      "reponse": "L'IA déduit l'état de chaque étape des pièces reçues, qu'elle compare à la liste demandée. Un tableau partagé, lui, dépend de chacun pour rester à jour. Elle nomme aussi la pièce manquante et l'étape retenue : par exemple, trois références manquantes bloquent le mémoire, puis la signature."
     },
     {
       "question": "Comment suivre un rectificatif publié après le début du travail ?",
@@ -70,7 +70,7 @@
     },
     {
       "question": "Comment éviter deux versions différentes du mémoire technique ?",
-      "reponse": "Désignez un seul dossier commun et un responsable pour chaque document. Les corrections se font sur ce fichier, et non sur des copies envoyées par courriel. Le suivi indique qui travaille sur quelle pièce. Avant la relecture finale, vérifiez ensemble que la version ouverte est bien la dernière."
+      "reponse": "Pour le mémoire technique, désignez un seul dossier commun et un responsable pour chaque document. Les corrections se font sur ce fichier, et non sur des copies envoyées par courriel. Le suivi indique qui travaille sur quelle pièce. Avant la relecture finale, vérifiez ensemble que la version ouverte est bien la dernière."
     }
   ],
   "chiffre_public": null,

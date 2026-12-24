@@ -32,7 +32,7 @@
       "titre": "Exemple fictif : documents d'assemblée de deux sociétés au 5 septembre",
       "colonnes": ["Société", "Document", "État", "Suite", "Qui"],
       "lignes": [
-        ["SCI des Tilleuls", "Procès-verbal 2023", "Classé", "Aucune", "Personne"],
+        ["SCI des Tilleuls", "Procès-verbal 2023", "Classé", "Aucune", "Sans objet"],
         [
           "SCI des Tilleuls",
           "Procès-verbal 2024",
@@ -83,8 +83,8 @@
       "reponse": "Ouvrez un dossier distinct pour chaque société, avec ses associés, ses dates et ses documents. La liste d'ensemble affiche le nom de la structure sur chaque ligne. Relisez ce nom dans les brouillons, surtout quand les mêmes personnes sont associées dans plusieurs sociétés."
     },
     {
-      "question": "Une association peut-elle utiliser le même suivi ?",
-      "reponse": "Oui, une association peut suivre ses réunions, ses comptes rendus et leurs signataires de la même façon. Les intitulés et les rôles sont adaptés à son fonctionnement. Demandez à votre conseil quels documents conserver et qui doit les relire, puis inscrivez ces choix dans le calendrier."
+      "question": "Une association peut-elle suivre ses comptes rendus avec l'IA ?",
+      "reponse": "Oui, une association peut suivre ses réunions, ses comptes rendus et leurs signataires avec l'IA. Les intitulés et les rôles sont adaptés à son fonctionnement. Demandez à votre conseil quels documents conserver et qui doit les relire, puis inscrivez ces choix dans le calendrier."
     },
     {
       "question": "Qui met à jour le dossier après la réunion ?",
