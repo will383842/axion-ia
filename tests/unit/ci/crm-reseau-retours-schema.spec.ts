@@ -144,7 +144,7 @@ describe("retours du réseau : deux tables liées à une personne", () => {
     expect(exporte).toContain("« reseauApporteurs »");
     expect(exporte).toContain("`presenteePar`, champ `dementi`");
     expect(efface).toContain("aucune coordonnée, seulement la référence de la présentation");
-    expect(efface).toContain("remplacées par le marqueur d'effacement");
+    expect(efface).toContain("remplace le nom et l'e-mail par un marqueur");
     for (const m of [exporte, efface]) {
       expect(m).not.toMatch(/table encore vide|aucun code ne la lit/);
     }
