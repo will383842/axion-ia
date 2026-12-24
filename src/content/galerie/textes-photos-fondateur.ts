@@ -5,6 +5,8 @@
  *
  * Lus À L'AFFICHAGE par `avecTextesFondateur` (page `/galerie/[slug]`) : rien n'est écrit en base.
  * Les textes de la base restent la source pour toute fiche absente de cette table.
+ * La première phrase de `description` ouvre la page, la suite se lit plus bas sous « Le contexte » : la deuxième phrase
+ * nomme donc son sujet, jamais « Il… » ou « Devant lui… » (test).
  * Les 7 fiches `williams-jullin-*` vivent en base : leurs vignettes viennent de la banque.
  */
 
@@ -32,7 +34,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, explique de vive voix dans un atelier.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, porte une veste beige sur un T-shirt blanc. Une main sur la hanche, l'autre ouverte, il explique à un interlocuteur de dos. Derrière lui, des baies vitrées et un plan de travail en bois. Cette image illustre la façon de travailler d'Axion-IA.com : parler du métier sur place, avant tout outil.",
+      "Williams Jullin, fondateur d'Axion-IA.com, porte une veste beige sur un T-shirt blanc. Une main sur la hanche et l'autre ouverte, il explique à un interlocuteur de dos. Derrière lui, des baies vitrées et un plan de travail en bois.",
   },
   [`${P}echange-atelier-ceramique`]: {
     title: "Williams Jullin dans un atelier de céramique",
@@ -45,7 +47,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, écoute une artisane présenter un échantillon émaillé.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, est assis sur un tabouret en bois, en pull clair et jean, une tasse en grès à la main. Face à lui, une personne en tablier montre un carreau de céramique émaillée. Au fond, des étagères de bols et de pots. La scène montre l'écoute du métier, point de départ d'un accompagnement Axion-IA.com.",
+      "Williams Jullin, fondateur d'Axion-IA.com, est assis sur un tabouret en bois, en pull clair et jean, une tasse en grès à la main. Une artisane en tablier lui montre un carreau de céramique émaillée. Au fond, des étagères de bols et de pots.",
   },
   [`${P}journee-ia-sante`]: {
     title: "Journée IA en santé : visuel de présentation",
@@ -71,7 +73,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, lit des plans dans un atelier de menuiserie.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, porte un pull bleu. Penché sur un établi, il suit du crayon un plan déroulé, à côté d'un mètre ruban orange et d'un outil. Derrière lui, des planches et une fenêtre sur le jardin. Le visuel illustre l'attention portée aux gestes et aux documents réels d'un métier.",
+      "Williams Jullin, fondateur d'Axion-IA.com, porte un pull bleu. Penché sur un établi, il suit du crayon un plan déroulé, à côté d'un mètre ruban orange et d'un outil. Derrière lui, des planches et une fenêtre sur le jardin.",
   },
   [`${P}presentation-ia-controle-qualite-industrie`]: {
     title: "Williams Jullin présente l'IA et le contrôle qualité",
@@ -84,20 +86,20 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, présente l'IA appliquée au contrôle qualité.",
     description:
-      "Dans un atelier industriel, Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre sur chemise bleu clair, désigne un écran intitulé « L'IA au service de notre PME industrielle ». Il y montre l'exemple du contrôle qualité : données de l'atelier, analyse et détection, actions automatiques, puis moins d'erreurs et des réponses plus rapides. Des équipes en tenue de travail l'écoutent.",
+      "Dans un atelier industriel, Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre sur chemise bleu clair, désigne un écran intitulé « L'IA au service de notre PME industrielle ». L'écran montre quatre étapes : données de l'atelier, analyse et détection, actions automatiques, résultats. Des équipes en tenue de travail l'écoutent.",
   },
   [`${P}reunion-dirigeant`]: {
     title: "Williams Jullin en rendez-vous avec un dirigeant",
     metaTitle: "Williams Jullin en rendez-vous dirigeant · Axion-IA.com",
     metaDescription:
-      "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre et chemise à motifs, explique en gestes autour d'une table, une tasse et une tablette devant lui.",
+      "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre, explique en gestes à une table, une tasse et un porte-documents devant lui.",
     ogDescription:
       "Williams Jullin, fondateur d'Axion-IA.com, en rendez-vous avec un dirigeant autour d'une table.",
-    alt: "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre et chemise bleu clair, les deux mains ouvertes, assis à une table avec une tasse et une tablette",
+    alt: "Williams Jullin, fondateur d'Axion-IA.com, en blazer sombre sur chemise bleu clair à petits motifs, mains ouvertes, à table avec une tasse et un porte-documents",
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, en rendez-vous avec un dirigeant.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, est assis à une table de réunion, en blazer sombre et chemise bleu clair. Les deux mains ouvertes, il explique sa démarche. Devant lui, une tasse blanche, une tablette et un ordinateur portable. Le visuel illustre le premier échange : comprendre la situation du dirigeant avant de proposer quoi que ce soit.",
+      "Williams Jullin, fondateur d'Axion-IA.com, est assis à une table de réunion, en blazer sombre et chemise bleu clair à petits motifs. Les deux mains ouvertes, il parle. Devant lui, une tasse blanche, un porte-documents fermé et un ordinateur portable.",
   },
   [`${P}visite-atelier-industriel-tablette`]: {
     title: "Williams Jullin en visite d'atelier, tablette en main",
@@ -110,7 +112,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Mise en situation : Williams Jullin, fondateur d'Axion-IA.com, en visite d'un atelier industriel.",
     description:
-      "Williams Jullin, fondateur d'Axion-IA.com, parcourt un atelier industriel en chemise bleu clair et jean. Il tient une tablette et tend le bras pour désigner un poste, tandis qu'un interlocuteur marche à ses côtés. Au sol, un marquage jaune ; au fond, des machines. Le visuel illustre la visite sur place, qui précède tout audit.",
+      "Williams Jullin, fondateur d'Axion-IA.com, parcourt un atelier industriel en chemise bleu clair et jean. Une tablette à la main, il tend le bras pour désigner un poste, tandis qu'un interlocuteur marche à ses côtés. Au sol, un marquage jaune ; au fond, des machines.",
   },
   "williams-jullin-portrait-sur-une-terrasse": {
     title: "Williams Jullin sur une terrasse, chemise vert-de-gris",
@@ -122,7 +124,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     alt: "Williams Jullin, fondateur d'Axion-IA.com, de face en chemise vert-de-gris, sur une terrasse avec un olivier en pot",
     caption: "Williams Jullin, fondateur d'Axion-IA.com, de face sur une terrasse.",
     description:
-      "Ce portrait montre Williams Jullin, fondateur d'Axion-IA.com, de face et cadré aux épaules. Il porte une chemise vert-de-gris. Derrière lui, un olivier dans un grand pot, des murs de pierre claire et quelques marches, sous une lumière d'été.",
+      "Ce portrait montre Williams Jullin, fondateur d'Axion-IA.com, de face, cadré jusqu'aux cuisses. Vêtu d'une chemise vert-de-gris, il se tient devant un olivier dans un grand pot. Autour, des murs de pierre claire et quelques marches, sous une lumière d'été.",
   },
   "williams-jullin-portrait-en-chemise-noire": {
     title: "Williams Jullin en chemise sombre devant des collines",
@@ -159,7 +161,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     alt: "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair et pantalon beige, le coude posé sur un muret de pierre, une main dans la poche",
     caption: "Williams Jullin, fondateur d'Axion-IA.com, accoudé à un muret de pierre.",
     description:
-      "Cadré à mi-jambes, Williams Jullin, fondateur d'Axion-IA.com, pose un coude sur un vieux muret et garde une main dans la poche. Chemise bleu clair, ceinture brune, pantalon beige. Autour de lui, des fleurs blanches, des volets verts et un pot en terre cuite.",
+      "Cadré à mi-jambes, Williams Jullin, fondateur d'Axion-IA.com, pose un coude sur un vieux muret et garde une main dans la poche. Côté tenue : une chemise bleu clair, une ceinture brune et un pantalon beige. Autour de lui, des fleurs blanches, des volets verts et un pot en terre cuite.",
   },
   "williams-jullin-portrait-au-bord-de-la-mer": {
     title: "Portrait de Williams Jullin en bord de mer",
@@ -184,7 +186,7 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
     caption:
       "Williams Jullin, fondateur d'Axion-IA.com, en entretien dans un établissement de santé.",
     description:
-      "Assis à une table, Williams Jullin, fondateur d'Axion-IA.com, accompagne son propos d'un geste de la main. Devant lui, un classeur ouvert sur des plannings en couleurs et un ordinateur portable. Au fond du couloir, des soignantes en blouse.",
+      "Assis à une table, Williams Jullin, fondateur d'Axion-IA.com, accompagne son propos d'un geste de la main. Sur la table, un classeur ouvert sur des plannings en couleurs et un ordinateur portable. Au fond du couloir, des soignantes en blouse.",
   },
   "williams-jullin-reunion-de-travail-en-salle-de-reunion": {
     title: "Williams Jullin en réunion de travail autour d'une table",
@@ -199,6 +201,39 @@ export const TEXTES_PHOTOS_FONDATEUR: Readonly<Record<string, TextesPhotoFondate
       "Williams Jullin, fondateur d'Axion-IA.com, prend la photo à bout de bras dans une salle de réunion vitrée. Sur la table en bois : un ordinateur portable, un carnet, un téléphone et un gobelet. Un autre participant est assis derrière lui, sous un écran qui affiche un schéma.",
   },
 };
+
+/** Lieu de chaque mise en situation, dit dans la FAQ de sa fiche. Les vraies photos n'y sont pas. */
+const LIEUX_MISE_EN_SITUATION: Readonly<Record<string, string>> = {
+  [`${P}echange-atelier-ceramique`]: "dans un atelier de céramique",
+  [`${P}visite-atelier-industriel-tablette`]: "dans un atelier industriel",
+  [`${P}discussion-atelier-bureau`]: "dans un atelier aux baies vitrées",
+  [`${P}presentation-ia-controle-qualite-industrie`]: "dans une salle de présentation d'atelier",
+  [`${P}reunion-dirigeant`]: "dans une salle de réunion",
+  [`${P}plans-atelier-menuiserie`]: "dans un atelier de menuiserie",
+  [`${P}journee-ia-sante`]: "dans une salle de réunion, avec des professionnels en blouse",
+};
+
+/**
+ * Questions neutres d'une fiche où paraît le fondateur : elles remplacent celles de la base, qui parlent d'une
+ * prestation et non de l'image. La question sur la réutilisation est ajoutée par `buildImageFaqItems`.
+ */
+export function faqFicheFondateur(slug: string): Array<{ question: string; reponse: string }> {
+  const lieu = LIEUX_MISE_EN_SITUATION[slug];
+  return [
+    {
+      question: "Qui est sur cette image ?",
+      reponse: "Williams Jullin, fondateur d'Axion-IA.com.",
+    },
+    ...(slug.startsWith(P)
+      ? [
+          {
+            question: "Est-ce une scène réelle ?",
+            reponse: `Non. C'est une mise en situation.${lieu ? ` Elle se passe ${lieu}.` : ""}`,
+          },
+        ]
+      : []),
+  ];
+}
 
 export interface TextesAffichables {
   slug: string;
@@ -227,4 +262,11 @@ export function avecTextesFondateur<T extends TextesAffichables>(fiche: T): T {
     caption: t.caption,
     description: t.description,
   };
+}
+
+/** La même règle pour une liste d'images : une vignette porte le titre de sa fiche, jamais l'accroche de la base. */
+export function visuelsAvecTextesFondateur<V extends { translations: TextesAffichables[] }>(
+  visuels: ReadonlyArray<V>,
+): V[] {
+  return visuels.map((v) => ({ ...v, translations: v.translations.map(avecTextesFondateur) }));
 }

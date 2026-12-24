@@ -652,6 +652,21 @@ describe("content-publish-worker — publication automatique du blog (R7)", () =
     expect(codes()).toContain("porte_a_corriger:B06");
   });
 
+  it("contrôle de doublon rejoué sans doublon (B06 resté « non évalué ») : le worker ne retient pas", async () => {
+    reviewFindMock.mockResolvedValue(blog());
+    const motif = { id: "B06", statut: "non_evalue", raison: "comparaison indisponible" };
+    await lancer({
+      action: "publier",
+      verdict: { ...publiable, verdict: "a_corriger", motifs: [motif], criteres: [motif] },
+    });
+    for (const refus of ["plan365_auto_porte_non_evalue", "porte_doublon_non_controle"]) {
+      expect(codes()).not.toContain(refus);
+    }
+    cgUpdateMock.mockClear();
+    await lancer({ action: "retenir", code: "porte_doublon_sujet", raison: "r" });
+    expect(codes()).toContain("porte_doublon_sujet");
+  });
+
   it("article du plan 365 de type blog, plan éteint : retenu (l'arrêt du plan vaut toujours)", async () => {
     planAllumeMock.mockResolvedValue(false);
     reviewFindMock.mockResolvedValue(blog({ plan: true }));
