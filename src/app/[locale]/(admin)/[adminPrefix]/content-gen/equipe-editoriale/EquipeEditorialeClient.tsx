@@ -15,12 +15,15 @@ import {
   validerRefusReecriture,
 } from "@/server/actions/content-gen/refus-reecriture";
 import type { RefusALister } from "@/server/content-gen/quality/refus-reecriture-io";
+import { montantUsd } from "@/lib/montant-usd";
 
 type RefusSerialise = Omit<RefusALister, "creeAt"> & { creeAt: string };
 type ArticleSerialise = Omit<ArticleARelire, "creeLe"> & { creeLe: string };
 
 interface Props {
   adminPrefix: string;
+  /** Marche / arrêt : administrateurs seulement (l'action serveur refuse aussi l'éditeur). */
+  peutRegler: boolean;
   etat: { active: boolean; variable: boolean; console: boolean; raison?: string };
   quotas: { articlesMaxJour: number; majMaxJour: number };
   aRelire: ReadonlyArray<ArticleSerialise>;
@@ -43,6 +46,7 @@ function libelleDelai(h: number | null): string {
 
 export function EquipeEditorialeClient({
   adminPrefix,
+  peutRegler,
   etat,
   quotas,
   aRelire,
@@ -98,19 +102,25 @@ export function EquipeEditorialeClient({
           Variable serveur : {etat.variable ? "allumée" : "éteinte"} · Réglage console :{" "}
           {etat.console ? "marche" : "arrêt"}
         </p>
-        <button
-          type="button"
-          disabled={enCours}
-          className="rounded border px-3 py-1"
-          onClick={() =>
-            agir(
-              () => definirMarcheEquipe(!etat.console),
-              etat.console ? "Réglage mis sur arrêt." : "Réglage mis sur marche.",
-            )
-          }
-        >
-          {etat.console ? "Arrêter l'équipe" : "Mettre l'équipe en marche"}
-        </button>
+        {peutRegler ? (
+          <button
+            type="button"
+            disabled={enCours}
+            className="rounded border px-3 py-1"
+            onClick={() =>
+              agir(
+                () => definirMarcheEquipe(!etat.console),
+                etat.console ? "Réglage mis sur arrêt." : "Réglage mis sur marche.",
+              )
+            }
+          >
+            {etat.console ? "Arrêter l'équipe" : "Mettre l'équipe en marche"}
+          </button>
+        ) : (
+          <p className="text-sm">
+            Les commandes de marche et d’arrêt sont réservées aux administrateurs.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="quotas" className="space-y-2 rounded border p-4">
@@ -203,8 +213,8 @@ export function EquipeEditorialeClient({
           <article key={a.reviewId} className="space-y-2 rounded border p-4">
             <h3 className="font-medium">{a.titre ?? "(sans titre)"}</h3>
             <p className="text-sm">
-              Coût : {a.coutUsd === null ? "—" : `${a.coutUsd.toFixed(2)} $`} · Renvois depuis la
-              console : {a.renvoisConsole}/1
+              Coût : {a.coutUsd === null ? "—" : montantUsd(a.coutUsd)} · Renvois depuis la console
+              : {a.renvoisConsole}/1
             </p>
             {a.causes.length > 0 && (
               <ul className="list-disc pl-5 text-sm">
@@ -218,7 +228,7 @@ export function EquipeEditorialeClient({
               <ol className="mt-1 space-y-1 text-xs">
                 {a.journal.map((e, i) => (
                   <li key={i}>
-                    passe {e.passe} · {e.role} : {e.decision} ({e.coutUsd.toFixed(2)} $)
+                    passe {e.passe} · {e.role} : {e.decision} ({montantUsd(e.coutUsd)})
                     {e.detail ? ` — ${e.detail}` : ""}
                   </li>
                 ))}

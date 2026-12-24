@@ -34,6 +34,7 @@ import {
 import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
 import { perimetreCampagneAvecVillesLabelFr } from "@/server/content-gen/shared/campaign-labels";
 import { SERVICE_SECTOR_LABELS } from "@/server/content-gen/shared/editorial-mix-rules";
+import { montantUsd } from "@/lib/montant-usd";
 
 type ServiceSector = keyof typeof SERVICE_SECTOR_LABELS;
 
@@ -471,7 +472,7 @@ export function CoverageDetailV2({ campaign, adminPrefix }: Props): React.ReactE
         <h2 className="admin-h2">Coût &amp; durée</h2>
         <ul className="admin-inline-list">
           <li>
-            Estimé : {campaign.estimatedCostUsd ? `$${Number(campaign.estimatedCostUsd).toFixed(2)}` : "—"}
+            Estimé : {campaign.estimatedCostUsd ? montantUsd(Number(campaign.estimatedCostUsd)) : "—"}
           </li>
           <li>
             Durée est. :{" "}

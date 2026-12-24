@@ -23,6 +23,7 @@ import {
   AdminBadge,
 } from "@/components/admin/ui";
 import { CheckCircle2, AlertTriangle, Gauge, Hourglass } from "lucide-react";
+import { montantUsd } from "@/lib/montant-usd";
 
 export const dynamic = "force-dynamic";
 
@@ -294,15 +295,15 @@ export default async function EmbeddingsMonitorPage({ params }: PageProps) {
               Coût dernier run
             </dt>
             <dd className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
-              {stats.lastCost !== null ? `$${stats.lastCost.toFixed(4)}` : "—"}
+              {stats.lastCost !== null ? montantUsd(stats.lastCost, 4) : "—"}
             </dd>
             <dt className="text-[length:var(--text-admin-xs)] font-semibold tracking-wide text-[color:var(--color-admin-fg-muted)] uppercase">
               Coût estimé total
             </dt>
             <dd className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
               {stats.countWithout > 0
-                ? `~$${(stats.countWithout * 695 * 0.00000013).toFixed(2)}`
-                : "$0.00"}
+                ? `≈ ${montantUsd(stats.countWithout * 695 * 0.00000013)}`
+                : montantUsd(0)}
             </dd>
             <dt className="text-[length:var(--text-admin-xs)] font-semibold tracking-wide text-[color:var(--color-admin-fg-muted)] uppercase">
               Modèle

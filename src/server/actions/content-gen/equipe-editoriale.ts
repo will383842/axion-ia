@@ -1,10 +1,11 @@
 /**
  * Console « Équipe éditoriale » (PR 17) — pilotage sans passer par Claude.
  *
- * Toutes les actions exigent un administrateur (`requireAdmin`) ; les écritures sont en plus
- * limitées en débit. Aucune nouvelle voie de publication : « Publier » appelle `approveReview`
- * (chemin existant : file de publication, tier-1), « Renvoyer » appelle `requestEdits` (boucle
- * qualité existante), au plus 1 fois par article depuis la console.
+ * Toutes les actions exigent `requireAdmin` (éditeur compris) ; la marche / l'arrêt est réservée aux
+ * administrateurs (`refusEditeur`). Les écritures sont en plus limitées en débit. Aucune nouvelle
+ * voie de publication : « Publier » appelle `approveReview` (chemin existant : file de publication,
+ * tier-1), « Renvoyer » appelle `requestEdits` (boucle qualité existante), au plus 1 fois par article
+ * depuis la console.
  */
 
 "use server";
@@ -37,6 +38,7 @@ import {
   type EntreeJournalRole,
 } from "@/server/content-gen/equipe/journal";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
+import { refusEditeur, type ResultatAction } from "./_roles";
 import { approveReview, requestEdits } from "./review";
 import { MESSAGE_FICHE_DEJA_TRAITEE } from "./review-errors";
 import { lireDelaisIndexation } from "@/server/content-gen/indexing/delais-indexation";
@@ -119,8 +121,11 @@ export async function getPilotageEquipe(): Promise<PilotageEquipe> {
   return { etat: etatEquipe(marche), quotas, aRelire, delaisIndexation };
 }
 
-export async function definirMarcheEquipe(marche: boolean): Promise<void> {
+/** Marche / arrêt : administrateurs seulement, comme l'arrêt d'urgence (refus renvoyé à l'éditeur). */
+export async function definirMarcheEquipe(marche: boolean): Promise<ResultatAction> {
   const session = await requireAdminWriteRateLimited("equipe-editoriale:marche");
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   z.boolean().parse(marche);
   await persistContentGenConfig(
     CLE_EQUIPE_MARCHE,
@@ -136,6 +141,7 @@ export async function definirMarcheEquipe(marche: boolean): Promise<void> {
     changes: { marche },
   });
   revalidatePath(pageEquipe());
+  return { ok: true };
 }
 
 export async function definirQuotasEquipe(entree: {

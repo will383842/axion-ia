@@ -925,7 +925,7 @@ export function PilotageV2({
             </Section>
           ) : null}
           {controleImages ? (
-            <Section id="sec-images" titre="Contrôle des images">
+            <Section id="sec-controle-images" titre="Contrôle des images">
               <ControleImages {...controleImages} />
             </Section>
           ) : null}

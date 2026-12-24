@@ -44,6 +44,14 @@ function Indispo({ quoi }: { readonly quoi: string }) {
 }
 
 function Arrivees({ a }: { readonly a: ProspectsEcran["arrivees"] }) {
+  if (a.statut === "pas_de_releve") {
+    return (
+      <AdminEmptyState
+        title="Pas encore de relevé"
+        description="Les pages d'arrivée n'ont encore jamais été relevées sur ce serveur. Ce n'est ni un zéro, ni une panne."
+      />
+    );
+  }
   if (a.statut !== "ok") return <Indispo quoi="Les pages d'arrivée des 28 derniers jours" />;
   const colonnes: AdminTableColumn<LignePage>[] = [
     { key: "page", header: "Page d'arrivée", cell: (l) => <code>{l.page}</code> },

@@ -68,6 +68,20 @@ describe("onglet Prospects", () => {
     expect(h).not.toMatch(/indépendant/i);
   });
 
+  it("jamais de relevé : le dit, sans parler de panne ni de zéro", () => {
+    const h = renderToStaticMarkup(
+      <Prospects donnees={{ ...vide, arrivees: { statut: "pas_de_releve" } }} />,
+    );
+    expect(h).toContain("Pas encore de relevé");
+    expect(h).not.toContain("pas pu être lue");
+  });
+
+  it("vraie panne : reste dite, jamais « pas encore de relevé »", () => {
+    const h = renderToStaticMarkup(<Prospects donnees={vide} />);
+    expect(h).toContain("pas pu être lue");
+    expect(h).not.toContain("Pas encore de relevé");
+  });
+
   it("lecture impossible (null) : indisponible", () => {
     expect(renderToStaticMarkup(<Prospects donnees={null} />)).toContain("indisponible");
   });
