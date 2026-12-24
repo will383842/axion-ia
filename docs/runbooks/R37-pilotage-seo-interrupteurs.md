@@ -100,6 +100,8 @@ le site ni envoyer à l'extérieur. « Écriture externe » = elle envoie quelqu
 | `SEO_ECRAN_IMAGES_ENABLED`              | site       | Bloc « contrôle des images » de la console                                                                                                                                                                                                                                                                                                       | Mesure (lecture)                                                        | Code : `seo/lot-fiches-allegement`                                                                                                                                                          | À l'ouverture de l'écran                                       |
 | `SEO_FICHE_EQUIPE4_ENABLED`             | site       | Lignes supplémentaires de la lecture mensuelle                                                                                                                                                                                                                                                                                                   | Mesure (lecture)                                                        | Code : `seo/p-gsc-11`                                                                                                                                                                       | À l'ouverture de l'écran                                       |
 | `SEO_VALIDER_CORRECTION_ENABLED`        | site       | Validation d'une correction à l'écran « Équipe SEO »                                                                                                                                                                                                                                                                                             | Lecture et validation humaine                                           | Code : `seo/p-gsc-11`                                                                                                                                                                       | À l'ouverture de l'écran                                       |
+| `SEO_REDIRECTIONS_ENABLED`              | **site**   | « Valider » une proposition de redirection crée une 301 entre deux articles du blog, lue par le proxy (K10) ; annulable à l'écran, 20 par jour au plus                                                                                                                                                                                           | **Change le site public**                                               | Voir « Redirections 301 validées à l'écran » plus bas                                                                                                                                       | À la validation (5 min)                                        |
+| `SEO_EXPLOREES_ENABLED`                 | **site**   | Essai sur les articles que Google a lus sans les garder (O8) : relevé au clic, tirage au sort de témoins, enrichir ou fusionner, résultat à J+28 (onglet Équipe)                                                                                                                                                                                 | Mesure ; aucun effet sur le site sans clic confirmé                     | Voir « Essai sur les articles explorés » plus bas                                                                                                                                           | Au clic                                                        |
 | `SEO_PLANS_DECOUPAGE_ENABLED`           | site       | Découpage des plans d'images                                                                                                                                                                                                                                                                                                                     | **Change le site public** (plans du site)                               | Code : `seo/lot-plans-villes`                                                                                                                                                               | À chaque génération du plan                                    |
 | `OG_ARTICLE_CARTE_ENABLED`              | site       | Chaque article partage sa propre carte                                                                                                                                                                                                                                                                                                           | **Change le site public** (aperçus de partage)                          | Code : `seo/lot-sujets-tri`                                                                                                                                                                 | À chaque page d'article                                        |
 | `IDENTITE_SANS_DATE_CREATION_ENABLED`   | les-deux   | Présentation de l'entreprise sans date de création (llms, JSON-LD)                                                                                                                                                                                                                                                                               | **Change le site public**                                               | Code : `seo/lot-sujets-tri`                                                                                                                                                                 | À chaque page                                                  |
@@ -303,6 +305,75 @@ cible et une valeur `true`/`false` seulement.
 
 Autres drapeaux de l'onglet « Équipe SEO », éteints par défaut (application) : `SEO_VALIDER_CORRECTION_ENABLED`, `SEO_FICHE_EQUIPE4_ENABLED`.
 
+## Redirections 301 validées à l'écran (`SEO_REDIRECTIONS_ENABLED`, site)
+
+Avant d'allumer : migration `seo_redirections` passée ; `SEO_PROPOSITIONS_MOTIFS_ENABLED` et
+`SEO_COHERENCE_PLAN_ENABLED` allumés sur le worker (sans eux, aucune proposition) ;
+`SEO_VERIFICATEUR_ENABLED` sur le worker pour la mesure à J+7, J+14 et J+28 (sinon J+21 et J+28).
+
+```bash
+gh workflow run coolify-drapeau.yml -f cle=SEO_REDIRECTIONS_ENABLED -f valeur=true -f cible=site -f redeploy=true
+```
+
+Rien n'est créé sans « Valider » d'un administrateur. À la validation, l'ancienne adresse doit répondre
+404 et la page d'arrivée 200, indexable. Le proxy relit la liste toutes les 5 minutes : une annulation
+prend effet en dix minutes environ (cache du navigateur compris). Une création aussi, sauf si l'ancienne
+adresse est visitée entre-temps : son 404 peut rester une heure chez Cloudflare. Liste
+illisible (base ou réseau en panne) : le proxy garde l'ancienne, 15 minutes au plus, puis ne redirige plus rien. Une adresse annulée n'est plus redirigée depuis l'écran.
+
+À savoir : la page d'article redirige déjà (308) tout ancien slug présent dans l'historique, et l'outil ne
+propose que ces slugs-là. « Valider » répond donc presque toujours « l'ancienne adresse ne répond plus
+introuvable » : c'est le comportement attendu, pas une panne.
+
+Vérifier : `curl -sI https://axion-ia.com/<ancienne adresse>` rend `301` et la bonne `location` ;
+`https://axion-ia.com/api/interne/redirections` liste les redirections appliquées.
+
+**Fusion d'article (O8).** Le même interrupteur sert aux fusions : l'article source, encore en ligne, est
+archivé (jamais supprimé, texte gardé) et son adresse redirigée vers un autre article du blog, dans la même
+transaction. Même plafond (20 par jour, redirections comprises). Le bouton « Fusionner » est dans l'essai O8 (section suivante).
+
+- Retour arrière : « Annuler la redirection » remet l'article en ligne avec son statut, son palier
+  d'indexation et ses dates d'origine. Un article remis en ligne ou modifié depuis la fusion n'est pas
+  touché ; s'il est resté archivé, l'écran le dit et il se republie depuis « Publications ». L'adresse ne
+  peut ensuite plus être redirigée depuis l'écran.
+- La fusion ferme la mesure en cours de l'article source (« Non concluant ») et fait expirer sa proposition en
+  attente : la baisse de ses clics viendrait de la fusion. Annuler la fusion ne les rouvre pas.
+- Une modification de la page d'ARRIVÉE dont la mesure chevauche la redirection ne compte jamais comme
+  preuve pour le mode automatique ; une dégradation, elle, reste signalée.
+- **Avant d'éteindre `SEO_REDIRECTIONS_ENABLED`, annuler les fusions** : éteint, les anciennes adresses
+  affichent « Ressource retirée ».
+
+## Essai sur les articles explorés (`SEO_EXPLOREES_ENABLED`, site)
+
+Avant d'allumer : l'inspection quotidienne doit écrire des lignes dans `gsc_inspections` (sinon aucun
+article n'est trouvé et la mesure sera impossible). Ordre : `SEO_EXPLOREES_ENABLED` d'abord, pour lire le
+tableau ; `SEO_REDIRECTIONS_ENABLED` ensuite, avant la première fusion (sinon le bouton « Fusionner » est absent).
+
+```bash
+gh workflow run coolify-drapeau.yml -f cle=SEO_EXPLOREES_ENABLED -f valeur=true -f cible=site -f redeploy=true
+```
+
+Onglet « Équipe », section « À valider », bloc « Articles que Google a lus sans les garder » (administrateurs) :
+
+1. « Calculer » : tableau par thème, lecture seule. « Démarrer l'essai » fige la liste (40 articles au plus)
+   et tire au sort une moitié témoin. Rien ne change sur le site.
+2. Pendant 14 jours : enrichir le texte puis « C'est enrichi », « Fusionner », ou « Écarter ». Ne pas toucher
+   aux témoins : un témoin dont le texte change sort du compte.
+3. Résultat provisoire à J+28 du dernier geste, définitif à J+35. Aucun verdict n'agit seul.
+   La première ouverture de l'écran après J+35 fige le résultat (date affichée) : l'ouvrir AVANT de
+   modifier les témoins, un témoin changé avant ce jour-là sort du compte.
+
+« Faire réécrire par l'IA » est payant (file `maj-articles`, ses quotas et plafonds) et n'apparaît que si
+`MAJ_ARTICLES_ACTIVE` est allumé.
+
+Allumé, les propositions « Enrichir ou fusionner » des articles du blog quittent « Corrections
+d'indexation proposées » : elles sont dans ce bloc.
+
+- Retour arrière d'un geste : « Annuler la redirection » pour une fusion ; l'écran d'édition pour un texte.
+- « Arrêter l'essai » ferme les gestes ; ceux qui sont faits restent mesurés jusqu'à l'essai suivant.
+- État : `content_gen_config`, clé `seo:o8-essai` (5 derniers essais). Illisible : l'écran le dit et
+  n'écrit rien par-dessus.
+
 ## Retour arrière, interrupteur par interrupteur
 
 Sauf mention, « `false` » = la commande de la section « Commandes » avec `-f valeur=false`, même cible que
@@ -385,6 +456,8 @@ Coolify, puis se redéploie (un « Restart » ne recharge pas les variables). Ap
 | `BING_RELEVE_ELARGI_ENABLED`            | `false` sur le worker. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                            |
 | `ACTUALITES_PART_PROPRE_ENABLED`        | `false` sur le worker. L'effet cesse après le redéploiement ; ce qui est déjà écrit reste.                                                                                                            |
 | `SEO_VALIDER_CORRECTION_ENABLED`        | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |
+| `SEO_REDIRECTIONS_ENABLED`              | `false` sur le site : plus aucune 301 appliquée après le redéploiement ; les lignes restent. Pour UNE adresse : « Annuler la redirection » à l'écran.                                                 |
+| `SEO_EXPLOREES_ENABLED`                 | `false` sur le site. Le bloc disparaît ; l'essai reste en base et rien ne change sur le site. Les fusions faites restent (annulables tant que `SEO_REDIRECTIONS_ENABLED` est allumé).                 |
 | `SEO_FICHE_EQUIPE4_ENABLED`             | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |
 | `SEO_PLANS_DECOUPAGE_ENABLED`           | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |
 | `OG_ARTICLE_CARTE_ENABLED`              | `false` sur le site. L'effet cesse après le redéploiement ; aucune donnée n'est effacée.                                                                                                              |
