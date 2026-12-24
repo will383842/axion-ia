@@ -71,6 +71,7 @@ import { configReseauIndicateurs } from "../config";
 import {
   BUDGET_INDICATEURS_MS,
   DELAI_INDICATEURS_MS,
+  PART_RESERVEE_AUX_ECHECS,
   PLAFOND_INDICATEURS,
   balayerIndicateursReseau,
   semaineIsoParis,
@@ -127,6 +128,11 @@ const corps = (i: number) =>
 const entetes = (i: number) => fetchMock.mock.calls[i]![1].headers as Record<string, string>;
 const suivi = (n: number) => h.etat.suivis.find((s) => s["apporteurId"] === id(n))!;
 const note = (n = 1) => suivi(n)["empreinteIndicateurs"] as string | null;
+const refDe = (n: number) => `site:apporteur:${id(n)}`;
+const references = (depuis = 0) =>
+  fetchMock.mock.calls.slice(depuis).map((_c, i) => corps(depuis + i)["reference_externe"]);
+const ACQUITTEE = /^2026-W52:[0-9a-f]{40}$/;
+const ESSAI = /^essai:[0-9a-f]{40}$/;
 const natures = () => h.alerte.mock.calls.map(([a]) => (a as { nature?: string }).nature);
 
 function passage(decalage = 0) {
@@ -218,7 +224,52 @@ describe("l'envoi", () => {
         CHEMIN_RESEAU_INDICATEURS,
       ),
     );
-    expect(note()).toMatch(/^[0-9a-f]{64}$/);
+    expect(note()).toMatch(ACQUITTEE);
+  });
+
+  it("`emis_le` date le passage ; la signature, l'envoi réel", async () => {
+    vi.setSystemTime(T0.getTime() + 5000);
+    await balayerIndicateursReseau(T0);
+    expect(corps(0)["emis_le"]).toBe(T0.toISOString());
+    expect(entetes(0)["X-Partners-Timestamp"]).toBe(String(T0.getTime() / 1000 + 5));
+  });
+
+  it("réservation posée AVANT l'envoi", async () => {
+    let pendant: string | null = null;
+    fetchMock.mockImplementationOnce(async () => {
+      pendant = note();
+      return ok("cree");
+    });
+    await passage();
+    expect(pendant).toMatch(ESSAI);
+    expect(note()).toBe(`2026-W52:${String(pendant).slice("essai:".length)}`);
+  });
+
+  it("réservation manquée (count = 0) : aucun envoi, on passe au suivant", async () => {
+    apporteur(2);
+    h.prisma.crmReseauSynchro.updateMany.mockResolvedValueOnce({ count: 0 });
+    expect(await passage()).toMatchObject({ envoyes: 1, acquittes: 1 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("A acquitté, B en délai, retour à A : A est renvoyé", async () => {
+    await passage();
+    h.etat.ventes.set(id(1), { ...VENTES(), cooptations: 3 });
+    fetchMock.mockRejectedValueOnce(Object.assign(new Error("x"), { name: "TimeoutError" }));
+    expect((await passage(15 * MINUTE)).arret).toBe("delai");
+    h.etat.ventes.set(id(1), VENTES());
+    await passage(30 * MINUTE);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(corps(2)["cooptations"]).toBe(2);
+    expect(note()).toMatch(ACQUITTEE);
+  });
+
+  it("anomalie et sain dans le même passage : seul le sain part", async () => {
+    apporteur(2);
+    h.etat.ventes.set(id(1), { anomalie: "lecture_incomplete" });
+    expect(await passage()).toMatchObject({ anomalies: 1, envoyes: 1, acquittes: 1 });
+    expect(references()).toEqual([refDe(2)]);
+    expect(note(1)).toBeNull();
   });
 
   it("les colonnes de la photo restent intactes", async () => {
@@ -352,17 +403,17 @@ describe("qui est envoyé", () => {
 });
 
 describe("réponses du CRM", () => {
-  it("ignore : empreinte non écrite, alerte, un seul essai dans le passage", async () => {
+  it("ignore : la marque d'essai reste, alerte, un seul essai dans le passage", async () => {
     fetchMock.mockImplementation(async () => ok("ignore"));
     expect(await passage()).toMatchObject({ ignores: 1, envoyes: 1, acquittes: 0 });
-    expect(note()).toBeNull();
+    expect(note()).toMatch(ESSAI);
     expect(natures()).toEqual(["indicateurs_ignore"]);
   });
 
-  it("200 inconnu : alerte, rien d'écrit", async () => {
+  it("200 inconnu : alerte, la marque d'essai reste", async () => {
     fetchMock.mockImplementation(async () => ok("autre chose"));
     expect((await passage()).inconnus).toBe(1);
-    expect(note()).toBeNull();
+    expect(note()).toMatch(ESSAI);
     expect(natures()).toEqual(["indicateurs_inconnu"]);
   });
 
@@ -379,7 +430,7 @@ describe("réponses du CRM", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await passage(JOUR);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(note()).toMatch(/^[0-9a-f]{64}$/);
+    expect(note()).toMatch(ACQUITTEE);
   });
 
   it("422 : un contenu qui change repart le même jour", async () => {
@@ -397,23 +448,25 @@ describe("réponses du CRM", () => {
   });
 
   it.each([401, 403, 404, 413, 429, 500, 503])(
-    "%s : arrêt du passage, rien d'écrit",
+    "%s : arrêt du passage, seule la réservation est écrite",
     async (status) => {
       apporteur(2);
       fetchMock.mockImplementation(async () => json(status, { erreur: "x" }));
       expect(await passage()).toMatchObject({ envoyes: 1, arret: String(status) });
-      expect(h.prisma.crmReseauSynchro.updateMany).not.toHaveBeenCalled();
-      expect([note(1), note(2)]).toEqual([null, null]);
+      expect(h.prisma.crmReseauSynchro.updateMany).toHaveBeenCalledTimes(1);
+      const notes = [note(1), note(2)];
+      expect(notes.filter((n) => n === null)).toHaveLength(1);
+      expect(notes.find((n) => n !== null)).toMatch(ESSAI);
       expect(natures()).toEqual(["indicateurs_canal"]);
     },
   );
 
-  it("réseau coupé, puis 200 non conforme : arrêt, rien d'écrit", async () => {
+  it("réseau coupé, puis 200 non conforme : arrêt, la marque d'essai reste", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
     expect((await passage()).arret).toBe("reseau");
     fetchMock.mockImplementationOnce(async () => new Response("<html>", { status: 200 }));
     expect((await passage(MINUTE)).arret).toBe("200_non_conforme");
-    expect(note()).toBeNull();
+    expect(note()).toMatch(ESSAI);
   });
 
   it("5xx puis essai suivant : autre `emis_le` ET autre clé", async () => {
@@ -451,6 +504,53 @@ describe("plafond, budget, base, journaux", () => {
     for (let i = 0; i < 8; i += 1) await passage(i * 15 * MINUTE);
     const vus = new Set(fetchMock.mock.calls.map((_c, i) => corps(i)["reference_externe"]));
     expect(vus.size).toBe(PLAFOND_INDICATEURS * 2);
+  });
+
+  it("20 lignes toujours ignorées : la ligne modifiée part en premier", async () => {
+    await passage();
+    remplir(PLAFOND_INDICATEURS + 1);
+    fetchMock.mockImplementation(async () => ok("ignore"));
+    await passage(15 * MINUTE);
+    h.etat.ventes.set(id(1), { ...VENTES(), cooptations: 3 });
+    const avant = fetchMock.mock.calls.length;
+    await passage(30 * MINUTE);
+    expect(references(avant)[0]).toBe(refDe(1));
+  });
+
+  it("une ligne toujours en 500 ne bloque pas les modifiées au passage suivant", async () => {
+    fetchMock.mockImplementation(async (_url, init) =>
+      String(init.body).includes(id(1)) ? json(500, { erreur: "x" }) : ok("cree"),
+    );
+    await passage();
+    remplir(9);
+    expect(await passage(15 * MINUTE)).toMatchObject({ acquittes: 8, arret: "500" });
+    expect(references().at(-1)).toBe(refDe(1));
+  });
+
+  it("les lignes en échec gardent leur part du plafond", async () => {
+    remplir(PLAFOND_INDICATEURS * 2);
+    const echecs = new Set<unknown>();
+    for (let n = 1; n <= PART_RESERVEE_AUX_ECHECS + 2; n += 1) {
+      suivi(n)["empreinteIndicateurs"] = `essai:${"0".repeat(40)}`;
+      echecs.add(refDe(n));
+    }
+    await passage();
+    const enEchec = references().map((r) => echecs.has(r));
+    const tete = PLAFOND_INDICATEURS - PART_RESERVEE_AUX_ECHECS;
+    expect(enEchec).toEqual([
+      ...Array<boolean>(tete).fill(false),
+      ...Array<boolean>(PART_RESERVEE_AUX_ECHECS).fill(true),
+    ]);
+  });
+
+  it("une modification passe avant les renvois hebdomadaires", async () => {
+    remplir(PLAFOND_INDICATEURS + 5);
+    await passage();
+    await passage(15 * MINUTE);
+    h.etat.ventes.set(id(7), { ...VENTES(), cooptations: 3 });
+    const avant = fetchMock.mock.calls.length;
+    await passage(7 * JOUR);
+    expect(references(avant)[0]).toBe(refDe(7));
   });
 
   it("budget de temps : aucun envoi ne commence s'il peut le dépasser", async () => {

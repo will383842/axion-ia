@@ -6,10 +6,12 @@
  * bancaire ni de commission. Chaque message REMPLACE tout l'état précédent côté CRM : `ventes: []`
  * veut dire « aucune vente ». Une anomalie du calcul n'envoie RIEN, jamais un zéro.
  *
- * Suivi : la seule colonne `empreinteIndicateurs` de `crm_reseau_synchro`. Elle porte l'empreinte
- * du contenu et de la semaine ISO de Paris (donc un renvoi par semaine), ou `refus:<jour>:<début>`
- * après un 422 ou un 409 (pas de nouvel essai ce jour-là pour ce contenu). Aucune ligne n'est créée
- * ni supprimée ; les colonnes de la photo ne sont jamais écrites.
+ * Suivi : la seule colonne `empreinteIndicateurs` de `crm_reseau_synchro`, qui porte une marque :
+ *  · `essai:<contenu>` posée JUSTE AVANT l'envoi (réservation) ; elle reste si la réponse est
+ *    `ignore`, inconnue, ou si le canal échoue : le CRM a peut-être reçu ce contenu, la ligne repart ;
+ *  · `<semaine ISO de Paris>:<contenu>` après un acquittement (donc un renvoi par semaine) ;
+ *  · `refus:<jour>:<contenu>` après un 422 ou un 409 (pas de nouvel essai ce jour-là pour ce contenu).
+ * Aucune ligne n'est créée ni supprimée ; les colonnes de la photo ne sont jamais écrites.
  *
  * Ne part que pour un apporteur contresigné, non écarté, dont la photo est acquittée par le CRM.
  * Passe APRÈS la photo et les déclarations. Ne lève JAMAIS. Journal et alertes : compteurs et
@@ -34,6 +36,8 @@ import { CHEMIN_RESEAU_INDICATEURS, entetesReseau } from "./reseau-signature";
 import { calculerVentesReseau, type VentesApporteur } from "./ventes-reseau";
 
 export const PLAFOND_INDICATEURS = 20;
+/** Places du plafond gardées aux lignes en échec (essai ou refus), pour n'en oublier aucune. */
+export const PART_RESERVEE_AUX_ECHECS = 5;
 export const DELAI_INDICATEURS_MS = 10_000;
 export const BUDGET_INDICATEURS_MS = 60_000;
 const PAGE = 500;
@@ -59,6 +63,7 @@ type Contenu = VentesApporteur & { reference_externe: string };
 interface Pret {
   id: string;
   contenu: Contenu;
+  /** Empreinte du contenu seul, sans la semaine : 40 caractères. */
   empreinte: string;
   /** Valeur lue à la préparation : l'écriture échoue si elle a changé depuis. */
   ancienne: string | null;
@@ -96,17 +101,35 @@ function contenuDe(id: string, v: VentesApporteur): Contenu {
   };
 }
 
+const marqueDEssai = (empreinte: string) => `essai:${empreinte}`;
+const marqueAcquittee = (empreinte: string, maintenant: Date) =>
+  `${semaineIsoParis(maintenant)}:${empreinte}`;
 const marqueDeRefus = (empreinte: string, maintenant: Date) =>
-  `refus:${jourParisDe(maintenant)}:${empreinte.slice(0, 40)}`;
+  `refus:${jourParisDe(maintenant)}:${empreinte}`;
 
 /**
- * Jamais envoyées, puis modifiées, puis refusées un autre jour. Dans chaque groupe, l'ordre
- * change à chaque passage : une ligne ignorée ou refusée ne garde pas toujours la même place.
+ * Groupe A : jamais envoyées, ou contenu différent du dernier acquitté. Groupe B : même contenu,
+ * seule la semaine change. Groupe C : dernier envoi non acquitté (essai ou refus). Dans chaque
+ * groupe, le tirage change à chaque passage. A puis B passent devant, mais C garde
+ * `PART_RESERVEE_AUX_ECHECS` places du plafond : une ligne qui échoue toujours ne bloque pas les
+ * autres et n'est pas oubliée.
  */
-function ordre(maintenant: Date) {
-  const rang = (p: Pret) => (p.ancienne === null ? 0 : p.ancienne.startsWith("refus:") ? 2 : 1);
+function ordonner(prets: Pret[], maintenant: Date): Pret[] {
+  const rang = ({ ancienne, empreinte }: Pret) => {
+    if (ancienne?.startsWith("essai:") || ancienne?.startsWith("refus:")) return 2;
+    return ancienne?.endsWith(`:${empreinte}`) ? 1 : 0;
+  };
   const tirage = (p: Pret) => sha256(`${p.id}:${maintenant.getTime()}`);
-  return (a: Pret, b: Pret) => rang(a) - rang(b) || tirage(a).localeCompare(tirage(b));
+  const tries = [...prets].sort((a, b) => rang(a) - rang(b) || tirage(a).localeCompare(tirage(b)));
+  const devant = tries.filter((p) => rang(p) < 2);
+  const echecs = tries.filter((p) => rang(p) === 2);
+  const tete = PLAFOND_INDICATEURS - PART_RESERVEE_AUX_ECHECS;
+  return [
+    ...devant.slice(0, tete),
+    ...echecs.slice(0, PART_RESERVEE_AUX_ECHECS),
+    ...devant.slice(tete),
+    ...echecs.slice(PART_RESERVEE_AUX_ECHECS),
+  ];
 }
 
 /**
@@ -140,7 +163,6 @@ async function eligibles(apres: string | null, seul?: string) {
 }
 
 async function preparer(maintenant: Date, bilan: BilanIndicateurs): Promise<Pret[]> {
-  const semaine = semaineIsoParis(maintenant);
   const file: Pret[] = [];
   let apres: string | null = null;
   do {
@@ -153,20 +175,26 @@ async function preparer(maintenant: Date, bilan: BilanIndicateurs): Promise<Pret
         continue;
       }
       const contenu = contenuDe(id, resultat);
-      const empreinte = sha256(JSON.stringify([contenu, semaine]));
+      const empreinte = sha256(JSON.stringify(contenu)).slice(0, 40);
       const ancienne = notes.get(id) ?? null;
-      if (ancienne === empreinte || ancienne === marqueDeRefus(empreinte, maintenant)) continue;
+      if (
+        ancienne === marqueAcquittee(empreinte, maintenant) ||
+        ancienne === marqueDeRefus(empreinte, maintenant)
+      )
+        continue;
       file.push({ id, contenu, empreinte, ancienne });
     }
   } while (apres !== null);
-  return file.sort(ordre(maintenant));
+  return ordonner(file, maintenant);
 }
 
-/** `emis_le` et la clé sont neufs à chaque essai : la clé couvre le corps EXACT. */
-async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
+/**
+ * `emis_le` date l'état LU (le `maintenant` du passage, pris avant la lecture), comme la photo ;
+ * l'horodatage de la signature est l'heure réelle d'envoi. La clé couvre le corps EXACT.
+ */
+async function envoyer(config: ConfigReseau, pret: Pret, maintenant: Date): Promise<Issue> {
   try {
-    const emisLe = new Date();
-    const corps = JSON.stringify({ ...pret.contenu, emis_le: emisLe.toISOString() });
+    const corps = JSON.stringify({ ...pret.contenu, emis_le: maintenant.toISOString() });
     const reponse = await fetch(config.url, {
       method: "POST",
       redirect: "error",
@@ -178,7 +206,7 @@ async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
           kid: config.kid,
           cle: `site-ri:${pret.id}:${sha256(corps).slice(0, 32)}`,
           corps,
-          maintenant: emisLe,
+          maintenant: new Date(),
           chemin: CHEMIN_RESEAU_INDICATEURS,
         }),
       },
@@ -205,12 +233,13 @@ async function envoyer(config: ConfigReseau, pret: Pret): Promise<Issue> {
   }
 }
 
-/** La SEULE écriture : une colonne, et seulement si elle n'a pas changé depuis la lecture. */
-async function noter(pret: Pret, valeur: string): Promise<void> {
-  await prisma.crmReseauSynchro.updateMany({
-    where: { apporteurId: pret.id, empreinteIndicateurs: pret.ancienne },
+/** La SEULE écriture : une colonne, et seulement si elle vaut encore `attendue`. */
+async function ecrireMarque(id: string, attendue: string | null, valeur: string): Promise<number> {
+  const { count } = await prisma.crmReseauSynchro.updateMany({
+    where: { apporteurId: id, empreinteIndicateurs: attendue },
     data: { empreinteIndicateurs: valeur },
   });
+  return count;
 }
 
 async function alerterCanal(nature: string, detail: string): Promise<void> {
@@ -246,18 +275,22 @@ export async function balayerIndicateursReseau(maintenant: Date): Promise<BilanI
       if (Date.now() - debut + DELAI_INDICATEURS_MS > BUDGET_INDICATEURS_MS) break;
       if (!(await eligibles(null, pret.id)).notes.has(pret.id)) continue;
 
-      const issue = await envoyer(config, pret);
+      // Réservation : une valeur changée depuis la lecture, on n'envoie pas.
+      const essai = marqueDEssai(pret.empreinte);
+      if ((await ecrireMarque(pret.id, pret.ancienne, essai)) === 0) continue;
+
+      const issue = await envoyer(config, pret, maintenant);
       bilan.envoyes += 1;
 
       if (issue.genre === "acquitte") {
-        await noter(pret, pret.empreinte);
+        await ecrireMarque(pret.id, essai, marqueAcquittee(pret.empreinte, maintenant));
         bilan.acquittes += 1;
       } else if (issue.genre === "refus" || issue.genre === "conflit") {
-        await noter(pret, marqueDeRefus(pret.empreinte, maintenant));
+        await ecrireMarque(pret.id, essai, marqueDeRefus(pret.empreinte, maintenant));
         if (issue.genre === "refus") bilan.refus += 1;
         else bilan.conflits += 1;
       } else if (issue.genre === "ignore") {
-        // Le CRM garde un autre état : rien n'est noté.
+        // Le CRM garde un autre état : la marque d'essai reste.
         bilan.ignores += 1;
       } else if (issue.genre === "inconnu") {
         bilan.inconnus += 1;

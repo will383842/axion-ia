@@ -162,7 +162,7 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
     }
     // APRÈS la photo et les suspensions, qu'elles ne bloquent donc jamais. Ne lève pas.
     const dec = await balayerDeclarationsReseau(new Date());
-    if (dec.envoyes > 0 || dec.anomalies > 0 || dec.arret !== null) {
+    if (dec.envoyes > 0 || dec.anomalies > 0 || dec.enAttente > 0 || dec.arret !== null) {
       console.warn(
         `[crm-reseau] déclarations : ${dec.acquittes} acquittée(s) sur ${dec.envoyes} envoi(s), ` +
           `${dec.refus} refus, ${dec.conflits} conflit(s), ` +

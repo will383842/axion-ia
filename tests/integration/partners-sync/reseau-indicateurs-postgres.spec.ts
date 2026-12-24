@@ -26,6 +26,9 @@ const jetable = (() => {
   }
 })();
 
+// Les lignes ignorées lèvent une alerte : hors sujet ici, et elle attendrait un Redis.
+vi.mock("@/server/crm-sync/alerts", () => ({ alertCrmSync: vi.fn(async () => undefined) }));
+
 describe.skipIf(!jetable)("indicateurs vers le CRM sur Postgres réel", () => {
   let prisma: typeof import("@/lib/prisma").prisma;
   let balayer: typeof import("@/server/crm-sync/reseau-indicateurs").balayerIndicateursReseau;
@@ -52,9 +55,11 @@ describe.skipIf(!jetable)("indicateurs vers le CRM sur Postgres réel", () => {
       "fetch",
       vi.fn(async (_url: string, init: RequestInit) => {
         const corps = JSON.parse(init.body as string) as Record<string, unknown>;
-        // La base de test peut porter d'autres apporteurs : seul le nôtre est retenu.
-        if (corps["reference_externe"] === `site:apporteur:${apporteurId}`) envoyes.push(corps);
-        return new Response(JSON.stringify({ ok: true, resultat: "cree" }), { status: 200 });
+        // La base de test peut porter d'autres apporteurs : seul le nôtre est acquitté.
+        const notre = corps["reference_externe"] === `site:apporteur:${apporteurId}`;
+        if (notre) envoyes.push(corps);
+        const resultat = notre ? "cree" : "ignore";
+        return new Response(JSON.stringify({ ok: true, resultat }), { status: 200 });
       }),
     );
     ({ prisma } = await import("@/lib/prisma"));
@@ -140,7 +145,13 @@ describe.skipIf(!jetable)("indicateurs vers le CRM sur Postgres réel", () => {
     const suivi = () => prisma.crmReseauSynchro.findUniqueOrThrow({ where: { apporteurId } });
     const avant = await suivi();
     const maintenant = new Date("2027-01-06T12:00:00.000Z");
-    expect((await balayer(maintenant)).arret).toBeNull();
+    // Le plafond d'un passage peut être pris par d'autres lignes : ignorées, elles passent ensuite
+    // derrière la nôtre. On rejoue donc tant qu'elle n'est pas partie.
+    for (;;) {
+      const bilan = await balayer(maintenant);
+      expect(bilan.arret).toBeNull();
+      if (envoyes.length > 0 || bilan.envoyes === 0) break;
+    }
     expect(envoyes).toHaveLength(1);
     expect(envoyes[0]).toMatchObject({
       departement: "38",
@@ -148,7 +159,7 @@ describe.skipIf(!jetable)("indicateurs vers le CRM sur Postgres réel", () => {
       ventes: [{ jour: "2026-07-15", nombre: 1, ca_centimes: 80_000 }],
     });
     const apres = await suivi();
-    expect(apres.empreinteIndicateurs).toMatch(/^[0-9a-f]{64}$/);
+    expect(apres.empreinteIndicateurs).toMatch(/^2027-W01:[0-9a-f]{40}$/);
     expect({ ...apres, empreinteIndicateurs: null, updatedAt: null }).toEqual({
       ...avant,
       updatedAt: null,

@@ -206,7 +206,7 @@ describe("seul l'apporteur contresigné part au CRM", () => {
     const ecritures = [...code.matchAll(ECRITURE)].map((m) => m[0].replace(/\s+/g, ""));
     expect(ecritures).toEqual([".crmReseauSynchro.updateMany("]);
     expect(code.replace(/\s+/g, "")).toContain(
-      "crmReseauSynchro.updateMany({where:{apporteurId:pret.id,empreinteIndicateurs:pret.ancienne},data:{empreinteIndicateurs:valeur},});",
+      "crmReseauSynchro.updateMany({where:{apporteurId:id,empreinteIndicateurs:attendue},data:{empreinteIndicateurs:valeur},});",
     );
   });
 

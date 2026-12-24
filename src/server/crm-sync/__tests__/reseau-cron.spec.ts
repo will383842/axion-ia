@@ -9,7 +9,7 @@ const d = vi.hoisted(() => ({
   ajouts: [] as Array<{ file: string; nom: string; data: unknown; opts: Record<string, unknown> }>,
   processeur: null as null | ((job: { data: unknown }) => Promise<void>),
   reseau: vi.fn(),
-  declarations: vi.fn(async () => ({ envoyes: 0, anomalies: 0, arret: null })),
+  declarations: vi.fn(async () => ({ envoyes: 0, anomalies: 0, enAttente: 0, arret: null })),
   indicateurs: vi.fn(async () => ({ envoyes: 0, anomalies: 0, arret: null })),
   dossiers: vi.fn(),
   outbox: vi.fn(),
@@ -96,5 +96,15 @@ describe("tâche « reseau » de la file crm-sync", () => {
     );
     expect(d.outbox).not.toHaveBeenCalled();
     expect(d.dossiers).not.toHaveBeenCalled();
+  });
+
+  it("le journal des déclarations s'écrit aussi quand tout est en attente", async () => {
+    d.reseau.mockResolvedValue({ envoyes: 0, anomalies: 0, arret: null });
+    d.declarations.mockResolvedValueOnce({ envoyes: 0, anomalies: 0, enAttente: 3, arret: null });
+    const journal = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    startCrmSyncWorker();
+    await d.processeur!({ data: { type: "reseau" } });
+    expect(journal).toHaveBeenCalledWith(expect.stringContaining("3 en attente"));
+    journal.mockRestore();
   });
 });
