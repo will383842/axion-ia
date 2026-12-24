@@ -1,9 +1,10 @@
 // Défauts relevés en ouvrant la console « Visibilité » dans un navigateur (essai, partie 1).
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AnalytiqueHoraire } from "../_v2/AnalytiqueHoraire";
 import { PagesTemoins } from "../_v2/PagesTemoins";
 import { libelleErreurImport } from "../_v2/libelles-erreurs";
+import { AlertesSeoEtats } from "../_v2/AlertesSeoEtats";
 
 describe("Heure par heure : la valeur et sa référence ne se collent pas", () => {
   it("« 7 j avant » passe à la ligne (sinon 3 puis 7 se lisent « 37 »)", () => {
@@ -73,5 +74,28 @@ describe("Fiabilité des chiffres : l'erreur d'un chargement s'écrit en frança
   it("code inconnu : montré tel quel ; aucun : tiret", () => {
     expect(libelleErreurImport("autre_code")).toBe("autre_code");
     expect(libelleErreurImport(null)).toBe("—");
+  });
+});
+
+vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
+  marquerAlerteSeoAction: vi.fn(),
+}));
+
+describe("Alertes envoyées : chaque alerte est datée", () => {
+  it("date du dernier envoi, heure de Paris", () => {
+    const html = renderToStaticMarkup(
+      <AlertesSeoEtats
+        lignes={[
+          {
+            cle: "a",
+            titre: "Import en échec",
+            etat: "en_cours",
+            renvois: 2,
+            derniereLe: "2026-03-10T23:30:00Z",
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain("dernier le 11/03/2026");
   });
 });

@@ -24,6 +24,11 @@ const ETATS: Readonly<
   reglee: { tone: "success", texte: "Réglée" },
   fausse: { tone: "neutral", texte: "Fausse alerte" },
 };
+const jourParis = (iso: string): string =>
+  new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeZone: "Europe/Paris" }).format(
+    new Date(iso),
+  );
+
 const ACTIONS: ReadonlyArray<{ etat: EtatMarquable; libelle: string; confirme: boolean }> = [
   { etat: "vue", libelle: "Vue", confirme: false },
   { etat: "reglee", libelle: "Réglée", confirme: true },
@@ -87,7 +92,7 @@ export function AlertesSeoEtats({ lignes }: { readonly lignes: ReadonlyArray<Lig
                 <strong>{l.titre}</strong>
                 <AdminBadge tone={e.tone}>{e.texte}</AdminBadge>
                 <span className="admin-meta-block">
-                  {l.renvois} envoi{l.renvois > 1 ? "s" : ""}
+                  {l.renvois} envoi{l.renvois > 1 ? "s" : ""} · dernier le {jourParis(l.derniereLe)}
                 </span>
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
