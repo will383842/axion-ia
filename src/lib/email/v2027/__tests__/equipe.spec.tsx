@@ -13,7 +13,7 @@ import { libellePastilleEquipe, recapEquipe } from "../familles/equipe-recap";
 import { EMAILS_2027 } from "../interrupteur";
 
 const NOMS = EMAIL_TEMPLATE_NAMES.filter((n) => famille2027(n) === "equipe");
-const DOUZE = NOMS.filter(
+const ECRITS_A_LA_MAIN = NOMS.filter(
   (n) => !(GABARITS_FORMATEUR_INDEPENDANT as readonly string[]).includes(n),
 );
 const CINQUANTE_TROIS = NOMS.filter((n) =>
@@ -74,10 +74,10 @@ describe("equipe : l'interrupteur reste éteint", () => {
 });
 
 describe("equipe : partition", () => {
-  it("12 gabarits écrits à la main + 53 textes de formateurs indépendants", () => {
-    expect(DOUZE.length).toBe(12);
+  it("11 gabarits écrits à la main + 53 textes de formateurs indépendants", () => {
+    expect(ECRITS_A_LA_MAIN.length).toBe(11);
     expect(CINQUANTE_TROIS.length).toBe(53);
-    expect(NOMS.length).toBe(65);
+    expect(NOMS.length).toBe(64);
   });
 
   it("chaque message est estampillé « equipe » et ne porte que LinkedIn comme réseau", () => {
@@ -223,7 +223,7 @@ describe("equipe : carte « La mission » (proposition de mission, texte de base
   });
 
   it("les autres messages de l'équipe n'ont pas de carte (leur corps liste déjà les faits)", async () => {
-    for (const nom of DOUZE.filter((n) => n !== "formateur-mission-proposee")) {
+    for (const nom of ECRITS_A_LA_MAIN.filter((n) => n !== "formateur-mission-proposee")) {
       expect(recapEquipe(nom, PAYLOAD_EXEMPLE), nom).toBeNull();
       expect(rendus.get(nom)?.html ?? "", nom).not.toContain('data-bloc="recapitulatif"');
     }
