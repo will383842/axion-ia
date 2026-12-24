@@ -20,6 +20,7 @@
  */
 
 import { gabaritsEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { MOTIF_LIEN_RETIRE_AU_DEPART } from "@/server/email/lien-signature-echec";
 import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 import { estMotifIssueDouteuse, horsIssueDouteuse } from "@/server/email/motif-issue-inconnue";
 import { clauseEmailsApporteur, lireMembreDeLApporteur } from "./emails-de-l-apporteur";
@@ -292,7 +293,7 @@ export type EchecsRenvoyables = {
    * pire qu'un écran qui dit lesquels il ne sait pas reprendre.
    */
   sansJob: number;
-  /** Devis au lien de signature refusé : à renvoyer depuis leur fiche, comptés à part. */
+  /** Lien de signature refusé ou retiré : à renvoyer depuis la fiche, comptés à part. */
   lienRefuse: number;
   /** Vrai si le plafond a tronqué la lecture : les chiffres sont des minorants. */
   tronque: boolean;
@@ -388,18 +389,24 @@ export function horsSommeil(): { template?: { notIn: string[] } } {
   return endormis.length > 0 ? { template: { notIn: endormis } } : {};
 }
 
+/** Les deux motifs d'un envoi clos parce que son lien de signature ne vaut plus. */
+const MOTIFS_LIEN_MORT = [MOTIF_LIEN_REFUSE_AU_RENDU, MOTIF_LIEN_RETIRE_AU_DEPART];
+
 /**
- * Un envoi clos pour lien de signature refusé ne se rejoue pas : son lien est mort. `startsWith`
- * couvre le motif cumulé (« … | renvoi : … »).
+ * Un envoi clos pour lien de signature refusé ou retiré ne se rejoue pas : son lien est mort.
+ * `startsWith` couvre le motif cumulé (« … | renvoi : … »).
  */
 export function estLienRefuse(error: string | null): boolean {
-  return error?.startsWith(MOTIF_LIEN_REFUSE_AU_RENDU) ?? false;
+  return MOTIFS_LIEN_MORT.some((m) => error?.startsWith(m) ?? false);
 }
 
 /** Filtre Prisma qui les écarte. `error: null` est dit à part : en SQL, `NOT` perdrait ces lignes. */
 export function horsLienRefuse() {
   return {
-    OR: [{ error: null }, { NOT: { error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU } } }],
+    OR: [
+      { error: null },
+      { AND: MOTIFS_LIEN_MORT.map((m) => ({ NOT: { error: { startsWith: m } } })) },
+    ],
   };
 }
 
@@ -470,7 +477,7 @@ export async function resumerEchecsRenvoyables(
         where: {
           status: "failed",
           failedAt: { gte: depuis },
-          error: { startsWith: MOTIF_LIEN_REFUSE_AU_RENDU },
+          OR: MOTIFS_LIEN_MORT.map((m) => ({ error: { startsWith: m } })),
         },
       }),
       prisma.emailLog.findFirst({

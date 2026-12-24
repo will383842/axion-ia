@@ -17,7 +17,7 @@
 }
 .p27 .fm-hero.fl-hero-propre .p27-h--1 {
   max-width: 17ch;
-  font-size: clamp(2.125rem, 1rem + 3.4vw, 3.75rem);
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
   line-height: 1.03;
 }
 .p27 .fm-hero.fl-hero-propre .p27-acc {

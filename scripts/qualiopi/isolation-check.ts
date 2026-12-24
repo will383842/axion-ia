@@ -146,6 +146,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
  * pour rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
+  // Sortie manuelle d'un envoi d'issue inconnue (S6-SORTIE, #4885) : le test vérifie que « parti »
+  // libère bien le devis, avec la vraie règle du domaine (`emailDevisEnAttente`).
+  "src/server/email/__tests__/trancher-issue-outbox.spec.ts",
   // Aperçu des pièces jointes d'un e-mail (I2-3, #4808, 24/12/2026) : l'écran et la route demandent à
   // `peutOuvrirPieceJointe` si le lecteur a droit au document. Règle UNIQUE du domaine : la recopier ici la
   // ferait diverger, donc ouvrirait un document à tort. Les deux tests lisent sa table de cas. Nommés un par un.
@@ -172,6 +175,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // Garantie Journée IA : remboursement de la garantie, avoirs via `genererAvoirFacture` (voie unique) —
   // `lecture.ts` consomme donc vraiment la facturation qualiopi. Nommé seul.
   "src/server/garanties-journee-ia/lecture.ts",
+  // Lien de signature non remis (S5, #4848, 24/12/2026) : quand l'e-mail échoue pour de bon, le lien est
+  // retiré et le précédent rendu. La règle unique vit dans `documents/signature/lien-precedent` ; la recopier
+  // ici la ferait diverger, donc laisserait un lien mort ou en trop. Les deux tests la lisent aussi. Nommés un par un.
+  "src/server/email/lien-signature-echec.ts",
+  "src/server/email/lien-signature-echec.spec.ts",
+  "src/server/queue/workers/__tests__/email-worker.lien-signature-echec.spec.ts",
   // Garantie Journée IA, suivi des remboursements (PR 2/3, 25/11/2026) — la fiche et le formulaire de
   // création appellent les Server Actions du dossier (`actions/qualiopi/garanties-journee-ia`, gardées par
   // `requireAdminWrite` / `requireHabilitation("facturer")` du domaine, journal `ActivityLog` commun) : une

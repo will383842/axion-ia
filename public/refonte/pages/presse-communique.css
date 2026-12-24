@@ -33,7 +33,7 @@
 }
 .p27 .cm-hero .p27-h--1 {
   margin: 0;
-  font-size: clamp(1.75rem, 1rem + 3vw, 3.75rem);
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }

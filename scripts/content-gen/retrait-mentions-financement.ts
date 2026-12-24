@@ -37,6 +37,7 @@ import {
   proposerTraduction,
   rapportRestauration,
   resume,
+  sectionTermesGardes,
 } from "../../src/server/content-gen/retrait-financement/plan";
 import {
   type Depot,
@@ -259,7 +260,10 @@ function ecrireRapport(
   ignores: string[],
   sha: string,
 ): void {
-  fs.writeFileSync(fichier, construireRapport(o.mode, p, ignores, sha));
+  const gardes = sectionTermesGardes(p)
+    .map((x) => `${x}\n`)
+    .join("");
+  fs.writeFileSync(fichier, construireRapport(o.mode, p, ignores, sha) + gardes);
 }
 
 // ───────────────────────────── main ─────────────────────────────
@@ -289,6 +293,9 @@ async function main() {
   for (const p of propositions)
     for (const [champ, termes] of Object.entries(p.conservesSurDecision ?? {}))
       console.log(`✔ conservé sur décision : ${p.cle}.${champ} (${termes.join(", ")})`);
+  for (const p of propositions)
+    for (const [champ, termes] of Object.entries(p.termesGardes ?? {}))
+      console.log(`✔ termes gardés : ${p.cle}.${champ} (${termes.join(", ")})`);
   for (const x of ambigusNonCouverts(propositions))
     console.log(`⛔ ambigu non couvert : ${x.cle}.${x.champ}`);
   if (o.rapport) ecrireRapport(o.rapport, o, propositions, ignores, sha);

@@ -14,7 +14,7 @@
 }
 .p27 .fo-hero .p27-h--1 {
   max-width: 16ch;
-  font-size: clamp(2.125rem, 1rem + 3.3vw, 3.5rem);
+  font-size: clamp(2.125rem, 1.25rem + 3vw, 3.75rem);
   line-height: 1.03;
 }
 .p27 .fo-nb {

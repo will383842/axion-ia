@@ -42,7 +42,8 @@ vi.mock("./interrupteur-allume", () => ({
 }));
 // V2-P-6 : le retrait du lien neuf.
 const lp = vi.hoisted(() => ({ rendre: vi.fn() }));
-vi.mock("@/server/qualiopi/documents/signature/lien-precedent", () => ({
+vi.mock("@/server/qualiopi/documents/signature/lien-precedent", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   rendreLienPrecedent: lp.rendre,
 }));
 vi.mock("./envois", () => ({

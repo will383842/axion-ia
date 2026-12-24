@@ -59,58 +59,63 @@ const FINANCE_SECTEUR =
  *   sauf les emplois de secteur de `FINANCE_SECTEUR` (« la finance », « directeur financier »…).
  * - « rembours… », « éligib… », « plan(s) de développement des compétences » : refusés sans complément exigé.
  */
-export const INTERDITS_PUBLICS = new RegExp(
-  [
-    "\\b(?:OPCOs?|OPCAs?|O\\.P\\.C\\.O\\.)(?![\\w])",
-    "qualiopi",
-    "\\bCPF\\b",
-    "compte[\\s-]+personnel[\\s-]+de[\\s-]+formation",
-    "personal[\\s-]+training[\\s-]+account",
-    "mon[\\s-]?compte[\\s-]?formation",
-    "france[\\s-]+travail",
-    "p[ôo]le[\\s-]+emploi",
-    "\\bAIF\\b",
-    // V3-2 : toute la famille « financ… » (finançait, financièrement, ressources financières, cofinancé…),
-    // hors emplois de secteur.
-    "(?!" + FINANCE_SECTEUR + ")(?:\\b|(?<=co|auto-?))finan[cç]\\w*",
-    // Verbe « financer » suivi d'un déterminant, même si « finance » est précédé d'un mot admis (« en finance une part »).
-    "\\bfinances?\\s+(?:(?:la|les|le|leurs?|votre|vos|son|sa|ses|une|des|cette|ces|tout|ta|tes|ton|notre|nos)\\b|l['’]|jusqu|\\d|[àa]\\s+(?:hauteur|100|\\d)|en\\s+partie|int[ée]gral|totalement|enti[èe]rement)",
-    "op[ée]rateurs?[\\s-]+de[\\s-]+comp[ée]tences",
-    "rembours\\w*",
-    "[ée]ligib\\w*",
-    "plans?\\s+de\\s+d[ée]veloppement\\s+des\\s+comp[ée]tences",
-    "\\bfund(?:s|ing|ed)?\\b",
-    "subvention",
-    "subrogation",
-    "\\bEDOF\\b",
-    "FNE[- ]Formation",
-    "datadock",
-    "(?:aides?|appuis?|leviers?|dispositifs?|soutiens?)\\s+financi",
-    // V3-1 : « prise(s) en charge » sous TOUTES ses formes, sauf emploi non financier listé.
-    PRISE_EN_CHARGE + "(?!" + PEC_ADMISE + ")",
-    PEC_ET_BUDGET,
-    "reste[\\s-]+[àa][\\s-]+charge",
-    "[àa]\\s+la\\s+charge\\s+d",
-    "[àa]\\s+(?:sa|votre|vos|leur|leurs|ma|mon)\\s+charge",
-    // V4-1 : la famille « aide(s) » au sens financement (« l'Aide Individuelle à la Formation », « aides
-    // régionales », « dispositifs d'aide »). Le verbe « aide à / aide les » n'est pas touché.
-    "\\baides\\b",
-    "\\baide\\s+(?:individuelle|r[ée]gionale|publique|de\\s+l['’][ée]tat|[àa]\\s+la\\s+formation|au\\s+(?:financement|diagnostic))",
-    "dispositifs?\\s+d['’]aide",
-    // V4-2 : reprises indirectes « couvrent tout ou partie des frais », « réduire le coût de la formation ».
-    "tout\\s+ou\\s+partie\\s+d(?:es|u)\\s+(?:frais|co[uû]ts?)",
-    "\\b(?:dispositifs?|options?|leviers?|aides?)\\b[^.!?\\n]{0,60}\\b(?:r[ée]duire|all[ée]ger|couvr\\w*)\\b[^.!?\\n]{0,30}\\b(?:co[uû]ts?|frais)",
-    "assum\\w*\\s+la\\s+charge",
-    // V5-1 : « dispositif(s) » repris au sens financement, « mobilisable / mobilisation ». `adapt\\w*` et non
-    // `adapt[ée]s?\\b` : sans drapeau `u`, `é` n'est pas un caractère de mot et `adapté\\b` ne correspond jamais.
-    "\\bmobilis(?:ables?|ation)\\b|\\bpeu(?:ven)?t\\s+mobiliser\\s*:",
-    "\\b(?:ce|cet|ces)\\s+dispositifs?\\b(?!\\s+(?:de\\s+suivi|consulaires|p[ée]dagogiques?))",
-    "\\bdispositifs?\\s+(?:(?:le|les)\\s+plus\\s+|locaux\\s+)?adapt\\w*|\\b(?:bons?|meilleurs?)\\s+dispositifs?\\b|identification\\s+d(?:u|es)\\s+dispositifs?",
-    "\\bdispositifs?\\s+(?:disponibles|compl[ée]mentaires|publics)\\b|\\bdispositifs?\\s+d['’]accompagnement\\b|\\bdispositifs?\\s+de\\s+France\\s+Num",
-    "\\bappels?\\s+[àa]\\s+projets?\\b|certification\\s+qualit[ée]\\s+via",
-  ].join("|"),
-  "i",
-);
+const MOTIFS_INTERDITS: readonly string[] = [
+  "\\b(?:OPCOs?|OPCAs?|O\\.P\\.C\\.O\\.)(?![\\w])",
+  "qualiopi",
+  "\\bCPF\\b",
+  "compte[\\s-]+personnel[\\s-]+de[\\s-]+formation",
+  "personal[\\s-]+training[\\s-]+account",
+  "mon[\\s-]?compte[\\s-]?formation",
+  "france[\\s-]+travail",
+  "p[ôo]le[\\s-]+emploi",
+  "\\bAIF\\b",
+  // V3-2 : toute la famille « financ… » (finançait, financièrement, ressources financières, cofinancé…),
+  // hors emplois de secteur.
+  "(?!" + FINANCE_SECTEUR + ")(?:\\b|(?<=co|auto-?))finan[cç]\\w*",
+  // Verbe « financer » suivi d'un déterminant, même si « finance » est précédé d'un mot admis (« en finance une part »).
+  "\\bfinances?\\s+(?:(?:la|les|le|leurs?|votre|vos|son|sa|ses|une|des|cette|ces|tout|ta|tes|ton|notre|nos)\\b|l['’]|jusqu|\\d|[àa]\\s+(?:hauteur|100|\\d)|en\\s+partie|int[ée]gral|totalement|enti[èe]rement)",
+  "op[ée]rateurs?[\\s-]+de[\\s-]+comp[ée]tences",
+  "rembours\\w*",
+  "[ée]ligib\\w*",
+  "plans?\\s+de\\s+d[ée]veloppement\\s+des\\s+comp[ée]tences",
+  "\\bfund(?:s|ing|ed)?\\b",
+  "subvention",
+  "subrogation",
+  "\\bEDOF\\b",
+  "FNE[- ]Formation",
+  "datadock",
+  "(?:aides?|appuis?|leviers?|dispositifs?|soutiens?)\\s+financi",
+  // V3-1 : « prise(s) en charge » sous TOUTES ses formes, sauf emploi non financier listé.
+  PRISE_EN_CHARGE + "(?!" + PEC_ADMISE + ")",
+  PEC_ET_BUDGET,
+  "reste[\\s-]+[àa][\\s-]+charge",
+  "[àa]\\s+la\\s+charge\\s+d",
+  "[àa]\\s+(?:sa|votre|vos|leur|leurs|ma|mon)\\s+charge",
+  // V4-1 : la famille « aide(s) » au sens financement (« l'Aide Individuelle à la Formation », « aides
+  // régionales », « dispositifs d'aide »). Le verbe « aide à / aide les » n'est pas touché.
+  "\\baides\\b",
+  "\\baide\\s+(?:individuelle|r[ée]gionale|publique|de\\s+l['’][ée]tat|[àa]\\s+la\\s+formation|au\\s+(?:financement|diagnostic))",
+  "dispositifs?\\s+d['’]aide",
+  // V4-2 : reprises indirectes « couvrent tout ou partie des frais », « réduire le coût de la formation ».
+  "tout\\s+ou\\s+partie\\s+d(?:es|u)\\s+(?:frais|co[uû]ts?)",
+  "\\b(?:dispositifs?|options?|leviers?|aides?)\\b[^.!?\\n]{0,60}\\b(?:r[ée]duire|all[ée]ger|couvr\\w*)\\b[^.!?\\n]{0,30}\\b(?:co[uû]ts?|frais)",
+  "assum\\w*\\s+la\\s+charge",
+  // V5-1 : « dispositif(s) » repris au sens financement, « mobilisable / mobilisation ». `adapt\\w*` et non
+  // `adapt[ée]s?\\b` : sans drapeau `u`, `é` n'est pas un caractère de mot et `adapté\\b` ne correspond jamais.
+  "\\bmobilis(?:ables?|ation)\\b",
+  "\\bpeu(?:ven)?t\\s+mobiliser\\s*:",
+  "\\b(?:ce|cet|ces)\\s+dispositifs?\\b(?!\\s+(?:de\\s+suivi|consulaires|p[ée]dagogiques?))",
+  "\\bdispositifs?\\s+(?:(?:le|les)\\s+plus\\s+|locaux\\s+)?adapt\\w*",
+  "\\b(?:bons?|meilleurs?)\\s+dispositifs?\\b",
+  "identification\\s+d(?:u|es)\\s+dispositifs?",
+  "\\bdispositifs?\\s+(?:disponibles|compl[ée]mentaires|publics)\\b",
+  "\\bdispositifs?\\s+d['’]accompagnement\\b",
+  "\\bdispositifs?\\s+de\\s+France\\s+Num",
+  "\\bappels?\\s+[àa]\\s+projets?\\b",
+  "certification\\s+qualit[ée]\\s+via",
+];
+
+export const INTERDITS_PUBLICS = new RegExp(MOTIFS_INTERDITS.join("|"), "i");
 
 /** Tirets Unicode ramenés au tiret ASCII, espaces insécables à l'espace (sauts de ligne conservés). */
 export function normaliserPourPorte2(t: string): string {
@@ -174,7 +179,7 @@ function termeBudgetaire(texte: string, m: RegExpExecArray): string | null {
  * Sans « » : dans un message, la citation du cas est le DERNIER « … ».
  * `texte` est le texte déjà normalisé sur lequel `INTERDITS_PUBLICS.exec` a rendu `m`.
  */
-export function termeRefuse(texte: string, m: RegExpExecArray): string {
+function termeEntier(texte: string, m: RegExpExecArray): string {
   const budget = termeBudgetaire(texte, m);
   if (budget !== null) return `en charge + ${budget}`;
   let debut = m.index;
@@ -182,7 +187,12 @@ export function termeRefuse(texte: string, m: RegExpExecArray): string {
   if (LETTRE.test(m[0][0] ?? "")) while (debut > 0 && LETTRE.test(texte[debut - 1]!)) debut--;
   if (LETTRE.test(m[0][m[0].length - 1] ?? ""))
     while (fin < texte.length && LETTRE.test(texte[fin]!)) fin++;
-  return texte.slice(debut, fin).replace(/[«»]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  return texte.slice(debut, fin).replace(/[«»]/g, "").replace(/\s+/g, " ").trim();
+}
+
+/** `termeEntier` coupé à 60 caractères, pour les messages. La COMPARAISON aux listes se fait sur le terme entier. */
+export function termeRefuse(texte: string, m: RegExpExecArray): string {
+  return termeEntier(texte, m).slice(0, 60);
 }
 
 /**
@@ -197,7 +207,7 @@ export function termesRefuses(texteBrut: string): string[] {
   for (let tour = 0; tour <= texteBrut.length; tour++) {
     const m = INTERDITS_PUBLICS.exec(texte);
     if (!m) break;
-    const terme = termeRefuse(texte, m);
+    const terme = termeEntier(texte, m);
     if (!termes.includes(terme)) termes.push(terme);
     const fin = m.index + m[0].length;
     // « en charge » + terme budgétaire : seul le terme budgétaire est masqué (le motif couvre la phrase
@@ -207,4 +217,22 @@ export function termesRefuses(texteBrut: string): string[] {
     texte = `${texte.slice(0, debut)}§${texte.slice(fin)}`;
   }
   return termes;
+}
+
+/**
+ * Termes refusés par CHAQUE motif d'`INTERDITS_PUBLICS`, cherché seul sur le texte NON masqué, à toutes les
+ * positions de départ. `termesRefuses` masque chaque terme trouvé : un second motif qui le chevauche
+ * (« Ce dispositif » puis « dispositif … réduire … coût ») n'y est plus vu.
+ */
+export function termesRefusesParMotif(texteBrut: string): string[] {
+  const texte = normaliserPourPorte2(texteBrut);
+  const termes = new Set<string>();
+  for (const source of MOTIFS_INTERDITS) {
+    const motif = new RegExp(source, "gi");
+    for (let m = motif.exec(texte); m; m = motif.exec(texte)) {
+      termes.add(termeEntier(texte, m));
+      motif.lastIndex = m.index + 1;
+    }
+  }
+  return [...termes];
 }

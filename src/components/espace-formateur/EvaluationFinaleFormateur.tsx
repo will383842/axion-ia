@@ -57,7 +57,7 @@ export function EvaluationFinaleFormateur({
       aria-labelledby="evaluation-finale-titre"
       className="border-border efb-carte scroll-mt-24 space-y-4 rounded-lg border p-4 sm:p-5"
     >
-      <h2 id="evaluation-finale-titre" className="text-espresso font-serif text-xl">
+      <h2 id="evaluation-finale-titre" className="text-mocha font-serif text-xl">
         Évaluation finale{" "}
         <span className="text-fg-muted text-base font-normal">
           ({evalues} sur {vue.stagiaires.length})

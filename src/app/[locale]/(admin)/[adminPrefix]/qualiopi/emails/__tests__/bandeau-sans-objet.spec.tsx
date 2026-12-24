@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+// S6-SORTIE : composant serveur asynchrone, testé à part ; jsdom ne sait pas le rendre.
+vi.mock("@/components/admin/qualiopi/EmailsIssueInconnue", () => ({
+  EmailsIssueInconnue: () => null,
+}));
 
 import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
 
