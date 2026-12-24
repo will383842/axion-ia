@@ -21,7 +21,7 @@ import {
   type GscLotResultat,
   type GscSearchAnalyticsParams,
   type GscSearchRow,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { filtrerDonneesPersonnelles, normaliserChemin } from "../donnees";
 import { ajouterJours } from "./dates";
 import { chargerNomsConnus, type BaseNoms } from "./noms-connus";

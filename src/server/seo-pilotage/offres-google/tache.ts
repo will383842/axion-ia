@@ -11,7 +11,10 @@
  * Un retrait mis en file est retenu (registre) : la fenêtre de 48 h ne le renvoie pas le lendemain. Des nombres seulement dans les journaux.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { notifierOffresGoogle, type RegistreRetraits } from "@/lib/careers/notifier-offres-google";
+import {
+  notifierOffresGoogle,
+  type RegistreRetraits,
+} from "../adaptateur/axion-lib-careers-notifier-offres-google";
 import { buildStub, estTableAbsente } from "../interrupteur";
 
 export function offresGoogleActif(
