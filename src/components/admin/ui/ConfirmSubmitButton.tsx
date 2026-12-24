@@ -4,6 +4,19 @@
 import type { ReactNode } from "react";
 
 /**
+ * Champs valides ? Sinon le navigateur montre le refus, AVANT toute question. Un texte obligatoire
+ * fait d'espaces compte comme vide : les actions serveur le coupent (`trim`) et le refusent.
+ */
+function formulaireComplet(form: HTMLFormElement): boolean {
+  for (const t of form.querySelectorAll<HTMLTextAreaElement>("textarea[required]")) {
+    const court = t.value !== "" && t.value.trim().length < Math.max(t.minLength, 1);
+    t.setCustomValidity(court ? "Texte trop court (les espaces ne comptent pas)." : "");
+    if (court) t.addEventListener("input", () => t.setCustomValidity(""), { once: true });
+  }
+  return form.reportValidity();
+}
+
+/**
  * Bouton de soumission (dans un <form action={serverAction}>) qui demande une
  * confirmation navigateur AVANT d'exécuter l'action serveur.
  *
@@ -37,6 +50,8 @@ export function ConfirmSubmitButton({
       aria-label={ariaLabel}
       className={className}
       onClick={(e) => {
+        const form = e.currentTarget.form;
+        if (form && !formulaireComplet(form)) return e.preventDefault();
         if (!window.confirm(confirmMessage)) e.preventDefault();
       }}
     >
