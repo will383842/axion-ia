@@ -119,7 +119,8 @@ export async function GET(
       : montreLeFondateur({ slug: image.slug ?? slug })
         ? null
         : xmpBanque({
-            creditText: titulaire,
+            // Crédit : « Axion-IA.com » ; « Axion IA SAS » reste le titulaire du copyright.
+            creditText: resolveCreditLine(image.copyrightHolder),
             copyrightNotice: copyrightNoticeBanque(titulaire, annee),
             licenseUrl: DEFAULT_LICENSE_URL,
             ficheUrl: `https://axion-ia.com/fr/galerie/${slug}`,
