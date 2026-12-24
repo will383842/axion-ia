@@ -21,6 +21,7 @@ import sharp from "sharp";
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import { ADMIN_EMAIL, ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
+import { attendreInteractif } from "./fixtures/equipe-jeton";
 
 // Le spec écrit puis supprime des lignes (fiches, réglages ; la ville « lyon » reste) : toute base non locale est refusée AVANT
 // d'ouvrir le moindre accès. Le contrôle est fait dans `beforeAll` (jamais au chargement du module : un échec au
@@ -39,8 +40,11 @@ function verifierBaseLocale(env: NodeJS.ProcessEnv = process.env): void {
 
 const prisma = new PrismaClient();
 
-const SLUG_A = "camille-examen";
-const SLUG_B = "paul-examen";
+// Adresses PROPRES À CHAQUE TENTATIVE, tirées dans `beforeAll`. Le retrait du scénario 1 laisse une empreinte de
+// l'adresse (`team_member_redirections`, jamais supprimée) : elle répond ensuite 307, plus jamais 404. Avec une
+// adresse fixe, aucune reprise ne pouvait donc passer le scénario 1.
+let SLUG_A = "";
+let SLUG_B = "";
 const JETON = randomUUID().replaceAll("-", "");
 const ACCORD_V2 = "team-publication-apporteur-v2";
 const CLE_EXAMEN = "equipe.examen_pages";
@@ -62,7 +66,7 @@ const ids: Record<string, string> = {};
 const dossiers: string[] = [];
 let valeurAvant: { examen: unknown; autorises: unknown } | null = null;
 
-// État initial des deux réglages, gardé HORS mémoire : si l'exécution est interrompue (Ctrl-C, kill, crash), le
+// État initial des deux réglages (et adresses semées), gardé HORS mémoire : si l'exécution est interrompue (Ctrl-C, kill, crash), le
 // démarrage suivant le restitue AVANT de relire quoi que ce soit comme « état initial ».
 const FICHIER_ETAT_INITIAL = join(
   process.cwd(),
@@ -77,7 +81,8 @@ async function restaurerEtatInterrompu(): Promise<void> {
   } catch {
     return;
   }
-  const etat = JSON.parse(brut) as { examen: unknown; autorises: unknown };
+  const etat = JSON.parse(brut) as { examen: unknown; autorises: unknown; slugs?: string[] };
+  await retirerFiches(etat.slugs ?? []);
   await rendreSetting(CLE_EXAMEN, etat.examen);
   await rendreSetting(CLE_AUTORISES, etat.autorises);
   await rm(FICHIER_ETAT_INITIAL, { force: true });
@@ -93,7 +98,7 @@ async function rendreEtatInitial(): Promise<void> {
 }
 
 function surSignal(signal: NodeJS.Signals): void {
-  void rendreEtatInitial()
+  void nettoyer()
     .catch(() => undefined)
     .finally(() => process.exit(signal === "SIGINT" ? 130 : 143));
 }
@@ -201,9 +206,6 @@ async function semer(): Promise<void> {
       ).toBuffer(),
     );
   }
-  await semerFiche(SLUG_A, "Camille");
-  await semerFiche(SLUG_B, "Paul");
-
   // Interrupteur ALLUMÉ (avant toute visite de la console : l'application le met en cache 30 s) ; liste des
   // administrateurs autorisés à forcer : VIDE au départ.
   valeurAvant = {
@@ -212,7 +214,11 @@ async function semer(): Promise<void> {
       (await prisma.siteSetting.findUnique({ where: { key: CLE_AUTORISES } }))?.value ?? null,
   };
   await mkdir(join(process.cwd(), ".reviews-media"), { recursive: true });
-  await writeFile(FICHIER_ETAT_INITIAL, JSON.stringify(valeurAvant), "utf8");
+  // Écrit AVANT les fiches : une exécution tuée net laisse de quoi retirer les siennes, et elles seules.
+  const etat = JSON.stringify({ ...valeurAvant, slugs: [SLUG_A, SLUG_B] });
+  await writeFile(FICHIER_ETAT_INITIAL, etat, "utf8");
+  await semerFiche(SLUG_A, "Camille");
+  await semerFiche(SLUG_B, "Paul");
   const commun = { category: "general" as const, description: "Essai RED-4z (fictif)" };
   await prisma.siteSetting.upsert({
     where: { key: CLE_EXAMEN },
@@ -240,8 +246,12 @@ async function rendreSetting(cle: string, valeur: unknown): Promise<void> {
   else await prisma.siteSetting.update({ where: { key: cle }, data: { value: valeur as never } });
 }
 
-async function nettoyer(): Promise<void> {
-  const slugs = [SLUG_A, SLUG_B];
+/** Retire les fiches de ces adresses exactes, avec leurs examens, leur journal et leur dossier. */
+async function retirerFiches(slugs: string[]): Promise<void> {
+  const fiches = await prisma.teamMember.findMany({
+    where: { slug: { in: slugs } },
+    select: { apporteurReseauId: true },
+  });
   await prisma.teamPageExamen
     .deleteMany({ where: { member: { slug: { in: slugs } } } })
     .catch(() => undefined);
@@ -249,8 +259,12 @@ async function nettoyer(): Promise<void> {
     .deleteMany({ where: { member: { slug: { in: slugs } } } })
     .catch(() => undefined);
   await prisma.teamMember.deleteMany({ where: { slug: { in: slugs } } });
-  if (dossiers.length > 0)
-    await prisma.apporteurReseau.deleteMany({ where: { id: { in: dossiers } } });
+  const aRetirer = [...dossiers, ...fiches.flatMap((f) => f.apporteurReseauId ?? [])];
+  await prisma.apporteurReseau.deleteMany({ where: { id: { in: aRetirer } } });
+}
+
+async function nettoyer(): Promise<void> {
+  await retirerFiches([SLUG_A, SLUG_B]);
   for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
   await rendreEtatInitial();
 }
@@ -266,13 +280,20 @@ async function connecter(page: Page): Promise<void> {
 
 const fiche = (slug: string): string => `/fr/${ADMIN_PREFIX}/collaborateurs/${ids[slug]}`;
 
-/** Un clic sur « Valider et mettre en ligne », sur la carte de la personne (écran « À valider »). */
-async function valider(page: Page, prenom: string): Promise<void> {
+/** Un clic sur « Valider et mettre en ligne », sur la carte de cette fiche (écran « À valider »). */
+async function valider(page: Page, slug: string, prenom: string): Promise<void> {
   await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/a-valider`, {
     waitUntil: "domcontentloaded",
   });
-  const carte = page.locator("article").filter({ hasText: `${prenom} ·` });
-  await carte.getByRole("button", { name: "Valider et mettre en ligne" }).click();
+  // La carte se reconnaît à SA fiche (aperçu de la photo) : un prénom peut être porté par une autre.
+  const carte = page
+    .locator("article")
+    .filter({ has: page.locator(`img[src="/api/admin/equipe/photo/${ids[slug]}"]`) });
+  await expect(carte).toContainText(`${prenom} ·`);
+  const bouton = carte.getByRole("button", { name: "Valider et mettre en ligne" });
+  // La page n'est attendue que jusqu'à `domcontentloaded` : un clic parti avant React est perdu sans un mot.
+  await attendreInteractif(bouton);
+  await bouton.click();
 }
 
 /** Ce que le worker écrit à la fin d'un examen (empreinte du dossier actuel = verdict non périmé). */
@@ -324,7 +345,9 @@ test.describe("examen des pages avant mise en ligne", () => {
     process.on("SIGINT", surSignal);
     process.on("SIGTERM", surSignal);
     await restaurerEtatInterrompu();
-    await nettoyer();
+    const tentative = randomUUID().slice(0, 8);
+    SLUG_A = `camille-examen-${tentative}`;
+    SLUG_B = `paul-examen-${tentative}`;
     await semer();
   });
   test.afterAll(async () => {
@@ -346,8 +369,14 @@ test.describe("examen des pages avant mise en ligne", () => {
     await prisma.teamPageExamen.create({
       data: { memberId, declencheur: "a_valider", demandePar: "systeme", etat: "en_cours" },
     });
-    await page.goto(fiche(SLUG_A), { waitUntil: "domcontentloaded" });
     const bloc = page.getByRole("region", { name: "Examen avant mise en ligne" });
+    // Le serveur garde les interrupteurs 30 s : une page de la console ouverte avant le semis (autre spec, ou
+    // tentative précédente qui vient de rendre le réglage) peut encore dire « Éteint ». On relit jusqu'à l'allumage.
+    await expect(async () => {
+      await page.goto(fiche(SLUG_A), { waitUntil: "domcontentloaded" });
+      await expect(bloc).toBeVisible();
+      await expect(bloc).not.toContainText("Éteint.", { timeout: 1_000 });
+    }).toPass({ timeout: 60_000, intervals: [2_000] });
     await expect(bloc).toContainText("Examen en cours…");
 
     // Le worker rend « à refaire » avec une raison.
@@ -373,7 +402,7 @@ test.describe("examen des pages avant mise en ligne", () => {
     await ecrireAutorises([admin!.id]);
     await page.goto(fiche(SLUG_A), { waitUntil: "domcontentloaded" });
     await expect(bloc.getByRole("form", { name: "Publier quand même" })).toHaveCount(0);
-    await valider(page, "Camille");
+    await valider(page, SLUG_A, "Camille");
 
     await expect
       .poll(
@@ -408,7 +437,9 @@ test.describe("examen des pages avant mise en ligne", () => {
 
     // Rend le cache public comme trouvé : retrait par la console.
     await page.goto(fiche(SLUG_A), { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: "Dépublier maintenant" }).click();
+    const depublier = page.getByRole("button", { name: "Dépublier maintenant" });
+    await attendreInteractif(depublier);
+    await depublier.click();
     await expect
       .poll(
         async () =>
@@ -461,7 +492,7 @@ test.describe("examen des pages avant mise en ligne", () => {
       where: { id: ids[SLUG_B]! },
       data: { erasureRequestedAt: null, bioMd: `${texte(320)} 06 12 34 56 78` },
     });
-    await valider(page, "Paul");
+    await valider(page, SLUG_B, "Paul");
     await expect(
       page.getByText("apparaît dans le champ « Présentation »", { exact: false }),
     ).toBeVisible({ timeout: 30_000 });
