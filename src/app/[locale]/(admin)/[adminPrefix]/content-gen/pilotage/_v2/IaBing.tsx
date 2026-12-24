@@ -13,6 +13,7 @@ import type {
   ReleveBingEcran,
   RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import type { ResumeSuiviBing } from "@/server/seo-pilotage/bing/temoin";
 import type { SourcesEcran } from "@/server/seo-pilotage/sources-trafic/historique";
 
 const nf = new Intl.NumberFormat("fr-FR");
@@ -299,6 +300,43 @@ export function ReleveBingBlocs({ donnees }: { readonly donnees: ReleveBingEcran
         </AdminCard>
       ) : null}
     </>
+  );
+}
+
+const compte = (c: { readonly oui: number; readonly mesurees: number } | null): string =>
+  c === null ? "Pas encore mesuré" : `${nombre(c.oui)} sur ${nombre(c.mesurees)}`;
+
+/** P-bing-6 : ce que sont devenues les demandes d'exploration, face au témoin non demandé. */
+export function SuiviDemandesBingBloc({ donnees }: { readonly donnees: ResumeSuiviBing | null }) {
+  const titre = "Après une demande d'exploration à Bing";
+  if (donnees === null) return <Indisponible titre={titre} />;
+  const colonnes: AdminTableColumn<ResumeSuiviBing["lignes"][number]>[] = [
+    { key: "jour", header: "Échéance", cell: (l) => `J+${l.jour}` },
+    {
+      key: "groupe",
+      header: "Adresses",
+      cell: (l) => (l.groupe === "temoin" ? "Témoin (non demandées)" : "Demandées"),
+    },
+    { key: "connues", header: "Connues de Bing", cell: (l) => compte(l.connues) },
+    { key: "affichees", header: "Affichées par Bing", cell: (l) => compte(l.affichees) },
+  ];
+  return (
+    <AdminCard>
+      <div className="space-y-3">
+        <h3 className="text-base font-semibold">{titre}</h3>
+        <p className="admin-meta-block">
+          Adresses suivies : {nombre(donnees.demandees)} demandées, {nombre(donnees.temoins)} en
+          témoin. Le témoin regroupe des pages inconnues de Bing le même jour, mises de côté sans
+          demande. Comparaison indicative : une demande ne s&apos;annule pas.
+        </p>
+        <AdminTable
+          columns={colonnes}
+          rows={[...donnees.lignes]}
+          getRowId={(l) => `${l.jour}-${l.groupe}`}
+          caption="Adresses connues et affichées par Bing à J+7, J+14 et J+28"
+        />
+      </div>
+    </AdminCard>
   );
 }
 

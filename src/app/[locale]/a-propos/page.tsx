@@ -1,4 +1,5 @@
 import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
+import { EntiteComplete } from "@/components/seo/EntiteComplete";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -86,7 +87,12 @@ export default async function About({ params }: Props) {
   // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
   if (await pageNouvelle("a-propos", locale)) {
     const { CorpsAPropos2027 } = await import("./_v2027/Corps");
-    return <CorpsAPropos2027 />;
+    return (
+      <>
+        <EntiteComplete locale={locale as Locale} />
+        <CorpsAPropos2027 />
+      </>
+    );
   }
   const loc = locale as Locale;
   const isFr = loc === "fr";
@@ -749,6 +755,7 @@ export default async function About({ params }: Props) {
         tone="dark"
       />
 
+      <EntiteComplete locale={locale as Locale} />
       <JsonLd data={aboutPageJsonLd} scriptId="jsonld-axion-ia-aboutpage" />
       <JsonLd data={personJsonLd} />
       <JsonLd data={localBusinessRootJsonLd} scriptId="jsonld-axion-ia-root-localbusiness" />

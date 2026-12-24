@@ -103,7 +103,7 @@ describe("amélioration v3 (lot D)", () => {
     const trace = db.teamMemberEvent.create.mock.calls
       .map((c) => c[0].data)
       .find((d) => d.action === "texte_ameliore");
-    expect(trace.details.version_consigne).toBe("pc-redaction-v3");
+    expect(trace.details.version_consigne).toBe("pc-redaction-v3.1");
     expect(trace.details.empreinte_consigne).toBe(
       createHash("sha256").update(systeme).digest("hex"),
     );

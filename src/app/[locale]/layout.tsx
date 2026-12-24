@@ -12,7 +12,6 @@ import { Footer } from "@/components/nav/Footer";
 import { REFONTE, UNE_PAGE_NOUVELLE, type ChoixRefonte } from "@/lib/refonte/pages";
 import { lireApercu } from "@/lib/refonte/apercu";
 import { QualiopiReassuranceBand } from "@/components/qualiopi/QualiopiReassuranceBand";
-import { getQualiopiCredentialForJsonLd } from "@/components/qualiopi/organization-credential";
 import { WebVitals } from "@/components/analytics/WebVitals";
 import { SpeculationRules } from "@/components/perf/SpeculationRules";
 import { Plausible } from "@/components/analytics/Plausible";
@@ -22,9 +21,7 @@ import { Clarity } from "@/components/analytics/Clarity";
 import { LinkedInInsight } from "@/components/analytics/LinkedInInsight";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { ChatWidgetMount } from "@/components/chatbot/ChatWidgetMount";
-import { SITE_URL, buildOrganizationJsonLd, buildWebsiteJsonLd } from "@/lib/seo";
-import { buildSiteNavigationJsonLd } from "@/lib/seo/extended-schemas";
-import { SERVICES, serviceOfficial } from "@/content/services";
+import { SITE_URL, buildOrganizationReferenceJsonLd, buildWebsiteReferenceJsonLd } from "@/lib/seo";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { env } from "@/env";
 import type { Locale } from "@/i18n/routing";
@@ -293,58 +290,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   // JSON-LD: Organization + WebSite (axionia-seo-aeo). Built via factories
   // in `lib/seo.ts` so the same Organization entity is reused on landing
   // pages (régions, villes, IA tools) without copy-paste drift.
-  // vatID (FR-TVA) + numéro d'immatriculation RCS sourced depuis env.ts
-  // — passés en optional. Si non définis, JSON-LD sans ces champs
-  // (validateur Google n'exige pas, mais signal E-E-A-T plus fort
-  // quand présents pour LLMs disambiguation Wikidata).
-  // Build conditionnel pour exactOptionalPropertyTypes — on n'assigne la
-  // prop que si la valeur est definie (Sprint 15 fix typecheck strict).
-  // Skip sur admin (private console, noindex).
-  const organizationJsonLdInput: {
-    locale: Locale;
-    vatID?: string;
-    registrationNumber?: string;
-    qualiopiCertification?: { number: string; description: string; issuer?: string };
-  } = { locale: locale as Locale };
-  if (env.COMPANY_VAT_NUMBER) organizationJsonLdInput.vatID = env.COMPANY_VAT_NUMBER;
-  if (env.COMPANY_REGISTRATION_NUMBER)
-    organizationJsonLdInput.registrationNumber = env.COMPANY_REGISTRATION_NUMBER;
-  // Certification Qualiopi (Phase B, DB-sourcée) → nœud #organization sur toutes
-  // les pages. `null` hors Phase B (build stub inclus) ⇒ champ omis, 0 régression.
-  // L'ISR repeuple au runtime une fois la Phase B activée.
-  const qualiopiCredential = await getQualiopiCredentialForJsonLd();
-  if (qualiopiCredential) organizationJsonLdInput.qualiopiCertification = qualiopiCredential;
-  const organizationJsonLd = buildOrganizationJsonLd(organizationJsonLdInput);
-  const websiteJsonLd = buildWebsiteJsonLd({ locale: locale as Locale });
-
-  // SiteNavigationElement JSON-LD — dérivé du SSOT `SERVICES` (`content/services.ts`)
-  // pour rester aligné sur la nav primaire RÉELLE du header desktop (5 services +
-  // Tarifs), au lieu d'une liste figée à la main. Corrige l'audit maillage 2026-07-03 :
-  // l'ancienne liste pointait vers `/interventions` (hub inexistant → redirigé) et
-  // divergeait du header (Cas concrets/Implantations ne sont pas dans la nav desktop).
-  // Signal AEO/GEO : permet à Perplexity/Claude.ai/SGE de comprendre la structure
-  // de navigation primaire et de citer les hubs. URLs FR (EN désactivé, cf. AGENTS.md).
-  const isFrLocale = (locale as Locale) === "fr";
-  //
-  // Audit SEO 2026-11-11 (B3) : La Journée IA, offre phare, ouvre la liste
-  // (position 1) ; les services suivent, décalés d'un rang.
-  const siteNavigationJsonLd = buildSiteNavigationJsonLd([
-    {
-      name: "La Journée IA",
-      url: `${SITE_URL}/${locale}/journee-ia`,
-      position: 1,
-    },
-    ...SERVICES.map((s, i) => ({
-      name: serviceOfficial(s, isFrLocale),
-      url: `${SITE_URL}/${locale}${s.href}`,
-      position: i + 2,
-    })),
-    {
-      name: isFrLocale ? "Tarifs" : "Pricing",
-      url: `${SITE_URL}/${locale}/tarifs`,
-      position: SERVICES.length + 2,
-    },
-  ]);
+  // Entité : forme compacte sur toutes les pages ; l'accueil et /a-propos émettent en plus
+  // la forme complète (`EntiteComplete`), sous les mêmes `@id` (H7b L4).
+  const organizationJsonLd = buildOrganizationReferenceJsonLd();
+  const websiteJsonLd = buildWebsiteReferenceJsonLd({ locale: locale as Locale });
 
   // P1-14 (audit re-run 2026-05-15 AGENT 5) — Resource Hints preconnect.
   // Réduit le TBT initial de ~60-150 ms p75 en pré-établissant les
@@ -458,7 +407,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             via JsonLdGraph @graph (au lieu de 2 scripts inline séparés).
             Gain doc parse -300/-500 ms sur 100 % des routes (signal LCP/FCP).
             Admin noindex (cf. robots.ts) → Google ignore ; sans effet négatif. */}
-        <JsonLdGraph schemas={[organizationJsonLd, websiteJsonLd, siteNavigationJsonLd]} />
+        <JsonLdGraph schemas={[organizationJsonLd, websiteJsonLd]} />
         {/* V-04 P3 (2026-05-22) — Speculation Rules désormais posées via
             <SpeculationRules /> client component (gating /admin/* + DOM
             injection). Voir src/components/perf/SpeculationRules.tsx. */}

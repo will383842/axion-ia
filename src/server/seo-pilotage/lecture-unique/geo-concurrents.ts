@@ -16,13 +16,13 @@ import {
   CLE_CONFIG_CONCURRENTS,
   saisieDepuisConfig,
   type ReponseGardee,
-} from "../../content-gen/seo/panel-geo/concurrents";
+} from "../adaptateur/axion-server-content-gen-seo-panel-geo-concurrents";
 import {
   cleMois,
   lireConfig,
   moisAvant,
   reponsesDuMois,
-} from "../../content-gen/seo/panel-geo/stockage-concurrents";
+} from "../adaptateur/axion-server-content-gen-seo-panel-geo-stockage-concurrents";
 
 export const FENETRE_CONCURRENTS_JOURS = 28;
 export const PEREMPTION_CONCURRENTS_JOURS = 5;

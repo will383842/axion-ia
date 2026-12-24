@@ -7,6 +7,8 @@
  * - P-gsc-2-veille : le même passage lit le document de découverte de l'API Search Console (lisible par
  *   une machine). Ce qui est déjà connu (dont `scope`, branché par P-gsc-2) n'alerte pas ; seul un champ
  *   ou une valeur NOUVELLE de la demande Search Analytics pose un ticket.
+ * - L'alerte n'est jamais perdue : les tickets restent « à alerter » tant que l'envoi n'a pas réussi ; le
+ *   passage quotidien de la veille relance l'attente.
  * - JAMAIS de modification automatique d'une table : un humain relit et décide.
  * - Aucune donnée du site n'est envoyée ; aucune clé. Stockage : `ContentGenConfig`, clé
  *   `seo:veille-docs-google` (aucune migration). Empreinte de page : une page inchangée ne relit rien.
@@ -269,6 +271,8 @@ interface EtatVeille {
   readonly empreintes: Readonly<Record<string, string>>;
   readonly vus: ReadonlyArray<string>;
   readonly tickets: ReadonlyArray<TicketDocs>;
+  /** Clés des tickets dont l'alerte n'est pas encore partie. */
+  readonly aAlerter: ReadonlyArray<string>;
 }
 
 function lireEtat(v: unknown): EtatVeille {
@@ -279,6 +283,9 @@ function lireEtat(v: unknown): EtatVeille {
       typeof o.empreintes === "object" && o.empreintes !== null ? (o.empreintes as never) : {},
     vus: Array.isArray(o.vus) ? o.vus.filter((x): x is string => typeof x === "string") : [],
     tickets: Array.isArray(o.tickets) ? (o.tickets as TicketDocs[]) : [],
+    aAlerter: Array.isArray(o.aAlerter)
+      ? o.aAlerter.filter((x): x is string => typeof x === "string")
+      : [],
   };
 }
 
@@ -301,6 +308,61 @@ export interface DepsVeilleDocs {
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly fetcher?: Fetcher;
   readonly maintenant?: () => Date;
+}
+
+async function ecrireEtat(prisma: DepsVeilleDocs["prisma"], valeur: EtatVeille): Promise<void> {
+  const v = valeur as never;
+  await prisma.contentGenConfig.upsert({
+    where: { key: CLE_VEILLE_DOCS_GOOGLE },
+    create: { key: CLE_VEILLE_DOCS_GOOGLE, value: v, updatedBy: "seo-veille-docs" },
+    update: { value: v, updatedBy: "seo-veille-docs" },
+  });
+}
+
+/**
+ * Envoie l'alerte des tickets en attente, puis seulement vide l'attente. `true` : partie à ce passage.
+ * Jamais d'exception : un échec laisse l'attente intacte.
+ */
+async function alerterAttente(deps: DepsVeilleDocs, etat: EtatVeille): Promise<boolean> {
+  if (!deps.alerter || etat.aAlerter.length === 0) return false;
+  const attente = etat.tickets.filter((t) => etat.aAlerter.includes(t.cle));
+  if (attente.length === 0) return false;
+  const empreinte = createHash("sha1")
+    .update(attente.map((t) => t.cle).join("\n"))
+    .digest("hex")
+    .slice(0, 16);
+  try {
+    const parti = await deps.alerter({
+      titre: `Veille Google : ${attente.length} entrée(s) à relire`,
+      detail:
+        `${attente.length} entrée(s) nouvelle(s) touchent nos tables de référence (types de données structurées, plafonds des plans, API Search Console). ` +
+        `À relire par une personne : ${attente
+          .slice(0, 5)
+          .map((t) => `${t.date ?? "?"} ${t.titre}`)
+          .join(" ; ")}. Aucune table n'est modifiée automatiquement.`,
+      cle: `seo-veille-docs:${empreinte}`,
+    });
+    if (!parti) return false;
+    await ecrireEtat(deps.prisma, { ...etat, aAlerter: [] });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Relance seule de l'alerte en attente (passage quotidien) : une lecture de base, aucun appel réseau. */
+export async function relancerAlerteVeilleDocs(deps: DepsVeilleDocs): Promise<boolean> {
+  const env = deps.env ?? process.env;
+  if (!veilleGoogleActive(env) || env["DATABASE_URL"]?.includes("stub.invalid")) return false;
+  try {
+    const l = await deps.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_VEILLE_DOCS_GOOGLE },
+      select: { value: true },
+    });
+    return await alerterAttente(deps, lireEtat(l?.value));
+  } catch {
+    return false;
+  }
 }
 
 export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<IssueVeilleDocs> {
@@ -383,6 +445,7 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
   // Aucune source comprise : la veille serait aveugle en silence. Saut avec motif, l'état n'est pas réécrit,
   // même si le document de l'API a été lu ; seul un ticket neuf (API publiée) passe outre.
   if (nouveaux.length === 0) {
+    if (lues === 0 || formatsInconnus === lues) await alerterAttente(deps, etat);
     if (lues === 0) return { issue: "saute", motif: "sources_illisibles" };
     if (formatsInconnus === lues) return { issue: "saute", motif: "format_inconnu" };
   }
@@ -393,33 +456,20 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
   const gardes = [...vus]
     .filter((c) => !c.startsWith(PREFIXE_TICKET_API))
     .slice(-(VUS_MAX - api.length));
-  const valeur = {
+  const valeur: EtatVeille = {
     releveLe: maintenant.toISOString(),
     empreintes,
     vus: [...gardes, ...api],
     tickets,
+    // Écrit AVANT l'envoi : quoi qu'il arrive ensuite, l'alerte reste due.
+    aAlerter: deps.alerter ? [...etat.aAlerter, ...nouveaux.map((n) => n.cle)] : [],
   };
   try {
-    await deps.prisma.contentGenConfig.upsert({
-      where: { key: CLE_VEILLE_DOCS_GOOGLE },
-      create: { key: CLE_VEILLE_DOCS_GOOGLE, value: valeur as never, updatedBy: "seo-veille-docs" },
-      update: { value: valeur as never, updatedBy: "seo-veille-docs" },
-    });
+    await ecrireEtat(deps.prisma, valeur);
   } catch {
     return { issue: "saute", motif: "ecriture_impossible" };
   }
-  if (deps.alerter && nouveaux.length > 0) {
-    await deps.alerter({
-      titre: `Veille Google : ${nouveaux.length} entrée(s) à relire`,
-      detail:
-        `${nouveaux.length} entrée(s) nouvelle(s) touchent nos tables de référence (types de données structurées, plafonds des plans, API Search Console). ` +
-        `À relire par une personne : ${nouveaux
-          .slice(0, 5)
-          .map((t) => `${t.date ?? "?"} ${t.titre}`)
-          .join(" ; ")}. Aucune table n'est modifiée automatiquement.`,
-      cle: `seo-veille-docs:${maintenant.toISOString().slice(0, 7)}`,
-    });
-  }
+  await alerterAttente(deps, valeur);
   return {
     issue: "fait",
     entrees,
