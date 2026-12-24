@@ -30,6 +30,7 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import { dateRoute } from "@/lib/seo/fraicheur";
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 // Prix formation dérivé du SSOT (jamais hardcodé) — même entrée de gamme que la
 // page /tarifs vers laquelle la réponse renvoie (audit FAQ prix 2026-07-06).
@@ -169,6 +170,10 @@ export default async function About({ params }: Props) {
   // donc des affirmations — exige la certification réelle, pas la visibilité.
   const ofPublic = isQualiopiCertificationObtenue();
 
+  // Réglage `IDENTITE_SANS_DATE_CREATION_ENABLED` : allumé, la page ne dit plus l'année de
+  // création (FAQ, pastille du héros, repères, parcours). Éteint : rendu inchangé.
+  const sansDate = sansDateDeCreation();
+
   const aboutFaq = isFr
     ? [
         {
@@ -188,12 +193,19 @@ export default async function About({ params }: Props) {
           answer:
             "Oui. Paris et l'Île-de-France sont le premier terrain d'intervention d'Axion-IA.com : audits, formations et implémentations y sont assurés dans les arrondissements parisiens et la première couronne, aux mêmes conditions tarifaires qu'en région. Les interventions sont menées partout en France.",
         },
-        {
-          id: "depuis-quand",
-          question: "Depuis quand Axion-IA.com existe-t-il ?",
-          answer:
-            "Axion-IA.com a été fondé en 2026. La société a été créée en France pour la stabilité juridique et la proximité avec les entreprises françaises et européennes.",
-        },
+        sansDate
+          ? {
+              id: "qui-est",
+              question: "Qui est Axion-IA.com ?",
+              answer:
+                "Axion-IA.com est une entreprise française qui aide les TPE et PME à transformer leur façon de travailler avec l'IA et les automatisations, partout en France : audits, formations, mise en place, coaching et sites web augmentés.",
+            }
+          : {
+              id: "depuis-quand",
+              question: "Depuis quand Axion-IA.com existe-t-il ?",
+              answer:
+                "Axion-IA.com a été fondé en 2026. La société a été créée en France pour la stabilité juridique et la proximité avec les entreprises françaises et européennes.",
+            },
         {
           id: "fondateur",
           question: "Qui est le fondateur d'Axion-IA.com ?",
@@ -263,12 +275,19 @@ export default async function About({ params }: Props) {
           answer:
             "Yes. Paris and Greater Paris are Axion-IA.com's primary engagement ground: audits, training and implementations are delivered in the Paris arrondissements and inner suburbs, on the same pricing terms as the rest of the country. Engagements are run across France.",
         },
-        {
-          id: "depuis-quand",
-          question: "How long has Axion-IA.com existed?",
-          answer:
-            "Axion-IA.com was founded in 2026. The consultancy was created in France for legal stability and proximity to French and European companies.",
-        },
+        sansDate
+          ? {
+              id: "qui-est",
+              question: "Who is Axion-IA.com?",
+              answer:
+                "Axion-IA.com is a French company that helps small and medium-sized businesses transform the way they work with AI and automation, across France: audits, training, implementation, coaching and AI-augmented websites.",
+            }
+          : {
+              id: "depuis-quand",
+              question: "How long has Axion-IA.com existed?",
+              answer:
+                "Axion-IA.com was founded in 2026. The consultancy was created in France for legal stability and proximity to French and European companies.",
+            },
         {
           id: "fondateur",
           question: "Who founded Axion-IA.com?",
@@ -361,7 +380,9 @@ export default async function About({ params }: Props) {
                     label: isFr ? "Axion-IA.com · Europe" : "Axion-IA.com · Europe",
                   },
                   { icon: ShieldCheck, label: isFr ? "Hébergement UE" : "EU hosting" },
-                  { icon: Calendar, label: isFr ? "Fondé 2026" : "Founded 2026" },
+                  ...(sansDate
+                    ? []
+                    : [{ icon: Calendar, label: isFr ? "Fondé 2026" : "Founded 2026" }]),
                   { icon: Globe2, label: isFr ? "FR · EN · UE" : "FR · EN · EU" },
                 ].map((pill) => {
                   const Icon = pill.icon;
@@ -511,13 +532,21 @@ export default async function About({ params }: Props) {
         <Container>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              {
-                figure: "2026",
-                label: isFr ? "Fondée 2026" : "Founded 2026",
-                detail: isFr
-                  ? "Spécialiste français de l'IA, fondé en 2026."
-                  : "French AI consultancy founded in 2026.",
-              },
+              sansDate
+                ? {
+                    figure: "France",
+                    label: isFr ? "Partout en France" : "Across France",
+                    detail: isFr
+                      ? "Nous venons dans vos locaux, à Paris comme en région."
+                      : "We come to your premises, in Paris and in every region.",
+                  }
+                : {
+                    figure: "2026",
+                    label: isFr ? "Fondée 2026" : "Founded 2026",
+                    detail: isFr
+                      ? "Spécialiste français de l'IA, fondé en 2026."
+                      : "French AI consultancy founded in 2026.",
+                  },
               {
                 figure: "100 %",
                 label: isFr ? "Hébergement UE" : "EU hosting",
@@ -551,18 +580,21 @@ export default async function About({ params }: Props) {
         </Container>
       </Section>
 
-      <Section eyebrow={isFr ? "Parcours" : "Timeline"}>
-        <Container className="max-w-3xl">
-          <TimelineBlock
-            events={ABOUT_TIMELINE.map((e) => ({
-              id: e.id,
-              date: e.date,
-              title: e[loc].title,
-              description: e[loc].description,
-            }))}
-          />
-        </Container>
-      </Section>
+      {/* Le parcours ne porte qu'un repère, l'année de création : sans date, la section entière sort. */}
+      {sansDate ? null : (
+        <Section eyebrow={isFr ? "Parcours" : "Timeline"}>
+          <Container className="max-w-3xl">
+            <TimelineBlock
+              events={ABOUT_TIMELINE.map((e) => ({
+                id: e.id,
+                date: e.date,
+                title: e[loc].title,
+                description: e[loc].description,
+              }))}
+            />
+          </Container>
+        </Section>
+      )}
 
       <Section eyebrow={isFr ? "Équipe" : "Team"}>
         <TeamGrid
@@ -728,9 +760,13 @@ export default async function About({ params }: Props) {
         title={isFr ? "Questions sur" : "Questions about"}
         titleEm="Axion-IA.com"
         description={
-          isFr
-            ? "Siège, ancienneté, périmètre, délai de réponse — l'essentiel sur Axion-IA.com."
-            : "Head office, history, scope, response time — the essentials about the consultancy."
+          sansDate
+            ? isFr
+              ? "Siège, périmètre, délai de réponse — l'essentiel sur Axion-IA.com."
+              : "Head office, scope, response time — the essentials about the consultancy."
+            : isFr
+              ? "Siège, ancienneté, périmètre, délai de réponse — l'essentiel sur Axion-IA.com."
+              : "Head office, history, scope, response time — the essentials about the consultancy."
         }
         items={aboutFaq}
       />

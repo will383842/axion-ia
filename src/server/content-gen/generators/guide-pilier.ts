@@ -66,6 +66,7 @@ import { consigneAngle } from "../brand/positionnement";
 import { appliquerEchecsSections } from "./echecs-sections";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
+import { CONSIGNE_AVIS, CONSIGNE_FAQ_VALIDE, CONSIGNE_POINT_CLE } from "../brand/consigne-briques";
 import { getGlossaryContext } from "../brand/glossary-context";
 import { blocFichesGuide } from "./branchement-guide";
 import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
@@ -89,8 +90,9 @@ courts (1-2 phrases par section).
 Cible : 8-15 sections (idéalement 10-12). Chaque section couvre un sous-thème
 distinct, avec progression logique débutant→intermédiaire→avancé.
 
-- "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
-- "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
+- ${CONSIGNE_POINT_CLE}
+- ${CONSIGNE_AVIS}
+- ${CONSIGNE_FAQ_VALIDE}
 
 ${REGLE_TITRES_PROMPT}
 
@@ -105,7 +107,7 @@ Output STRICT JSON (zéro prose hors JSON) :
     {"position": 1, "title": "string", "brief": "1-2 phrases résumé"}
   ],
   "tags": ["..."],
-  "faq": [{"q": "...", "a": "..."}],
+  "faq": [{"q": "...", "a": "..."}] (OBLIGATOIREMENT 6 à 8 questions-réponses, réponses de 40 à 60 mots),
   "keyTakeaway": "...",
   "expertTake": "..."
 }`,
@@ -269,7 +271,7 @@ ${kbContext}
 ${externalLinksCtx.markdownSection}${localEconomicContext}${improvementSection}
 ${glossaryContext ? `\n${glossaryContext}` : ""}
 ## Avis d'expert
-"expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
+${CONSIGNE_AVIS}
 ${consigneAngle(input.jobId)}
 ${sectionChiffresVerifies()}${consigneContenuUtile("plan")}${blocFichesGuide(input)}
 
