@@ -30,7 +30,8 @@ export function ControlesCi({
           </p>
         ) : lignes.length === 0 ? (
           <p className="text-sm">
-            Non branché : le drapeau <code>SEO_CONTROLES_CI</code> est éteint.
+            Non branché : cette lecture n&apos;est pas activée sur ce serveur (réglage{" "}
+            <code>SEO_CONTROLES_CI</code>).
           </p>
         ) : (
           <ul className="space-y-3">

@@ -62,3 +62,10 @@ describe("phrases à l'écran", () => {
     expect(lire("../_v2/IaBing.tsx")).toContain("donnees.semaines.length > 0");
   });
 });
+
+describe("jargon à l'écran", () => {
+  it("contrôles de la CI éteints : pas de « drapeau »", () => {
+    expect(lire("../_v2/ControlesCi.tsx")).not.toMatch(/drapeau\s+<code>/);
+    expect(lire("../_v2/ControlesCi.tsx")).toContain("n&apos;est pas activée sur ce serveur");
+  });
+});
