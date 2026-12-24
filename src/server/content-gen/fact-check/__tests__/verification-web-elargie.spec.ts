@@ -160,6 +160,26 @@ describe("temps restant du job (AUD-L5b-4)", () => {
   });
 });
 
+describe("annulation entre les lots (AUD-L5b-5)", () => {
+  it("annulé après le premier lot : un seul appel, le lot 1 est gardé", async () => {
+    const d = deps();
+    const estAnnule = vi.fn(async () => d.appeler.mock.calls.length >= 1);
+    const out = await verifierSortie(sortie(20), CTX, { ...d, estAnnule });
+    expect(d.appeler).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.raison).toBe("job annulé");
+    expect(out.verificationWeb?.verdicts).toHaveLength(12);
+  });
+
+  it("non annulé, ou contrôle en panne : les deux lots partent", async () => {
+    for (const estAnnule of [async () => false, async () => Promise.reject(new Error("base"))]) {
+      const d = deps();
+      await verifierSortie(sortie(20), CTX, { ...d, estAnnule });
+      expect(d.appeler).toHaveBeenCalledTimes(2);
+    }
+  });
+});
+
 describe("verifierSortie", () => {
   it("vérifie le corps et la FAQ, note les verdicts et les sources, ajoute le coût réel", async () => {
     const d = deps();

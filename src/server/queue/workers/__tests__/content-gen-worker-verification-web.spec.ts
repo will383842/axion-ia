@@ -277,6 +277,20 @@ describe("worker — vérification web élargie (AUD-L5b-4)", () => {
     expect(h.photo).toHaveBeenCalled();
   });
 
+  it("annulation : `estAnnule` lit le contrôle d'annulation du worker", async () => {
+    const lus: boolean[] = [];
+    h.verifier.mockImplementation(
+      async (sortie: unknown, _c: unknown, deps: { estAnnule: () => Promise<boolean> }) => {
+        lus.push(await deps.estAnnule());
+        h.etat.ligne["status"] = "cancelled";
+        lus.push(await deps.estAnnule());
+        return sortie;
+      },
+    );
+    await lancer();
+    expect(lus).toEqual([false, true]);
+  });
+
   it("éteint : ni vérification ni nouveau cumul", async () => {
     vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "");
     await lancer();

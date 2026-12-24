@@ -42,6 +42,8 @@ export function verificationWebActive(type: string, env: EnvFactCheck = process.
 export interface DependancesVerificationWeb extends DependancesFactCheck {
   /** Temps restant au job, en millisecondes. Absent = non borné. */
   readonly tempsRestantMs?: () => number;
+  /** Job annulé ou relancé ? Lu entre deux lots. Absent = jamais annulé. */
+  readonly estAnnule?: () => boolean | Promise<boolean>;
   readonly journaliser?: (
     jobId: string,
     message: string,
@@ -170,6 +172,11 @@ export async function verifierSortie(
         if (deps.tempsRestantMs && deps.tempsRestantMs() < TEMPS_MINIMAL_PAR_LOT_MS) {
           raison = "délai insuffisant";
           abandon = true;
+          break;
+        }
+        // Contrôle en panne = non annulé.
+        if (lot > 0 && (await (async () => deps.estAnnule?.())().catch(() => false))) {
+          raison = "job annulé";
           break;
         }
         let solde: number | undefined;

@@ -2037,7 +2037,10 @@ async function processJobInterne(
         output = await verifierSortie(
           output,
           { jobId: contentGenJobId, contentType },
-          { tempsRestantMs },
+          {
+            tempsRestantMs,
+            estAnnule: async () => (await etatExecution(contentGenJobId, jeton)) !== "a_nous",
+          },
         );
         sortieEcrite = output;
         // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
