@@ -1,6 +1,6 @@
 /**
  * Content Generator — Console « Équipe éditoriale » (PR 17).
- * Marche / arrêt, quotas, articles à relire. Réservé à l'administration.
+ * Marche / arrêt (administrateurs seulement), quotas, articles à relire (éditeurs aussi).
  */
 
 import { redirect } from "next/navigation";
@@ -20,6 +20,8 @@ export default async function EquipeEditorialePage({ params }: PageProps) {
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
 
+  const { role } = session.user as { role?: string };
+
   let pilotage;
   let refus;
   try {
@@ -33,6 +35,7 @@ export default async function EquipeEditorialePage({ params }: PageProps) {
   return (
     <EquipeEditorialeClient
       adminPrefix={adminPrefix}
+      peutRegler={role === "super_admin" || role === "admin"}
       etat={pilotage.etat}
       quotas={pilotage.quotas}
       delais={

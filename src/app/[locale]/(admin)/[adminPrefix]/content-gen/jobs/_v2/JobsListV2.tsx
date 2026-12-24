@@ -49,6 +49,7 @@ import type {
   ContentType,
 } from "../../../../../../../../prisma/generated/client";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { montantUsd } from "@/lib/montant-usd";
 
 const STATUSES: ReadonlyArray<ContentGenJobStatus> = [
   "queued",
@@ -194,7 +195,7 @@ export async function JobsListV2({
     {
       key: "cost",
       header: "Coût",
-      cell: (r) => (r.costUsd ? `$${Number(r.costUsd).toFixed(4)}` : "—"),
+      cell: (r) => (r.costUsd ? montantUsd(Number(r.costUsd), 4) : "—"),
     },
     {
       key: "duration",
