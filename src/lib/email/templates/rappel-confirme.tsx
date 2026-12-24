@@ -25,22 +25,22 @@ interface Payload {
 const COPY = {
   fr: {
     title: "On vous rappelle",
-    preview: "Sous deux jours ouvrés. Vérifiez le numéro : il est rappelé dans le message.",
+    preview: "Vérifiez le numéro : il est rappelé dans le message.",
     intro: (n: string) => `Bonjour ${n},`,
     body: (tel: string) =>
       `C'est noté : nous vous rappelons au ${tel}. Si ce numéro comporte une erreur, répondez à ce message et nous le corrigerons.`,
     quand:
-      "Nous appelons en général sous deux jours ouvrés, aux heures de bureau. Si le moment n'est pas le bon, dites-le-nous et nous conviendrons d'un créneau.",
+      "Nous appelons en général aux heures de bureau. Si le moment n'est pas le bon, dites-le-nous et nous conviendrons d'un créneau.",
     rien: "Vous n'avez rien d'autre à faire.",
   },
   en: {
     title: "We'll call you back",
-    preview: "Within two working days. Check the number — it is repeated inside.",
+    preview: "Check the number: it is repeated inside.",
     intro: (n: string) => `Hello ${n},`,
     body: (tel: string) =>
       `Noted: we will call you on ${tel}. If this number is wrong, reply to this message and we will correct it.`,
     quand:
-      "We usually call within two working days, during office hours. If that does not suit you, let us know and we will agree on a time.",
+      "We usually call during office hours. If that does not suit you, let us know and we will agree on a time.",
     rien: "There is nothing else for you to do.",
   },
 } as const;
