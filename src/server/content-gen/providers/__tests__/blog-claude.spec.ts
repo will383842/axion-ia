@@ -127,6 +127,7 @@ import {
   genererTexteBlogClaude,
   interrupteurBlogClaude,
 } from "../blog-claude";
+import { typeClaudeAutorise } from "../types-claude";
 import { __resetAlerteBlogClaudeMemoire } from "../anthropic-credit-alert";
 import { __resetAlertesPlafondMemoire } from "../blog-claude-alertes-plafond";
 import type { AppelMessages, ReponseMessages } from "../../clients/claude-search";
@@ -735,5 +736,47 @@ describe("suspension et limite de relectures", () => {
       code: "juge_limite",
     });
     expect(sdk).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("vérification web élargie (AUD-L5b-2) : la porte", () => {
+  const GUIDE: GenerationRequest = { ...REQ, contentType: "guide_pilier" };
+
+  it("un guide est refusé sans l'option et admis avec (rôle « verification-web »)", async () => {
+    await expect(assertPlafondsClaude(GUIDE, "court")).rejects.toMatchObject({
+      code: "config_invalide",
+    });
+    expect(reg.lignes).toHaveLength(0);
+    await assertPlafondsClaude(GUIDE, "court", new Date(), 0, undefined, undefined, {
+      plafondJobUsd: 3,
+    });
+    expect(reg.lignes).toEqual([expect.objectContaining({ role: "verification-web" })]);
+  });
+
+  it("un type hors liste reste refusé avec l'option", async () => {
+    await expect(
+      assertPlafondsClaude(
+        { ...REQ, contentType: "calculator_roi" },
+        "court",
+        new Date(),
+        0,
+        undefined,
+        undefined,
+        { plafondJobUsd: 3 },
+      ),
+    ).rejects.toMatchObject({ code: "config_invalide" });
+  });
+
+  it("la rédaction d'un guide ne passe PAS à Claude, réglage allumé ou non", async () => {
+    process.env["CONTENU_VERIFICATION_WEB_ELARGIE"] = "true";
+    try {
+      await expect(genererTexteBlogClaude(GUIDE, "ecriture")).rejects.toMatchObject({
+        code: "config_invalide",
+      });
+      expect(typeClaudeAutorise("guide_pilier")).toBe(false);
+      expect(sdk).not.toHaveBeenCalled();
+    } finally {
+      delete process.env["CONTENU_VERIFICATION_WEB_ELARGIE"];
+    }
   });
 });

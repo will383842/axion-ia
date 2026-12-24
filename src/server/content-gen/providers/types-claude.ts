@@ -71,3 +71,23 @@ export function typesClaudeAutorises(): ReadonlySet<string> {
 export function typeClaudeAutorise(contentType: string): boolean {
   return typesClaudeAutorises().has(contentType);
 }
+
+/**
+ * AUD-L5b-2 — types admis, EN PLUS, pour la seule vérification web élargie (jamais pour la
+ * rédaction : ils n'entrent pas dans `CONTENT_GEN_CLAUDE_TYPES`).
+ */
+export const TYPES_VERIFICATION_WEB: ReadonlySet<string> = new Set([
+  "guide_pilier",
+  "faq_standalone",
+  "faq_geo",
+  "qa_derived",
+  "glossary_term",
+  "what_is_x",
+  "comparison",
+  "vs_comparator",
+  "alternative_to",
+  "case_study_local",
+]);
+
+/** AUD-L5b-2 — plafond dur de dépense par contenu pour la vérification web élargie. */
+export const PLAFOND_CONTENU_USD = 3;

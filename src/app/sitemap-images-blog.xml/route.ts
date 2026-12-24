@@ -35,6 +35,7 @@ import { SITE_URL } from "@/lib/seo";
 import { urlIllustrationArticle } from "@/lib/seo/illustration-article";
 import { escapeXml } from "@/lib/xml";
 import { estUrlPhotoUnsplash, photoAffichable } from "@/lib/images/photo-unsplash";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 import { URLS_PAR_PAGE, decoupageActif, nombreDePages } from "@/lib/seo/sitemap-decoupage";
 
 export const dynamic = "force-dynamic";
@@ -245,7 +246,8 @@ export async function repondreImagesBlog(page: number, req?: Request): Promise<R
   const casMasques = await slugsCasNonConformes();
   const urlBlocks: string[] = [];
 
-  for (const a of rows) {
+  // Une photo cachée de la banque : comme sans photo, on déclare l'illustration.
+  for (const a of rows.map(sansPhotoCachee)) {
     const tr = a.translations[0];
     if (!tr?.slug) continue;
     if (!articleEstAuPlanBlog(tr.slug, casMasques)) continue;
@@ -267,7 +269,7 @@ export async function repondreImagesBlog(page: number, req?: Request): Promise<R
 
   for (const t of actualites) {
     if (!t.slug || t.slug.includes("/")) continue;
-    const a = t.article;
+    const a = sansPhotoCachee(t.article);
     const imageUrl = photoDeLaPage(a.featuredImage, {
       nom: a.featuredImagePhotographerName,
       url: a.featuredImagePhotographerUrl,

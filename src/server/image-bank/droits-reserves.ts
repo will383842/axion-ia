@@ -72,6 +72,24 @@ export function estPhotoFondateur(image: {
   return typeof slug === "string" && slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR);
 }
 
+/**
+ * Vrai si le fondateur PARAÎT sur l'image, quelle que soit sa licence : ses photos (`williams-jullin-…`) et les
+ * 7 mises en situation (`axion-ia-williams-jullin-…`). Ne règle que le ton de la page, jamais la signature ni les
+ * droits (voir `estPhotoFondateur`).
+ */
+export function montreLeFondateur(image: { slug?: string | null }): boolean {
+  return /^(?:axion-ia-)?williams-jullin-/.test(image.slug ?? "");
+}
+
+/**
+ * Genre d'une image où il paraît : vraie photo (`williams-jullin-…`) ou mise en situation (`axion-ia-williams-jullin-…`).
+ * `null` pour toute autre image. Sert aux « Images voisines » : ces pages ne montrent que des images du même genre.
+ */
+export function genrePhotoFondateur(slug: string | null | undefined): "photo" | "situation" | null {
+  if (!slug || !montreLeFondateur({ slug })) return null;
+  return slug.startsWith(PREFIXE_SLUG_PHOTO_FONDATEUR) ? "photo" : "situation";
+}
+
 /** Libellé du régime réservé, sans point final. Une seule source pour la page, le JSON-LD et le XMP. */
 export function libelleDroitsReserves(
   licenseType: string | null | undefined,
