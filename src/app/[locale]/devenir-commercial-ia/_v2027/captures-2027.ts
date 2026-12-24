@@ -13,8 +13,8 @@ export interface CaptureEcran {
 
 /**
  * 24/12/2026 : les primes et les challenges changent chaque mois, la page ne montre donc plus aucun montant de prime.
- * Les captures des primes affichent toujours un montant : retirées (`null`). Celles de l’espace apporteur reviennent
- * quand elles sont refaites sans challenge affiché (mêmes fichiers, session qui tient les captures).
+ * Les captures des primes affichent toujours un montant : retirées (`null`). Celles de l’espace apporteur sont refaites
+ * sans challenge.
  */
 export const CAPTURES: {
   pageTel: CaptureEcran | null;
@@ -38,6 +38,16 @@ export const CAPTURES: {
   },
   primesTel: null,
   primesBureau: null,
-  espaceTel: null,
-  espaceBureau: null,
+  espaceTel: {
+    src: "/refonte/pages/landing-apporteurs/espace-tel.webp",
+    largeur: 780,
+    hauteur: 1688,
+    alt: "Exemple sur téléphone : l’accueil de l’espace apporteur, avec les boutons principaux, le prochain virement et le début de la liste des entreprises.",
+  },
+  espaceBureau: {
+    src: "/refonte/pages/landing-apporteurs/espace-bureau.webp",
+    largeur: 2880,
+    hauteur: 1800,
+    alt: "Exemple sur ordinateur : l’accueil de l’espace apporteur, avec le menu, le prochain virement, et trois entreprises fictives.",
+  },
 };
