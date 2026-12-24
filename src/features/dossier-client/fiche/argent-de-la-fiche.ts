@@ -6,10 +6,14 @@
  */
 
 import { resteDuNetCents } from "@/server/qualiopi/crm/clients";
+import {
+  factureEteinteParAvoir,
+  resteReclamableCents,
+} from "@/server/qualiopi/financements/facture-vivante";
 import { estFactureOuverte } from "@/server/qualiopi/financements/statuts-facture";
 
 // Point d'entrée UNIQUE du domaine pour les cartes et tuiles du lot B7 : elles ne l'importent pas elles-mêmes.
-export { estFactureOuverte, resteDuNetCents };
+export { estFactureOuverte, factureEteinteParAvoir, resteDuNetCents, resteReclamableCents };
 
 export interface FacturePourArgent {
   statut: string;

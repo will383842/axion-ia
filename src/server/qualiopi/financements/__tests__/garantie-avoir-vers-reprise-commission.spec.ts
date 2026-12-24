@@ -66,6 +66,7 @@ vi.mock("@/lib/prisma", () => {
     activityLog: { create: vi.fn(async () => ({})) },
     apporteurReseau: { findUnique: vi.fn(async () => ({ prenom: "E", email: "e@x.fr" })) },
     $executeRaw: vi.fn(async () => 1),
+    $queryRaw: vi.fn(async () => []),
     $transaction: vi.fn(async (fn: (t: unknown) => Promise<unknown>) => fn(prisma)),
   };
   Object.assign(prismaMock, prisma);
