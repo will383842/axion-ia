@@ -89,8 +89,11 @@ async function alerterParDefaut(a: {
     tag: "MONITORING",
     silent: false,
     body:
-      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après la réécriture du champ ` +
-      `${a.champ} de \`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
+      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après ` +
+      (a.champ === "correction"
+        ? "une correction du registre des recettes sur "
+        : `la réécriture du champ ${a.champ} de `) +
+      `\`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
   });
 }
 
