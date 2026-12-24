@@ -311,6 +311,16 @@ introuvable » : c'est le comportement attendu, pas une panne.
 Vérifier : `curl -sI https://axion-ia.com/<ancienne adresse>` rend `301` et la bonne `location` ;
 `https://axion-ia.com/api/interne/redirections` liste les redirections appliquées.
 
+**Fusion d'article (O8).** Le même interrupteur sert aux fusions : l'article source, encore en ligne, est
+archivé (jamais supprimé, texte gardé) et son adresse redirigée vers un autre article du blog, dans la même
+transaction. Même plafond (20 par jour, redirections comprises). Aucun écran ne propose encore de fusion.
+
+- Retour arrière : « Annuler la redirection » remet l'article en ligne avec son statut, son palier
+  d'indexation et ses dates d'origine. Un article remis en ligne ou modifié depuis la fusion n'est pas
+  touché. L'adresse ne peut ensuite plus être redirigée depuis l'écran.
+- **Avant d'éteindre `SEO_REDIRECTIONS_ENABLED`, annuler les fusions** : éteint, les anciennes adresses
+  affichent « Ressource retirée ».
+
 ## Retour arrière, interrupteur par interrupteur
 
 Sauf mention, « `false` » = la commande de la section « Commandes » avec `-f valeur=false`, même cible que

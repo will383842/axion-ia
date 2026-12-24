@@ -542,6 +542,9 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // Redirections 301 validées à l'écran (K10) : lit la rubrique d'un article (`resolveArticleRoute`)
   // pour ne servir qu'une arrivée publiée sous /fr/blog. Consommateur, lecture seule.
   /^src\/server\/seo-redirections\/liste\.ts$/,
+  // Fusion d'article (O8-2) : même lecture de la rubrique, pour n'archiver qu'un article servi sous
+  // /fr/blog. Consommateur, par le relais d'adaptateur ; aucune génération.
+  /^src\/server\/seo-pilotage\/redirections\/index\.ts$/,
   // Exceptions 2026-11-27 (pilotage SEO, P7 « opportunités »). CONSOMMATEURS LÉGITIMES
   // en lecture seule de deux fonctions pures de content-gen, pas du code content-gen :
   // - analyser.ts : `construireCarte` / `normaliserUrl`
