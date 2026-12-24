@@ -35,6 +35,7 @@ vi.mock("next/image", () => ({
 
 import { THEMES, VITRINES } from "@/content/galerie/classement";
 import { IMAGES_MASQUEES } from "@/content/galerie/images-masquees";
+import { TEXTES_PHOTOS_FONDATEUR } from "@/content/galerie/textes-photos-fondateur";
 import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import GalleryIndexPage from "../page";
 import { buildQueryString } from "../filtres";
@@ -242,8 +243,9 @@ describe("hub nu en sections", () => {
   it("les images réservées ne comptent pas parmi les images libres", async () => {
     // 156 images par rubrique, dont 9 logos (cf. `charger`) : 147 hors logos.
     bd.count.mockResolvedValue(7);
-    // 117 : le hub n'écrit plus « libres de droits », il dit la licence et l'exception.
-    expect(await rendre()).toContain(">140 images · licence CC BY 4.0, hors logos");
+    expect(await rendre()).toContain(
+      ">140 images · licence CC BY 4.0, hors logos et images réservées",
+    );
     const [arg] = bd.count.mock.calls[0] as [{ where: { AND: unknown[] } }];
     expect(JSON.stringify(arg.where)).toContain("axion-ia-williams-jullin-reunion-dirigeant");
   });
@@ -307,5 +309,21 @@ describe("villes rangées par région (L5)", () => {
     expect(html.match(/>Paris/g)).toHaveLength(1);
     expect(html).toContain(">Lyon</a>");
     expect(html).toContain('href="/fr/galerie?module=ville&region=ile-de-france"');
+  });
+});
+
+describe("photos du fondateur dans la galerie", () => {
+  it("la vignette porte le titre et le texte alternatif de sa fiche, jamais l'accroche de la base", async () => {
+    const connus = Object.values(VITRINES)
+      .flat()
+      .filter((slug) => slug in TEXTES_PHOTOS_FONDATEUR);
+    expect(connus.length).toBeGreaterThan(0);
+    charger(connus.map((slug) => image(slug)));
+    const html = await rendre();
+    for (const slug of connus) {
+      expect(html, slug).toContain(TEXTES_PHOTOS_FONDATEUR[slug]!.title);
+      expect(html, slug).toContain(TEXTES_PHOTOS_FONDATEUR[slug]!.alt);
+      expect(html, slug).not.toContain(`Titre ${slug}`);
+    }
   });
 });
