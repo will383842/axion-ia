@@ -1,0 +1,226 @@
+/**
+ * AUD-L5b-2 : vérification web des faits élargie (guides, FAQ, définitions, comparatifs, cas),
+ * livrée ÉTEINTE. Tous les appels au modèle sont simulés : aucun essai payant.
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  MAX_LOTS,
+  PLAFOND_CONTENU_USD,
+  TYPES_VERIFICATION_WEB,
+  verificationWebActive,
+  verifierSortie,
+} from "../verification-web-elargie";
+import { getGenerator } from "../../generators";
+import { guidePilierGenerator } from "../../generators/guide-pilier";
+import type { GeneratorOutput } from "../../generators/types";
+import { reparerFormeSansRisque } from "../../quality/reparer-forme";
+import type { ReponseMessages } from "../../clients/claude-search";
+import { ContentType } from "../../../../../prisma/generated/client";
+
+const ALLUME = { CONTENU_VERIFICATION_WEB_ELARGIE: "true", CONTENT_GEN_BLOG_CLAUDE: "true" };
+const URL_A = "https://www.insee.fr/fr/statistiques/1";
+const CTX = { jobId: "job1", contentType: "guide_pilier" };
+
+function sortie(nbFaits = 2): GeneratorOutput {
+  const phrases = Array.from(
+    { length: nbFaits },
+    (_, i) => `Le secteur ${i + 1} compte ${i + 11} % d'entreprises équipées.`,
+  );
+  return {
+    title: "Titre",
+    directAnswer: "Réponse directe.",
+    bodyHtml: `<p>${phrases.join(" ")}</p>`,
+    faq: [{ question: "Combien ?", answer: "Environ 40 % des dirigeants." }],
+    totalCostUsd: 0.2,
+  } as unknown as GeneratorOutput;
+}
+
+/** Réponse Messages simulée : tout « vérifié », ou la première affirmation contredite. */
+function reponse(refute = false): ReponseMessages {
+  const verdicts = Array.from({ length: 12 }, (_, i) => ({
+    id: i + 1,
+    statut: refute && i === 0 ? "refutee" : "verifiee",
+    sources: [URL_A],
+    note: "note",
+  }));
+  return {
+    content: [
+      { type: "web_search_tool_result", content: [{ url: URL_A, title: "Insee" }] },
+      { type: "text", text: JSON.stringify(verdicts) },
+    ],
+    stop_reason: "end_turn",
+    usage: {
+      input_tokens: 1000,
+      output_tokens: 200,
+      server_tool_use: { web_search_requests: 1 },
+    },
+  };
+}
+
+function deps(refute = false) {
+  return {
+    appeler: vi.fn(async () => reponse(refute)),
+    reserver: vi.fn(async () => ({
+      model: "claude-sonnet-5-5",
+      reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+    })),
+    solder: vi.fn(async () => undefined),
+    journaliser: vi.fn(async () => undefined),
+  };
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("réglage et types", () => {
+  it("constantes et noms de types réels", () => {
+    expect(PLAFOND_CONTENU_USD).toBe(3);
+    expect(MAX_LOTS).toBe(2);
+    expect(TYPES_VERIFICATION_WEB.size).toBe(10);
+    const reels = new Set<string>(Object.values(ContentType));
+    for (const t of TYPES_VERIFICATION_WEB) expect(reels.has(t)).toBe(true);
+  });
+
+  it("actif seulement avec les DEUX réglages à « true » exactement", () => {
+    expect(verificationWebActive("guide_pilier", ALLUME)).toBe(true);
+    expect(verificationWebActive("guide_pilier", {})).toBe(false);
+    expect(verificationWebActive("guide_pilier", { CONTENT_GEN_BLOG_CLAUDE: "true" })).toBe(false);
+    expect(
+      verificationWebActive("guide_pilier", { CONTENU_VERIFICATION_WEB_ELARGIE: "true" }),
+    ).toBe(false);
+    expect(
+      verificationWebActive("guide_pilier", { ...ALLUME, CONTENU_VERIFICATION_WEB_ELARGIE: "1" }),
+    ).toBe(false);
+  });
+
+  it("type hors liste : faux", () => {
+    expect(verificationWebActive("blog_article", ALLUME)).toBe(false);
+    expect(verificationWebActive("calculator_roi", ALLUME)).toBe(false);
+  });
+
+  it("jamais de double paiement quand le fact-check Claude est déjà actif pour le type", () => {
+    const env = {
+      ...ALLUME,
+      CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+      CONTENT_GEN_CLAUDE_TYPES: "guide_pilier",
+    };
+    expect(verificationWebActive("guide_pilier", env)).toBe(false);
+    expect(verificationWebActive("comparison", env)).toBe(true);
+  });
+});
+
+describe("getGenerator", () => {
+  it("éteint : le MÊME objet qu'avant", () => {
+    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "");
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    expect(getGenerator("guide_pilier")).toBe(guidePilierGenerator);
+  });
+
+  it("allumé : enveloppe qui génère puis vérifie, sans changer le type", async () => {
+    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "true");
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    const sansFait = { ...sortie(0), faq: [] };
+    const espion = vi.spyOn(guidePilierGenerator, "generate").mockResolvedValue(sansFait);
+    const gen = getGenerator("guide_pilier");
+    expect(gen).not.toBe(guidePilierGenerator);
+    expect(gen.contentType).toBe("guide_pilier");
+    const out = await gen.generate({ jobId: "job1", contentType: "guide_pilier" } as never);
+    expect(espion).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("complete");
+    espion.mockRestore();
+  });
+});
+
+describe("verifierSortie", () => {
+  it("vérifie le corps et la FAQ, note les verdicts et les sources, ajoute le coût réel", async () => {
+    const d = deps();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(d.appeler).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("complete");
+    expect(out.verificationWeb?.verdicts).toHaveLength(3);
+    expect(out.verificationWeb?.sources).toEqual([{ url: URL_A, title: "Insee" }]);
+    expect(out.totalCostUsd).toBeGreaterThan(0.2 + 0.01);
+    expect(d.journaliser).toHaveBeenCalledTimes(1);
+  });
+
+  it("un fait contredit est noté, jamais bloquant", async () => {
+    const out = await verifierSortie(sortie(), CTX, deps(true));
+    expect(out.verificationWeb?.statut).toBe("complete");
+    expect(out.verificationWeb?.verdicts[0]?.statut).toBe("refutee");
+    expect(out.bodyHtml).toBe(sortie().bodyHtml);
+  });
+
+  it("aucune affirmation : aucun appel", async () => {
+    const d = deps();
+    const out = await verifierSortie({ ...sortie(0), faq: [] }, CTX, d);
+    expect(d.reserver).not.toHaveBeenCalled();
+    expect(d.appeler).not.toHaveBeenCalled();
+    expect(out.verificationWeb?.statut).toBe("complete");
+    expect(out.totalCostUsd).toBe(0.2);
+  });
+
+  it("au plus 2 lots de 12, en série ; le reste rend « partielle »", async () => {
+    const d = deps();
+    let enCours = 0;
+    let maxEnCours = 0;
+    d.appeler.mockImplementation(async () => {
+      maxEnCours = Math.max(maxEnCours, ++enCours);
+      await new Promise((r) => setTimeout(r, 1));
+      enCours--;
+      return reponse();
+    });
+    const out = await verifierSortie(sortie(28), CTX, d);
+    expect(d.appeler).toHaveBeenCalledTimes(2);
+    expect(maxEnCours).toBe(1);
+    expect(out.verificationWeb?.verdicts).toHaveLength(24);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+  });
+
+  it("panne au premier lot : sortie rendue, statut impossible, coût inchangé", async () => {
+    const d = deps();
+    d.appeler.mockRejectedValue(new Error("réseau"));
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.verificationWeb?.raison).toContain("réseau");
+    expect(out.totalCostUsd).toBe(0.2);
+  });
+
+  it("plafond atteint avant le lot 2 : résultats partiels gardés", async () => {
+    const d = deps();
+    d.reserver.mockImplementationOnce(d.reserver.getMockImplementation()!);
+    d.reserver.mockRejectedValueOnce(new Error("Plafond du job atteint"));
+    const out = await verifierSortie(sortie(20), CTX, d);
+    expect(d.appeler).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.verdicts).toHaveLength(12);
+    expect(out.totalCostUsd).toBeGreaterThan(0.2);
+  });
+
+  it("réponse coupée (payée) : le coût réel est compté", async () => {
+    const d = deps();
+    d.appeler.mockResolvedValue({ ...reponse(), stop_reason: "max_tokens" });
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.totalCostUsd).toBeGreaterThan(0.2);
+  });
+
+  it("ne lève jamais, même si le journal ou la sortie sont défaillants", async () => {
+    const d = deps();
+    d.journaliser.mockRejectedValue(new Error("journal"));
+    await expect(verifierSortie(sortie(), CTX, d)).resolves.toBeDefined();
+    const cassee = { totalCostUsd: 0 } as unknown as GeneratorOutput;
+    const out = await verifierSortie(cassee, CTX, deps());
+    expect(out.verificationWeb?.statut).toBe("impossible");
+  });
+});
+
+describe("survie jusqu'à la sortie enregistrée par le worker", () => {
+  it("la réparation de forme (seule reconstruction avant écriture) garde le champ", async () => {
+    const out = await verifierSortie(sortie(), CTX, deps());
+    const forme = reparerFormeSansRisque(out as unknown as Record<string, unknown>, {
+      contentType: "guide_pilier",
+    });
+    expect(forme.sortie["verificationWeb"]).toEqual(out.verificationWeb);
+  });
+});

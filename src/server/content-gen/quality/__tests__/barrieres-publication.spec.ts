@@ -3,16 +3,24 @@
  * rejouée à la publication, garde fact-check à trois états.
  */
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ALL_EXTERNAL_LINKS } from "@/data/external-links/master";
 import {
   compterH2,
   controlerSurfacePublication,
   decisionGardeFactCheck,
+  evaluerBarrieres,
   evaluerBarrieresRelecture,
   observerTutoiement,
   sortieDepuisJson,
   type EntreeBarrieres,
 } from "../barrieres-publication";
+
+const { extraitDe } = vi.hoisted(() => ({ extraitDe: vi.fn() }));
+vi.mock("@/server/content-gen/links/extraits-sources", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  extraitDe,
+}));
 
 const OPTS = { actualite: false, financementPublicAutorise: false };
 const VIDE: ReadonlyMap<string, string> = new Map();
@@ -186,5 +194,56 @@ describe("observerTutoiement (observation, sans effet sur la publication)", () =
 
   it("ne dit rien sur un texte au vouvoiement", () => {
     expect(observerTutoiement(entree().output)).toBeNull();
+  });
+});
+
+describe("barrière « chiffre-absent-extrait » (AUD-L5b-1)", () => {
+  const url = ALL_EXTERNAL_LINKS[0]?.url ?? "";
+  const article = entree({
+    bodyHtml: `<h2>A</h2><p>Selon <a href="${url}">la source</a>, 42 % des PME.</p><h2>B</h2>`,
+  });
+  const regler = (chiffre: string, sources: string): void => {
+    vi.stubEnv("CONTENU_CHIFFRE_DANS_EXTRAIT", chiffre);
+    vi.stubEnv("CONTENU_SOURCES_AVEC_EXTRAIT", sources);
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    extraitDe.mockReset();
+  });
+
+  it.each([
+    ["", "true"],
+    ["true", ""],
+    ["", ""],
+  ])("réglages « %s » / « %s » : rien, et aucune lecture d'extrait", (chiffre, sources) => {
+    regler(chiffre, sources);
+    extraitDe.mockReturnValue("Rien ici.");
+    expect(codes(article)).toEqual([]);
+    expect(extraitDe).not.toHaveBeenCalled();
+  });
+
+  it("allumé, chiffre absent : barrière bloquante avec la phrase et le chiffre", () => {
+    regler("true", "true");
+    extraitDe.mockReturnValue("Rien ici.");
+    const { bloquantes } = evaluerBarrieres(article);
+    expect(bloquantes.map((b) => b.code)).toEqual(["chiffre-absent-extrait"]);
+    expect(bloquantes[0]?.libelle).toContain("42%");
+    expect(bloquantes[0]?.libelle).toContain("des PME");
+    expect(bloquantes[0]?.libelle.length).toBeLessThanOrEqual(300);
+  });
+
+  it("allumé, cache d'extraits vide : aucune barrière", () => {
+    regler("true", "true");
+    extraitDe.mockReturnValue(null);
+    expect(codes(article)).toEqual([]);
+  });
+
+  it("allumé, lecture en erreur : aucune barrière", () => {
+    regler("true", "true");
+    extraitDe.mockImplementation(() => {
+      throw new Error("panne");
+    });
+    expect(codes(article)).toEqual([]);
   });
 });
