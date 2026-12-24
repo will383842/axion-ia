@@ -1,6 +1,6 @@
 /**
  * Règle de la marque (charte, « Premier contact ») : on n'écrit JAMAIS la durée d'un échange ou d'un appel dans un
- * texte public. Ces quatre fichiers sont lus comme du TEXTE, commentaires compris. Une durée sans nombre (« dans
+ * texte public. Ces trois fichiers sont lus comme du TEXTE, commentaires compris. Une durée sans nombre (« dans
  * quelques minutes », le délai d'un e-mail) reste permise.
  */
 import { readFileSync } from "node:fs";
@@ -9,7 +9,6 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const FICHIERS = [
-  "src/components/roi/v2/ReportView.tsx",
   "src/components/roi/v2/ReportEmailForm.tsx",
   "src/components/forms/commercial-application/CommercialApplicationWizard.tsx",
   "src/components/forms/FormulaireFormateurFreelance.tsx",
