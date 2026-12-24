@@ -21,6 +21,3 @@ export const PALIERS_DU_MOIS = [
   { journees: 6, montantEur: 600 },
   { journees: 10, montantEur: 2000 },
 ] as const;
-
-/** Le plus haut palier du mois (affiché en grand). */
-export const PALIER_MAX = PALIERS_DU_MOIS[PALIERS_DU_MOIS.length - 1]!;
