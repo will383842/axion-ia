@@ -680,7 +680,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await expect(table).not.toContainText("_");
   });
 
-  test("essai « lus sans les garder » : écarter au clavier, un second onglet ne redécide pas", async () => {
+  test("essai « lus sans les garder » : écarter au clavier, un second envoi ne redécide pas", async () => {
     test.skip(
       PRINCIPAL_ALLUME && process.env["SEO_EXPLOREES_ENABLED"] !== "true",
       "Serveur fourni sans SEO_EXPLOREES_ENABLED.",
@@ -701,10 +701,12 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
       await expect(principal(page)).toContainText("Article écarté de l'essai");
       await expect(carteDe(page)).toContainText("Écarté le");
       await expect(carteDe(page).locator("summary")).toHaveCount(0);
-      // L'onglet resté ouvert montre encore le bouton : le geste est refusé avec des mots.
+      // L'onglet resté ouvert montre encore le bouton : renvoyé aussitôt par la même personne (double
+      // clic), le geste rend le résultat du premier envoi.
       await carteDe(second).locator("summary", { hasText: "Écarter" }).click();
       await carteDe(second).getByRole("button", { name: "Écarter", exact: true }).click();
-      await expect(principal(second)).toContainText("Cet article a déjà été décidé");
+      await expect(principal(second)).toContainText("Article écarté de l'essai");
+      await expect(carteDe(second)).toContainText("Écarté le");
     } finally {
       await second.close();
       retirerReleves();

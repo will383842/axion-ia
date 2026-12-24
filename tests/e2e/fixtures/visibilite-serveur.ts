@@ -61,6 +61,23 @@ async function attendreReponse(
   );
 }
 
+/**
+ * Environnement du second serveur : écrans neufs allumés, redirections éteintes (le proxy et « Valider »
+ * liraient l'adresse publique figée au build, donc le site réel) et aucun `fetch` hors de la machine.
+ */
+export function envServeurAllume(base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const garde = join(process.cwd(), "tests", "e2e", "fixtures", "hors-ligne.cjs");
+  return {
+    ...base,
+    CONTENT_PILOTAGE_SEO: "true",
+    SEO_ECRAN_IMAGES_ENABLED: "true",
+    SEO_EXPLOREES_ENABLED: "true",
+    SEO_REDIRECTIONS_ENABLED: "false",
+    NODE_OPTIONS: `${base["NODE_OPTIONS"] ?? ""} --require "${garde}"`.trim(),
+    PORT: String(PORT_ALLUME),
+  };
+}
+
 /** Rend le serveur « allumé » à utiliser, ou `null` s'il n'y en a aucun de disponible. */
 export async function demarrerServeurAllume(prefixeAdmin: string): Promise<ServeurAllume | null> {
   if (PRINCIPAL_ALLUME) return { arreter: async () => undefined };
@@ -68,15 +85,7 @@ export async function demarrerServeurAllume(prefixeAdmin: string): Promise<Serve
 
   const suivant = join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
   const processus = spawn(process.execPath, [suivant, "start", "-p", String(PORT_ALLUME)], {
-    // Écrans neufs allumés aussi. ⚠️ JAMAIS `SEO_REDIRECTIONS_ENABLED` ici : le proxy et « Valider » lisent
-    // l'adresse publique figée au build, donc le site réel.
-    env: {
-      ...process.env,
-      CONTENT_PILOTAGE_SEO: "true",
-      SEO_ECRAN_IMAGES_ENABLED: "true",
-      SEO_EXPLOREES_ENABLED: "true",
-      PORT: String(PORT_ALLUME),
-    },
+    env: envServeurAllume(process.env),
     stdio: "ignore",
   });
   try {
