@@ -2024,7 +2024,12 @@ async function processJobInterne(
 
     // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
     // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
-    if (verificationWebActive(contentType) && !parChaine && output.verificationWeb === undefined) {
+    if (
+      verificationWebActive(contentType) &&
+      !parChaine &&
+      output.verificationWeb === undefined &&
+      output.verificationWebAbandonnee === undefined
+    ) {
       await leverSiAnnule(contentGenJobId, jeton);
       try {
         const { verifierSortie } =
@@ -2032,7 +2037,10 @@ async function processJobInterne(
         output = await verifierSortie(
           output,
           { jobId: contentGenJobId, contentType },
-          { tempsRestantMs },
+          {
+            tempsRestantMs,
+            estAnnule: async () => (await etatExecution(contentGenJobId, jeton)) !== "a_nous",
+          },
         );
         sortieEcrite = output;
         // Note et coût (déjà ajouté au total) gardés avec le brouillon : une reprise ne repaie pas.
@@ -2040,10 +2048,14 @@ async function processJobInterne(
           await sauvegarderBrouillon(prisma, contentGenJobId, output, contexteBrouillon, jeton);
         }
       } catch (err) {
+        const raison = err instanceof Error ? err.message : String(err);
+        console.warn(
+          JSON.stringify({ event: "verification_web.abandon", jobId: contentGenJobId, raison }),
+        );
         await logStep(
           contentGenJobId,
           "validation",
-          `Vérification web élargie non faite, article gardé : ${err instanceof Error ? err.message : String(err)}`,
+          `Vérification web élargie non faite, article gardé : ${raison}`,
           {},
         );
       }

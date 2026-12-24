@@ -24,7 +24,6 @@ import {
 
 export const URL_GRAPHQL_CLOUDFLARE = "https://api.cloudflare.com/client/v4/graphql";
 export const JOURS_RELUS = 3;
-export const RETENTION_JOURS = 400;
 /** Instantané (sans migration) des refus 403/429 par robot de recherche, lu par les alertes. */
 export const CLE_REFUS_ROBOTS_IA = "robots_ia_refus";
 const DELAI_MS = 20_000;
@@ -241,10 +240,7 @@ export async function tacheRobotsIa(
       update: { value: json },
     });
   }
-  const maintenant = (deps.maintenant ?? (() => new Date()))();
-  const limite = new Date(
-    Date.parse(`${enJour(maintenant)}T00:00:00Z`) - RETENTION_JOURS * 86_400_000,
-  );
-  await deps.prisma.robotIaJour.deleteMany({ where: { date: { lt: limite } } });
+  // Aucune suppression ici (P-mesure-7) : le détail ancien ne part qu'après son cumul mensuel
+  // vérifié, par `series/conservation.ts`, sous son propre interrupteur.
   return { tache: "robots-ia", issue: "fait", lignes: c.lignes.length, incomplets: c.incomplets };
 }

@@ -72,15 +72,17 @@ describe("rejouerDoublonSujet", () => {
 
 function monde(envoi: boolean) {
   const marqueurs = new Set<string>();
+  const reposerMarqueur = vi.fn(async (cle: string, _ttlSec: number) => void marqueurs.add(cle));
   const envoyer = vi.fn(async (_t: string) => envoi);
   return {
     envoyer,
     marqueurs,
+    reposerMarqueur,
     deps: {
       maintenant: () => new Date("2026-12-23T23:30:00Z"),
       poserMarqueur: async (cle: string) =>
         marqueurs.has(cle) ? false : (marqueurs.add(cle), true),
-      libererMarqueur: async (cle: string) => void marqueurs.delete(cle),
+      reposerMarqueur,
       envoyer,
     },
   };
@@ -93,11 +95,23 @@ describe("alerterDoublonEnPanne", () => {
     await alerterDoublonEnPanne(m.deps);
     expect(m.envoyer).toHaveBeenCalledTimes(1);
     expect([...m.marqueurs]).toEqual(["alerte-doublon-en-panne:2026-12-24"]);
+    expect(m.reposerMarqueur).not.toHaveBeenCalled();
   });
-  it("envoi raté : marqueur libéré ; panne Redis : ne lève pas", async () => {
+  it("envoi raté : marqueur reposé pour 20 minutes ; panne Redis : ne lève pas", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const m = monde(false);
     await alerterDoublonEnPanne(m.deps);
-    expect(m.marqueurs.size).toBe(0);
+    expect(m.reposerMarqueur).toHaveBeenCalledWith("alerte-doublon-en-panne:2026-12-24", 1200);
+    expect(m.marqueurs.size).toBe(1);
+    await expect(
+      alerterDoublonEnPanne({
+        ...m.deps,
+        poserMarqueur: async () => true,
+        reposerMarqueur: async () => {
+          throw new Error("redis");
+        },
+      }),
+    ).resolves.toBeUndefined();
     await expect(
       alerterDoublonEnPanne({
         ...m.deps,
@@ -106,6 +120,7 @@ describe("alerterDoublonEnPanne", () => {
         },
       }),
     ).resolves.toBeUndefined();
+    warn.mockRestore();
   });
 });
 
@@ -125,13 +140,17 @@ describe("alerterComparaisonSensEnPanne", () => {
     expect(texte).toContain("par leurs titres seulement");
     expect(texte).toContain("réparer la comparaison par le sens");
   });
-  it("envoi raté ou qui lève : marqueur libéré ; panne Redis : ne lève pas", async () => {
+  it("envoi raté ou qui lève : marqueur reposé ; panne Redis : ne lève pas", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const cle = "alerte-comparaison-sens-en-panne:2026-12-24";
     const m = monde(false);
     await alerterComparaisonSensEnPanne(m.deps);
-    expect(m.marqueurs.size).toBe(0);
+    expect(m.reposerMarqueur).toHaveBeenLastCalledWith(cle, 1200);
+    m.marqueurs.clear(); // expiration des 20 minutes
     m.envoyer.mockRejectedValueOnce(new Error("telegram"));
     await alerterComparaisonSensEnPanne(m.deps);
-    expect(m.marqueurs.size).toBe(0);
+    expect(m.reposerMarqueur).toHaveBeenCalledTimes(2);
+    expect([...m.marqueurs]).toEqual([cle]);
     await expect(
       alerterComparaisonSensEnPanne({
         ...m.deps,
@@ -140,6 +159,7 @@ describe("alerterComparaisonSensEnPanne", () => {
         },
       }),
     ).resolves.toBeUndefined();
+    warn.mockRestore();
   });
 });
 
@@ -162,16 +182,32 @@ describe("alerte par défaut (sans deps) : plafond horaire des notifications", (
     expect(h.redisDel).not.toHaveBeenCalled();
   });
 
-  it("ok mais bloqué par le plafond : avertissement journalisé, marqueur supprimé", async () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    h.notify.mockResolvedValue({ ok: true, rateLimited: true, channels: {} });
-    await alerterDoublonEnPanne();
-    expect(JSON.parse(warn.mock.calls[0]![0] as string)).toEqual({
-      event: "porte_qualite.alerte_non_envoyee",
-      sujet: "doublon-en-panne",
-      texte: texteAlerteDoublonEnPanne(),
-    });
-    expect(h.redisDel).toHaveBeenCalledWith(h.redisSet.mock.calls[0]![0]);
-    warn.mockRestore();
-  });
+  const casNonPartis: ReadonlyArray<[string, () => void]> = [
+    [
+      "ok mais bloqué par le plafond",
+      () => h.notify.mockResolvedValue({ ok: true, rateLimited: true, channels: {} }),
+    ],
+    [
+      "Telegram en échec",
+      () => h.notify.mockResolvedValue({ ok: false, channels: { telegram: "failed" } }),
+    ],
+    ["notify qui lève", () => h.notify.mockRejectedValue(new Error("réseau"))],
+  ];
+  it.each(casNonPartis)(
+    "%s : avertissement journalisé, marqueur reposé pour 20 minutes",
+    async (_nom, regler) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      regler();
+      await expect(alerterDoublonEnPanne()).resolves.toBeUndefined();
+      expect(JSON.parse(warn.mock.calls[0]![0] as string)).toEqual({
+        event: "porte_qualite.alerte_non_envoyee",
+        sujet: "doublon-en-panne",
+        texte: texteAlerteDoublonEnPanne(),
+      });
+      const cle = h.redisSet.mock.calls[0]![0];
+      expect(h.redisSet).toHaveBeenLastCalledWith(cle, "1", "EX", 1200);
+      expect(h.redisDel).not.toHaveBeenCalled();
+      warn.mockRestore();
+    },
+  );
 });
