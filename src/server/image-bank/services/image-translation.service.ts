@@ -34,7 +34,7 @@ function creerMessage(
   return appelerAnthropicAvecCles((apiKey) => new Anthropic({ apiKey }).messages.create(params));
 }
 
-const SYSTEM_PROMPT = `Tu es un traducteur expert SEO/AEO pour la banque d'images d'Axion-IA (Axion IA SAS, start-up française avec des collaborateurs).
+const SYSTEM_PROMPT = `Tu es un traducteur expert SEO/AEO pour la banque d'images d'Axion-IA (Axion IA SAS, entreprise française avec des collaborateurs).
 
 Contraintes :
 1. Traduis FR ↔ EN.

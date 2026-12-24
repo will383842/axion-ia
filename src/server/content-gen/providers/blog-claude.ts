@@ -28,6 +28,8 @@ import {
   jourParis,
   reserverCout,
   type Reservation,
+  ROLE_VERIFICATION_WEB,
+  type OptionVerificationWeb,
 } from "./blog-claude-ledger";
 
 export { BLOG_TYPES, BlogClaudeRefusError };
@@ -204,7 +206,7 @@ export async function assertPlafondsClaude(
   /** Plafond de CET appel. Seule la vérification des faits en deux phases le relève. */
   plafondAppelUsd: number = PLAFOND_APPEL_USD,
   /** AUD-L5b-2 — vérification web élargie : admet ses types et borne la dépense par contenu. */
-  verificationWeb?: { readonly plafondJobUsd: number },
+  verificationWeb?: OptionVerificationWeb,
 ): Promise<AccordBlogClaude> {
   if (!nombrePositif(plafondAppelUsd)) {
     throw refuser("Borne par appel invalide", "config_invalide");
@@ -279,7 +281,7 @@ export async function assertPlafondsClaude(
       reserveQualiopiUsd: plafonds.reserveQualiopiUsd,
       maintenant,
       ...(roleLedger !== undefined ? { role: roleLedger } : {}),
-      ...(verificationWeb ? { verificationWeb, role: "verification-web" } : {}),
+      ...(verificationWeb ? { verificationWeb, role: ROLE_VERIFICATION_WEB } : {}),
     });
     void evaluerAlertesPlafond({
       cumulJourUsd: reservation.cumulJourUsd,

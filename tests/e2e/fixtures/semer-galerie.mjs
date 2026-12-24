@@ -45,6 +45,20 @@ const TEMOINS = [
 const CACHEE = "axion-ia-audit-ia-choix-rentable-benefices-immediats-roi-garanti-carre";
 
 async function poserTemoins(db) {
+  // Les listes publiques ne lient plus les fiches `noindex` (texte trop court). Le semis des anciennes images n'a pas
+  // de description : on en pose une, comme en production où ces fiches ont leurs textes, avant la création des témoins.
+  const sansTexte = await db.imageAssetTranslation.findMany({
+    where: { languageCode: "fr", OR: [{ description: null }, { description: "" }] },
+    select: { id: true, slug: true },
+  });
+  for (const { id, slug } of sansTexte) {
+    await db.imageAssetTranslation.update({
+      where: { id },
+      data: {
+        description: `Texte de test assez long pour que la fiche « ${slug} » soit indexable et reste liée depuis les listes de la galerie, comme en production.`,
+      },
+    });
+  }
   await db.imageAssetTranslation.updateMany({
     where: { slug: CACHEE, languageCode: "fr" },
     data: {
@@ -75,6 +89,7 @@ async function poserTemoins(db) {
             slug: t.slug,
             alt: t.texte.title,
             caption: t.texte.title,
+            description: `Texte de test assez long pour que la fiche témoin « ${t.slug} » reste liée depuis les listes de la galerie.`,
             publishedAt: t.image.publishedAt,
             ...t.texte,
           },

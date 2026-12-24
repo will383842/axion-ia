@@ -150,7 +150,7 @@ describe("consigne de rédaction", () => {
   });
 });
 
-const EMPREINTE_REDACTION = "f0a16ce01f2de7fe0a205d48755ec41a673539401d1d4bd439288ee028208abc";
+const EMPREINTE_REDACTION = "db3ce82569a9ce3f4d8db6e48f17929812f71dee80c1464f131dc8c77cccde4a";
 const EMPREINTE_CONTROLE = "0a0528e97c4d787060ac0c19e21ab37494387f18029d9ad1ac685a07a39faa1a";
 
 describe("règle du rôle de l'apporteur (décision de Will, 14/12)", () => {

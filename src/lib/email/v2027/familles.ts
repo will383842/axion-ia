@@ -45,7 +45,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "entreprise-demande-page-relance": "transactionnel",
   "avis-refuse": "transactionnel",
   "avis-publie": "transactionnel",
-  // rendez-vous : 14 noms
+  // rendez-vous : 15 noms
   "rappel-confirme": "rendez-vous",
   "appel-confirme": "rendez-vous",
   "appel-rappel-j1": "rendez-vous",
@@ -59,6 +59,7 @@ export const FAMILLE_PAR_NOM: Readonly<Record<string, FamilleEmail2027>> = {
   "preavis-sous-traitants": "rendez-vous",
   "questionnaire-avant-audit": "rendez-vous",
   "questionnaire-relance-equipe": "rendez-vous",
+  "questionnaire-cadrage-recu": "rendez-vous",
   // formation : 17 noms
   "qualiopi-convocation": "formation",
   "qualiopi-rappel-j7": "formation",

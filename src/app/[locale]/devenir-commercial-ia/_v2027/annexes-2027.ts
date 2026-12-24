@@ -1,7 +1,8 @@
 /**
- * Pages ANNEXES de la landing apporteurs v2027 : même maquette (`41-landing-apporteurs`), autre adresse, `noindex`.
- *  - `independant` : `/apporteur-affaires-independant-formation-ia-entreprise` (cible de l'annonce jemepropose.com) ;
- *  - `facebook` : `/apporteur-affaires` (réception des campagnes Facebook, témoin du test contre la page vidéo).
+ * Pages ANNEXES de la landing apporteurs v2027 : même maquette (`41-landing-apporteurs`), autre adresse.
+ *  - `independant` : `/apporteur-affaires-independant-formation-ia-entreprise` (cible de l'annonce jemepropose.com), `noindex` ;
+ *  - `facebook` : `/apporteur-affaires` (réception des campagnes Facebook, témoin du test contre la page vidéo),
+ *    visible des moteurs de recherche (décision du dirigeant, 24/12/2026).
  *
  * Interrupteur : `pages.ts` est réservé et ne porte pas de clé propre à ces deux pages. Elles lisent donc la clé
  * EXISTANTE des landings d'annonce (`landing-annonce`, éteinte), et non `landing-apporteurs` (allumée) : rien ne change

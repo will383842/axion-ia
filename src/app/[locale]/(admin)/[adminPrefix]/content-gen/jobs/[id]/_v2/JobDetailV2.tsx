@@ -14,6 +14,7 @@ import {
 } from "@/components/admin/ui";
 import { MESSAGE_DEJA_LANCEE } from "@/server/content-gen/queue/lancement-manuel-messages";
 import { PanneauEquipe } from "./PanneauEquipe";
+import { PanneauVerificationWeb } from "./PanneauVerificationWeb";
 import { JobLogStream } from "@/components/admin/content-gen/JobLogStream";
 import { JobsLiveStream } from "@/components/admin/content-gen/JobsLiveStream";
 import { cancelJob, retryJob } from "@/server/actions/content-gen/jobs";
@@ -75,7 +76,7 @@ interface JobData {
   /** Clé et charge du job : servent à masquer « Rejouer » comme le fait le serveur. */
   idempotencyKey?: string | null;
   inputPayload?: unknown;
-  /** Sortie persistée : seul `equipe` (journal de l'équipe éditoriale) est lu ici. */
+  /** Sortie persistée : `equipe` (journal de l'équipe) et `verificationWeb` sont lus ici. */
   outputJsonRaw?: unknown;
   createdAt: Date;
   logs: ReadonlyArray<JobLog>;
@@ -341,6 +342,7 @@ export function JobDetailV2({ job, adminPrefix, dejaLancee = false }: Props): Re
       ) : null}
 
       <PanneauEquipe outputJsonRaw={job.outputJsonRaw} />
+      <PanneauVerificationWeb outputJsonRaw={job.outputJsonRaw} />
 
       <AdminCard className="mb-[var(--space-admin-5)]">
         <h2 className="admin-h2">Progression temps réel</h2>

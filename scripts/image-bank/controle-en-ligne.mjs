@@ -462,7 +462,12 @@ export function analyserFiche({ url, statut, robotsEnTete, html, robotsTxt, imag
   if (!image) {
     noter("image-object", "pas d'ImageObject de la fiche (@id …#image avec contentUrl)");
   } else {
-    const absents = CHAMPS_IMAGE.filter((champ) => !image[champ]);
+    // Image faite par IA : aucune licence annoncée, donc aucun « © » à exiger.
+    const sansLicence =
+      !image.license && String(image.digitalSourceType ?? "").endsWith("trainedAlgorithmicMedia");
+    const absents = CHAMPS_IMAGE.filter(
+      (champ) => !image[champ] && !(sansLicence && champ === "copyrightNotice"),
+    );
     if (absents.length > 0) noter("image-object", `champ(s) absent(s) : ${absents.join(", ")}`);
     // Google demande les deux ensemble ; une image réservée n'a ni l'un ni l'autre.
     if (Boolean(image.license) !== Boolean(image.acquireLicensePage)) {

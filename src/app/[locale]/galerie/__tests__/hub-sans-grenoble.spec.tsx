@@ -32,6 +32,10 @@ vi.mock("@/lib/refonte/choix", () => ({
   avecApercu: (_: string, meta: unknown) => meta,
 }));
 
+// La recherche des fiches `noindex` (textes seuls, rien d'affiché) n'est pas une requête de liste.
+const listes = () =>
+  findMany.mock.calls.filter(([a]) => !a.select?.translations?.select?.description);
+
 describe("hub : Grenoble exclu", () => {
   it("la requête de la liste et du total porte l'exclusion", async () => {
     findMany.mockClear();
@@ -41,7 +45,7 @@ describe("hub : Grenoble exclu", () => {
       searchParams: Promise.resolve({ module: "audits" }),
     });
     const attendu = [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()];
-    expect(findMany.mock.calls[0]![0].where.AND).toEqual(expect.arrayContaining(attendu));
+    expect(listes()[0]![0].where.AND).toEqual(expect.arrayContaining(attendu));
     expect(count.mock.calls[0]![0].where.AND).toEqual(expect.arrayContaining(attendu));
   });
 
@@ -53,7 +57,7 @@ describe("hub : Grenoble exclu", () => {
       searchParams: Promise.resolve({}),
     });
     const attendu = [SANS_IMAGES_RETIREES, ...exclureGrenobleDuHub()];
-    const requetes = [...findMany.mock.calls, ...groupBy.mock.calls];
+    const requetes = [...listes(), ...groupBy.mock.calls];
     expect(requetes.length).toBeGreaterThanOrEqual(4);
     for (const [arg] of requetes) expect(arg.where.AND).toEqual(expect.arrayContaining(attendu));
   });

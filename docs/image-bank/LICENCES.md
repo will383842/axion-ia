@@ -39,6 +39,31 @@ lot dans `fichiers-photos-fondateur.ts`, puis `crediter-lots.mts`. Une photo dé
 reste en CC BY 4.0 tant que son slug n'est pas dans la liste (ou que « tous droits réservés » n'est
 pas choisi au dépôt).
 
+## Images faites par IA : aucune licence annoncée
+
+Décision de décembre 2026 : les droits sur ces images ne sont pas prouvés. Pour la liste fermée de
+`src/content/galerie/images-ia.ts`, le site n'annonce **rien** : ni CC BY, ni « tous droits
+réservés », ni « © ». Le crédit « Axion-IA.com », la mention « Image créée avec une intelligence
+artificielle » et le téléchargement restent.
+
+- **Règle unique** : `licenceAffichee` (`droits-reserves.ts`) rend `no-license-announced` ;
+  `estSousLicenceLibre` et `estSousDroitsReserves` sont faux. La colonne `licenseType` n'est pas
+  réécrite (règle d'affichage).
+- **JSON-LD** : ni `license`, ni `acquireLicensePage`, ni `copyrightNotice`, ni `copyrightHolder`,
+  ni `copyrightYear` ; `creditText`, `creator` et `digitalSourceType` restent.
+- **Fichiers** (téléchargement, carte de partage, dépôt, conversion) : créateur, crédit et source
+  (`photoshop:Source`, la fiche). Ces fichiers sont dans les exclus du manifeste XMP.
+- **Hors liste** : les visuels de `/illustrations/…`, même ressemblants, ne sont pas concernés.
+- Les textes généraux (« CC BY 4.0, hors logos et images réservées ») et les mentions légales ne
+  nomment pas encore cette exception.
+
+Corriger les fichiers de `public/images` (essai à blanc par défaut, aucun pixel changé) :
+
+```bash
+npx tsx scripts/image-bank/ecrire-xmp.mts --dir=public/images --retouche              # essai
+npx tsx scripts/image-bank/ecrire-xmp.mts --dir=public/images --retouche --appliquer
+```
+
 ## Titulaire et crédit
 
 - **Titulaire des droits** : « Axion IA SAS » (`copyrightHolder`, `copyrightNotice`, « © »).
