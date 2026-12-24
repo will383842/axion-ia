@@ -28,13 +28,17 @@ export function rejeuDoublonActif(
 
 /**
  * Contrôle par les TITRES seuls (aucun mot-clé) ; un rafraîchissement n'est pas comparé à l'article
- * qu'il remplace. Lève si le contrôle ne peut pas répondre, y compris quand le titre est vide.
+ * qu'il remplace. Un titre vide n'a rien à comparer : `null`, journalisé, sans aucune lecture.
+ * Lève si le contrôle ne peut pas répondre.
  */
 export async function rejouerDoublonSujet(entree: {
   readonly jobId: string;
   readonly titre: string;
 }): Promise<{ readonly detail: string } | null> {
-  if (normaliserSujet(entree.titre) === "") throw new Error("titre vide");
+  if (normaliserSujet(entree.titre) === "") {
+    console.warn(JSON.stringify({ event: "porte_qualite.rejeu_titre_vide", jobId: entree.jobId }));
+    return null;
+  }
   const job = await prisma.contentGenJob.findUnique({
     where: { id: entree.jobId },
     select: { createdAt: true, inputPayload: true },

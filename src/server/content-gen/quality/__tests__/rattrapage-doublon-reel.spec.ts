@@ -68,10 +68,20 @@ describe("rejouerDoublonSujet (contrôle réel des titres)", () => {
     expect(await rejouerDoublonSujet({ jobId: "j1", titre: TITRE })).toBeNull();
   });
 
-  it.each(["", "   ", "???"])("titre « %s » : lève sans aucune lecture", async (titre) => {
-    await expect(rejouerDoublonSujet({ jobId: "j1", titre })).rejects.toThrow("titre vide");
-    expect(h.jobFindUnique).not.toHaveBeenCalled();
-    expect(h.jobFindMany).not.toHaveBeenCalled();
-    expect(h.articleFindMany).not.toHaveBeenCalled();
-  });
+  it.each(["", "   ", "???"])(
+    "titre « %s » : aucun doublon, aucune lecture, un avertissement",
+    async (titre) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      expect(await rejouerDoublonSujet({ jobId: "j1", titre })).toBeNull();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(warn.mock.calls[0]![0] as string)).toEqual({
+        event: "porte_qualite.rejeu_titre_vide",
+        jobId: "j1",
+      });
+      expect(h.jobFindUnique).not.toHaveBeenCalled();
+      expect(h.jobFindMany).not.toHaveBeenCalled();
+      expect(h.articleFindMany).not.toHaveBeenCalled();
+      warn.mockRestore();
+    },
+  );
 });
