@@ -26,6 +26,7 @@ describe.each(CLES)("%s dans coolify-poser-variable.yml", (cle) => {
       const garde = corps.match(/^ +(PANEL_GEO_OPENAI_API_KEY[^\n)]*)\)/m);
       expect(garde?.[1]?.split("|")).toContain(cle);
       expect(corps.indexOf("Clé réservée au worker")).toBeLessThan(corps.indexOf("curl"));
+      expect(corps).toMatch(/\)\s*\n\s*echo "Clé réservée au worker[^\n]*\n\s*exit 0 ;;/);
     }
   });
 
@@ -34,5 +35,7 @@ describe.each(CLES)("%s dans coolify-poser-variable.yml", (cle) => {
     expect(corps).toContain(`${cle}: \${{ secrets.${cle} }}`);
     const creation = corps.match(/^ +(PANEL_GEO_OPENAI_API_KEY[^\n)]*)\) methode=POST/m);
     expect(creation?.[1]?.split("|")).toContain(cle);
+    // Ni la valeur ni sa longueur dans le journal public.
+    expect(corps).not.toMatch(/echo[^\n]*\$\{?#?valeur/);
   });
 });

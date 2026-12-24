@@ -96,7 +96,7 @@ on:
           # Zone Cloudflare des robots d'IA (worker), clés des trois moteurs du panel GEO
           # (worker), jeton de l'API de l'équipe SEO (site). Chacun est porté par le secret
           # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà, sauf les trois clés du panel
-          # GEO, posées sur le worker SEULEMENT (créées si absentes, jamais sur le site).
+          # GEO et les trois réglages CRM_RESEAU_*, posés sur le worker SEULEMENT (créés si absents, jamais sur le site).
           - CLOUDFLARE_ZONE_ID
           - PANEL_GEO_OPENAI_API_KEY
           - PANEL_GEO_PERPLEXITY_API_KEY
@@ -212,7 +212,7 @@ jobs:
           CONFIRMER: ${{ inputs.confirmer }}
         run: |
           set -euo pipefail
-          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo` et l'envoi au CRM, importés seulement par le worker) :
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
           case "$CIBLE" in
@@ -300,7 +300,7 @@ jobs:
           CIBLE: ${{ inputs.variable }}
         run: |
           set -euo pipefail
-          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo`, importé seulement par le worker) :
+          # ⚠️ Clés RÉSERVÉES AU WORKER (lues par `panel-geo` et l'envoi au CRM, importés seulement par le worker) :
           #    jamais écrites sur l'application web (surface d'exposition sans usage).
           #    Liste fermée ; elles passent par l'étape « Poser sur le worker ».
           case "$CIBLE" in
