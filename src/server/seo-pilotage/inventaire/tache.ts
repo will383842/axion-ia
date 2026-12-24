@@ -16,14 +16,14 @@
  * mêmes lignes. Aucune suppression : une adresse n'est jamais retirée de l'inventaire.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
 import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
 import { ecartPlanActif, majEcartPlan, type PrismaEcartPlan } from "./ecart-plan";
 import { classerAdresse, type ContexteFamilles } from "./familles";
-import { lireDepartementsSansContenu } from "@/lib/equipe/departements-sans-contenu";
+import { lireDepartementsSansContenu } from "../adaptateur/axion-lib-equipe-departements-sans-contenu";
 import { majRegistreDisparues, type IssueRegistre } from "./registre-disparues";
 
 export const TAILLE_LOT = 500;

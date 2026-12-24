@@ -8,7 +8,7 @@
  * état dans `ContentGenConfig`, clé `seo:plans-du-site`. Des chemins de plans et des nombres seulement.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import { extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { abandonner, texteBorne } from "./lecture";

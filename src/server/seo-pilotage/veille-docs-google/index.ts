@@ -4,6 +4,8 @@
  * on note si elle touche nos tables de référence (types de données structurées, plafonds des plans du site) ;
  * si oui, un ticket « à relire » est posé et une alerte part.
  *
+ * - P-gsc-2-veille : le même passage lit le document de découverte de l'API Search Console (lisible par
+ *   une machine) : le périmètre `GENERATIVE_AI` de Search Analytics dit que l'API « IA générative » existe.
  * - JAMAIS de modification automatique d'une table : un humain relit et décide.
  * - Aucune donnée du site n'est envoyée ; aucune clé. Stockage : `ContentGenConfig`, clé
  *   `seo:veille-docs-google` (aucune migration). Empreinte de page : une page inchangée ne relit rien.
@@ -21,12 +23,45 @@ export const SOURCES_VEILLE_DOCS = [
 ] as const;
 export type IdSourceVeille = (typeof SOURCES_VEILLE_DOCS)[number]["id"];
 
+/** Document de découverte de l'API Search Console : la liste exacte de ce que l'API accepte. */
+export const URL_DECOUVERTE_API = "https://searchconsole.googleapis.com/$discovery/rest?version=v1";
+const CLE_TICKET_API = "api-search-console-ia-generative";
+
 export const CLE_VEILLE_DOCS_GOOGLE = "seo:veille-docs-google";
 export const TICKETS_MAX = 200;
 export const VUS_MAX = 600;
 const TEXTE_MAX = 4_000;
 
-export type TableTouchee = "types-google" | "plafonds-plans";
+export type TableTouchee = "types-google" | "plafonds-plans" | "api-ia-generative";
+
+/**
+ * `true` : Search Analytics propose le périmètre IA générative ; `false` : non ; `null` : document
+ * illisible ou de forme inconnue (on ne conclut jamais « absente » par défaut). Fonction PURE.
+ */
+export function apiIaGenerativeDisponible(corps: string): boolean | null {
+  try {
+    const d = JSON.parse(corps) as {
+      schemas?: { SearchAnalyticsQueryRequest?: { properties?: Record<string, unknown> } };
+    };
+    const p = d.schemas?.SearchAnalyticsQueryRequest?.properties;
+    return p ? /GENERATIVE_?AI/i.test(JSON.stringify(p)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export type EtatApiIa = "publiee" | "absente" | "illisible" | "indisponible";
+
+async function lireApiIa(fetcher: Fetcher): Promise<EtatApiIa> {
+  const r = await requeteBornee(fetcher, URL_DECOUVERTE_API);
+  if (!r.ok || !r.res.ok) return "indisponible";
+  try {
+    const dispo = apiIaGenerativeDisponible(await texteBorne(r.res, 2_000_000));
+    return dispo === null ? "illisible" : dispo ? "publiee" : "absente";
+  } catch {
+    return "indisponible";
+  }
+}
 
 export interface EntreeDocs {
   /** Date lue dans le titre de l'entrée (ISO jour), ou `null` si le titre n'en porte pas. */
@@ -37,7 +72,7 @@ export interface EntreeDocs {
 
 export interface TicketDocs {
   readonly cle: string;
-  readonly source: IdSourceVeille;
+  readonly source: IdSourceVeille | "api";
   readonly date: string | null;
   readonly titre: string;
   readonly tables: ReadonlyArray<TableTouchee>;
@@ -92,6 +127,9 @@ export function tablesTouchees(e: Pick<EntreeDocs, "titre" | "texte">): TableTou
   const out: TableTouchee[] = [];
   if (TERMES_TYPES.some((m) => t.includes(m))) out.push("types-google");
   if (TERMES_PLAFONDS.some((m) => t.includes(m))) out.push("plafonds-plans");
+  if (t.includes("search console api") && /generative ai|ai overview|ai mode/.test(t)) {
+    out.push("api-ia-generative");
+  }
   return out;
 }
 
@@ -199,6 +237,8 @@ export type IssueVeilleDocs =
       readonly touchent: number;
       /** Sources lues mais dont la forme n'est plus reconnue (à signaler : la veille y est aveugle). */
       readonly formatsInconnus: number;
+      /** API Search Console « IA générative », d'après le document de découverte. */
+      readonly apiIaGenerative: EtatApiIa;
     };
 
 export interface DepsVeilleDocs {
@@ -272,15 +312,32 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
       }
     }
   }
-  if (lues === 0) return { issue: "saute", motif: "sources_illisibles" };
-  // Aucune source comprise : la veille serait aveugle en silence. Saut avec motif, l'état n'est pas réécrit.
-  if (formatsInconnus === lues) return { issue: "saute", motif: "format_inconnu" };
+  const apiIaGenerative = await lireApiIa(deps.fetcher ?? fetch);
+  if (apiIaGenerative === "publiee" && !vus.has(CLE_TICKET_API)) {
+    vus.add(CLE_TICKET_API);
+    nouveaux.push({
+      cle: CLE_TICKET_API,
+      source: "api",
+      date: maintenant.toISOString().slice(0, 10),
+      titre: "L'API Search Console propose les données d'IA générative : à brancher",
+      tables: ["api-ia-generative"],
+      releveLe: maintenant.toISOString(),
+    });
+  }
+  // Aucune source comprise : la veille serait aveugle en silence. Saut avec motif, l'état n'est pas réécrit,
+  // même si le document de l'API a été lu ; seul un ticket neuf (API publiée) passe outre.
+  if (nouveaux.length === 0) {
+    if (lues === 0) return { issue: "saute", motif: "sources_illisibles" };
+    if (formatsInconnus === lues) return { issue: "saute", motif: "format_inconnu" };
+  }
 
   const tickets = [...nouveaux, ...etat.tickets].slice(0, TICKETS_MAX);
+  // La clé du ticket « API » est toujours gardée : sortie de la liste bornée, elle reviendrait en alerte.
+  const gardes = [...vus].filter((c) => c !== CLE_TICKET_API).slice(-(VUS_MAX - 1));
   const valeur = {
     releveLe: maintenant.toISOString(),
     empreintes,
-    vus: [...vus].slice(-VUS_MAX),
+    vus: vus.has(CLE_TICKET_API) ? [...gardes, CLE_TICKET_API] : gardes,
     tickets,
   };
   try {
@@ -296,7 +353,7 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
     await deps.alerter({
       titre: `Veille Google : ${nouveaux.length} entrée(s) à relire`,
       detail:
-        `${nouveaux.length} entrée(s) nouvelle(s) touchent nos tables de référence (types de données structurées, plafonds des plans). ` +
+        `${nouveaux.length} entrée(s) nouvelle(s) touchent nos tables de référence (types de données structurées, plafonds des plans, API « IA générative »). ` +
         `À relire par une personne : ${nouveaux
           .slice(0, 5)
           .map((t) => `${t.date ?? "?"} ${t.titre}`)
@@ -304,5 +361,12 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
       cle: `seo-veille-docs:${maintenant.toISOString().slice(0, 7)}`,
     });
   }
-  return { issue: "fait", entrees, nouvelles, touchent: nouveaux.length, formatsInconnus };
+  return {
+    issue: "fait",
+    entrees,
+    nouvelles,
+    touchent: nouveaux.length,
+    formatsInconnus,
+    apiIaGenerative,
+  };
 }

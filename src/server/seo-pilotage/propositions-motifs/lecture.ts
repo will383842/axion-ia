@@ -5,9 +5,13 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ACTIONS, type ActionProposee } from "./consignes";
 import { DETECTEUR_MOTIFS } from "./tache";
-import { redirectionsSeoActives } from "@/lib/seo/redirections-regles";
+import { redirectionsSeoActives } from "../adaptateur/axion-lib-seo-redirections-regles";
 import { lireRedirectionsEcran, type RedirectionEcran } from "../redirections";
-import { CLE_PLAN_RETRAITS, correctionsAutoActives, lireRetraits } from "@/lib/seo/plan-retraits";
+import {
+  CLE_PLAN_RETRAITS,
+  correctionsAutoActives,
+  lireRetraits,
+} from "../adaptateur/axion-lib-seo-plan-retraits";
 
 export interface CorrectionLue {
   readonly id: string;

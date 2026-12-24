@@ -53,6 +53,10 @@ describe("V2-2 battement : analyse pure", () => {
     expect(m.detail).toContain("échoue");
     expect(m.detail).toContain("Ne détecte pas l'arrêt complet du worker");
   });
+  it("chaque tâche du worker est surveillée, sauf le battement lui-même", () => {
+    const oubliees = TACHES_SEO_PILOTAGE.filter((t) => t !== "battement" && !CADENCES_MS[t]);
+    expect(oubliees).toEqual([]);
+  });
   it("chaque tâche surveillée existe dans le worker (pas de cadence orpheline)", () => {
     for (const t of Object.keys(CADENCES_MS)) {
       expect(TACHES_SEO_PILOTAGE as ReadonlyArray<string>).toContain(t);
@@ -146,6 +150,19 @@ describe("P-mesure-2 : cadence des apparences avec l'archive", () => {
     });
     const cles = alerter.mock.calls.map((c) => (c[0] as { cle: string }).cle);
     expect(cles.some((c) => c.startsWith("seo-battement:apparences-gsc:"))).toBe(true);
+  });
+});
+
+describe("V2-2 battement : tâches éteintes par défaut", () => {
+  const taches = ["stats-exploration-gsc", "sondeur-robots", "coherence-plan"];
+  it("surveillées", () => {
+    for (const t of taches) expect(CADENCES_MS[t], t).toBeGreaterThan(0);
+  });
+  it("éteintes, elles restent planifiées et leur passage sauté compte : pas de fausse alerte", () => {
+    // Le worker écrit un passage pour toute tâche prise, même sautée.
+    const passages = Object.fromEntries(taches.map((t) => [t, apres(400).toISOString()]));
+    const retard = tachesEnRetard(apres(420), passages, T0.toISOString()).map((r) => r.tache);
+    for (const t of taches) expect(retard).not.toContain(t);
   });
 });
 

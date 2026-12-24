@@ -1,6 +1,8 @@
 // Écran « Visibilité » (ex-« Pilotage SEO & IA », P8) — 7 onglets, lecture seule sauf « Équipe ».
 // Composants serveur. Une valeur inconnue s'écrit « indisponible », jamais 0.
 
+import { ArticlesVille } from "./ArticlesVille";
+import type { ReleveArticlesVille } from "@/server/seo-pilotage/articles-ville/releve";
 import Link from "next/link";
 import {
   AdminBadge,
@@ -76,6 +78,8 @@ import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
 import { ControleImages } from "./ControleImages";
+import { PagesTemoins } from "./PagesTemoins";
+import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { EnrichisInspection } from "./EnrichisInspection";
 import type { SerieEnrichis } from "@/server/seo-pilotage/lecture-unique/enrichis";
 import type { VueApparences } from "@/server/seo-pilotage/lecture-unique/apparences";
@@ -523,6 +527,8 @@ const RESULTATS: Readonly<Record<string, string>> = {
   ia_type_inconnu: "Type de fichier inconnu : rien n'a été écrit.",
   ia_fichier_vide: "Fichier vide ou absent : rien n'a été écrit.",
   ia_fichier_trop_gros: "Fichier trop gros (2 Mo au plus) : rien n'a été écrit.",
+  ia_pas_csv:
+    "Format non reconnu : ce fichier n'est pas un CSV (classeur Excel, archive, PDF ou page web). Télécharger le fichier CSV depuis l'outil, puis le déposer : rien n'a été écrit.",
   ia_colonnes_google:
     "Colonnes non reconnues : il faut une colonne « Clics » ou « Impressions », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Google et que le type choisi est le bon : rien n'a été écrit.",
   ia_colonnes_bing:
@@ -593,6 +599,8 @@ interface Props {
   readonly apparences?: VueApparences | null | undefined;
   /** Onglet « Google » : contrôle des images ; `undefined` = bloc éteint. */
   readonly controleImages?: Parameters<typeof ControleImages>[0] | undefined;
+  /** Onglet « Santé » : pages témoins (G6) ; `null` = illisible, absent = jamais passée. */
+  readonly pagesTemoins?: VuePagesTemoins | null | undefined;
   /** Onglet « Google » : résultats lus à l'inspection ; `undefined` = éteint, `null` = illisible. */
   readonly enrichisInspection?: SerieEnrichis | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
@@ -636,6 +644,8 @@ interface Props {
   readonly onglet?: string | undefined;
   /** P-images-1 : `undefined` = éteint (bloc absent), `null` = illisible. */
   readonly imagesVideos?: VueImagesVideos | null | undefined;
+  /** P-dc-5 : `undefined` éteint (bloc absent). */
+  readonly articlesVille?: ReleveArticlesVille | "a-calculer" | null | undefined;
   /** Filtre de la liste des pages (onglet « Google »). */
   readonly type?: string | undefined;
 }
@@ -692,6 +702,7 @@ export function PilotageV2({
   calendrier = null,
   apparences,
   controleImages,
+  pagesTemoins,
   enrichisInspection,
   requeteProspect = null,
   marqueLibelle,
@@ -704,6 +715,7 @@ export function PilotageV2({
   horaire,
   imagesVideos,
   plansDuSite,
+  articlesVille,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -795,6 +807,11 @@ export function PilotageV2({
           ) : null}
           {objectifs !== undefined ? <ObjectifsTendance vue={objectifs} base={base} /> : null}
           <VerificationsMoteurs verifications={verifications} />
+          {pagesTemoins !== undefined ? (
+            <Section id="sec-temoins" titre="Pages témoins après chaque mise en ligne">
+              <PagesTemoins vue={pagesTemoins} />
+            </Section>
+          ) : null}
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
           </Section>
@@ -846,6 +863,14 @@ export function PilotageV2({
           <Section id="sec-pages" titre="Pages du site">
             <Pages lignes={m.pages} base={base} type={type} />
           </Section>
+          {articlesVille !== undefined ? (
+            <Section id="sec-articles-ville" titre="Articles « mot-clé + ville »">
+              <ArticlesVille
+                releve={articlesVille}
+                lienCalcul={`/fr/${adminPrefix}/content-gen/pilotage?onglet=google&releve=villes#sec-articles-ville`}
+              />
+            </Section>
+          ) : null}
           <Section id="sec-recherches" titre="Recherches des internautes">
             <Requetes lignes={m.requetes} marqueLibelle={marqueLibelle} />
           </Section>

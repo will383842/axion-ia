@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { altFrOuNull } from "@/lib/image-alt-fr";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 /** Nombre de brèves listées : celui de l'ancienne page (aucune brève ne perd son lien depuis le hub). */
 export const HUB_TAKE = 48;
@@ -45,6 +46,7 @@ export async function brevesPubliees(): Promise<BreveListee[]> {
       },
     });
     return rows
+      .map(sansPhotoCachee)
       .map((r) => {
         const t = r.translations[0];
         if (!t || !t.slug) return null;

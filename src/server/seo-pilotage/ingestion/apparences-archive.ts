@@ -7,6 +7,8 @@
  * n'envoie pas les zéros) ; un type disparu ne vaut 0 que pour les jours pas encore définitifs.
  * Idempotent (unique jour × type). Table absente : saut. Totaux refusés par Google ou écriture en panne :
  * la tâche échoue (le battement ne la compte pas comme passée).
+ * Repère P-gsc-3 : le dernier jour récent COMPLET est noté dans `ContentGenConfig` (jamais un jour que
+ * Google dit incomplet ; sans indication, pas plus récent que J-2).
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
@@ -14,8 +16,9 @@ import type {
   GscLotDeps,
   GscLotResultat,
   GscSearchAnalyticsParams,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { estTableAbsente } from "../interrupteur";
+import { CLE_APPARENCES_COMPLET } from "../lecture-unique/apparences";
 import { ajouterJours, enDate, enJour } from "./dates";
 
 export function archiveApparencesActive(
@@ -30,7 +33,7 @@ export interface ReleveWeb {
 }
 
 export interface EntreeArchive {
-  readonly prisma: Partial<Pick<PrismaClient, "gscApparenceJour">>;
+  readonly prisma: Partial<Pick<PrismaClient, "gscApparenceJour" | "contentGenConfig">>;
   readonly recherche: (p: GscSearchAnalyticsParams, d?: GscLotDeps) => Promise<GscLotResultat>;
   /** Bornes des jours définitifs (AAAA-MM-JJ). */
   readonly debut: string;
@@ -161,17 +164,24 @@ export async function archiverApparences(e: EntreeArchive): Promise<number> {
   }
   const dernierRecent =
     totauxRecents.etat === "ok" ? joursAvecDonnees(totauxRecents).at(-1) : undefined;
+  let completJusquau: string | null = null;
   if (dernierRecent) {
     const releves: ReleveWeb[] = [];
+    let incomplet = totauxRecents.premierJourIncomplet;
     for (const apparence of noms) {
       const r = await e.recherche({ ...recent, apparenceEquals: apparence });
       if (r.etat !== "ok") {
         console.warn(`[apparences-gsc] jours récents non lus : un type refusé (${r.etat})`);
         break;
       }
+      if (r.premierJourIncomplet && (!incomplet || r.premierJourIncomplet < incomplet)) {
+        incomplet = r.premierJourIncomplet;
+      }
       releves.push({ apparence, r });
     }
     if (releves.length === noms.length) {
+      const borne = ajouterJours(incomplet ?? ajouterJours(enJour(e.maintenant), -1), -1);
+      completJusquau = borne < dernierRecent ? borne : dernierRecent;
       lignes.push(
         ...construire(releves, [...typesZero, ...noms], recent.startDate, dernierRecent, true),
       );
@@ -191,6 +201,19 @@ export async function archiverApparences(e: EntreeArchive): Promise<number> {
       where: { jour_type: { jour, type: l.type } },
       create: { jour, type: l.type, ...valeurs },
       update: valeurs,
+    });
+  }
+  // Écrit APRÈS les lignes : le repère ne devance jamais l'archive.
+  if (completJusquau && e.prisma.contentGenConfig) {
+    const value = { jusquau: completJusquau, calculeLe: e.maintenant.toISOString() };
+    await e.prisma.contentGenConfig.upsert({
+      where: { key: CLE_APPARENCES_COMPLET },
+      update: { value },
+      create: {
+        key: CLE_APPARENCES_COMPLET,
+        value,
+        description: "Dernier jour récent complet des apparences Google (P-gsc-3)",
+      },
     });
   }
   return lignes.length;

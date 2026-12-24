@@ -51,7 +51,10 @@ case "$2" in
   */git/trees/complet-prod:*) echo "m1" ;;
   */git/trees/*) printf '%s\\n' m1 $FAUSSES_MIGRATIONS ;;
 esac`,
-  docker: `echo "$*" >> "$TRACE_DOCKER"`,
+  // Le vrai `docker login --password-stdin` lit son entrée : sans cela, `printf | docker` peut être
+  // coupé (code 141 sous `pipefail`) et le test échoue au hasard.
+  docker: `case "$*" in *--password-stdin*) cat > /dev/null ;; esac
+echo "$*" >> "$TRACE_DOCKER"`,
   sleep: `exit 0`,
 };
 

@@ -9,13 +9,13 @@
 import { createHash } from "node:crypto";
 
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { articlesPublies } from "@/server/seo-redirections/liste";
-import { SITE_URL } from "@/lib/seo";
+import { articlesPublies } from "../adaptateur/axion-server-seo-redirections-liste";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import {
   couplePermis,
   redirectionsSeoActives,
   type RedirectionServie,
-} from "@/lib/seo/redirections-regles";
+} from "../adaptateur/axion-lib-seo-redirections-regles";
 import { classer } from "../coherence-plan/analyser";
 import { obtenir } from "../coherence-plan/tache";
 
