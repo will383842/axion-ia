@@ -56,8 +56,9 @@ const h = vi.hoisted(() => {
       update: vi.fn(async () => ({})),
       updateMany: vi.fn(async () => ({ count: 1 })),
     },
-    $transaction: vi.fn(async (f: ((tx: unknown) => unknown) | Promise<unknown>[]) =>
-      Array.isArray(f) ? Promise.all(f) : f({ $executeRaw: vi.fn() }),
+    $transaction: vi.fn(
+      async (f: ((tx: unknown) => unknown) | Promise<unknown>[]): Promise<unknown> =>
+        Array.isArray(f) ? Promise.all(f) : f({ ...prisma, $executeRaw: vi.fn() }),
     ),
   };
   return {
@@ -83,6 +84,7 @@ vi.mock("../garde-mission-portes", () => ({
 
 import {
   MOTIF_AUCUNE_INDEMNITE,
+  MOTIF_FERMEE_LETTRE_DEJA_ANNULEE,
   MOTIF_FERMEE_LETTRE_SIGNEE,
   MOTIF_FERMEE_SANS_LETTRE,
   MOTIF_INDEMNITE_A_DECIDER,
@@ -368,5 +370,117 @@ describe("un seul e-mail, une seule décision", () => {
     ]) {
       expect(fermees).toContain(JSON.stringify(motif));
     }
+  });
+});
+
+describe("corrections de relecture — annulation de la lettre et marqueur", () => {
+  const passage = "2026-11-01T10:00:00Z";
+  const due = "2026-11-01T08:00:00.001Z";
+
+  it("marqueur en échec : la lettre n'est PAS annulée, la mission est reprise au passage suivant", async () => {
+    // Ce qui est écrit par le client de la transaction n'est acquis qu'à son succès ;
+    // ce qui est écrit par le client global l'est tout de suite, comme en base.
+    let lettreAnnulee = false;
+    const transaction = h.prisma.$transaction.getMockImplementation()!;
+    h.prisma.$transaction.mockImplementation(async (f) => {
+      if (Array.isArray(f)) return Promise.all(f);
+      let enAttente = false;
+      const resultat = await f({
+        ...h.prisma,
+        $executeRaw: vi.fn(),
+        documentGenere: {
+          ...h.prisma.documentGenere,
+          updateMany: async () => {
+            enAttente = true;
+            return { count: 1 };
+          },
+        },
+      });
+      lettreAnnulee ||= enAttente;
+      return resultat;
+    });
+    h.prisma.documentGenere.updateMany.mockImplementation(async () => {
+      lettreAnnulee = true;
+      return { count: 1 };
+    });
+    h.prisma.missionFormateur.updateMany.mockRejectedValueOnce(new Error("base"));
+
+    const r = await jouer({ lettre: "non_signee" }, due, passage);
+    expect(r.action).toBe("erreur");
+    expect(lettreAnnulee).toBe(false);
+    expect(h.envoyer).not.toHaveBeenCalled();
+
+    await reevaluerMission(MISSION, "passage", new Date(passage));
+    expect(lettreAnnulee).toBe(true);
+    retenue(4);
+    h.prisma.$transaction.mockImplementation(transaction);
+    h.prisma.documentGenere.updateMany.mockImplementation(async () => ({ count: 1 }));
+  });
+
+  it("lettre déjà annulée ou signée entre-temps (count 0) : aucun marqueur", async () => {
+    h.prisma.documentGenere.updateMany.mockResolvedValueOnce({ count: 0 });
+    await jouer({ lettre: "non_signee" }, due, passage);
+    expect(marqueur()).toBeNull();
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+});
+
+describe("corrections de relecture — l'e-mail qui n'est pas retenu se dit", () => {
+  const alertes = () =>
+    h.telegram.mock.calls.map((c) => (c[0] as { body: string }).body).join(" | ");
+
+  it.each(["aucune", "non_signee"] as const)(
+    "texte non validé (lettre %s) : « NON retenu », prévenir à la main",
+    async (lettre) => {
+      h.envoyer.mockResolvedValueOnce("texte-non-valide");
+      await jouer({ lettre }, "2026-11-01T08:00:00.001Z", "2026-11-01T10:00:00Z");
+      expect(alertes()).toContain("e-mail NON retenu : prévenez le formateur à la main");
+      expect(alertes()).not.toContain("e-mail retenu");
+      expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+    },
+  );
+});
+
+describe("corrections de relecture — lettre annulée à la main avant la fermeture", () => {
+  const annulee = (annuleePar: string) => {
+    h.etat.mission = mission({ lettre: "non_signee" });
+    (h.etat.mission as { lettreMission: unknown }).lettreMission = {
+      annuleeAt: new Date("2026-10-30T08:00:00Z"),
+      annuleePar,
+      metadata: {},
+      signatures: [],
+    };
+  };
+  const passer = async (transition: string) => {
+    h.etat.transition = new Date(transition);
+    return reevaluerMission(MISSION, "passage", new Date("2026-11-01T10:00:00Z"));
+  };
+
+  it("à moins de 72 h : à décider, aucun e-mail", async () => {
+    annulee("Administratrice");
+    const r = await passer("2026-11-01T09:00:00Z");
+    expect(r.action).toBe("mission_fermee");
+    expect(marqueur()).toBe(MOTIF_INDEMNITE_A_DECIDER);
+    expect(h.envoyer).not.toHaveBeenCalled();
+    expect(h.telegram).toHaveBeenCalledTimes(1);
+  });
+
+  it("à plus de 72 h : rien n'est dû, mission marquée pour ne plus être relue", async () => {
+    annulee("Administratrice");
+    await passer("2026-10-20T09:00:00Z");
+    expect(marqueur()).toBe(MOTIF_FERMEE_LETTRE_DEJA_ANNULEE);
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+
+  it("annulée par le moteur lui-même : rien", async () => {
+    annulee("system");
+    await passer("2026-11-01T09:00:00Z");
+    expect(marqueur()).toBeNull();
+  });
+
+  it("le passage horaire relit ces missions", async () => {
+    await passerMoteurMissions(new Date("2026-11-01T10:00:00Z"));
+    const where = JSON.stringify(h.prisma.missionFormateur.findMany.mock.calls[1]![0]);
+    expect(where).toContain('"annuleePar":{"not":"system"}');
   });
 });
