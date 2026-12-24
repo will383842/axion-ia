@@ -7,7 +7,7 @@ import {
   MESSAGE_RISQUE,
   type EtatBasculeInterrupteur,
   type NatureRisque,
-} from "@/features/apporteurs-reseau/console/interrupteurs-registre";
+} from "@/features/apporteurs-reseau/console/interrupteurs-bascule";
 
 interface Props {
   cle: string;
