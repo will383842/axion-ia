@@ -39,6 +39,7 @@ export const GROUPE_G2 = {
     "questionnaire-relance-equipe",
     `questionnaire-avant-audit-confirmation`,
     "recueil-besoin",
+    "questionnaire-cadrage-recu",
   ] as const,
   dettes: {
     nonMigre: [
@@ -68,6 +69,7 @@ export const GROUPE_G2 = {
       "questionnaire-relance-equipe",
       `questionnaire-avant-audit-confirmation`,
       "recueil-besoin",
+      "questionnaire-cadrage-recu",
     ],
     salutationHorsOuverture: [
       "roi-report",
