@@ -584,6 +584,72 @@ describe("genererAvoirFacture : facture importée, sans lignes", () => {
     rienNEstEmis();
   });
 
+  it("avoir total à un demi-centime de TVA (10 %) : accepté et exact", async () => {
+    origine({ montantHtCents: 100_005, montantTvaCents: 10_001, montantTtcCents: 110_006 });
+    await genererAvoirFacture({ factureId: "fac-1", motif: "m" });
+    expect(creee()).toMatchObject({
+      montantHtCents: -100_005,
+      montantTvaCents: -10_001,
+      montantTtcCents: -110_006,
+    });
+  });
+
+  /** TVA à un centime sous le taux : tout le HT recalculé dépasserait la facture. */
+  const UN_CENTIME = {
+    montantHtCents: 100_003,
+    montantTvaCents: 20_000,
+    montantTtcCents: 120_003,
+  };
+  const dejaAvoir = (ht: number, tva: number) => {
+    h.prisma.factureFormation.aggregate.mockResolvedValue({
+      _sum: { montantHtCents: ht, montantTvaCents: tva, montantTtcCents: ht + tva },
+    });
+    h.tx.factureFormation.aggregate.mockResolvedValue({ _sum: { montantHtCents: ht } });
+  };
+
+  it("partiel égal à tout le HT, un centime au-delà du TTC : refus, aucun numéro", async () => {
+    origine(UN_CENTIME);
+    await expect(
+      genererAvoirFacture({ factureId: "fac-1", montantPartielHtCents: 100_003, motif: "m" }),
+    ).rejects.toThrow(/montant HT inférieur d'un centime/);
+    rienNEstEmis();
+  });
+
+  it("même refus après un premier avoir partiel", async () => {
+    origine(UN_CENTIME);
+    dejaAvoir(-50_000, -10_000);
+    await expect(
+      genererAvoirFacture({ factureId: "fac-1", montantPartielHtCents: 50_003, motif: "m" }),
+    ).rejects.toThrow(/montant HT inférieur d'un centime/);
+    rienNEstEmis();
+  });
+
+  it("un centime de HT en moins : l'avoir passe sans dépasser la facture", async () => {
+    origine(UN_CENTIME);
+    await genererAvoirFacture({ factureId: "fac-1", montantPartielHtCents: 100_002, motif: "m" });
+    expect(creee()).toMatchObject({ montantTtcCents: -120_002 });
+  });
+
+  it("avoirs successifs à 20 % : le second solde au centime", async () => {
+    origine({ montantHtCents: 100_003, montantTvaCents: 20_001, montantTtcCents: 120_004 });
+    await genererAvoirFacture({ factureId: "fac-1", montantPartielHtCents: 50_000, motif: "m" });
+    expect(creee()).toMatchObject({ montantTtcCents: -60_000 });
+    h.tx.factureFormation.create.mockClear();
+    dejaAvoir(-50_000, -10_000);
+    await genererAvoirFacture({ factureId: "fac-1", montantPartielHtCents: 50_003, motif: "m" });
+    expect(creee()).toMatchObject({
+      montantHtCents: -50_003,
+      montantTvaCents: -10_001,
+      montantTtcCents: -60_004,
+    });
+  });
+
+  it("`lignes: null` se traite comme une liste vide", async () => {
+    origine({ lignes: null });
+    await genererAvoirFacture({ factureId: "fac-1", motif: "m" });
+    expect(creee()).toMatchObject({ montantHtCents: -100_000, montantTtcCents: -120_000 });
+  });
+
   it("l'avoir est créé `emise`, jamais en brouillon", async () => {
     // `factureEteinteParAvoir` en dépend : elle compte tout avoir non annulé comme acquis.
     origine();

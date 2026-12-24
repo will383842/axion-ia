@@ -381,3 +381,9 @@ describe("tauxDeFactureSansLignes (facture importée, sans lignes)", () => {
     }
   });
 });
+
+describe("htPourTtcAvoir : même arrondi que la facture annulée", () => {
+  it("retrouve le HT d'une facture dont la TVA tombe sur un demi-centime", () => {
+    expect(htPourTtcAvoir(110_006, "assujetti", 10, 20)).toEqual({ ok: true, htCents: 100_005 });
+  });
+});

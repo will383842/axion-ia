@@ -628,6 +628,13 @@ export async function genererAvoirFacture(
   if (totaux.totalHtCents >= 0) {
     throw new Error("Avoir impossible : le montant HT de l'avoir calculé n'est pas négatif.");
   }
+  // Sans lignes, la TVA recalculée sur un HT peut dépasser d'un centime celle de la facture.
+  if (sansLignes && Math.abs(totaux.totalTtcCents) > restantTtcCents) {
+    const euros = (c: number) => (c / 100).toFixed(2).replace(".", ",");
+    throw new Error(
+      `Avoir impossible : son TTC (${euros(Math.abs(totaux.totalTtcCents))} €) dépasse le restant de la facture (${euros(restantTtcCents)} €). Saisir un montant HT inférieur d'un centime.`,
+    );
+  }
   if (
     input.montantTtcCents !== undefined &&
     Math.abs(totaux.totalTtcCents) !== input.montantTtcCents
