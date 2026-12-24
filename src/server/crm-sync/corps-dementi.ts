@@ -81,6 +81,23 @@ function lireObjet(corps: string | null | undefined): { resultat?: unknown; erre
 }
 
 /**
+ * Refus 422 après lesquels le CRM n'a rien écrit et la MÊME clé peut repasser. Liste fermée.
+ */
+export const MOTIFS_ATTENTE_DEMENTI = [
+  "declaration_inconnue",
+  "apporteur_inconnu",
+  "apporteur_inactif",
+] as const;
+
+export type MotifAttenteDementi = (typeof MOTIFS_ATTENTE_DEMENTI)[number];
+
+/** Le motif d'attente porté par le corps d'un 422, ou `null`. */
+export function motifAttente(corps: string | null | undefined): MotifAttenteDementi | null {
+  const { erreur } = lireObjet(corps);
+  return MOTIFS_ATTENTE_DEMENTI.find((m) => m === erreur) ?? null;
+}
+
+/**
  * Classe la réponse du CRM. Ne rend QUE des codes fermés : le texte de la réponse ne sort pas.
  * ⚠️ Ce canal nomme son code d'erreur `erreur`, et non `error` comme l'ingestion (`CrmIngestResponse`).
  */
@@ -95,8 +112,7 @@ export function lireReponseDementi(
       : "inattendu";
   }
   if (statut === 409) return "fige";
-  if (statut === 422)
-    return lireObjet(corps).erreur === "declaration_inconnue" ? "attendre_24h" : "fige";
+  if (statut === 422) return motifAttente(corps) ? "attendre_24h" : "fige";
   return "arret_du_passage";
 }
 
