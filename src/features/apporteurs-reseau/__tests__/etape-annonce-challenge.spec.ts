@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
   resultat: new Map<string, string>(),
   opposes: [] as string[],
   erreur: null as null | { code: string },
+  erreurOpposition: null as null | { code: string },
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -42,7 +43,10 @@ vi.mock("@/lib/prisma", () => ({
     },
     apporteurReseau: { findMany: async () => h.apporteurs.filter((a) => a["effaceLe"] === null) },
     apporteurReseauOpposition: {
-      findMany: async () => h.opposes.map((apporteurId) => ({ apporteurId })),
+      findMany: async () => {
+        if (h.erreurOpposition) throw h.erreurOpposition;
+        return h.opposes.map((apporteurId) => ({ apporteurId }));
+      },
     },
     apporteurControleRegistre: { findMany: async () => h.registre },
     challengeAnnonce: {
@@ -126,6 +130,7 @@ beforeEach(() => {
   h.lectures = 0;
   h.resultat = new Map();
   h.erreur = null;
+  h.erreurOpposition = null;
   h.opposes = [];
   process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED = "true";
 });
@@ -141,6 +146,26 @@ describe("opposition « réseau »", () => {
     expect(await compterDestinataires(BASE, JOUR_J)).toBe(1);
     await etapeAnnonceChallenge(JOUR_J);
     expect(h.envois.map((e) => e["entityId"])).toEqual([id(2)]);
+  });
+});
+
+describe("lecture de l'opposition « réseau » en échec", () => {
+  it("table absente (P2021) : personne n'est opposé, l'annonce part", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    h.erreurOpposition = { code: "P2021" };
+    expect(await compterDestinataires(BASE, JOUR_J)).toBe(2);
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(1), id(2)]);
+  });
+  it("toute autre erreur remonte : rien ne part, rien n'est consigné", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1));
+    h.erreurOpposition = { code: "P1001" };
+    await expect(etapeAnnonceChallenge(JOUR_J)).rejects.toMatchObject({ code: "P1001" });
+    expect(h.envois).toEqual([]);
+    expect(h.lignes).toEqual([]);
+    expect(h.challenges[0]!["annonceDecision"]).toBe("a_envoyer");
   });
 });
 

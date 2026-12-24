@@ -221,6 +221,20 @@ describe("réponses HTTP", () => {
     expect(h.etat.oppositions.size + h.etat.journal.size).toBe(0);
   });
 
+  it.each([
+    ["changement sans booléen", () => changer(changement(undefined))],
+    ["changement à clé inconnue", () => changer(changement(false, { email_hash: SHA }))],
+    ["changement au corps illisible", () => changer("{")],
+    ["consentement sans subject_ref", () => consentir(optout({ subject_ref: undefined }))],
+    ["consentement à event_id libre", () => consentir(optout({ event_id: "un texte brut" }))],
+  ])("drapeau fermé, %s signé : 503, aucune lecture ni écriture en base", async (_nom, envoyer) => {
+    vi.stubEnv("CRM_INBOUND_RESEAU_ENABLED", "false");
+    const appels = Object.values(h.prisma).flatMap((modele) => Object.values(modele));
+    appels.forEach((f) => f.mockClear());
+    expect((await envoyer()).status).toBe(503);
+    for (const f of appels) expect(f).not.toHaveBeenCalled();
+  });
+
   it("secret absent : 500", async () => {
     vi.stubEnv("SITE_SYNC_HMAC_SECRET", "");
     expect((await postReseau(requete(changement(false)))).status).toBe(500);
