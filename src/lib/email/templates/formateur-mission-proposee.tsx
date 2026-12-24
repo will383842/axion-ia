@@ -17,6 +17,7 @@ import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { remplir } from "./_formateur-independant";
 import { TEXTE_F23_HONORAIRES } from "./formateur-independant-textes";
+import { salutation } from "../salutation";
 import { objetCompose } from "../objet-email";
 import type { Locale } from "../../../../prisma/generated/client";
 
@@ -45,7 +46,7 @@ interface Payload {
    * Absente : le texte d'avant, inchangé.
    */
   variante?: "honoraires";
-  /** Variante chiffrée : « Bonjour Prénom, » (absent : « Bonjour, »). */
+  /** « Bonjour Prénom, » (absent, anciennes charges : « Bonjour, »). */
   prenom?: string;
   lignesJours?: string[];
   lieuMission?: string;
@@ -98,7 +99,7 @@ export function FormateurMissionProposeeEmail({
         <strong>{p.dateFin}</strong>, en tant que {p.roleLibelle}.
       </Text>
       <Text style={emailStyles.paragraphStyle}>
-        Bonjour {p.formateurPrenomNom} — voici l&apos;essentiel : {p.modalite} · {p.lieu} ·{" "}
+        {salutation({ prenom: p.prenom }, "fr")} voici l&apos;essentiel : {p.modalite} · {p.lieu} ·{" "}
         {p.effectif}. Les informations pratiques complètes (adresse, salle, contact sur place,
         consignes d&apos;accès, horaires){" "}
         {/*

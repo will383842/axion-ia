@@ -1,0 +1,222 @@
+{
+  "slug": "preparer-un-rendez-vous-avec-la-banque",
+  "requete_principale": "chiffres demandés par la banque",
+  "titre_question": "Chiffres demandés par la banque : que faire ?",
+  "meta_description": "Chiffres demandés par la banque : dressez la liste, datez chaque montant, vérifiez leur cohérence et préparez vos réponses avant le rendez-vous.",
+  "reponse_directe": "Face aux chiffres demandés par la banque, commencez par en écrire la liste, puis notez pour chacun sa source et sa date. Axion-IA.com aide les TPE et les PME à les rassembler et les vérifier avec l'IA ; vous relisez avant tout envoi.",
+  "definition": "Les chiffres demandés par la banque sont les montants et les pièces qu'une entreprise présente pour expliquer sa situation et appuyer sa demande, par exemple un prêt ou un découvert.",
+  "intro": "Un courriel de la banque arrive, avec une liste de documents et une date de rendez-vous. Les chiffres existent, mais ils dorment dans la comptabilité, la facturation, les relevés et vos fichiers personnels.\n\nLe risque est d'assembler le tout la veille, sans pouvoir expliquer un écart. Mieux vaut avancer dans l'ordre : lister, rassembler, vérifier, puis préparer ce que vous direz.\n\nCette méthode sert pour un prêt, un découvert, une rencontre avec des investisseurs ou un point avec vos associés.",
+  "signaux": [
+    "Vous apprenez la veille d'un rendez-vous qu'il manque une pièce au dossier.",
+    "Vous trouvez deux montants différents pour la même chose dans deux fichiers.",
+    "Vous répondez de mémoire quand la banque parle de votre trésorerie.",
+    "Vous refaites les mêmes tableaux à chaque nouvelle demande.",
+    "Vous avez un projet à financer, mais aucun calcul écrit de son effet."
+  ],
+  "parties": [
+    {
+      "intertitre": "Rassembler les pièces sans en oublier",
+      "texte": "Partez de la liste écrite par la banque. Si elle manque, demandez-la. Pour chaque pièce, notez qui la détient, sa date et ce qui reste à produire.\n\nRelisez le dossier complet avant de l'envoyer. Une pièce ancienne ou absente se repère mieux sur une liste que dans une pile de fichiers.",
+      "cas": [
+        {
+          "id": "MV-09",
+          "slug": "dossier-de-pret-complet-premier-envoi",
+          "phrase": "Vous montez un dossier de prêt à partir d'un modèle, avec un contrôle final des pièces pour repérer ce qui manque avant l'envoi."
+        },
+        {
+          "id": "AA-35",
+          "slug": "dossier-de-financement-avec-vos-vrais-chiffres",
+          "phrase": "Vous réunissez comptes, commandes signées, factures à encaisser et prévision, avec une page qui explique le projet et son remboursement."
+        }
+      ]
+    },
+    {
+      "intertitre": "Anticiper les questions du banquier",
+      "texte": "Un chiffre seul ne dit pas tout. Préparez pour chaque montant inhabituel une explication courte : ce qui s'est passé, ce que vous avez fait, ce que vous prévoyez.\n\nDites aussi ce que vous ne savez pas encore. Vous pourrez répondre après la rencontre, avec la pièce qui le montre.",
+      "cas": [
+        {
+          "id": "MV-10",
+          "slug": "rendez-vous-banquier-prepare-avec-des-chiffres",
+          "phrase": "Vous disposez d'une fiche avec les questions probables et des réponses à corriger, puis d'un résumé écrit des engagements pris de chaque côté."
+        }
+      ]
+    },
+    {
+      "intertitre": "Montrer ce qui vient dans les prochains mois",
+      "texte": "Vos comptes passés racontent hier. La banque peut aussi vous interroger sur la suite : les encaissements attendus, les grosses dépenses et les semaines serrées.\n\nÉcrivez vos hypothèses à côté des montants. Une prévision que vous savez expliquer vaut mieux qu'un tableau très détaillé dont vous ignorez l'origine.",
+      "cas": [
+        {
+          "id": "AA-31",
+          "slug": "tresorerie-vue-plusieurs-semaines-a-l-avance",
+          "phrase": "Vous obtenez une vue semaine par semaine des entrées et des sorties attendues, qui montre à l'avance les périodes tendues."
+        },
+        {
+          "id": "AA-53",
+          "slug": "budget-en-trois-scenarios-mis-a-jour",
+          "phrase": "Vous comparez un budget prudent, attendu et favorable, puis voyez chaque mois quelle ligne s'écarte de ce que vous aviez prévu."
+        }
+      ]
+    },
+    {
+      "intertitre": "Chiffrer le projet avant de le défendre",
+      "texte": "Une machine, une embauche ou un local ne se résument pas à leur prix d'achat. Comptez aussi les frais qui suivent et le temps avant les premières recettes.\n\nTestez une hypothèse moins favorable. Vous saurez ce que vous demandez, pourquoi, et à partir de quand le projet pèserait sur votre compte.",
+      "cas": [
+        {
+          "id": "PI-38",
+          "slug": "simulations-avant-une-grande-decision",
+          "phrase": "Vous comparez plusieurs hypothèses d'embauche et voyez leur coût, la marge attendue et l'effet sur la trésorerie avant de décider."
+        }
+      ]
+    },
+    {
+      "intertitre": "Informer la banque et les associés en cours d'année",
+      "texte": "Une relation se prépare aussi en dehors des demandes. Choisissez quelques chiffres, gardez le même ordre et envoyez un point à un rythme que vous pouvez tenir.\n\nAnnoncez les difficultés avec ce que vous comptez faire. Votre interlocuteur ne découvre pas tout le jour où vous avez besoin d'un accord.",
+      "cas": [
+        {
+          "id": "PI-17",
+          "slug": "rapport-mensuel-pret-a-relire",
+          "phrase": "Vous recevez un compte rendu mensuel avec chiffres, comparaisons et explications en langage clair, à relire et compléter avant envoi."
+        },
+        {
+          "id": "MV-12",
+          "slug": "associes-informes-prets-a-soutenir-l-entreprise",
+          "phrase": "Vous préparez pour vos associés une page toujours construite de la même façon, avec ce qui va, ce qui ne va pas et vos décisions."
+        }
+      ]
+    },
+    {
+      "intertitre": "Garder une seule version de chaque montant",
+      "texte": "Deux documents qui annoncent des ventes différentes font naître un doute. Désignez une source de référence pour chaque chiffre et indiquez la date à laquelle il est arrêté.\n\nQuand un montant change, corrigez tous les documents concernés et conservez la trace de la version envoyée.",
+      "cas": [
+        {
+          "id": "MV-11",
+          "slug": "investisseurs-des-chiffres-identiques-et-prouves",
+          "phrase": "Vous tenez pour vos investisseurs un espace ordonné, où chaque chiffre est identique d'un document à l'autre et relié à sa pièce."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Contrôler la cohérence d'une demande de prêt",
+    "entree": "Une menuiserie fictive veut acheter une machine à 50 000 € et apporte 20 000 €. Sa page de présentation annonce 450 000 € de ventes sur douze mois. La facturation, arrêtée au 30 novembre, en montre 420 000.",
+    "tableau": {
+      "titre": "Exemple fictif : chiffres d'une menuiserie vérifiés avant le rendez-vous",
+      "colonnes": ["Chiffre demandé", "Montant", "Source", "À faire"],
+      "lignes": [
+        [
+          "Ventes sur douze mois",
+          "420 000 €",
+          "Facturation au 30 novembre",
+          "Corriger la présentation"
+        ],
+        [
+          "Commandes signées",
+          "60 000 €",
+          "Deux devis signés : 35 000 et 25 000 €",
+          "Joindre les deux devis"
+        ],
+        [
+          "Factures clients en attente",
+          "48 000 €, dont 8 000 € échus",
+          "Liste des factures",
+          "Relancer les factures échues"
+        ],
+        [
+          "Remboursements actuels",
+          "18 000 € par an",
+          "Échéancier : 1 500 € par mois",
+          "Joindre l'échéancier"
+        ],
+        ["Prêt demandé", "30 000 €", "50 000 € moins 20 000 € d'apport", "Joindre le devis machine"]
+      ]
+    },
+    "lecture": "La présentation dépasse la facturation de 30 000 €. Le dirigeant la corrige avant l'envoi, ou montre la pièce qui justifie l'écart. Les commandes signées ne sont pas des ventes facturées : elles restent sur leur propre ligne."
+  },
+  "premier_pas": "Lundi, prenez la demande de la banque et recopiez chaque chiffre ou pièce sur une ligne. Ajoutez trois colonnes : où le trouver, à quelle date il est arrêté, qui le vérifie.\n\nCochez ce que vous avez déjà. Puis écrivez à votre expert-comptable pour les éléments qui manquent, avec la date de votre rendez-vous.\n\nTerminez en notant votre demande en une phrase : le montant, l'usage prévu et la façon dont vous comptez rembourser.",
+  "limites": [
+    "L'IA ne décide pas du prêt ni du découvert : la décision appartient à la banque.",
+    "L'IA rassemble ce qu'on lui donne : une comptabilité en retard produit des chiffres faux, même bien présentés.",
+    "Les comptes et les prévisions doivent être relus par vous et par votre expert-comptable avant tout envoi.",
+    "Un dossier clair ne change pas la situation de l'entreprise : il permet de l'expliquer."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Quels chiffres préparer si la banque n'a rien précisé ?",
+      "reponse": "Préparez vos derniers comptes, le solde du jour, les factures en attente, les emprunts en cours et une prévision des prochains mois. Demandez aussi à votre interlocuteur le motif de la rencontre et la liste des pièces attendues. Votre expert-comptable peut vous dire ce qui manque."
+    },
+    {
+      "question": "Que dire quand les derniers résultats sont mauvais ?",
+      "reponse": "Présentez les résultats tels qu'ils sont, avec leur explication et les mesures déjà engagées. Distinguez ce qui relève d'un événement passé de ce qui dure encore. Montrez ensuite votre prévision et ses hypothèses. Faites relire ce discours par votre expert-comptable avant la rencontre."
+    },
+    {
+      "question": "Peut-on confier des documents comptables à une IA ?",
+      "reponse": "Des documents comptables peuvent être traités par une IA si vous choisissez l'outil et les accès avec soin. Vérifiez où vont les fichiers, qui peut les lire et combien de temps ils restent. Retirez les données inutiles à la tâche. En cas de doute, demandez conseil avant d'envoyer."
+    },
+    {
+      "question": "Comment expliquer un écart entre deux chiffres ?",
+      "reponse": "Un écart s'explique en remontant à la source et à la date de chaque chiffre. Vérifiez s'ils couvrent la même période et les mêmes activités. Une commande signée, une facture et un paiement reçu sont trois choses différentes. Corrigez ensuite le document faux et notez la raison."
+    },
+    {
+      "question": "Combien de temps à l'avance préparer le rendez-vous ?",
+      "reponse": "Commencez la préparation dès que la rencontre est envisagée, sans attendre la date fixée. Certaines pièces dépendent d'une autre personne et peuvent demander des relances. Tenir vos chiffres à jour au fil des mois vous évite de tout reconstituer quand une demande arrive."
+    },
+    {
+      "question": "Que noter après la rencontre avec la banque ?",
+      "reponse": "Après la rencontre avec la banque, notez le jour même ce qui a été demandé, ce que chacun a promis et les dates convenues. Envoyez au besoin un court message pour confirmer votre compréhension. Placez chaque action dans votre agenda avec un responsable. Ce relevé vous servira à préparer le point suivant."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des chiffres d'une menuiserie avant un rendez-vous à la banque : ventes 420 000 €, commandes signées 60 000 €, prêt demandé 30 000 €.",
+    "legende": "Exemple type : chaque montant est vérifié avant l'envoi.",
+    "lignes": [
+      ["Ventes 12 mois", "420 000 €"],
+      ["Commandes signées", "60 000 €"],
+      ["Prêt demandé", "30 000 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "MV-09",
+      "slug": "dossier-de-pret-complet-premier-envoi"
+    },
+    {
+      "code": "MV-10",
+      "slug": "rendez-vous-banquier-prepare-avec-des-chiffres"
+    },
+    {
+      "code": "AA-35",
+      "slug": "dossier-de-financement-avec-vos-vrais-chiffres"
+    },
+    {
+      "code": "PI-17",
+      "slug": "rapport-mensuel-pret-a-relire"
+    },
+    {
+      "code": "AA-53",
+      "slug": "budget-en-trois-scenarios-mis-a-jour"
+    },
+    {
+      "code": "MV-11",
+      "slug": "investisseurs-des-chiffres-identiques-et-prouves"
+    },
+    {
+      "code": "MV-12",
+      "slug": "associes-informes-prets-a-soutenir-l-entreprise"
+    },
+    {
+      "code": "AA-31",
+      "slug": "tresorerie-vue-plusieurs-semaines-a-l-avance"
+    },
+    {
+      "code": "PI-38",
+      "slug": "simulations-avant-une-grande-decision"
+    },
+    {
+      "code": "AA-38",
+      "slug": "aides-et-credits-d-impot-reperes"
+    }
+  ]
+}

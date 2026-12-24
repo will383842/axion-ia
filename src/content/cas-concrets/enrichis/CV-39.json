@@ -1,0 +1,111 @@
+{
+  "id": "CV-39",
+  "requete_principale": "clôturer une réclamation",
+  "titre_question": "Suivre et clôturer une réclamation avec l'IA ?",
+  "meta_description": "Suivre et clôturer une réclamation avec l'IA : responsable, échéance, rappels et message au client. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à clôturer une réclamation : elle tient la liste des dossiers ouverts, rappelle les échéances et prépare le message au client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable choisit la réponse.",
+  "definition": "Clôturer une réclamation consiste à apporter au client une réponse, à noter la solution retenue et à vérifier qu'aucune action promise ne reste à faire.",
+  "intertitres": {
+    "gain": "Savoir qui répond et pour quand",
+    "demonstration": "Quatre réclamations, une échéance dépassée",
+    "situation": "Le client appelle pour la troisième fois",
+    "moyen": "De l'appel reçu à la clôture",
+    "conditions": "Quand le suivi perd le fil",
+    "validation": "Qui choisit la réponse au client ?",
+    "questions": "Vos questions sur les réclamations en cours"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe les réclamations par échéance, signale les dépassements et rédige un message de suivi que le responsable relit avant envoi.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 10 juin 2027.",
+      "Garnier, colis abîmé : Sami doit répondre pour le 8 juin.",
+      "Lopez, livraison en retard : Nora doit répondre pour le 10 juin.",
+      "Petit, erreur de quantité : Sami doit répondre pour le 14 juin.",
+      "Benali, article manquant : Nora, pour le 11 juin ; solution notée et message final envoyé le 9."
+    ],
+    "traitement": [
+      "Échéance passée sans clôture : « En retard » ; échéance du jour : « Aujourd'hui » ; échéance à venir : « En cours ».",
+      "Solution notée et message final envoyé : « Close », en bas de liste."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réclamations suivies par le service clients au 10 juin",
+      "colonnes": ["Client", "Responsable", "Échéance", "État"],
+      "lignes": [
+        ["Garnier", "Sami", "8 juin", "En retard"],
+        ["Lopez", "Nora", "10 juin", "Aujourd'hui"],
+        ["Petit", "Sami", "14 juin", "En cours"],
+        ["Benali", "Nora", "11 juin", "Close"]
+      ]
+    },
+    "lecture": "Garnier a deux jours de retard. Message préparé : « Sami suit votre dossier de colis abîmé et vous rappelle le … » Sami relit et complète la date ; Nora traite Lopez aujourd'hui."
+  },
+  "prerequis": [
+    "Toute réclamation notée dès sa réception, même par téléphone.",
+    "Un responsable et une échéance choisis pour chaque dossier.",
+    "Une règle écrite pour les gestes commerciaux possibles."
+  ],
+  "limites": [
+    "Une plainte entendue au comptoir et jamais saisie ne reçoit ni responsable ni rappel, et reste invisible.",
+    "Un dossier fermé trop vite paraît réglé alors que le client attend encore son remplacement.",
+    "Le suivi signale un retard, mais ne répare pas une marchandise et ne décide d'aucun dédommagement."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment noter une réclamation reçue par téléphone ?",
+      "reponse": "Une réclamation reçue par téléphone se note pendant ou juste après l'appel, en quelques mots : client, problème, attente exprimée. La personne qui décroche ajoute ce qu'elle a annoncé au client. Le dossier reçoit ensuite un responsable et une échéance, comme une demande arrivée par e-mail."
+    },
+    {
+      "question": "Comment savoir si une réclamation traîne ?",
+      "reponse": "Une réclamation traîne quand son échéance est passée sans solution notée, et la liste la place alors en tête avec l'état « En retard ». Le responsable reçoit un rappel. Regardez aussi les dossiers dont l'échéance a été repoussée plusieurs fois : la date seule ne montre pas toujours le blocage."
+    },
+    {
+      "question": "Que dire au client quand la solution n'est pas prête ?",
+      "reponse": "Quand la solution n'est pas prête, le message au client dit où en est son dossier, qui s'en occupe et quand il aura des nouvelles. Le texte est préparé à partir des notes. Le responsable le relit et retire toute date qu'il ne peut pas tenir avant de l'envoyer."
+    },
+    {
+      "question": "Peut-on repérer les réclamations qui reviennent souvent ?",
+      "reponse": "Oui, les réclamations qui reviennent peuvent être regroupées si chacune porte un motif choisi dans une liste courte, comme casse ou erreur de quantité. Une lecture régulière de ces groupes montre où chercher la cause. Les motifs mal choisis mélangent des problèmes différents : revoyez-les de temps en temps."
+    },
+    {
+      "question": "Qui peut accorder un avoir ou un geste commercial ?",
+      "reponse": "Un avoir ou un geste commercial est accordé par la personne que vos règles internes désignent, jamais par l'outil. Le dossier garde la trace de ce qui a été proposé au client. Écrivez à l'avance les cas courants, pour que chacun sache quand demander un avis avant de répondre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des réclamations ; le dossier Garnier, en retard, est en couleur.",
+    "legende": "Données fictives : un dossier en retard remonte en tête.",
+    "lignes": [
+      ["Garnier", "En retard"],
+      ["Lopez", "Aujourd'hui"],
+      ["Petit", "En cours"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque réclamation suivie avec son responsable jusqu'à la clôture",
+    "resume_court": "Chaque réclamation a un responsable, une échéance, des rappels et des messages de suivi préparés pour le client.",
+    "ce_que_ca_change": "Vous voyez les dossiers ouverts, qui les traite et pour quand. Un retard apparaît dans la liste, et le message au client est préparé à partir des notes du dossier.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client signale un carton abîmé à l'accueil de votre société. L'information passe à l'entrepôt, puis au commercial, et personne ne sait vraiment qui répond. Il rappelle une troisième fois, excédé, et vous découvrez le problème avec lui au téléphone.",
+    "moyen": "Chaque demande est notée avec un responsable et une échéance. La liste des dossiers ouverts est triée, les rappels partent vers l'équipe et un message de suivi est préparé. Le responsable le relit et l'envoie.",
+    "etapes": [
+      "Vous désignez les responsables et les échéances",
+      "Le suivi et les rappels sont réglés avec vous",
+      "Le responsable traite et répond au client",
+      "Il clôt le dossier avec la solution notée"
+    ],
+    "validation_humaine": "Le responsable choisit la réponse, le geste commercial éventuel et le moment de clore.",
+    "formation_associee": "Votre équipe apprend à noter une réclamation et à la clore avec sa solution."
+  },
+  "a_verifier_droit": null
+}

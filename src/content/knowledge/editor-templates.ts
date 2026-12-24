@@ -220,7 +220,7 @@ const TEMPLATES_BY_TYPE: Partial<
     "Brief département",
     `<h2>Contexte économique du département</h2>
 <p>...</p>
-<h2>Tissu PME / ETI</h2>
+<h2>Tissu de TPE et de PME</h2>
 <p>...</p>
 <h2>Présence Axion-IA.com</h2>
 <p>...</p>`,

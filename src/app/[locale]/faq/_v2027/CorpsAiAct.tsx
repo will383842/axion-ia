@@ -1,7 +1,7 @@
 /**
- * La page « Ce que l'AI Act change pour votre entreprise » v2027 (`/fr/faq/ai-act-2026`, D10). Composant SERVEUR,
- * aucun JavaScript client. Information générale, pas un conseil juridique : le juriste relit à la bascule.
- * L'ancienne fiche « AI Act : quelles obligations… » reste la page en ligne tant que la clé « ai-act » vaut « ancienne ».
+ * La page « Former vos équipes à bien utiliser l'IA » v2027 (`/fr/faq/ai-act-2026` : l'adresse ne change pas).
+ * Composant SERVEUR, aucun JavaScript client. Information générale, pas un conseil juridique.
+ * L'ancienne fiche reste la page en ligne tant que la clé « ai-act » vaut « ancienne ».
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -21,7 +21,7 @@ import { jsonLdAiAct } from "./jsonld-2027";
 
 type Fond = "mocha" | "safran" | "peche" | "sable" | "ivoire";
 
-/** Bande de page de la maquette 26-aiact : fond, conteneur, titre de section (id = `titre-<id>`). */
+/** Bande de page (maquette 26) : fond, conteneur, titre de section (id = `titre-<id>`). */
 function Bande({
   fond,
   id,
@@ -98,12 +98,12 @@ const ROLE_ICONE = [
 /** Étapes du parcours, lisibles au téléphone (≤ 767 px) à la place du schéma. */
 const PASTILLES = [
   "Votre entreprise utilise l’IA",
-  "Votre rôle : fournisseur ou déployeur",
-  "Art. 4 · maîtrise de l’IA",
-  "Art. 50 · transparence",
+  "Vos équipes formées sur leurs tâches",
+  "Des règles écrites",
+  "Une attestation par personne",
 ];
 
-/** Schéma décoratif : entreprise → rôle → articles (le texte est dit à côté, le schéma est masqué aux lecteurs d'écran). */
+/** Schéma décoratif : entreprise → équipes formées → règles et attestation (le texte est dit à côté, le schéma est masqué aux lecteurs d'écran). */
 function Schema() {
   return (
     <svg viewBox="0 0 460 440" role="presentation" aria-hidden="true" focusable="false">
@@ -145,7 +145,7 @@ function Schema() {
         fontSize="25"
         fill="var(--color-ink)"
       >
-        Votre rôle
+        Vos équipes formées
       </text>
       <text
         x="230"
@@ -155,7 +155,7 @@ function Schema() {
         fontSize="19"
         fill="var(--color-ink)"
       >
-        fournisseur ou déployeur
+        sur leurs propres tâches
       </text>
       <path
         d="M230 270v44m-12-12 12 12 12-12"
@@ -180,10 +180,10 @@ function Schema() {
         y="360"
         textAnchor="middle"
         fontWeight="800"
-        fontSize="30"
+        fontSize="26"
         fill="var(--color-pep-safran)"
       >
-        Art. 4
+        Règles
       </text>
       <text
         x="125"
@@ -193,7 +193,7 @@ function Schema() {
         fontSize="18"
         fill="var(--color-mocha-fg)"
       >
-        maîtrise de l’IA
+        écrites
       </text>
       <rect
         x="240"
@@ -210,10 +210,10 @@ function Schema() {
         y="360"
         textAnchor="middle"
         fontWeight="800"
-        fontSize="30"
+        fontSize="26"
         fill="var(--color-pep-safran)"
       >
-        Art. 50
+        Attestation
       </text>
       <text
         x="335"
@@ -223,7 +223,7 @@ function Schema() {
         fontSize="18"
         fill="var(--color-mocha-fg)"
       >
-        transparence
+        par personne
       </text>
     </svg>
   );
@@ -266,7 +266,7 @@ export function CorpsAiAct2027() {
                 items={[
                   { nom: "Accueil", href: "/" },
                   { nom: "FAQ", href: "/faq" },
-                  { nom: "AI Act", href: "/faq/ai-act-2026" },
+                  { nom: AI_ACT.filAriane, href: "/faq/ai-act-2026" },
                 ]}
               />
               <p>
@@ -283,7 +283,7 @@ export function CorpsAiAct2027() {
               </p>
               <div className="fq-k-act">
                 <a className="fq-btn fq-btn--clair" href="#dates">
-                  Voir les dates <Fleche />
+                  Voir le déroulé <Fleche />
                 </a>
               </div>
             </div>
@@ -301,10 +301,10 @@ export function CorpsAiAct2027() {
         <Bande
           fond="safran"
           id="dates"
-          titre={{ avant: "Les dates à ", accent: "retenir" }}
-          appui="Une application par étapes."
+          titre={{ avant: "Une journée, ", accent: "quatre temps" }}
+          appui="La Journée IA, dans vos locaux."
         >
-          <ol className="fq-frise fq-mcar" tabIndex={0} aria-label="Les dates clés">
+          <ol className="fq-frise fq-mcar" tabIndex={0} aria-label="Les temps de la journée">
             {AI_ACT.frise.map((f) => (
               <li key={f.date}>
                 <time>{f.date}</time>
@@ -315,23 +315,23 @@ export function CorpsAiAct2027() {
           </ol>
           <PointsDefilement n={AI_ACT.frise.length} forme="pilule" />
           <details className="fq-k-note" data-m>
-            <summary className="fq-plus">Précision sur l’article 4</summary>
-            <p>{typo(AI_ACT.precisionArt4)}</p>
+            <summary className="fq-plus">Et pour d’autres équipes ?</summary>
+            <p>{typo(AI_ACT.precisionFrise)}</p>
           </details>
         </Bande>
 
         <Bande
           fond="ivoire"
           id="articles"
-          titre={{ avant: "Les articles qui ", accent: "reviennent" }}
+          titre={{ avant: "Ce que vos équipes ", accent: "emportent" }}
         >
           <ul
             className="fq-art fq-mcar"
             tabIndex={0}
 
-            aria-label="Les articles du règlement"
+            aria-label="Ce que vos équipes emportent"
           >
-            {AI_ACT.articles.map((a) => (
+            {AI_ACT.acquis.map((a) => (
               <li key={a.n}>
                 <article className={`fq-ta-${a.teinte}`}>
                   <span className="fq-n" aria-hidden="true" data-n={a.n} />
@@ -341,10 +341,7 @@ export function CorpsAiAct2027() {
                   <h3>{typo(a.titre)}</h3>
                   <p>{typo(a.ligne)}</p>
                   <details>
-                    <summary
-                      className="fq-plus"
-                      aria-label={`Le détail : ${a.titre.split(" : ")[1]}`}
-                    >
+                    <summary className="fq-plus" aria-label={`Le détail : ${a.titre}`}>
                       Le détail
                     </summary>
                     <p>{typo(a.detail)}</p>
@@ -353,13 +350,13 @@ export function CorpsAiAct2027() {
               </li>
             ))}
           </ul>
-          <PointsDefilement n={AI_ACT.articles.length} forme="pilule" />
+          <PointsDefilement n={AI_ACT.acquis.length} forme="pilule" />
         </Bande>
 
         <Bande
           fond="mocha"
           id="role"
-          titre={{ avant: "Fournisseur ou ", accent: "déployeur", apres: " ?" }}
+          titre={{ avant: "Du dirigeant aux ", accent: "collaborateurs" }}
         >
           <div className="fq-roles">
             {AI_ACT.roles.map((r, i) => (
@@ -452,7 +449,11 @@ export function CorpsAiAct2027() {
         >
           <div className="p27-in">
             <div className="fq-k-sech">
-              <Titre niveau={2} texte="Vos questions sur l’AI Act" id="titre-questions" />
+              <Titre
+                niveau={2}
+                texte="Vos questions sur la formation de vos équipes"
+                id="titre-questions"
+              />
             </div>
             <div className="fq-k-faq">{premieres.map(reponse)}</div>
             <details className="fq-k-reste" data-m>
@@ -461,15 +462,7 @@ export function CorpsAiAct2027() {
             </details>
             <div className="fq-ai-src">
               <details data-m>
-                <summary className="fq-plus">Sources et relecture</summary>
-                <ul>
-                  <li>
-                    <a href={AI_ACT.sourceUrl} rel="noopener">
-                      {AI_ACT.sourceNom}
-                    </a>
-                  </li>
-                  <li>Règlement (UE) 2026/1744, qui assouplit l’article 4 (juillet 2026)</li>
-                </ul>
+                <summary className="fq-plus">Relecture</summary>
                 <p>
                   Information générale, pas un conseil juridique. Dernière relecture éditoriale :{" "}
                   <time dateTime={AI_ACT.majIso}>{AI_ACT.majLisible}</time>.

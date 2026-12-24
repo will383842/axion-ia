@@ -1,0 +1,110 @@
+{
+  "id": "JC-34",
+  "requete_principale": "suivre le temps par mission",
+  "titre_question": "Suivre le temps par mission de conseil avec l'IA ?",
+  "meta_description": "Suivre le temps par mission en cabinet de conseil avec l'IA : budget de jours, livrables et honoraires. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre le temps par mission en le rapprochant du budget de jours, des livrables et des honoraires, avec une alerte avant la limite. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez de la suite.",
+  "definition": "Suivre le temps par mission consiste à noter les journées passées sur chaque dossier et à les comparer au budget prévu, avec l'avancement des livrables et les honoraires.",
+  "intertitres": {
+    "gain": "Voir le dépassement avant la facture finale",
+    "demonstration": "Trois missions, deux à regarder de près",
+    "situation": "La feuille de temps remplie trop tard",
+    "moyen": "De la demi-journée saisie à l'alerte",
+    "conditions": "Ce qui rend l'alerte trompeuse",
+    "validation": "Que faire quand le budget est atteint ?",
+    "questions": "Vos questions sur le temps des missions"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA additionne les temps saisis, les rapproche du budget et des livrables, calcule ce qu'il reste des honoraires et prépare les alertes.",
+  "demonstration": {
+    "entree": [
+      "Point au 16 octobre. Alerte choisie : un jour restant ou moins. Coût retenu : 400 € HT par jour.",
+      "Diagnostic : 9 jours passés sur 10, 2 livrables sur 3, honoraires 7 200 € HT.",
+      "Formation : 4 jours sur 8, 1 livrable sur 2, 6 000 € HT.",
+      "Audit : 13 jours sur 12, 3 livrables sur 4, 9 360 € HT."
+    ],
+    "traitement": [
+      "Reste HT, à ce jour = honoraires − jours passés × 400 €.",
+      "Budget franchi : « Dépassé ».",
+      "Sinon, un jour restant ou moins : « Alerte » ; autrement « En cours »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois missions d'un cabinet au 16 octobre",
+      "colonnes": ["Mission", "Jours", "Livrables", "Reste HT", "État"],
+      "lignes": [
+        ["Diagnostic", "9 sur 10", "2 sur 3", "3 600 €", "Alerte"],
+        ["Formation", "4 sur 8", "1 sur 2", "4 400 €", "En cours"],
+        ["Audit", "13 sur 12", "3 sur 4", "4 160 €", "Dépassé"]
+      ]
+    },
+    "lecture": "L'audit dépasse son budget d'un jour alors qu'un livrable manque. Le diagnostic n'a plus qu'un jour : reparlez du périmètre ou réorganisez le travail. Le « Reste HT » baissera à chaque journée ajoutée."
+  },
+  "prerequis": [
+    "Un budget de jours et une liste de livrables par mission.",
+    "Des temps saisis chaque semaine, par demi-journée par exemple.",
+    "Les honoraires convenus pour chaque mission, hors taxes."
+  ],
+  "limites": [
+    "Si les temps sont saisis en fin de mois, l'alerte de budget arrive trop tard pour agir.",
+    "Un coût de journée unique simplifie la réalité quand les consultants n'ont pas le même coût.",
+    "Le nombre de livrables remis ne dit rien du travail qui reste sur chacun d'eux."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quand l'alerte de budget d'une mission se déclenche-t-elle ?",
+      "reponse": "L'alerte de budget d'une mission se déclenche au seuil que vous choisissez, par exemple quand il reste un jour. Ce seuil doit laisser le temps de parler au client ou de revoir l'organisation. Sur les missions longues, un seuil plus large est souvent plus utile qu'un avertissement de dernière minute."
+    },
+    {
+      "question": "Comment obtenir que les consultants saisissent leurs temps chaque semaine ?",
+      "reponse": "Les temps sont saisis plus régulièrement quand la saisie reste courte : une mission, une demi-journée, un commentaire facultatif. Un rappel en fin de semaine peut préparer les lignes à partir des agendas. Chaque consultant relit et corrige les siennes, car un rendez-vous noté n'est pas toujours tenu."
+    },
+    {
+      "question": "Que compter dans le temps d'une mission au forfait ?",
+      "reponse": "Le temps d'une mission au forfait comprend les ateliers, la préparation, la rédaction et les déplacements que vous avez prévus dans son budget. Décidez la règle avant de commencer et appliquez-la à tous les dossiers. Sinon deux missions semblables paraîtront différentes simplement parce qu'elles sont notées autrement."
+    },
+    {
+      "question": "Faut-il montrer au client le tableau de suivi des missions ?",
+      "reponse": "Non, le tableau de suivi des missions sert d'abord au cabinet et n'a pas à être montré tel quel. Il contient votre coût de journée et vos autres dossiers. Pour échanger avec un client, reprenez seulement les faits utiles : livrables remis, demandes ajoutées en cours de route et travail restant."
+    },
+    {
+      "question": "Le suivi des temps aide-t-il à chiffrer la mission suivante ?",
+      "reponse": "Oui, le suivi des temps aide à chiffrer la mission suivante en montrant les jours réellement passés sur un dossier semblable. Regardez aussi pourquoi le budget a bougé : demande ajoutée, client indisponible, première fois sur le sujet. Le prix reste votre décision, et un cas passé ne se répète pas forcément."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Jours passés et prévus de trois missions fictives ; l'audit, au-delà du budget, est mis en couleur.",
+    "legende": "Données fictives : l'audit dépasse son budget de jours.",
+    "lignes": [
+      ["Diagnostic", "9 sur 10 jours"],
+      ["Formation", "4 sur 8 jours"],
+      ["Audit", "13 sur 12 jours"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Temps, livrables et honoraires suivis mission par mission",
+    "resume_court": "Le temps de chaque mission est rapproché de son budget, avec une alerte pendant que le travail est en cours.",
+    "ligne_des_comptes": "Marge par mission et chiffre d'affaires",
+    "ce_que_ca_change": "Vous repérez une mission qui consomme son budget pendant qu'elle est encore ouverte. Les jours réellement passés vous donnent aussi une base pour chiffrer un dossier semblable et choisir vos priorités.",
+    "situation_depart": "Votre cabinet vend des journées, des forfaits et des missions longues. Le suivi des temps est tenu à la main, souvent en retard. Personne ne sait vraiment quelles missions ont dépassé leur budget ni lesquelles ont été les plus rentables.",
+    "moyen": "Chaque mission reçoit un budget de jours et des livrables. Les temps saisis s'additionnent dans un tableau unique, à côté des honoraires. Quand le seuil choisi est atteint, une alerte est préparée pour le dirigeant.",
+    "etapes": [
+      "Vous fixez budgets, livrables et seuil",
+      "Le tableau et les alertes sont réglés",
+      "Chaque consultant saisit et relit ses temps",
+      "Vous choisissez la suite avec le client"
+    ],
+    "validation_humaine": "Le dirigeant du cabinet décide des tarifs et d'un échange éventuel avec le client sur la mission.",
+    "formation_associee": "L'équipe apprend à lire les alertes."
+  },
+  "a_verifier_droit": null
+}

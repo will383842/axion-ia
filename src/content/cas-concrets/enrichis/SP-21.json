@@ -1,0 +1,116 @@
+{
+  "id": "SP-21",
+  "requete_principale": "fiches produits d'une boutique",
+  "titre_question": "Rédiger les fiches produits d'une boutique avec l'IA ?",
+  "meta_description": "Rédiger les fiches produits d'une boutique en ligne avec l'IA, à partir des fichiers et photos fournisseurs. Exemple fictif, conditions et limites.",
+  "reponse_directe": "L'IA peut rédiger les fiches produits d'une boutique en ligne à partir des fichiers et photos fournisseurs, et signaler les informations manquantes. Axion-IA.com met en place cette rédaction avec les TPE et les PME ; vous relisez les fiches avant publication.",
+  "definition": "Les fiches produits d'une boutique en ligne présentent chaque article avec son nom, ses caractéristiques, ses photos et un texte qui aide l'acheteur à choisir.",
+  "intertitres": {
+    "gain": "Passer des codes fournisseurs à des textes lisibles",
+    "demonstration": "Quatre références, deux fiches à compléter",
+    "situation": "Un fichier brut, des articles sans page",
+    "moyen": "Ce que devient chaque ligne reçue",
+    "conditions": "Quand le fichier fournisseur ne suffit pas",
+    "validation": "Quelles fiches passent en ligne ?",
+    "questions": "Vos questions sur le catalogue en ligne"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit les fichiers, rattache chaque photo à sa référence, rédige un brouillon par article et signale chaque caractéristique obligatoire absente.",
+  "demonstration": {
+    "entree": [
+      "LP-204 : lampe, métal noir, hauteur 40 cm, photo jointe.",
+      "LP-207 : lampe, métal blanc, hauteur absente, photo jointe.",
+      "CH-118 : chaise, hêtre, hauteur d'assise 45 cm, photo jointe.",
+      "CH-121 : chaise, chêne, hauteur d'assise 46 cm, aucune photo."
+    ],
+    "traitement": [
+      "Exiger matière, dimension et photo ; sinon, marquer « À compléter ».",
+      "Ne rien ajouter aux données reçues."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : brouillons de fiches pour quatre références reçues",
+      "colonnes": ["Référence", "Brouillon", "Manque", "État"],
+      "lignes": [
+        ["LP-204", "Cette lampe en métal noir mesure 40 cm de haut.", "Rien", "À relire"],
+        ["LP-207", "Cette lampe est en métal blanc.", "Hauteur absente", "À compléter"],
+        ["CH-118", "Cette chaise en hêtre a une assise à 45 cm du sol.", "Rien", "À relire"],
+        [
+          "CH-121",
+          "Cette chaise en chêne a une assise à 46 cm du sol.",
+          "Photo absente",
+          "À compléter"
+        ]
+      ]
+    },
+    "lecture": "Deux fiches attendent votre relecture et deux attendent le fournisseur : la hauteur de la lampe LP-207 et la photo de la chaise CH-121 restent à demander."
+  },
+  "prerequis": [
+    "Des fichiers fournisseurs avec une référence par produit.",
+    "Des photos nommées ou rangées selon la référence du produit.",
+    "La liste des caractéristiques obligatoires pour chaque famille d'articles.",
+    "Deux ou trois fiches existantes qui montrent votre ton."
+  ],
+  "limites": [
+    "Si le fournisseur confond deux références, la fiche reprend l'erreur avec un texte très convaincant.",
+    "Une photo ne donne ni les dimensions exactes ni la matière : ces informations doivent venir d'un document.",
+    "Des familles d'articles très différentes demandent chacune leurs propres règles, à régler avant de commencer."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA peut-elle inventer une caractéristique absente du fichier ?",
+      "reponse": "La consigne interdit à l'IA d'ajouter une caractéristique absente du fichier, mais une erreur reste possible : une relecture est nécessaire. Quand une donnée manque, la fiche est marquée à compléter. Vous interrogez le fournisseur ou vous mesurez l'article. Relisez surtout les premiers lots pour repérer un ajout non demandé."
+    },
+    {
+      "question": "Toutes les fiches doivent-elles être relues une par une ?",
+      "reponse": "Oui, chaque fiche produit est relue avant sa mise en ligne, avec plus d'attention au début, le temps de régler le ton et les règles. Ensuite, vous pouvez lire en détail les fiches sensibles et parcourir plus vite les autres. Une erreur repérée justifie de reprendre toute la famille d'articles."
+    },
+    {
+      "question": "Peut-on garder le ton de sa boutique ?",
+      "reponse": "Le ton de votre boutique peut être repris à partir de quelques fiches que vous jugez réussies. Précisez aussi la longueur voulue, les mots à éviter et l'ordre des informations. Les premiers brouillons servent à corriger la consigne, avant de traiter un lot plus large de références."
+    },
+    {
+      "question": "Comment traiter les tailles ou les couleurs d'un même article ?",
+      "reponse": "Les tailles et les couleurs d'un même article peuvent partager un texte commun, complété par le détail de chaque version. Il faut pour cela que le fichier les relie clairement. Sans ce lien, l'IA risque de produire des fiches presque identiques : indiquez d'abord la règle de regroupement."
+    },
+    {
+      "question": "Que faire quand le fournisseur change une référence ?",
+      "reponse": "Un changement de référence chez le fournisseur demande de relier l'ancienne et la nouvelle avant de réécrire. Le nouveau fichier est comparé à vos fiches, et les écarts repérés sont listés. Vous décidez de modifier la fiche, d'en créer une autre ou de retirer l'article de la vente."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des fiches ; la lampe LP-207, hauteur absente, est en couleur.",
+    "legende": "Données fictives : une hauteur manquante bloque la fiche.",
+    "lignes": [
+      ["LP-204", "À relire"],
+      ["LP-207", "Hauteur absente"],
+      ["CH-121", "Photo absente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les fiches de votre catalogue préparées à partir des fichiers fournisseurs",
+    "resume_court": "Les fichiers et photos des fournisseurs deviennent des brouillons de fiches, avec les informations manquantes signalées.",
+    "ce_que_ca_change": "Vous partez d'un brouillon à relire plutôt que d'une page vide. Les références incomplètes sont visibles, et vous choisissez lesquelles compléter en premier.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Votre fournisseur envoie un tableau rempli de codes, avec des descriptions de trois mots et des caractéristiques à trous. Entre deux commandes à préparer, quelqu'un rédige quelques fiches. Les autres articles attendent en réserve, sans page sur votre site internet.",
+    "moyen": "Chaque ligne du fichier est rapprochée de sa photo. Un brouillon est rédigé selon votre ton et vos caractéristiques obligatoires. Ce qui manque est listé à part, pour être demandé au fournisseur ou vérifié sur l'article.",
+    "etapes": [
+      "Vous fixez le ton et les caractéristiques obligatoires",
+      "Les premiers brouillons sont ajustés avec vous",
+      "Votre équipe complète les fiches signalées",
+      "Vous relisez avant la mise en ligne"
+    ],
+    "validation_humaine": "Le responsable du catalogue relit les fiches et décide de leur mise en ligne.",
+    "formation_associee": "Votre équipe apprend à relire et compléter une fiche produit."
+  },
+  "a_verifier_droit": null
+}

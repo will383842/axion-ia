@@ -113,7 +113,7 @@ export const FICHE_MONTELIMAR: FicheLocale = {
   ],
   prose: {
     tissu:
-      "L’Urssaf recense à Montélimar, fin 2025, 1 724 établissements employeurs privés et 16 227 salariés. Le commerce est en tête : 492 établissements et 3 787 salariés. Viennent les services scientifiques, techniques et administratifs (281 établissements), puis la construction (173). Les transports comptent 54 établissements mais 2 568 salariés, plus que la construction (1 386), qui a pourtant trois fois plus d’établissements. L’administration, l’enseignement, la santé et l’action sociale privés regroupent 155 établissements et 1 845 salariés, l’hébergement-restauration 145 établissements et 937 salariés, l’information et la communication 18 établissements et 134 salariés. L’agroalimentaire compte 49 établissements et 468 salariés, dans une ville connue pour son nougat.",
+      "L’Urssaf recense à Montélimar, fin 2025, 1 724 établissements employeurs privés et 16 227 salariés. Le commerce est en tête : 492 établissements et 3 787 salariés. Viennent les services scientifiques, techniques et administratifs (281 établissements), puis la construction (173). Les transports comptent 54 établissements mais 2 568 salariés, plus que la construction (1 386), qui a pourtant le triple d’établissements. L’administration, l’enseignement, la santé et l’action sociale privés regroupent 155 établissements et 1 845 salariés, l’hébergement-restauration 145 établissements et 937 salariés, l’information et la communication 18 établissements et 134 salariés. L’agroalimentaire compte 49 établissements et 468 salariés, dans une ville connue pour son nougat.",
     ecosysteme:
       "Montélimar Agglomération, qui réunit 27 communes, forme le cadre de ce bassin d’emploi. Côté institutions, la CCI Drôme, dont le siège est à Valence, tient une antenne à Montélimar, et la gare est desservie par des TGV INOUI. Aucune de ces institutions n’est liée à nous : elles situent le territoire, et la Journée IA part, elle, des tâches répétitives de chaque entreprise.",
     zone: "Montélimar est la commune la plus peuplée des 27 qui composent l’agglomération (69 275 habitants) : Allan, Sauzet, Savasse, Saulce-sur-Rhône et Châteauneuf-du-Rhône en font partie. À Allan comme à Sauzet, la journée a lieu dans l’entreprise ; une première conversation gratuite en choisit les tâches.",
@@ -125,7 +125,7 @@ export const FICHE_MONTELIMAR: FicheLocale = {
     },
     {
       q: "Le commerce devance-t-il la construction à Montélimar ?",
-      a: "Oui : le commerce compte 492 établissements et 3 787 salariés, la construction 173 et 1 386 (Urssaf, 31 décembre 2025), soit près de trois fois plus d’établissements. Pour une boutique du centre-ville comme pour une entreprise du bâtiment, la Journée IA commence par les tâches répétitives, relances, devis ou comptes rendus, choisies avec vous lors d’un entretien gratuit.",
+      a: "Oui : le commerce compte 492 établissements et 3 787 salariés, la construction 173 et 1 386 (Urssaf, 31 décembre 2025), soit près du triple d’établissements. Pour une boutique du centre-ville comme pour une entreprise du bâtiment, la Journée IA commence par les tâches répétitives, relances, devis ou comptes rendus, choisies avec vous lors d’un entretien gratuit.",
     },
     {
       q: "Une entreprise de Sauzet ou de Savasse peut-elle réserver ?",

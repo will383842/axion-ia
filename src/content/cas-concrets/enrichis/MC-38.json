@@ -1,0 +1,109 @@
+{
+  "id": "MC-38",
+  "requete_principale": "achats d'un buffet",
+  "titre_question": "Calculer les achats d'un buffet traiteur avec l'IA ?",
+  "meta_description": "Calculer les achats d'un buffet traiteur avec l'IA : quantités par personne, réserve déduite et prix hors taxes. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut calculer les achats d'un buffet à partir du nombre d'invités, de vos recettes, de votre réserve et de vos prix. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous vérifiez les quantités avant toute commande.",
+  "definition": "Les achats d'un buffet sont les produits à commander pour une réception, calculés d'après le nombre d'invités, les quantités par personne et ce qui reste en réserve.",
+  "intertitres": {
+    "gain": "Commander d'après les invités annoncés",
+    "demonstration": "Quarante invités, trois produits à calculer",
+    "situation": "Des quantités recopiées d'un tableur",
+    "moyen": "De la recette à la liste",
+    "conditions": "Les réglages qui faussent les quantités",
+    "validation": "Votre feu vert avant la commande",
+    "questions": "Vos questions sur les quantités traiteur"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA calcule les besoins d'après le nombre d'invités, déduit la réserve, chiffre les achats et prépare une liste à relire.",
+  "demonstration": {
+    "entree": [
+      "Buffet du samedi 14 novembre 2026 pour 40 personnes.",
+      "Extrait des recettes, par personne : 3 petits fonds de quiche, 100 g de tomates cerises, 2 petits fonds de tartelette.",
+      "En réserve : 20 fonds de tartelette surgelés, aucun fond de quiche, aucune tomate.",
+      "Prix HT : fond de quiche 0,40 €, tomates cerises 8 € le kilo, fond de tartelette 0,50 €."
+    ],
+    "traitement": [
+      "Besoin = quantité par personne × 40 invités.",
+      "Quantité à acheter = besoin − réserve ; total HT = quantité à acheter × prix HT."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : achats pour un buffet de 40 personnes",
+      "colonnes": ["Produit", "Besoin", "En réserve", "À acheter", "Total HT"],
+      "lignes": [
+        ["Fonds de quiche", "120", "0", "120", "48 €"],
+        ["Tomates cerises", "4 kg", "0 kg", "4 kg", "32 €"],
+        ["Fonds de tartelette", "80", "20", "60", "30 €"]
+      ]
+    },
+    "lecture": "Pour ces trois produits, les achats totalisent 110 € HT. Les 20 fonds de tartelette en réserve réduisent la commande : vérifiez leur état et leur nombre réel avant de commander."
+  },
+  "prerequis": [
+    "Des recettes écrites avec leurs quantités prévues par personne.",
+    "Les prix d'achat hors taxes de vos produits les plus courants.",
+    "Un état de la réserve relevé avant chaque grosse réception."
+  ],
+  "limites": [
+    "Un stock noté de mémoire peut faire commander trop peu : un produit manque alors le jour du buffet.",
+    "Les quantités par personne changent avec l'heure, le public et la durée : ajustez-les.",
+    "La liste d'achats ne tient pas compte d'un conditionnement fournisseur tant qu'il n'est pas renseigné."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il saisir toutes ses recettes avant de commencer ?",
+      "reponse": "Non, il n'est pas nécessaire de saisir toutes vos recettes avant de commencer à calculer vos achats. Prenez d'abord les préparations les plus demandées, avec leurs quantités par personne. Les autres s'ajoutent au fil des demandes. Relisez chaque nouvelle fiche une fois, car une unité mal notée fausse tous les calculs suivants."
+    },
+    {
+      "question": "Que devient la liste si le nombre d'invités change ?",
+      "reponse": "La liste d'achats se recalcule quand le nombre d'invités change, avec les mêmes quantités par personne. Comparez la nouvelle version avec ce qui est déjà commandé. Une commande partie ne se modifie pas seule : appelez votre fournisseur pour savoir ce qui peut encore être ajouté ou retiré."
+    },
+    {
+      "question": "Comment tenir compte des lots vendus par les fournisseurs ?",
+      "reponse": "Les lots des fournisseurs se prennent en compte en indiquant, pour chaque produit, la taille du paquet ou du carton. La liste arrondit alors au lot supérieur et montre le surplus. Sans cette information, la quantité calculée reste exacte sur le papier mais impossible à commander telle quelle."
+    },
+    {
+      "question": "Le calcul inclut-il les pertes en cuisine ?",
+      "reponse": "Le calcul des achats inclut les pertes seulement si vous indiquez une marge de préparation pour les produits concernés. Des légumes à éplucher ne donnent pas leur poids d'achat dans l'assiette. Partez de ce que vous observez dans votre cuisine, puis corrigez après quelques réceptions comparées."
+    },
+    {
+      "question": "La liste d'achats peut-elle servir à établir le devis ?",
+      "reponse": "Oui, la liste d'achats peut nourrir le devis, car elle chiffre les produits au prix d'achat hors taxes. Elle ne contient ni votre temps, ni la livraison, ni votre marge. Ajoutez ces éléments vous-même, puis relisez le prix proposé avant de le communiquer au client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Achats fictifs d'un buffet : 120 fonds de quiche, 4 kg de tomates et 60 fonds de tartelette, en couleur.",
+    "legende": "Données fictives : la réserve réduit l'achat de fonds de tartelette.",
+    "lignes": [
+      ["Fonds de quiche", "120"],
+      ["Tomates cerises", "4 kg"],
+      ["Fonds tartelette", "80 − 20 = 60"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les achats d'un buffet calculés d'après les invités",
+    "resume_court": "Vos recettes, le nombre d'invités et la réserve servent à préparer une liste d'achats chiffrée, à vérifier avant commande.",
+    "ce_que_ca_change": "Vous voyez ce qu'il reste à acheter et ce que cela représente avant de commander. Quand le nombre d'invités bouge, les quantités se recalculent au lieu d'être reprises une à une.",
+    "ligne_des_comptes": "Achats de matières",
+    "situation_depart": "Une demande de buffet arrive par e-mail. Le traiteur ouvre son tableur, cherche ses recettes, compte les fonds de tartelette au congélateur, puis recopie les quantités sur un papier. Le client ajoute huit personnes, et tout est à refaire.",
+    "moyen": "Les quantités par personne viennent de vos recettes. Elles sont rapportées au nombre d'invités, la réserve est déduite et vos prix d'achat chiffrent chaque ligne. La liste obtenue reste un brouillon que vous ajustez.",
+    "etapes": [
+      "Vous notez vos recettes et vos prix",
+      "Le calcul des quantités est réglé avec vous",
+      "Vous indiquez les invités et la réserve",
+      "Vous vérifiez la liste avant de commander"
+    ],
+    "validation_humaine": "Le traiteur vérifie la réserve, ajuste les quantités et décide de ce qu'il commande.",
+    "formation_associee": "Votre équipe apprend à passer d'une recette à une liste d'achats relue."
+  },
+  "a_verifier_droit": null
+}

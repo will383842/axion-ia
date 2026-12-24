@@ -2,7 +2,8 @@
  * Tâche `mesure-effets` (P15 branché, lot 4). INJECTÉE dans le worker comme le panel GEO : le
  * worker garde la garde d'interrupteur (`CONTENT_PILOTAGE_SEO`) et le saut « table absente ».
  *
- * Pour chaque modification appliquée d'un article (`SeoModification`), deux relevés :
+ * Pour chaque modification appliquée d'un article (`SeoModification`), deux relevés (trois, J+7,
+ * J+14 et J+28, avec `SEO_VERIFICATEUR_ENABLED` : cf. `verificateur.ts`) :
  *   - J+21 puis J+28 (plus 3 jours : la Search Console publie avec du retard) ;
  *   - fenêtre « avant » = [J−31, J−3], fenêtre « après » = [J+3, J+21] ou [J+3, J+28] ;
  *   - témoins = pages jamais modifiées récemment, tirées par `tirerGroupe` (même hachage que le
@@ -18,7 +19,17 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { normaliserChemin } from "../donnees";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { MISES_A_JOUR_GOOGLE, type MiseAJourGoogle } from "../donnees/mises-a-jour-google";
+import { lireClicsGoogleParChemin, type SommeClics } from "../lecture-unique/clics-google";
 import { annulerModification, type TxAnnulation } from "./annuler";
+import {
+  calendrierReleves,
+  fenetrePerturbee,
+  verdictChiffre,
+  verificateurActif,
+  RELEVES_HISTORIQUES,
+  type VerdictChiffre,
+} from "./verificateur";
 import {
   estAnnulable,
   JOURS_ATTENTE_REEXPLORATION,
@@ -56,6 +67,9 @@ export interface DepsMesure {
   readonly cheminsRegistre?: ReadonlyArray<string>;
   /** Premier passage du robot de Google sur `chemin` à partir de `depuis` (par défaut : `gsc_inspections`). */
   readonly reexploration?: (chemin: string, depuis: Date) => Promise<Date | null>;
+  readonly env?: Readonly<Record<string, string | undefined>>;
+  /** Calendrier des mises à jour de Google (verdict « perturbé » du vérificateur). */
+  readonly misesAJour?: ReadonlyArray<MiseAJourGoogle>;
 }
 
 /** Seul l'article est annulable (cf. `types-mesures.ts`) ; tout autre type est mesuré seulement. */
@@ -66,12 +80,12 @@ async function alerterParDefaut(a: {
   readonly chemin: string;
   readonly champ: string;
 }): Promise<void> {
-  const { sendTelegram } = await import("@/lib/telegram");
+  const { sendTelegram } = await import("../adaptateur/axion-lib-telegram");
   await sendTelegram({
     tag: "MONITORING",
     silent: false,
     body:
-      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (J+21 / J+28) après la réécriture du champ ` +
+      `*[📉 META_STATIQUE_A_REVENIR]* Perte confirmée (deux relevés de suite) après la réécriture du champ ` +
       `${a.champ} de \`${a.chemin}\`. Aucun retour arrière automatique : à reprendre à la main.`,
   });
 }
@@ -117,10 +131,14 @@ export interface MesureApresStockee {
   readonly verdict: Verdict | typeof NON_REEXPLOREE;
   readonly final: boolean;
   readonly retour?: string;
+  /** Date du dernier relevé (ISO), lue par le disjoncteur (P-autonomie-10). Absente des anciennes lignes. */
+  readonly mesureeLe?: string;
   /** Lot 28 : premier passage du robot à partir de la mise en ligne (ISO). Absent des anciennes lignes. */
   readonly reexploreeLe?: string | null;
   /** Page statique : l'alerte de perte est-elle partie ? */
   readonly alerte?: boolean;
+  /** O6 : verdict chiffré (calendrier J+7 / J+14 / J+28 seulement). */
+  readonly verificateur?: VerdictChiffre;
 }
 
 const estObjet = (v: unknown): v is Record<string, unknown> =>
@@ -135,11 +153,7 @@ function lireApres(v: unknown): MesureApresStockee | null {
   return v as unknown as MesureApresStockee;
 }
 
-type Somme = {
-  chemin: string;
-  _sum: { clics: number | null; impressions: number | null; positionSum: number | null };
-};
-const enFenetre = (s: Somme["_sum"] | undefined): Fenetre => ({
+const enFenetre = (s: SommeClics | undefined): Fenetre => ({
   clics: s?.clics ?? 0,
   impressions: s?.impressions ?? 0,
   positionSum: s?.positionSum ?? 0,
@@ -152,17 +166,14 @@ async function sommer(
   chemins?: ReadonlyArray<string>,
   limite?: number,
 ): Promise<Map<string, Fenetre>> {
-  const lignes = (await prisma.gscPageJour.groupBy({
-    by: ["chemin"],
-    where: {
-      typeRecherche: TYPE_RECHERCHE,
-      date: { gte: enDate(debut), lte: enDate(fin) },
-      ...(chemins ? { chemin: { in: [...chemins] } } : {}),
-    },
-    _sum: { clics: true, impressions: true, positionSum: true },
-    ...(limite ? { orderBy: { _sum: { impressions: "desc" } }, take: limite } : {}),
-  } as never)) as unknown as Somme[];
-  return new Map(lignes.map((l) => [l.chemin, enFenetre(l._sum)]));
+  const lignes = await lireClicsGoogleParChemin(prisma, {
+    debut: enDate(debut),
+    fin: enDate(fin),
+    typeRecherche: TYPE_RECHERCHE,
+    chemins,
+    limite,
+  });
+  return new Map(lignes.map((l) => [l.chemin, enFenetre(l)]));
 }
 
 async function annulerParDefaut(
@@ -208,6 +219,8 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const annuler = deps.annuler ?? ((id: string) => annulerParDefaut(prisma, id));
   const alerter = deps.alerter ?? alerterParDefaut;
+  const actif = verificateurActif(deps.env);
+  const misesAJour = deps.misesAJour ?? MISES_A_JOUR_GOOGLE;
   const reexploration =
     deps.reexploration ?? ((c: string, d: Date) => reexplorationParDefaut(prisma, c, d));
 
@@ -305,14 +318,15 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
     const reexploreeJour = reexploreeLe ? enJour(reexploreeLe) : null;
     const fin = (k: number) => fenetreApres(jourModif, k, reexploreeJour).fin;
     // Tous les relevés échus, dans l'ordre : une tâche en retard rattrape J+21 puis J+28.
-    const dus = RELEVES_JOURS.filter(
+    const calendrier = calendrierReleves(faits, actif);
+    const dus = calendrier.filter(
       (k) =>
         !faits.has(k) &&
         maintenant.getTime() >= enDate(ajouterJours(fin(k), DELAI_DONNEES_JOURS)).getTime(),
     );
     if (dus.length === 0) continue;
-    // Le relevé J+28 ne se fait jamais sans J+21 (deux relevés consécutifs exigés).
-    if (dus[0] !== RELEVES_JOURS.find((k) => !faits.has(k))) continue;
+    // Jamais un relevé sans les précédents (deux relevés consécutifs exigés).
+    if (dus[0] !== calendrier.find((k) => !faits.has(k))) continue;
     traitees += 1;
 
     // Fenêtre « avant » et témoins : figés au premier relevé.
@@ -363,8 +377,22 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
         apres: t.apres,
       })),
     }));
-    const v = verdict(pourVerdict);
-    const final = releves.length >= RELEVES_JOURS.length;
+    let v = verdict(pourVerdict);
+    const final = calendrier.every((k) => releves.some((r) => r.jour === k));
+    let chiffre: VerdictChiffre | undefined;
+    const dernier = releves[releves.length - 1];
+    if (calendrier !== RELEVES_HISTORIQUES && dernier) {
+      chiffre = verdictChiffre({
+        jour: dernier.jour,
+        final,
+        releve: pourVerdict[pourVerdict.length - 1]!,
+        verdict: v,
+        perturbe: fenetrePerturbee(debutAvant, fin(dernier.jour), misesAJour),
+      });
+      // Perturbé ou porté par les témoins : jamais compté comme succès ni échec, jamais annulé.
+      if (chiffre.etat === "perturbe" || (final && chiffre.etat === "indetermine"))
+        v = "non_concluant";
+    }
 
     let retour: string | undefined;
     let alerte: boolean | undefined;
@@ -396,8 +424,10 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
       releves,
       verdict: v,
       final,
+      mesureeLe: maintenant.toISOString(),
       ...(retour ? { retour } : {}),
       ...(alerte !== undefined ? { alerte } : {}),
+      ...(chiffre ? { verificateur: chiffre } : {}),
       ...(reexploreeLe ? { reexploreeLe: reexploreeLe.toISOString() } : {}),
     };
     await prisma.seoModification.update({

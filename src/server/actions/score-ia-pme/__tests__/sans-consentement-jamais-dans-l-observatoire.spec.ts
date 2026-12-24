@@ -60,7 +60,7 @@ describe("T-1 — pas de consentement, pas d'écriture", () => {
     ["consentement false", { ...base(), consentement: false }],
     ["consentement « true » (chaîne)", { ...base(), consentement: "true" }],
     ["consentement 1", { ...base(), consentement: 1 }],
-    ["consentVersion ancienne", { ...base(), consentVersion: "obs-score-v0" }],
+    ["consentVersion ancienne", { ...base(), consentVersion: "obs-score-v1" }],
     [
       "consentVersion absente",
       (() => {

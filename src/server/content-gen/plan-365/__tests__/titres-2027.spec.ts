@@ -203,7 +203,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     for (const id of ["C496", "C497"]) {
       const s = sujets.find((x) => x.id === id)!;
       expect(s.angle).toMatch(/^Informer/);
-      expect(s.angle).toMatch(/vous gardez la décision finale/i);
+      expect(s.angle).toMatch(/rien n'est envoyé sans votre accord/i);
       expect(s.angle).toMatch(/ne jamais présenter l'IA comme un moyen de gagner/i);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/BOAMP/);
       expect((s.sourcesOfficielles ?? []).join(" ")).toMatch(/Profils d'acheteur/);
@@ -233,7 +233,7 @@ describe("liste prioritaire 2027 — données de cadrage (lot 5)", () => {
     expect(sujets.map((s) => s.question)).toEqual(construire(csv).map((s) => s.question));
     const idTitre = sujets.map((s) => `${s.id};${s.question}`).join("\n");
     expect(createHash("sha256").update(idTitre, "utf8").digest("hex")).toBe(
-      "b15dbaad121b522e54d13527d738b4ce142730ac219ba67517e8d5b9a554d3af",
+      "c807155bf39be75db976c6007bf772443d1079d1d4a15e8a80a55458dcee7593",
     );
   });
 });
@@ -269,7 +269,7 @@ describe("liste prioritaire 2027 — données", () => {
       const avant = tous.slice(0, i).map((e) => ({ titre: e.question, slug: "" }));
       const r = preControleSujet(s, [], { financementPublicAutorise: false, enFile: avant });
       // Tout refus compte (doublon, règle de marque, financement…) : un titre écarté sans bruit est un trou.
-      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBeNull();
+      expect(r === null ? null : `${s.id} : ${r.code} ${r.detail}`, `${s.id}`).toBe(null);
     }
   });
 });

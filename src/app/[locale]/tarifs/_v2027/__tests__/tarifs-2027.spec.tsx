@@ -49,8 +49,8 @@ describe("Bras droit IA sur Tarifs", () => {
     expect(bloc).toBeLessThan(html.indexOf('id="devis-etapes"'));
     const t = texteDe(html.slice(bloc, html.indexOf('id="devis-etapes"'))).replace(/\s+/g, " ");
     expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
-    expect(t).toContain("il vous fait gagner des heures chaque semaine");
-    expect(t).toContain("Plus de productivité, plus de rentabilité");
+    expect(t).toContain("pour vous faire gagner des heures chaque semaine");
+    expect(t).toContain("Objectif : plus de productivité, plus de rentabilité");
     expect(t).toContain("de nouveaux outils au fil du temps");
     expect(t).not.toMatch(
       /gratuit|payant|offert|garanti|qualiopi|certifi|devis|relance|compte rendu|\d+\s?(?:jours?|heures? de|semaines? de)/i,
@@ -212,12 +212,18 @@ describe("liens finaux", () => {
       "/fr/implementation",
       "/fr/sites-web-augmentes",
       "/fr/contact",
-      "/fr/conditions-generales",
+      "/fr/conditions-generales#article-47",
     ]) {
       expect(html, h).toContain(`href="${h}"`);
     }
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
-    expect(appels).toEqual(["/fr/appel?depuis=tarifs-hero", "/fr/appel?depuis=tarifs-fin"]);
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic ».
+    expect(appels).toEqual(["/fr/appel", "/fr/appel"]);
+    for (const depuis of ["tarifs-hero", "tarifs-fin"]) {
+      expect(html, depuis).toContain(
+        `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}"`,
+      );
+    }
   });
 });
 

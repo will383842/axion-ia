@@ -35,6 +35,7 @@ export interface DecisionsEcran {
 
 interface LigneBrute {
   id: string;
+  cibleType?: string;
   cibleId: string;
   url: string | null;
   champ: string;
@@ -65,7 +66,8 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
       take: LIMITE,
     })) as LigneBrute[];
     const appliquees = (await prisma.seoModification.findMany({
-      where: { etat: { in: ["appliquee", "mesuree"] } },
+      // Les retraits du plan (K10-auto) ne sont ni mesurés ni annulables ici (« Écarter »).
+      where: { etat: { in: ["appliquee", "mesuree"] }, cibleType: { not: "plan_du_site" } },
       orderBy: { appliqueeLe: "desc" },
       take: LIMITE,
     })) as LigneBrute[];
@@ -83,7 +85,7 @@ export async function lireDecisions(prisma: LecteurDecisions): Promise<Decisions
         .filter((m) => m.appliqueeLe)
         .map((m) => ({
           id: m.id,
-          page: m.url ?? m.cibleId,
+          page: m.url ?? (m.cibleType === "pr" ? `PR #${m.cibleId.split(":")[0]}` : m.cibleId),
           champ: m.champ,
           etat: m.etat ?? "appliquee",
           appliqueeLe: jour(m.appliqueeLe!),

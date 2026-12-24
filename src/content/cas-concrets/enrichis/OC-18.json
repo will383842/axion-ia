@@ -53,27 +53,36 @@
   "questions_longues": [
     {
       "question": "Puis-je me fier à la réponse pour décider ?",
-      "reponse": "Vous pouvez vous y appuyer après avoir regardé la source et la date affichées avec chaque chiffre. Ouvrez la facture quand le montant vous surprend. Pour un sujet comptable ou fiscal, votre expert-comptable reste la référence avant toute décision importante."
+      "reponse": "Oui, vous pouvez vous fier à la réponse sur les sommes dues après avoir regardé la source et la date affichées avec chaque chiffre. Ouvrez la facture quand le montant vous surprend. Pour un sujet comptable ou fiscal, votre expert-comptable reste la référence avant toute décision importante."
     },
     {
-      "question": "Mes comptes ont souvent du retard, est-ce utile quand même ?",
-      "reponse": "Oui, à condition de lire la date de la dernière saisie, affichée avec la réponse. Vous voyez ce qui est incertain et ce qu'il faut mettre à jour. Avant une relance, contrôlez le relevé bancaire des jours qui ne sont pas encore saisis."
+      "question": "La réponse de l'IA reste-t-elle utile avec des comptes en retard ?",
+      "reponse": "Oui, la réponse reste utile avec des comptes en retard, à condition de lire la date de la dernière saisie, affichée à côté. Vous voyez ce qui est incertain et ce qu'il faut mettre à jour. Avant une relance, contrôlez le relevé bancaire des jours qui ne sont pas encore saisis."
     },
     {
-      "question": "Qui d'autre peut interroger ces chiffres ?",
-      "reponse": "Seulement les personnes que vous autorisez peuvent les interroger. Les accès peuvent être limités par sujet : un commercial voit par exemple ses clients, sans voir les fournisseurs. Décidez ces droits avant la mise en route et revoyez-les à chaque départ."
+      "question": "Qui d'autre peut interroger mes chiffres de ventes et d'impayés ?",
+      "reponse": "Seules les personnes que vous autorisez peuvent interroger vos chiffres de ventes et d'impayés. Les accès peuvent être limités par sujet : un commercial voit par exemple ses clients, sans voir les fournisseurs. Décidez ces droits avant la mise en route et revoyez-les à chaque départ."
     },
     {
-      "question": "Quelles autres questions peut-on poser que les impayés ?",
-      "reponse": "Vous pouvez interroger les ventes, les clients, les fournisseurs et vos engagements, si ces informations sont enregistrées quelque part. Demandez par exemple le montant facturé en novembre ou ce que vous avez promis à un fournisseur. La réponse indique toujours d'où elle vient."
+      "question": "Peut-on poser des questions sur autre chose que les impayés ?",
+      "reponse": "Oui, vous pouvez aussi interroger les ventes, les clients, les fournisseurs et vos engagements, si ces informations sont enregistrées quelque part. Demandez par exemple le montant facturé en novembre ou ce que vous avez promis à un fournisseur. La réponse indique toujours d'où elle vient."
     },
     {
       "question": "Faut-il parler à l'IA d'une façon particulière ?",
       "reponse": "Non, vous posez la question à l'IA avec vos mots, par écrit ou à la voix. Précisez seulement la période, le client ou le type de somme quand c'est utile. Si la réponse ne correspond pas à votre attente, reformulez en une phrase plus précise."
     }
   ],
-  "chiffre_public": null,
-  "motif": "Aucun chiffre public vérifié n'explique ce problème.",
+  "chiffre_public": {
+    "phrase": "En 2025, les retards de paiement laissaient aux PME, microentreprises comprises, un « déficit » de trésorerie estimé à 13 milliards d’euros, selon la Banque de France.",
+    "valeur": "13 milliards d’euros",
+    "periode": "2025",
+    "source": "Banque de France, Bulletin n° 266/5",
+    "titre": "En 2025, les délais fournisseurs ont diminué pour toutes les catégories d’entreprises, mais des marges de progrès persistent",
+    "url": "https://www.banque-france.fr/system/files/2026-10/BDF266_5_Delais_de_paiement.pdf",
+    "publie_le": "2026-10-16",
+    "consulte_le": "2026-12-22",
+    "extrait": "Les PME, microentreprises inclues, restent les entreprises les plus pénalisées par la persistance des retards, avec de nouveau un « déficit » de trésorerie estimé de 13 milliards d’euros"
+  },
   "liens": {
     "situation": null,
     "article": null
@@ -95,7 +104,7 @@
     "titre": "« Qui me doit de l'argent ? » : une réponse chiffrée et sourcée",
     "resume_court": "Posez une question en mots courants et recevez la réponse avec les chiffres, leur origine et leur date.",
     "ce_que_ca_change": "Vous pouvez choisir quel client relancer ou quelle dépense repousser avec les chiffres sous les yeux. Chaque réponse montre leur origine et leur date.",
-    "situation_depart": "Vous voulez savoir combien vous avez facturé, qui est en retard, ce que vous avez promis à un fournisseur. Il faut chercher dans plusieurs logiciels et fichiers, et la réponse arrive après la décision.",
+    "situation_depart": "Vous voulez savoir combien vous avez facturé, qui est en retard, ce que vous avez promis à un fournisseur. Il faut chercher dans trois logiciels et deux fichiers, puis recouper dates, montants et totaux. La réponse arrive après la décision.",
     "moyen": "Vous posez votre question en langage courant, par écrit ou à la voix, sur les ventes, les clients, les fournisseurs ou vos engagements. La réponse arrive avec des chiffres vérifiables.",
     "etapes": [
       "Vous listez les questions que vous vous posez",

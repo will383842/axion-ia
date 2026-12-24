@@ -40,9 +40,9 @@ export function BlocLienReservation({ uid = "", ...props }: DonneesMessages & { 
         Donnez-lui envie de réserver une visio
       </h3>
       <p className="mt-2 text-[18px] leading-relaxed">
-        Voici le lien personnel de cette déclaration. Il mène au Diagnostic IA d&apos;Axion-IA.com
-        et rattache le rendez-vous à votre déclaration. Choisissez le message qui vous convient,
-        copiez-le et envoyez-le vous-même.
+        Voici le lien personnel de cette déclaration. Il mène au premier échange gratuit
+        d&apos;Axion-IA.com et rattache le rendez-vous à votre déclaration. Choisissez le message
+        qui vous convient, copiez-le et envoyez-le vous-même.
       </p>
       <p className="mt-2 text-[18px] font-bold break-all">{props.lien}</p>
       <ul className="mt-4 grid gap-4">

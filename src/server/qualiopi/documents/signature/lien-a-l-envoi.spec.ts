@@ -31,6 +31,7 @@ const h = vi.hoisted(() => ({
   sentryExc: vi.fn(),
   sentryMsg: vi.fn(),
   telegram: vi.fn(),
+  delais: vi.fn((): unknown[] => []),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -38,6 +39,10 @@ vi.mock("@/lib/prisma", () => ({
     devis: {
       findUnique: (...a: unknown[]) => h.devisFindUnique(...a),
       count: (...a: unknown[]) => h.devisCount(...a),
+    },
+    activityLog: {
+      findFirst: async () => null,
+      findMany: async () => h.delais(),
     },
     // R4 : le lien de la tâche est lu localement (échéance et usage compris).
     documentSignatureToken: { findUnique: (...a: unknown[]) => h.ligne(...a) },
@@ -63,6 +68,11 @@ const tx = {
     count: (...a: unknown[]) => h.txDevisCount(...a),
   },
   documentGenere: { findUnique: (...a: unknown[]) => h.txDocFindUnique(...a) },
+  // Délai demandé par le client : aucun, sauf test qui le pose.
+  activityLog: {
+    findFirst: async () => null,
+    findMany: async (): Promise<unknown[]> => h.delais(),
+  },
 };
 
 vi.mock("@sentry/nextjs", () => ({
@@ -121,6 +131,7 @@ const NUMERO_PIECE = "AXI-DOC-001";
 const PIECE_ID = "22222222-2222-4222-8222-222222222222";
 const UPDATED = new Date("2026-11-01T10:00:00.000Z");
 const ADRESSE = "dest@client.test";
+const PDF_CLE = "documents/2026/devis/AXI-DOC-001.pdf";
 
 const LIGNE = {
   id: "o-1",
@@ -128,6 +139,7 @@ const LIGNE = {
   recipient: ADRESSE,
   entityType: "Devis",
   entityId: DEVIS_ID,
+  pieceJointeCle: PDF_CLE,
 };
 const ACTEUR = { session: { userId: "adm-1", role: "super_admin" } } as never;
 
@@ -161,12 +173,14 @@ function devisRelu(over: Record<string, unknown> = {}) {
     offre: null,
     replacesDevisId: null,
     replacesDevis: null,
-    dateValidite: new Date("2026-12-15T00:00:00Z"),
+    dateValidite: new Date("2099-12-15T00:00:00Z"),
     documentGenereId: PIECE_ID,
+    fichierPdfUrl: PDF_CLE,
     client: {
       raisonSociale: "ACME",
       contactNom: "Contact",
       contactFonction: "Gérant",
+      contactEmail: ADRESSE,
       type: "entreprise",
     },
     ...over,
@@ -210,6 +224,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.ordre.length = 0;
   h.commitEchec.v = false;
+  h.delais.mockReturnValue([]);
   h.verrou.pris = false;
   h.queryRaw.mockImplementation(async () => {
     h.ordre.push("verrou");
@@ -735,6 +750,69 @@ describe("devis-renvoi", () => {
     expect(r.type).toBe("refus");
     expect(h.creerToken).not.toHaveBeenCalled();
     expect(enfiler).not.toHaveBeenCalled();
+  });
+
+  describe("Q5/Q6 — adresse et PDF recontrôlés sous le verrou, avant tout jeton", () => {
+    const refusSansJeton = async (
+      devis: Record<string, unknown>,
+      ligne: Record<string, unknown>,
+      message: string,
+    ) => {
+      h.txDevisFindUnique.mockResolvedValue(devisRelu({ statut: "envoye", ...devis }));
+      const enfiler = vi.fn(enfileOk);
+      const r = await envoyerAvecLienALEnvoi({
+        ligne: { ...LIGNE, ...ligne },
+        payload: payloadAvec(marqueurRenvoi()),
+        acteur: ACTEUR,
+        enfiler: enfiler as never,
+      });
+      expect(r).toMatchObject({ type: "refus" });
+      expect(JSON.stringify(r)).toContain(message);
+      expect(h.creerToken).not.toHaveBeenCalled();
+      expect(enfiler).not.toHaveBeenCalled();
+    };
+    const client = (contactEmail: string | null) => ({
+      raisonSociale: "ACME",
+      contactNom: "Contact",
+      contactFonction: "Gérant",
+      contactEmail,
+      type: "entreprise",
+    });
+    it("adresse du contact changée : refus, aucun jeton", async () => {
+      await refusSansJeton(
+        { client: client("autre@client.test") },
+        {},
+        "L'adresse du contact a changé depuis la préparation",
+      );
+    });
+    it("adresse du contact effacée : refus, aucun jeton", async () => {
+      await refusSansJeton({ client: client(null) }, {}, "L'adresse du contact a changé");
+    });
+    it("casse et espaces seulement : accepté", async () => {
+      h.txDevisFindUnique.mockResolvedValue(
+        devisRelu({ statut: "envoye", client: client("  DEST@Client.Test ") }),
+      );
+      const r = await lancer(vi.fn(enfileOk) as never);
+      expect(r.type).toBe("envoi");
+      expect(h.creerToken).toHaveBeenCalledTimes(1);
+    });
+    it("PDF joint de forme inattendue : refus, aucun jeton", async () => {
+      await refusSansJeton(
+        { fichierPdfUrl: "autre/chemin.pdf" },
+        { pieceJointeCle: "autre/chemin.pdf" },
+        "Le PDF de ce devis a changé",
+      );
+    });
+    it("PDF joint absent de la ligne : refus, aucun jeton", async () => {
+      await refusSansJeton({}, { pieceJointeCle: null }, "Le PDF de ce devis a changé");
+    });
+    it("PDF joint différent du PDF actuel du devis : refus, aucun jeton", async () => {
+      await refusSansJeton(
+        { fichierPdfUrl: "documents/2026/devis/AXI-DOC-002.pdf" },
+        {},
+        "Le PDF de ce devis a changé",
+      );
+    });
   });
 
   describe("règles commerciales D4/D6 à l'approbation (premier envoi)", () => {
@@ -1444,5 +1522,152 @@ describe("OUT-1 passe 3 — retouches R1, R4, R5, R7, R8", () => {
     });
     expect(r).toEqual(ENVOI_DEJA);
     expect(JSON.stringify(r)).not.toContain("JETON-EN-FILE");
+  });
+});
+
+describe("relance de devis : version remplacée, délai du client, ligne sans marqueur", () => {
+  const RELANCE = { ...LIGNE, template: "relance-devis-client", pieceJointeCle: PDF_CLE };
+  const delaiJusquau = (fin: string) => [
+    {
+      targetId: DEVIS_ID,
+      action: "qualiopi.devis.delai_client.demande",
+      changes: { finDelai: fin },
+      createdAt: new Date(),
+      id: "a-1",
+    },
+  ];
+  const MSG_DELAI =
+    "Le client a demandé un délai jusqu'au 01/06 : levez-le, puis préparez une nouvelle relance.";
+  const lancerRelance = async (payload: Record<string, unknown>) => {
+    const enfiler = vi.fn(enfileOk);
+    const r = await envoyerAvecLienALEnvoi({
+      ligne: RELANCE,
+      payload,
+      acteur: ACTEUR,
+      enfiler: enfiler as never,
+    });
+    return { r, enfiler };
+  };
+  beforeEach(() => {
+    h.txDevisFindUnique.mockResolvedValue(devisRelu({ statut: "envoye" }));
+    h.txDevisCount.mockResolvedValue(1);
+    h.devisFindUnique.mockResolvedValue(devisRelu({ statut: "envoye" }));
+    h.devisCount.mockResolvedValue(1);
+  });
+
+  it("M1 : version remplacée pendant l'envoi (lue après le verrou de ligne) : refus, AUCUN jeton", async () => {
+    // La clôture commite pendant l'attente du verrou partagé : avant lui, le devis se lit « envoyé ».
+    let remplace = false;
+    h.queryRaw.mockImplementation(async (sql: unknown) => {
+      if ((sql as string[]).join("?").includes("FOR SHARE")) remplace = true;
+      return [{ locked: true }];
+    });
+    h.txDevisFindUnique.mockImplementation(async () =>
+      devisRelu({ statut: remplace ? "expire" : "envoye" }),
+    );
+    h.txDevisCount.mockImplementation(async (a: unknown) =>
+      "replacesDevisId" in (a as { where: object }).where ? (remplace ? 1 : 0) : 1,
+    );
+    const { r, enfiler } = await lancerRelance(payloadAvec(marqueurRenvoi()));
+    expect(r.type).toBe("refus");
+    expect(h.creerToken).not.toHaveBeenCalled();
+    expect(enfiler).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["avec marqueur", () => payloadAvec(marqueurRenvoi())],
+    ["sans marqueur", () => ({ numero: "AXI-1" })],
+  ])("délai du client actif, %s : refus avec la date, rien ne part", async (_n, payload) => {
+    h.delais.mockReturnValue(delaiJusquau("2099-05-31T22:00:00.000Z"));
+    // Borne de 90 jours : la lecture est simulée, seule la fin du délai compte.
+    const { r, enfiler } = await lancerRelance(payload());
+    expect(r).toEqual({ type: "refus", motif: MSG_DELAI });
+    expect(h.creerToken).not.toHaveBeenCalled();
+    expect(enfiler).not.toHaveBeenCalled();
+  });
+
+  it("délai échu : la relance part", async () => {
+    h.delais.mockReturnValue(delaiJusquau("2020-05-31T22:00:00.000Z"));
+    const { r } = await lancerRelance(payloadAvec(marqueurRenvoi()));
+    expect(r.type).toBe("envoi");
+  });
+
+  it("validité dépassée au renvoi d'un devis : « prolongez-la, puis préparez un nouvel e-mail »", async () => {
+    h.txDevisFindUnique.mockResolvedValue(
+      devisRelu({ statut: "envoye", dateValidite: new Date("2020-01-01T00:00:00Z") }),
+    );
+    const r = await envoyerAvecLienALEnvoi({
+      ligne: { ...RELANCE, template: "devis-envoi" },
+      payload: payloadAvec(marqueurRenvoi()),
+      acteur: ACTEUR,
+      enfiler: vi.fn(enfileOk) as never,
+    });
+    expect(r).toEqual({
+      type: "refus",
+      motif:
+        "La validité du devis est dépassée : prolongez-la, puis préparez un nouvel e-mail (aucun lien n'est créé).",
+    });
+  });
+
+  it("devis signé : relance refusée, rien ne part (avec et sans marqueur)", async () => {
+    h.txDevisCount.mockResolvedValue(0);
+    h.devisCount.mockResolvedValue(0);
+    for (const payload of [payloadAvec(marqueurRenvoi()), { numero: "AXI-1" }]) {
+      const { r, enfiler } = await lancerRelance(payload);
+      expect(r.type).toBe("refus");
+      expect(enfiler).not.toHaveBeenCalled();
+    }
+    expect(h.creerToken).not.toHaveBeenCalled();
+  });
+
+  describe("m2 : relance sans marqueur", () => {
+    const sansMarqueur = async (devis: Record<string, unknown>, piece: string | null) => {
+      h.devisFindUnique.mockResolvedValue(devisRelu({ statut: "envoye", ...devis }));
+      const enfiler = vi.fn(enfileOk);
+      const r = await envoyerAvecLienALEnvoi({
+        ligne: { ...RELANCE, pieceJointeCle: piece },
+        payload: { numero: "AXI-1" },
+        acteur: ACTEUR,
+        enfiler: enfiler as never,
+      });
+      return { r, enfiler };
+    };
+    it("adresse du contact changée : refus", async () => {
+      const client = { ...devisRelu().client, contactEmail: "autre@client.test" };
+      const { r, enfiler } = await sansMarqueur({ client }, PDF_CLE);
+      expect(JSON.stringify(r)).toContain("L'adresse du contact a changé");
+      expect(enfiler).not.toHaveBeenCalled();
+    });
+    it.each([
+      ["PDF différent", PDF_CLE.replace("001", "002")],
+      ["forme de clé inattendue", "autre/chemin.pdf"],
+    ])("%s : refus", async (_n, piece) => {
+      const { r, enfiler } = await sansMarqueur({}, piece);
+      expect(JSON.stringify(r)).toContain("Le PDF de ce devis a changé");
+      expect(enfiler).not.toHaveBeenCalled();
+    });
+    it("ancienne relance sans PDF : motif propre, pas « a changé »", async () => {
+      const { r, enfiler } = await sansMarqueur({}, null);
+      expect(r).toEqual({
+        type: "refus",
+        motif:
+          "Cette relance a été préparée sans le PDF du devis. Cet e-mail a été refusé : préparez-en un nouveau.",
+      });
+      expect(enfiler).not.toHaveBeenCalled();
+    });
+    it("messages à l'approbation : la ligne est déjà refusée, jamais « Refusez-le »", async () => {
+      const client = { ...devisRelu().client, contactEmail: "autre@client.test" };
+      const adresse = await sansMarqueur({ client }, PDF_CLE);
+      const pdf = await sansMarqueur({}, PDF_CLE.replace("001", "002"));
+      for (const { r } of [adresse, pdf]) {
+        expect(JSON.stringify(r)).toContain("Cet e-mail a été refusé : préparez-en un nouveau.");
+        expect(JSON.stringify(r)).not.toContain("Refusez-le");
+      }
+    });
+    it("adresse et PDF inchangés : part", async () => {
+      const { r, enfiler } = await sansMarqueur({}, PDF_CLE);
+      expect(r.type).toBe("envoi");
+      expect(enfiler).toHaveBeenCalledTimes(1);
+    });
   });
 });

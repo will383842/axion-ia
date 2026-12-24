@@ -1,0 +1,110 @@
+{
+  "id": "IS-24",
+  "requete_principale": "pannes informatiques répétées",
+  "titre_question": "Suivre les pannes informatiques répétées avec l'IA ?",
+  "meta_description": "Suivre les pannes informatiques répétées avec l'IA : demandes comptées par appareil, temps passé et prix du neuf. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut vous aider à suivre les pannes informatiques répétées en classant les demandes d'aide par appareil et en préparant la liste du mois. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des réparations et des achats.",
+  "definition": "Suivre les pannes informatiques répétées consiste à noter chaque demande d'aide par appareil et par sujet, pour voir ce qui revient et décider comment le traiter.",
+  "intertitres": {
+    "gain": "Savoir quel appareil revient le plus",
+    "demonstration": "Un mois de demandes, trois appareils",
+    "situation": "L'imprimante qui se bloque le jeudi",
+    "moyen": "De l'appel dans le couloir à la liste",
+    "conditions": "Ce que le comptage ne voit pas",
+    "validation": "Réparer, remplacer ou attendre ?",
+    "questions": "Vos questions sur les pannes qui reviennent"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe chaque demande par appareil, propose les premiers gestes écrits avec vous, additionne le temps noté et prépare la liste mensuelle.",
+  "demonstration": {
+    "entree": [
+      "Point au 30 octobre. Imprimante des bons : bloquée les 1er, 8, 15 et 22 octobre, 30 minutes notées chaque fois.",
+      "Lecteur de codes : muet les 13 et 27 octobre, 15 minutes chaque fois.",
+      "Poste d'accueil : lent le 6 octobre, 20 minutes.",
+      "Prix du neuf : imprimante 420 € HT, lecteur 180 € HT, poste non chiffré."
+    ],
+    "traitement": [
+      "Temps passé = somme des durées notées par appareil.",
+      "Trois demandes ou plus : « À étudier ».",
+      "Deux demandes : « À surveiller » ; une seule : « Isolée »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demandes d'aide d'octobre classées par appareil",
+      "colonnes": ["Appareil", "Demandes", "Temps passé", "Neuf HT", "État"],
+      "lignes": [
+        ["Imprimante des bons", "4", "120 minutes", "420 €", "À étudier"],
+        ["Lecteur de codes", "2", "30 minutes", "180 €", "À surveiller"],
+        ["Poste d'accueil", "1", "20 minutes", "Non chiffré", "Isolée"]
+      ]
+    },
+    "lecture": "L'imprimante revient quatre fois et cumule 120 minutes notées. Avant d'acheter à 420 € HT, faites chercher la cause : un réglage ou un papier inadapté peut être en cause."
+  },
+  "prerequis": [
+    "Une adresse unique pour envoyer toutes les demandes d'aide.",
+    "La liste des appareils, avec leur nom et leur prix neuf.",
+    "Une personne qui note la durée de chaque dépannage."
+  ],
+  "limites": [
+    "Les dépannages faits au passage et jamais notés n'apparaissent pas dans la liste du mois.",
+    "Le comptage montre qu'un appareil revient souvent, mais il n'en trouve pas la cause à lui seul.",
+    "Un seul mois peut tromper : une saison chargée ou un changement récent gonfle les demandes."
+  ],
+  "questions_longues": [
+    {
+      "question": "À qui envoyer les demandes sans service informatique ?",
+      "reponse": "Les demandes d'aide informatique vont à la personne qui dépanne aujourd'hui, ou à votre prestataire, à travers une adresse unique. Chacun y indique l'appareil, ce qui bloque et depuis quand. La personne qui répond garde la main, et le message reste lisible au lieu de se perdre dans une conversation de couloir."
+    },
+    {
+      "question": "Comment obtenir que l'équipe écrive au lieu d'appeler ?",
+      "reponse": "L'équipe signale plus volontiers une panne informatique par écrit quand le message est très court et que la réponse aide vraiment. Demandez seulement l'appareil et le problème, photo à l'appui si possible. Gardez un appel direct pour ce qui bloque tout, puis notez cet appel après coup, sinon il manquera au comptage."
+    },
+    {
+      "question": "Quels premiers gestes proposer face à une imprimante bloquée ?",
+      "reponse": "Les premiers gestes face à une imprimante bloquée sont ceux que votre dépanneur applique déjà : vérifier le bac, retirer la feuille coincée, redémarrer. Ils sont écrits avec lui, puis proposés à la réception de la demande. Si aucun ne débloque l'appareil, la demande passe à une personne."
+    },
+    {
+      "question": "Comment comparer une réparation et un remplacement ?",
+      "reponse": "La comparaison entre réparation et remplacement met côte à côte les demandes du mois, le temps noté et le prix du neuf hors taxes. Ajoutez le devis de réparation et les retards de livraison observés, si vous les avez. La liste éclaire le choix ; elle ne désigne pas la bonne dépense."
+    },
+    {
+      "question": "L'IA peut-elle réparer elle-même la panne ?",
+      "reponse": "Non, l'IA ne répare pas la panne : elle classe la demande, propose les gestes prévus et compte ce qui revient. Un bourrage, un câble ou une pièce usée demandent toujours quelqu'un sur place. Son aide porte sur le suivi, pour que le problème répété ne reste pas invisible."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : demandes par appareil, l'imprimante des bons étant mise en couleur.",
+    "legende": "Données fictives : l'imprimante des bons revient quatre fois.",
+    "lignes": [
+      ["Imprimante", "4 demandes"],
+      ["Lecteur", "2 demandes"],
+      ["Poste d'accueil", "1 demande"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pannes qui reviennent, comptées appareil par appareil",
+    "resume_court": "Les demandes d'aide sont classées par appareil, et la liste du mois montre ce qui revient pour vous aider à décider.",
+    "ligne_des_comptes": "Charges de personnel et de dépannage",
+    "ce_que_ca_change": "Vous voyez quel appareil revient dans les demandes et combien de temps son dépannage a pris. La décision de réparer, remplacer ou attendre s'appuie sur une liste plutôt que sur des souvenirs.",
+    "situation_depart": "Presque tous les jeudis, l'imprimante des bons de livraison se bloque. Le chef d'atelier appelle un collègue habitué, qui quitte son poste pour la redémarrer. Le même geste se répète depuis des mois, et le camion part en retard.",
+    "moyen": "Chaque demande d'aide arrive à la même adresse. Les gestes simples, écrits avec votre dépanneur, sont proposés aussitôt. La demande est rangée par appareil, et la liste mensuelle montre le temps noté et le prix du neuf.",
+    "etapes": [
+      "Votre équipe écrit à une adresse unique",
+      "Les premiers gestes sont préparés avec vous",
+      "La personne qui dépanne note la durée du dépannage",
+      "Vous lisez la liste et décidez"
+    ],
+    "validation_humaine": "Vous décidez des réparations et des achats ; un blocage non résolu revient à une personne.",
+    "formation_associee": "L'équipe apprend les premiers gestes et la façon de décrire une panne."
+  },
+  "a_verifier_droit": null
+}

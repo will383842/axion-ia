@@ -1,0 +1,111 @@
+{
+  "id": "NV-24",
+  "requete_principale": "facture pour une mairie",
+  "titre_question": "Contrôler une facture pour une mairie avec l'IA ?",
+  "meta_description": "Contrôler une facture pour une mairie avec l'IA avant son dépôt : numéro, service, pièces et rejets suivis. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut vous aider à contrôler une facture pour une mairie ou un bailleur avant son dépôt, puis à suivre les rejets. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre assistante corrige et dépose elle-même.",
+  "definition": "Contrôler une facture pour une mairie consiste à comparer, avant son dépôt, le service destinataire, le numéro d'engagement et les pièces avec ce que cet acheteur attend.",
+  "intertitres": {
+    "gain": "Repérer le manque avant le portail",
+    "demonstration": "Quatre factures, une seule prête",
+    "situation": "Un rejet que personne n'avait vu passer",
+    "moyen": "De la fiche acheteur au suivi quotidien",
+    "conditions": "Les rejets que le contrôle ne voit pas",
+    "validation": "Qui corrige et dépose la facture ?",
+    "questions": "Vos questions sur les dépôts aux acheteurs publics"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque facture à la fiche de l'acheteur, signale ce qui manque, relève les statuts accessibles et prépare la correction.",
+  "demonstration": {
+    "entree": [
+      "Mardi 8 décembre 2026. Fiches : service, numéro d'engagement, bon d'intervention.",
+      "F-211, mairie, 1 200 € HT : rien ne manque.",
+      "F-212, bailleur, 3 400 € HT : numéro d'engagement absent.",
+      "F-213, mairie, 800 € HT : mauvais service.",
+      "F-214, mairie, 500 € HT, rejetée : bon d'intervention absent."
+    ],
+    "traitement": [
+      "Comparer chaque facture à la fiche de son acheteur.",
+      "Élément absent : « Incomplète » ; élément faux : « Erronée » ; refus du portail : « Rejetée »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre factures suivies le 8 décembre",
+      "colonnes": ["Facture", "Acheteur", "Point relevé", "État"],
+      "lignes": [
+        ["F-211", "Mairie", "Rien ne manque", "Prête"],
+        ["F-212", "Bailleur", "Numéro absent", "Incomplète"],
+        ["F-213", "Mairie", "Mauvais service", "Erronée"],
+        ["F-214", "Mairie", "Bon absent", "Rejetée"]
+      ]
+    },
+    "lecture": "Sur ces quatre factures, seule F-211 est prête. L'assistante demande le numéro de F-212, corrige le service de F-213 et joint le bon à F-214 avant nouveau dépôt."
+  },
+  "prerequis": [
+    "Une fiche à jour pour chaque acheteur public servi.",
+    "Les factures et les bons d'intervention disponibles en fichier.",
+    "Un accès aux statuts du portail, à vérifier au départ."
+  ],
+  "limites": [
+    "Une fiche acheteur périmée laisse passer un mauvais service destinataire sans aucun signalement.",
+    "Un rejet lié à un désaccord sur les travaux demande un échange, pas une correction de saisie."
+  ],
+  "questions_longues": [
+    {
+      "question": "Où trouver le numéro d'engagement qui manque sur une facture ?",
+      "reponse": "Le numéro d'engagement qui manque se demande à la personne indiquée sur la fiche de l'acheteur, souvent le service qui a commandé les travaux. Il figure parfois sur le bon de commande reçu. Demandez-le dès la commande, puis notez-le avec l'intervention."
+    },
+    {
+      "question": "Que faire si l'acheteur ne donne pas le numéro ?",
+      "reponse": "Un numéro que l'acheteur ne donne pas se réclame par écrit, avec la date de la commande, le lieu et la nature des travaux. Relancez le service qui a commandé, puis le service financier. La facture reste notée « Incomplète » et vous en êtes prévenu."
+    },
+    {
+      "question": "Le portail public est-il modifié par le suivi des factures avec l'IA ?",
+      "reponse": "Le portail public reste tel quel : vos factures y sont déposées comme avant. Le changement se passe chez vous, avec la fiche par acheteur, la comparaison avant dépôt et une liste des statuts. Si ces statuts ne peuvent pas être lus automatiquement, ils sont relevés à la main."
+    },
+    {
+      "question": "Comment tenir à jour la fiche de chaque acheteur ?",
+      "reponse": "La fiche d'un acheteur se corrige dès qu'un rejet ou un message apprend quelque chose de nouveau : service changé, pièce ajoutée, autre contact. Notez la date de la modification et son origine. Une personne désignée la relit quand un nouveau marché démarre avec cet acheteur."
+    },
+    {
+      "question": "Que devient une facture rejetée après correction ?",
+      "reponse": "Une facture rejetée puis corrigée est déposée à nouveau par l'assistante, qui relit d'abord le motif et la pièce ajoutée. La liste garde les deux dates et le motif du rejet. Vous voyez ainsi quels manques reviennent et quelles fiches méritent d'être complétées."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Contrôle fictif de quatre factures ; la seule facture prête est mise en couleur.",
+    "legende": "Données fictives : une facture prête, trois à reprendre.",
+    "lignes": [
+      ["F-211", "Prête"],
+      ["F-212", "Incomplète"],
+      ["F-213", "Erronée"],
+      ["F-214", "Rejetée"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos factures aux acheteurs publics comparées à leur fiche avant dépôt",
+    "resume_court": "Chaque facture est comparée à la fiche de l'acheteur avant dépôt, et les rejets sont suivis avec leur motif.",
+    "ce_que_ca_change": "Les manques connus sont repérés avant le dépôt, et un rejet apparaît dans une liste suivie au lieu d'être découvert par hasard.",
+    "ligne_des_comptes": "Créances clients",
+    "situation_depart": "Une entreprise d'espaces verts de quarante personnes travaille pour des mairies et des bailleurs. Une facture revient rejetée : numéro d'engagement absent. L'assistante de gestion le découvre par hasard.",
+    "moyen": "Une fiche par acheteur dit le service destinataire, le numéro à demander et les pièces attendues. Chaque facture lui est comparée avant le dépôt, puis son statut est relevé chaque jour.",
+    "etapes": [
+      "Votre assistante réunit les attentes de chaque acheteur",
+      "La comparaison et le suivi sont réglés",
+      "L'assistante corrige et dépose la facture",
+      "Les rejets sont repris avec leur motif"
+    ],
+    "validation_humaine": "L'assistante de gestion corrige et dépose elle-même chaque facture.",
+    "formation_associee": "Votre équipe apprend à préparer un dépôt et à traiter un rejet."
+  },
+  "a_verifier_droit": null
+}

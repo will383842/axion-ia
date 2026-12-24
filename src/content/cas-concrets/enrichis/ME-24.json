@@ -1,0 +1,108 @@
+{
+  "id": "ME-24",
+  "requete_principale": "produits proches de la péremption",
+  "titre_question": "Repérer les produits proches de la péremption avec l'IA ?",
+  "meta_description": "Repérer les produits proches de la péremption avec l'IA, voir les ruptures à venir et le réassort proposé. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut signaler les produits proches de la péremption et les ruptures à venir, puis proposer un réassort d'après vos ventes. Axion-IA.com met en place ce suivi avec les commerces ; le responsable valide chaque commande et chaque retrait de produit.",
+  "definition": "Un produit proche de la péremption est un article dont la date limite arrive bientôt, au point qu'il risque de rester en rayon au rythme actuel des ventes.",
+  "intertitres": {
+    "gain": "Agir avant la date, pas après",
+    "demonstration": "Trois produits, trois alertes, un réassort",
+    "situation": "Ce que le tour de rayon laisse passer",
+    "moyen": "Des ventes et des dates aux alertes",
+    "conditions": "Sans dates saisies, pas d'alerte de péremption",
+    "validation": "Qui retire et qui commande ?",
+    "questions": "Vos questions sur les dates et ruptures"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare le stock, le rythme des ventes et les dates saisies, signale les risques et propose un réassort.",
+  "demonstration": {
+    "entree": [
+      "Mardi 4 mai. Livraison possible sous trois jours.",
+      "Lait d'avoine : 6 en stock, 3 vendus par jour, carton de 12, date 20 août.",
+      "Yaourts : 30 en stock, 4 vendus par jour, date 8 mai.",
+      "Houmous : 5 en stock, 1 vendu par jour, date 6 mai."
+    ],
+    "traitement": [
+      "Manque avant livraison : proposer un carton.",
+      "Reste au matin de la date = stock − ventes prévues avant.",
+      "Reste positif : proposer une mise en avant."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : alertes sur trois produits au 4 mai",
+      "colonnes": ["Produit", "Alerte", "Constat", "Proposition"],
+      "lignes": [
+        ["Yaourts", "Date proche", "14 resteraient le 8 mai", "Mettre en avant"],
+        ["Houmous", "Date proche", "3 resteraient le 6 mai", "Mettre en avant"],
+        ["Lait d'avoine", "Rupture", "Stock pour 2 jours", "1 carton de 12"]
+      ]
+    },
+    "lecture": "Quatorze yaourts et trois houmous resteraient en rayon le jour de leur date : vous choisissez de les mettre en avant ou non. Le lait d'avoine manquerait avant la livraison, d'où le carton proposé."
+  },
+  "prerequis": [
+    "Des ventes enregistrées par article, à la caisse ou ailleurs.",
+    "Des dates limites saisies ou scannées à chaque réception.",
+    "Les délais de livraison et la taille des cartons par fournisseur."
+  ],
+  "limites": [
+    "Si les dates ne sont pas saisies à la réception, le lot concerné ne déclenchera aucune alerte.",
+    "Un stock informatique faux donne de fausses alertes : un inventaire de départ est nécessaire.",
+    "Une promotion ou un jour de forte affluence peut vider un rayon plus vite que prévu."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les dates de péremption sont-elles lues automatiquement ?",
+      "reponse": "Les dates de péremption ne sont pas toujours lues automatiquement : cela dépend de l'étiquette et de votre matériel. Prévoyez une saisie ou un scan à la réception, lot par lot. Une date absente laisse le produit hors des alertes, ce qu'un contrôle régulier en rayon doit rattraper."
+    },
+    {
+      "question": "Que faire d'un produit signalé comme proche de sa date ?",
+      "reponse": "Un produit signalé proche de sa date demande d'abord une vérification en rayon : quantité réelle et date inscrite. Vous choisissez ensuite de le placer devant, de proposer une remise ou de le retirer. La décision revient au responsable, ou au pharmacien titulaire dans une officine."
+    },
+    {
+      "question": "Comment éviter de commander un produit encore en réserve ?",
+      "reponse": "Comptez la réserve avec le rayon dans le même stock, pour que la proposition tienne compte des deux. Un carton oublié dans l'arrière-boutique provoque sinon une commande inutile. Avant de valider une quantité surprenante, allez vérifier sur place, puis corrigez le stock enregistré."
+    },
+    {
+      "question": "Le suivi des ruptures lit-il des données de santé ?",
+      "reponse": "Non, le suivi des ruptures n'a besoin que des produits, des stocks, des dates et des ventes globales par article. Aucun dossier de client ou de patient n'est lu. Vérifiez à la mise en place que les fichiers transmis ne contiennent ni noms ni informations personnelles."
+    },
+    {
+      "question": "Peut-on suivre seulement quelques rayons pour commencer ?",
+      "reponse": "Oui, vous pouvez commencer par les rayons où les dates courtes et les manques vous gênent le plus, souvent le frais. Cela limite la saisie au départ et permet de vérifier les alertes. Les autres familles s'ajoutent ensuite, quand l'équipe a pris le pli des réceptions."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public retenu : les données générales sur le gaspillage n'expliquent pas ce suivi en magasin.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois alertes fictives : quatorze yaourts restants, en couleur, puis trois houmous et le lait d'avoine en rupture.",
+    "legende": "Données fictives : quatorze yaourts resteraient le jour de leur date.",
+    "lignes": [
+      ["Yaourts", "14 restants"],
+      ["Houmous", "3 restants"],
+      ["Lait d'avoine", "Rupture"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Ruptures, dates proches et réassort proposé au même endroit",
+    "resume_court": "Les risques de rupture et les lots proches de leur date sont signalés, avec une proposition de réassort.",
+    "ce_que_ca_change": "Vous voyez quels articles commander et lesquels écouler avant leur date. Le tour de rayon sert à vérifier les alertes plutôt qu'à tout chercher.",
+    "situation_depart": "Vous faites le tour des rayons, repérez un manque ou un lot proche de sa date, et commandez au jugé. Des articles périment au fond d'une étagère, d'autres manquent le jour où un client les demande.",
+    "moyen": "Le stock suit les ventes, et chaque lot reçu garde sa date limite. Les risques de manque et de reste en rayon sont calculés, puis présentés ensemble avec une quantité à commander.",
+    "etapes": [
+      "Vous fixez vos fournisseurs et les seuils d'alerte",
+      "Les ventes et le stock sont reliés avec vous",
+      "L'équipe saisit les dates à chaque réception de marchandises",
+      "Vous validez chaque commande et chaque retrait de produit"
+    ],
+    "validation_humaine": "Le responsable ou le pharmacien titulaire valide chaque commande et chaque retrait.",
+    "formation_associee": "Votre équipe apprend à commander juste et à vendre avant la date."
+  }
+}

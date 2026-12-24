@@ -1,0 +1,113 @@
+{
+  "id": "JC-14",
+  "requete_principale": "classer les créances déclarées",
+  "titre_question": "Classer les créances déclarées avec l'IA ?",
+  "meta_description": "Classer les créances déclarées avec l'IA : lecture, rapprochement comptable et écarts à examiner. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à classer les créances déclarées par créancier, à les rapprocher de la comptabilité et à montrer les écarts. Axion-IA.com met en place ce tri avec les études de mandataires judiciaires ; un collaborateur relit chaque ligne signalée sur la pièce d'origine.",
+  "definition": "Classer les créances déclarées consiste à ranger chaque déclaration reçue sous son créancier, puis à distinguer les montants qui concordent avec la comptabilité de ceux à examiner.",
+  "intertitres": {
+    "gain": "Examiner les écarts plutôt que recopier",
+    "demonstration": "Quatre déclarations, trois points à examiner",
+    "situation": "Saisir avant de pouvoir examiner",
+    "moyen": "De la pièce reçue au rapprochement",
+    "conditions": "Quand la lecture ne suffit pas",
+    "validation": "Qui relit les lignes signalées ?",
+    "questions": "Vos questions sur les déclarations reçues"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les déclarations, relève créancier et montant, les rapproche de la comptabilité et signale écarts, absences et passages illisibles.",
+  "demonstration": {
+    "entree": [
+      "Quatre déclarations reçues, comparées à la comptabilité de l'entreprise suivie.",
+      "Atelier Vergne : 4 800 € TTC déclarés, 4 800 € TTC en comptabilité.",
+      "Transports Lumen : 2 350 € TTC déclarés, 1 950 € TTC en comptabilité.",
+      "Papeterie Odile : 620 € TTC déclarés, aucune écriture trouvée.",
+      "Garage Ferrand : courrier manuscrit au montant illisible ; 1 100 € TTC comptabilisés."
+    ],
+    "traitement": [
+      "Écart = montant déclaré − montant comptabilisé.",
+      "Sans écriture ou montant lisible : ligne signalée, sans calcul."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : rapprochement de quatre déclarations de créances",
+      "colonnes": ["Créancier", "Déclaré TTC", "Comptabilité TTC", "Écart TTC", "État"],
+      "lignes": [
+        ["Atelier Vergne", "4 800 €", "4 800 €", "0 €", "Concordant"],
+        ["Transports Lumen", "2 350 €", "1 950 €", "400 €", "À examiner"],
+        ["Papeterie Odile", "620 €", "Aucune écriture", "Non calculé", "Sans trace"],
+        ["Garage Ferrand", "Illisible", "1 100 €", "Non calculé", "Lecture humaine"]
+      ]
+    },
+    "lecture": "Une seule ligne sur les quatre concorde. Lumen présente 400 € TTC d'écart, Odile n'a aucune écriture et le courrier Ferrand passe en lecture humaine complète."
+  },
+  "prerequis": [
+    "Les déclarations reçues, numérisées de façon lisible et complète.",
+    "Un export de la comptabilité de l'entreprise en procédure.",
+    "Un dossier séparé pour chaque procédure suivie par l'étude."
+  ],
+  "limites": [
+    "Une comptabilité tenue avec retard fait apparaître des écarts qui ne viennent pas du créancier.",
+    "Un montant égal des deux côtés ne dispense pas de relire la pièce et ses justificatifs.",
+    "Deux sociétés aux noms proches peuvent être confondues et demandent un contrôle par un collaborateur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une déclaration manuscrite est-elle lue correctement ?",
+      "reponse": "Une déclaration de créance manuscrite peut être mal lue, surtout si l'écriture est serrée ou la copie pâle. Tout document ambigu passe en lecture humaine complète. Un collaborateur reprend la pièce, saisit les montants et indique ce qui reste incertain avant que la ligne soit rapprochée."
+    },
+    {
+      "question": "Comment vérifier un montant relevé par l'IA ?",
+      "reponse": "Un montant relevé par l'IA se vérifie en ouvrant la pièce liée à la ligne du tableau. Le collaborateur compare le nom, la somme et les justificatifs joints, puis corrige si besoin. Une ligne marquée concordante mérite aussi une relecture, car un même montant peut cacher deux factures différentes."
+    },
+    {
+      "question": "Que faire si la comptabilité du débiteur est incomplète ?",
+      "reponse": "Une comptabilité incomplète limite le rapprochement aux écritures qui existent. Les créances sans trace sont signalées pour examen, et non considérées comme fausses. L'étude peut demander d'autres pièces au débiteur ou au créancier, puis relancer la comparaison avec les éléments reçus."
+    },
+    {
+      "question": "Comment traiter un créancier qui envoie plusieurs documents ?",
+      "reponse": "Les documents d'un même créancier sont regroupés sous son nom, en gardant chaque pièce consultable. Une déclaration corrective ou envoyée deux fois est signalée pour qu'un collaborateur choisisse celle à retenir. Les montants ne sont pas additionnés sans ce contrôle."
+    },
+    {
+      "question": "Faut-il scanner tous les courriers avant de commencer ?",
+      "reponse": "Scanner tous les courriers d'avance n'est pas nécessaire : chaque déclaration numérisée est lue et rangée sous son créancier. Les pièces reçues par e-mail sont déposées directement dans le dossier. Gardez les courriers non scannés dans une pile à part, pour savoir ce qui manque encore au tableau."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du rapprochement fictif ; l'écart sur Transports Lumen est mis en couleur.",
+    "legende": "Données fictives : trois déclarations restent à examiner.",
+    "lignes": [
+      ["Vergne", "0 €"],
+      ["Lumen", "400 € TTC"],
+      ["Odile", "Sans trace"],
+      ["Ferrand", "Illisible"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les créances déclarées classées et rapprochées de la comptabilité",
+    "resume_court": "Les déclarations reçues sont rangées par créancier et rapprochées de la comptabilité, avec les écarts à examiner mis en évidence.",
+    "ce_que_ca_change": "Les collaborateurs partent d'un tableau déjà préparé et vont directement aux lignes qui demandent un examen. La pièce d'origine reste à portée de main pour vérifier chacun des montants relevés.",
+    "situation_depart": "À l'ouverture d'une procédure, les déclarations arrivent par dizaines : courriers, pièces jointes, tableaux de fournisseurs. Vos collaborateurs les recopient à la main, une à une, avant de pouvoir les examiner, pendant que la pile des dossiers en attente monte.",
+    "moyen": "Chaque pièce est déposée dans le dossier de sa procédure, puis lue. Le créancier et le montant relevés renvoient au document. La comptabilité exportée sert de point de comparaison. Un collaborateur reprend les passages douteux sur la pièce d'origine.",
+    "etapes": [
+      "L'étude indique les procédures à suivre et la comptabilité disponible pour chacune",
+      "La lecture et le rapprochement sont réglés avec vous, procédure par procédure",
+      "Les déclarations reçues sont déposées dans le dossier de la procédure puis lues",
+      "Les collaborateurs contrôlent les lignes douteuses en revenant aux pièces d'origine",
+      "Le mandataire examine le tableau préparé avec un renvoi vers chaque pièce"
+    ],
+    "validation_humaine": "Un collaborateur relit les lignes signalées ; le mandataire examine ensuite le tableau, pièces à l'appui.",
+    "formation_associee": "Votre équipe apprend à examiner les écarts d'une créance déclarée.",
+    "ligne_des_comptes": "Charges de personnel"
+  },
+  "a_verifier_droit": null
+}

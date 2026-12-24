@@ -1,0 +1,109 @@
+{
+  "id": "NV-01",
+  "requete_principale": "réclamer les remises fournisseurs",
+  "titre_question": "Réclamer les remises fournisseurs avec l'IA ?",
+  "meta_description": "Réclamer les remises fournisseurs avec l'IA : paliers suivis, achats additionnés et lettre préparée. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à réclamer les remises fournisseurs en comparant vos achats aux paliers des accords et en préparant la lettre en janvier. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous vérifiez les paliers et décidez l'envoi.",
+  "definition": "Réclamer les remises fournisseurs consiste à demander, chiffres à l'appui, la remise prévue par un accord quand les achats cumulés ont atteint le volume convenu.",
+  "intertitres": {
+    "gain": "Savoir quels paliers sont à portée",
+    "demonstration": "Trois fournisseurs au 30 novembre",
+    "situation": "Des accords qui dorment au classeur",
+    "moyen": "Des factures aux paliers",
+    "conditions": "Les accords difficiles à suivre",
+    "validation": "Qui décide d'envoyer la lettre ?",
+    "questions": "Vos questions sur les remises"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA relève les paliers dans les accords, additionne les factures par fournisseur, calcule ce qui manque et prépare la lettre de réclamation.",
+  "demonstration": {
+    "entree": [
+      "Aubin : 2 000 € HT de remise dès 100 000 € HT d'achats ; 104 000 € HT facturés.",
+      "Colin : 900 € HT dès 60 000 € HT ; 57 000 € HT facturés.",
+      "Roy : 1 500 € HT dès 50 000 € HT ; 22 000 € HT facturés.",
+      "Factures de l'année arrêtées au 30 novembre."
+    ],
+    "traitement": [
+      "Reste à acheter = palier − achats, jamais sous zéro.",
+      "Palier atteint : lettre préparée en janvier avec les factures."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des paliers de trois fournisseurs",
+      "colonnes": ["Fournisseur", "Achats HT", "Palier HT", "Reste HT", "Remise prévue HT"],
+      "lignes": [
+        ["Aubin", "104 000 €", "100 000 €", "0 €", "2 000 €"],
+        ["Colin", "57 000 €", "60 000 €", "3 000 €", "900 €"],
+        ["Roy", "22 000 €", "50 000 €", "28 000 €", "1 500 €"]
+      ]
+    },
+    "lecture": "Le palier Aubin est atteint : la lettre sera préparée en janvier. Chez Colin, il manque 3 000 € HT d'achats ; commandez seulement si vous en avez besoin."
+  },
+  "prerequis": [
+    "Les accords fournisseurs en cours, même dispersés dans des classeurs.",
+    "Les factures d'achat et les avoirs disponibles pour chaque fournisseur.",
+    "Un acheteur disponible pour vérifier les paliers relevés dans les accords."
+  ],
+  "limites": [
+    "Un accord conclu à l'oral ou modifié par un simple appel ne peut pas être suivi correctement.",
+    "Un avoir ou un retour oublié gonfle les achats additionnés et fait croire qu'un palier est atteint.",
+    "Des produits exclus d'un accord, mal repérés sur les factures, faussent le montant qui compte pour le palier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si un accord n'est pas clair ?",
+      "reponse": "Un accord de remise peu clair est marqué comme incertain dans le tableau, avec la phrase qui pose question. Vous en parlez avec le fournisseur avant de réclamer quoi que ce soit. Sa réponse écrite peut ensuite être rangée avec l'accord, pour préciser le palier suivi les mois suivants."
+    },
+    {
+      "question": "Réclamer une remise risque-t-il de fâcher un fournisseur ?",
+      "reponse": "Réclamer une remise peut tendre une relation si la demande est brusque ou mal chiffrée. La lettre préparée reprend le palier de l'accord et le détail des factures. Vous choisissez le ton, le moment et la personne à contacter, et vous pouvez préférer un appel avant tout courrier."
+    },
+    {
+      "question": "Comment suivre un palier calculé par famille de produits ?",
+      "reponse": "Un palier par famille de produits demande de repérer chaque ligne de facture, et pas seulement son total. Il faut donc des factures détaillées et une liste des articles concernés. L'acheteur contrôle un échantillon de lignes avant de se fier au cumul affiché pour cette famille."
+    },
+    {
+      "question": "Faut-il commander plus pour atteindre un palier ?",
+      "reponse": "Commander plus pour atteindre un palier n'est pas toujours utile : la commande ajoutée peut coûter plus qu'elle ne rapporte, surtout en produits frais. Comparez le montant qui manque avec vos ventes prévues, la durée de conservation et la trésorerie. Le tableau informe la commande, il ne la passe pas."
+    },
+    {
+      "question": "Faut-il changer de logiciel d'achat ?",
+      "reponse": "Non, pour suivre vos remises fournisseurs, vous pouvez partir des factures que vous recevez déjà, en fichier ou en photo lisible. Si votre logiciel permet un export des achats, il évite une partie de la lecture. La liaison possible se vérifie avant de commencer, fournisseur par fournisseur si nécessaire."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois fournisseurs fictifs et leur situation ; le palier atteint chez Aubin est en couleur.",
+    "legende": "Données fictives : un palier est atteint, un autre est proche.",
+    "lignes": [
+      ["Aubin", "Atteint"],
+      ["Colin", "Manque 3 000 € HT"],
+      ["Roy", "Manque 28 000 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les remises de fin d'année de vos accords fournisseurs suivies",
+    "resume_court": "Chaque accord est suivi palier par palier, et la lettre de réclamation est préparée avec le détail des factures.",
+    "ce_que_ca_change": "Vous voyez quels paliers sont atteints ou proches avant les dernières commandes, et vous préparez vos demandes avec des factures à l'appui.",
+    "ligne_des_comptes": "Achats de marchandises",
+    "situation_depart": "En février, le gérant d'un grossiste en produits frais retrouve dans un classeur une quinzaine d'accords avec remise au volume. La personne qui les avait négociés est partie, personne n'a additionné les factures annuelles ni préparé de demande.",
+    "moyen": "Les accords sont relus, les paliers reportés dans un tableau. Les factures d'achat sont additionnées chaque mois par fournisseur. Le tableau affiche le manque avant le palier suivant. En janvier, une lettre est préparée pour les paliers atteints, factures jointes.",
+    "etapes": [
+      "Vous rassemblez les accords fournisseurs",
+      "Les paliers et les factures sont reliés",
+      "L'acheteur vérifie les paliers relevés",
+      "Vous relisez et envoyez les lettres"
+    ],
+    "validation_humaine": "L'acheteur vérifie les paliers relevés ; le dirigeant relit chaque lettre et décide de son envoi.",
+    "formation_associee": "Votre équipe apprend à lire le tableau des paliers avant chaque commande."
+  },
+  "a_verifier_droit": null
+}

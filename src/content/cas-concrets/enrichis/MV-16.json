@@ -1,0 +1,109 @@
+{
+  "id": "MV-16",
+  "requete_principale": "clients après un sinistre",
+  "titre_question": "Prévenir ses clients après un sinistre avec l'IA ?",
+  "meta_description": "Prévenir ses clients après un sinistre avec l'IA : commandes touchées, ordre des appels et messages préparés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à prévenir vos clients après un sinistre : elle classe les commandes en cours et prépare un message pour chaque client. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous fixez les priorités et envoyez les messages.",
+  "definition": "Prévenir ses clients après un sinistre consiste à informer chacun de ce qui change pour sa commande, en commençant par les livraisons bloquées ou les plus proches.",
+  "intertitres": {
+    "gain": "Savoir qui appeler en premier",
+    "demonstration": "Trois commandes face à une découpeuse arrêtée",
+    "situation": "Des dates de livraison éparpillées, un atelier inondé",
+    "moyen": "Ce qui se prépare avant le jour difficile",
+    "conditions": "Quand le plan de reprise ne suffit pas",
+    "validation": "Qui fixe l'ordre des appels ?",
+    "questions": "Vos questions sur la reprise et les clients"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA croise les commandes en cours avec ce qui est arrêté, propose un ordre d'appel et rédige des brouillons de messages.",
+  "demonstration": {
+    "entree": [
+      "Samedi 13 mars 2027 : dégât des eaux à la menuiserie, découpeuse arrêtée jusqu'au 22 mars, selon l'estimation.",
+      "Escalier Martin : découpe à faire, livraison prévue le 16 mars.",
+      "Portes Leroy : déjà fabriquées et stockées au sec, pose le 18 mars.",
+      "Plan de travail Petit : découpe à faire, livraison le 30 mars."
+    ],
+    "traitement": [
+      "Les commandes impossibles à découper avant leur date passent en tête.",
+      "Les autres suivent par date, avec un message préparé ; une découpe encore à faire est « à surveiller »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : ordre des appels après un dégât des eaux",
+      "colonnes": ["Client", "Date prévue", "Situation", "Message préparé"],
+      "lignes": [
+        ["Martin", "16 mars", "Bloquée", "Annoncer un report"],
+        ["Leroy", "18 mars", "Portes prêtes", "Confirmer la pose"],
+        ["Petit", "30 mars", "À surveiller", "Signaler le risque"]
+      ]
+    },
+    "lecture": "L'escalier Martin ne peut pas partir le 16 mars : vous appelez ce client d'abord. Les portes Leroy sont prêtes, et le plan de travail Petit dépend du redémarrage de la découpeuse."
+  },
+  "prerequis": [
+    "Une liste des commandes en cours avec leurs dates prévues.",
+    "Les coordonnées des clients, consultables hors des locaux.",
+    "Une personne désignée pour décider des priorités de reprise."
+  ],
+  "limites": [
+    "Une liste de commandes qui n'est plus à jour fait appeler les mauvais clients et oublier les urgents.",
+    "La date de redémarrage d'une machine reste une estimation, à revoir avec le réparateur.",
+    "Le plan n'évalue ni les dégâts ni l'indemnité : ces points se voient avec votre assureur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il préparer la liste des clients avant tout sinistre ?",
+      "reponse": "La liste des clients et des commandes se prépare avant tout sinistre, quand les locaux et les ordinateurs sont accessibles. Notez qui appeler, où retrouver les plans et qui peut vous remplacer. Le jour venu, vous partez de cette base et vous corrigez ce qui a changé."
+    },
+    {
+      "question": "Que faire si l'ordinateur de l'atelier est détruit ?",
+      "reponse": "Un ordinateur détruit n'emporte pas le plan de reprise si une copie est consultable à distance, depuis un téléphone par exemple. Gardez aussi les contacts essentiels sur papier, hors des locaux. Vérifiez de temps en temps que l'accès fonctionne et que la copie est récente."
+    },
+    {
+      "question": "Les messages aux clients partent-ils automatiquement ?",
+      "reponse": "Les messages aux clients ne partent pas tout seuls : l'IA rédige des brouillons et vous les envoyez après relecture. Vous pouvez changer le ton, la date annoncée ou choisir d'appeler à la place. Un report peut s'annoncer tout de suite ; la nouvelle date s'écrit quand le redémarrage est mieux connu."
+    },
+    {
+      "question": "À quoi servent les photos prises après les dégâts ?",
+      "reponse": "Les photos prises après les dégâts alimentent l'inventaire des pertes, avec les factures et les pièces que vous retrouvez. L'IA les classe par machine ou par stock et signale les éléments sans justificatif. Les montants, eux, se discutent ensuite avec votre assureur et son expert."
+    },
+    {
+      "question": "Comment garder le plan de reprise à jour ?",
+      "reponse": "Le plan de reprise reste à jour si une personne revoit à date fixe les contacts, les fournisseurs et les commandes en cours. Choisissez un rythme tenable, par exemple chaque début de mois. Après une alerte réelle, notez ce qui a manqué et complétez la fiche concernée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois commandes fictives après un dégât des eaux ; la commande Martin, bloquée, est mise en couleur.",
+    "legende": "Données fictives : la commande bloquée passe en tête.",
+    "lignes": [
+      ["Martin", "Bloquée"],
+      ["Leroy", "Portes prêtes"],
+      ["Petit", "À surveiller"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les clients à prévenir et les commandes à déplacer après un sinistre",
+    "resume_court": "Commandes en cours, ordre des appels et brouillons de messages sont préparés pour décider vite après un sinistre.",
+    "ce_que_ca_change": "Vous partez d'une liste ordonnée au lieu de fouiller vos souvenirs : les clients concernés par un retard sont repérés, et chacun peut recevoir une information claire.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un samedi, l'eau envahit l'atelier. Les dates de livraison sont dans un carnet mouillé, un tableur et la mémoire du chef d'équipe. Le dirigeant ignore encore quel client appeler d'abord et quelle commande peut partir malgré tout.",
+    "moyen": "Avant tout incident, contacts, commandes et documents utiles sont réunis en un plan consultable à distance. Après le sinistre, vous indiquez ce qui est arrêté : les commandes concernées ressortent avec un brouillon de message.",
+    "etapes": [
+      "Vous désignez les priorités et les personnes",
+      "Le plan de reprise est mis en place",
+      "L'équipe tient les commandes à jour",
+      "Après un sinistre, vous signalez les arrêts"
+    ],
+    "validation_humaine": "Vous fixez les priorités, relisez chaque message et décidez quand l'envoyer.",
+    "formation_associee": "Votre équipe apprend à tenir le plan de reprise et à photographier les pertes."
+  },
+  "a_verifier_droit": null
+}

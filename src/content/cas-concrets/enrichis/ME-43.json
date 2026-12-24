@@ -1,0 +1,109 @@
+{
+  "id": "ME-43",
+  "requete_principale": "compte rendu d'assemblée de club",
+  "titre_question": "Préparer le compte rendu d'assemblée de club avec l'IA ?",
+  "meta_description": "Préparer le compte rendu d'assemblée de club avec l'IA : invitations, réponses suivies et notes mises au propre. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à préparer le compte rendu d'assemblée de club à partir des notes prises en séance ; elle prépare aussi les invitations et suit les réponses. Axion-IA.com met en place cette aide avec les associations ; le secrétaire relit avec le président.",
+  "definition": "Un compte rendu d'assemblée de club reprend les points abordés, les résultats des votes notés en séance et les actions à suivre, pour les membres.",
+  "intertitres": {
+    "gain": "Un projet de texte tiré des notes",
+    "demonstration": "Trois points notés pendant la réunion",
+    "situation": "Un compte rendu qui traîne des semaines",
+    "moyen": "De l'invitation au texte relu",
+    "conditions": "Des résultats notés en séance",
+    "validation": "Qui relit avant de diffuser ?",
+    "questions": "Vos questions de secrétaire de club"
+  },
+  "forme": "document",
+  "role_ia": "L'IA prépare les invitations, compte les réponses et transforme les notes de séance en un projet de compte rendu.",
+  "demonstration": {
+    "entree": [
+      "Assemblée du vendredi 16 octobre : 42 invitations, 18 personnes présentes.",
+      "Notes : cotisation 2027, 14 pour et 4 contre.",
+      "Notes : achat de ballons, 18 pour ; tournoi de juin, date non notée."
+    ],
+    "traitement": [
+      "Seuls les résultats notés en séance sont repris.",
+      "Un élément absent des notes est marqué à compléter."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : projet de compte rendu du 16 octobre",
+      "colonnes": ["Point", "Noté en séance", "Dans le projet"],
+      "lignes": [
+        ["Cotisation 2027", "14 pour, 4 contre", "Repris"],
+        ["Achat de ballons", "18 pour", "Repris"],
+        ["Tournoi de juin", "Date non notée", "À compléter"]
+      ]
+    },
+    "lecture": "Deux résultats de vote sont repris tels que notés en séance. La date du tournoi manque : le secrétaire la retrouve avant de relire le projet avec le président."
+  },
+  "prerequis": [
+    "La liste des membres avec leur moyen de contact.",
+    "Un ordre du jour écrit avant l'envoi des invitations.",
+    "Une personne qui note les résultats des votes en séance."
+  ],
+  "limites": [
+    "Un résultat non noté pendant la réunion ne peut pas être retrouvé par l'outil ensuite.",
+    "Des notes très courtes donnent un texte sec, qu'il faut compléter avec le président.",
+    "Les membres qui ne répondent pas restent à contacter autrement, par téléphone par exemple."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le compte rendu peut-il se tromper sur un vote ?",
+      "reponse": "Oui, le compte rendu peut se tromper sur un vote si la note de séance est confuse. Demandez à la personne qui note d'écrire le point, puis les chiffres annoncés, au moment même. Le secrétaire compare ensuite le projet à ces notes avant la relecture avec le président."
+    },
+    {
+      "question": "Comment joindre les membres sans adresse électronique ?",
+      "reponse": "Les membres sans adresse électronique reçoivent l'invitation par courrier ou en main propre, et leur nom figure sur une liste à part. Le secrétaire coche ceux à qui le document a été remis. Leurs réponses sont saisies à la main dans le même suivi que les autres."
+    },
+    {
+      "question": "Qui choisit la date et le mode d'envoi ?",
+      "reponse": "Le secrétaire choisit la date de la réunion et le mode d'envoi, selon les habitudes et les règles du club. L'outil prépare ensuite les messages avec ces informations. Avant de lancer l'envoi, relisez le lieu, l'heure et l'ordre du jour, qui sont repris partout."
+    },
+    {
+      "question": "Que faire si les notes de séance sont incomplètes ?",
+      "reponse": "Des notes de séance incomplètes laissent, dans le projet, des lignes marquées à compléter. Le secrétaire interroge le président ou la personne qui a pris les notes, puis ajoute l'information retrouvée. Relisez les notes juste après la réunion, tant que chacun se souvient de ce qui a été dit."
+    },
+    {
+      "question": "À qui envoyer le texte une fois relu ?",
+      "reponse": "Une fois relu, le compte rendu d'assemblée peut être envoyé aux membres prévus par les habitudes du club, avec la liste de diffusion déjà préparée. Gardez la version relue au même endroit que les notes. Vous retrouverez ainsi les décisions passées quand une question revient en réunion de bureau."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois points fictifs de réunion ; la date du tournoi, à compléter, est mise en couleur.",
+    "legende": "Données fictives : une information reste à compléter.",
+    "lignes": [
+      ["Cotisation 2027", "14 pour, 4 contre"],
+      ["Ballons", "18 pour"],
+      ["Tournoi", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Invitations suivies et compte rendu préparé",
+    "resume_court": "Les invitations partent à la date choisie, les réponses sont suivies et les notes de séance mises au propre.",
+    "ce_que_ca_change": "Le secrétaire ne recopie plus les réponses une à une et part d'un projet de texte préparé depuis les notes prises en réunion.",
+    "ligne_des_comptes": "Frais de secrétariat",
+    "situation_depart": "Le secrétaire du club envoie les invitations à la main, relance chacun, puis rédige le compte rendu des semaines plus tard, sans se souvenir précisément de ce qui a été décidé.",
+    "moyen": "Les invitations partent à la date fixée et les réponses sont suivies. Après la réunion, les notes deviennent un projet de compte rendu à relire.",
+    "etapes": [
+      "Le secrétaire fixe date et mode d'envoi",
+      "Les envois et le suivi sont réglés avec vous",
+      "Une personne note les votes en séance",
+      "Le secrétaire relit avec le président"
+    ],
+    "validation_humaine": "Le secrétaire fixe la date et le mode d'envoi, puis relit le texte avec le président.",
+    "formation_associee": "Votre équipe apprend à noter les décisions en séance et à relire un projet de compte rendu.",
+    "secteurs": ["club sportif"]
+  },
+  "a_verifier_droit": null
+}

@@ -3,6 +3,8 @@
  * texte » de la maquette n'est pas repris : le texte est sélectionnable d'un geste). Rendu seulement si
  * `pageNouvelle("presse-communique", locale)`. Le texte du communiqué (titre, chapô, corps, date) est celui de la
  * source de données, jamais réécrit ; un communiqué PDF garde son lecteur intégré et son téléchargement.
+ * Idée visuelle (22/12) : le communiqué qui part. Au premier écran, la feuille à en-tête penchée, le porte-voix et le
+ * tampon rond de la date ; dessous, la fiche à gauche et la feuille complète à droite.
  * Aucun « autres communiqués » : un seul communiqué est conservé (décision du 16/12). Feuille : `presse-communique.css`.
  */
 import { Download, FileText, FolderCheck, Mail, Megaphone } from "lucide-react";
@@ -16,7 +18,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { fmtDate } from "@/lib/intl";
-import { SITE_URL, buildWebPageJsonLd } from "@/lib/seo";
+import { SITE_URL, buildWebPageJsonLd, urlCarteParDefaut } from "@/lib/seo";
 import type { PressReleaseFull } from "@/server/press/queries";
 
 import {
@@ -27,6 +29,7 @@ import {
   ETIQUETTE_TYPE,
   FICHE,
   LIBELLE_FEUILLE,
+  LIEN_LIRE,
   MICRO_VISUELS,
   NOM_FIL,
   PDF,
@@ -39,6 +42,8 @@ import {
   paragraphesDuCommunique,
 } from "./communique-2027";
 import { LOGOS, LOGO_HAUTEUR, LOGO_LARGEUR } from "./contenu-2027";
+import { typo } from "./Morceaux";
+import { VisuelCommunique } from "./visuel-communique";
 
 const ICONES = [Megaphone, FolderCheck, Mail] as const;
 
@@ -67,7 +72,7 @@ export function jsonLdCommunique2027(release: PressReleaseFull, corps: string) {
     author: { "@id": `${SITE_URL}/#organization` },
     publisher: { "@id": `${SITE_URL}/#organization` },
     mainEntityOfPage: { "@id": `${url}#webpage` },
-    image: [`${SITE_URL}/api/og?title=${encodeURIComponent(release.title)}`],
+    image: [urlCarteParDefaut(chemin)],
   };
   return [page, article];
 }
@@ -91,15 +96,40 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
               { nom: NOM_FIL, href: `/presse/${release.slug}` },
             ]}
           />
-          <p className="cm-chip">
-            {NOM_FIL} · {type}
-          </p>
-          <Titre id="hero-heading" niveau={1} texte={release.title} />
-          <p className="cm-appui">{release.dek}</p>
-          <p className="cm-bref" data-en-bref>
-            {enBref(date)}
-          </p>
+          <div className="cm-hero-g">
+            <p className="cm-chip">
+              {NOM_FIL} · {type}
+            </p>
+            <Titre id="hero-heading" niveau={1} texte={typo(release.title)} />
+            <p className="cm-appui">{release.dek}</p>
+            <div className="cm-actions">
+              <a
+                className="p27-btn btn-p cm-btn"
+                href={`mailto:${COURRIEL_PRESSE}?subject=${sujet}`}
+              >
+                <Mail aria-hidden="true" focusable="false" />
+                {BOUTON_CONTACT}
+              </a>
+              <a
+                className="cm-lien"
+                href={release.pdfUrl ? "#pdf-communique" : "#texte-communique"}
+              >
+                {LIEN_LIRE}
+              </a>
+            </div>
+            <figure className="cm-une" aria-hidden="true">
+              <VisuelCommunique />
+              <span className="cm-tampon">
+                <b>{date}</b>
+                {POUR_DIFFUSION}
+              </span>
+            </figure>
+          </div>
+        </div>
+      </section>
 
+      <section className="p27-sec cm-corps" aria-label={LIBELLE_FEUILLE}>
+        <div className="p27-in">
           <div className="cm-g">
             <aside className="cm-fiche" aria-label="Fiche du communiqué">
               <dl>
@@ -120,13 +150,9 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
                   </dd>
                 </div>
               </dl>
-              <a
-                className="p27-btn btn-p cm-btn"
-                href={`mailto:${COURRIEL_PRESSE}?subject=${sujet}`}
-              >
-                <Mail aria-hidden="true" focusable="false" />
-                {BOUTON_CONTACT}
-              </a>
+              <p className="cm-bref" data-en-bref>
+                {enBref(date)}
+              </p>
             </aside>
 
             <article className="cm-feuille" aria-labelledby="t-feuille">
@@ -143,7 +169,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
                 <p className="date">
                   <time dateTime={release.publishedAt}>{date}</time> · {POUR_DIFFUSION}
                 </p>
-                <h2 id="t-feuille">{release.title}</h2>
+                <h2 id="t-feuille">{typo(release.title)}</h2>
                 <p className="dek">{release.dek}</p>
                 {release.pdfUrl ? null : paragraphes.map((p, i) => <p key={i}>{p}</p>)}
                 <div className="cm-apropos">
@@ -152,7 +178,7 @@ export function CorpsCommunique2027({ release }: { release: PressReleaseFull }) 
                 </div>
               </div>
               {release.pdfUrl ? (
-                <div className="cm-pdf">
+                <div className="cm-pdf" id="pdf-communique">
                   <object
                     data={`${release.pdfUrl}#view=FitH&toolbar=1`}
                     type="application/pdf"

@@ -21,7 +21,8 @@ import {
 } from "../../../../../tests/unit/refonte/outils/garde-valeurs";
 import { lienResolu } from "../../../../../tests/unit/refonte/outils/liens";
 
-vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => [] }));
+const equipe = vi.hoisted(() => ({ fiches: [] as unknown[] }));
+vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => equipe.fiches }));
 // composant serveur asynchrone (lecture des articles en base) : remplacé par un nœud synchrone pour le rendu statique
 vi.mock("@/components/home/DerniersArticlesBlog", () => ({
   DerniersArticlesBlog: () => null,
@@ -35,6 +36,35 @@ async function rendu(): Promise<string> {
   const { CorpsAccueil2027 } = await import("../Corps");
   return renderToStaticMarkup(await CorpsAccueil2027());
 }
+/**
+ * La carte de référence reste CONTRÔLÉE comme le reste de la page (depuis le 22/12/2026 elle s'affiche toujours sur
+ * l'accueil : sans fiche, villes et régions, siège nommé). Seules deux exceptions, étroites et justifiées, existent.
+ */
+const FIGURE_CARTE = /<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g;
+/**
+ * Exception 1 (formes interdites) : le libellé du siège dans la légende de la carte, demandé nommé par le dirigeant
+ * (charte, B11 bis : « le siège (Grenoble) reste visible et nommé »). Rien d'autre n'est retiré : le reste du texte
+ * de la carte, et le même mot partout ailleurs dans la page, passent par la garde.
+ */
+const LIBELLE_SIEGE = "Siège · Grenoble";
+const sansLibelleSiege = (html: string) =>
+  html.replace(FIGURE_CARTE, (figure) => figure.split(LIBELLE_SIEGE).join("Siège"));
+/**
+ * Exception 2 (styles en ligne) : dans la carte seulement, la POSITION d'un élément posé sur le dessin, qui ne peut
+ * pas vivre dans une feuille (une valeur par ville). Forme exacte exigée, élément par élément :
+ *  - nom d'une ville ou point d'une personne (`.cfu-fixe`, `.pt`) : `left` et `top` en pourcentage ;
+ *  - repère d'une région (`g.cfu-rep`) : centre de sa contre-échelle, en unités du tracé.
+ */
+const POSITIONS_CARTE: ReadonlyArray<{ balise: RegExp; style: RegExp }> = [
+  {
+    balise: /^<(?:span|div)\b[^>]*\bclass="(?:cfu-fixe|pt)(?: [^"]*)?"/,
+    style: /^left:\d+(?:\.\d+)?%;top:\d+(?:\.\d+)?%$/,
+  },
+  {
+    balise: /^<g\b[^>]*\bclass="cfu-rep"/,
+    style: /^transform-origin:\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/,
+  },
+];
 /** Texte visible : un saut de ligne aux limites de blocs, une espace pour les balises en ligne. */
 const texteVisible = (html: string) =>
   html
@@ -67,7 +97,23 @@ describe("accueil v2027 : valeurs interdites", () => {
   });
 
   it("le HTML rendu : aucune forme interdite", async () => {
-    expect(sansPrixRendu(trouverInterdits(texteVisible(await rendu())))).toEqual([]);
+    const html = await rendu();
+    expect(sansPrixRendu(trouverInterdits(texteVisible(sansLibelleSiege(html))))).toEqual([]);
+  });
+
+  it("la carte de référence est contrôlée elle aussi : seule exception, le libellé du siège, une fois", async () => {
+    const html = await rendu();
+    const figures = html.match(FIGURE_CARTE) ?? [];
+    expect(figures).toHaveLength(1);
+    const carte = figures[0]!;
+    // La carte a bien du texte soumis à la garde (villes, régions, outre-mer).
+    expect(texteVisible(carte)).toContain("Villes où nous intervenons");
+    expect(carte.split(LIBELLE_SIEGE)).toHaveLength(2);
+    // Sans l'exception, la garde voit le siège : elle regarde donc bien dans la carte.
+    expect(trouverInterdits(texteVisible(carte))).toEqual(["Grenoble"]);
+    expect(trouverInterdits(texteVisible(sansLibelleSiege(carte)))).toEqual([]);
+    // Hors de la carte, le mot reste interdit : l'exception ne s'étend pas à la page.
+    expect(html.replace(FIGURE_CARTE, " ")).not.toContain("Grenoble");
   });
 
   it("le prix, le seuil et le délai viennent des sources (rien de retapé)", async () => {
@@ -77,7 +123,11 @@ describe("accueil v2027 : valeurs interdites", () => {
     expect(src).not.toMatch(/10(?:\u00a0|&nbsp;|\s)jours ouvrés/);
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
     const html = await rendu();
-    expect(html).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+    // Espace fine insécable dans le nombre, espace insécable avant « € » : le montant ne se coupe jamais.
+    const prix = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€");
+    expect(prix).toMatch(/^\d\u202f\d{3}\u00a0€ HT$/);
+    expect(html).toContain(prix);
+    expect(html.replace(/<script[\s\S]*?<\/script>/g, " ")).not.toMatch(/\d €/);
   });
 
   it("aucune couleur « menthe » (D3), ni dans le code ni dans la feuille", () => {
@@ -105,9 +155,9 @@ describe("accueil v2027 : valeurs interdites", () => {
     const t = texteVisible(html.slice(bloc, suivante)).replace(/\s+/g, " ");
     expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
     expect(t).toContain(
-      "Mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine",
+      "Mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine",
     );
-    expect(t).toContain("Plus de productivité, plus de rentabilité");
+    expect(t).toContain("Objectif : plus de productivité, plus de rentabilité");
     const { INTERDITS_BRAS_DROIT_IA } = await import("@/content/bras-droit-ia");
     for (const re of INTERDITS_BRAS_DROIT_IA) expect(t, String(re)).not.toMatch(re);
   });
@@ -144,13 +194,124 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(hero).toContain('href="/fr/journee-ia"');
   });
 
-  it("les six prestations sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
+  it("accroche du 22/12 : surtitre, titre et ligne suivante mot pour mot, sans l'ancienne accroche", async () => {
+    const html = await rendu();
+    const hero = html.slice(
+      html.indexOf('aria-labelledby="hero-heading"'),
+      html.indexOf('id="offre"'),
+    );
+    // texte tel qu'il se lit : balises retirées sans rien insérer, espaces insécables ramenées à l'espace
+    const lu = (bloc: string) =>
+      bloc
+        .replace(/<svg[\s\S]*?<\/svg>|<!--[\s\S]*?-->/g, "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&nbsp;|[\u00a0\u202f]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const surtitre = /<p class="hx-sur">[\s\S]*?<\/p>/.exec(hero)?.[0] ?? "";
+    const h1 = /<h1[^>]*\bid="hero-heading"[^>]*>[\s\S]*?<\/h1>/.exec(hero)?.[0] ?? "";
+    const gain =
+      /<span class="hx-gain">[\s\S]*<\/span>(?= <span class="hx-moyen">)/.exec(h1)?.[0] ?? "";
+    const moyen = /<span class="hx-moyen">[\s\S]*?<\/span>/.exec(h1)?.[0] ?? "";
+    expect(lu(surtitre)).toBe("Entreprises · associations · collectivités · administrations");
+    expect(lu(gain)).toBe("Plus de rentabilité, moins de charges.");
+    expect(lu(moyen)).toBe("Mettez l’IA au travail chez vous.");
+    expect(lu(h1)).toBe("Plus de rentabilité, moins de charges. Mettez l’IA au travail chez vous.");
+    // le surtitre précède le titre, et il n'y en a qu'un
+    expect(hero.indexOf('class="hx-sur"')).toBeGreaterThan(-1);
+    expect(hero.indexOf('class="hx-sur"')).toBeLessThan(hero.indexOf("<h1"));
+    expect(html.match(/class="hx-sur"/g)).toHaveLength(1);
+    // l'ancienne accroche a disparu de toute la page
+    expect(lu(html)).not.toMatch(/Nous,\s*si\s*\./);
+    expect(lu(html)).not.toContain("Vous ne savez plus par où commencer");
+  });
+
+  it("surtitre : deux groupes insécables de deux mots, style par jetons seulement, toujours au-dessus du titre", () => {
+    const corps = lire(`${DOSSIER}/Corps.tsx`);
+    expect(corps.match(/className="hx-sur-l"/g)).toHaveLength(2);
+    const css = lire("public/refonte/pages/accueil.css");
+    const regles = [...css.matchAll(/\.p27 \.hx-sur[^{]*\{[^}]*\}/g)].map((m) => m[0]);
+    expect(regles.length).toBeGreaterThan(4);
+    const tout = regles.join("\n");
+    expect(tout).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+    expect(tout).toContain("color:var(--color-fg)");
+    expect(tout).toContain("background:var(--color-terracotta)");
+    expect(tout).toMatch(/\.p27 \.hx-sur\{order:0;/);
+    expect(tout).toMatch(/\.p27 \.hx-sur-l\{display:block;white-space:nowrap\}/);
+    // jamais plus petit que 1rem, jamais plus gros que la ligne « Mettez l’IA au travail chez vous. »
+    expect(tout).toMatch(/font:800 1rem\/1\.3 var\(--font-sans\)/);
+    expect(tout).toContain("font-size:clamp(1.125rem,.9rem + .5vw,1.3125rem)");
+    // l'ancienne pastille du héros n'est plus stylée
+    expect(css).not.toMatch(/\.p27 \.hx \.chip/);
+  });
+
+  it("les cinq offres sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
     const html = await rendu();
     const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));
-    expect(bento.match(/<li class="pc/g)).toHaveLength(6);
+    expect(bento.match(/<li class="pc/g)).toHaveLength(5);
     expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
-    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr"));
+    expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€"));
+  });
+
+  it("règle du dirigeant : cinq offres, dans l'ordre ; ni coaching ni sites web présentés comme une offre", async () => {
+    const html = await rendu();
+    const ecran = html.slice(html.indexOf('id="offre"'), html.indexOf('id="bras-droit"'));
+    const titres = [...ecran.matchAll(/<h3 class="pc-t">([\s\S]*?)<\/h3>/g)].map((m) =>
+      texteVisible(m[1] ?? "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+    expect(titres).toEqual([
+      "La Journée IA",
+      "Audit IA approfondi",
+      "Formations IA pour vos équipes",
+      "Automatisations",
+      "Mise en place de l’IA",
+    ]);
+    const liens = [...ecran.matchAll(/<h3 class="pc-t"><a href="([^"]+)"/g)].map((m) => m[1]);
+    expect(liens).toEqual([
+      "/fr/journee-ia",
+      "/fr/audit",
+      "/fr/formations",
+      "/fr/implementation/par-fonction",
+      "/fr/implementation",
+    ]);
+    // le bloc des offres : ni le mot, ni le lien, ni la carte
+    const t = texteVisible(ecran);
+    expect(t).not.toMatch(/coaching/i);
+    expect(t).not.toMatch(/sites? web/i);
+    expect(ecran).not.toMatch(/href="\/fr\/(?:un-a-un|sites-web-augmentes)/);
+    expect(ecran).not.toMatch(/pc-coaching-ia|pc-sites-web-ia/);
+    // deux cartes ne montrent jamais la même image
+    const images = [...ecran.matchAll(/<img class="pc-img" src="([^"]+)"/g)].map((m) => m[1]);
+    expect(images).toHaveLength(5);
+    expect(new Set(images).size).toBe(5);
+    // chaque carte a son propre visuel : aucune n'emprunte celui d'une autre offre
+    const DOSSIER_VISUELS = "/refonte/pages/accueil/visuels/dir-a";
+    expect(images).toEqual(
+      ["journee-ia", "audit", "formations", "automatisations", "mise-en-place-ia"].map(
+        (n) => `${DOSSIER_VISUELS}/carte-${n}.svg`,
+      ),
+    );
+    for (const i of images) {
+      expect(existsSync(resolve(RACINE, "public", (i ?? "").slice(1))), i).toBe(true);
+    }
+    // les deux autres endroits de la page qui nomment les offres : « Avec nous » et « En bref »
+    const pastilles = /<ul class="prest pastilles">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? "";
+    expect([...pastilles.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1])).toEqual([
+      "Audit IA approfondi",
+      "Formations IA",
+      "Automatisations",
+      "Mise en place de l’IA",
+    ]);
+    const bref = texteVisible(/<p[^>]*data-en-bref[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(bref).toContain(
+      "Audit IA approfondi, formations, automatisations et mise en place de l’IA ; la Journée IA est le point de départ :",
+    );
+    expect(bref).not.toMatch(/coaching|sites? web/i);
   });
 
   it("l'audit IA approfondi est une offre à part : sa carte, son lien, le gain puis « sur devis, après un échange »", async () => {
@@ -230,7 +391,7 @@ describe("accueil v2027 : structure et SEO", () => {
     }
   });
 
-  it("JSON-LD : WebPage, Service, ItemList des six prestations, FAQPage ; jamais Organization ni WebSite", async () => {
+  it("JSON-LD : WebPage, Service, ItemList des cinq offres, FAQPage ; jamais Organization ni WebSite", async () => {
     const { jsonLdAccueil2027 } = await import("../jsonld-2027");
     const types = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).map(
       (n) => n["@type"],
@@ -241,7 +402,7 @@ describe("accueil v2027 : structure et SEO", () => {
     const liste = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).find(
       (n) => n["@type"] === "ItemList",
     ) as { itemListElement: unknown[] };
-    expect(liste.itemListElement).toHaveLength(6);
+    expect(liste.itemListElement).toHaveLength(5);
     // chaque nœud a un @type (aucun graphe imbriqué, aucun nœud sans type)
     expect(
       (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).every(
@@ -282,7 +443,21 @@ describe("accueil v2027 : liens finaux", () => {
   it("les liens vers les prestations de l'ItemList sont dans le corps", async () => {
     const html = await rendu();
     const { PRESTATIONS } = await import("../contenu-2027");
+    // Cinq offres, les mêmes que les cartes : le coaching et les sites web ne sont plus présentés comme une offre.
+    expect(PRESTATIONS.map((p) => p.href)).toEqual([
+      "/journee-ia",
+      "/audit",
+      "/formations",
+      "/implementation/par-fonction",
+      "/implementation",
+    ]);
     for (const p of PRESTATIONS) expect(html).toContain(`href="/fr${p.href}"`);
+    for (const h of ["/un-a-un", "/sites-web-augmentes"])
+      expect(html).not.toContain(`href="/fr${h}"`);
+    // ni la FAQ ni la description ne citent une offre que la page ne montre plus
+    const { FAQ, DESCRIPTION_META } = await import("../contenu-2027");
+    for (const texte of [DESCRIPTION_META, ...FAQ.map((x) => x.r)])
+      expect(texte).not.toMatch(/coaching|sites? web/i);
   });
 
   it("une seule adresse d'appel (/fr/appel), sans ?depuis= ; événement Plausible posé (H10)", async () => {
@@ -370,17 +545,68 @@ describe("accueil v2027 : feuille et images", () => {
     }
   });
 
-  it("sans fiche (build stub) : la section France garde sa grille (classe « fr-grid sans-carte »)", async () => {
+  it("sans fiche (build stub) : la section France montre QUAND MÊME la carte de référence (villes, régions, siège)", async () => {
     const html = await rendu();
-    expect(html).toContain("in fr-grid sans-carte");
-    expect(html).not.toContain("fr-gridsans-carte");
+    expect(html).toContain('class="in fr-grid"');
+    expect(html).not.toContain("sans-carte");
+    const carte = html.match(/<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/)?.[0] ?? "";
+    expect(carte).toContain("data-carte-reference");
+    expect(carte).toContain("data-cadre-carte");
+    expect(carte).toContain("Grenoble");
+    // Des repères de villes, et les régions en liens : jamais un bloc vide.
+    expect((carte.match(/data-repere=/g) ?? []).length).toBeGreaterThan(5);
+    expect(carte).toContain('href="/fr/implantations/');
   });
 
-  it("aucun style en ligne autre que les variables de rang (--k, --col, --row)", async () => {
-    const html = await rendu();
-    for (const s of html.matchAll(/style="([^"]*)"/g)) {
-      expect(s[1], s[1]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
+  it("carte de l'accueil, avec ou sans fiche : ni listes ni pied de panneau (la page porte déjà « Les régions »)", async () => {
+    const personne = {
+      slug: "ana",
+      nom: "Ana",
+      departement: "38",
+      ville: "Voiron",
+      categorie: "apporteur",
+      accord: "f",
+      afficherSurCarte: true,
+      estDirigeantPrincipal: false,
+    };
+    try {
+      for (const fiches of [[], [personne]]) {
+        equipe.fiches = fiches;
+        const html = await rendu();
+        const carte = (html.match(FIGURE_CARTE) ?? [])[0]!;
+        expect(carte).toContain(fiches.length ? 'data-point="ana"' : "data-carte-reference");
+        expect(carte).not.toContain('class="cfu-pied"');
+        expect(carte).not.toMatch(/<figure[^>]*data-pied/);
+        expect(html.match(/<ul[^>]*aria-label="Régions"/g)).toHaveLength(1);
+      }
+    } finally {
+      equipe.fiches = [];
     }
+    // La feuille de la page ne vise plus l'intérieur du composant pour cacher ses listes.
+    expect(lire("public/refonte/pages/accueil.css")).not.toContain(
+      '.carte-w ul[aria-label="Régions"]',
+    );
+  });
+
+  it("aucun style en ligne autre que les variables de rang (--k, --col, --row) ; dans la carte, seules les positions sur le dessin", async () => {
+    const html = await rendu();
+    const carte = (html.match(FIGURE_CARTE) ?? [])[0]!;
+    const debutCarte = html.indexOf(carte);
+    const finCarte = debutCarte + carte.length;
+    let positions = 0;
+    for (const m of html.matchAll(/<[a-zA-Z][^<>]*?\sstyle="([^"]*)"/g)) {
+      const style = m[1]!;
+      const dansCarte = m.index >= debutCarte && m.index < finCarte;
+      const position =
+        dansCarte && POSITIONS_CARTE.some((p) => p.balise.test(m[0]) && p.style.test(style));
+      if (position) positions += 1;
+      else expect(style, m[0]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
+    }
+    // L'exception sert vraiment (sinon elle serait à retirer) et ne couvre rien hors de la carte.
+    expect(positions).toBeGreaterThan(0);
+    expect(html.match(/style="/g)).toHaveLength(
+      [...html.matchAll(/<[a-zA-Z][^<>]*?\sstyle="/g)].length,
+    );
   });
 
   it("onglets des 40 tâches : boutons radio NON contrôlés (defaultChecked), sinon le clic ne change rien après hydratation", () => {

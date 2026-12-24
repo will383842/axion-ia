@@ -28,6 +28,7 @@ import {
 } from "@/features/admin-submissions/libelles-renvoi";
 import { BoutonsRenvoiReponse } from "./BoutonsRenvoiReponse";
 import { RetryFailedReplyButton } from "./RetryFailedReplyButton";
+import { MarquerEnvoyeeButton } from "./MarquerEnvoyeeButton";
 
 interface Props {
   submissionId: string;
@@ -303,6 +304,9 @@ export async function ReplyHistory({
               )}
 
               {isRetryable && <RetryFailedReplyButton replyId={r.id} incertain={incertain} />}
+              {r.deliveryStatus === "failed" && incertain && (
+                <MarquerEnvoyeeButton replyId={r.id} gabarit="submission-reply" />
+              )}
               {peutRenvoyer && (
                 <BoutonsRenvoiReponse
                   replyId={r.id}

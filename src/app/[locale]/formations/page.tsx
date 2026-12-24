@@ -294,8 +294,8 @@ export default async function FormationsHub({ params }: Props) {
       courseMode: [...getFormationCourseModes(f)],
       duration: formationDureeIso(f.duree),
       audienceType: isFr
-        ? "Décideurs, managers, équipes opérationnelles PME ETI grands groupes TPE (B2B)"
-        : "Decision-makers, managers, operational teams SME mid-cap large enterprise (B2B)",
+        ? "Décideurs, managers, équipes opérationnelles TPE PME (B2B)"
+        : "Decision-makers, managers, operational teams very small and small-to-medium businesses (B2B)",
       about: "IA opérationnelle (ChatGPT, Claude, Gemini, méthode AXION)",
     }),
   );
@@ -760,7 +760,7 @@ export default async function FormationsHub({ params }: Props) {
                 {
                   src: "/illustrations/formations/bilan-formation-ia-equipe-autonome.avif",
                   alt: isFr
-                    ? "Une présentatrice debout devant un écran géant, face à un public installé sur des canapés dans un loft aménagé"
+                    ? "Une présentatrice debout devant un écran géant, face à un public assis sur des chaises, un canapé et un fauteuil dans un loft"
                     : "AI training review — team now autonomous with its new reflexes",
                 },
               ].map((img, i) => (
@@ -951,7 +951,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "Adapté à toutes les tailles",
-                      d: "Programme calibré pour TPE (2-8 pers.), PME (9-50 pers.), ETI (50-250 pers.) ou grandes entreprises (déploiement multi-sites).",
+                      d: "Programme calibré pour votre structure : TPE, PME, association ou collectivité, mono-site ou multi-sites.",
                     },
                     {
                       t: "Assistants IA",
@@ -977,7 +977,7 @@ export default async function FormationsHub({ params }: Props) {
                     },
                     {
                       t: "Fits all company sizes",
-                      d: "Programme calibrated for small businesses (2-8 ppl), SMEs (9-50 ppl), mid-caps (50-250 ppl) or large enterprises (multi-site).",
+                      d: "Programme calibrated for your organisation: small business, SME, association or local authority, single or multi-site.",
                     },
                     {
                       t: "Business automations",
@@ -1164,7 +1164,7 @@ export default async function FormationsHub({ params }: Props) {
                     alt={
                       isFr
                         ? "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
-                        : "Williams, Axion-IA.com founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French SME, mid-cap and large enterprise teams with a dedicated team of expert trainers."
+                        : "Williams, Axion-IA.com founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French small-business and SME teams with a dedicated team of expert trainers."
                     }
                     width={800}
                     height={1000}

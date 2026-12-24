@@ -4,6 +4,8 @@
  * n'y figurent pas (un test le vérifie) ; le mot « IA » n'y parle jamais de la façon dont la page est écrite.
  */
 
+import { FAQ_REPONSE_MIN_CARACTERES, PRESENTATION_MIN_CARACTERES } from "./bornes";
+
 /** Codes de l'étage 0 (interdits). Liste fermée, reprise telle quelle par `gardes.ts`. */
 export const CODES_GARDE = [
   "accord_publication",
@@ -14,6 +16,7 @@ export const CODES_GARDE = [
   "retrait_effacement",
   "siren",
   "coordonnee",
+  "lien_reseau",
   "mot_interdit",
   "mention_ia",
   "prix",
@@ -28,11 +31,14 @@ export const PHRASES_RAISONS = {
   apercu_en_cours: "La personne n'a pas encore validé son aperçu.",
   consentement_image: "Le consentement à l'image n'est pas enregistré.",
   photo_a_valider:
-    "La photo n'est pas encore validée : validez-la (bouton « Photo validée ») avant la mise en ligne.",
+    "La photo n'est pas encore validée : « Valider et mettre en ligne » la valide en même temps.",
   refus_page: "La personne a dit ne pas souhaiter de page.",
   retrait_effacement: "Un retrait ou un effacement est demandé.",
   siren: "Un numéro SIREN ou SIRET apparaît dans la page.",
-  coordonnee: "Une coordonnée (e-mail, téléphone, lien) apparaît dans la page.",
+  // Les examens d'avant « lien_reseau » portent ce code pour un simple lien : la phrase vaut pour les deux.
+  coordonnee:
+    "Une coordonnée apparaît dans la page : e-mail ou téléphone (sur un ancien examen, ce peut être un lien, LinkedIn, Instagram ou Facebook).",
+  lien_reseau: "Un lien, ou le nom de LinkedIn, Instagram ou Facebook, apparaît dans la page.",
   mot_interdit: "Un mot interdit par la charte apparaît dans la page.",
   mention_ia: "Une mention sur la façon dont le texte a été écrit apparaît dans la page.",
   prix: "Un prix, un montant ou une commission apparaît dans la page.",
@@ -47,7 +53,7 @@ export const PHRASES_RAISONS = {
   seo_texte_propre: "La part de texte écrit par la personne est trop faible dans la page.",
   seo_paragraphe_long: "{Section} : un paragraphe dépasse 40 mots (charte).",
   seo_phrase_longue: "{Section} : une phrase dépasse 25 mots.",
-  seo_section_maigre: "{Section} : le texte est court (moins de 300 caractères).",
+  seo_section_maigre: `{Section} : le texte est court (moins de ${PRESENTATION_MIN_CARACTERES} caractères).`,
   seo_motcle_absent:
     "{Section} : le mot-clé principal du plan local n'est ni dans le titre, ni dans la description, ni dans la présentation.",
   seo_lieu_tete:
@@ -67,7 +73,7 @@ export const PHRASES_RAISONS = {
   geo_entites_jsonld: `Les données structurées ne correspondent pas à la page${GABARIT}.`,
   geo_dates: `La date de mise à jour manque dans la page${GABARIT}.`,
   geo_reponse_faq_longue: "{Section} : la réponse dépasse 80 mots.",
-  geo_reponse_faq_courte: "{Section} : la réponse fait moins de 15 mots.",
+  geo_reponse_faq_courte: `{Section} : la réponse fait moins de ${FAQ_REPONSE_MIN_CARACTERES} caractères.`,
   // GEO, moitié modèle
   geo_debut_sans_reponse:
     "{Section} : la réponse à la question n'arrive pas dès la première phrase.",

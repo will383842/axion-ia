@@ -15,7 +15,11 @@ export const CONFIG_SECTEURS: ConfigListe = {
   depuis: "formations-secteurs",
   nomFil: "Par secteur",
   nomJsonLd: "Formations IA par secteur",
-  h1: { avant: "Formation IA par secteur : ", accent: "vos dossiers", apres: " traités plus vite" },
+  h1: {
+    avant: "Formation IA par secteur\u00a0: ",
+    accent: "vos dossiers",
+    apres: " traités plus vite",
+  },
   h1Texte: "Formation IA par secteur : vos dossiers traités plus vite",
   chip: (n) => `${n} secteurs · par groupe, sur devis`,
   appui: "Votre secteur, ses documents, ses contraintes : la même équipe produit plus.",
@@ -92,7 +96,7 @@ export const CONFIG_SECTEURS: ConfigListe = {
     },
   ],
   fin: {
-    titre: { avant: "Votre secteur, sur ses ", accent: "vrais dossiers", apres: "." },
+    titre: { avant: "Votre secteur, sur ses ", accent: "propres dossiers", apres: "." },
     appui: "Un échange, en visio ou par téléphone, gratuit et sans engagement.",
   },
   titreMeta: "Formation IA par secteur : santé, BTP… · Axion-IA.com",

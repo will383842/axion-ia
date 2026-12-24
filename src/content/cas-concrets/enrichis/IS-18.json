@@ -1,0 +1,133 @@
+{
+  "id": "IS-18",
+  "requete_principale": "signaler un mail suspect",
+  "titre_question": "Comment signaler un mail suspect avec l'IA ?",
+  "meta_description": "Signaler un mail suspect avec l'IA : un bouton, un premier avis préparé, puis la décision d'une personne. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un premier avis quand un collègue utilise un bouton pour signaler un mail suspect, en listant les indices relevés. Axion-IA.com met en place ce circuit avec les TPE et les PME ; la personne désignée confirme avant tout retrait.",
+  "definition": "Signaler un mail suspect, c'est transmettre aussitôt un message douteux à une personne désignée, sans ouvrir ses pièces jointes ni suivre ses liens.",
+  "intertitres": {
+    "gain": "Une hésitation devient une alerte utile",
+    "demonstration": "Trois messages signalés, deux paraissent suspects",
+    "situation": "La « facture impayée » laissée de côté",
+    "moyen": "Du bouton à la réponse",
+    "conditions": "Ce qu'un premier avis peut manquer",
+    "validation": "La dernière parole à une personne",
+    "questions": "Vos questions sur les messages douteux"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA lit le message signalé, relève les indices inhabituels et prépare un avis que la personne désignée confirme ou corrige.",
+  "demonstration": {
+    "entree": [
+      "Trois messages signalés à midi dans un cabinet comptable fictif.",
+      "Facture impayée : pièce jointe, expéditeur inconnu, reçue aussi par dix collègues.",
+      "Mot de passe : demande pressante, adresse imitant celle d'un fournisseur.",
+      "Relevé bancaire : envoi attendu, adresse habituelle d'un client."
+    ],
+    "traitement": [
+      "Au moins deux indices douteux donnent l'avis « suspect », sinon « rien d'anormal » ; une réponse au collègue est préparée.",
+      "Aucun retrait général sans confirmation de la personne désignée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : avis préparés sur trois messages signalés",
+      "colonnes": ["Message", "Indices relevés", "Avis à confirmer", "Réponse préparée"],
+      "lignes": [
+        [
+          "Facture impayée",
+          "Pièce jointe, expéditeur inconnu",
+          "Suspect",
+          "N'ouvrez pas la pièce jointe"
+        ],
+        [
+          "Mot de passe",
+          "Adresse imitée, ton pressant",
+          "Suspect",
+          "Ne répondez pas, ne cliquez pas"
+        ],
+        [
+          "Relevé bancaire",
+          "Envoi attendu, adresse habituelle",
+          "Rien d'anormal",
+          "Attendez la confirmation"
+        ]
+      ]
+    },
+    "lecture": "Deux messages sont proposés comme suspects. Après confirmation, la « facture impayée » peut être retirée chez les dix collègues. En attendant, la consigne est de ne pas l'ouvrir."
+  },
+  "prerequis": [
+    "Une messagerie professionnelle compatible avec un bouton de signalement.",
+    "Une personne désignée pour trancher, avec un suppléant prévu.",
+    "Une consigne simple : ne rien ouvrir pendant l'examen."
+  ],
+  "limites": [
+    "Un message bien imité peut recevoir un avis rassurant alors qu'il reste dangereux pour l'équipe.",
+    "Un collègue qui ouvre la pièce jointe avant de signaler sort du cadre prévu par le bouton de signalement.",
+    "Le circuit de signalement ne remplace ni la protection de votre messagerie ni votre prestataire informatique."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA peut-elle se tromper sur un message douteux ?",
+      "reponse": "L'IA peut se tromper sur un message douteux, dans un sens comme dans l'autre. Elle peut inquiéter pour un envoi normal ou rassurer à tort. C'est pourquoi son avis reste une proposition : la personne désignée vérifie les indices, au besoin en appelant l'expéditeur supposé."
+    },
+    {
+      "question": "Que faire si la personne désignée est absente ?",
+      "reponse": "Un suppléant reçoit les signalements quand la personne désignée est absente. Prévoyez ce remplacement dès la mise en place, avec un moyen de le joindre. Tant que personne n'a répondu, la pièce jointe reste fermée, et le collègue téléphone au suppléant en cas d'urgence."
+    },
+    {
+      "question": "Que faire quand un collègue a déjà cliqué ?",
+      "reponse": "Un collègue qui a déjà cliqué sur un lien douteux doit prévenir sans attendre la personne chargée de l'informatique, par téléphone de préférence. Le bouton de signalement ne suffit plus à ce stade. Mieux vaut un appel de trop, et personne ne doit être blâmé pour avoir parlé."
+    },
+    {
+      "question": "L'équipe risque-t-elle de signaler trop de messages ?",
+      "reponse": "L'équipe peut signaler beaucoup de messages au début, et c'est préférable à un doute gardé pour soi. Une réponse courte, avec l'indice qui a compté, aide chacun à mieux reconnaître les cas suivants. Ajustez la consigne si les simples publicités encombrent la file."
+    },
+    {
+      "question": "Le bouton de signalement fonctionne-t-il avec toutes les messageries ?",
+      "reponse": "Le bouton de signalement ne s'ajoute pas de la même façon à toutes les messageries : la vôtre est donc à vérifier au départ. Regardez aussi les téléphones utilisés par l'équipe. Quand le bouton manque, une adresse interne réservée aux messages douteux peut servir."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En 2025, 16 TPE-PME interrogées sur 100 déclaraient avoir été victimes d’au moins un incident de sécurité informatique dans les douze mois précédents, selon Cybermalveillance.gouv.fr.",
+    "valeur": "16 %",
+    "periode": "12 mois précédant l’enquête (juin-juillet 2025)",
+    "source": "Cybermalveillance.gouv.fr (enquête OpinionWay)",
+    "titre": "Maturité cyber des TPE-PME : encore un cap à franchir",
+    "url": "https://www.cybermalveillance.gouv.fr/medias/2025/10/CP-TPE-PME-07102025-3.pdf",
+    "publie_le": "2025-10-07",
+    "consulte_le": "2026-12-22",
+    "extrait": "Alors que 16 % des entreprises interrogées déclarent avoir été victimes d’un ou plusieurs incidents au cours des 12 derniers mois"
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois messages fictifs signalés ; la facture impayée, proposée comme suspecte, est en couleur.",
+    "legende": "Données fictives : un avis préparé, à confirmer par une personne.",
+    "lignes": [
+      ["Facture impayée", "Suspect"],
+      ["Mot de passe", "Suspect"],
+      ["Relevé", "Rien d'anormal"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un bouton pour signaler un message douteux à l'équipe",
+    "resume_court": "Le message douteux est signalé, un premier avis est préparé, puis une personne désignée décide des suites.",
+    "ce_que_ca_change": "Celui qui hésite sait à qui transmettre son doute, et les collègues peuvent être prévenus une fois l'avis confirmé.",
+    "ligne_des_comptes": "Charges exceptionnelles",
+    "situation_depart": "Une assistante reçoit une « facture impayée » à ouvrir. Elle hésite, la laisse de côté, puis part déjeuner sans en parler. Au même moment, dix collègues ont le même message sous les yeux, et l'un d'eux finit par cliquer.",
+    "moyen": "Le collègue appuie sur un bouton. Les indices du message sont relevés et un avis est préparé. La personne désignée tranche : le message est retiré ou laissé, et l'équipe est prévenue si besoin.",
+    "etapes": [
+      "Vous désignez qui tranche les messages signalés",
+      "Le bouton et la préparation des avis sont réglés avec vous",
+      "L'équipe apprend à signaler au moindre doute",
+      "La personne désignée confirme avant tout retrait"
+    ],
+    "validation_humaine": "La personne désignée confirme ou corrige l'avis avant tout retrait général. L'avis préparé reste une proposition.",
+    "formation_associee": "L'équipe apprend à reconnaître les indices et à signaler sans ouvrir."
+  },
+  "a_verifier_droit": null
+}

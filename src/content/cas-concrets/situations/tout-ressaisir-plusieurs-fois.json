@@ -1,0 +1,240 @@
+{
+  "slug": "tout-ressaisir-plusieurs-fois",
+  "requete_principale": "éviter la double saisie",
+  "titre_question": "Éviter la double saisie : que faire ?",
+  "meta_description": "Comment éviter la double saisie : suivez une commande de bout en bout, choisissez la bonne source puis reliez vos outils en gardant une relecture.",
+  "reponse_directe": "Pour éviter la double saisie, suivez d'abord une commande réelle jusqu'à la facture et notez chaque recopie. Choisissez ensuite l'endroit où l'information sera saisie une seule fois. Axion-IA.com aide les TPE et les PME à relier leurs outils avec l'IA, sous votre contrôle.",
+  "definition": "Une double saisie est le fait de retaper à la main une information déjà écrite ailleurs, avec le risque qu'un chiffre change en route.",
+  "intro": "Un client commande. Quelqu'un note la demande, la recopie dans un tableau, puis la retape au moment de facturer. Au passage, une quantité ou une adresse change.\n\nLe problème ne vient pas d'un manque d'attention. Il vient du chemin que suit l'information, d'un outil à l'autre.\n\nTant que ce chemin n'est pas écrit, personne ne sait où couper. La première étape consiste à le regarder en entier.",
+  "signaux": [
+    "Vous retrouvez la même commande dans un carnet, un tableau et le logiciel de facturation.",
+    "Vous ne savez pas quel fichier contient la bonne adresse d'un client.",
+    "Vous livrez une quantité différente de celle que le client a demandée.",
+    "Vous rassemblez à la main des relevés venus de plusieurs endroits chaque semaine.",
+    "Vous corrigez une erreur à un endroit, et elle reste ailleurs."
+  ],
+  "parties": [
+    {
+      "intertitre": "Désigner une seule source pour chaque information",
+      "texte": "Avant de relier quoi que ce soit, décidez où vit chaque information : le client, le prix, la quantité, le document envoyé. Une seule personne en répond.\n\nArchivez les anciennes copies. Sinon, chacun continue d'ouvrir son fichier habituel, et les écarts reviennent malgré vos efforts.",
+      "cas": [
+        {
+          "id": "PI-02",
+          "slug": "un-seul-fichier-juste-pour-tous",
+          "phrase": "Vous obtenez une version unique et nettoyée de vos anciens tableaux, avec les fiches répétées repérées et les fichiers précédents archivés."
+        },
+        {
+          "id": "OC-45",
+          "slug": "une-seule-version-de-chaque-document",
+          "phrase": "Votre équipe travaille sur une version de référence de chaque document, identifiée clairement, pour envoyer au client le bon devis."
+        }
+      ]
+    },
+    {
+      "intertitre": "Faire lire les commandes au lieu de les retaper",
+      "texte": "Les commandes arrivent par courriel, pièce jointe, photo ou message vocal. La lecture automatique peut préparer un brouillon avec les références et les quantités.\n\nRien ne doit partir sans relecture. Faites signaler les références inconnues, les prix différents et les quantités inhabituelles, puis vérifiez ces lignes sur l'original.",
+      "cas": [
+        {
+          "id": "AA-46",
+          "slug": "commandes-par-e-mail-enregistrees-sans-recopie",
+          "phrase": "La commande jointe est placée dans votre logiciel en attente, avec les références et prix étranges surlignés à côté du document d'origine."
+        },
+        {
+          "id": "ME-33",
+          "slug": "commandes-par-e-mail-saisies-en-brouillon",
+          "phrase": "Vos commandes reçues par courriel deviennent des brouillons rapprochés de vos tarifs, que votre assistante relit avant de les valider."
+        },
+        {
+          "id": "NV-31",
+          "slug": "saisissez-chaque-commande-seule-fois-servez-mieux",
+          "phrase": "Vos commandes en photo ou en message vocal deviennent des projets de commande à contrôler, puis le bon de préparation part à l'entrepôt."
+        },
+        {
+          "id": "MC-39",
+          "slug": "commandes-fleurs-livraisons-jours-de-fete",
+          "phrase": "Si vous êtes fleuriste, carte, adresse et créneau sont saisis une fois, puis servent à l'atelier et à la tournée."
+        }
+      ]
+    },
+    {
+      "intertitre": "Relier la commande à la facture et au stock",
+      "texte": "Une fois la commande juste, elle peut alimenter la suite : suivi, planning, stock, facture. Commencez par les outils que vous avez déjà.\n\nCertains ne se relient pas. Écrivez alors l'étape manuelle restante et qui la fait, pour qu'elle ne soit ni oubliée ni faite deux fois.",
+      "cas": [
+        {
+          "id": "PI-03",
+          "slug": "une-seule-saisie-pour-chaque-commande",
+          "phrase": "Vous saisissez la commande une fois, et elle remplit le suivi, le planning, le stock et la facture après relecture."
+        },
+        {
+          "id": "ME-13",
+          "slug": "commande-facture-stock-sans-ressaisie",
+          "phrase": "Une commande de votre site déclenche la facture, retire les articles du stock et alimente la comptabilité, avec les anomalies listées."
+        },
+        {
+          "id": "ME-16",
+          "slug": "ventes-des-plateformes-reunies-en-un-tableau",
+          "phrase": "Vos ventes du site et des places de marché sont réunies avec leurs frais et le stock commun, écarts signalés."
+        }
+      ]
+    },
+    {
+      "intertitre": "Saisir sur le terrain, au moment des faits",
+      "texte": "La fiche papier oblige à retaper au retour. Notez plutôt l'information sur place, sur téléphone ou au poste de pesée.\n\nPrévoyez une solution de secours quand le réseau manque. Une personne contrôle ensuite les valeurs avant tout paiement ou toute intervention importante.",
+      "cas": [
+        {
+          "id": "SP-63",
+          "slug": "interventions-sur-reseau-d-eau-suivies",
+          "phrase": "Pour un réseau d'eau, l'agent note l'intervention et le relevé sur place, avec photo et lieu, sans fiche à retaper."
+        },
+        {
+          "id": "SP-38",
+          "slug": "apports-des-adherents-peses-et-payes",
+          "phrase": "En coopérative, chaque apport saisi à la pesée alimente le décompte de l'adhérent, que le responsable contrôle ensuite."
+        }
+      ]
+    },
+    {
+      "intertitre": "Rassembler les remontées sans recopier",
+      "texte": "Relevés de ventes, rapports de sections, avancement de dossiers : ces suivis se reconstruisent souvent à la main.\n\nConvenez d'un modèle commun et court. Les données déjà présentes dans vos logiciels peuvent y remonter. Le reste se coche ou se complète par la personne concernée, puis quelqu'un vérifie les écarts.",
+      "cas": [
+        {
+          "id": "SP-66",
+          "slug": "droits-d-auteur-calcules-titre-par-titre",
+          "phrase": "Un éditeur obtient les relevés de droits préparés depuis les ventes, retours et contrats, avec le détail du calcul à contrôler."
+        },
+        {
+          "id": "OR-09",
+          "slug": "remontees-locales-chiffres-verifies-au-siege",
+          "phrase": "Un siège reçoit les rapports de ses sections sur un même modèle, les réunit et voit lesquelles manquent encore."
+        },
+        {
+          "id": "JC-24",
+          "slug": "campagne-des-bilans-pilotee-par-dossier",
+          "phrase": "Un cabinet d'expertise comptable suit chaque bilan et liasse dans un tableau, avec l'étape atteinte, le responsable et le blocage."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Compter les recopies d'une commande de fournitures",
+    "entree": "Un négoce fictif suit une commande de 6 lignes. Chaque ligne comporte 3 informations : référence, quantité et prix, soit 18 informations.",
+    "tableau": {
+      "titre": "Exemple fictif : informations tapées pour une commande de six lignes",
+      "colonnes": ["Étape", "Saisies aujourd'hui", "Avec saisie unique", "Contrôle"],
+      "lignes": [
+        ["Prise de commande", "18", "18", "Relire avec le client"],
+        ["Tableau de suivi", "18", "0", "Voir le report"],
+        ["Bon de préparation", "18", "0", "Pointer à l'entrepôt"],
+        ["Facture", "18", "0", "Relire avant envoi"],
+        ["Total", "72", "18", "Une relecture par étape"]
+      ]
+    },
+    "lecture": "Sur 72 informations tapées, 54 recopient ce qui est déjà écrit. Avec une seule saisie, il en reste 18, mais les contrôles demeurent. Une erreur à la prise de commande se reporterait partout : relisez-la d'abord."
+  },
+  "premier_pas": "Lundi, prenez la prochaine commande réelle et suivez-la. Sur une feuille, notez chaque endroit où elle est écrite, par qui, et ce qui est recopié.\n\nEntourez les informations tapées plus d'une fois. Choisissez la première saisie comme source, puis supprimez une copie inutile dès que votre équipe peut s'en passer.\n\nDemandez enfin à chacun la dernière erreur de recopie rencontrée. Cela montre où commencer.",
+  "limites": [
+    "L'IA lit et reporte, mais une personne valide chaque commande avant qu'elle parte.",
+    "L'IA ne devine pas quel fichier a raison : votre équipe tranche les répétitions et les écarts.",
+    "L'IA ne relie pas tous les logiciels : certains imposent encore un export ou une étape manuelle.",
+    "L'IA ne dit pas vos obligations de facturation : demandez à votre expert-comptable."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Faut-il changer ses logiciels pour ne plus ressaisir ?",
+      "reponse": "Changer tous vos logiciels n'est généralement pas le point de départ pour ne plus ressaisir. Regardez d'abord si vos outils actuels savent échanger des données ou exporter un fichier. Listez ensuite ceux qui restent isolés. Vous déciderez alors, pour chacun, entre une liaison, une étape manuelle claire ou un remplacement."
+    },
+    {
+      "question": "Que se passe-t-il si une erreur est saisie au début ?",
+      "reponse": "Une erreur saisie au départ peut se reporter dans tous les outils reliés. Placez donc un contrôle avant le report : relisez la référence, la quantité, le prix et l'adresse. Si l'erreur passe, corrigez à la source, puis vérifiez les documents déjà produits, facture comprise."
+    },
+    {
+      "question": "Peut-on lire les commandes écrites à la main ?",
+      "reponse": "L'écriture à la main peut être lue en partie, avec plus d'erreurs qu'un texte tapé. Faites signaler chaque valeur douteuse et vérifiez-la sur l'original, voire auprès du client. Si un client écrit toujours à la main, proposez-lui un bon simple avec des cases."
+    },
+    {
+      "question": "Comment faire accepter la saisie unique à votre assistante ?",
+      "reponse": "Pour faire accepter la saisie unique, associez votre assistante dès le départ, car elle connaît les pièges de chaque client. Demandez-lui d'apporter des commandes difficiles pour les essais. Expliquez ce qu'elle gardera : la validation, les écarts et le contact avec les clients. Dites clairement ce qui change dans ses journées."
+    },
+    {
+      "question": "Par où commencer quand les fichiers se contredisent ?",
+      "reponse": "Commencez par réunir tous les fichiers en circulation, sans rien effacer. Choisissez une information à la fois, par exemple les adresses, et confirmez la bonne valeur avec la personne qui la connaît. Archivez ensuite les anciennes versions, puis annoncez à l'équipe où saisir désormais."
+    },
+    {
+      "question": "Que faire si la liaison entre deux outils tombe ?",
+      "reponse": "Prévoyez la panne d'une liaison entre deux outils avant qu'elle arrive : une alerte, une personne qui prend la main et une courte procédure de saisie manuelle. À la reprise, comparez les commandes reçues et celles enregistrées. Vous évitez ainsi un oubli, ou une même commande préparée et facturée deux fois."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif d'une commande : soixante-douze informations tapées aujourd'hui, dix-huit avec saisie unique.",
+    "legende": "Exemple type : saisir une fois, contrôler à chaque étape.",
+    "lignes": [
+      ["Aujourd'hui", "72 infos tapées"],
+      ["Saisie unique", "18 infos tapées"]
+    ],
+    "decisive": 1
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "PI-03",
+      "slug": "une-seule-saisie-pour-chaque-commande"
+    },
+    {
+      "code": "PI-02",
+      "slug": "un-seul-fichier-juste-pour-tous"
+    },
+    {
+      "code": "AA-46",
+      "slug": "commandes-par-e-mail-enregistrees-sans-recopie"
+    },
+    {
+      "code": "ME-33",
+      "slug": "commandes-par-e-mail-saisies-en-brouillon"
+    },
+    {
+      "code": "ME-13",
+      "slug": "commande-facture-stock-sans-ressaisie"
+    },
+    {
+      "code": "NV-31",
+      "slug": "saisissez-chaque-commande-seule-fois-servez-mieux"
+    },
+    {
+      "code": "OC-45",
+      "slug": "une-seule-version-de-chaque-document"
+    },
+    {
+      "code": "SP-63",
+      "slug": "interventions-sur-reseau-d-eau-suivies"
+    },
+    {
+      "code": "SP-62",
+      "slug": "bordereaux-et-registres-de-dechets-tenus"
+    },
+    {
+      "code": "SP-38",
+      "slug": "apports-des-adherents-peses-et-payes"
+    },
+    {
+      "code": "MC-39",
+      "slug": "commandes-fleurs-livraisons-jours-de-fete"
+    },
+    {
+      "code": "SP-66",
+      "slug": "droits-d-auteur-calcules-titre-par-titre"
+    },
+    {
+      "code": "OR-09",
+      "slug": "remontees-locales-chiffres-verifies-au-siege"
+    },
+    {
+      "code": "ME-16",
+      "slug": "ventes-des-plateformes-reunies-en-un-tableau"
+    },
+    {
+      "code": "JC-24",
+      "slug": "campagne-des-bilans-pilotee-par-dossier"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "OR-24",
+  "requete_principale": "réclamer les pièces de subvention",
+  "titre_question": "Réclamer les pièces de subvention en mairie avec l'IA ?",
+  "meta_description": "Réclamer les pièces de subvention avec l'IA : liste fixée par la mairie, pièces reçues et relances préparées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à réclamer les pièces de subvention manquantes, à partir de la liste fixée par la mairie, et à préparer chaque relance. Axion-IA.com met en place ce pointage ; les agents envoient les messages et analysent les dossiers, les élus décident.",
+  "definition": "Réclamer les pièces de subvention, c'est comparer chaque dossier à la liste demandée par la mairie, puis demander précisément à l'association les documents qui manquent.",
+  "intertitres": {
+    "gain": "Savoir quel document réclamer, et à qui",
+    "demonstration": "Quatre associations, cinq documents encore attendus",
+    "situation": "Des dossiers minces ou très épais",
+    "moyen": "De la liste demandée à la relance",
+    "conditions": "Quand le pointage induit en erreur",
+    "validation": "Qui analyse et qui décide ?",
+    "questions": "Vos questions sur les dossiers d'associations"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA repère les documents reçus dans chaque dossier, les pointe sur la liste de la mairie et prépare les messages de relance.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 8 mars 2027. Dépôt ouvert jusqu'au 31 mars.",
+      "Liste demandée : formulaire, budget prévisionnel, bilan, relevé d'identité bancaire.",
+      "Club de judo : quatre documents reçus. Chorale : formulaire et budget reçus.",
+      "Jardins partagés : formulaire, bilan et relevé bancaire reçus.",
+      "Théâtre amateur : formulaire et relevé bancaire reçus."
+    ],
+    "traitement": [
+      "Pièce à réclamer = document de la liste absent du dossier.",
+      "Dossier avec une pièce absente : « Relance à envoyer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : pièces attendues des associations au 8 mars",
+      "colonnes": ["Association", "Reçues", "Pièces à réclamer", "État"],
+      "lignes": [
+        ["Club de judo", "4 sur 4", "Aucune", "Complet"],
+        ["Chorale", "2 sur 4", "Bilan, relevé bancaire", "Relance à envoyer"],
+        ["Jardins partagés", "3 sur 4", "Budget prévisionnel", "Relance à envoyer"],
+        ["Théâtre amateur", "2 sur 4", "Budget, bilan", "Relance à envoyer"]
+      ]
+    },
+    "lecture": "Trois associations ont une relance à envoyer, et le club de judo est complet. Vous relisez chaque message, puis vous l'envoyez avant la fin du dépôt, le 31 mars."
+  },
+  "prerequis": [
+    "Une liste de pièces écrite et fixée par la mairie.",
+    "Une date de fin de dépôt connue de toutes les associations.",
+    "Une adresse de contact à jour pour chaque association inscrite."
+  ],
+  "limites": [
+    "Un document au mauvais nom ou de la mauvaise année peut sembler reçu : ouvrez-le.",
+    "Si la liste change en cours de dépôt, les dossiers déjà pointés doivent être repris.",
+    "Le pointage dit qu'un document est là, pas que son contenu convient."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une association peut-elle encore déposer son dossier sur papier ?",
+      "reponse": "Oui, une association peut déposer son dossier de subvention sur papier si la mairie l'accepte. Un agent numérise les documents et les rattache au dossier, et le pointage se fait ensuite de la même façon. Prévoyez un moment pour cette saisie, surtout quand les dépôts arrivent nombreux dans les derniers jours."
+    },
+    {
+      "question": "Comment rédiger une relance facile à comprendre ?",
+      "reponse": "Une relance claire nomme chaque document manquant, la date de fin de dépôt et la personne à contacter. Le message préparé reprend ces trois points en phrases courtes. Relisez-le avant l'envoi, ajoutez une précision si l'association a déjà appelé, et évitez les sigles que les bénévoles ne connaissent pas."
+    },
+    {
+      "question": "Que faire quand un document reçu est illisible ?",
+      "reponse": "Un document illisible se signale comme à revoir, et non comme reçu. Demandez à l'association un nouvel exemplaire en indiquant ce qui pose problème : page coupée, photo floue ou mauvaise année. Tant qu'il n'est pas remplacé, la ligne reste ouverte et se voit sur la liste des relances."
+    },
+    {
+      "question": "La liste des pièces peut-elle varier selon la demande ?",
+      "reponse": "Oui, la liste des pièces peut varier si la mairie prévoit des listes différentes, par exemple pour un projet ponctuel. Chaque dossier est alors pointé avec la liste qui lui correspond. Gardez peu de variantes, et annoncez la bonne liste à l'association dès le début du dépôt."
+    },
+    {
+      "question": "Comment garder la trace des relances déjà envoyées ?",
+      "reponse": "Les relances déjà envoyées se gardent sur la ligne de chaque association, avec leur date et les documents demandés. L'agent voit ainsi ce qui a été réclamé et ce qui est arrivé depuis. Avant d'écrire une nouvelle fois, il vérifie la messagerie, car un document a pu arriver sans être encore rattaché."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Pointage fictif des pièces de quatre associations ; la ligne de la chorale est mise en couleur.",
+    "legende": "Données fictives : trois associations ont encore des pièces à fournir.",
+    "lignes": [
+      ["Club de judo", "4/4"],
+      ["Chorale", "2/4"],
+      ["Jardins partagés", "3/4"],
+      ["Théâtre amateur", "2/4"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dossiers de subvention pointés, avec les pièces à réclamer",
+    "resume_court": "Chaque dossier d'association est comparé à la liste de la mairie : les documents reçus sont pointés et les relances préparées.",
+    "ce_que_ca_change": "Vous savez quel document demander à quelle association sans rouvrir chaque dossier. Les agents gardent leur temps pour lire les demandes et répondre aux bénévoles.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "La mairie reçoit les demandes des associations. Certaines tiennent en deux pages, d'autres en quarante. La chorale envoie ses documents en trois messages, et l'agent ne sait plus lequel manque encore.",
+    "moyen": "La mairie fixe la liste. À chaque dépôt, les documents sont pointés ligne par ligne. Pour chaque dossier incomplet, un message est préparé, que l'agent relit avant de l'envoyer.",
+    "etapes": [
+      "La mairie fixe la liste des pièces",
+      "Le pointage et les messages sont réglés avec vous",
+      "L'agent relit puis envoie chaque relance",
+      "Les agents analysent, les élus décident"
+    ],
+    "validation_humaine": "Les agents analysent les dossiers et les élus décident de chaque demande.",
+    "formation_associee": "Vos agents apprennent à pointer un dossier et à écrire une relance."
+  },
+  "a_verifier_droit": null
+}

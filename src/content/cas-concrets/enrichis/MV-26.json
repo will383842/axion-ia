@@ -1,0 +1,110 @@
+{
+  "id": "MV-26",
+  "requete_principale": "demandes de réparation d'équipements",
+  "titre_question": "Suivre les demandes de réparation d'équipements avec l'IA ?",
+  "meta_description": "Suivre les demandes de réparation d'équipements avec l'IA : fiche, échanges, pièce et prochaine étape. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre les demandes de réparation d'équipements sur une fiche : produit, échanges, pièce commandée et prochaine étape. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable du service décide seul de la prise en charge.",
+  "definition": "Suivre les demandes de réparation d'équipements consiste à tenir pour chacune une fiche avec le produit, les échanges, la pièce commandée et l'action suivante jusqu'au retour.",
+  "intertitres": {
+    "gain": "Répondre sans fouiller trois boîtes",
+    "demonstration": "Trois dossiers, une panne qui revient",
+    "situation": "Le client rappelle et personne ne sait",
+    "moyen": "Du premier appel à la fiche",
+    "conditions": "Les fiches remplies à moitié",
+    "validation": "Qui tranche pour chaque dossier ?",
+    "questions": "Vos questions sur le suivi des pannes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA ouvre une fiche depuis le message reçu, résume les échanges, repère les pannes semblables et signale les dossiers sans action.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 14 juin 2027.",
+      "Boulangerie Noé, four F3 : porte bloquée, joint commandé le 11.",
+      "Traiteur Aubin, pompe P2 : fuite, visite fixée au 16.",
+      "Cantine Lys, pompe P2 : fuite, message reçu ce matin.",
+      "Déjà notées en mai : deux fuites sur des pompes P2."
+    ],
+    "traitement": [
+      "Chaque dossier porte une seule prochaine étape.",
+      "Plusieurs pannes proches sur un même modèle sont signalées à la conception."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossiers de réparation en cours au 14 juin",
+      "colonnes": ["Client", "Produit", "Pièce", "Prochaine étape"],
+      "lignes": [
+        ["Noé", "Four F3", "Joint commandé", "Attendre le joint"],
+        ["Aubin", "Pompe P2", "À identifier", "Visite le 16"],
+        ["Lys", "Pompe P2", "À identifier", "Rappeler le client"]
+      ]
+    },
+    "lecture": "Les pompes P2 cumulent quatre fuites depuis mai, avec les deux dossiers ouverts. Le signalement part à la conception, avec les descriptions et les dates relevées."
+  },
+  "prerequis": [
+    "Un point d'entrée où arrivent appels notés, courriels et courriers.",
+    "Une liste de vos produits avec leurs références.",
+    "Un responsable du service désigné pour suivre les dossiers."
+  ],
+  "limites": [
+    "Un appel reçu sur un portable et non noté n'ouvre aucune fiche.",
+    "Des descriptions trop courtes empêchent souvent de rapprocher deux pannes pourtant tout à fait identiques.",
+    "Un regroupement signale une ressemblance, sans établir la cause technique de la panne."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment les pannes répétées remontent-elles à la conception ?",
+      "reponse": "Les pannes répétées remontent quand plusieurs fiches portent le même modèle et un symptôme proche. La liste est alors envoyée à la conception avec les descriptions, les dates et les pièces changées. Un technicien confirme le rapprochement avant que l'équipe cherche la cause."
+    },
+    {
+      "question": "Le client doit-il créer un compte pour suivre ?",
+      "reponse": "Non, le client n'a pas besoin de créer un compte pour suivre sa réparation : un court message à chaque étape peut suffire. Il indique ce qui a été fait et ce qui vient ensuite. Choisissez le canal que vos clients lisent vraiment, puis gardez le même ton pour tous."
+    },
+    {
+      "question": "Qui décide de la prise en charge d'une réparation ?",
+      "reponse": "Le responsable du service décide seul de la prise en charge d'une réparation. La fiche lui présente le produit, la demande et les échanges réunis, sans proposer de réponse sur ce point. Sa décision est ensuite notée sur la fiche, pour que l'équipe donne au client une information identique."
+    },
+    {
+      "question": "Que voit un collègue quand le client rappelle ?",
+      "reponse": "Le collègue qui répond voit le produit, la dernière action, la pièce commandée et la prochaine étape, sans chercher la personne qui a suivi le début. Il peut donner une réponse claire ou noter la nouvelle information. La fiche garde l'ordre des échanges."
+    },
+    {
+      "question": "Et si une pièce tarde chez le fournisseur ?",
+      "reponse": "Quand une pièce tarde, la fiche reste ouverte avec la date de la commande et celle de la prochaine relance. Vous prévenez le client que la réparation attend cette pièce, sans annoncer de date incertaine. Le responsable voit d'un coup d'œil les dossiers bloqués pour cette raison."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois dossiers de réparation fictifs ; la deuxième pompe P2 est mise en couleur.",
+    "legende": "Données fictives : la même panne apparaît chez deux clients.",
+    "lignes": [
+      ["Noé", "Four F3"],
+      ["Aubin", "Pompe P2"],
+      ["Lys", "Pompe P2"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque réparation suivie sur une fiche jusqu'au retour",
+    "resume_court": "Une fiche par demande réunit le produit, les échanges, la pièce et l'étape suivante, et les pannes semblables sont signalées.",
+    "ce_que_ca_change": "Celui qui décroche peut dire où en est le dossier, et la conception voit les pannes qui reviennent sur un même modèle.",
+    "ligne_des_comptes": "Coût des pièces",
+    "situation_depart": "Un fabricant de matériel de cuisine reçoit des pannes par téléphone, courriel et courrier. Quand le boulanger rappelle, personne ne sait si le joint est commandé. La même fuite de pompe passe inaperçue d'un technicien à l'autre.",
+    "moyen": "Au premier message, une fiche est ouverte avec le produit et la description. Les échanges et la pièce s'y ajoutent. Les demandes proches sur un même modèle sont regroupées et transmises à la conception.",
+    "etapes": [
+      "Vous listez vos produits et vos canaux",
+      "La fiche de suivi est réglée avec vous",
+      "L'équipe complète la fiche à chaque échange",
+      "La conception reçoit les pannes qui reviennent"
+    ],
+    "validation_humaine": "Le responsable du service décide seul de la prise en charge de chaque demande.",
+    "formation_associee": "Votre équipe apprend à ouvrir une fiche et à décrire une panne avec précision."
+  },
+  "a_verifier_droit": null
+}

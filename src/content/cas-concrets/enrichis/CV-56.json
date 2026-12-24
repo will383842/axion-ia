@@ -1,0 +1,112 @@
+{
+  "id": "CV-56",
+  "requete_principale": "répercuter une hausse fournisseur",
+  "titre_question": "Répercuter une hausse fournisseur avec l'IA ?",
+  "meta_description": "Répercuter une hausse fournisseur avec l'IA : tarifs lus, articles repérés et nouveaux prix proposés. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut aider à répercuter une hausse fournisseur en lisant le nouveau tarif, en repérant les articles touchés et en proposant des prix de vente. Axion-IA.com met en place cette mise à jour avec les TPE et les PME ; vous choisissez chaque prix.",
+  "definition": "Répercuter une hausse fournisseur consiste à reporter tout ou partie de l'augmentation du coût d'achat sur vos prix de vente, article par article, selon la marge visée.",
+  "intertitres": {
+    "gain": "Revoir la grille avant le prochain devis",
+    "demonstration": "Trois prix à décider, une référence inconnue",
+    "situation": "L'ancien tarif reste dans les devis",
+    "moyen": "Du tarif reçu au prix proposé",
+    "conditions": "Quand le prix calculé ne convient pas",
+    "validation": "Qui choisit d'absorber la hausse ?",
+    "questions": "Vos questions sur la grille de vente"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit le tarif du fournisseur, rapproche ses références de vos articles, calcule les prix proposés et signale les lignes non reconnues.",
+  "demonstration": {
+    "entree": [
+      "Prix d'achat HT à l'unité : enduit 8 € puis 8,60 € ; plaque 6,50 € puis 7,10 €.",
+      "Vis 5,20 € puis 5,60 € ; rail 3 €, inchangé ; référence B40, nouvelle, 2 €.",
+      "Ventes HT actuelles : enduit 12 €, plaque 10 €, vis 9 €, rail 5 €.",
+      "Marge visée par unité : enduit 4 €, plaque 3,50 €, vis 3,80 €, rail 2 €."
+    ],
+    "traitement": [
+      "Prix proposé = nouvel achat + marge visée.",
+      "Achat en hausse : prix à décider ; référence sans article correspondant : à rapprocher."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : grille d'un négoce après un nouveau tarif",
+      "colonnes": ["Article", "Nouvel achat HT", "Prix HT actuel", "Prix HT proposé", "État"],
+      "lignes": [
+        ["Enduit", "8,60 €", "12,00 €", "12,60 €", "À décider"],
+        ["Plaque", "7,10 €", "10,00 €", "10,60 €", "À décider"],
+        ["Vis", "5,60 €", "9,00 €", "9,40 €", "À décider"],
+        ["Rail", "3,00 €", "5,00 €", "5,00 €", "Inchangé"],
+        ["B40", "2,00 €", "Absent", "Non calculé", "À rapprocher"]
+      ]
+    },
+    "lecture": "Au prix actuel, la marge sur l'enduit passerait de 4 € à 3,40 € HT. Vous choisissez de suivre la proposition, d'absorber une partie de la hausse ou d'attendre."
+  },
+  "prerequis": [
+    "Une grille de vente à jour, avec les références des articles.",
+    "Les tarifs fournisseurs reçus en fichier ou en document lisible.",
+    "La marge visée par article ou par famille, décidée par vous."
+  ],
+  "limites": [
+    "Un tarif qui change d'unité, du sac au kilo par exemple, peut fausser tout le calcul proposé.",
+    "Le prix calculé ignore vos concurrents et vos accords particuliers : relisez les articles sensibles.",
+    "Une remise accordée par le fournisseur hors tarif reste invisible si elle n'est pas saisie."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il répercuter la hausse sur tous les articles ?",
+      "reponse": "Répercuter la hausse sur tous les articles n'est pas nécessaire : vous pouvez choisir ligne par ligne. Un produit d'appel peut garder son prix, un autre absorber davantage. Notez la raison du choix, pour ne pas reposer la même question au tarif suivant."
+    },
+    {
+      "question": "Comment gérer une hausse annoncée pour plus tard ?",
+      "reponse": "Une hausse annoncée pour plus tard se prépare avec sa date d'application. La nouvelle grille reste à part, et l'ancienne sert jusqu'à la date choisie. Vérifiez aussi le stock acheté à l'ancien prix : vous pouvez décider de changer vos tarifs à un autre moment."
+    },
+    {
+      "question": "Comment traiter un devis en cours de rédaction ?",
+      "reponse": "Un devis en cours de rédaction peut être signalé quand il contient un article dont le prix vient de changer. Vous comparez alors la ligne à la nouvelle grille, puis vous choisissez le prix à garder. Les devis déjà partis sont à examiner un par un."
+    },
+    {
+      "question": "Que faire si le fournisseur renomme ses références ?",
+      "reponse": "Des références renommées par le fournisseur apparaissent comme inconnues tant que la correspondance n'est pas faite. Une désignation proche peut être proposée, jamais tenue pour certaine. Vous reliez l'ancienne et la nouvelle référence après avoir comparé le conditionnement, l'unité et la qualité du produit."
+    },
+    {
+      "question": "Une hausse fournisseur se répercute-t-elle aussi sur le coût d'un plat ?",
+      "reponse": "Une hausse fournisseur peut aussi se répercuter sur le coût d'un plat, à condition de connaître sa recette et les quantités. Un nouveau prix d'ingrédient recalcule alors le coût des plats concernés. Les pertes et les portions réelles restent à vérifier en cuisine avant de toucher à la carte."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du tableau fictif de prix ; l'enduit, proposé à 12,60 € HT, est mis en couleur.",
+    "legende": "Données fictives : le prix de l'enduit attend votre décision.",
+    "lignes": [
+      ["Enduit", "12,60 € HT"],
+      ["Plaque", "10,60 € HT"],
+      ["Vis", "9,40 € HT"],
+      ["Rail", "5,00 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos prix de vente revus quand un tarif fournisseur change",
+    "resume_court": "Le nouveau tarif est lu, les articles touchés sont repérés et des prix de vente sont proposés à votre choix.",
+    "ligne_des_comptes": "Chiffre d'affaires, achats",
+    "ce_que_ca_change": "Vous voyez quels articles rapportent moins avec le nouveau tarif et vous choisissez quoi répercuter, au lieu de le découvrir en relisant les comptes de l'année.",
+    "situation_depart": "Le fournisseur d'enduit a envoyé son tarif en janvier. Le fichier est resté dans la messagerie, la grille de vente n'a pas bougé et les devis de mars partent encore avec des prix calculés sur les anciens prix d'achat.",
+    "moyen": "Chaque tarif reçu est lu et comparé au précédent. Les références du fournisseur sont rapprochées de vos articles. Chaque prix est calculé avec votre marge visée, puis la nouvelle grille attend vos choix avant toute modification.",
+    "etapes": [
+      "Vous fixez la marge visée par article",
+      "Les références fournisseurs sont reliées à vos articles",
+      "Une personne vérifie les correspondances incertaines",
+      "Vous choisissez chaque prix et sa date"
+    ],
+    "validation_humaine": "Vous décidez de chaque nouveau prix, de sa date et de la part de hausse à absorber.",
+    "formation_associee": "Votre équipe apprend à relire une grille proposée et sa date."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,110 @@
+{
+  "id": "OC-43",
+  "requete_principale": "chiffrer une idée d'atelier",
+  "titre_question": "Chiffrer une idée d'atelier avec l'IA ?",
+  "meta_description": "Chiffrer une idée d'atelier avec l'IA : dépense visée, coût d'un essai et réponse à son auteur. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut aider à chiffrer une idée d'atelier en estimant la dépense visée et le coût d'un essai, puis en signalant les données manquantes. Axion-IA.com met en place ce suivi avec les TPE et les PME ; la direction choisit la suite.",
+  "definition": "Chiffrer une idée d'atelier, c'est estimer la dépense qu'elle vise et ce que coûterait son essai, à partir de quantités et de prix que l'on peut vérifier.",
+  "intertitres": {
+    "gain": "Donner une suite à ce qui se dit",
+    "demonstration": "Trois idées, deux déjà chiffrées",
+    "situation": "La remarque lancée dans le couloir",
+    "moyen": "De l'idée notée à la dépense estimée",
+    "conditions": "Une estimation n'est pas une preuve",
+    "validation": "Qui choisit les essais ?",
+    "questions": "Vos questions sur les idées de l'équipe"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA met chaque idée au propre, calcule la dépense visée avec vos chiffres et prépare une réponse à son auteur.",
+  "demonstration": {
+    "entree": [
+      "Découpe : 12 kg de chutes par semaine, matière à 5 € HT le kg.",
+      "Essai de réglage : 3 heures à 40 € HT.",
+      "Calage : des bacs remplaceraient 5 rouleaux de film par semaine, à 6 € HT ; essai, 60 € HT.",
+      "Compresseur allumé la nuit : consommation non relevée."
+    ],
+    "traitement": [
+      "Dépense visée = quantité par semaine × prix × 4 semaines.",
+      "Sans quantité relevée, l'idée n'est pas chiffrée : « À mesurer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois idées d'atelier chiffrées sur quatre semaines",
+      "colonnes": ["Idée", "Dépense visée HT", "Essai HT", "Suite proposée"],
+      "lignes": [
+        ["Réglage de découpe", "240 €", "120 €", "Essai à décider"],
+        ["Bacs de calage", "120 €", "60 €", "Essai à décider"],
+        ["Compresseur la nuit", "Non chiffrée", "Non chiffré", "À mesurer"]
+      ]
+    },
+    "lecture": "La découpe vise la dépense la plus forte : 240 € HT sur quatre semaines. Cette somme n'est pas acquise : l'essai dira quelle part des chutes le réglage évite vraiment."
+  },
+  "prerequis": [
+    "Une façon simple de proposer une idée, à l'oral ou par écrit.",
+    "Des quantités relevées à l'atelier, même sur une courte période.",
+    "Les prix d'achat des matières et des fournitures concernées.",
+    "Un moment fixé pour que la direction examine les idées."
+  ],
+  "limites": [
+    "La dépense visée n'est pas la somme évitée : seul un essai suivi montre ce qui change réellement.",
+    "Des quantités données de mémoire rendent le classement fragile, surtout entre deux idées de montant proche.",
+    "Une idée touchant la sécurité ou la qualité se juge d'abord avec des personnes compétentes, avant tout calcul."
+  ],
+  "questions_longues": [
+    {
+      "question": "Qui fait le calcul d'une idée proposée ?",
+      "reponse": "Le calcul d'une idée est préparé par l'IA à partir des quantités et des prix que vous fournissez. La personne qui connaît le poste confirme les quantités, et la direction relit l'ensemble avant de choisir. Quand une donnée manque, la fiche l'indique au lieu de la deviner."
+    },
+    {
+      "question": "Que répondre quand une idée n'est pas retenue ?",
+      "reponse": "Une idée écartée mérite une réponse courte avec sa raison : essai trop lourd, moment mal choisi, piste déjà tentée ou données insuffisantes. Un brouillon est préparé à partir de la décision prise. Relisez-le et, si possible, dites à son auteur ce qui ferait réexaminer le sujet."
+    },
+    {
+      "question": "Comment recueillir les idées sans ajouter de paperasse ?",
+      "reponse": "Les idées peuvent se recueillir par un message vocal, une note sur téléphone ou une feuille près du poste. Trois éléments suffisent au départ : le problème vu, le lieu et la proposition. Les précisions utiles au calcul sont demandées ensuite, seulement pour les pistes à examiner."
+    },
+    {
+      "question": "Deux personnes proposent la même chose : que faire ?",
+      "reponse": "Deux propositions proches peuvent être réunies sur une même fiche, en gardant le nom de chacun et sa façon de décrire le problème. Vérifiez qu'elles parlent bien du même poste avant de les rapprocher. La réponse est ensuite adressée aux deux personnes, avec la même suite."
+    },
+    {
+      "question": "Comment savoir si un essai a servi ?",
+      "reponse": "Un essai se juge en relevant la même quantité avant et pendant, dans des conditions proches. Fixez la durée et la personne qui note avant de commencer. Si la production ou la matière change entre-temps, signalez-le : la comparaison devient moins fiable et mérite d'être refaite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Les trois idées fictives du tableau ; la découpe, à 240 € HT, est mise en couleur.",
+    "legende": "Données fictives : deux idées chiffrées, une à mesurer.",
+    "lignes": [
+      ["Découpe", "240 € HT"],
+      ["Calage", "120 € HT"],
+      ["Compresseur", "À mesurer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les idées de l'atelier recueillies, chiffrées et suivies d'une réponse",
+    "resume_court": "Chaque idée est notée, rapprochée d'une dépense quand les données existent, puis reçoit une réponse.",
+    "ce_que_ca_change": "Vous comparez les idées sur des bases écrites et voyez ce qu'il reste à mesurer. Leur auteur sait où en est sa proposition.",
+    "ligne_des_comptes": "Achats et marge",
+    "situation_depart": "Un opérateur voit depuis deux ans que les chutes s'accumulent à cause d'un mauvais réglage. Il l'a dit une fois, entre deux portes. Personne ne l'a écrit ni calculé, et les bacs de chutes continuent de se remplir chaque semaine.",
+    "moyen": "Les idées arrivent par un canal simple et sont regroupées par thème. Pour chacune, les quantités et les prix connus sont posés, les manques signalés, puis une réponse est préparée selon la suite choisie par la direction.",
+    "etapes": [
+      "Vous annoncez comment les idées seront traitées",
+      "Le recueil et le suivi sont installés",
+      "L'équipe propose et précise ses idées",
+      "La direction choisit et répond à chacun"
+    ],
+    "validation_humaine": "La direction choisit les idées à essayer et relit les réponses.",
+    "formation_associee": "Votre équipe apprend à décrire une idée et à la chiffrer."
+  },
+  "a_verifier_droit": null
+}

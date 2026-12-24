@@ -1,0 +1,113 @@
+{
+  "id": "ME-17",
+  "requete_principale": "pièces manquantes des clients",
+  "titre_question": "Relancer les pièces manquantes des clients avec l'IA ?",
+  "meta_description": "Relancer les pièces manquantes des clients avec l'IA : listes par dossier, rappels à valider et appels à prévoir. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre les pièces manquantes des clients d'un cabinet et préparer un rappel adapté à chaque dossier. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le collaborateur contrôle les pièces, valide les rappels et traite les relances délicates.",
+  "definition": "Les pièces manquantes des clients sont les relevés, factures ou justificatifs qu'un cabinet attend encore pour avancer un dossier, et qu'il doit redemander à la bonne personne.",
+  "intertitres": {
+    "gain": "Voir qui doit encore quoi",
+    "demonstration": "Quatre dossiers, quatre suites différentes",
+    "situation": "Le trimestre où tout arrive en vrac",
+    "moyen": "De la liste au rappel",
+    "conditions": "Ce que le suivi ne voit pas",
+    "validation": "Qui décide d'appeler le client ?",
+    "questions": "Vos questions sur les rappels aux clients"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare les pièces déposées à la liste de chaque dossier, prépare les rappels et les envoie après votre accord.",
+  "demonstration": {
+    "entree": [
+      "12 avril, pièces du trimestre attendues pour le 20 avril.",
+      "Boulangerie Masson : relevés et factures reçus, tickets manquants.",
+      "Garage Leroux : rien reçu malgré un rappel le 5 avril.",
+      "Atelier Vidal : relevés, factures et tickets reçus.",
+      "Studio Noa, client sensible suivi par Camille : relevé manquant, factures et tickets reçus."
+    ],
+    "traitement": [
+      "Dossier complet : aucun rappel.",
+      "Pièces manquantes : rappel limité à ce qui reste.",
+      "Client sensible ou sans réponse : appel du collaborateur."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des pièces de quatre clients au 12 avril",
+      "colonnes": ["Client", "Ce qui manque", "Suite proposée"],
+      "lignes": [
+        ["Boulangerie Masson", "Tickets", "Rappel à valider"],
+        ["Garage Leroux", "Relevés, factures, tickets", "Appel à prévoir"],
+        ["Atelier Vidal", "Rien", "Aucun rappel"],
+        ["Studio Noa", "Relevé", "Appel par Camille"]
+      ]
+    },
+    "lecture": "Un seul rappel écrit attend votre accord. Deux clients sont à appeler, dont Studio Noa par Camille, et Atelier Vidal n'est pas dérangé puisque son dossier est complet."
+  },
+  "prerequis": [
+    "La liste des pièces attendues pour chaque type de dossier.",
+    "Un espace de dépôt choisi et vérifié avec le cabinet.",
+    "Des coordonnées de contact à jour pour chaque client.",
+    "Un collaborateur désigné pour contrôler les dépôts et relancer."
+  ],
+  "limites": [
+    "Une pièce déposée n'est pas forcément la bonne : un relevé peut être incomplet ou d'un autre mois.",
+    "Un document envoyé par un autre canal et jamais reclassé laisse croire qu'il manque encore.",
+    "Le suivi ne remplace pas la conversation avec un client en difficulté ou mécontent du cabinet."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment éviter un rappel pour une pièce déjà envoyée ?",
+      "reponse": "Un rappel inutile s'évite en déposant tous les documents au même endroit, puis en vérifiant la liste avant envoi. Quand un client écrit par e-mail, l'équipe reclasse la pièce dans son dossier. Le collaborateur garde la possibilité de retirer un rappel avant qu'il parte."
+    },
+    {
+      "question": "Les rappels automatiques risquent-ils de vexer un client ?",
+      "reponse": "Un rappel peut vexer si son ton ou son rythme ne convient pas au client. Vous rédigez les modèles avec vos propres formules et fixez leur fréquence. Chaque message reste à valider avant envoi, et les clients sensibles sont plutôt appelés par la personne qui les connaît."
+    },
+    {
+      "question": "Que faire d'un client qui envoie tout en vrac ?",
+      "reponse": "Un envoi en vrac peut être déposé tel quel, puis rapproché de la liste du dossier. Les documents reconnus sont cochés, les autres restent à trier par un collaborateur. Vous voyez alors ce qui manque réellement, au lieu de redemander au client l'ensemble des pièces."
+    },
+    {
+      "question": "Chaque client peut-il voir les documents des autres ?",
+      "reponse": "Non, chaque client n'accède qu'à son propre dossier, et ce réglage se teste avant la mise en service. Les accès des collaborateurs sont définis selon leur rôle. L'hébergement des documents se choisit avec le cabinet, à partir de ses règles internes et de son conseil habituel."
+    },
+    {
+      "question": "La liste des pièces est-elle la même pour tous ?",
+      "reponse": "La liste des pièces change selon le type de dossier et la situation du client. Le cabinet fixe un modèle par type, puis ajoute ou retire des lignes pour un client précis. Revoyez ces listes quand une activité évolue, sinon les rappels réclameront des documents devenus inutiles."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre dossiers clients ; l'appel à prévoir pour Garage Leroux est en couleur.",
+    "legende": "Données fictives : un client resté silencieux passe à l'appel.",
+    "lignes": [
+      ["Masson", "Rappel"],
+      ["Leroux", "Appel à prévoir"],
+      ["Vidal", "Complet"],
+      ["Noa", "Appel"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces de chaque client demandées et suivies dossier par dossier",
+    "resume_court": "Chaque client a sa liste de pièces, un endroit où les déposer et un rappel limité à ce qui manque.",
+    "ce_que_ca_change": "Vos collaborateurs voient quels dossiers sont complets et lesquels attendent un document. Ils consacrent leur attention aux clients à appeler.",
+    "situation_depart": "Chaque trimestre, le cabinet réclame relevés, factures et justificatifs. L'un envoie une enveloppe de tickets mêlés, l'autre ne répond pas. Un collaborateur rouvre ses e-mails, dossier après dossier, pour savoir qui relancer et pour quelle pièce, l'échéance approchant.",
+    "moyen": "Une liste de pièces est établie pour chaque dossier. Le client dépose ses documents au même endroit, et le rapprochement montre ce qui reste. Un rappel écrit est alors préparé, ou un appel proposé au collaborateur.",
+    "etapes": [
+      "Vous définissez les pièces par dossier",
+      "Le dépôt et les rappels sont réglés",
+      "Les clients déposent leurs documents",
+      "Le collaborateur contrôle et valide"
+    ],
+    "validation_humaine": "Le collaborateur contrôle les pièces reçues, valide les rappels et traite les relances délicates.",
+    "formation_associee": "Votre équipe apprend à suivre les dépôts et à relancer avec le bon ton."
+  },
+  "a_verifier_droit": null
+}

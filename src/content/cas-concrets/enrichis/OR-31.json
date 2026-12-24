@@ -1,0 +1,113 @@
+{
+  "id": "OR-31",
+  "requete_principale": "confirmation de consigne en magasin",
+  "titre_question": "Obtenir la confirmation de consigne en magasin avec l'IA ?",
+  "meta_description": "Obtenir la confirmation de consigne en magasin avec l'IA : message court, réponses et questions au même endroit, appels à passer. Exemple fictif.",
+  "reponse_directe": "L'IA peut rédiger un message court, l'envoyer aux points de vente et réunir chaque confirmation de consigne en magasin, avec les questions posées. Axion-IA.com met en place ce suivi avec vous ; vous relisez le message avant envoi, et l'animateur appelle les magasins sans réponse.",
+  "definition": "Une confirmation de consigne en magasin est la réponse par laquelle un point de vente indique qu'il a lu une demande, qu'il est prêt ou qu'il a une question.",
+  "intertitres": {
+    "gain": "Savoir à temps qui n'a pas répondu",
+    "demonstration": "Quatre magasins, une nouvelle vitrine",
+    "situation": "Un message resté sous quarante autres",
+    "moyen": "D'une consigne courte aux réponses",
+    "conditions": "Quand la réponse ne suffit pas",
+    "validation": "Qui appelle les magasins silencieux ?",
+    "questions": "Vos questions sur les consignes du réseau"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rédige un message court par magasin, l'envoie après votre relecture, classe les réponses et liste les magasins sans retour.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 11 mars 2027. Nouvelle vitrine à installer le 15 mars.",
+      "Message envoyé le 8 mars aux magasins de Lyon, Dijon, Tours et Metz.",
+      "Lyon répond « prêt » le 9 mars.",
+      "Dijon demande le 10 mars où placer la seconde affiche.",
+      "Tours répond « prêt » le 10 mars. Metz n'a rien répondu."
+    ],
+    "traitement": [
+      "Un magasin qui répond « prêt » est noté « Prêt ».",
+      "Question posée : « Réponse à donner ».",
+      "Aucune réponse à la date choisie, le 11 mars : « À appeler »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : vitrine du 15 mars, réponses des magasins",
+      "colonnes": ["Magasin", "Envoyé le", "Retour", "État"],
+      "lignes": [
+        ["Lyon", "8 mars", "Prêt, le 9", "Prêt"],
+        ["Dijon", "8 mars", "Question, le 10", "Réponse à donner"],
+        ["Tours", "8 mars", "Prêt, le 10", "Prêt"],
+        ["Metz", "8 mars", "Aucun", "À appeler"]
+      ]
+    },
+    "lecture": "Deux magasins sont prêts, Dijon attend une réponse sur l'affiche et Metz est à appeler. L'animateur peut traiter ces deux points avant l'installation du 15 mars."
+  },
+  "prerequis": [
+    "Une consigne courte : quoi faire, pour quand, avec quel support.",
+    "La liste des magasins et de leur contact, tenue à jour.",
+    "Un animateur disponible pour répondre et appeler avant la date."
+  ],
+  "limites": [
+    "Un magasin peut répondre prêt sans avoir reçu son affiche : demandez-lui si le support est arrivé.",
+    "Trop de messages rapprochés finissent par être ignorés, même courts et bien rédigés.",
+    "Une adresse abandonnée donne une absence de réponse qui n'est pas un refus du magasin."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment écrire une consigne que les magasins liront ?",
+      "reponse": "Une consigne lue tient en quelques lignes : l'action attendue, la date, le support et le moyen de répondre. Mettez la date en tête et une seule demande par message. Les détails utiles peuvent suivre en pièce jointe, pour les magasins qui en ont besoin pendant l'installation."
+    },
+    {
+      "question": "Peut-on adapter le message selon le magasin ?",
+      "reponse": "Oui, le message peut être adapté selon la taille de la vitrine, le format du magasin ou le support reçu. Partez d'un texte commun et changez seulement les lignes concernées. Relisez chaque version avant envoi, pour éviter qu'un point de vente reçoive la consigne d'un autre."
+    },
+    {
+      "question": "Que faire quand un magasin ne répond pas ?",
+      "reponse": "Un magasin sans réponse se traite par un appel de l'animateur, plutôt que par un nouveau message identique. L'appel vérifie que la consigne est arrivée et que le support est là. Notez ensuite la réponse sur la ligne du magasin, avec la personne à recontacter si besoin."
+    },
+    {
+      "question": "Où les magasins posent-ils leurs questions ?",
+      "reponse": "Les magasins posent leurs questions en répondant au message de la consigne, pour que tout reste au même endroit. L'IA les regroupe et signale celles qui reviennent plusieurs fois. L'animateur répond, puis ajoute la précision au texte si elle concerne aussi les autres points de vente."
+    },
+    {
+      "question": "La confirmation de consigne convient-elle à l'arrivée d'un produit ?",
+      "reponse": "La confirmation de consigne en magasin convient à l'arrivée d'un produit comme à une nouvelle affiche. La consigne précise la date de réception, l'emplacement prévu et le support à installer. Chaque magasin confirme ou signale ce qui manque, et l'animateur voit les points à régler avant le jour choisi."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Réponses fictives de quatre magasins à une consigne de vitrine ; la ligne de Metz est mise en couleur.",
+    "legende": "Données fictives : un magasin reste à appeler avant l'installation.",
+    "lignes": [
+      ["Lyon", "Prêt"],
+      ["Dijon", "Question"],
+      ["Tours", "Prêt"],
+      ["Metz", "À appeler"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une consigne courte au réseau, et les réponses réunies",
+    "resume_court": "Chaque magasin reçoit une consigne courte et répond au même endroit ; l'animateur voit les questions et les points de vente à appeler.",
+    "ce_que_ca_change": "Vous voyez avant le jour prévu quels magasins sont prêts, lesquels ont une question et lesquels n'ont rien répondu. L'animateur consacre ses appels à ces derniers.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Le réseau change la vitrine lundi. Le message est parti jeudi, mais dans un magasin il reste sous quarante autres. Le responsable découvre la nouveauté quand un client en parle.",
+    "moyen": "La consigne est rédigée brièvement, adaptée à chaque magasin, puis envoyée après votre relecture. Les réponses se classent en prêt, question ou silence, visibles sur une seule liste.",
+    "etapes": [
+      "Vous relisez la consigne avant son envoi",
+      "L'envoi et les réponses sont réglés avec vous",
+      "Chaque magasin confirme ou pose sa question",
+      "L'animateur appelle les magasins sans réponse"
+    ],
+    "validation_humaine": "La direction relit la consigne ; l'animateur appelle les magasins qui n'ont pas répondu.",
+    "formation_associee": "Votre équipe apprend à écrire une consigne courte et vérifiable."
+  },
+  "a_verifier_droit": null
+}

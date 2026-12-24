@@ -3,6 +3,7 @@
  * `nuit`) : fil d'Ariane, appel, FAQ repliable, ligne de mise à jour, appel final de nuit.
  */
 import Link from "next/link";
+import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 import type { ReactNode } from "react";
 
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -36,7 +37,11 @@ export function Fil({ items }: { items: ReadonlyArray<{ nom: string; href: strin
 export function Appel({ depuis }: { depuis: string }) {
   return (
     <div className="fm-act">
-      <Link className="btn-p" href={`/fr/appel?depuis=${depuis}`} prefetch={false}>
+      <Link
+        className={`btn-p ${classeEvenementAppel(repereAppel(depuis))}`.trim()}
+        href="/fr/appel"
+        prefetch={false}
+      >
         Réserver un appel <Fleche />
       </Link>
       <p className="micro">{ECHANGE_GRATUIT}</p>
@@ -77,6 +82,7 @@ export function FaqMq({
   variante = "fm-faq",
   plie = false,
   jsonLd = true,
+  enPlus = [],
 }: {
   questions: ReadonlyArray<{ q: string; r: string }>;
   variante?: "fm-faq" | "qs";
@@ -84,6 +90,8 @@ export function FaqMq({
   plie?: boolean;
   /** `false` si la page porte déjà son FAQPage (même liste). */
   jsonLd?: boolean;
+  /** Questions affichées plus bas par `FaqRetrouvee` : ajoutées au MÊME FAQPage, jamais affichées ici. */
+  enPlus?: ReadonlyArray<{ q: string; r: string }>;
 }) {
   const questions = brutes.map((x) => ({ q: fine(x.q), r: fine(x.r) }));
   const ligne = (x: { q: string; r: string }) =>
@@ -118,7 +126,9 @@ export function FaqMq({
       {jsonLd ? (
         <JsonLd
           graphe={[
-            buildFaqJsonLd({ items: questions.map((x) => ({ question: x.q, answer: x.r })) }),
+            buildFaqJsonLd({
+              items: [...questions, ...enPlus].map((x) => ({ question: x.q, answer: x.r })),
+            }),
           ]}
         />
       ) : null}
@@ -147,7 +157,11 @@ export function Nuit({
         </h2>
         <p className="st">Parlons-en. {ECHANGE_GRATUIT}</p>
         <div className="actions">
-          <Link className="btn-p clair" href={`/fr/appel?depuis=${depuis}`} prefetch={false}>
+          <Link
+            className={`btn-p clair ${classeEvenementAppel(repereAppel(depuis))}`.trim()}
+            href="/fr/appel"
+            prefetch={false}
+          >
             Réserver un appel <Fleche />
           </Link>
           <Link className="l lien-f" href="/fr/contact" prefetch={false}>

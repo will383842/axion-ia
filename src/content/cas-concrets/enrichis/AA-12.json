@@ -1,0 +1,108 @@
+{
+  "id": "AA-12",
+  "requete_principale": "fiche client facture électronique",
+  "titre_question": "Compléter une fiche client facture électronique avec l'IA ?",
+  "meta_description": "Compléter une fiche client facture électronique avec l'IA : champs vides repérés, envois contrôlés. Exemple sur données fictives et ses limites.",
+  "reponse_directe": "L'IA peut préparer une fiche client facture électronique en repérant les champs vides ou différents d'un document à l'autre. Axion-IA.com met en place ce repérage avec les TPE et les PME ; vous choisissez les corrections et contrôlez les premiers envois.",
+  "definition": "Une fiche client pour la facture électronique rassemble les informations qui servent à adresser la facture : nom de l'entreprise, numéro, adresse et contact qui la reçoit.",
+  "intertitres": {
+    "gain": "Des fiches relues avant le premier envoi",
+    "demonstration": "Une fiche incomplète remise au propre",
+    "situation": "Des factures dont on ignore l'arrivée",
+    "moyen": "Du fichier clients au premier envoi",
+    "conditions": "Les erreurs que la comparaison laisse passer",
+    "validation": "Qui accepte les corrections proposées ?",
+    "questions": "Vos questions sur la mise en route"
+  },
+  "forme": "document",
+  "role_ia": "L'IA compare la fiche client aux bons de commande, repère les champs vides ou différents et propose une correction à relire.",
+  "demonstration": {
+    "entree": [
+      "Fiche « Atelier Berthier » : numéro d'entreprise vide, adresse « 4 rue des Lilas », aucun contact.",
+      "Dernier bon de commande : numéro 000 000 001, adresse « 14 rue des Lilas », contact Nadia Berthier."
+    ],
+    "traitement": [
+      "Un champ vide reçoit la valeur du bon de commande, à confirmer.",
+      "Deux adresses différentes sont signalées, sans choisir à votre place."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : fiche Atelier Berthier avant le premier envoi",
+      "colonnes": ["Champ", "Fiche actuelle", "Bon de commande", "État"],
+      "lignes": [
+        ["Numéro", "vide", "000 000 001", "À confirmer"],
+        ["Adresse", "4 rue des Lilas", "14 rue des Lilas", "À trancher"],
+        ["Contact", "vide", "Nadia Berthier", "À confirmer"]
+      ]
+    },
+    "lecture": "Deux champs vides reçoivent une proposition et l'adresse diffère d'un chiffre. Rien n'est changé dans la fiche : vous vérifiez auprès du client, puis vous corrigez."
+  },
+  "prerequis": [
+    "Votre fichier clients exporté, même incomplet ou ancien.",
+    "Des bons de commande ou devis récents pour comparer.",
+    "Une personne chargée d'ouvrir les factures des fournisseurs.",
+    "Votre expert-comptable joignable pour les questions de règle."
+  ],
+  "limites": [
+    "Le repérage compare vos documents entre eux : deux erreurs identiques passent sans être signalées.",
+    "Une entreprise qui a déménagé sans vous prévenir garde une ancienne adresse dans vos papiers.",
+    "La préparation du fichier ne répond pas aux questions de règle, réservées à votre expert-comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Où vont arriver les factures de mes fournisseurs ?",
+      "reponse": "Les factures de vos fournisseurs arrivent dans l'outil retenu à la mise en route. Décidez qui l'ouvre, à quel rythme et qui remplace cette personne quand elle s'absente. Notez aussi où partent les factures douteuses, pour qu'elles soient examinées avant tout paiement."
+    },
+    {
+      "question": "Mon logiciel actuel suffit-il pour compléter les fiches clients ?",
+      "reponse": "Votre logiciel de facturation actuel peut suffire pour compléter les fiches clients, s'il permet de saisir le numéro d'entreprise, l'adresse et le contact, et de voir les champs vides. Essayez sur quelques clients, puis demandez à l'éditeur ce qu'il propose. Demandez à votre expert-comptable quelles informations renseigner."
+    },
+    {
+      "question": "Qui répond aux questions de règle sur la facture électronique ?",
+      "reponse": "Votre expert-comptable répond aux questions de règle sur la facture électronique. La préparation porte sur l'organisation : le fichier clients, les personnes qui ouvrent les factures et les premiers envois. Notez vos questions au fil de l'eau et posez-les-lui en une seule fois."
+    },
+    {
+      "question": "L'IA peut-elle corriger mon fichier clients toute seule ?",
+      "reponse": "L'IA propose des corrections du fichier clients à partir de vos propres documents, et vous les acceptez une par une. Un nom proche ou une ancienne adresse peuvent tromper la comparaison. Pour un client important, un appel reste le moyen le plus simple de confirmer."
+    },
+    {
+      "question": "Comment contrôler les premiers envois de factures ?",
+      "reponse": "Contrôlez les premiers envois en choisissant quelques clients dont la fiche vient d'être complétée. Vérifiez le nom, l'adresse, le contact et le montant, puis regardez si la facture est bien arrivée. Gardez une liste des anomalies et la personne qui les traite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Fiche client fictive : numéro et contact à confirmer, adresse différente mise en couleur.",
+    "legende": "Données fictives : l'adresse diffère entre fiche et commande.",
+    "lignes": [
+      ["Numéro", "À confirmer"],
+      ["Adresse", "À trancher"],
+      ["Contact", "À confirmer"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des fiches clients remises au propre avant la facture électronique",
+    "resume_court": "Champs vides et écarts repérés dans vos fiches clients, réception des factures organisée et premiers envois contrôlés.",
+    "ce_que_ca_change": "Vous voyez avant d'envoyer quelles fiches sont incomplètes. Vous savez aussi où arrivent les factures de vos fournisseurs et qui les ouvre.",
+    "ligne_des_comptes": "Créances clients",
+    "situation_depart": "Un fournisseur annonce qu'il n'enverra plus ses factures comme avant. Vous ne savez pas où elles vont arriver. Dans votre fichier, un client a deux adresses, un autre n'a aucun contact, et personne n'ose envoyer la première facture.",
+    "moyen": "Votre fichier clients est comparé à vos bons de commande et devis. Les manques et les écarts forment une liste à traiter. Une boîte de réception est désignée pour les factures des fournisseurs, puis quelques envois sont essayés et relus.",
+    "etapes": [
+      "Vous désignez qui ouvre les factures",
+      "Axion-IA.com règle le repérage des fiches",
+      "Vous confirmez les corrections proposées",
+      "Vous contrôlez les premiers envois"
+    ],
+    "validation_humaine": "Vous acceptez ou refusez chaque correction, puis vous contrôlez les premiers envois. Les questions de règle vont à votre expert-comptable.",
+    "formation_associee": "Votre équipe apprend à compléter une fiche et à suivre une facture reçue."
+  },
+  "a_verifier_droit": null
+}

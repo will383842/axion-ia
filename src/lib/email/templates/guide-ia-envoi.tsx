@@ -103,7 +103,7 @@ const COPY = {
     astuce: "Commencez par la page 5 : l'essentiel en une page.",
     cta: "Télécharger le guide (PDF)",
     lettreTitre: "La lettre d'Axion-IA.com",
-    lettreInscrite: `Vous recevrez aussi la lettre d'Axion-IA. ${CADENCE_LETTRE.fr} Pour ne pas la recevoir, un clic suffit :`,
+    lettreInscrite: `Vous recevrez aussi la lettre d'Axion-IA.com. ${CADENCE_LETTRE.fr} Pour ne pas la recevoir, un clic suffit :`,
     desinscription: "Se désabonner de la lettre",
     reinscription: TEXTE_REINSCRIPTION.fr,
     reinscriptionCta: "Recevoir à nouveau la lettre",
@@ -111,7 +111,7 @@ const COPY = {
     confidentialite: "Comment vos données sont traitées : politique de confidentialité",
     noteReseau: "Vous n'avez pas fait cette demande ? Ignorez simplement ce message.",
     pageInformations:
-      "Vous avez accepté de recevoir aussi des informations d'Axion-IA. Pour ne plus en recevoir, un clic suffit :",
+      "Vous avez accepté de recevoir aussi des informations d'Axion-IA.com. Pour ne plus en recevoir, un clic suffit :",
     pageDesinscription: "Me désinscrire",
     noteInscrite:
       "Vous n'avez pas fait cette demande ? Cliquez sur « Se désabonner de la lettre » ci-dessus : vous ne recevrez rien d'autre.",
@@ -133,7 +133,7 @@ const COPY = {
     confidentialite: "How your data is handled: privacy policy",
     noteReseau: "Didn't request this? Just ignore this message.",
     pageInformations:
-      "You agreed to also receive information from Axion-IA. To stop receiving it, one click is enough:",
+      "You agreed to also receive information from Axion-IA.com. To stop receiving it, one click is enough:",
     pageDesinscription: "Unsubscribe me",
     noteInscrite:
       'Didn\'t request this? Click "Unsubscribe from the letter" above: you will receive nothing else.',

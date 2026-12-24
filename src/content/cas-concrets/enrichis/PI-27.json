@@ -1,0 +1,112 @@
+{
+  "id": "PI-27",
+  "requete_principale": "lots par date",
+  "titre_question": "Ranger les lots par date chez un traiteur avec l'IA ?",
+  "meta_description": "Ranger les lots par date avec l'IA : saisie à la réception, alerte choisie et produits à utiliser en premier. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à ranger les lots par date saisie, et à signaler ceux à utiliser en premier avant que vous commandiez à nouveau. Axion-IA.com met en place cette alerte ; le responsable décide, et l'outil ne juge jamais si un produit est consommable.",
+  "definition": "Ranger les lots par date, c'est classer chaque arrivage selon la date saisie à la réception, pour utiliser en premier celui dont la date est la plus proche.",
+  "intertitres": {
+    "gain": "Utiliser d'abord la date la plus proche",
+    "demonstration": "Quatre lots, un à sortir en premier",
+    "situation": "Au fond de la réserve",
+    "moyen": "De la réception à l'alerte",
+    "conditions": "Ce que les dates ne disent pas",
+    "validation": "Qui décide du sort d'un lot ?",
+    "questions": "Vos questions sur les arrivages et dates"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit la date saisie à la réception, classe les lots par date croissante et affiche une alerte à l'avance.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 8 mars 2027. Alerte choisie : 45 jours avant la date saisie.",
+      "Coulis de tomate, reçu le 1er mars, date saisie : 20 avril.",
+      "Bocaux d'olives, reçus le 3 mars, date saisie : 30 juin.",
+      "Farine, reçue le 4 mars, date saisie : 15 septembre.",
+      "Pois chiches, reçus le 5 mars, date saisie : 10 mai."
+    ],
+    "traitement": [
+      "Jours restants = date saisie − date du jour.",
+      "45 jours ou moins : « À utiliser en premier »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : lots d'un traiteur classés au 8 mars",
+      "colonnes": ["Lot", "Date saisie", "Jours restants", "État"],
+      "lignes": [
+        ["Coulis de tomate", "20 avril", "43", "À utiliser en premier"],
+        ["Pois chiches", "10 mai", "63", "En réserve"],
+        ["Olives", "30 juin", "114", "En réserve"],
+        ["Farine", "15 septembre", "191", "En réserve"]
+      ]
+    },
+    "lecture": "Le coulis passe en tête avec 43 jours restants. Vous pouvez l'inscrire aux prochains menus et réduire la commande suivante, au lieu de le découvrir au fond de l'étagère."
+  },
+  "prerequis": [
+    "La date de chaque lot saisie au moment de la réception.",
+    "Un emplacement connu pour retrouver le lot en réserve.",
+    "Un responsable qui consulte l'alerte et décide de la suite."
+  ],
+  "limites": [
+    "Une date mal saisie classe le lot au mauvais endroit : relisez l'emballage.",
+    "Un lot entamé ou déplacé sans note peut rester affiché comme disponible et entier.",
+    "L'outil affiche des dates ; il ne dit rien de l'état réel d'un produit."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il saisir chaque produit un par un ?",
+      "reponse": "Non, il suffit de saisir chaque arrivage avec son nom, sa date et son emplacement. Une photo de l'étiquette peut aider à préremplir la ligne, que vous relisez. Commencez par les produits que vous jetez le plus souvent, puis étendez la saisie au reste de la réserve."
+    },
+    {
+      "question": "Quelle avance choisir pour l'alerte ?",
+      "reponse": "L'avance d'alerte se choisit selon le temps qu'il vous faut pour écouler un produit dans vos menus. Des bocaux demandent souvent une autre durée que des sauces. Fixez une première valeur, regardez ce qui reste encore en fin de mois, puis ajustez par famille."
+    },
+    {
+      "question": "L'IA dit-elle si un produit peut être consommé ?",
+      "reponse": "Non, l'IA ne juge jamais si un produit est consommable. Elle affiche la date que vous avez saisie et classe les lots. Le responsable regarde le produit, choisit de l'inscrire ou non aux prochains menus, puis note sa décision en face du lot."
+    },
+    {
+      "question": "Comment éviter de commander un produit déjà en réserve ?",
+      "reponse": "Consulter la liste avant de commander montre les lots encore présents et leur date saisie. Elle reste juste si chaque sortie importante est notée. L'IA peut rappeler qu'un lot de coulis reste en réserve au moment de préparer la commande, que vous ajustez vous-même."
+    },
+    {
+      "question": "Que noter quand un lot est entièrement utilisé ?",
+      "reponse": "Un lot entièrement utilisé se marque comme terminé, d'un simple geste, avec la date du jour. Il quitte la liste des alertes mais reste dans l'historique. En relisant cet historique, vous voyez quels produits traînent souvent et pouvez revoir les quantités commandées."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Classement fictif de quatre lots ; le coulis de tomate, à utiliser en premier, est mis en couleur.",
+    "legende": "Données fictives : le coulis passe en tête des lots à utiliser.",
+    "lignes": [
+      ["Coulis", "43 jours"],
+      ["Pois chiches", "63 jours"],
+      ["Olives", "114 jours"],
+      ["Farine", "191 jours"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les lots rangés par date saisie, pour moins jeter",
+    "resume_court": "Chaque lot est saisi à la réception avec sa date, puis classé de la date la plus proche à la plus lointaine, avec une alerte réglée par vous.",
+    "ce_que_ca_change": "Vous voyez quels lots passer en premier et de quoi vous disposez déjà avant de commander. Des produits oubliés au fond de la réserve ont moins de chances d'être jetés.",
+    "ligne_des_comptes": "Achats de marchandises",
+    "situation_depart": "Le traiteur range les nouvelles livraisons devant les anciennes. Au fond, des bocaux de coulis attendent depuis des semaines, et une commande du même produit vient d'être passée sans que personne ait regardé l'étagère.",
+    "moyen": "À la réception, la date et l'emplacement sont saisis. Les lots sont classés, et ceux qui entrent dans l'avance choisie s'affichent en tête avec leurs jours restants.",
+    "etapes": [
+      "Vous saisissez chaque arrivage et sa date",
+      "Le classement et l'alerte sont réglés avec vous",
+      "Le responsable consulte puis décide du lot",
+      "L'équipe marque les lots entièrement utilisés"
+    ],
+    "validation_humaine": "Le responsable décide du sort des lots signalés, produit en main.",
+    "formation_associee": "Votre équipe apprend à saisir un arrivage et lire l'alerte."
+  },
+  "a_verifier_droit": null
+}

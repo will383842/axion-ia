@@ -9,9 +9,9 @@ export const MARGUERITTES_COPY: VilleCopy = {
   pitchEn:
     "Marguerittes (30), commune de l'agglomération nîmoise nord, entre garrigue et plaine. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et agriculture (oliviers, vignes). Axion-IA.com couvre les activités professionnelles du bassin de l'agglomération nîmoise.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Marguerittes (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et agriculteurs de l'agglomération nîmoise nord. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Marguerittes (30). Nous accompagnons les TPE et PME locales : entreprises de services, commerçants, artisans BTP, professions libérales et agriculteurs de l'agglomération nîmoise nord. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Marguerittes (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et agriculteurs de l'agglomération nîmoise nord. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Marguerittes (30). Nous accompagnons les TPE et PME locales : entreprises de services, commerçants, artisans BTP, professions libérales et agriculteurs de l'agglomération nîmoise nord. Audit sur place sur mesure.",
   seoHook: "artisanat & agriculture méditerranéenne",
   ecosystemFr:
     "Marguerittes (~8 300 hab) est une commune résidentielle et dynamique de l'agglomération nîmoise nord. Zone d'activité économique, services aux entreprises, commerces, artisanat BTP, professions libérales et agriculture méditerranéenne (oliviers, vignes). Accès direct autoroute A9.",

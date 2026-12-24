@@ -224,6 +224,20 @@ export const env = createEnv({
     CRM_SYNC_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
     // Retour du CRM vers le dossier client (25/10/2026) : FERMÉ par défaut.
     CRM_INBOUND_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
+    // Retour du CRM pour le réseau d'apporteurs (opposition « réseau ») : FERMÉ par défaut.
+    CRM_INBOUND_RESEAU_ENABLED: z.enum(["true", "false"]).optional(),
+    // Réseau apporteurs vers le CRM (lot V2-24) : ÉTEINT par défaut. Envoi d'une photo minimale
+    // des apporteurs contresignés, par le worker seulement. URL, kid et secret sont contrôlés à
+    // l'usage (`crm-sync/config.ts`, `configReseau`) : une valeur fausse ne bloque pas le démarrage.
+    CRM_SYNC_RESEAU_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_RESEAU_URL: z.string().optional(),
+    CRM_RESEAU_KID: z.string().optional(),
+    CRM_RESEAU_SECRET: z.string().optional(),
+    // Déclarations d'entreprise vers le CRM : ÉTEINT par défaut (exige aussi les deux drapeaux
+    // ci-dessus). La date est contrôlée à l'usage (`dateDeclarationsDepuis`).
+    CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: z.enum(["true", "false"]).optional(),
+    CRM_RESEAU_DECLARATIONS_DEPUIS: z.string().optional(),
+    CRM_SYNC_RESEAU_INDICATEURS_ENABLED: z.enum(["true", "false"]).optional(),
     // Base unique du chatbot (V3-3) : ÉTEINT par défaut, seule la valeur exacte "true" l'allume.
     CHATBOT_KB_UNIFIED: z.enum(["true", "false"]).optional(),
     // Couche « Méthode » (ADR 0076) : ÉTEINTE par défaut, seule la valeur exacte "true"
@@ -528,6 +542,8 @@ export const env = createEnv({
     // compartiment de sauvegarde.
     CLOUDFLARE_API_TOKEN: z.string().optional(),
     CLOUDFLARE_ZONE_ID: z.string().optional(),
+    // Jeton de LECTURE « Analytics:Read », distinct du jeton de purge (P-obs-6).
+    CLOUDFLARE_ANALYTICS_TOKEN: z.string().optional(),
 
     // Plafonds de dépense de l'équipe SEO (affichage console). Dépôt public : aucune valeur par
     // défaut. Absente ou invalide = « plafond non renseigné » — `plafonds-equipe.ts`.
@@ -535,6 +551,8 @@ export const env = createEnv({
     SEO_EQUIPE_PLAFOND_JOUR_USD: z.string().optional(),
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: z.string().optional(),
     SEO_EQUIPE_PLAFOND_MENSUEL_USD: z.string().optional(),
+    // Réarmement du disjoncteur de l'équipe SEO : date ISO (UTC), posée par le dirigeant seulement.
+    SEO_EQUIPE_DISJONCTEUR_REARME_LE: z.string().optional(),
 
     R2_ACCOUNT_ID: z.string().optional(),
     R2_ACCESS_KEY_ID: z.string().optional(),
@@ -879,6 +897,7 @@ export const env = createEnv({
     SEO_EQUIPE_PLAFOND_JOUR_USD: process.env.SEO_EQUIPE_PLAFOND_JOUR_USD,
     SEO_EQUIPE_PLAFOND_SEMAINE_USD: process.env.SEO_EQUIPE_PLAFOND_SEMAINE_USD,
     SEO_EQUIPE_PLAFOND_MENSUEL_USD: process.env.SEO_EQUIPE_PLAFOND_MENSUEL_USD,
+    SEO_EQUIPE_DISJONCTEUR_REARME_LE: process.env.SEO_EQUIPE_DISJONCTEUR_REARME_LE,
     NODE_ENV: process.env.NODE_ENV,
     PARRAINAGE_BLOC: process.env.PARRAINAGE_BLOC,
     IMAGE_BANK_STORAGE_PATH: process.env.IMAGE_BANK_STORAGE_PATH,
@@ -954,6 +973,14 @@ export const env = createEnv({
     CRM_SYNC_GUIDE_ENABLED: process.env.CRM_SYNC_GUIDE_ENABLED,
     CRM_SYNC_DOSSIER_ENABLED: process.env.CRM_SYNC_DOSSIER_ENABLED,
     CRM_INBOUND_DOSSIER_ENABLED: process.env.CRM_INBOUND_DOSSIER_ENABLED,
+    CRM_INBOUND_RESEAU_ENABLED: process.env.CRM_INBOUND_RESEAU_ENABLED,
+    CRM_SYNC_RESEAU_ENABLED: process.env.CRM_SYNC_RESEAU_ENABLED,
+    CRM_RESEAU_URL: process.env.CRM_RESEAU_URL,
+    CRM_RESEAU_KID: process.env.CRM_RESEAU_KID,
+    CRM_RESEAU_SECRET: process.env.CRM_RESEAU_SECRET,
+    CRM_SYNC_RESEAU_DECLARATIONS_ENABLED: process.env.CRM_SYNC_RESEAU_DECLARATIONS_ENABLED,
+    CRM_RESEAU_DECLARATIONS_DEPUIS: process.env.CRM_RESEAU_DECLARATIONS_DEPUIS,
+    CRM_SYNC_RESEAU_INDICATEURS_ENABLED: process.env.CRM_SYNC_RESEAU_INDICATEURS_ENABLED,
     CRM_SYNC_EXCLUSIONS_SHA256: process.env.CRM_SYNC_EXCLUSIONS_SHA256,
     CRM_SYNC_URL: process.env.CRM_SYNC_URL,
     SITE_SYNC_HMAC_SECRET: process.env.SITE_SYNC_HMAC_SECRET,
@@ -997,6 +1024,7 @@ export const env = createEnv({
     DOCUSEAL_CONTRACT_TEMPLATE_ID: process.env.DOCUSEAL_CONTRACT_TEMPLATE_ID,
     CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN,
     CLOUDFLARE_ZONE_ID: process.env.CLOUDFLARE_ZONE_ID,
+    CLOUDFLARE_ANALYTICS_TOKEN: process.env.CLOUDFLARE_ANALYTICS_TOKEN,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
     R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,

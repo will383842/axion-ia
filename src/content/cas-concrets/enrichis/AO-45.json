@@ -1,0 +1,110 @@
+{
+  "id": "AO-45",
+  "requete_principale": "promesses faites en entretien annuel",
+  "titre_question": "Suivre les promesses faites en entretien annuel avec l'IA ?",
+  "meta_description": "Suivre les promesses faites en entretien annuel avec l'IA : engagements, échéances et points ouverts. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à suivre les promesses faites en entretien annuel et à préparer la trame suivante avec les points encore ouverts. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le manager choisit la date d'entretien et ajuste la trame.",
+  "definition": "Les promesses faites en entretien annuel sont les actions que l'entreprise, le manager ou le salarié annoncent, avec une échéance pour vérifier que chacune a été faite.",
+  "intertitres": {
+    "gain": "Arriver à l'entretien avec une réponse",
+    "demonstration": "Quatre engagements relus deux semaines avant",
+    "situation": "La demande de l'an dernier, restée sans suite",
+    "moyen": "Du compte rendu à la trame suivante",
+    "conditions": "Les engagements que le suivi ne voit pas",
+    "validation": "Qui ajuste la trame ?",
+    "questions": "Vos questions sur les engagements d'entretien"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relit le compte rendu passé, liste les engagements avec leur état, prépare la trame et envoie l'invitation pour la date choisie.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 15 septembre 2026. Le manager de Nadia a fixé l'entretien au 29 septembre.",
+      "L'entreprise avait promis une formation tableur au 31 mars et un écran au 30 avril.",
+      "Le manager avait promis un point chaque mois ; Nadia, un guide d'accueil au 30 juin.",
+      "Notes : écran installé, guide remis, dernier point en juin, rien sur la formation."
+    ],
+    "traitement": [
+      "Associer à chaque engagement la note de suivi la plus récente.",
+      "Placer dans la trame tout point sans suite notée ou interrompu."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : engagements de Nadia relus le 15 septembre",
+      "colonnes": ["Engagement", "Qui", "Échéance", "État"],
+      "lignes": [
+        ["Formation tableur", "Entreprise", "31 mars", "Sans suite notée"],
+        ["Écran", "Entreprise", "30 avril", "Installé"],
+        ["Point mensuel", "Manager", "Chaque mois", "Dernier en juin"],
+        ["Guide d'accueil", "Nadia", "30 juin", "Remis"]
+      ]
+    },
+    "lecture": "La formation et le point mensuel entrent dans la trame du 29 septembre. L'invitation part ; le manager a deux semaines pour vérifier les notes et préparer une réponse."
+  },
+  "prerequis": [
+    "Le compte rendu de l'année passée, même tapé simplement.",
+    "Des engagements écrits avec un responsable et une échéance.",
+    "Une personne qui note l'avancement au fil de l'année."
+  ],
+  "limites": [
+    "Une promesse faite dans un couloir et jamais écrite n'apparaît dans aucun suivi.",
+    "Un engagement réalisé mais non noté semble ouvert : vérifiez avant d'en parler au salarié.",
+    "Le suivi rappelle ce qui a été dit, mais ne décide ni du budget ni des priorités."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'une demande impossible à accepter ?",
+      "reponse": "Une demande faite en entretien annuel et impossible à accepter est notée avec la réponse donnée et sa raison, plutôt que laissée en suspens. Le manager peut proposer une autre voie ou un moment pour en reparler. La trame suivante la rappelle, afin que la personne sache où en est sa demande."
+    },
+    {
+      "question": "Les engagements pris par le salarié sont-ils suivis aussi ?",
+      "reponse": "Oui, les engagements pris par le salarié figurent dans la même liste que ceux de l'entreprise et du manager. Chacun a un nom et une échéance. L'entretien peut ainsi parler de ce qui a avancé des deux côtés, et de l'aide qui manque pour terminer."
+    },
+    {
+      "question": "Comment rédiger un engagement qui puisse être suivi ?",
+      "reponse": "Un engagement facile à suivre nomme une action, une personne et une date. « Voir la formation » reste flou, tandis que « proposer deux dates de formation tableur avant mars » se vérifie. La trame peut signaler une ligne sans date ou sans responsable, pour la compléter pendant l'entretien."
+    },
+    {
+      "question": "Peut-on reprendre des comptes rendus écrits à la main ?",
+      "reponse": "Oui, des comptes rendus écrits à la main peuvent être repris à partir d'une photo lisible, avec une relecture. L'IA propose la liste des engagements, et le manager corrige les mots mal lus ou les phrases ambiguës. Vous saisissez vous-même ce qui reste illisible avant de préparer la trame."
+    },
+    {
+      "question": "Faut-il attendre l'entretien suivant pour faire le point ?",
+      "reponse": "Non, le point sur les engagements peut se faire avant l'entretien suivant, à un rythme choisi par vous. Un rappel signale au manager les échéances proches ou dépassées sans note. Il met à jour l'état, puis prévient la personne quand une date doit bouger."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des engagements ; la formation sans suite notée est mise en couleur.",
+    "legende": "Données fictives : une promesse attend encore une réponse.",
+    "lignes": [
+      ["Formation", "Sans suite notée"],
+      ["Écran", "Installé"],
+      ["Guide", "Remis"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque engagement d'entretien relu avant le suivant",
+    "resume_court": "Les engagements de l'entreprise, du manager et du salarié sont relus avant l'entretien, avec leur échéance et leur dernier état noté.",
+    "ligne_des_comptes": "Charges de personnel",
+    "ce_que_ca_change": "Les demandes et les engagements restent sous les yeux du manager pendant l'année. Il peut répondre sur chaque point au lieu de chercher d'anciennes notes.",
+    "situation_depart": "Un salarié apprécié annonce son départ. En relisant ensuite l'entretien de l'an dernier, vous retrouvez sa demande de formation et la réponse promise. Personne n'avait noté de date ni repris le sujet. Le compte rendu était resté dans son dossier.",
+    "moyen": "Le compte rendu passé est relu pour dresser la liste des engagements, avec leurs échéances et les notes de suivi. Une trame reprend les points ouverts. L'invitation est envoyée pour la date d'entretien que le manager a choisie.",
+    "etapes": [
+      "Le manager fixe la trame avec la direction",
+      "Les rappels et le suivi sont réglés",
+      "Le manager vérifie les états proposés",
+      "L'entretien se termine par des engagements datés"
+    ],
+    "validation_humaine": "Le manager vérifie l'état de chaque engagement et ajuste la trame avant l'entretien.",
+    "formation_associee": "Les managers apprennent à préparer un entretien et à noter des engagements datés."
+  },
+  "a_verifier_droit": null
+}

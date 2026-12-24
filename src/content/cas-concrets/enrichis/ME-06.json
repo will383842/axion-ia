@@ -1,0 +1,109 @@
+{
+  "id": "ME-06",
+  "requete_principale": "prévenir que le technicien arrive",
+  "titre_question": "Dépannage : prévenir que le technicien arrive, avec l'IA ?",
+  "meta_description": "Dépannage : prévenir que le technicien arrive, avec l'IA : départ signalé, trajet prévu et heure estimée. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à prévenir que le technicien arrive : lorsqu'il signale son départ, un message indique l'heure estimée au client qui a demandé le rendez-vous. Axion-IA.com met en place cet envoi avec vous ; la personne qui planifie ajuste la tournée.",
+  "definition": "Prévenir que le technicien arrive, c'est envoyer au client qui a demandé un rendez-vous une heure estimée, calculée à partir du départ signalé.",
+  "intertitres": {
+    "gain": "Le client sait quand ouvrir",
+    "demonstration": "Trois rendez-vous, deux messages envoyés",
+    "situation": "Une matinée d'attente sans nouvelle",
+    "moyen": "Du départ signalé au message",
+    "conditions": "Quand l'heure annoncée glisse",
+    "validation": "Qui réorganise la tournée ?",
+    "questions": "Vos questions sur le message d'arrivée"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA ajoute la durée de trajet à l'heure de départ signalée, prépare le message et l'envoie au client du rendez-vous.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 septembre : trois rendez-vous demandés par les clients.",
+      "Caron : départ signalé à 8 h 35, trajet prévu 25 minutes.",
+      "Durand : départ signalé à 10 h 10, trajet prévu 20 minutes.",
+      "Petit : départ pas encore signalé, trajet prévu 30 minutes."
+    ],
+    "traitement": [
+      "Arrivée estimée = heure de départ signalée + durée du trajet.",
+      "Sans départ signalé, aucun message d'arrivée ne part."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : messages d'arrivée du 15 septembre",
+      "colonnes": ["Client", "Départ signalé", "Trajet prévu", "Arrivée estimée", "Message"],
+      "lignes": [
+        ["Caron", "8 h 35", "25 min", "9 h 00", "Envoyé"],
+        ["Durand", "10 h 10", "20 min", "10 h 30", "Envoyé"],
+        ["Petit", "Pas encore", "30 min", "À calculer", "Pas envoyé"]
+      ]
+    },
+    "lecture": "Deux clients ont reçu une heure estimée. Le message pour Petit attend le geste de départ du technicien : aucune heure d'arrivée n'est annoncée avant ce signal."
+  },
+  "prerequis": [
+    "Des rendez-vous saisis avec le numéro du client.",
+    "Une durée de trajet indiquée pour chaque intervention.",
+    "Un geste simple pour que le technicien signale son départ."
+  ],
+  "limites": [
+    "L'heure annoncée ne tient pas compte d'un embouteillage ni d'un arrêt survenu en route.",
+    "Un départ signalé trop tôt ou oublié fausse le message ou empêche son envoi.",
+    "Un numéro mal saisi envoie l'information à une autre personne que le client attendu."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment le technicien signale-t-il son départ ?",
+      "reponse": "Le technicien signale son départ par un geste simple sur son téléphone, comme un bouton sur la fiche du rendez-vous. Il le fait avant de prendre la route. Montrez-le à l'équipe et prévoyez quoi faire en cas d'oubli : un appel du bureau au client suffit souvent."
+    },
+    {
+      "question": "Que faire si le technicien prend du retard ?",
+      "reponse": "Un retard du technicien se traite en prévenant le client dès qu'il est connu, avec une nouvelle heure estimée. La personne qui planifie peut déclencher ce message ou appeler. Elle ajuste aussi les rendez-vous suivants de la tournée, pour éviter d'annoncer des heures devenues impossibles aux autres clients."
+    },
+    {
+      "question": "Le client doit-il installer une application ?",
+      "reponse": "Non, le client n'a pas besoin d'installer une application : un message écrit sur son téléphone suffit. Pour un numéro fixe, une personne appelle. Demandez au moment de la prise de rendez-vous quel numéro utiliser, et relisez-le avec lui pour éviter une erreur de saisie."
+    },
+    {
+      "question": "Que contient le message envoyé au client ?",
+      "reponse": "Le message envoyé au client contient le nom de votre entreprise, l'heure d'arrivée estimée et un numéro à rappeler. Gardez une formule qui dit bien qu'il s'agit d'une estimation. Évitez les détails de l'intervention, qui n'apportent rien et peuvent être lus par d'autres."
+    },
+    {
+      "question": "Comment prendre en compte une urgence dans la tournée ?",
+      "reponse": "Une urgence se traite par la personne qui planifie : elle déplace les rendez-vous et prévient les clients concernés. Le technicien reçoit la nouvelle liste et signale son prochain départ comme d'habitude. Appelez plutôt que d'écrire quand un rendez-vous demandé change de jour."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois rendez-vous de dépannage fictifs ; la ligne de Petit, sans départ signalé, est en couleur.",
+    "legende": "Données fictives : sans départ signalé, aucun message d'arrivée.",
+    "lignes": [
+      ["Caron", "9 h 00"],
+      ["Durand", "10 h 30"],
+      ["Petit", "Pas envoyé"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le client prévenu quand le technicien part",
+    "resume_court": "Le client reçoit une confirmation puis, au départ signalé par le technicien, un message avec l'heure d'arrivée estimée.",
+    "ligne_des_comptes": "Charges de personnel et chiffre d'affaires",
+    "ce_que_ca_change": "Le client dispose d'une heure estimée au lieu d'attendre toute la matinée. Le secrétariat peut donner la même heure à qui appelle.",
+    "situation_depart": "Une cliente a pris rendez-vous pour sa chaudière et attend toute la matinée sans savoir quand le technicien passera. Elle appelle deux fois le bureau, et le secrétariat décroche entre deux autres appels, sans pouvoir lui donner une heure fiable.",
+    "moyen": "Les rendez-vous demandés sont saisis avec leur trajet prévu. Le client reçoit une confirmation. Quand le technicien signale son départ, l'heure d'arrivée estimée est calculée et le message est aussitôt envoyé au client.",
+    "etapes": [
+      "La personne qui planifie saisit les rendez-vous",
+      "Les messages sont réglés avec vous",
+      "Le technicien signale lui-même son départ",
+      "La personne ajuste la tournée en cas d'imprévu"
+    ],
+    "validation_humaine": "La personne qui planifie organise la tournée et l'ajuste en cas d'urgence.",
+    "formation_associee": "L'équipe apprend à signaler un départ et à prévenir d'un retard."
+  },
+  "a_verifier_droit": null
+}

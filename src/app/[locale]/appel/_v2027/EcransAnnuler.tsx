@@ -1,5 +1,6 @@
 /**
- * `/fr/appel/annuler` v2027 : les écrans (confirmer, accompli, lien refusé, introuvable). Habillage SEULEMENT : la page
+ * `/fr/appel/annuler` v2027 : les écrans (confirmer, accompli, lien refusé, introuvable). Idée visuelle : une page
+ * d'agenda dont le créneau se détache, puis se libère (`visuels-jeton.tsx`). Habillage SEULEMENT : la page
  * garde la lecture du jeton, les états et l'action `annulerDepuisLeLien` ; ce fichier ne décide rien. Composants SERVEUR.
  * Importé par `await import()` depuis la page, seulement si `pageNouvelle("appel-annuler")` est vrai.
  * Textes : maquette `maquette-appel-annuler.html` (phrases du code reprises à l'identique ou à peine resserrées).
@@ -20,6 +21,7 @@ import {
   TeteJeton,
   type Format,
 } from "./jeton";
+import { LienCoupe, PageAgenda } from "./visuels-jeton";
 
 type Href = ComponentProps<typeof Link>["href"];
 
@@ -69,20 +71,29 @@ export function EcranAnnulerConfirmer({
   hrefReprise: Href;
 }) {
   return (
-    <CadreJeton cle={CLE}>
-      <TeteJeton
-        picto="calendrier-barre"
-        ton="base"
-        titre={<>Annuler ce rendez-vous&nbsp;?</>}
-        sous="Rien n’est encore annulé. Vérifiez le rendez-vous, puis confirmez."
-      />
-      {/* Le récapitulatif AVANT le bouton : c'est ce qui distingue une confirmation d'un piège. */}
-      <RecapJeton
-        debut={debut}
-        format={format}
-        {...(libelleAutre !== undefined ? { libelleAutre } : {})}
-        {...(lieu ? { lieu } : {})}
-      />
+    <CadreJeton
+      cle={CLE}
+      tete={
+        <TeteJeton
+          picto="calendrier-barre"
+          ton="base"
+          titre={<>Annuler ce rendez-vous&nbsp;?</>}
+          sous="Rien n’est encore annulé. Vérifiez le rendez-vous, puis confirmez."
+        />
+      }
+      // Le récapitulatif AVANT le bouton (c'est ce qui distingue une confirmation d'un piège) : c'est le créneau
+      // posé sur la page d'agenda, en vrai texte.
+      visuel={
+        <PageAgenda etat="reserve">
+          <RecapJeton
+            debut={debut}
+            format={format}
+            {...(libelleAutre !== undefined ? { libelleAutre } : {})}
+            {...(lieu ? { lieu } : {})}
+          />
+        </PageAgenda>
+      }
+    >
       {echec ? <MessageEchecAnnuler raison={echec} /> : null}
       {/* 🔑 LE GESTE PASSE PAR UN POST : un lien serait pré-chargé par les messageries. */}
       <form action={annulerDepuisLeLien} className="jt-act">
@@ -112,18 +123,23 @@ export function EcranAnnulerConfirmer({
 
 export function EcranAnnulerAccompli({ deja, hrefReprise }: { deja: boolean; hrefReprise: Href }) {
   return (
-    <CadreJeton cle={CLE}>
-      {/* Deux phrases distinctes : « nous venons de l'annuler » dit à quelqu'un qui reclique qu'il vient d'annuler autre chose. */}
-      <TeteJeton
-        picto="coche"
-        ton="ok"
-        titre={deja ? "Ce rendez-vous est déjà annulé." : "C’est annulé."}
-        sous={
-          deja
-            ? "Il n’y a rien de plus à faire : le créneau est libéré."
-            : "Le créneau est libéré. Vous ne recevrez plus de rappel."
-        }
-      />
+    <CadreJeton
+      cle={CLE}
+      // Deux phrases distinctes : « nous venons de l'annuler » dit à quelqu'un qui reclique qu'il vient d'annuler autre chose.
+      tete={
+        <TeteJeton
+          picto="coche"
+          ton="ok"
+          titre={deja ? "Ce rendez-vous est déjà annulé." : "C’est annulé."}
+          sous={
+            deja
+              ? "Il n’y a rien de plus à faire : le créneau est libéré."
+              : "Le créneau est libéré. Vous ne recevrez plus de rappel."
+          }
+        />
+      }
+      visuel={<PageAgenda etat="libere" />}
+    >
       <SortiesJeton
         principale={{ href: hrefReprise, libelle: "Reprendre un rendez-vous" }}
         secondaire={{ href: "/", libelle: "Retour à l’accueil" }}
@@ -150,8 +166,16 @@ const REFUS = {
 export function EcranAnnulerRefuse({ raison }: { raison: keyof typeof REFUS }) {
   const t = REFUS[raison];
   return (
-    <CadreJeton cle={CLE}>
-      <TeteJeton picto="alerte" ton="att" titre={t.titre} sous={t.sous} />
+    <CadreJeton
+      cle={CLE}
+      tete={<TeteJeton picto="alerte" ton="att" titre={t.titre} sous={t.sous} />}
+      visuel={
+        <LienCoupe
+          geste="annuler"
+          motif={raison === "invalide" ? "coupe" : raison === "expire" ? "expire" : "autre"}
+        />
+      }
+    >
       {/* Jamais de cul-de-sac : une sortie qui marche. */}
       <AideJeton titre="Ce que vous pouvez faire">
         Écrivez-nous à <LienCourriel />
@@ -165,14 +189,19 @@ export function EcranAnnulerRefuse({ raison }: { raison: keyof typeof REFUS }) {
 
 export function EcranAnnulerIntrouvable() {
   return (
-    <CadreJeton cle={CLE}>
-      {/* On ne dit PAS « lien invalide » : le lien est bon, c'est la ligne qui a disparu. */}
-      <TeteJeton
-        picto="calendrier-barre"
-        ton="att"
-        titre="Ce rendez-vous n’existe plus."
-        sous="Il a peut-être déjà été annulé, ou les données ont été effacées à votre demande. Vous n’avez rien à faire."
-      />
+    <CadreJeton
+      cle={CLE}
+      // On ne dit PAS « lien invalide » : le lien est bon, c'est la ligne qui a disparu.
+      tete={
+        <TeteJeton
+          picto="calendrier-barre"
+          ton="att"
+          titre="Ce rendez-vous n’existe plus."
+          sous="Il a peut-être déjà été annulé, ou les données ont été effacées à votre demande. Vous n’avez rien à faire."
+        />
+      }
+      visuel={<PageAgenda etat="vide" />}
+    >
       <SortiesJeton principale={{ href: "/appel", libelle: "Prendre un nouveau rendez-vous" }} />
     </CadreJeton>
   );

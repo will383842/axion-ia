@@ -1,0 +1,109 @@
+{
+  "id": "ME-19",
+  "requete_principale": "temps passé par dossier",
+  "titre_question": "Noter le temps passé par dossier avec l'IA ?",
+  "meta_description": "Noter le temps passé par dossier avec l'IA : quelques mots dictés, un état prêt à relire avant facturation. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut tenir le temps passé par dossier à partir de quelques mots dictés, puis préparer l'état à facturer avec les honoraires convenus. Axion-IA.com met en place cette saisie avec les TPE et les PME ; un associé relit et décide de la facturation.",
+  "definition": "Le temps passé par dossier est le total des minutes et des heures consacrées à un client ou à une mission, appels et relectures compris.",
+  "intertitres": {
+    "gain": "Voir les appels et relectures du soir",
+    "demonstration": "Quatre notes dictées, trois dossiers à relire",
+    "situation": "La fin de mois reconstituée de mémoire",
+    "moyen": "De la note vocale à l'état",
+    "conditions": "Ce qui n'est pas dit manque",
+    "validation": "Qui fixe le montant final ?",
+    "questions": "Vos questions sur le suivi des heures"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA range chaque note dictée dans le bon dossier, additionne les durées et prépare l'état, sans l'envoyer.",
+  "demonstration": {
+    "entree": [
+      "« Durand, appel du client, vingt minutes. »",
+      "« Durand, relecture du plan ce soir, quarante minutes. »",
+      "« Moreau, réunion en mairie, deux heures. »",
+      "« Petit, dessin des façades, trois heures. »",
+      "Accords hors taxes : Durand et Petit 90 € l'heure ; Moreau, forfait réunion 150 €."
+    ],
+    "traitement": [
+      "Additionner les durées par dossier.",
+      "Appliquer l'accord convenu avec chaque client."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : état de temps d'un cabinet d'architecture",
+      "colonnes": ["Dossier", "Temps noté", "Accord", "À facturer HT"],
+      "lignes": [
+        ["Durand", "1 h", "90 € l'heure", "90 €"],
+        ["Moreau", "2 h", "Forfait 150 €", "150 €"],
+        ["Petit", "3 h", "90 € l'heure", "270 €"]
+      ]
+    },
+    "lecture": "L'état propose 510 € hors taxes. Chez Moreau, le forfait revient à 75 € l'heure passée : l'associé relit chaque montant, puis décide s'il faut revoir le prochain forfait."
+  },
+  "prerequis": [
+    "La liste des dossiers ouverts, avec un nom clair pour chacun.",
+    "Les honoraires convenus avec chaque client, faciles à retrouver.",
+    "Un geste de saisie accepté par chaque collaborateur du cabinet.",
+    "Un associé qui relit l'état avant toute facture."
+  ],
+  "limites": [
+    "Une durée jamais dictée ne figure pas dans l'état : le suivi ne la devine pas.",
+    "Deux dossiers aux noms proches peuvent être confondus, d'où la relecture des notes mal rattachées.",
+    "Les informations confidentielles d'un client n'ont pas leur place dans une note de temps dictée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les collaborateurs vont-ils vraiment noter leur temps ?",
+      "reponse": "Les collaborateurs notent plus volontiers leur temps quand la saisie tient en une phrase, dite juste après la tâche. Expliquez à quoi sert le suivi et ce qui n'en sera pas fait. Regardez les premières semaines ensemble, sans reproche, pour simplifier ce qui gêne."
+    },
+    {
+      "question": "Le temps noté est-il utile avec des honoraires au forfait ?",
+      "reponse": "Le temps noté reste utile au forfait, car il montre quelles missions dépassent le travail prévu. Le montant de la facture ne change pas pour autant. Vous vous servez de ces constats pour discuter un dépassement avec le client ou ajuster vos prochaines propositions."
+    },
+    {
+      "question": "Que faire d'un temps noté au-delà de ce qui était convenu ?",
+      "reponse": "Un dépassement de temps se signale dans l'état, et l'associé décide de la suite. Rien n'est ajouté à la facture sans son accord. Vous pouvez parler du dépassement avec le client, proposer un complément pour la suite ou le prendre à votre charge."
+    },
+    {
+      "question": "Que se passe-t-il quand une note ne cite aucun dossier ?",
+      "reponse": "Une note sans dossier reconnu est mise de côté dans une liste à classer, sans être rattachée au hasard. La personne qui l'a dictée choisit le bon dossier en quelques gestes. Des noms courts et distincts pour chaque mission réduisent ces oublis."
+    },
+    {
+      "question": "Faut-il noter aussi le temps qui ne sera pas facturé ?",
+      "reponse": "Noter aussi le temps non facturé aide à comprendre où passent les journées du cabinet. Il est rangé à part, comme la gestion interne ou la prospection, et n'apparaît sur aucune facture. Commencez par les dossiers clients, puis ajoutez ces catégories si elles vous servent."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur les heures oubliées à la facturation dans les cabinets.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Montants fictifs à facturer pour trois dossiers ; le forfait Moreau, 150 €, est en couleur.",
+    "legende": "Données fictives : le forfait Moreau mérite un regard.",
+    "lignes": [
+      ["Durand", "90 €"],
+      ["Moreau", "150 €"],
+      ["Petit", "270 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le temps de chaque dossier noté au fil de la journée",
+    "resume_court": "Le temps est noté à la voix au fil de la journée, puis préparé pour chaque client avec les honoraires convenus.",
+    "ce_que_ca_change": "L'appel de vingt minutes et le document relu le soir peuvent être notés sur le moment. Vous voyez aussi quels dossiers demandent plus de travail que leurs honoraires ne le prévoyaient.",
+    "situation_depart": "En fin de mois, chaque collaborateur reconstitue de mémoire ses heures par dossier, agenda et messages ouverts. Certaines sont oubliées, d'autres arrondies, et la facture d'honoraires s'écarte de ce qui a été réellement fait pour ce client ce mois-là.",
+    "moyen": "Juste après la tâche, la personne dicte ou tape le nom du dossier et la durée. Les notes sont classées et additionnées, puis rapprochées de ce qui a été convenu.",
+    "etapes": [
+      "L'associé fixe les dossiers et les honoraires convenus",
+      "Axion-IA.com met en place la saisie rapide",
+      "Chaque collaborateur note son temps après la tâche",
+      "L'associé relit l'état et décide de la facture"
+    ],
+    "validation_humaine": "L'associé relit l'état de temps et fixe le montant à facturer.",
+    "formation_associee": "Votre équipe apprend à noter son temps et à le facturer."
+  }
+}

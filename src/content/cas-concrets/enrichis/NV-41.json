@@ -1,0 +1,117 @@
+{
+  "id": "NV-41",
+  "requete_principale": "trésorerie de chantier",
+  "titre_question": "Suivre la trésorerie de chantier avec l'IA ?",
+  "meta_description": "Suivre la trésorerie de chantier avec l'IA : argent sorti, argent rentré et travaux à facturer, chantier par chantier. Exemple fictif et limites.",
+  "reponse_directe": "L'IA aide à suivre la trésorerie de chantier : argent sorti, argent rentré et travaux faits pas encore facturés, chantier par chantier. Axion-IA.com met en place ce suivi avec les TPE et les PME du bâtiment ; le dirigeant garde la main sur chaque décision.",
+  "definition": "La trésorerie de chantier est la différence entre l'argent déjà encaissé sur un chantier et l'argent que l'entreprise a déjà dépensé pour le faire avancer.",
+  "intertitres": {
+    "gain": "Voir quel chantier creuse le découvert",
+    "demonstration": "Trois chantiers, l'argent sorti et rentré",
+    "situation": "Un carnet plein, un compte à découvert",
+    "moyen": "De l'avancement relevé à la facturation",
+    "conditions": "L'avancement trop large, l'achat mal rattaché",
+    "validation": "Qui valide chaque situation de travaux ?",
+    "questions": "Vos questions sur l'argent des chantiers"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rapproche dépenses, encaissements et avancement relevé, calcule l'écart de chaque chantier et liste ce qui reste à facturer.",
+  "demonstration": {
+    "entree": [
+      "Relevé du 25 ; dépensé : école 86 000 €, halle 54 000 €, immeuble 92 000 €.",
+      "Encaissé : école 60 000 €, halle 70 000 €, immeuble 55 000 €.",
+      "Travaux faits, non facturés : école 30 000 €, halle aucun, immeuble 28 000 € dont 6 000 € de travaux supplémentaires acceptés par le client."
+    ],
+    "traitement": [
+      "Écart = encaissé − dépensé.",
+      "Le travail non facturé reste hors encaissement."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : argent sorti et rentré sur trois chantiers",
+      "colonnes": ["Chantier", "Sorti", "Rentré", "Écart", "À facturer"],
+      "lignes": [
+        ["École", "86 000 €", "60 000 €", "−26 000 €", "30 000 €"],
+        ["Halle", "54 000 €", "70 000 €", "16 000 €", "0 €"],
+        ["Immeuble", "92 000 €", "55 000 €", "−37 000 €", "28 000 €"],
+        ["Total", "232 000 €", "185 000 €", "−47 000 €", "58 000 €"]
+      ]
+    },
+    "lecture": "Les travaux à facturer, 58 000 €, dépassent l'écart de 47 000 €. Envoyer ces factures est la première action à mener ; l'argent n'arrivera cependant qu'au moment où chaque client aura réglé."
+  },
+  "prerequis": [
+    "Les dépenses rattachées à un chantier, achats et heures compris.",
+    "Des conducteurs qui relèvent l'avancement à date fixe.",
+    "La liste des factures envoyées et des règlements reçus."
+  ],
+  "limites": [
+    "Un avancement estimé trop large fausse le montant à facturer et peut conduire à une contestation.",
+    "Les achats non rattachés à un chantier laissent un écart trop flatteur sur le papier.",
+    "Facturer plus tôt ne fait pas payer le client : les retards de règlement demandent toujours un suivi."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si un chantier reste négatif plusieurs mois ?",
+      "reponse": "Pour un chantier qui reste négatif plusieurs mois, cherchez d'abord la cause : facturation en retard, client qui paie mal ou dépenses plus fortes que prévu au devis. Chaque cause appelle une action différente. Le tableau aide à les distinguer, chantier par chantier, et votre expert-comptable peut vous aider à juger si le chantier perd de l'argent."
+    },
+    {
+      "question": "Quand faut-il chiffrer un travail supplémentaire ?",
+      "reponse": "Chiffrez un travail supplémentaire le jour même, tant que la demande et les quantités sont fraîches, puis soumettez-le au client avant de poursuivre quand c'est possible. Attendre la fin du chantier complique la discussion et retarde la facture. Notez qui a demandé quoi, avec une photo et la date."
+    },
+    {
+      "question": "L'IA peut-elle prévoir la trésorerie des prochaines semaines ?",
+      "reponse": "L'IA peut bâtir une prévision sur treize semaines à partir des factures attendues, des achats et des salaires. Ce n'est qu'une estimation : la date réelle des règlements change souvent. Vous la corrigez chaque semaine avec les soldes réels, puis vous la commentez avec les personnes concernées."
+    },
+    {
+      "question": "Les conducteurs de travaux devront-ils remplir beaucoup de choses ?",
+      "reponse": "Non, les conducteurs de travaux notent surtout l'avancement à date fixe et les travaux supplémentaires, sur leurs propres chantiers. La saisie doit tenir en quelques champs, sur le téléphone de préférence. Si elle devient lourde, elle sera oubliée, les factures partiront en retard et le tableau perdra sa valeur."
+    },
+    {
+      "question": "Que montrer à la banque avec le suivi de trésorerie de chantier ?",
+      "reponse": "Montrez à votre banque l'écart par chantier, les travaux à facturer et la prévision des prochaines semaines, avec vos hypothèses. La banque reste seule juge de sa décision. Préparez la discussion avec votre expert-comptable, et dites clairement ce qui reste incertain ou peut encore changer."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "Dans le bâtiment, les délais de paiement atteignaient 74 jours de production pour les clients et 61 pour les fournisseurs en 2024, selon le rapport de l’Observatoire des délais de paiement.",
+    "valeur": "74 et 61 jours",
+    "periode": "2024",
+    "source": "Banque de France, Observatoire des délais de paiement (données FFB et BTP Banque)",
+    "titre": "Rapport annuel de l’Observatoire des délais de paiement 2025",
+    "url": "https://www.banque-france.fr/system/files/2026-09/Rapport%20de%20l%27Observatoire%20des%20d%C3%A9lais%20de%20paiement%202025.pdf",
+    "publie_le": "2026-09-24",
+    "consulte_le": "2026-12-22",
+    "extrait": "Ils s’établissent respectivement à 74 et 61 jours de production en 2024, soit leurs plus bas niveaux depuis 2017."
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif de trois chantiers ; l'immeuble affiche un écart négatif de 37 000 €.",
+    "legende": "Données fictives : écart entre argent rentré et sorti.",
+    "lignes": [
+      ["École", "−26 000 €"],
+      ["Halle", "16 000 €"],
+      ["Immeuble", "−37 000 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Suivez l'argent sorti et rentré sur chaque chantier",
+    "resume_court": "Vous voyez, chantier par chantier, l'argent sorti, l'argent rentré et les travaux qui restent à facturer.",
+    "situation_depart": "Une entreprise de gros œuvre a un an de travail signé, mais le découvert est dépassé. Les factures d'avancement partent en retard, les suppléments attendent la fin du chantier et les fournisseurs sont payés avant les clients.",
+    "ce_que_ca_change": "Vous voyez quels chantiers ont dépensé plus qu'ils n'ont encaissé, lesquels sont dans le cas inverse et ce qui reste à facturer. La discussion avec la banque peut alors s'appuyer sur des chiffres expliqués.",
+    "moyen": "Les dépenses, les encaissements et l'avancement sont réunis chantier par chantier. Les conducteurs relèvent l'avancement le 25 et chiffrent les suppléments. Vous lisez aussi une prévision à treize semaines.",
+    "etapes": [
+      "Vous relisez le bilan avec votre expert-comptable",
+      "Un tableau suit l'argent par chantier",
+      "Les conducteurs relèvent l'avancement et les suppléments",
+      "Vous commentez la prévision et décidez"
+    ],
+    "validation_humaine": "Les conducteurs valident chaque situation ; vous parlez à votre banque.",
+    "formation_associee": "Votre équipe apprend à relever l'avancement et chiffrer un supplément."
+  },
+  "a_verifier_droit": null
+}

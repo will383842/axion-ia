@@ -42,7 +42,11 @@ import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { injectBrandVoice } from "../brand/brand-voice";
 import { consigneAngle } from "../brand/positionnement";
 import { avecConsigneContenuUtile, consigneContenuUtile } from "../brand/consigne-contenu-utile";
-import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
+import {
+  REGLE_CHIFFRES_SOURCES,
+  REGLE_DELAIS_GEO,
+  sectionChiffresVerifies,
+} from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { getGlossaryContext } from "../brand/glossary-context";
 import { blocFichesGuide } from "./branchement-guide";
@@ -56,18 +60,18 @@ const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.08;
 
 const SYSTEM_PROMPT = injectBrandVoice(
-  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), partenaire IA de bout en bout des organisations françaises.
+  `Tu rédiges pour Axion-IA.com (article signé Williams Jullin ; aucun prénom de persona dans le texte), qui transforme les organisations françaises ; l'IA est le moyen.
 Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles absolues :
 - La question principale est fournie par l'utilisateur — tu DOIS y répondre directement.
 - directAnswer : OBLIGATOIREMENT 40 à 60 mots (idéal 45-55), réponse concise et actionnable (cible Google Featured Snippet). NE JAMAIS sous 40 mots : ajoute le « comment » concret jusqu'au plancher.
 - answerHtml : réponse étendue 350-550 mots, HTML valide, enrichie de contexte Axion-IA.
-  Structure : <p> intro answer-first + 2-3 <h2> sections thématiques (chacune avec son <p data-aeo="answer">) + <ul>/<ol> points clés + <p> conclusion CTA. Développe réellement chaque section (pas de remplissage) : enjeux concrets, exemple opérationnel dans l'organisation du public visé, ce que ça change pour son décideur.
+  Structure : <p> intro answer-first (paragraphes de 2 à 4 phrases, 70 mots au plus) + 2-3 <h2> sections thématiques (chacune avec son <p data-aeo="answer">, titre en question complète terminée par ?) + <ul>/<ol> points clés + <p> conclusion CTA. Développe réellement chaque section (pas de remplissage) : enjeux concrets, exemple opérationnel dans l'organisation du public visé, ce que ça change pour son décideur.
 - Sous CHAQUE <h2>, commence la section par une réponse autonome de 40 à 60 mots, en une phrase complète qui répond directement au titre de la section et reste citable hors contexte. Enveloppe-la dans <p data-aeo="answer">…</p>. Le reste du développement suit ensuite.
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
-- relatedFaq : 4-5 questions similaires fréquentes avec réponses directes de 40-60 mots chacune (2-3 phrases, citables hors contexte).
-- 0 délai chiffré, 0 prix en dur.
+- relatedFaq : 5 à 8 questions qu'un dirigeant pose sur ce sujet (phrase entière, sujet nommé), réponses de 40 à 60 mots, la première phrase répond seule.
+- ${REGLE_DELAIS_GEO}. 0 prix en dur.
 - 0 numéro de téléphone : utiliser uniquement contact@axion-ia.com.
 - INTERDIT (marketing-hype, doctrine §21 — un seul de ces mots fait REJETER le contenu) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
 ${REGLE_TITRES_PROMPT}
@@ -75,7 +79,7 @@ ${REGLE_TITRES_PROMPT}
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
 - Output JSON strict :
-  { title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×4-5], tags, keyTakeaway, expertTake }`,
+  { title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake }`,
   "qa_derived",
 );
 
@@ -208,7 +212,7 @@ ${sectionChiffresVerifies()}${blocFichesGuide(input)}
 ${consigneContenuUtile("questions")}
 
 ## Output attendu (JSON)
-{ title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×3-5], tags, keyTakeaway, expertTake }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, answerHtml, relatedFaq:[{q,a}×5 à 8], tags, keyTakeaway, expertTake }`;
 
       lastPromptHash = hashPrompt(
         SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
@@ -298,8 +302,8 @@ ${consigneContenuUtile("questions")}
       if (!parsed.directAnswer || parsed.directAnswer.split(/\s+/).length < 30) {
         issues.push("directAnswer trop court (minimum 40 mots)");
       }
-      if (!parsed.relatedFaq || parsed.relatedFaq.length < 3) {
-        issues.push("relatedFaq insuffisant (minimum 3 questions similaires)");
+      if (!parsed.relatedFaq || parsed.relatedFaq.length < 5) {
+        issues.push("relatedFaq insuffisant (minimum 5 questions, 8 au plus)");
       }
       prevFeedback = `Contenu insuffisant. Améliore : ${issues.join(" ; ")}.`;
     }
@@ -310,7 +314,7 @@ ${consigneContenuUtile("questions")}
 
     // 3. Sanitize les morceaux HTML
     const safeAnswerHtml = sanitizeContentGenHtml(parsed.answerHtml ?? "");
-    const safeRelatedFaq = (parsed.relatedFaq ?? []).slice(0, 5);
+    const safeRelatedFaq = (parsed.relatedFaq ?? []).slice(0, 8);
 
     // 4. Construire bodyHtml final avec JSON-LD Q/R (WebPage + Question) + Speakable
     // P1-12 — Liens internes injectés après sanitize des composants.

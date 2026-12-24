@@ -1,0 +1,108 @@
+{
+  "id": "ME-04",
+  "requete_principale": "pièces des sous-traitants",
+  "titre_question": "Bâtiment : suivre les pièces des sous-traitants avec l'IA ?",
+  "meta_description": "Bâtiment : suivre les pièces des sous-traitants avec l'IA, date de fin, état et rappel avant l'arrivée. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider une entreprise du bâtiment à suivre les pièces des sous-traitants et les dates écrites dessus, à partir de votre liste. Axion-IA.com met en place ce suivi avec vous ; le responsable des achats vérifie et décide seul de l'admission sur chantier.",
+  "definition": "Suivre les pièces des sous-traitants consiste à réunir les documents que vous leur demandez, à relever leurs dates de fin et à préparer les rappels.",
+  "intertitres": {
+    "gain": "Retrouver la pièce avant lundi",
+    "demonstration": "Quatre pièces, deux rappels préparés",
+    "situation": "Le dossier cherché la veille au soir",
+    "moyen": "De la liste choisie au rappel",
+    "conditions": "Quand une date trompe",
+    "validation": "Qui admet une entreprise sur site ?",
+    "questions": "Vos questions sur les dossiers d'entreprises"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe les documents déposés, lit la date de fin écrite, compare à la date du jour et prépare les rappels à relire.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre 2026 : liste et rappel à trente jours choisis par l'entreprise.",
+      "Élec Alba : assurance, fin le 30 septembre ; habilitation, fin le 12 mars 2027.",
+      "Nettoyage Pons : assurance, fin le 31 août ; fiche contacts non reçue."
+    ],
+    "traitement": [
+      "Fin passée ou sous trente jours : rappel préparé.",
+      "Pièce absente : rappel à rédiger."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : pièces de deux sous-traitants au 14 septembre",
+      "colonnes": ["Entreprise", "Pièce", "Date de fin", "État", "Rappel"],
+      "lignes": [
+        ["Élec Alba", "Assurance", "30 septembre 2026", "Fin proche", "Préparé"],
+        ["Élec Alba", "Habilitation", "12 mars 2027", "Reçue", "Aucun"],
+        ["Nettoyage Pons", "Assurance", "31 août 2026", "Date passée", "Préparé"],
+        ["Nettoyage Pons", "Fiche contacts", "Sans date", "Manquante", "À rédiger"]
+      ]
+    },
+    "lecture": "Deux rappels sont préparés et la fiche contacts manque. Le responsable des achats vérifie les pièces de Nettoyage Pons et décide seul de son admission."
+  },
+  "prerequis": [
+    "La liste des pièces demandées, choisie par votre entreprise.",
+    "Un dépôt unique par sous-traitant pour ses documents.",
+    "Un responsable des achats désigné pour regarder les pièces."
+  ],
+  "limites": [
+    "Une date mal lue sur un document scanné fait croire à une pièce valable plus longtemps.",
+    "Le suivi compare des dates écrites, sans dire si le contenu d'une pièce convient.",
+    "Un sous-traitant appelé en urgence sans être saisi n'apparaît dans aucune liste."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment les sous-traitants déposent-ils leurs pièces ?",
+      "reponse": "Les sous-traitants déposent leurs pièces par un lien ou les envoient par e-mail à une adresse prévue, selon ce que vous choisissez. Indiquez la liste attendue dès le premier message. L'équipe vérifie que chaque fichier est rattaché à la bonne entreprise avant de s'en servir."
+    },
+    {
+      "question": "Que faire quand la date de fin est illisible ?",
+      "reponse": "Une date de fin illisible est marquée à vérifier, et non remplacée par une supposition. Demandez au sous-traitant un document plus net, puis saisissez la date après l'avoir lue vous-même. Tant qu'elle manque, la ligne reste visible parmi les points à traiter avant son arrivée."
+    },
+    {
+      "question": "Qui choisit la liste des pièces demandées ?",
+      "reponse": "Votre entreprise choisit la liste des pièces demandées et les dates à surveiller, avec ses conseils habituels si nécessaire. L'outil applique cette liste sans la compléter de lui-même. Revoyez-la quand vos chantiers ou vos métiers changent, et datez chaque nouvelle version pour l'équipe."
+    },
+    {
+      "question": "Une pièce manque la veille du démarrage, que faire ?",
+      "reponse": "Une pièce manquante la veille du démarrage est signalée au responsable des achats, qui décide seul de la suite. Le suivi ne bloque personne automatiquement. Appelez le sous-traitant, notez la réponse et la date promise, puis informez la conduite de travaux de la décision prise."
+    },
+    {
+      "question": "La conduite de travaux voit-elle les dossiers ?",
+      "reponse": "La conduite de travaux peut voir l'état des dossiers des sous-traitants, sans avoir à ouvrir chaque document. Choisissez qui consulte et qui modifie. Sur le chantier, une liste simple montre les entreprises et leurs points en attente, avec le nom de la personne à appeler au bureau."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux lignes du suivi fictif des sous-traitants ; l'assurance de Pons, à date passée, est en couleur.",
+    "legende": "Données fictives : une date passée attend les achats.",
+    "lignes": [
+      ["Assurance Alba", "Fin proche"],
+      ["Assurance Pons", "Date passée"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces de vos sous-traitants et leurs dates suivies",
+    "resume_court": "Les documents de chaque sous-traitant sont réunis, leurs dates de fin repérées et les rappels préparés à temps.",
+    "ligne_des_comptes": "Achats et charges de personnel",
+    "ce_que_ca_change": "Le responsable des achats voit les dates proches et les pièces absentes sans fouiller ses e-mails. La préparation d'une arrivée commence plus tôt.",
+    "situation_depart": "Un sous-traitant arrive lundi matin. La veille au soir, la conductrice de travaux cherche encore ses documents dans des e-mails et un dossier partagé. Certaines dates de fin sont déjà passées sans que personne dans l'entreprise ne l'ait vu.",
+    "moyen": "Vous fixez la liste des pièces. Les documents déposés sont classés par entreprise, leurs dates relevées puis relues. Avant chaque fin proche, un rappel est préparé, à relire avant de l'adresser au sous-traitant concerné.",
+    "etapes": [
+      "Vous dressez la liste des pièces demandées",
+      "Le dossier et les rappels sont réglés",
+      "Les sous-traitants déposent leurs pièces",
+      "Le responsable décide seul de l'admission"
+    ],
+    "validation_humaine": "Le responsable des achats vérifie les pièces et décide seul de l'admission.",
+    "formation_associee": "L'équipe apprend à relever une date et à traiter un rappel."
+  },
+  "a_verifier_droit": null
+}

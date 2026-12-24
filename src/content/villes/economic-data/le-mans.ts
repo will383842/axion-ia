@@ -1,4 +1,4 @@
-// Le Mans (72181) — data économique enrichie sourcée V3 multi-taille.
+// Le Mans (72181) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 2026-05-18, ville n°23.
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -329,7 +329,7 @@ export const LE_MANS_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Annuaire EPV : entreprises labellisées en Sarthe (filières gastronomie,
   // bois, etc.). Sans extraction CSV vérifiée par entreprise, champ vide

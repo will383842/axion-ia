@@ -1,0 +1,107 @@
+{
+  "id": "NV-42",
+  "requete_principale": "vérifier un relevé de commissions",
+  "titre_question": "Vérifier un relevé de commissions d'agent avec l'IA ?",
+  "meta_description": "Vérifier un relevé de commissions avec l'IA : bons de commande face au relevé, lignes à vérifier et demande de précision. Exemple fictif.",
+  "reponse_directe": "L'IA peut vous aider à vérifier un relevé de commissions en le comparant, ligne par ligne, à vos bons de commande. Axion-IA.com met en place cette comparaison avec les indépendants et les TPE ; vous relisez et envoyez chaque demande de précision.",
+  "definition": "Vérifier un relevé de commissions consiste à retrouver, pour chaque bon de commande pris par l'agent, la ligne correspondante dans le document envoyé par le fabricant.",
+  "intertitres": {
+    "gain": "Lire un relevé avec ses propres bons",
+    "demonstration": "Trois bons de commande face au relevé",
+    "situation": "Cinq fabricants, cinq relevés à parcourir",
+    "moyen": "Des bons de commande aux lignes signalées",
+    "conditions": "Une ligne absente n'est pas une conclusion",
+    "validation": "Qui écrit au fabricant, et comment ?",
+    "questions": "Vos questions sur les relevés de fabricants"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit le relevé, le rapproche des bons de commande, signale les lignes absentes ou différentes et prépare la demande.",
+  "demonstration": {
+    "entree": [
+      "Troisième trimestre 2026, fabricant Alto.",
+      "Bons de l'agent : n° 301 Magasin Lune 2 400 € HT, n° 302 Maison Orme 1 800 € HT, n° 303 Déco Rive 3 000 € HT.",
+      "Relevé reçu : n° 301 pour 2 400 € HT, n° 303 pour 2 700 € HT."
+    ],
+    "traitement": [
+      "Rapprocher chaque bon du relevé par son numéro.",
+      "Ligne absente ou montant différent : « À vérifier »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bons de commande face au relevé Alto",
+      "colonnes": ["Bon", "Commande HT", "Relevé HT", "État"],
+      "lignes": [
+        ["n° 301", "2 400 €", "2 400 €", "Concordant"],
+        ["n° 302", "1 800 €", "Absent", "À vérifier"],
+        ["n° 303", "3 000 €", "2 700 €", "À vérifier"]
+      ]
+    },
+    "lecture": "Le bon 302 manque au relevé et le bon 303 montre 300 € HT de différence. Vous demandez une précision au fabricant sur ces deux lignes."
+  },
+  "prerequis": [
+    "Vos bons de commande réunis par fabricant et par magasin.",
+    "Les relevés reçus en fichier ou en photo bien lisible.",
+    "Un numéro ou une référence commune pour rapprocher les lignes."
+  ],
+  "limites": [
+    "Une annulation ou une livraison partielle inconnue de vous peut expliquer un montant différent sur le relevé.",
+    "Des bons manuscrits sans numéro ni date rendent le rapprochement incertain et à reprendre à la main."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que signifie une ligne absente sur le relevé de commissions ?",
+      "reponse": "Une ligne absente sur le relevé de commissions signifie seulement que le bon n'y a pas été retrouvé. La commande peut être annulée, livrée plus tard ou notée sous une autre référence. Le tableau la signale « À vérifier » ; vous demandez l'explication au fabricant avant de conclure."
+    },
+    {
+      "question": "Comment formuler la demande de précision au fabricant ?",
+      "reponse": "La demande de précision cite le bon, sa date, le magasin, le montant et ce que montre le relevé. Elle pose une question simple : comment cette ligne a-t-elle été traitée ? Le brouillon préparé se relit, puis vous l'adaptez au ton de la relation."
+    },
+    {
+      "question": "Des relevés tous différents peuvent-ils être lus ?",
+      "reponse": "Des relevés de présentations différentes peuvent être lus, après un essai sur chaque format. Les colonnes du fabricant sont repérées au départ. Une ligne mal lue ou illisible est signalée à part, et vous la comparez vous-même au document d'origine."
+    },
+    {
+      "question": "Comment suivre les réponses des différents fabricants ?",
+      "reponse": "Les réponses des fabricants se suivent sur une liste : bon concerné, date de la demande, réponse reçue et suite prévue. Une ligne reste ouverte tant que vous n'avez pas noté l'explication. Au trimestre suivant, vous regardez d'abord si la précision annoncée apparaît."
+    },
+    {
+      "question": "Un tel contrôle risque-t-il de froisser vos fabricants ?",
+      "reponse": "Une demande précise et courtoise sur vos commissions froisse rarement un fabricant. Présentez-la comme une vérification de routine sur des bons identifiés, sans supposer d'erreur de sa part. L'écart peut aussi venir de votre côté, par exemple un bon modifié par le magasin."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Contrôle fictif de trois bons de commande face au relevé ; le bon 302 absent est mis en couleur.",
+    "legende": "Données fictives : deux lignes sont à vérifier avec le fabricant.",
+    "lignes": [
+      ["Bon 301", "Concordant"],
+      ["Bon 302", "Absent"],
+      ["Bon 303", "À vérifier"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos relevés de commissions comparés à vos bons de commande",
+    "resume_court": "Chaque relevé est rapproché de vos bons, et les lignes à vérifier sortent avec une demande de précision.",
+    "ce_que_ca_change": "Vous savez quelles lignes concordent avec vos bons et lesquelles demandent une explication au fabricant.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un agent commercial représente seul cinq fabricants de mobilier auprès de deux cents magasins. Chaque trimestre, il parcourt les relevés sans les rapprocher de ses propres bons de commande. Une ligne absente peut lui échapper.",
+    "moyen": "Les bons de commande sont réunis par magasin et fabricant. Chaque relevé reçu est lu puis rapproché ligne par ligne. Les différences sont signalées avec une demande de précision préparée.",
+    "etapes": [
+      "Vous réunissez bons de commande et relevés",
+      "Chaque relevé est rapproché des bons",
+      "Vous relisez les lignes à vérifier",
+      "Vous envoyez la demande de précision"
+    ],
+    "validation_humaine": "Vous relisez chaque ligne signalée et envoyez vous-même la demande de précision.",
+    "formation_associee": "Vous apprenez à rapprocher un relevé de vos bons de commande."
+  },
+  "a_verifier_droit": null
+}

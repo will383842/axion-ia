@@ -1,0 +1,110 @@
+{
+  "id": "MV-29",
+  "requete_principale": "noter les visiteurs du stand",
+  "titre_question": "Au salon, noter les visiteurs du stand avec l'IA ?",
+  "meta_description": "Au salon, noter les visiteurs du stand avec l'IA : besoin, intérêt et suite à donner, puis messages à relire au retour. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à noter les visiteurs du stand puis à préparer, au retour du salon, un message adapté à chaque besoin noté. Axion-IA.com met en place cette saisie avec les TPE et les PME ; le commercial relit, personnalise et envoie.",
+  "definition": "Noter les visiteurs du stand consiste à garder, pour chaque personne rencontrée au salon, son besoin, son niveau d'intérêt et la suite à lui donner.",
+  "intertitres": {
+    "gain": "Écrire tant que la conversation est fraîche",
+    "demonstration": "Quatre visiteurs au retour du salon",
+    "situation": "Des cartes au fond d'un sac",
+    "moyen": "De la saisie au rappel",
+    "conditions": "Quand la note ne suffit pas",
+    "validation": "Qui envoie les messages ?",
+    "questions": "Vos questions sur les suites du salon"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA classe les visiteurs saisis, rédige un projet de message selon le besoin noté et met de côté les fiches incomplètes.",
+  "demonstration": {
+    "entree": [
+      "Le 18 septembre, retour du salon tenu du 15 au 17.",
+      "Caron : veut un devis de présentoirs, intérêt fort.",
+      "Roux : demande une fiche technique, intérêt moyen.",
+      "Diallo : souhaite le catalogue, intérêt faible.",
+      "Petit : carte de visite sans aucune note."
+    ],
+    "traitement": [
+      "Les intérêts forts passent en tête.",
+      "Sans besoin noté, aucun message n'est rédigé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suites de quatre visiteurs le 18 septembre",
+      "colonnes": ["Contact", "Intérêt", "Suite", "État"],
+      "lignes": [
+        ["Caron", "Fort", "Préparer le devis", "À relire"],
+        ["Roux", "Moyen", "Joindre la fiche", "À relire"],
+        ["Diallo", "Faible", "Joindre le catalogue", "À relire"],
+        ["Petit", "Inconnu", "Retrouver le besoin", "À compléter"]
+      ]
+    },
+    "lecture": "Trois messages attendent la relecture. Celui de Caron dit : « Merci de votre visite, nous préparons votre devis de présentoirs. » La fiche de Petit reste à compléter avant qu'un message lui soit préparé."
+  },
+  "prerequis": [
+    "Un téléphone chargé sur le stand, avec une saisie courte.",
+    "Les fiches et le catalogue à jour avant le salon.",
+    "Un commercial qui réserve du temps dès le retour."
+  ],
+  "limites": [
+    "Une conversation saisie le soir de mémoire peut mélanger deux visiteurs et fausser le message préparé.",
+    "Une carte de visite sans note ne dit rien du besoin ; l'outil ne le devine pas."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels champs saisir pendant une conversation sur le stand ?",
+      "reponse": "Pour noter un visiteur du stand, saisissez peu de champs : la personne, son besoin en quelques mots, son intérêt et la suite promise. Le reste peut attendre. Testez la saisie avant le salon avec l'équipe, debout et en parlant, pour retirer ce qui ralentit et qui ferait regarder le téléphone plutôt que le visiteur."
+    },
+    {
+      "question": "Que se passe-t-il si le réseau manque sur le salon ?",
+      "reponse": "La saisie sur un salon doit prévoir le manque de réseau, ce qui se vérifie avec l'outil choisi avant de partir. Selon la solution, les fiches restent sur le téléphone puis se transmettent plus tard. Gardez aussi un moyen simple de secours, comme une note photographiée."
+    },
+    {
+      "question": "Comment personnaliser un message préparé après le salon ?",
+      "reponse": "Personnalisez le message en reprenant un détail concret de la conversation : la pièce montrée, le délai évoqué ou la question posée. L'outil rédige une base à partir de la note. Le commercial ajoute ce qu'il se rappelle, supprime les formules creuses et vérifie la pièce jointe."
+    },
+    {
+      "question": "Comment relier une commande au salon qui l'a amenée ?",
+      "reponse": "Une commande se relie au salon en gardant le nom de l'événement sur la fiche du contact, puis sur le devis. La direction peut alors lister les devis et les commandes venus du stand. Cela suppose que chacun reprenne cette mention au moment de créer le devis."
+    },
+    {
+      "question": "Qui se charge de chaque visiteur après le salon ?",
+      "reponse": "Chaque visiteur est confié à une personne désignée, de préférence celle qui lui a parlé. La liste peut afficher ce nom et la date prévue pour la suite. Si cette personne est absente, convenez à l'avance de qui reprend ses contacts, surtout ceux notés avec un intérêt fort."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes des quatre visiteurs fictifs ; la fiche de Petit, à compléter, est mise en couleur.",
+    "legende": "Données fictives : une carte sans note attend d'être complétée.",
+    "lignes": [
+      ["Caron", "À relire"],
+      ["Roux", "À relire"],
+      ["Petit", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les contacts du salon notés sur le stand",
+    "resume_court": "Besoin, intérêt et suite sont saisis sur le stand ; les messages sont préparés au retour et relus avant envoi.",
+    "ce_que_ca_change": "Vous reprenez contact pendant que la conversation est encore proche. Chaque visiteur noté a une suite visible sur la liste, et la direction peut suivre les devis venus du salon.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Au retour du salon, l'équipe vide ses sacs : des cartes de visite, des notes griffonnées sur un carnet, des photos de badges. La saisie attend ensuite des semaines, et plus personne ne sait dire qui voulait un devis de présentoirs.",
+    "moyen": "Sur le stand, une fiche courte se remplit au téléphone. Au retour, les fiches sont triées par intérêt, puis un message est rédigé pour chaque besoin noté. La liste des rappels reste visible tant que la suite n'est pas donnée.",
+    "etapes": [
+      "Le commercial choisit les informations à noter",
+      "La saisie et les messages sont réglés avec vous",
+      "L'équipe saisit chaque visiteur sur le stand",
+      "Le commercial relit, envoie et rappelle"
+    ],
+    "validation_humaine": "Le commercial relit, personnalise et envoie chaque message ; la direction regarde ensuite ce qui a été fait pour chaque contact du salon.",
+    "formation_associee": "Votre équipe apprend à noter un contact et à le relancer."
+  },
+  "a_verifier_droit": null
+}

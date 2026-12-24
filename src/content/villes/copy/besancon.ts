@@ -18,14 +18,14 @@ import type { VilleCopy } from "./types";
 
 export const BESANCON_COPY: VilleCopy = {
   pitchFr:
-    "Besançon regroupe 9 952 établissements actifs, capitale française des microtechniques de précision (Pôle PMT Phase V, ENSMM, Institut FEMTO-ST), siège de Maty et berceau horloger Yema/Lip, avec un bassin automobile à portée (Stellantis Sochaux). Axion-IA.com peut y intervenir sur site, des TPE du centre historique aux ETI microtechniques de la technopôle TEMIS.",
+    "Besançon regroupe 9 952 établissements actifs, capitale française des microtechniques de précision (Pôle PMT Phase V, ENSMM, Institut FEMTO-ST), siège de Maty et berceau horloger Yema/Lip, avec un bassin automobile à portée (Stellantis Sochaux). Axion-IA.com peut y intervenir sur site, des TPE du centre historique aux PME microtechniques de la technopôle TEMIS.",
   pitchEn:
-    "Besançon hosts 9,952 active businesses, France's capital of precision microtechnologies (PMT hub Phase V, ENSMM, Institut FEMTO-ST), headquarters of Maty and birthplace of the Yema/Lip watchmaking tradition, with the automotive cluster of Stellantis Sochaux nearby. Axion-IA.com delivers on site, from historic-centre micro-businesses to precision-tech mid-caps at the TEMIS technopole.",
+    "Besançon hosts 9,952 active businesses, France's capital of precision microtechnologies (PMT hub Phase V, ENSMM, Institut FEMTO-ST), headquarters of Maty and birthplace of the Yema/Lip watchmaking tradition, with the automotive cluster of Stellantis Sochaux nearby. Axion-IA.com delivers on site, from historic-centre micro-businesses to precision-tech SMEs at the TEMIS technopole.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Besançon : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille, du cabinet bisontain à l'ETI microtechnique ou médicale de la technopôle TEMIS.",
-      en: "Operational AI audit in Besançon: we map what can be automated at your company and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, from Besançon practices to precision-tech or medical mid-caps at the TEMIS technopole.",
+      fr: "Audit IA opérationnel à Besançon : nous cartographions ce qui peut être automatisé dans votre entreprise et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), du cabinet bisontain à la PME microtechnique ou médicale de la technopôle TEMIS.",
+      en: "Operational AI audit in Besançon: we map what can be automated at your company and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), from Besançon practices to precision-tech or medical SMEs at the TEMIS technopole.",
     },
     interventions: {
       fr: "Interventions IA à Besançon : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA installés sur leur poste.",
@@ -40,15 +40,15 @@ export const BESANCON_COPY: VilleCopy = {
       en: "One-to-one AI coaching in Besançon: bespoke sessions for Besançon executives and decision-makers — precision industry, health, services — to build your personal AI strategy and move to action.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI bisontines — site vitrine pour acteurs microtechniques et dispositifs médicaux TEMIS Santé, espace client interactif, dashboard métier connecté à votre CRM/ERP/LIMS. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Besançon SMEs and mid-caps — showcase site for precision microtechnology players (PMT hub, ENSMM/FEMTO-ST) and TEMIS Santé medical devices, interactive customer space, business dashboard connected to your CRM/ERP/LIMS. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises bisontines — site vitrine pour acteurs microtechniques et dispositifs médicaux TEMIS Santé, espace client interactif, dashboard métier connecté à votre CRM/ERP/LIMS. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Besançon SMEs — showcase site for precision microtechnology players (PMT hub, ENSMM/FEMTO-ST) and TEMIS Santé medical devices, interactive customer space, business dashboard connected to your CRM/ERP/LIMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Besançon (25) dans vos locaux — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, centre historique et communes du Grand Besançon. Nous accompagnons les entreprises, ETI et grandes entreprises bisontines (microtechniques, dispositifs médicaux, enseignement-recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Besançon (25) dans vos locaux — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, centre historique et communes du Grand Besançon. Nous accompagnons les entreprises bisontines (microtechniques, dispositifs médicaux, enseignement-recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Besançon (25) at your premises — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, historic centre and Grand Besançon communes. We support Besançon micro-businesses, SMEs, mid-caps and large enterprises (microtechnologies, medical devices, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that intervenes in Besançon (25) at your premises — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, historic centre and Grand Besançon communes. We support Besançon micro-businesses and SMEs (microtechnologies, medical devices, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "horlogerie, microtech & santé",
 
@@ -74,7 +74,7 @@ export const BESANCON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Besançon ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des références dans les microtechniques ou le biomédical bisontins ?",
@@ -104,20 +104,20 @@ export const BESANCON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise bisontine et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre historique aux ETI microtechniques et médicales de la technopôle TEMIS et aux PME du bassin Grand Besançon.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise bisontine et chiffre le retour sur investissement à 12-24 mois. Sur devis, l'audit accompagne les TPE du centre historique, les PME microtechniques et médicales de la technopôle TEMIS, les associations et les collectivités du Grand Besançon.",
         whyHere: [
           "Besançon est la capitale française des microtechniques de précision : le tissu B2B bisontin (TEMIS Innovation, TEMIS Santé, PMT Phase V) génère une forte demande d'audits IA sur les processus de précision — documentation technique, contrôle qualité, R&D.",
           "Tissu sectorisé caractéristique des dirigeants bisontins : microtechniques et mécatronique (TEMIS Innovation, ENSMM), dispositifs médicaux (TEMIS Santé, ISIFC, CHRU), horlogerie et joaillerie (Maty, Yema), services aux entreprises (Châteaufarine) et industrie Trépillot.",
           "Nos consultants se déplacent sur l'ensemble du Grand Besançon : TEMIS, Châteaufarine, Trépillot, centre historique, École-Valentin, Chalezeule, Pirey, Devecey, Saône, Saint-Vit et communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux bisontins, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
             step: "Préparation",
             detail:
-              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les ETI microtechniques avec des workflows de précision et des contraintes réglementaires.",
+              "Un brief de cadrage à distance pour accéder en toute confidentialité aux documents clés (organigramme, processus, indicateurs). Particulièrement utile pour les PME microtechniques avec des workflows de précision et des contraintes réglementaires.",
           },
           {
             step: "Kick-off sur site",
@@ -143,13 +143,13 @@ export const BESANCON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et petits cabinets bisontins jusqu'à une dizaine de collaborateurs — centre historique, Planoise, Montrapon.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME microtechniques et médicales de TEMIS, les cabinets de conseil et agences de quelques dizaines à 250 collaborateurs implantés dans le bassin Grand Besançon.",
           },
@@ -169,11 +169,11 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Besançon ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Un atelier d'horlogerie peut vouloir faire étudier un seul processus, un fabricant de dispositifs médicaux plusieurs, documentation réglementaire comprise. L'audit sera plus court ou plus long en conséquence. La durée est fixée avec vous au brief de cadrage initial, avant de commencer, d'après votre activité réelle.",
           },
           {
-            q: "Quel ROI puis-je attendre pour une ETI microtechnique bisontine ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables (rapports qualité, documentation technique, qualification appels d'offres, lecture de données de production). Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre pour une PME microtechnique bisontine ?",
+            a: "Dans les microtechniques, l'audit examine les rapports qualité, la documentation technique, les appels d'offres et la lecture des données de production. Vous recevez un livrable qui précise quelles tâches automatiser, avec quel gain estimé et dans quel ordre. Nous n'annonçons aucun résultat avant d'avoir étudié vos propres processus.",
           },
           {
             q: "Mes données techniques ou médicales restent-elles confidentielles ?",
@@ -196,7 +196,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Besançon business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Besançon micro-businesses to precision-tech and medical mid-caps at the TEMIS technopole and Grand Besançon basin SMEs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Besançon business and quantifies the 12-24 month return on investment. On quote, the audit supports Besançon micro-businesses, precision-tech and medical SMEs at the TEMIS technopole, associations and local authorities in Grand Besançon.",
         whyHere: [
           "Besançon is France's capital of precision microtechnologies: the Besançon B2B fabric (TEMIS Innovation, TEMIS Santé, PMT Phase V) drives strong AI audit demand on precision processes — technical documentation, quality control, R&D.",
           "Sector fabric characteristic of our Besançon clients: microtechnologies and mechatronics (TEMIS Innovation, ENSMM), medical devices (TEMIS Santé, ISIFC, CHRU), watchmaking and jewellery (Maty, Yema), business services (Châteaufarine) and Trépillot industry.",
@@ -209,7 +209,7 @@ export const BESANCON_COPY: VilleCopy = {
           {
             step: "Preparation",
             detail:
-              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for precision-tech mid-caps with complex workflows and regulatory constraints.",
+              "Remote framing brief to access under full confidentiality key documents (org chart, processes, KPIs). Particularly relevant for precision-tech SMEs with complex workflows and regulatory constraints.",
           },
           {
             step: "On-site kick-off",
@@ -235,13 +235,13 @@ export const BESANCON_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Besançon freelancers, micro-firms and small practices up to about ten staff — historic centre, Planoise, Montrapon.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for TEMIS precision-tech and medical SMEs, consulting firms and agencies from a few dozen to 250 staff across the Grand Besançon basin.",
           },
@@ -261,11 +261,11 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Besançon?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "A watchmaking workshop may want a single process studied, a medical device manufacturer several, regulatory documentation included. The audit will be shorter or longer accordingly. The duration is set with you at the framing brief, before starting, based on your actual activity.",
           },
           {
-            q: "What ROI can I expect for a precision-tech mid-cap in Besançon?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows (quality reports, technical documentation, tender qualification, production data reading). The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for a precision-tech SME in Besançon?",
+            a: "In precision technologies, the audit examines quality reports, technical documentation, tenders and the reading of production data. You receive a deliverable specifying which tasks to automate, with what estimated gain and in what order. We announce no result before having studied your own processes.",
           },
           {
             q: "Does my technical or medical data stay confidential?",
@@ -292,11 +292,11 @@ export const BESANCON_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Besançon se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en atelier de précision, en laboratoire médical, au bureau ou en clientèle.",
         whyHere: [
-          "Besançon est un terrain d'intervention où la demande de formation IA est portée par des équipes aux profils techniques élevés : ingénieurs microtechniques (ENSMM, TEMIS Innovation), personnels médicaux (TEMIS Santé, CHRU), chercheurs (UFC, FEMTO-ST) et fonctions supports des ETI locales.",
+          "Besançon est un terrain d'intervention où la demande de formation IA est portée par des équipes aux profils techniques élevés : ingénieurs microtechniques (ENSMM, TEMIS Innovation), personnels médicaux (TEMIS Santé, CHRU), chercheurs (UFC, FEMTO-ST) et fonctions supports des PME locales.",
           "Tous les quartiers et communes du Grand Besançon couverts en présentiel : TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, centre historique, École-Valentin, Chalezeule, Pirey et communes proches.",
           "Le format collectif (1 journée) est calibré pour les structures bisontines de quelques personnes à une centaine de collaborateurs, en particulier les PME microtechniques de TEMIS et les cabinets du centre-ville.",
           "Le format Conférence convient aux plénières d'entreprise bisontines (Micropolis, salles TEMIS, espaces incubateur).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI industrielles et des PME technologiques du Grand Besançon.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME industrielles et des PME technologiques du Grand Besançon.",
           "Vocabulaire ajusté à votre secteur dominant : microtechniques, médical/biomédical, industrie de précision, recherche, services B2B. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -384,11 +384,11 @@ export const BESANCON_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI sessions in Besançon come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in the precision workshop, medical lab, office or in the field.",
         whyHere: [
-          "Besançon is an engagement ground where AI training demand is driven by high-technical profiles: precision engineers (ENSMM, TEMIS Innovation), medical staff (TEMIS Santé, CHRU), researchers (UFC, FEMTO-ST) and support functions of local mid-caps.",
+          "Besançon is an engagement ground where AI training demand is driven by high-technical profiles: precision engineers (ENSMM, TEMIS Innovation), medical staff (TEMIS Santé, CHRU), researchers (UFC, FEMTO-ST) and support functions of local SMEs.",
           "All Grand Besançon districts and communes covered in person: TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, historic centre, École-Valentin, Chalezeule, Pirey and surrounding communes.",
           "The one-day format is calibrated for Besançon structures from a few people to about a hundred staff, particularly precision-tech and medical SMEs at TEMIS and city-centre practices.",
           "The Talk format suits Besançon corporate plenaries (Micropolis, TEMIS rooms, incubator spaces).",
-          "The Executives format enables in-camera framing for industrial mid-cap and technology SME executive committees across Grand Besançon.",
+          "The Executives format enables in-camera framing for industrial SME and technology SME executive committees across Grand Besançon.",
           "Vocabulary adjusted to your dominant sector: microtechnologies, medical/biomedical, precision industry, research, B2B services. No recycled generic session.",
         ],
         methodology: [
@@ -483,7 +483,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite pour démos d'avancement avec votre comité de direction ou responsable de production.",
           "Recette finale toujours en présentiel à Besançon : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en atelier de précision, en laboratoire ou en bureau.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques bisontins : ETI microtechniques (automatisation documentation technique, surveillance production de précision), PME médicales TEMIS Santé (traçabilité dispositifs, documentation réglementaire), cabinets B2B (qualification prospects, génération documents), structures de recherche UFC/FEMTO-ST (exploitation bibliographique, analyse données).",
+          "Cas typiques bisontins : PME microtechniques (automatisation documentation technique, surveillance production de précision), PME médicales TEMIS Santé (traçabilité dispositifs, documentation réglementaire), cabinets B2B (qualification prospects, génération documents), structures de recherche UFC/FEMTO-ST (exploitation bibliographique, analyse données).",
         ],
         methodology: [
           {
@@ -536,7 +536,7 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Besançon ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -570,7 +570,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Remote iterations afterwards with a short daily on video and an on-site visit for progress demos with your executive committee or production manager.",
           "Final acceptance always in person in Besançon: handover, team training on their workstations, runbook documentation delivered — whether in a precision workshop, lab or office.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Besançon cases: precision-tech mid-caps (technical documentation automation, precision production monitoring), TEMIS Santé medical SMEs (device traceability, regulatory documentation), B2B practices (prospect qualification, document generation), UFC/FEMTO-ST research structures (bibliographic exploitation, data analysis).",
+          "Typical Besançon cases: precision-tech SMEs (technical documentation automation, precision production monitoring), TEMIS Santé medical SMEs (device traceability, regulatory documentation), B2B practices (prospect qualification, document generation), UFC/FEMTO-ST research structures (bibliographic exploitation, data analysis).",
         ],
         methodology: [
           {
@@ -623,7 +623,7 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Besançon take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",

@@ -1,0 +1,111 @@
+{
+  "id": "AA-07",
+  "requete_principale": "estimer le résultat du mois",
+  "titre_question": "Estimer le résultat du mois avec l'IA ?",
+  "meta_description": "Estimer le résultat du mois avec l'IA : pièces manquantes réclamées, montants estimés signalés. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à estimer le résultat du mois en réunissant les ventes, les achats et les montants encore attendus. Axion-IA.com met en place ce suivi avec les TPE et les PME ; les demandes partent à date fixe, vous vérifiez les estimations.",
+  "definition": "Estimer le résultat du mois consiste à retrancher des ventes les dépenses de la même période, en comptant aussi les factures d'achat attendues et pas encore reçues.",
+  "intertitres": {
+    "gain": "Savoir tôt ce qu'a donné le mois",
+    "demonstration": "Février contre mars, avec une facture estimée",
+    "situation": "Un mois chargé qui a perdu de l'argent",
+    "moyen": "Des pièces réclamées à la page",
+    "conditions": "Ce qui rend l'estimation fragile",
+    "validation": "Qui vérifie les montants estimés ?",
+    "questions": "Vos questions sur le résultat provisoire"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA envoie les demandes de pièces et un rappel, réunit les montants reçus, signale les estimations et prépare la page du mois.",
+  "demonstration": {
+    "entree": [
+      "Ventes : 38 000 € HT en février, 42 000 € HT en mars.",
+      "Achats et sous-traitance reçus : 14 500 € HT en février, 14 000 € HT en mars.",
+      "Facture du sous-traitant de mars attendue : 3 500 € HT selon son devis.",
+      "Coût du personnel : 16 000 € en février, 19 000 € en mars.",
+      "Charges fixes : 6 000 € HT chaque mois."
+    ],
+    "traitement": [
+      "Résultat = ventes − achats et sous-traitance − personnel − charges fixes.",
+      "Un montant attendu est ajouté et signalé comme estimé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : résultat provisoire de mars comparé à février",
+      "colonnes": ["Ligne", "Février", "Mars provisoire", "Origine en mars"],
+      "lignes": [
+        ["Ventes HT", "38 000 €", "42 000 €", "Saisi"],
+        ["Achats HT", "14 500 €", "17 500 €", "Dont 3 500 € estimés"],
+        ["Personnel", "16 000 €", "19 000 €", "Reçu"],
+        ["Charges fixes HT", "6 000 €", "6 000 €", "Reçu"],
+        ["Résultat", "1 500 €", "−500 €", "Provisoire"]
+      ]
+    },
+    "lecture": "Mars vend davantage que février, mais finit à −500 € contre 1 500 €. Une part des achats reste estimée. Vous pouvez revoir un prix ou un achat sans attendre le bilan."
+  },
+  "prerequis": [
+    "Des ventes saisies ou facturées au fil du mois.",
+    "La liste des pièces qui manquent habituellement à la fin du mois.",
+    "Une personne qui relit les montants estimés avant toute décision."
+  ],
+  "limites": [
+    "Un stock jamais compté peut faire paraître un mois meilleur ou moins bon qu'il ne l'a été.",
+    "Une dépense que personne n'attend ne figure pas dans l'estimation tant que sa facture n'arrive pas.",
+    "Le résultat provisoire aide à piloter, mais il ne remplace pas les comptes établis par votre comptable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le résultat provisoire est-il aussi fiable qu'un bilan ?",
+      "reponse": "Non, le résultat provisoire est moins fiable qu'un bilan, car il contient des montants estimés et des pièces encore absentes. Il sert à réagir pendant qu'il est temps. Les lignes estimées restent signalées, et l'écart avec le montant réel se regarde quand la pièce arrive."
+    },
+    {
+      "question": "Que faire si les heures du mois arrivent en retard ?",
+      "reponse": "Des heures en retard sont remplacées par une estimation visible, fondée sur le planning ou le mois précédent. La demande part à date fixe, puis un rappel suit. Quand les heures arrivent, la ligne est recalculée. Si le retard revient souvent, revoyez la date de la demande."
+    },
+    {
+      "question": "Faut-il un comptable en interne pour estimer le résultat du mois ?",
+      "reponse": "Non, estimer le résultat du mois ne demande pas de comptable en interne. Vous pouvez relire les estimations vous-même ou les confier à votre cabinet, selon votre organisation. Convenez avec lui de la façon de compter les lignes, pour que les mois se comparent entre eux."
+    },
+    {
+      "question": "Comment estimer une facture de sous-traitant pas encore reçue ?",
+      "reponse": "Une facture de sous-traitant attendue s'estime à partir du devis accepté ou de la commande, selon le travail réellement fait dans le mois. La ligne porte la mention « estimé ». Si aucune base n'existe, mieux vaut la laisser visible et vide que d'inventer un montant."
+    },
+    {
+      "question": "À quelle date la page du mois peut-elle être prête ?",
+      "reponse": "La page du résultat provisoire du mois est prête à la date que vous fixez avec les personnes qui envoient les pièces. Une date trop proche de la fin du mois laisse beaucoup de montants à estimer. Une date trop tardive laisse passer le temps d'agir. Ajustez après quelques mois d'usage."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Résultat fictif de mars en trois lignes du tableau ; le résultat négatif est mis en couleur.",
+    "legende": "Données fictives : mars vend plus et finit pourtant en négatif.",
+    "lignes": [
+      ["Ventes HT", "42 000 €"],
+      ["Achats HT", "17 500 €"],
+      ["Résultat", "−500 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le résultat du mois estimé sans attendre le bilan",
+    "resume_court": "Les pièces manquantes sont réclamées à date fixe et une page montre le résultat provisoire du mois, estimations signalées.",
+    "ce_que_ca_change": "Un prix, un achat ou une organisation peut être revu dès le mois suivant, au lieu d'attendre des chiffres arrivés bien après.",
+    "situation_depart": "Mars a été chargé : équipe épuisée, téléphone sans arrêt. Vous pensez avoir bien gagné votre vie. Fin mai, les chiffres montrent que mars a perdu de l'argent, et les prix d'avril et mai n'ont pas bougé d'un euro.",
+    "moyen": "Chaque mois, les personnes concernées reçoivent à date fixe la demande de leurs pièces, puis un rappel. Les montants reçus sont réunis, les montants attendus estimés. Une page compare ensuite, ligne par ligne, le résultat provisoire au mois précédent.",
+    "etapes": [
+      "Vous listez avec nous les pièces attendues",
+      "Les demandes et rappels sont réglés",
+      "Vous ou votre comptable vérifiez les estimations",
+      "Vous lisez la page et décidez"
+    ],
+    "validation_humaine": "Vous ou votre comptable vérifiez les montants estimés avant que vous ne décidiez.",
+    "formation_associee": "Votre équipe apprend à lire le résultat du mois et à décider."
+  },
+  "a_verifier_droit": null
+}

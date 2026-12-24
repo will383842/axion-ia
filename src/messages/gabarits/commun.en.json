@@ -61,11 +61,11 @@
     "titreEm": "to action",
     "sousTitre": "For your business, anywhere in France.",
     "diagnostic": {
-      "long": "AI diagnostic, 45 min",
-      "court": "AI diagnostic",
-      "sous": "Free · by video or phone · no commitment",
-      "aria": "AI diagnostic, 45 min, free",
-      "pastille": "45 min"
+      "long": "A free first call",
+      "court": "First call",
+      "sous": "A free first call · by video or phone",
+      "aria": "A free first call",
+      "pastille": "Free"
     },
     "journee": {
       "long": "Discover the AI Day",
@@ -84,20 +84,20 @@
   },
   "ctaMilieu": {
     "titre": "And at your place, where to start?",
-    "texte": "In 45 minutes, we look at your situation and pick the first task to hand to AI.",
-    "bouton": "AI diagnostic, 45 min",
+    "texte": "In a free first call, we look at your situation and pick the first task to hand to AI.",
+    "bouton": "A free first call",
     "lien": "See how the AI Day runs"
   },
   "ctaFin": {
     "surtitre": "Take action",
     "titre": "Turn this reading into a first trial",
     "texte": "Pick the entry point that suits you.",
-    "diagnostic": "AI diagnostic, 45 min",
+    "diagnostic": "A free first call",
     "journee": "Discover the AI Day",
     "message": "Write a message",
-    "etapesTitre": "How the diagnostic runs",
+    "etapesTitre": "How the first call runs",
     "etapes": [
-      "You pick a 45-minute slot.",
+      "You pick a slot.",
       "We look at your repetitive tasks together.",
       "You leave with a first lead, in writing."
     ]

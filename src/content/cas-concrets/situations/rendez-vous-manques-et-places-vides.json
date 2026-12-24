@@ -1,0 +1,246 @@
+{
+  "slug": "rendez-vous-manques-et-places-vides",
+  "requete_principale": "rendez-vous non honorés",
+  "titre_question": "Rendez-vous non honorés : que faire ?",
+  "meta_description": "Rendez-vous non honorés : comptez-les, rappelez chaque client avec un moyen simple d'annuler, puis proposez la place libérée à ceux qui attendent.",
+  "reponse_directe": "Face aux rendez-vous non honorés, notez d'abord quels jours et quels créneaux sont touchés, puis envoyez un rappel qui permet de confirmer, déplacer ou annuler. Axion-IA.com aide les TPE et les PME à organiser ces rappels avec l'IA.",
+  "definition": "Un rendez-vous non honoré est un créneau réservé où la personne attendue ne vient pas, sans avoir prévenu assez tôt pour que la place soit reprise.",
+  "intro": "L'heure était réservée, l'équipe était prête, le local chauffé. Personne n'est venu. Pendant ce temps, un autre client aurait peut-être pris la place s'il avait su qu'elle se libérait.\n\nOn accepte souvent ces absences comme une fatalité du métier. Il est pourtant possible de les compter, de faciliter l'annulation et de préparer à l'avance la façon de remplir le créneau libéré.",
+  "signaux": [
+    "Vous attendez des clients qui ne viennent pas et ne préviennent pas.",
+    "Vous apprenez les annulations trop tard pour proposer la place à quelqu'un.",
+    "Vous rappelez les rendez-vous de la veille quand il vous reste un moment.",
+    "Vous refusez des demandes alors que des trous apparaissent le jour même.",
+    "Vous ne savez pas quel jour les absences sont les plus nombreuses."
+  ],
+  "parties": [
+    {
+      "intertitre": "Rappeler chaque rendez-vous avant le jour prévu",
+      "texte": "Un oubli se rattrape plus facilement avant qu'après. Envoyez un message court avec la date, l'heure et une façon simple de répondre.\n\nRendez l'annulation facile. Une personne qui prévient vous rend service : vous pouvez encore proposer sa place. Gardez l'appel de vive voix pour les cas qui le demandent.",
+      "cas": [
+        {
+          "id": "CV-26",
+          "slug": "moins-de-rendez-vous-manques",
+          "phrase": "Vos clients reçoivent un rappel avec un lien pour confirmer, déplacer ou annuler, et vous choisissez le texte de chaque message."
+        },
+        {
+          "id": "MC-04",
+          "slug": "creneaux-vides-rappels-liste-attente",
+          "phrase": "Dans votre institut, chaque cliente répond au rappel depuis son téléphone, et la gérante reste juge des gestes envers les fidèles."
+        },
+        {
+          "id": "SA-02",
+          "slug": "rendez-vous-non-honores-creneaux-repris",
+          "phrase": "Au cabinet médical, vos patients reçoivent un rappel sans détail de santé, et la secrétaire garde la main sur les cas particuliers."
+        }
+      ]
+    },
+    {
+      "intertitre": "Redonner vite la place qui se libère",
+      "texte": "Une annulation n'est utile que si quelqu'un l'apprend à temps. Tenez la liste des personnes qui souhaitent venir plus tôt, avec leurs disponibilités.\n\nFixez la règle avant : qui est prévenu en premier, combien de temps la proposition reste ouverte, qui tranche.",
+      "cas": [
+        {
+          "id": "CV-27",
+          "slug": "remplissez-les-creneaux-liberes",
+          "phrase": "Vos clients en attente sont prévenus dans l'ordre dès qu'un créneau se libère, et le premier qui répond l'obtient."
+        },
+        {
+          "id": "MC-33",
+          "slug": "lecons-annulees-reattribuees-planning-rempli",
+          "phrase": "En auto-école, une leçon annulée est proposée aux élèves qui veulent avancer, selon les heures ouvertes par le moniteur."
+        },
+        {
+          "id": "SA-17",
+          "slug": "planning-des-appareils-d-imagerie",
+          "phrase": "En centre d'imagerie, un seul planning relie appareils, salles et équipes, prévoit un rappel aux patients et propose un remplaçant en cas d'absence."
+        }
+      ]
+    },
+    {
+      "intertitre": "Laisser réserver sans attendre votre réponse",
+      "texte": "Un appel manqué peut laisser une place vide. Ouvrez la réservation en ligne sur les créneaux que vous choisissez, et gardez le téléphone pour ceux qui le préfèrent.\n\nUn seul agenda doit recevoir toutes les demandes, pour que chacun voie la même chose.",
+      "cas": [
+        {
+          "id": "CV-25",
+          "slug": "rendez-vous-en-ligne-meme-ferme",
+          "phrase": "Vos clients choisissent une heure libre même quand vous êtes fermé, reçoivent leur confirmation et vous êtes prévenu de la réservation."
+        },
+        {
+          "id": "CV-28",
+          "slug": "reservations-sans-telephone-ni-doublon",
+          "phrase": "Vos réservations de table, de chambre ou de salle arrivent au planning et sont confirmées, avec des capacités que vous fixez."
+        },
+        {
+          "id": "SA-11",
+          "slug": "agenda-reglement-et-rappels-praticien-seul",
+          "phrase": "Praticien sans secrétariat, vous réunissez réservation, rappel la veille, règlement en fin de séance et facture envoyée aussitôt."
+        }
+      ]
+    },
+    {
+      "intertitre": "Suivre les inscrits et les candidats jusqu'au bout",
+      "texte": "Certaines places se perdent plus tôt, faute de nouvelles. Une pièce manque, un paiement tarde, une question reste sans réponse.\n\nNotez pour chaque personne la prochaine étape et sa date. Vous relancez avec mesure, et vous arrêtez quand elle dit non.",
+      "cas": [
+        {
+          "id": "MC-14",
+          "slug": "inscriptions-paiements-places-libres-club",
+          "phrase": "Votre club réunit inscriptions, paiements et places libres, et prévient les inscrits en même temps quand un cours change."
+        },
+        {
+          "id": "MC-32",
+          "slug": "eleves-heures-conduite-parcours-suivis",
+          "phrase": "Chaque élève a une fiche avec ses heures, ses pièces et ses paiements, et reçoit un rappel quand une leçon reste à réserver."
+        },
+        {
+          "id": "SP-41",
+          "slug": "candidats-suivis-jusqu-a-l-inscription",
+          "phrase": "Votre école suit chaque demande de candidat, de la première question à l'inscription, avec des réponses adaptées et des relances programmées."
+        }
+      ]
+    },
+    {
+      "intertitre": "Agir tôt sur les dates qui se remplissent mal",
+      "texte": "Pour un hôtel ou une salle, la place vide se voit venir. Regardez les réservations des prochaines semaines, pas seulement celles du jour.\n\nQuand une date traîne, choisissez une action : informer des habitués, revoir un tarif, préparer un service en plus.",
+      "cas": [
+        {
+          "id": "ME-25",
+          "slug": "tarifs-d-hotel-ajustes-sous-controle",
+          "phrase": "À l'hôtel, vous recevez des propositions de tarifs selon les dates et le remplissage, et rien ne change sans votre accord."
+        },
+        {
+          "id": "ME-40",
+          "slug": "arrivee-du-client-preparee-a-l-avance",
+          "phrase": "Avant son séjour, votre client confirme son heure d'arrivée et ses demandes, et la réception sait ce qu'elle doit préparer."
+        },
+        {
+          "id": "SP-68",
+          "slug": "programmation-d-une-salle-suivie-par-spectacle",
+          "phrase": "Votre salle de spectacle réunit les informations de chaque spectacle et signale les dates qui se vendent lentement, pour agir à temps."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Trouver le jour à traiter en premier",
+    "entree": "Un salon fictif a relevé une semaine de rendez-vous. Chaque prestation y est comptée au même prix, 50 €, pour simplifier le calcul.",
+    "tableau": {
+      "titre": "Exemple fictif : une semaine d'absences dans un salon",
+      "colonnes": ["Jour", "Rendez-vous pris", "Non honorés", "Non facturé", "Action choisie"],
+      "lignes": [
+        ["Mardi", "20", "1", "50 €", "Rappel simple"],
+        ["Jeudi", "24", "2", "100 €", "Rappel simple"],
+        ["Vendredi", "30", "3", "150 €", "Rappel avec lien"],
+        ["Samedi", "36", "6", "300 €", "Rappel avec lien et liste d'attente"],
+        ["Total", "110", "12", "600 €", "Sans objet"]
+      ]
+    },
+    "lecture": "Le samedi compte six absences et 300 € non facturés, soit la moitié du total. Le salon commence par ce jour : rappel avec lien et liste d'attente. Il recompte ensuite sur plusieurs semaines avant de conclure."
+  },
+  "premier_pas": "Lundi, ouvrez votre agenda des quatre dernières semaines. Marquez chaque rendez-vous où la personne n'est pas venue et chaque annulation trop tardive. Notez le jour, l'heure et le type de prestation.\n\nRegardez où les marques se regroupent. Pour ces créneaux, appelez ou écrivez la veille, vous-même. Demandez à vos clients qui souhaiteraient venir plus tôt s'ils acceptent d'être prévenus, et notez leurs noms.",
+  "limites": [
+    "L'IA ne fait pas venir une personne : un rappel réduit les oublis possibles, mais chacun reste libre de ne pas se présenter.",
+    "L'IA ne crée pas de demande : sans personne en attente, un créneau libéré peut rester vide.",
+    "L'IA ne décide ni des conditions d'annulation ni des gestes accordés : vous tranchez, et votre avocat vérifie vos conditions."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment rappeler un rendez-vous sans agacer le client ?",
+      "reponse": "Pour rappeler un rendez-vous, envoyez un seul message, court et poli, avec la date, l'heure et la façon d'annuler. Choisissez un moment qui laisse le temps de réagir. Évitez les détails privés, surtout en santé. Si la personne préfère un appel ou aucun rappel, notez-le dans sa fiche et respectez ce choix."
+    },
+    {
+      "question": "Que faire avec un client qui manque souvent ses rendez-vous ?",
+      "reponse": "Quand un client manque souvent ses rendez-vous, appelez-le pour comprendre ce qui l'empêche de venir, sans reproche. Proposez-lui une autre heure, un rappel de vive voix ou une place de dernière minute. Notez ses absences dans l'agenda pour garder les faits. Avant de demander un acompte ou des frais, faites vérifier vos conditions par votre avocat."
+    },
+    {
+      "question": "Que faire quand un client annule au dernier moment ?",
+      "reponse": "Quand un client annule au dernier moment, proposez aussitôt sa place aux personnes qui ont demandé à venir plus tôt et qui peuvent se libérer vite. Contactez-les dans l'ordre que vous avez fixé. Si personne ne répond, utilisez ce temps pour une tâche en attente. Notez l'annulation pour repérer les habitudes."
+    },
+    {
+      "question": "Un rappel par l'IA remplace-t-il mon accueil ?",
+      "reponse": "L'IA ne remplace pas votre accueil : elle envoie les rappels et reporte les réponses dans votre agenda. Votre accueil garde les cas délicats, les urgences et les personnes qui veulent parler à quelqu'un. Vous relisez les messages types avant le premier envoi et pouvez les modifier quand vous le souhaitez."
+    },
+    {
+      "question": "Les rappels sont-ils utiles quand on travaille seul ?",
+      "reponse": "Travailler seul rend le rappel précieux, car personne ne répond ni ne relance pendant vos séances. Commencez avec l'agenda que vous utilisez et un message type. Une réservation en ligne peut ensuite reprendre les demandes reçues hors de vos heures. Vérifiez chaque soir les réponses restées en attente."
+    },
+    {
+      "question": "Comment savoir si les absences reculent vraiment ?",
+      "reponse": "Comptez chaque semaine les rendez-vous pris, les absences et les annulations tardives, toujours de la même façon. Comparez des périodes qui se ressemblent, car les vacances et la météo changent les habitudes. Une seule bonne semaine ne prouve rien. Gardez ce relevé simple pour le tenir dans la durée."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des absences d'un salon par jour ; le samedi est mis en avant avec 300 € non facturés.",
+    "legende": "Exemple type : commencer par le jour le plus touché.",
+    "lignes": [
+      ["Mardi", "50 €"],
+      ["Jeudi", "100 €"],
+      ["Vendredi", "150 €"],
+      ["Samedi", "300 €"]
+    ],
+    "decisive": 3
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-26",
+      "slug": "moins-de-rendez-vous-manques"
+    },
+    {
+      "code": "CV-27",
+      "slug": "remplissez-les-creneaux-liberes"
+    },
+    {
+      "code": "CV-25",
+      "slug": "rendez-vous-en-ligne-meme-ferme"
+    },
+    {
+      "code": "MC-04",
+      "slug": "creneaux-vides-rappels-liste-attente"
+    },
+    {
+      "code": "SA-02",
+      "slug": "rendez-vous-non-honores-creneaux-repris"
+    },
+    {
+      "code": "SA-17",
+      "slug": "planning-des-appareils-d-imagerie"
+    },
+    {
+      "code": "MC-33",
+      "slug": "lecons-annulees-reattribuees-planning-rempli"
+    },
+    {
+      "code": "CV-28",
+      "slug": "reservations-sans-telephone-ni-doublon"
+    },
+    {
+      "code": "ME-25",
+      "slug": "tarifs-d-hotel-ajustes-sous-controle"
+    },
+    {
+      "code": "MC-14",
+      "slug": "inscriptions-paiements-places-libres-club"
+    },
+    {
+      "code": "MC-32",
+      "slug": "eleves-heures-conduite-parcours-suivis"
+    },
+    {
+      "code": "ME-40",
+      "slug": "arrivee-du-client-preparee-a-l-avance"
+    },
+    {
+      "code": "SP-68",
+      "slug": "programmation-d-une-salle-suivie-par-spectacle"
+    },
+    {
+      "code": "SP-41",
+      "slug": "candidats-suivis-jusqu-a-l-inscription"
+    },
+    {
+      "code": "SA-11",
+      "slug": "agenda-reglement-et-rappels-praticien-seul"
+    }
+  ]
+}

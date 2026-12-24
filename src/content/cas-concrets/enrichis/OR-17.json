@@ -1,0 +1,110 @@
+{
+  "id": "OR-17",
+  "requete_principale": "bénévole qui ne vient plus",
+  "titre_question": "Repérer le bénévole qui ne vient plus avec l'IA ?",
+  "meta_description": "Repérer le bénévole qui ne vient plus avec l'IA : dernières venues, absences annoncées, message préparé. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut repérer le bénévole qui ne vient plus, à partir des dernières venues notées, et préparer un message pour prendre de ses nouvelles. Axion-IA.com met en place ce suivi avec les associations ; le responsable réécrit, envoie ou téléphone lui-même.",
+  "definition": "Un bénévole qui ne vient plus est une personne dont l'absence atteint le repère fixé par l'association, sans avoir été annoncée à l'avance.",
+  "intertitres": {
+    "gain": "Prendre des nouvelles sans attendre le printemps",
+    "demonstration": "Quatre bénévoles, deux messages à relire",
+    "situation": "La place vide que personne ne note",
+    "moyen": "De la feuille de présence au message",
+    "conditions": "Quand le repère se trompe",
+    "validation": "Qui choisit d'écrire ou d'appeler ?",
+    "questions": "Vos questions sur les absences de bénévoles"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare les dernières venues au repère choisi, écarte les absences annoncées et rédige un projet de message sans l'envoyer.",
+  "demonstration": {
+    "entree": [
+      "Lundi 9 novembre 2026. Repère choisi : quatre semaines sans venue.",
+      "Paul, accueil : venu le 28 septembre. Nadia, aide aux devoirs : le 12 octobre.",
+      "Marc, collecte : le 2 novembre. Léa, épicerie : le 5 octobre, absence annoncée jusqu'en décembre."
+    ],
+    "traitement": [
+      "Quatre semaines ou plus sans venue : message à préparer.",
+      "Une absence annoncée suspend le signalement."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : présences des bénévoles au 9 novembre",
+      "colonnes": ["Bénévole", "Mission", "Dernière venue", "Semaines", "État"],
+      "lignes": [
+        ["Paul", "Accueil", "28 septembre", "6", "Message à relire"],
+        ["Nadia", "Aide aux devoirs", "12 octobre", "4", "Message à relire"],
+        ["Marc", "Collecte", "2 novembre", "1", "Rien à préparer"],
+        ["Léa", "Épicerie", "5 octobre", "5", "Absence annoncée"]
+      ]
+    },
+    "lecture": "Paul et Nadia atteignent le repère : un message attend votre relecture pour chacun. Léa a prévenu, elle n'est pas relancée. Marc est venu la semaine dernière."
+  },
+  "prerequis": [
+    "Une feuille de présence remplie après chaque activité, même simple.",
+    "Un repère d'absence choisi pour chaque type de mission.",
+    "Une personne référente qui lit la liste et prend contact."
+  ],
+  "limites": [
+    "Si les présences ne sont pas notées, la liste signale des bénévoles qui viennent pourtant chaque semaine.",
+    "La liste des bénévoles signale une absence, jamais sa raison : seule une conversation permet de la comprendre.",
+    "Un message ne suffit pas quand la mission elle-même ne convient plus à la personne."
+  ],
+  "questions_longues": [
+    {
+      "question": "À partir de quand un bénévole s'éloigne-t-il vraiment ?",
+      "reponse": "Un bénévole s'éloigne quand son absence dépasse ce qui est habituel pour sa mission. Une aide hebdomadaire et un coup de main mensuel n'ont pas le même rythme. Vous fixez donc un repère par mission, puis vous l'ajustez après quelques mois si la liste signale trop de monde."
+    },
+    {
+      "question": "Que dire à un bénévole absent depuis plusieurs semaines ?",
+      "reponse": "Un message à un bénévole absent gagne à être court, personnel et sans reproche. Dites que vous pensez à lui, demandez comment il va et proposez un moment pour en parler. Le projet préparé sert de base : ajoutez un souvenir précis, que vous seul connaissez, avant de l'envoyer."
+    },
+    {
+      "question": "Vaut-il mieux écrire ou téléphoner au bénévole ?",
+      "reponse": "Le téléphone convient souvent mieux pour un bénévole très engagé, ou quand vous sentez qu'un problème a pu survenir. Un message suffit pour une absence légère. La liste ne tranche pas à votre place : elle vous rappelle qu'il y a quelqu'un à contacter, et vous choisissez la manière."
+    },
+    {
+      "question": "Peut-on proposer une autre mission à la personne ?",
+      "reponse": "Oui, une autre mission peut être proposée quand la première ne convient plus, par exemple à cause d'un horaire qui a changé. Écoutez d'abord la personne. Gardez à portée de main les missions ouvertes, avec leurs jours, pour faire une proposition concrète pendant la conversation."
+    },
+    {
+      "question": "Que faire quand le bénévole répond qu'il arrête ?",
+      "reponse": "Un bénévole qui annonce qu'il arrête mérite un remerciement clair et une porte laissée ouverte. Retirez-le de la liste des relances pour ne plus lui écrire à ce sujet. Notez la raison en quelques mots si elle concerne l'organisation, afin d'en reparler en équipe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre bénévoles fictifs, avec semaines sans venue ou absence annoncée ; Paul est mis en couleur.",
+    "legende": "Données fictives : six semaines sans venue pour Paul.",
+    "lignes": [
+      ["Paul", "6 semaines"],
+      ["Nadia", "4 semaines"],
+      ["Marc", "1 semaine"],
+      ["Léa", "Absence annoncée"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Prendre à temps des nouvelles des bénévoles absents",
+    "resume_court": "Les dernières venues sont comparées à votre repère, et un projet de message attend le responsable.",
+    "ce_que_ca_change": "Vous remarquez une absence pendant qu'il est encore simple d'appeler. Quand un bénévole reprend sa place, son expérience reste au service de l'activité.",
+    "ligne_des_comptes": "Dépenses de recrutement et d'accueil",
+    "situation_depart": "Un bénévole tenait la permanence chaque mercredi depuis la rentrée. Un jour, il ne vient plus. Chacun pense qu'un autre a pris de ses nouvelles, et personne ne l'a fait. Au printemps, il faut recruter puis former à nouveau quelqu'un.",
+    "moyen": "Les présences notées après chaque activité sont comparées au repère de la mission. Les absences annoncées sont mises à part. Pour les autres, un projet de message est préparé, que le responsable reprend à sa façon.",
+    "etapes": [
+      "Vous choisissez un repère d'absence par mission",
+      "Le suivi est réglé avec vous",
+      "L'équipe note les présences après chaque activité",
+      "Le responsable écrit ou téléphone"
+    ],
+    "validation_humaine": "Le responsable des bénévoles réécrit, envoie ou remplace chaque message par un appel.",
+    "formation_associee": "Votre équipe apprend à tenir les présences et à garder le lien."
+  },
+  "a_verifier_droit": null
+}

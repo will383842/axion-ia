@@ -1,0 +1,112 @@
+{
+  "id": "JC-17",
+  "requete_principale": "registre des contrats signés",
+  "titre_question": "Tenir un registre des contrats signés avec l'IA ?",
+  "meta_description": "Tenir un registre des contrats signés avec l'IA : dates, préavis et montants réunis, alertes avant échéance. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut tenir un registre des contrats signés : elle y note les dates, les préavis et les montants, puis prévient le responsable avant chaque échéance. Axion-IA.com l'installe dans les PME ; le dirigeant valide les informations et décide de renouveler, renégocier ou résilier.",
+  "definition": "Un registre des contrats signés est une liste unique des engagements de l'entreprise, avec pour chacun son échéance, son préavis, son montant et la personne qui le suit.",
+  "intertitres": {
+    "gain": "Savoir ce qui arrive à échéance",
+    "demonstration": "Quatre contrats, une date à traiter vite",
+    "situation": "Quand personne n'a la liste complète",
+    "moyen": "Du contrat signé à l'alerte",
+    "conditions": "Ce qui fait manquer une alerte",
+    "validation": "Qui valide les dates lues ?",
+    "questions": "Vos questions sur le registre des contrats"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les contrats transmis, relève les dates, préavis et montants, calcule la date d'alerte et signale les clauses ambiguës.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 3 septembre.",
+      "Copieur : échéance 31 décembre, préavis 3 mois, 2 400 € HT par an.",
+      "Nettoyage : échéance 30 juin prochain, préavis 2 mois, 9 600 € HT par an.",
+      "Logiciel : échéance 15 novembre, préavis 1 mois, 1 800 € HT par an.",
+      "Alarme : 720 € HT par an, durée peu claire."
+    ],
+    "traitement": [
+      "Date pour agir = échéance moins préavis, tels qu'écrits au contrat.",
+      "Alerte un mois avant cette date.",
+      "Clause peu claire : aucune date retenue, « À relire »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : registre de quatre contrats au 3 septembre",
+      "colonnes": ["Contrat", "Coût annuel HT", "Échéance", "Agir avant le", "État"],
+      "lignes": [
+        ["Copieur", "2 400 €", "31 décembre", "30 septembre", "Alerte envoyée"],
+        ["Logiciel", "1 800 €", "15 novembre", "15 octobre", "Alerte le 15 sept."],
+        ["Nettoyage", "9 600 €", "30 juin", "30 avril", "Alerte le 30 mars"],
+        ["Alarme", "720 €", "Non retenue", "Non retenue", "À relire"]
+      ]
+    },
+    "lecture": "Le copieur demande une décision avant le 30 septembre : son alerte est partie. L'alarme n'a aucune date tant qu'une personne n'a pas relu la clause."
+  },
+  "prerequis": [
+    "Une copie lisible de chaque contrat, avec ses avenants.",
+    "Un responsable désigné pour suivre chaque contrat du registre.",
+    "La liste des paiements réguliers pour repérer les contrats oubliés."
+  ],
+  "limites": [
+    "Un avenant resté dans une messagerie laisse au registre une date ou un montant qui ne sont plus exacts.",
+    "Une copie floue ou incomplète peut faire lire un mauvais préavis : contrôlez toujours la page concernée.",
+    "Le registre signale une date, mais il n'interprète pas une clause : demandez l'avis de votre conseil habituel."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le registre peut-il oublier un contrat de l'entreprise ?",
+      "reponse": "Oui, le registre peut oublier un contrat qu'on ne lui a jamais transmis. Rapprochez la liste des paiements réguliers : un prélèvement sans contrat en face mérite une recherche. Demandez alors une copie au fournisseur, puis ajoutez-la avec le nom du responsable qui suivra cette ligne."
+    },
+    {
+      "question": "Que faire quand une alerte d'échéance arrive ?",
+      "reponse": "Quand une alerte d'échéance arrive, ouvrez d'abord le contrat à la page indiquée et vérifiez la date et le préavis. Réunissez ensuite l'usage réel, le coût annuel et les remarques de l'équipe. Vous choisissez alors de garder, de discuter les conditions ou d'arrêter, et la décision est notée au registre."
+    },
+    {
+      "question": "Faut-il saisir à la main les contrats déjà signés ?",
+      "reponse": "Non, les contrats déjà signés peuvent être déposés en fichiers ou en copies numérisées, et l'IA prépare chaque fiche. Une personne contrôle les dates, le préavis et le montant avant de les retenir. Commencez par les contrats les plus coûteux et ceux qui semblent se terminer bientôt."
+    },
+    {
+      "question": "Qui reçoit les alertes du registre des contrats ?",
+      "reponse": "Les alertes du registre vont au responsable désigné pour le contrat, avec une copie au dirigeant si vous le souhaitez. Prévoyez aussi une personne de remplacement pour les absences. Une alerte restée sans réponse reste visible dans la liste jusqu'à ce qu'une décision soit inscrite."
+    },
+    {
+      "question": "Combien de temps avant l'échéance l'alerte part-elle ?",
+      "reponse": "L'alerte d'échéance part au moment que vous fixez, contrat par contrat, par exemple un mois avant la date pour agir. Prévoyez plus large quand il faut comparer plusieurs fournisseurs ou réunir l'avis de l'équipe. Un second rappel peut suivre si personne n'a inscrit de décision au registre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique le suivi des échéances de contrats.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Registre fictif de quatre contrats ; le copieur, à traiter avant le 30 septembre, est en couleur.",
+    "legende": "Données fictives : le copieur attend une décision.",
+    "lignes": [
+      ["Copieur", "30 septembre"],
+      ["Logiciel", "15 octobre"],
+      ["Nettoyage", "30 avril"],
+      ["Alarme", "À relire"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les contrats signés réunis, avec leurs échéances et leurs préavis",
+    "resume_court": "Dates, préavis et montants de vos contrats sont réunis, et le responsable est prévenu assez tôt pour agir.",
+    "ce_que_ca_change": "Vous pouvez discuter un contrat avant que le choix vous échappe, et repérer les paiements qui ne servent plus. La direction voit ses engagements sur une seule liste.",
+    "situation_depart": "Les contrats sont signés par l'un, rangés par l'autre, et personne n'a la liste complète. Le contrat du copieur repart pour un an sans que personne l'ait voulu, parce que sa date dormait dans un classeur. La facture vous l'apprend.",
+    "moyen": "Chaque contrat déposé est lu : parties, échéance, durée, préavis et montant sont reportés dans une fiche. Le responsable compare avec le document, corrige, puis l'alerte est programmée selon la date retenue.",
+    "etapes": [
+      "Vous rassemblez les contrats et nommez leurs responsables",
+      "Le registre et les alertes sont réglés avec vous",
+      "Chaque responsable contrôle les dates lues",
+      "Vous décidez de garder, renégocier ou arrêter"
+    ],
+    "validation_humaine": "Chaque responsable contrôle les dates lues ; le dirigeant ou le juriste valide la fiche et décide de la suite.",
+    "formation_associee": "Votre équipe apprend à lire une alerte et à décider."
+  },
+  "a_verifier_droit": null
+}

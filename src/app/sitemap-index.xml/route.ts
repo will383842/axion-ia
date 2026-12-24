@@ -12,8 +12,8 @@
 //   Sans cet index, Googlebot ne découvre que le sub-sitemap pointé
 //   par robots.txt — il ne saurait pas que les autres sub-sitemaps
 //   `/sitemap/<id>.xml` existent. Avec cet index, un seul fetch
-//   `Sitemap: /sitemap-index.xml` suffit pour découvrir les ~17 500
-//   routes SSG (cities, services × cities, blog, case studies, etc.).
+//   `Sitemap: /sitemap-index.xml` suffit pour découvrir les ~1 700
+//   URL du plan (cities, services × cities, blog, case studies, etc.).
 //
 // Cet endpoint réutilise la même fonction `generateSitemaps()` que
 // `app/sitemap.ts`, garantissant que l'index reste synchronisé avec
@@ -26,6 +26,7 @@
 //     `xmlns:news`). Cf. `app/sitemap-news.xml/route.ts` + audit
 //     Sitemap+IndexNow 2026-05-15 AGENT 4 §4.1.3 P0-3.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import sitemap, {
   generateSitemaps,
   buildExcludeSlugsByType,
@@ -34,6 +35,7 @@ import sitemap, {
 import { SITE_URL } from "@/lib/seo";
 import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import { prisma } from "@/lib/prisma";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { listKnowledgeSitemapEntries } from "@/server/exporters/knowledge-sitemap";
 // Gating anti-vide des sitemaps news (fenêtres glissantes 48h / 90j → vides en
 // creux d'actu). On réutilise les MÊMES builders que les routes → cohérence
@@ -44,10 +46,17 @@ import { avisPublies } from "@/server/reviews/presence";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { generiquesIndexables, listFichesProvisoires } from "@/lib/equipe/provisoire-lecture";
+import { dateMajPageGenerique } from "@/lib/equipe/revision-generique";
+import { dateRevisionFondateur } from "@/lib/equipe/date-fondateur";
 import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
+import { cheminsDesPagesSuivantes, decoupageActif } from "@/lib/seo/sitemap-decoupage";
+import { compterPagesImagesBlog } from "@/app/sitemap-images-blog.xml/route";
+import { compterPagesImagesFr } from "@/app/sitemaps/images-fr.xml/route";
+import { dansLeDelai, dateDuPlan, plusRecenteDate } from "./dates";
 
 // Sub-sitemaps custom (Route Handlers XML brut, hors `generateSitemaps()`).
 // Référencés manuellement pour que Googlebot les découvre via l'index racine.
@@ -110,7 +119,8 @@ const CUSTOM_SITEMAPS: ReadonlyArray<string> = [
   "/sitemap-images-blog.xml",
   "/sitemap-images-villes-t1.xml",
   // t2 et t3-t4 retirés (18/11/2026) : aucune ville indexée sous 100 000 habitants →
-  // sitemaps vides, refusés par Google. Les routes répondent 404.
+  // sitemaps vides, refusés par Google. Les routes répondent encore 200 avec quelques images : elles sont
+  // « retirées voulues » (le détecteur de P-sitemap-2 ne les alerte pas ; cf. `plans-du-site/index-coherence.ts`).
   // Module recrutement commercial (devenir-commercial-ia) — hubs T1+T2 indexables
   // + France + candidature. Route Handler isolé (ne touche pas sitemap.ts).
   "/sitemap-recrutement.xml",
@@ -233,6 +243,30 @@ async function getDifferentiatedLastmod(): Promise<{
   return result;
 }
 
+/**
+ * Date de la dernière image publiée de la galerie (`updatedAt`, jamais dans le futur), ou `null`.
+ * Base absente au build (stub), table absente ou panne : `null`, l'index garde sa date générale.
+ */
+async function dateDerniereImageGalerie(): Promise<Date | null> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return null;
+  try {
+    const r = await prisma.imageAsset.aggregate({
+      _max: { updatedAt: true },
+      where: {
+        isActive: true,
+        deletedAt: null,
+        publishedAt: { not: null },
+        updatedAt: { lte: new Date() },
+        translations: { some: { languageCode: "fr", isPublished: true } },
+        AND: [SANS_IMAGES_RETIREES],
+      },
+    });
+    return r?._max?.updatedAt ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function lastmodForGeneratedId(
   id: string,
   lastmods: Awaited<ReturnType<typeof getDifferentiatedLastmod>>,
@@ -263,7 +297,14 @@ function reponse503Index(err: SitemapDbIndisponibleError): Response {
   );
 }
 
-export async function GET(): Promise<Response> {
+function bloc(chemin: string, lastmod: string | null): string {
+  const date = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
+  return `  <sitemap>
+    <loc>${SITE_URL}${chemin}</loc>${date}
+  </sitemap>`;
+}
+
+export async function GET(req?: Request): Promise<Response> {
   const sitemaps = await generateSitemaps();
   const lastmods = await getDifferentiatedLastmod();
 
@@ -287,10 +328,11 @@ export async function GET(): Promise<Response> {
   // et l'index répond 503 + Retry-After + no-store ; seule une erreur hors panne retombe en « 0 »
   // (plan omis, il réapparaît au prochain render réussi via ISR).
   let kbEmittableCount = 0;
+  let dateKb: string | null = null;
   try {
-    kbEmittableCount = (
-      await listKnowledgeSitemapEntries(buildExcludeSlugsByType(), { strict: true })
-    ).length;
+    const entrees = await listKnowledgeSitemapEntries(buildExcludeSlugsByType(), { strict: true });
+    kbEmittableCount = entrees.length;
+    dateKb = plusRecenteDate(entrees.map((e) => e.lastModified));
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     kbEmittableCount = 0;
@@ -301,8 +343,11 @@ export async function GET(): Promise<Response> {
   // garantie. Stub-safe (au build → `[]` → non listé ; recompté au runtime via ISR).
   // Fail-soft : un hoquet DB ne doit JAMAIS 500 l'index (entrée lue à chaque crawl).
   let blogEmittableCount = 0;
+  let dateBlog: string | null = null;
   try {
-    blogEmittableCount = (await sitemap({ id: Promise.resolve("blog"), strict: true })).length;
+    const entrees = await sitemap({ id: Promise.resolve("blog"), strict: true });
+    blogEmittableCount = entrees.length;
+    dateBlog = plusRecenteDate(entrees.map((e) => e.lastModified));
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     blogEmittableCount = 0;
@@ -316,8 +361,11 @@ export async function GET(): Promise<Response> {
   // `<urlset>` vide (« Balise XML manquante : url »). Réapparaît automatiquement
   // dès qu'un communiqué est publié. Fail-soft (jamais 500 l'index).
   let presseEmittableCount = 0;
+  let datePresse: string | null = null;
   try {
-    presseEmittableCount = (await sitemap({ id: Promise.resolve("presse"), strict: true })).length;
+    const entrees = await sitemap({ id: Promise.resolve("presse"), strict: true });
+    presseEmittableCount = entrees.length;
+    datePresse = plusRecenteDate(entrees.map((e) => e.lastModified));
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     presseEmittableCount = 0;
@@ -355,12 +403,25 @@ export async function GET(): Promise<Response> {
   let lastmodCasConcrets: string | null = null;
   if (casConcretsAllumes()) {
     try {
-      const [{ planCasConcrets }, { dateDernierePublication }] = await Promise.all([
+      const [
+        { planCasConcrets },
+        { dateDernierePublication },
+        { planSituations, etatSituations },
+        { etatEffectifOuPlancher },
+      ] = await Promise.all([
         import("@/lib/cas-concrets/plan"),
         import("@/lib/cas-concrets/publication"),
+        import("@/lib/cas-concrets/situations-publication"),
+        import("@/lib/cas-concrets/etat-effectif"),
       ]);
-      if (planCasConcrets().length > 0)
-        lastmodCasConcrets = new Date(dateDernierePublication()).toISOString();
+      const etat = await etatEffectifOuPlancher();
+      if (planCasConcrets(etat).length > 0) {
+        const dates = [
+          dateDernierePublication(etat),
+          ...planSituations(etatSituations(etat)).map((e) => e.lastmod),
+        ];
+        lastmodCasConcrets = new Date(dates.sort().at(-1)!).toISOString();
+      }
     } catch (err) {
       console.error("[sitemap-index] plan des cas concrets omis :", err);
     }
@@ -377,6 +438,18 @@ export async function GET(): Promise<Response> {
     fichesEquipe = [];
   }
   const imagesEquipe = fichesEquipe.filter((f) => f.avecPhoto);
+  // Pages génériques : dans `equipe.xml` seulement (ni plan « pages », ni images). Même règle et même date
+  // que la route ; lecture isolée, une erreur ici ne change rien au reste.
+  let generiquesEquipe: Array<{ updatedAt: Date }> = [];
+  try {
+    if (await generiquesIndexables()) {
+      generiquesEquipe = (await listFichesProvisoires()).map((p) => ({
+        updatedAt: dateMajPageGenerique(p.provisoireEnLigneAt),
+      }));
+    }
+  } catch {
+    generiquesEquipe = [];
+  }
   // Le plus récent `updatedAt`, jamais dans le futur (une date postérieure à maintenant est ignorée).
   const plusRecent = (l: ReadonlyArray<{ updatedAt: Date }>): Date | null => {
     const maintenant = new Date();
@@ -385,6 +458,27 @@ export async function GET(): Promise<Response> {
       null,
     );
   };
+
+  // Plan d'images de la galerie : date de la dernière image (même filtre que le plan lui-même).
+  const derniereImageGalerie = await dateDerniereImageGalerie();
+
+  // P-sitemap-5 : pages 2 et suivantes des plans d'images découpés (interrupteur éteint : aucune).
+  const pagesSuivantes: Record<string, string[]> = {};
+  if (decoupageActif()) {
+    try {
+      pagesSuivantes["/sitemap-images-blog.xml"] = cheminsDesPagesSuivantes(
+        "images-blog",
+        await compterPagesImagesBlog(),
+      );
+      pagesSuivantes["/sitemaps/images-fr.xml"] = cheminsDesPagesSuivantes(
+        "images-fr",
+        await compterPagesImagesFr(),
+      );
+    } catch (err) {
+      if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
+      console.error("[sitemap-index] pages de découpage omises :", err);
+    }
+  }
 
   const customSitemaps = CUSTOM_SITEMAPS.filter((path) => {
     if (path === "/sitemap-knowledge.xml") return kbEmittableCount > 0;
@@ -409,47 +503,103 @@ export async function GET(): Promise<Response> {
     return true;
   });
 
+  // P-sitemap-3 : date réelle de chaque plan. Une date lue dans le plan l'emporte ; `null` = le plan ne
+  // publie aucune date (pas de <lastmod>) ; `undefined` = illisible à cet instant (date générale).
+  const lireDates = async (): Promise<Map<string, string | null | undefined>> => {
+    const routes: ReadonlyArray<[string, () => Promise<() => Response | Promise<Response>>]> = [
+      ["/sitemap-carrieres.xml", async () => (await import("../sitemap-carrieres.xml/route")).GET],
+      ["/sitemap-avis.xml", async () => (await import("../sitemap-avis.xml/route")).GET],
+      [
+        "/sitemap-recrutement.xml",
+        async () => (await import("../sitemap-recrutement.xml/route")).GET,
+      ],
+      [
+        "/sitemap-images-blog.xml",
+        async () => (await import("../sitemap-images-blog.xml/route")).GET,
+      ],
+    ];
+    const lues = await Promise.all(
+      routes
+        .filter(([chemin]) => customSitemaps.includes(chemin))
+        .map(async ([chemin, charger]) => {
+          const date = await dansLeDelai(charger().then(dateDuPlan), undefined);
+          return [chemin, date] as const;
+        }),
+    );
+    return new Map(lues);
+  };
+  const datesLues = await lireDates();
+
   // NB : `presse` n'apparaît plus dans `generateSitemaps()` (2026-07-31) — son
   // gate anti-vide vit désormais dans le filtre `customSitemaps` ci-dessus.
-  const generatedBlocks = sitemaps.map(({ id }) => {
-    let lm = lastmodForGeneratedId(id, lastmods);
-    // Les fiches de l'équipe sont dans le plan « pages » : il suit la plus récente, jamais dans le futur.
-    if (id === "pages") {
-      const recent = plusRecent(fichesEquipe);
-      if (recent && recent.toISOString() > lm) lm = recent.toISOString();
-    }
-    return `  <sitemap>
-    <loc>${SITE_URL}/sitemap/${id}.xml</loc>
-    <lastmod>${lm}</lastmod>
-  </sitemap>`;
-  });
+  const generatedBlocks = await Promise.all(
+    sitemaps.map(async ({ id }) => {
+      let lm: string | null = await dansLeDelai(
+        sitemap({ id: Promise.resolve(String(id)), strict: true }).then((entrees) =>
+          plusRecenteDate(entrees.map((e) => e.lastModified)),
+        ),
+        null,
+      );
+      lm ??= lastmodForGeneratedId(String(id), lastmods);
+      // Les fiches de l'équipe sont dans le plan « pages » : il suit la plus récente, jamais dans le futur.
+      if (String(id) === "pages") {
+        const recent = plusRecent(fichesEquipe);
+        if (recent && recent.toISOString() > lm) lm = recent.toISOString();
+      }
+      return bloc(`/sitemap/${id}.xml`, lm);
+    }),
+  );
 
+  const isoEquipe = (l: ReadonlyArray<{ updatedAt: Date }>) =>
+    (plusRecent(l) ?? new Date(lastmods.fallback)).toISOString();
+  const dateDe = (path: string): string | null => {
+    const lue = datesLues.get(path);
+    if (lue !== undefined) return lue;
+    switch (path) {
+      case "/sitemap-cas-concrets.xml":
+        return lastmodCasConcrets ?? lastmods.fallback;
+      case "/sitemaps/equipe.xml":
+        // Tout ce que liste `equipe.xml` : fondateur, fiches publiées, pages génériques.
+        return isoEquipe([
+          { updatedAt: dateRevisionFondateur() },
+          ...fichesEquipe,
+          ...generiquesEquipe,
+        ]);
+      case "/sitemaps/images-equipe.xml":
+        return isoEquipe(imagesEquipe);
+      case "/sitemaps/images-fr.xml":
+        return derniereImageGalerie?.toISOString() ?? lastmods.fallback;
+      case "/sitemap-videos.xml":
+        return videosEnLigne.length > 0
+          ? derniereModification(videosEnLigne).toISOString()
+          : lastmods.fallback;
+      case "/sitemap-news.xml":
+      case "/sitemap-news-evergreen.xml":
+        return lastmods.news;
+      case "/sitemap-knowledge.xml":
+        return dateKb ?? lastmods.knowledge;
+      case "/sitemap-blog.xml":
+        return dateBlog ?? lastmods.blog;
+      case "/sitemap-presse.xml":
+        return datePresse ?? lastmods.fallback;
+      case "/sitemap-images-blog.xml":
+        return lastmods.blog;
+      // Plans d'images statiques et Tour : leurs adresses ne portent aucune date.
+      case "/sitemap-images-services.xml":
+      case "/sitemap-images-villes-t1.xml":
+      case "/sitemap-images-villes-t2.xml":
+      case "/sitemap-images-villes-t3-t4.xml":
+      case "/sitemap-tour-france-ia.xml":
+      case "/sitemaps/images-en.xml":
+        return null;
+      default:
+        return lastmods.fallback;
+    }
+  };
+  // Les pages suivantes d'un plan découpé portent la même date que sa page 1.
   const customBlocks = customSitemaps.map((path) => {
-    // sitemap-news.xml           → max(updatedAt) Article isNews
-    // sitemap-news-evergreen.xml → même source (Article isNews) → même signal
-    // sitemap-knowledge.xml      → max(updatedAt) KnowledgeEntry (signal fraîcheur réel)
-    const lm =
-      path === "/sitemap-cas-concrets.xml" && lastmodCasConcrets
-        ? lastmodCasConcrets
-        : path === "/sitemaps/equipe.xml"
-          ? (plusRecent(fichesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-          : path === "/sitemaps/images-equipe.xml"
-            ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-            : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
-              ? derniereModification(videosEnLigne).toISOString()
-              : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
-                ? lastmods.news
-                : path === "/sitemap-knowledge.xml"
-                  ? lastmods.knowledge
-                  : // Blog (articles tier-1) + images blog : suivent les articles →
-                    // max(updatedAt) blog (signal de fraîcheur réel).
-                    path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
-                    ? lastmods.blog
-                    : lastmods.fallback;
-    return `  <sitemap>
-    <loc>${SITE_URL}${path}</loc>
-    <lastmod>${lm}</lastmod>
-  </sitemap>`;
+    const lm = dateDe(path);
+    return [path, ...(pagesSuivantes[path] ?? [])].map((p) => bloc(p, lm)).join("\n");
   });
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
@@ -458,16 +608,14 @@ ${[...generatedBlocks, ...customBlocks].join("\n")}
 </sitemapindex>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      // Audit indexation 2026-05-18 P1-13 — réduction `s-maxage=86400` (24h)
-      // → `s-maxage=600` (10 min). Avant : Cloudflare cachait l'index 24h ce qui
-      // masquait les nouvelles URLs jusqu'à 24h après publish. Maintenant : CDN
-      // refresh sous 10 min après publish d'un Article tier-1 ou promotion ville.
-      // Charge origin négligeable car ISR Next 16 (`revalidate=3600`) sert depuis
-      // memory cache du worker.
-      "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    // Audit indexation 2026-05-18 P1-13 — réduction `s-maxage=86400` (24h)
+    // → `s-maxage=600` (10 min). Avant : Cloudflare cachait l'index 24h ce qui
+    // masquait les nouvelles URLs jusqu'à 24h après publish. Maintenant : CDN
+    // refresh sous 10 min après publish d'un Article tier-1 ou promotion ville.
+    // Charge origin négligeable car ISR Next 16 (`revalidate=3600`) sert depuis
+    // memory cache du worker.
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=3600",
   });
 }

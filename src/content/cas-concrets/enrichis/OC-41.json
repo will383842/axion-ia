@@ -1,0 +1,111 @@
+{
+  "id": "OC-41",
+  "requete_principale": "passation avant des congés",
+  "titre_question": "Préparer la passation avant des congés avec l'IA ?",
+  "meta_description": "Préparer la passation avant des congés avec l'IA : dossiers partagés, prochaines étapes et contacts réunis pour le remplaçant. Exemple fictif.",
+  "reponse_directe": "L'IA peut préparer la passation avant des congés à partir des documents de travail déjà partagés : dossiers ouverts, engagements, contacts utiles et prochaines étapes. Axion-IA.com met en place ce dossier de passation ; la personne qui part le relit elle-même avant son départ.",
+  "definition": "Une passation avant des congés est la transmission au remplaçant des dossiers ouverts, des dates à tenir, des contacts utiles et de la prochaine action pour chaque dossier.",
+  "intertitres": {
+    "gain": "Partir sans laisser le client attendre",
+    "demonstration": "Quatre dossiers, une étape à préciser",
+    "situation": "La réponse restée en suspens",
+    "moyen": "Des fichiers partagés au dossier remis",
+    "conditions": "Ce que les fichiers ne disent pas",
+    "validation": "Qui relit le dossier de passation ?",
+    "questions": "Vos questions sur la relève des dossiers"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les documents partagés désignés, résume chaque dossier ouvert, relève la prochaine étape écrite et signale ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "Lundi 12 octobre. Julie part en congés vendredi 16, Samir la remplace.",
+      "Fichier partagé : devis Morel à envoyer le 20, contact Léa ; commande Petit à confirmer le 21, contact Hugo.",
+      "Fichier partagé : visite Durand prévue le 23, contact Nina ; dossier Lopez ouvert, sans contact ni prochaine action."
+    ],
+    "traitement": [
+      "Seuls les documents de travail partagés sont lus.",
+      "Les prochaines étapes sont reprises du fichier, classées par date.",
+      "Une information absente est signalée à la personne."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier de passation préparé le 12 octobre",
+      "colonnes": ["Dossier", "Prochaine étape", "Contact", "Date", "État"],
+      "lignes": [
+        ["Devis Morel", "Envoi", "Léa", "20 octobre", "À relire"],
+        ["Commande Petit", "Confirmation", "Hugo", "21 octobre", "À relire"],
+        ["Visite Durand", "Rendez-vous", "Nina", "23 octobre", "À relire"],
+        ["Dossier Lopez", "Non indiquée", "Non indiqué", "Non indiquée", "À compléter"]
+      ]
+    },
+    "lecture": "Julie complète le dossier Lopez et relit l'ensemble avant vendredi. Samir reçoit ensuite une liste classée par date, avec le devis Morel placé en tout premier."
+  },
+  "prerequis": [
+    "Des dossiers suivis dans un espace de travail partagé.",
+    "Un remplaçant désigné avant la date du départ.",
+    "Un moment réservé à la relecture par la personne."
+  ],
+  "limites": [
+    "Ce qui n'est noté nulle part, comme une préférence d'un client, ne figurera pas dans le dossier.",
+    "Des fichiers anciens ou présents deux fois peuvent faire remonter une étape déjà faite : triez avant de relire.",
+    "Le dossier de passation indique la prochaine action, mais ne remplace pas un échange direct sur les cas délicats."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels documents servent à préparer la passation ?",
+      "reponse": "La passation se prépare à partir des documents de travail déjà partagés que vous désignez : tableau de suivi, dossiers clients, agenda d'équipe. Rien d'autre n'est lu. Commencez par un seul dossier commun bien tenu, plus facile à relire qu'une dizaine d'emplacements dispersés."
+    },
+    {
+      "question": "Quand préparer le dossier avant de partir en congés ?",
+      "reponse": "Le dossier se prépare quelques jours avant le départ, pour laisser le temps de relire et de poser des questions. Une première version montre les trous : étapes absentes, contacts manquants. La personne les comble tant qu'elle est là, puis le remplaçant la parcourt avec elle."
+    },
+    {
+      "question": "Comment le remplaçant sait-il quoi faire en premier ?",
+      "reponse": "Le remplaçant commence par les dates les plus proches, placées en tête de la liste. Chaque ligne donne la prochaine action et le contact utile. Demandez-lui de cocher ce qui est fait et d'ajouter une courte note, pour que le suivi reste lisible par tous."
+    },
+    {
+      "question": "Que reste-t-il de la passation au retour ?",
+      "reponse": "La passation reste comme un historique que la personne consulte à son retour : ce qui a été fait, ce qui attend et les nouvelles demandes reçues. Prévoyez un court point avec le remplaçant. Les dossiers reviennent ensuite à leur titulaire, sans repartir de zéro."
+    },
+    {
+      "question": "Faut-il un nouvel outil pour préparer la passation ?",
+      "reponse": "Un nouvel outil n'est pas nécessaire si vos dossiers partagés sont déjà lisibles et à jour. La préparation s'appuie sur eux, quand une liaison est possible, sinon sur un export. Ce point se vérifie à la mise en place, avec les outils que vous utilisez déjà."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois dossiers fictifs sur quatre ; le dossier Lopez, à compléter, est mis en couleur.",
+    "legende": "Données fictives : un dossier attend encore sa prochaine étape.",
+    "lignes": [
+      ["Morel", "À relire"],
+      ["Durand", "À relire"],
+      ["Lopez", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Avant les congés, les dossiers ouverts réunis pour le remplaçant",
+    "resume_court": "Dossiers ouverts, engagements, contacts et prochaines étapes sont réunis depuis les documents partagés, puis relus avant le départ.",
+    "ce_que_ca_change": "Le remplaçant sait quel dossier ouvrir et à quelle date : le client a un interlocuteur informé pendant les congés.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une collaboratrice part vendredi en congés. Ses dossiers en cours sont dispersés dans plusieurs fichiers partagés. La semaine suivante, ses collègues les fouillent : un client attend une réponse promise, et personne ne sait pour quelle date ni sur quel sujet.",
+    "moyen": "Les documents de travail partagés que vous désignez sont lus. Pour chaque dossier ouvert, l'engagement, le contact et la prochaine étape sont réunis, et les trous sont signalés à la personne avant son départ en congés.",
+    "etapes": [
+      "La personne désigne les dossiers partagés",
+      "Le dossier de passation est préparé",
+      "La personne le relit avant de partir",
+      "Le remplaçant reprend les prochaines étapes"
+    ],
+    "validation_humaine": "La personne relit et complète son dossier de passation avant de partir.",
+    "formation_associee": "Votre équipe apprend à noter la prochaine étape de chaque dossier.",
+    "secteurs": ["industrie", "cabinet", "agence", "négoce", "immobilier"]
+  },
+  "a_verifier_droit": null
+}

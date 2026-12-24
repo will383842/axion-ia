@@ -5,6 +5,7 @@
  * séance n'appartient pas au formateur → 404.
  */
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -16,6 +17,11 @@ import { SeanceEditor } from "@/components/espace-formateur/SeanceEditor";
 import { coachingInterventionLabel } from "@/server/formateur/coaching-options";
 import { FORMATEUR_BASE_PATH } from "@/server/formateur/routes";
 import { pageNouvelle } from "@/lib/refonte/choix";
+
+export const metadata: Metadata = {
+  title: { absolute: "Mon accompagnement · Espace formateur · Axion-IA.com" },
+  robots: { index: false, follow: false },
+};
 
 const dateLongue = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
 

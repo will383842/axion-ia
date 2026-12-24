@@ -1,0 +1,109 @@
+{
+  "id": "TR-05",
+  "requete_principale": "coût des véhicules de société",
+  "titre_question": "Calculer le coût des véhicules de société avec l'IA ?",
+  "meta_description": "Calculer le coût des véhicules de société avec l'IA : carburant, entretien et réparations par véhicule. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à calculer le coût des véhicules de société en additionnant, véhicule par véhicule, vos dépenses de carburant, l'entretien prévu et les réparations. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable décide des entretiens.",
+  "definition": "Le coût des véhicules de société est le total des dépenses relevées pour chaque véhicule, comme le carburant, l'entretien et les réparations, sur une période choisie.",
+  "intertitres": {
+    "gain": "Savoir ce que coûte chaque véhicule",
+    "demonstration": "Trois véhicules sur un trimestre",
+    "situation": "Les tickets en vrac dans la boîte",
+    "moyen": "Des factures à la fiche véhicule",
+    "conditions": "Les dépenses qui manquent au total",
+    "validation": "Le responsable décide des entretiens",
+    "questions": "Vos questions sur le parc de véhicules"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les tickets et factures, les rattache au bon véhicule, fait les totaux et rappelle les dates saisies.",
+  "demonstration": {
+    "entree": [
+      "De juin à août, montants HT.",
+      "Utilitaire A : carburant 900 €, entretien prévu 250 €, réparation 0 €.",
+      "Utilitaire B : carburant 1 100 €, entretien prévu 250 €, réparation 780 €.",
+      "Voiture C : carburant 450 €, entretien prévu 180 €, réparation 0 €.",
+      "Date saisie : entretien de B le 6 octobre."
+    ],
+    "traitement": [
+      "Total = carburant + entretien prévu + réparation.",
+      "Le total le plus élevé est signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût de trois véhicules, de juin à août, HT",
+      "colonnes": ["Véhicule", "Carburant HT", "Entretien HT", "Réparation HT", "Total HT"],
+      "lignes": [
+        ["Utilitaire A", "900 €", "250 €", "0 €", "1 150 €"],
+        ["Utilitaire B", "1 100 €", "250 €", "780 €", "2 130 €"],
+        ["Voiture C", "450 €", "180 €", "0 €", "630 €"]
+      ]
+    },
+    "lecture": "L'utilitaire B coûte 2 130 € hors taxes, dont 780 € de réparation. Le responsable regarde cette ligne et garde en vue l'entretien suivant, noté au 6 octobre."
+  },
+  "prerequis": [
+    "Les tickets ou relevés de carburant avec l'immatriculation du véhicule.",
+    "Les factures d'entretien et de réparation de chaque véhicule.",
+    "Les dates d'entretien connues, saisies une fois dans la fiche."
+  ],
+  "limites": [
+    "Un ticket sans indication de véhicule reste à part et manque au total tant qu'il n'est pas rattaché.",
+    "Les totaux de trois mois ne disent pas tout : une grosse réparation peut fausser la comparaison."
+  ],
+  "questions_longues": [
+    {
+      "question": "Par quoi commencer quand les tickets sont en vrac ?",
+      "reponse": "Quand les tickets sont en vrac, commencez par les photographier et par noter le véhicule sur chacun. Prenez un seul mois pour démarrer. Les montants et les dates sont lus, puis vous vérifiez un échantillon. Une carte carburant par véhicule simplifie ensuite beaucoup le rattachement."
+    },
+    {
+      "question": "Le suivi vaut-il la peine avec quelques camionnettes ?",
+      "reponse": "Le suivi vaut la peine avec quelques camionnettes si vous ne savez pas aujourd'hui ce que chacune coûte. Une fiche simple peut suffire. Si les dépenses sont rares et déjà notées proprement, un tableur fait l'affaire et l'IA n'ajoute que la lecture des pièces."
+    },
+    {
+      "question": "L'IA décide-t-elle de faire un entretien ?",
+      "reponse": "Non, l'IA ne décide d'aucun entretien. Elle rappelle les dates que vous avez saisies et affiche les dépenses passées. Le responsable regarde l'état du véhicule, son usage à venir et le carnet du garagiste, puis fixe lui-même le rendez-vous ou le reporte."
+    },
+    {
+      "question": "Comment comparer une voiture et un utilitaire ?",
+      "reponse": "Comparer une voiture et un utilitaire demande de regarder chaque véhicule dans le temps plutôt que l'un contre l'autre. Leurs usages diffèrent. Comparez le même véhicule d'un trimestre à l'autre, et ajoutez le kilométrage si vous le relevez, pour rapporter la dépense à la distance."
+    },
+    {
+      "question": "Peut-on ajouter l'assurance et le loyer du véhicule ?",
+      "reponse": "Oui, l'assurance et le loyer d'un véhicule peuvent être ajoutés comme colonnes, à partir de vos factures ou échéanciers. Répartissez-les sur la même période que le carburant, sinon le total mélange des mois différents. Précisez dans le titre du tableau ce qu'il contient."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Coût fictif de trois véhicules ; l'utilitaire B, à 2 130 euros, est mis en couleur.",
+    "legende": "Données fictives, hors taxes : un véhicule pèse plus lourd.",
+    "lignes": [
+      ["Utilitaire A", "1 150 € HT"],
+      ["Utilitaire B", "2 130 € HT"],
+      ["Voiture C", "630 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le coût des véhicules de société suivi véhicule par véhicule",
+    "resume_court": "Carburant, entretien et réparations sont réunis par véhicule, avec les dates d'entretien saisies.",
+    "ce_que_ca_change": "Le coût de chaque véhicule devient lisible. Les dates d'entretien saisies sont rappelées, et une dépense inhabituelle ressort dans le total.",
+    "ligne_des_comptes": "Charges externes (véhicules)",
+    "situation_depart": "Une petite entreprise de plomberie a trois véhicules. Les tickets de carburant sont en vrac, l'entretien se rappelle au dernier moment, et personne ne sait ce que coûte chaque utilitaire.",
+    "moyen": "Les tickets et factures sont lus et rattachés à un véhicule. La fiche additionne les dépenses de la période et rappelle les dates d'entretien saisies.",
+    "etapes": [
+      "Vous rassemblez tickets et factures",
+      "Les fiches sont mises en place",
+      "L'équipe vérifie chaque rattachement",
+      "Le responsable décide des entretiens"
+    ],
+    "validation_humaine": "Le responsable décide des entretiens à prévoir pour chaque véhicule.",
+    "formation_associee": "Votre équipe apprend à suivre le coût réel de chaque véhicule."
+  },
+  "a_verifier_droit": null
+}

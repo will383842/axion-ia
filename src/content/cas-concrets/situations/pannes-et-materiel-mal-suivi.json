@@ -1,0 +1,249 @@
+{
+  "slug": "pannes-et-materiel-mal-suivi",
+  "requete_principale": "suivi du matériel et des pannes",
+  "titre_question": "Suivi du matériel et des pannes : que faire ?",
+  "meta_description": "Suivi du matériel et des pannes : listez vos équipements, notez chaque arrêt, prévoyez les entretiens et traitez d'abord la panne qui vous coûte le plus.",
+  "reponse_directe": "Le suivi du matériel et des pannes commence par une liste unique : chaque équipement, son lieu, son utilisateur, son prochain entretien et les arrêts déjà connus. Axion-IA.com aide les TPE et les PME à tenir cette liste avec l'IA ; votre équipe vérifie et décide.",
+  "definition": "Un suivi de matériel est un registre tenu à jour qui indique où se trouve chaque équipement, qui l'utilise, son entretien et ses pannes.",
+  "intro": "Une machine s'arrête en pleine commande. Un outil manque au moment de partir. Une équipe attend, une autre loue ce que l'entreprise possède déjà, et le client demande des nouvelles.\n\nL'information existe souvent, dans un cahier, une facture, un message ou la mémoire d'une seule personne. La rassembler permet de savoir ce qui est disponible, ce qui doit être entretenu et ce qui revient en réparation.",
+  "signaux": [
+    "Vous appelez plusieurs personnes pour savoir où se trouve un outil.",
+    "Vous apprenez qu'un entretien était prévu après que la machine s'est arrêtée.",
+    "Vous louez ou rachetez un matériel que vous possédez peut-être déjà.",
+    "Une seule personne sait relancer l'appareil qui bloque régulièrement.",
+    "Des factures de location continuent alors que le travail est terminé."
+  ],
+  "parties": [
+    {
+      "intertitre": "Localiser chaque équipement et son responsable",
+      "texte": "Faites le tour des locaux, des véhicules et des chantiers. Donnez à chaque équipement un nom ou un numéro, un lieu et une personne à prévenir. Gardez avec ces informations la facture d'achat.\n\nDemandez une note à chaque sortie et à chaque retour. La liste ne vaut que si ce geste reste très court.",
+      "cas": [
+        {
+          "id": "PI-33",
+          "slug": "materiel-et-vehicules-localises-et-entretenus",
+          "phrase": "Vous voyez où sont matériel et véhicules, qui les utilise et quelles dates d'entretien, de contrôle ou d'assurance approchent."
+        },
+        {
+          "id": "TR-06",
+          "slug": "materiel-garanties-assurances-valeur-comptable",
+          "phrase": "Vous réunissez pour chaque bien sa facture, son lieu et la durée de couverture annoncée par le vendeur, puis transmettez à votre comptable une liste fidèle."
+        },
+        {
+          "id": "SA-29",
+          "slug": "materiel-livre-chez-le-patient-suivi",
+          "phrase": "En soins à domicile, vous suivez chaque appareil de la livraison à la reprise et repérez ceux à récupérer chez les patients."
+        }
+      ]
+    },
+    {
+      "intertitre": "Noter chaque arrêt quand il survient",
+      "texte": "Une panne racontée à la fin du mois perd ses détails. Notez tout de suite la machine, l'heure, la cause apparente et la durée de l'arrêt. Quelques mots suffisent.\n\nRelisez ces notes chaque semaine. Les répétitions apparaissent et la discussion part des faits, pas des souvenirs de chacun.",
+      "cas": [
+        {
+          "id": "ME-45",
+          "slug": "pannes-expliquees-et-entretiens-anticipes",
+          "phrase": "Votre opérateur décrit l'arrêt en quelques mots, et vous repérez les pannes répétées en même temps que les entretiens à venir."
+        },
+        {
+          "id": "ME-34",
+          "slug": "cout-des-arrets-et-des-pieces-jetees",
+          "phrase": "Vous obtenez chaque semaine les causes d'arrêt et de pièces jetées classées par coût, avec vos propres prix comme base."
+        }
+      ]
+    },
+    {
+      "intertitre": "Prévoir les entretiens avant la casse",
+      "texte": "Partez des consignes du fabricant, de l'usage réel et des pannes passées. Pour chaque machine importante, inscrivez la prochaine intervention, la personne chargée et la période où l'arrêt gêne le moins.\n\nQuand l'entretien est fait, notez-le. Une date prévue sans confirmation ne prouve rien.",
+      "cas": [
+        {
+          "id": "PI-34",
+          "slug": "entretien-prevu-avant-la-panne",
+          "phrase": "Vos machines disposent d'un calendrier avec rappels et historique, pour repérer tôt celles qui retournent trop souvent en réparation."
+        },
+        {
+          "id": "SA-33",
+          "slug": "controles-et-tracabilite-du-materiel-suivis",
+          "phrase": "Distributeur de matériel médical, vous suivez les contrôles prévus et les interventions de chaque appareil vendu ou loué, client par client."
+        }
+      ]
+    },
+    {
+      "intertitre": "Traiter les demandes qui reviennent",
+      "texte": "Une réparation rapide soulage, mais elle peut cacher un problème qui dure. Donnez à tous un seul endroit pour signaler ce qui ne marche pas, avec une photo si possible.\n\nPour chaque demande, indiquez qui est prévenu et la suite attendue. Si le même sujet revient, comparez la réparation, le remplacement et le temps perdu avant de décider.",
+      "cas": [
+        {
+          "id": "IS-24",
+          "slug": "pannes-repetees-reglees-une-bonne-fois",
+          "phrase": "Pour l'informatique, vous voyez chaque mois quels appareils reviennent en panne, avec le coût d'un remplacement placé en face."
+        },
+        {
+          "id": "ME-12",
+          "slug": "etats-des-lieux-et-demandes-suivies",
+          "phrase": "En gestion locative, vous suivez chaque demande du locataire dans un dossier : artisan prévenu, date prévue et nouvelles transmises."
+        }
+      ]
+    },
+    {
+      "intertitre": "Surveiller les retours et les locations",
+      "texte": "Un équipement absent coûte différemment selon que vous en êtes le locataire ou le loueur. Dans les deux cas, inscrivez la date de retour prévue et prévenez la bonne personne la veille.\n\nVérifiez ensuite que le matériel est bien revenu avant de le promettre à nouveau.",
+      "cas": [
+        {
+          "id": "NV-03",
+          "slug": "arretez-payer-location-materiel-qui-ne-sert",
+          "phrase": "Vous voyez le matériel loué encore dehors, chantier par chantier, avec une demande de reprise prête à envoyer au loueur."
+        },
+        {
+          "id": "MC-24",
+          "slug": "disponibilites-materiel-location-en-direct",
+          "phrase": "Chez un loueur de matériel, le comptoir voit ce qui est libre, réservé, en réparation ou en retard avant de faire une promesse au client."
+        }
+      ]
+    },
+    {
+      "intertitre": "Organiser la journée selon ce qui est disponible",
+      "texte": "Le travail dépend d'un appareil, d'un poste ou d'une pièce. Affichez ce qui est libre et ce qui attend, avant de fixer l'ordre de passage.\n\nQuand un imprévu arrive, vous déplacez la tâche suivante en connaissance de cause et vous prévenez le client plus tôt.",
+      "cas": [
+        {
+          "id": "MC-01",
+          "slug": "vehicules-sortis-plus-vite-pieces-suivies",
+          "phrase": "Au garage, vous suivez chaque véhicule présent avec ses pièces commandées, reçues ou en retard, et répondez clairement au client."
+        },
+        {
+          "id": "SA-17",
+          "slug": "planning-des-appareils-d-imagerie",
+          "phrase": "En imagerie, vous reliez appareils, salles et équipes, et recevez des propositions pour remplir un créneau qui se libère."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Décider quelle machine examiner d'abord",
+    "entree": "Une petite entreprise fictive de menuiserie a noté ses arrêts du trimestre. Elle compte ici chaque heure d'arrêt à 60 € et ajoute les factures de réparation.",
+    "tableau": {
+      "titre": "Exemple fictif : coût trimestriel des pannes par machine d'atelier",
+      "colonnes": ["Machine", "Pannes notées", "Heures d'arrêt", "Réparations", "Coût total"],
+      "lignes": [
+        ["Scie à panneaux", "2", "25", "700 €", "2 200 €"],
+        ["Presse", "5", "15", "500 €", "1 400 €"],
+        ["Compresseur", "4", "10", "300 €", "900 €"],
+        ["Chariot", "1", "5", "400 €", "700 €"]
+      ]
+    },
+    "lecture": "Les pannes du trimestre coûtent 5 200 € dans cet exemple fictif. La presse tombe le plus souvent en panne, mais la scie pèse le plus lourd, car ses arrêts sont longs. Le dirigeant fait examiner la scie d'abord, puis cherche pourquoi la presse s'arrête si souvent."
+  },
+  "premier_pas": "Lundi, prenez une feuille et listez les équipements sans lesquels le travail s'arrête. Pour chacun, écrivez où il est, qui s'en sert, sa dernière intervention et la prochaine prévue. Laissez une case vide quand vous ne savez pas.\n\nAffichez ensuite une feuille près de chaque machine critique. L'équipe y note l'heure de l'arrêt, ce qu'elle observe et l'heure de reprise. Vendredi, relisez tout avec elle.",
+  "limites": [
+    "L'IA ne répare aucune machine et ne remplace ni le technicien ni le contrôle fait sur place. Certains matériels demandent un contrôle régulier : demandez à un professionnel compétent si les vôtres sont concernés.",
+    "L'IA ne sait pas où se trouve un outil dont la sortie n'a été notée nulle part.",
+    "L'IA ne décide pas d'arrêter, de remplacer ou de remettre en service un équipement : une personne compétente tranche."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Quel matériel faut-il suivre en premier ?",
+      "reponse": "Commencez le suivi par les équipements dont l'absence ou la panne arrête le travail ou retarde un client. Ajoutez ensuite ceux qui coûtent cher à racheter ou à louer. Le petit outillage peut attendre : une liste courte et tenue vaut mieux qu'un inventaire complet que personne ne met à jour."
+    },
+    {
+      "question": "Comment faire noter les sorties et les retours ?",
+      "reponse": "Pour faire noter les sorties et les retours, choisissez un geste qui prend quelques secondes et se fait à l'endroit où l'on prend le matériel. Une feuille au dépôt ou un message dans un format fixe suffit au début. Désignez une personne qui relit chaque vendredi et relance les lignes sans retour."
+    },
+    {
+      "question": "Comment choisir entre réparer et remplacer une machine ?",
+      "reponse": "Comparez ce que la machine vous a coûté en réparations et en arrêts avec le prix d'un remplacement et ses frais d'installation. Regardez aussi la disponibilité des pièces et l'avis du technicien. Votre expert-comptable peut relire le calcul ; la décision d'acheter reste la vôtre."
+    },
+    {
+      "question": "Faut-il poser des capteurs ou des balises ?",
+      "reponse": "Des capteurs ou des balises ne sont pas nécessaires pour démarrer le suivi. Les arrêts notés par l'équipe et les sorties inscrites montrent déjà où se concentrent les difficultés. Ces appareils se discutent ensuite, pour un équipement précis, quand leur coût et leur utilité sont clairs pour vous."
+    },
+    {
+      "question": "À quel rythme relire le carnet des pannes ?",
+      "reponse": "Relisez le carnet des pannes chaque semaine, à un moment fixe, avec la personne qui utilise les machines. Cherchez ce qui se répète, confirmez les entretiens faits et préparez les prochains. Un arrêt sérieux se traite le jour même, sans attendre cette réunion."
+    },
+    {
+      "question": "Que faire si une seule personne connaît les machines ?",
+      "reponse": "Demandez à la personne qui connaît les machines de décrire les gestes courants, les signes d'alerte et les contacts à appeler, machine par machine. Ajoutez des photos prises sur place. Une autre personne essaie ensuite la fiche. Pour une intervention délicate, faites appel au technicien plutôt que de laisser quelqu'un improviser seul."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif du coût trimestriel des pannes par machine ; la scie à panneaux vient en premier.",
+    "legende": "Exemple type : examiner d'abord la machine qui coûte le plus.",
+    "lignes": [
+      ["Scie à panneaux", "2 200 €"],
+      ["Presse", "1 400 €"],
+      ["Compresseur", "900 €"],
+      ["Chariot", "700 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "PI-34",
+      "slug": "entretien-prevu-avant-la-panne"
+    },
+    {
+      "code": "ME-45",
+      "slug": "pannes-expliquees-et-entretiens-anticipes"
+    },
+    {
+      "code": "PI-33",
+      "slug": "materiel-et-vehicules-localises-et-entretenus"
+    },
+    {
+      "code": "TR-06",
+      "slug": "materiel-garanties-assurances-valeur-comptable"
+    },
+    {
+      "code": "MC-24",
+      "slug": "disponibilites-materiel-location-en-direct"
+    },
+    {
+      "code": "MC-01",
+      "slug": "vehicules-sortis-plus-vite-pieces-suivies"
+    },
+    {
+      "code": "IS-24",
+      "slug": "pannes-repetees-reglees-une-bonne-fois"
+    },
+    {
+      "code": "NV-03",
+      "slug": "arretez-payer-location-materiel-qui-ne-sert"
+    },
+    {
+      "code": "SA-33",
+      "slug": "controles-et-tracabilite-du-materiel-suivis"
+    },
+    {
+      "code": "SA-17",
+      "slug": "planning-des-appareils-d-imagerie"
+    },
+    {
+      "code": "SA-29",
+      "slug": "materiel-livre-chez-le-patient-suivi"
+    },
+    {
+      "code": "ME-34",
+      "slug": "cout-des-arrets-et-des-pieces-jetees"
+    },
+    {
+      "code": "PI-48",
+      "slug": "incidents-declares-et-suivis-jusqu-au-bout"
+    },
+    {
+      "code": "TR-05",
+      "slug": "cout-reel-de-chaque-vehicule"
+    },
+    {
+      "code": "NV-63",
+      "slug": "baissez-le-cout-tonne-suivant-chaque-engin"
+    },
+    {
+      "code": "OC-53",
+      "slug": "prestataire-au-travail-des-son-arrivee"
+    },
+    {
+      "code": "ME-12",
+      "slug": "etats-des-lieux-et-demandes-suivies"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "ME-25",
+  "requete_principale": "tarifs des chambres par date",
+  "titre_question": "Ajuster les tarifs des chambres par date avec l'IA ?",
+  "meta_description": "Ajuster les tarifs des chambres par date avec l'IA : remplissage, événements et bornes de prix. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut proposer des tarifs des chambres par date en croisant le remplissage, les événements locaux et vos bornes de prix. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous acceptez, modifiez ou refusez chaque changement avant application.",
+  "definition": "Fixer les tarifs des chambres par date consiste à choisir pour chaque nuit un prix qui tient compte du remplissage, de la demande locale et de vos limites.",
+  "intertitres": {
+    "gain": "Des repères avant chaque changement de prix",
+    "demonstration": "Quatre nuits de juin, deux hausses",
+    "situation": "Le salon oublié dans la grille",
+    "moyen": "Des réservations au tarif proposé",
+    "conditions": "Quand la proposition est fragile",
+    "validation": "Qui fixe le prix affiché ?",
+    "questions": "Vos questions sur le prix des nuits"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rapproche réservations, calendrier local et année précédente, puis propose un prix par nuit entre vos bornes, avec son motif.",
+  "demonstration": {
+    "entree": [
+      "Chambre standard, prix actuel 100 € HT ; bornes 80 à 140 € HT.",
+      "Chambres réservées sur 20, nuits du 14 au 17 juin 2027 : 7, 11, 18, 19.",
+      "Même période l'an passé : 8, 10, 12, 13 chambres réservées.",
+      "Salon professionnel en ville les 16 et 17 juin."
+    ],
+    "traitement": [
+      "18 chambres ou plus avec salon : + 25 € HT.",
+      "Moins de 8 chambres réservées : − 10 € HT ; sinon prix maintenu."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : tarifs proposés pour une chambre standard en juin",
+      "colonnes": ["Nuit", "Réservées", "Salon", "Prix HT", "Proposé HT"],
+      "lignes": [
+        ["14 juin", "7 sur 20", "Non", "100 €", "90 €"],
+        ["15 juin", "11 sur 20", "Non", "100 €", "100 €"],
+        ["16 juin", "18 sur 20", "Oui", "100 €", "125 €"],
+        ["17 juin", "19 sur 20", "Oui", "100 €", "125 €"]
+      ]
+    },
+    "lecture": "Le 16 juin compte 18 réservations, contre 12 l'an passé : 125 € HT proposés, sous la borne de 140 €. Le 14 juin descend à 90 € HT."
+  },
+  "prerequis": [
+    "Des réservations à jour dans un logiciel ou un tableau.",
+    "Un prix plancher et un prix plafond par type de chambre.",
+    "Les réservations de l'année précédente, même sous forme d'export."
+  ],
+  "limites": [
+    "Un événement annulé ou jamais inscrit au calendrier conduit à une proposition mal placée.",
+    "Avec très peu de chambres ou d'historique, une seule réservation change fortement la lecture.",
+    "La proposition ne connaît ni les travaux du quartier ni la fidélité d'un habitué."
+  ],
+  "questions_longues": [
+    {
+      "question": "La proposition de tarif peut-elle se tromper ?",
+      "reponse": "Oui, la proposition de tarif peut se tromper, surtout pour un événement nouveau, déplacé ou annulé. Une réservation de groupe peut aussi gonfler le remplissage d'une nuit. Lisez le motif affiché avec chaque prix et gardez ce que vous savez de la ville."
+    },
+    {
+      "question": "Comment choisir le prix plancher et le plafond ?",
+      "reponse": "Le prix plancher part de ce qu'une nuit vous coûte et du niveau sous lequel vous refusez de vendre. Le plafond tient à la qualité de la chambre et à ce que vos clients acceptent. Fixez les deux avec votre connaissance, puis revoyez-les par saison."
+    },
+    {
+      "question": "Le tableau est-il utile à un petit établissement ?",
+      "reponse": "Un tableau de tarifs peut servir un petit établissement quand la demande varie nettement entre semaine, vacances et événements. Si vos prix changent rarement, un calendrier annoté suffit peut-être. Le test simple : comptez les dates où vous hésitez chaque mois."
+    },
+    {
+      "question": "Les prix changent-ils seuls sur les sites de réservation ?",
+      "reponse": "Non, les prix proposés ne changent pas seuls sur les sites de réservation : la proposition reste dans le tableau tant que vous ne l'avez pas acceptée. L'équipe reporte ensuite le prix sur vos canaux de vente, et vérifie qu'ils affichent tous la même valeur."
+    },
+    {
+      "question": "Faut-il un calendrier des événements de la ville ?",
+      "reponse": "Oui, un calendrier local aide à expliquer les pointes de demande : salons, fêtes, concerts, vacances. Il peut se remplir à partir d'informations que vous choisissez, puis se compléter à la main. Vérifiez les dates, car un événement déplacé fausse la proposition."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tarifs fictifs proposés pour quatre nuits ; le 16 juin, pendant le salon, est mis en couleur.",
+    "legende": "Données fictives : un prix proposé à la hausse pendant le salon.",
+    "lignes": [
+      ["14 juin", "90 € HT"],
+      ["15 juin", "100 € HT"],
+      ["16 juin", "125 € HT"],
+      ["17 juin", "125 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des tarifs proposés selon les dates et le remplissage",
+    "resume_court": "Des prix par nuit sont proposés d'après le remplissage et les événements, et vous décidez de chacun avant de l'appliquer.",
+    "ce_que_ca_change": "Vous comparez chaque nuit aux mêmes repères. Les dates très demandées ressortent tôt, et les périodes calmes gardent une limite de prix que vous avez fixée.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Chaque matin, le directeur ouvre le planning, compare avec l'an passé et change à la main quelques prix. Le jour où le salon de la ville approche, un appel l'interrompt. Les prix restent ordinaires alors que les chambres se remplissent.",
+    "moyen": "Les réservations, l'historique et le calendrier local sont réunis par date. Des règles fixées avec vous donnent un prix proposé, limité par vos bornes, avec la raison affichée. Le prix reste une proposition tant que vous ne l'avez pas accepté.",
+    "etapes": [
+      "Vous fixez prix plancher et plafond",
+      "Réservations et calendrier local sont reliés",
+      "Vous décidez de chaque changement proposé",
+      "L'équipe reporte les prix retenus"
+    ],
+    "validation_humaine": "Vous acceptez, modifiez ou refusez chaque prix avant son application.",
+    "formation_associee": "Votre équipe apprend à lire chaque proposition et à revoir vos bornes de prix."
+  },
+  "a_verifier_droit": null
+}

@@ -334,7 +334,7 @@ export const CONTENU = {
       liens: [{ href: "/formations", libelle: "Nos formations IA" }],
       question: "Combien de personnes peuvent être formées\u202f?",
       reponse:
-        "L’audit du matin convient aux entreprises de 2 à 250 salariés\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
+        "L’audit du matin se fait avec le dirigeant et les personnes prévues\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
     },
     {
       id: "faq-apres",
@@ -375,7 +375,7 @@ export const CONTENU = {
       id: "faq-bras-droit-ia",
       question: "Qu’est-ce que le Bras droit IA d’Axion-IA.com\u202f?",
       reponse:
-        "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client\u202f: les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Il vous fait gagner des heures chaque semaine, dans tous les métiers\u202f: plus de productivité, plus de rentabilité.",
+        "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client\u202f: les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Son but\u202f: vous faire gagner des heures chaque semaine, dans tous les métiers, pour la productivité et la rentabilité.",
     },
     {
       id: "faq-france",

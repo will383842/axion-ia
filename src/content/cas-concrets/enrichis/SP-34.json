@@ -1,0 +1,107 @@
+{
+  "id": "SP-34",
+  "requete_principale": "consommation de carburant par véhicule",
+  "titre_question": "Suivre la consommation de carburant par véhicule avec l'IA ?",
+  "meta_description": "Suivre la consommation de carburant par véhicule avec l'IA : litres, kilomètres et écart avec ses mois précédents. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à suivre la consommation de carburant par véhicule en rapprochant les litres et les kilomètres, puis en comparant chaque mois aux précédents. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'atelier vérifie le véhicule.",
+  "definition": "La consommation de carburant par véhicule est la quantité de litres utilisée pour cent kilomètres, calculée à partir des pleins et du compteur de chaque véhicule.",
+  "intertitres": {
+    "gain": "Repérer l'écart avant le bilan annuel",
+    "demonstration": "Trois véhicules, un écart à vérifier",
+    "situation": "Le camion qui consomme plus qu'avant",
+    "moyen": "Des pleins au tableau mensuel",
+    "conditions": "Pleins de fin de mois, compteurs mal recopiés",
+    "validation": "L'atelier examine le véhicule",
+    "questions": "Vos questions sur le carburant"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit pleins et kilomètres de chaque véhicule, calcule la consommation du mois et signale les écarts qui ressortent.",
+  "demonstration": {
+    "entree": [
+      "Camion A : 900 litres pour 3 000 km ; mois précédents, 30 litres aux 100 km.",
+      "Camion B : 1 050 litres pour 3 000 km ; mois précédents, 31 litres.",
+      "Fourgon C : 180 litres pour 2 000 km ; mois précédents, 9 litres."
+    ],
+    "traitement": [
+      "Consommation = litres × 100 ÷ kilomètres.",
+      "Écart de 2 litres ou plus : « à vérifier » ; sinon : « suivi »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : consommation du mois de trois véhicules",
+      "colonnes": ["Véhicule", "Litres", "Kilomètres", "Pour 100 km", "Écart et état"],
+      "lignes": [
+        ["Camion A", "900", "3 000", "30 litres", "0 : suivi"],
+        ["Camion B", "1 050", "3 000", "35 litres", "+4 : à vérifier"],
+        ["Fourgon C", "180", "2 000", "9 litres", "0 : suivi"]
+      ]
+    },
+    "lecture": "Le camion B monte à 35 litres aux 100 km, contre 31 les mois précédents. L'atelier regarde les pneus, une fuite possible, la charge et le type de trajet."
+  },
+  "prerequis": [
+    "Les tickets ou relevés de carte carburant avec les litres.",
+    "Le kilométrage de chaque véhicule relevé à date régulière.",
+    "Quelques mois d'historique pour servir de comparaison à chaque véhicule."
+  ],
+  "limites": [
+    "Un plein fait en fin de mois peut gonfler un mois et alléger le suivant, sans panne.",
+    "Un kilométrage mal recopié fausse aussitôt la consommation : vérifiez le compteur avant de chercher une cause."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un véhicule qui roule en montagne sera-t-il signalé ?",
+      "reponse": "La consommation d'un véhicule qui roule en montagne est comparée à ses propres mois précédents, pas à celle des véhicules de plaine. Le véhicule ressort seulement si ce niveau change. Quand ses trajets changent d'un mois à l'autre, notez-le à côté du tableau pour que l'atelier le prenne en compte."
+    },
+    {
+      "question": "Que vérifie l'atelier quand un écart apparaît ?",
+      "reponse": "Quand la consommation d'un véhicule monte, l'atelier vérifie d'abord la pression et l'état des pneus, puis cherche une fuite. Il regarde aussi la charge transportée et le type de trajet du mois. Si rien n'explique la hausse, contrôlez les saisies de litres et de kilomètres avant d'aller plus loin."
+    },
+    {
+      "question": "Comment traiter un plein sans kilométrage noté ?",
+      "reponse": "Un plein sans kilométrage reste dans les litres du mois, mais la ligne est marquée à compléter. La consommation se calcule entre deux relevés de compteur connus. Demandez un relevé à date fixe, par exemple en début de mois, pour ne pas dépendre des tickets."
+    },
+    {
+      "question": "La comparaison vaut-elle pour un véhicule neuf ?",
+      "reponse": "Non, la comparaison de consommation ne vaut pas encore pour un véhicule neuf, faute de mois précédents. Ses premiers relevés construisent son repère. Vous pouvez regarder à titre indicatif un véhicule de même modèle sur des trajets proches, sans en tirer de conclusion ferme."
+    },
+    {
+      "question": "Peut-on partir des factures de cuve de l'entreprise ?",
+      "reponse": "Oui, les factures de cuve donnent les litres achetés, mais pas la part de chaque véhicule. Il faut noter à chaque plein le véhicule et la quantité servie. Les litres servis alimentent ensuite le tableau du mois, à côté des kilomètres de ce véhicule."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Consommation fictive de trois véhicules ; le camion B, à vérifier, est mis en couleur.",
+    "legende": "Données fictives, en litres aux 100 km : un véhicule à vérifier.",
+    "lignes": [
+      ["Camion A", "30 L"],
+      ["Camion B", "35 L"],
+      ["Fourgon C", "9 L"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La consommation de carburant de chaque véhicule suivie chaque mois",
+    "resume_court": "Litres et kilomètres de chaque véhicule sont rapprochés et comparés à ses mois précédents.",
+    "ce_que_ca_change": "Une hausse sur un véhicule se voit au fil des mois. L'atelier sait lequel examiner et par quoi commencer.",
+    "ligne_des_comptes": "Charges externes (carburant)",
+    "situation_depart": "Le carburant pèse lourd, mais personne ne regarde véhicule par véhicule. Un camion consomme plus qu'avant et l'écart se découvre seulement au bilan, quand les factures de l'année sont réunies.",
+    "moyen": "Les litres des pleins et les kilomètres du compteur sont rapprochés pour chaque véhicule, puis comparés à ses propres mois précédents.",
+    "etapes": [
+      "Vous rassemblez pleins et kilomètres",
+      "Le suivi est mis en place",
+      "Le tableau sort chaque mois",
+      "L'atelier vérifie le véhicule signalé"
+    ],
+    "validation_humaine": "L'atelier vérifie le véhicule avant toute conclusion ; aucun nom de conducteur ne figure au tableau.",
+    "formation_associee": "Votre équipe apprend à lire un écart et à vérifier les saisies."
+  },
+  "a_verifier_droit": null
+}

@@ -36,7 +36,7 @@ describe("hub — vocabulaire public", () => {
     expect(hub.HUB_REJOINDRE_TITRE).toBe("Rejoindre l'équipe d'Axion-IA.com");
     expect(hub.HUB_APPORTEURS_LIEN).toBe("Rejoindre l'équipe Axion-IA.com");
     expect(hub.HUB_REJOINDRE_TEXTE).toBe(
-      "Vous connaissez des dirigeants de TPE, PME, ETI, associations et fédérations que l'IA pourrait aider ? Des collaboratrices et collaborateurs partout en France font connaître Axion-IA.com ; Axion-IA.com établit le devis et réalise la mission.",
+      "Vous connaissez des dirigeants de TPE, PME, associations et fédérations que l'IA pourrait aider ? Des collaboratrices et collaborateurs partout en France font connaître Axion-IA.com ; Axion-IA.com établit le devis et réalise la mission.",
     );
     const faq = Object.fromEntries(hub.HUB_FAQ.map((f) => [f.id, f]));
     expect(faq["apporteur-ou-consultant"]?.question).toBe(
@@ -46,7 +46,7 @@ describe("hub — vocabulaire public", () => {
       "Il fait connaître Axion-IA.com à un dirigeant ; il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Axion-IA.com établit le devis et réalise la mission avec ses équipes.",
     );
     expect(faq["rejoindre"]?.answer).toBe(
-      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE, PME, ETI, associations et fédérations, vous pouvez aussi rejoindre les collaborateurs d'Axion-IA.com.",
+      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE, PME, associations et fédérations, vous pouvez aussi rejoindre les collaborateurs d'Axion-IA.com.",
     );
   });
 
@@ -68,14 +68,14 @@ describe("hub — vocabulaire public", () => {
     expect(hub.HUB_DATE_MAJ).toBe("2026-12-05");
   });
 
-  it("interlocuteur Axion-IA.com : texte exact, phrases courtes", () => {
+  it("l'équipe suit le dossier : texte exact, phrases courtes", () => {
     expect(hub.HUB_TRAVAIL_INTRO).toContain(
-      "Votre interlocuteur Axion-IA.com est la personne qui répond à votre premier échange et suit votre dossier, toujours la même.",
+      "L’équipe d’Axion-IA.com suit votre dossier, de votre premier échange à la mise en place.",
     );
     expect(hub.HUB_TRAVAIL_INTRO).not.toContain(" ; nous ");
     const faq = hub.HUB_FAQ.find((f) => f.id === "interlocuteurs");
     expect(faq?.answer).toContain(
-      "Votre interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même",
+      "L'équipe d'Axion-IA.com suit votre dossier, de votre premier échange jusqu'à la mise en place.",
     );
   });
 

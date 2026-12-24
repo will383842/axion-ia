@@ -102,7 +102,8 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
   // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
   if (await pageNouvelle("sites-web", locale)) {
     const { CorpsHub2027 } = await import("./_v2027/Corps");
-    return <CorpsHub2027 />;
+    const { carteHubSites } = await import("./_v2027/CarteHubSites");
+    return <CorpsHub2027 carte={await carteHubSites()} />;
   }
   const loc = locale as Locale;
   const isFr = loc === "fr";

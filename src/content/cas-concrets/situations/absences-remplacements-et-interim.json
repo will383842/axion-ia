@@ -1,0 +1,251 @@
+{
+  "slug": "absences-remplacements-et-interim",
+  "requete_principale": "gérer les absences du personnel",
+  "titre_question": "Gérer les absences du personnel : que faire ?",
+  "meta_description": "Gérer les absences du personnel : listez les postes à couvrir, les remplaçants formés et l'ordre d'appel, avant le matin où quelqu'un manque.",
+  "reponse_directe": "Pour gérer les absences du personnel, commencez par lister les postes qui ne peuvent pas attendre et, pour chacun, les personnes capables de les tenir. Fixez ensuite qui prévenir et dans quel ordre. Axion-IA.com aide les TPE et les PME à organiser ces remplacements avec l'IA.",
+  "definition": "Une absence du personnel est une période où une personne attendue n'est pas à son poste, qu'il s'agisse d'un congé prévu ou d'un empêchement signalé le jour même.",
+  "intro": "Le message arrive tôt le matin : une personne ne viendra pas. Les rendez-vous sont pris, le client attend, et vous commencez à appeler les collègues un par un.\n\nUne absence ne se prévoit pas toujours. La réponse, elle, se prépare : qui sait faire quoi, qui peut être sollicité, quel travail peut attendre et qui prévient le client.\n\nLes congés prévus demandent une autre attention. Ils se voient à l'avance, à condition que les demandes arrivent au même endroit et soient comparées à la présence nécessaire.",
+  "signaux": [
+    "Vous apprenez une absence par un message et la journée entière est à refaire.",
+    "Vous avez accepté des congés qui laissent un service sans personne la même semaine.",
+    "Vous appelez plusieurs collègues avant d'en trouver un capable de tenir le poste.",
+    "Vous appelez une agence d'intérim dans l'urgence, faute d'avoir d'abord cherché en interne.",
+    "Une seule personne sait faire une tâche que vos clients attendent chaque jour.",
+    "Vos clients découvrent le retard avant que vous ne les ayez prévenus."
+  ],
+  "parties": [
+    {
+      "intertitre": "Voir les congés avant qu'ils se croisent",
+      "texte": "Les demandes faites à l'oral ou par message se perdent. Choisissez un seul endroit pour les recevoir et écrivez la présence minimale de chaque service.\n\nAvant de répondre, regardez qui est déjà absent sur les mêmes dates. Donnez ensuite une réponse claire à chacun. Pour les règles à suivre, interrogez votre expert-comptable.",
+      "cas": [
+        {
+          "id": "AO-40",
+          "slug": "conges-et-absences-sans-trou-planning",
+          "phrase": "Vous recevez les demandes de congés au même endroit, avec la présence du service vérifiée, puis vous répondez à chacune d'elles."
+        }
+      ]
+    },
+    {
+      "intertitre": "Solliciter les bonnes personnes le matin même",
+      "texte": "Une liste de noms ne suffit pas. Pour chaque poste, notez les compétences demandées, les autorisations utiles, le lieu et les repos déjà prévus.\n\nÉcrivez aussi l'ordre d'appel avec l'équipe. Le responsable confirme toujours le remplaçant avant qu'il se déplace, et vérifie que les règles sont respectées.",
+      "cas": [
+        {
+          "id": "MC-08",
+          "slug": "remplacement-agent-absent-site-servi",
+          "phrase": "Dans la propreté, les agents disponibles, proches du site et habilités reçoivent la proposition ensemble, et vous confirmez le remplaçant retenu."
+        },
+        {
+          "id": "SA-22",
+          "slug": "plannings-soignants-et-remplacements",
+          "phrase": "En établissement de santé, seules les personnes qualifiées, disponibles et compatibles avec les repos prévus sont sollicitées, avant tout appel à l'intérim."
+        },
+        {
+          "id": "MC-22",
+          "slug": "planning-agents-securite-habilitations-controlees",
+          "phrase": "En sécurité privée, votre planning signale les cartes qui arrivent à échéance et propose des agents compatibles pour couvrir un poste."
+        }
+      ]
+    },
+    {
+      "intertitre": "Sauver un cours ou une session",
+      "texte": "Dans la formation et l'enseignement, l'absence touche un groupe entier. Tenez à jour les compétences, les disponibilités et les salles de chacun.\n\nQuand un intervenant manque, comparez quelques solutions : un remplacement, un échange de créneau ou un report. Le responsable pédagogique choisit, puis les personnes concernées sont prévenues.",
+      "cas": [
+        {
+          "id": "ME-44",
+          "slug": "professeur-absent-remplace-a-temps",
+          "phrase": "Vous obtenez des remplaçants et des salles libres à proposer, puis élèves et enseignants sont prévenus du changement que vous avez validé."
+        },
+        {
+          "id": "SP-42",
+          "slug": "formateurs-affectes-selon-competences-et-frais",
+          "phrase": "Pour un formateur qui se désiste, vous voyez les profils adaptés et disponibles, les plus proches d'abord, avant de choisir et fixer les conditions."
+        }
+      ]
+    },
+    {
+      "intertitre": "Réorganiser salles et consultations de santé",
+      "texte": "Une absence déplace aussi des salles et des rendez-vous. Un planning commun montre les plages libérées, les chevauchements et les personnes à prévenir.\n\nNe diffusez que les informations utiles à l'organisation. Aucun motif d'absence ni détail sur un patient n'a besoin d'y figurer.",
+      "cas": [
+        {
+          "id": "SA-03",
+          "slug": "planning-partage-des-salles-de-sante",
+          "phrase": "Vous voyez dans un planning commun les salles, les plages de chacun et les conflits, pour réattribuer une pièce laissée libre."
+        },
+        {
+          "id": "SA-26",
+          "slug": "vacations-des-medecins-salaries-remplies",
+          "phrase": "Vous repérez les créneaux vides des médecins salariés, les proposez aux patients en attente et validez chaque changement de vacation."
+        }
+      ]
+    },
+    {
+      "intertitre": "Couvrir les désistements autour d'un événement",
+      "texte": "Bénévoles et prestataires peuvent manquer comme des salariés. Listez les missions, leurs horaires et les personnes capables de prendre le relais.\n\nDemandez une confirmation avant le jour prévu. Les absences de réponse apparaissent alors assez tôt pour que vous appeliez la personne concernée.",
+      "cas": [
+        {
+          "id": "OR-15",
+          "slug": "planning-des-benevoles-sans-casse-tete",
+          "phrase": "Dans une association, un désistement de bénévole fait apparaître des remplaçants disponibles, que le responsable contacte avant que le poste reste vide."
+        },
+        {
+          "id": "MC-15",
+          "slug": "planning-partage-prestataires-evenement",
+          "phrase": "Vous partagez avec chaque prestataire ses horaires et accès, recevez ses confirmations et tranchez vous-même quand un changement bouscule le planning."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer une demande claire à l'agence d'intérim",
+      "texte": "Avant d'appeler une agence, vérifiez avec votre expert-comptable ou votre avocat que l'intérim convient à votre situation et au motif de l'absence. Décrivez ensuite la mission avec précision : dates, horaires, compétences et lieu.\n\nDésignez la personne qui valide les heures sur place. Vous comparerez ensuite la facture de l'agence à ce relevé, et non à un souvenir.",
+      "cas": [
+        {
+          "id": "TR-11",
+          "slug": "interim-heures-et-factures-controlees",
+          "phrase": "Vous transmettez une demande de mission claire aux agences, faites valider les heures réalisées et repérez les écarts sur leurs factures."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Repérer le poste que personne ne couvre",
+    "entree": "Une petite entreprise fictive a quatre postes à tenir chaque jour. Pour chacun, elle inscrit les collègues déjà capables de remplacer la personne habituelle.",
+    "tableau": {
+      "titre": "Exemple fictif : remplaçants disponibles pour quatre postes clés",
+      "colonnes": [
+        "Poste",
+        "Personne habituelle",
+        "Remplaçants formés",
+        "Nombre",
+        "Prochaine action"
+      ],
+      "lignes": [
+        ["Facturation", "Sophie", "Aucun", "0", "Former un collègue en premier"],
+        ["Préparation des commandes", "Marc", "Paul", "1", "Former une deuxième personne"],
+        ["Accueil", "Nadia", "Paul, Léa", "2", "Vérifier les consignes"],
+        ["Livraison", "Karim", "Léa, Marc", "2", "Vérifier les consignes"]
+      ]
+    },
+    "lecture": "La facturation n'a aucun remplaçant : elle passe en premier. Paul figure sur deux postes. S'il manque, l'accueil garde Léa, mais la préparation des commandes n'a plus de remplaçant."
+  },
+  "premier_pas": "Lundi, écrivez sur une feuille les postes qui ne peuvent pas rester vides. En face, notez la personne habituelle et celles qui savent déjà la remplacer.\n\nEntourez les lignes sans remplaçant. Pour la première, demandez à la personne en poste de décrire ses tâches du jour et de les montrer à un collègue.\n\nTerminez par la règle du matin : qui reçoit l'appel, qui cherche le remplaçant et qui prévient le client. Affichez-la où chacun la trouve.",
+  "limites": [
+    "L'IA ne crée pas de remplaçant : si personne ne sait tenir le poste, il faut former, reporter ou faire appel à l'extérieur.",
+    "Une proposition de planning ne connaît que les règles saisies ; une personne la vérifie et la valide avant tout envoi.",
+    "Pour le temps de travail, les repos, les motifs d'absence ou les contrats, interrogez votre expert-comptable ou votre avocat.",
+    "Des disponibilités anciennes faussent les propositions : chacun doit pouvoir les corriger simplement."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Que faire quand une personne prévient le matin même ?",
+      "reponse": "Quand une absence s'annonce le matin, commencez par les engagements de la journée qui ne peuvent pas être déplacés. Cherchez ensuite, dans votre liste, qui sait les tenir et qui est présent. Reportez le reste et prévenez les clients concernés sans attendre. Notez le soir ce qui a manqué, pour préparer la prochaine fois."
+    },
+    {
+      "question": "Comment éviter que les congés vident un service ?",
+      "reponse": "La présence minimale de chaque service doit être écrite avant que les demandes de congés arrivent. Recevez-les toutes au même endroit et comparez les dates avant de répondre. Annoncez tôt les périodes chargées à l'équipe. Quand deux demandes se heurtent, suivez une règle connue de tous, vérifiée avec votre expert-comptable, et expliquez votre choix."
+    },
+    {
+      "question": "Comment trouver un remplaçant sans appeler toute l'équipe ?",
+      "reponse": "Pour remplacer un absent, envoyez un même message aux seules personnes qui savent tenir le poste et qui acceptent d'être sollicitées. Écrivez à l'avance qui lance l'appel, par quel moyen et jusqu'à quelle heure. Un responsable confirme ensuite une seule personne. Faites vérifier cette organisation par votre expert-comptable ou votre avocat."
+    },
+    {
+      "question": "L'IA peut-elle choisir le remplaçant à ma place ?",
+      "reponse": "L'IA peut proposer des personnes compatibles avec les critères que vous avez saisis, mais le choix reste à un responsable. Il connaît la fatigue de l'équipe, les tensions et les préférences qui ne figurent dans aucun fichier. Il vérifie aussi que la proposition respecte vos règles avant de l'envoyer."
+    },
+    {
+      "question": "Que doit montrer le planning des absences ?",
+      "reponse": "Le planning des absences montre qui manque, à quelles dates et quel poste reste à couvrir. Ajoutez le remplaçant confirmé et la personne qui prévient le client. Laissez de côté le motif et les commentaires personnels, inutiles pour organiser la journée. Pour la conservation des justificatifs, interrogez votre avocat."
+    },
+    {
+      "question": "Combien de remplaçants prévoir pour chaque poste ?",
+      "reponse": "Prévoyez au moins un remplaçant formé pour chaque poste qui ne peut pas attendre, et un second pour les plus sensibles. Évitez de compter sur la même personne partout : son absence ouvrirait plusieurs trous. Faites essayer le poste pendant que la personne habituelle est présente pour corriger."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des remplaçants pour quatre postes ; la facturation, sans remplaçant, est mise en avant.",
+    "legende": "Exemple type : former d'abord sur le poste sans remplaçant.",
+    "lignes": [
+      ["Facturation", "0 remplaçant"],
+      ["Commandes", "1 remplaçant"],
+      ["Accueil", "2 remplaçants"],
+      ["Livraison", "2 remplaçants"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "PI-28",
+      "slug": "planning-d-equipe-avec-remplacements-proposes"
+    },
+    {
+      "code": "NV-11",
+      "slug": "reduisez-interim-urgence-voyant-besoins-trois-mois"
+    },
+    {
+      "code": "G-23",
+      "slug": "renforts-entre-sites-avant-interim"
+    },
+    {
+      "code": "TR-11",
+      "slug": "interim-heures-et-factures-controlees"
+    },
+    {
+      "code": "MC-08",
+      "slug": "remplacement-agent-absent-site-servi"
+    },
+    {
+      "code": "MC-22",
+      "slug": "planning-agents-securite-habilitations-controlees"
+    },
+    {
+      "code": "SA-22",
+      "slug": "plannings-soignants-et-remplacements"
+    },
+    {
+      "code": "SP-46",
+      "slug": "absences-remplacees-dans-la-journee"
+    },
+    {
+      "code": "ME-44",
+      "slug": "professeur-absent-remplace-a-temps"
+    },
+    {
+      "code": "SP-42",
+      "slug": "formateurs-affectes-selon-competences-et-frais"
+    },
+    {
+      "code": "AO-40",
+      "slug": "conges-et-absences-sans-trou-planning"
+    },
+    {
+      "code": "OR-15",
+      "slug": "planning-des-benevoles-sans-casse-tete"
+    },
+    {
+      "code": "SP-31",
+      "slug": "menage-des-chambres-selon-departs-et-arrivees"
+    },
+    {
+      "code": "SA-26",
+      "slug": "vacations-des-medecins-salaries-remplies"
+    },
+    {
+      "code": "SA-03",
+      "slug": "planning-partage-des-salles-de-sante"
+    },
+    {
+      "code": "SP-27",
+      "slug": "plannings-salle-et-cuisine-selon-les-reservations"
+    },
+    {
+      "code": "SP-19",
+      "slug": "planning-des-vendeurs-selon-l-affluence"
+    },
+    {
+      "code": "MC-15",
+      "slug": "planning-partage-prestataires-evenement"
+    }
+  ]
+}

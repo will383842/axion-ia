@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { REFONTE } from "./pages";
 
 /**
- * Pages 2027 conçues sans maquette (accord de Will du 22/12/2026) dont la clé n'existe PAS ENCORE dans
- * `pages.ts` : ce fichier LIT l'interrupteur, il ne le modifie jamais. Tant que la clé est absente (ou à
- * « ancienne »), le public voit l'ancienne page ; la nouvelle ne s'affiche qu'en aperçu admin, en `noindex`.
- * Le jour où la clé est créée dans `pages.ts` et mise à « nouvelle », la page bascule sans toucher à ce fichier.
+ * Pages 2027 conçues sans maquette (accord de Will du 22/12/2026). Leurs clés ont été créées dans `pages.ts`
+ * à l'allumage du lot 4 ; toutes sont à « nouvelle » (`livres` et `livre-fiche` depuis le lot 9). Ce fichier LIT
+ * l'interrupteur, il ne le modifie jamais : une clé repassée à « ancienne » (ou retirée) rend l'ancienne page au
+ * public, la nouvelle ne s'affichant plus qu'en aperçu admin, en `noindex`.
  *
  * SERVEUR seulement. `apercu.ts` (donc `@/auth`) n'est chargé qu'à la demande : sans cookie d'aperçu, rien
  * n'est lu et la page garde son mode de rendu.

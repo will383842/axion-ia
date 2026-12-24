@@ -1,0 +1,111 @@
+{
+  "id": "OC-27",
+  "requete_principale": "questions clients en pages web",
+  "titre_question": "Transformer les questions clients en pages web avec l'IA ?",
+  "meta_description": "Transformer les questions clients en pages web avec l'IA : vos réponses dictées deviennent des pages à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à transformer les questions clients en pages web : elle propose un plan, vous dictez la réponse, puis elle rédige un brouillon avec vos mots. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez avant publication.",
+  "definition": "Transformer des questions clients en pages web consiste à publier sur votre site, pour chaque interrogation fréquente, une réponse claire tirée de votre pratique.",
+  "intertitres": {
+    "gain": "Répondre aussi à ceux qui n'appellent pas",
+    "demonstration": "Une question au téléphone, un brouillon",
+    "situation": "La même explication, encore au téléphone",
+    "moyen": "De votre voix à la page",
+    "conditions": "Ce qui affaiblit une page",
+    "validation": "Qui a le mot de la fin ?",
+    "questions": "Vos questions sur les pages de réponses"
+  },
+  "forme": "document",
+  "role_ia": "L'IA propose le plan, transcrit votre réponse dictée, la met en forme avec vos mots et laisse les manques à compléter.",
+  "demonstration": {
+    "entree": [
+      "Question au téléphone : « Combien de temps dure une rénovation de salle de bains ? »",
+      "Réponse dictée : « Deux à trois semaines, selon le séchage et l'état des tuyaux. »",
+      "Photo fournie : salle de bains en cours de travaux.",
+      "Prix : rien n'a été dit."
+    ],
+    "traitement": [
+      "Le plan est proposé avant la rédaction.",
+      "L'IA a pour consigne de s'en tenir à ce que vous avez dit ou fourni."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : brouillon de page sur la durée des travaux",
+      "colonnes": ["Partie de la page", "Contenu préparé", "État"],
+      "lignes": [
+        ["Titre", "Durée d'une rénovation de salle de bains", "À relire"],
+        ["Réponse courte", "Deux à trois semaines", "À relire"],
+        ["Ce qui fait varier", "Séchage et état des tuyaux", "À relire"],
+        ["Photo", "Travaux en cours", "À relire"],
+        ["Prix", "Non indiqué", "À décider"]
+      ]
+    },
+    "lecture": "Le brouillon reprend votre durée, vos deux causes de variation et votre photo. Le prix, absent de la dictée, attend votre décision avant la mise en ligne."
+  },
+  "prerequis": [
+    "La liste des questions que vos clients posent le plus souvent.",
+    "Quelques minutes pour dicter chaque réponse avec vos exemples.",
+    "Un site sur lequel vous pouvez ajouter de nouvelles pages."
+  ],
+  "limites": [
+    "Personne ne peut promettre qu'une page apparaîtra en bonne place dans un moteur de recherche.",
+    "Une réponse vague, reprise telle quelle, donne une page vague qui aide peu le lecteur.",
+    "Une page qui cite une pratique ou un tarif ancien doit être revue ou retirée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il savoir écrire pour alimenter des pages de réponses ?",
+      "reponse": "Il n'est pas nécessaire de savoir rédiger pour alimenter des pages de réponses aux questions clients : vous répondez à voix haute, comme à un client au comptoir. Le brouillon organise ensuite vos phrases. Ajoutez un exemple vécu ou une précision de métier, car ce sont eux qui distinguent votre page."
+    },
+    {
+      "question": "Quelle question client traiter en premier ?",
+      "reponse": "La première question à traiter est celle que vous entendez souvent et qui précède une demande de devis ou un achat. Demandez aussi à la personne qui répond au téléphone. Une question précise, comme la durée de travaux, donne une page plus utile qu'un sujet très large."
+    },
+    {
+      "question": "Comment expliquer sur la page ce qui fait varier un prix ?",
+      "reponse": "Ce qui fait varier un prix s'explique avec des exemples concrets : la surface, l'accès au chantier, les matériaux ou l'état de départ. Dictez deux situations que vous rencontrez souvent et dites ce qui les distingue. Si vous citez un montant, précisez ce qu'il comprend et revoyez la page quand vos tarifs changent."
+    },
+    {
+      "question": "L'IA risque-t-elle d'inventer des détails ?",
+      "reponse": "Oui, l'IA peut ajouter un détail plausible que vous n'avez jamais dit. La consigne est de s'en tenir à votre réponse et de laisser les manques visibles. Relisez chaque durée, chaque matériau et chaque exemple, comme si un client allait vous le citer au téléphone."
+    },
+    {
+      "question": "Une page suffit-elle pour attirer des clients ?",
+      "reponse": "Une seule page ne suffit généralement pas à changer le nombre d'appels, et aucun résultat ne peut être annoncé. Elle peut toutefois servir tout de suite : vous l'envoyez à un client qui hésite. Ajoutez d'autres réponses quand des questions reviennent, sans publier pour remplir."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du brouillon fictif : réponse courte et photo à relire, prix mis en couleur.",
+    "legende": "Données fictives : le prix reste une décision à prendre.",
+    "lignes": [
+      ["Réponse", "À relire"],
+      ["Photo", "À relire"],
+      ["Prix", "À décider"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos réponses au téléphone deviennent des pages sur votre site",
+    "resume_court": "Vos réponses dites à voix haute sont mises en forme en brouillons de pages, que vous relisez avant publication.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "Une personne qui se pose la même question peut lire votre explication avant d'appeler. Vous pouvez aussi envoyer la page à un client qui hésite, au lieu de tout redire.",
+    "situation_depart": "Entre deux chantiers, vous décrochez et expliquez encore combien de temps durent les travaux. La réponse est précise, rodée, utile. Pourtant elle disparaît au raccrochage, et votre site se contente d'une liste de prestations et de trois photos anciennes.",
+    "moyen": "Pour chaque question choisie, un plan court est proposé. Vous répondez à voix haute, avec vos exemples. Le brouillon reprend vos mots, place vos photos et signale ce qui manque avant votre relecture et la mise en ligne.",
+    "etapes": [
+      "Vous choisissez les questions fréquentes",
+      "La méthode est réglée avec vous",
+      "Vous dictez, puis relisez le brouillon",
+      "Vous corrigez si besoin, puis mettez en ligne"
+    ],
+    "validation_humaine": "Vous relisez chaque page et choisissez de la publier ou de la corriger.",
+    "formation_associee": "Vous apprenez à dicter une réponse claire et à relire le brouillon."
+  },
+  "a_verifier_droit": null
+}

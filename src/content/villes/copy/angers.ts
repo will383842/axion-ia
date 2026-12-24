@@ -27,14 +27,14 @@ import type { VilleCopy } from "./types";
 
 export const ANGERS_COPY: VilleCopy = {
   pitchFr:
-    "Angers concentre 12 222 établissements actifs, le siège mondial de Vegepolys Valley (1er pôle végétal au monde), les usines Scania et Eviden/Atos, et un tissu B2B industriel et tertiaire dense. Axion-IA.com peut y intervenir sur site, des TPE de la French Tech Angers aux ETI industrielles et aux grandes entreprises implantées dans la métropole.",
+    "Angers concentre 12 222 établissements actifs, le siège mondial de Vegepolys Valley (1er pôle végétal au monde), les usines Scania et Eviden/Atos, et un tissu B2B industriel et tertiaire dense. Axion-IA.com peut y intervenir sur site, des TPE de la French Tech Angers aux PME industrielles implantées dans la métropole.",
   pitchEn:
-    "Angers hosts 12,222 active businesses, the global HQ of Vegepolys Valley (world's #1 plant-industry cluster), Scania and Eviden/Atos plants, and a dense industrial and services B2B fabric. Axion-IA.com delivers on site, from French Tech Angers micro-businesses to industrial mid-caps and large enterprises established in the greater area.",
+    "Angers hosts 12,222 active businesses, the global HQ of Vegepolys Valley (world's #1 plant-industry cluster), Scania and Eviden/Atos plants, and a dense industrial and services B2B fabric. Axion-IA.com delivers on site, from French Tech Angers micro-businesses to industrial SMEs established in the greater area.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Angers : nous identifions vos cas d'usage prioritaires — filière végétale, industrie, tertiaire, agroalimentaire — et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI selon votre taille.",
-      en: "Operational AI audit in Angers: we identify your priority use cases — plant industry, manufacturing, services, agri-food — and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic depending on your size.",
+      fr: "Audit IA opérationnel à Angers : nous identifions vos cas d'usage prioritaires — filière végétale, industrie, tertiaire, agroalimentaire — et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Operational AI audit in Angers: we identify your priority use cases — plant industry, manufacturing, services, agri-food — and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
       fr: "Interventions IA à Angers : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes avec des outils IA configurés pour leur travail réel.",
@@ -49,15 +49,15 @@ export const ANGERS_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Angers: bespoke sessions for executives and managers in the plant industry, industrial SMEs and service businesses across Maine-et-Loire. Focused on Vegepolys Valley, Quartz technopole and Anjou SMEs.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI angevines — site vitrine pour filière végétale, industrie et HPC, espace client interactif French Tech Angers, dashboard métier connecté à votre ERP/CRM, PLM ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Angers SMEs/mid-caps — showcase site for plant industry, manufacturing and HPC (Vegepolys Valley, Scania, Eviden/Atos, Thales), interactive customer space for French Tech Angers, business dashboard connected to your ERP/CRM, PLM or industrial systems. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME angevines — site vitrine pour filière végétale, industrie et HPC, espace client interactif French Tech Angers, dashboard métier connecté à votre ERP/CRM, PLM ou systèmes industriels. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Angers SMEs — showcase site for plant industry, manufacturing and HPC (Vegepolys Valley, Scania, Eviden/Atos, Thales), interactive customer space for French Tech Angers, business dashboard connected to your ERP/CRM, PLM or industrial systems. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Angers (49) dans vos locaux, dans toute la métropole Angers Loire Métropole et le bassin Maine-et-Loire. Nous accompagnons les entreprises, ETI et grandes entreprises angevines — filière végétale (Vegepolys Valley), industrie, agroalimentaire, tertiaire et French Tech Angers — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Angers (49) dans vos locaux, dans toute la métropole Angers Loire Métropole et le bassin Maine-et-Loire. Nous accompagnons les entreprises angevines — filière végétale (Vegepolys Valley), industrie, agroalimentaire, tertiaire et French Tech Angers — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Angers (49) at your premises across the Angers Loire Métropole and the Maine-et-Loire area. We support Angers micro-businesses, SMEs, mid-caps and large enterprises — plant industry (Vegepolys Valley), manufacturing, agri-food, services and French Tech Angers — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in.",
+    "Axion-IA.com is an AI company that intervenes in Angers (49) at your premises across the Angers Loire Métropole and the Maine-et-Loire area. We support Angers micro-businesses and SMEs — plant industry (Vegepolys Valley), manufacturing, agri-food, services and French Tech Angers — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in.",
 
   seoHook: "filière végétale & industrie manufacturière",
   topSectorsNaf: [
@@ -85,13 +85,13 @@ export const ANGERS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Angers cartographie ce qui peut être automatisé dans votre organisation — qu'il s'agisse d'une ETI de la filière végétale, d'une PME industrielle ou d'une TPE du tertiaire — et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles d'entreprise de la métropole angevine.",
+        hero: "L'audit IA Axion-IA.com à Angers cartographie ce qui peut être automatisé dans votre organisation — qu'il s'agisse d'une entreprise de la filière végétale, d'une PME industrielle ou d'une TPE du tertiaire — et chiffre le retour sur investissement à 12-24 mois. Le même audit, établi sur devis, vaut pour toutes ces entreprises comme pour les associations et les collectivités de la métropole angevine.",
         whyHere: [
           "Angers est un pôle industriel et agroalimentaire majeur du Grand Ouest : filière végétale, industrie automobile (Scania), informatique haute performance (Eviden/Atos), défense (Thales), spiritueux (Cointreau). Nos audits adressent ces secteurs avec des cas d'usage IA spécifiques à chacun.",
-          "Le tissu PME/ETI angevin est dense et sous-exploite encore l'IA opérationnelle : sous-traitants industriels, prestataires de services végétaux, cabinets de conseil Maine-et-Loire, acteurs du négoce de vins Anjou. Axion-IA.com peut y intervenir directement sur site.",
+          "Le tissu de PME angevin est dense et sous-exploite encore l'IA opérationnelle : sous-traitants industriels, prestataires de services végétaux, cabinets de conseil Maine-et-Loire, acteurs du négoce de vins Anjou. Axion-IA.com peut y intervenir directement sur site.",
           "French Tech Angers (labellisée 2015) et Angers Technopole constituent un écosystème startup IoT / numérique avec des besoins IA distincts de l'industrie traditionnelle — nos consultants connaissent les deux.",
           "Restitutions toujours en présentiel à Angers ou dans la métropole : ateliers d'idéation dans vos locaux, livrable PDF remis en main propre, plan d'action calibré à votre réalité locale.",
-          "Tarifs publics affichés, pas de devis opaque : vous savez ce que vous payez avant de signer, que vous soyez dirigeant d'une TPE de Belle-Beille ou DG d'une ETI de Beaucouzé.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez ce que vous payez avant de signer, que vous soyez dirigeant d'une TPE de Belle-Beille ou DG d'une PME de Beaucouzé.",
           "Votre plan d'action reste le vôtre : exécutable avec n'importe quel prestataire ou en interne, aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -124,13 +124,13 @@ export const ANGERS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et PME angevines jusqu'à une dizaine de collaborateurs — startups French Tech Angers, artisans, prestataires végétaux.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour sous-traitants industriels, agences numériques, cabinets de services de quelques dizaines à 250 collaborateurs implantés dans la métropole.",
           },
@@ -150,7 +150,7 @@ export const ANGERS_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Angers ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines avec plusieurs visites sur site dans la métropole angevine. Le rythme est calé avec vous dès le brief de cadrage.",
+            a: "Un horticulteur, un sous-traitant de l'électronique et une entreprise de services ne mobilisent ni les mêmes équipes ni les mêmes processus. La durée en dépend, tout comme le nombre de visites sur site dans la métropole angevine. Elle est calée avec vous dès le brief de cadrage, avant de commencer.",
           },
           {
             q: "Avez-vous des cas clients dans la filière végétale ou l'industrie angevine ?",
@@ -166,7 +166,7 @@ export const ANGERS_COPY: VilleCopy = {
           },
           {
             q: "Différence avec un cabinet de conseil régional ou national ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des diplômés en management. Tarifs publics affichés sans négociation opaque. Méthode condensée sur terrain réel plutôt que longues missions théoriques. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des diplômés en management. Devis écrit noir sur blanc après un premier échange gratuit. Méthode condensée sur terrain réel plutôt que longues missions théoriques. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour commander un audit ?",
@@ -177,13 +177,13 @@ export const ANGERS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Angers maps what can be automated in your organization — whether you're a plant-industry mid-cap, an industrial SME or a services micro-business — and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every business size in the Angers metropolitan area.",
+        hero: "Axion-IA.com's AI audit in Angers maps what can be automated in your organization — whether you're a plant-industry company, an industrial SME or a services micro-business — and quantifies the 12-24 month return on investment. The same audit, drawn up on quote, applies to all these businesses as well as to associations and local authorities in the Angers metropolitan area.",
         whyHere: [
           "Angers is a major industrial and agri-food hub in western France: plant industry, automotive (Scania), high-performance computing (Eviden/Atos), defence (Thales), spirits (Cointreau). Our audits address these sectors with AI use cases specific to each.",
           "The Angers SME/mid-cap fabric is dense and still under-exploits operational AI: industrial subcontractors, plant-sector service providers, Maine-et-Loire consulting firms, Anjou wine trade players. Axion-IA.com intervenes directly on site.",
           "French Tech Angers (labelled 2015) and Angers Technopole form an IoT/digital startup ecosystem with AI needs distinct from traditional industry — our consultants know both.",
           "Read-outs always in person in Angers or the metropolitan area: ideation workshops at your offices, PDF deliverable handed over, action plan calibrated to your local reality.",
-          "Public pricing displayed, no opaque quoting: you know what you pay before signing, whether you're a Belle-Beille micro-business owner or the GM of a Beaucouzé mid-cap.",
+          "Public pricing displayed, no opaque quoting: you know what you pay before signing, whether you're a Belle-Beille micro-business owner or the GM of a Beaucouzé SME.",
           "Your action plan stays yours: executable with any vendor or in-house, no Axion-IA.com lock-in.",
         ],
         methodology: [
@@ -216,13 +216,13 @@ export const ANGERS_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to freelancers, micro-firms and small Angers businesses up to about ten staff — French Tech Angers startups, craft producers, plant-sector service providers.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for industrial subcontractors, digital agencies, service firms from a few dozen to 250 staff in the metro area.",
           },
@@ -242,7 +242,7 @@ export const ANGERS_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Angers?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks with multiple on-site visits in the Angers metropolitan area. The cadence is agreed at the framing brief.",
+            a: "A plant grower, an electronics sub-contractor and a services company involve neither the same teams nor the same processes. The duration depends on this, as does the number of on-site visits in the Angers metropolitan area. It is agreed with you at the framing brief, before starting.",
           },
           {
             q: "Do you have client cases in the plant industry or Angers manufacturing sector?",
@@ -276,9 +276,9 @@ export const ANGERS_COPY: VilleCopy = {
         whyHere: [
           "Angers couvre des secteurs variés avec des besoins IA très différents : ingénieurs R&D Vegepolys Valley, techniciens Scania/Eviden/Thales, commerciaux TPE tertiaire, équipes viticulture Anjou. Nos sessions sont calibrées pour chacun de ces profils — pas de format générique recyclé.",
           "L'ensemble de la métropole Angers Loire Métropole est couvert en présentiel : centre-ville, Belle-Beille (Eviden/Atos, ESEO), Saint-Barthélemy-d'Anjou (Cointreau, ESAIP), Beaucouzé, zone Scania, et les communes du bassin.",
-          "Le format collectif (1 journée) est particulièrement adapté aux entreprises et ETI industrielles angevines souhaitant former plusieurs équipes en parallèle (production, commercial, R&D, support).",
+          "Le format collectif (1 journée) est particulièrement adapté aux entreprises industrielles angevines souhaitant former plusieurs équipes en parallèle (production, commercial, R&D, support).",
           "Le format Conférence convient aux grandes plénières d'entreprise dans les salles de réunion de la métropole ou au Parc des expositions d'Angers (SIVAL et événements B2B).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI et grandes entreprises angevines.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME angevines.",
           "Vocabulaire ajusté à votre secteur dominant : végétal, industriel, défense, spiritueux, viticulture, numérique. Aucune session générique recyclée.",
         ],
         methodology: [
@@ -341,7 +341,7 @@ export const ANGERS_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous adapter le contenu à la filière végétale ou à l'industrie angevine ?",
-            a: "Oui, systématiquement. Le brief de cadrage en amont nous permet d'ajuster vocabulaire, exemples et démos. Une session pour une ETI Vegepolys Valley n'a rien à voir avec une session pour un sous-traitant Scania ou pour une startup de la French Tech Angers.",
+            a: "Oui, systématiquement. Le brief de cadrage en amont nous permet d'ajuster vocabulaire, exemples et démos. Une session pour une entreprise Vegepolys Valley n'a rien à voir avec une session pour un sous-traitant Scania ou pour une startup de la French Tech Angers.",
           },
           {
             q: "Quelle taille de groupe pouvez-vous accueillir ?",
@@ -368,9 +368,9 @@ export const ANGERS_COPY: VilleCopy = {
         whyHere: [
           "Angers spans diverse sectors with very different AI needs: Vegepolys Valley R&D engineers, Scania/Eviden/Thales technicians, micro-business services staff, Anjou viticulture teams. Our sessions are calibrated for each profile — no recycled generic format.",
           "The full Angers Loire Métropole is covered on site: city centre, Belle-Beille (Eviden/Atos, ESEO), Saint-Barthélemy-d'Anjou (Cointreau, ESAIP), Beaucouzé, Scania zone, and surrounding municipalities.",
-          "The one-day format is particularly suited to Angers industrial SMEs and mid-caps wishing to train several teams in parallel (production, sales, R&D, support).",
+          "The one-day format is particularly suited to Angers industrial SMEs wishing to train several teams in parallel (production, sales, R&D, support).",
           "The Talk format suits large corporate plenaries in Angers metro meeting rooms or the Parc des expositions (SIVAL and B2B events).",
-          "The Executives format enables in-camera framing for Angers mid-cap and large-enterprise executive committees.",
+          "The Executives format enables in-camera framing for Angers SME executive committees.",
           "Vocabulary adjusted to your dominant sector: plant, industrial, defence, spirits, viticulture, digital. No recycled generic session.",
         ],
         methodology: [
@@ -433,7 +433,7 @@ export const ANGERS_COPY: VilleCopy = {
           },
           {
             q: "Can you adapt content to the plant industry or Angers manufacturing sector?",
-            a: "Yes, systematically. The upstream framing brief lets us adjust vocabulary, examples and demos. A session for a Vegepolys Valley mid-cap has nothing to do with one for a Scania subcontractor or a French Tech Angers startup.",
+            a: "Yes, systematically. The upstream framing brief lets us adjust vocabulary, examples and demos. A session for a Vegepolys Valley company has nothing to do with one for a Scania subcontractor or a French Tech Angers startup.",
           },
           {
             q: "What group size can you handle?",
@@ -519,7 +519,7 @@ export const ANGERS_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Angers ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Pouvez-vous intégrer l'IA dans un ERP industriel ou un PLM existant ?",
@@ -606,7 +606,7 @@ export const ANGERS_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Angers take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Can you integrate AI into an existing industrial ERP or PLM?",
@@ -998,7 +998,7 @@ export const ANGERS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Angers ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre secteur.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre secteur.",
     },
     {
       q: "Axion-IA.com intervient-il dans la filière végétale angevine (Vegepolys Valley) ?",
@@ -1010,7 +1010,7 @@ export const ANGERS_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les entreprises industrielles implantées à Angers ?",
-      a: "Oui. Nous accompagnons les ETI et grandes entreprises industrielles angevines sur des cas d'usage IA adaptés à leurs contraintes : intégration dans les ERP existants, traitement documentaire, automatisation de la documentation de production, agents de support technique. Nos déploiements respectent les exigences de sécurité industrielle et de souveraineté des données.",
+      a: "Oui. Nous accompagnons les PME industrielles angevines sur des cas d'usage IA adaptés à leurs contraintes : intégration dans les ERP existants, traitement documentaire, automatisation de la documentation de production, agents de support technique. Nos déploiements respectent les exigences de sécurité industrielle et de souveraineté des données.",
     },
     {
       q: "Quels secteurs sont prioritaires à Angers pour l'IA opérationnelle ?",

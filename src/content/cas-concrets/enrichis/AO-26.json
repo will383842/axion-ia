@@ -1,0 +1,112 @@
+{
+  "id": "AO-26",
+  "requete_principale": "suivi des actions correctives",
+  "titre_question": "Tenir le suivi des actions correctives avec l'IA ?",
+  "meta_description": "Tenir le suivi des actions correctives avec l'IA : responsables, échéances, rappels et points à vérifier. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut tenir le suivi des actions correctives : une fiche pour chaque défaut, avec responsable, échéance et rappels envoyés aux personnes concernées. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous vérifiez sur place avant de clore.",
+  "definition": "Le suivi des actions correctives consiste à noter chaque défaut relevé, l'action prévue, la personne qui s'en charge, l'échéance et la vérification de la correction.",
+  "intertitres": {
+    "gain": "Retrouver les points restés ouverts",
+    "demonstration": "Quatre défauts, quatre états différents",
+    "situation": "La liste d'audit qu'on ne rouvre pas",
+    "moyen": "De la remarque à la fiche close",
+    "conditions": "Une case cochée ne répare rien",
+    "validation": "Qui constate que c'est réglé ?",
+    "questions": "Vos questions sur les défauts ouverts"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA transforme chaque défaut noté en fiche, envoie les rappels aux responsables et classe les fiches selon leur état.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le lundi 7 juin 2027.",
+      "Étiquette illisible : Nadia, échéance 4 juin, aucune action notée.",
+      "Porte mal réglée : Hugo, échéance 11 juin, pas commencée.",
+      "Fuite au poste 3 : Marc, échéance 4 juin, action faite, non vérifiée.",
+      "Bac sans repère : Léa, échéance 3 juin, correction vérifiée sur place."
+    ],
+    "traitement": [
+      "Échéance passée sans action : « En retard » et rappel ; échéance à venir : « À faire ».",
+      "Action faite, pas encore vérifiée : « À vérifier ».",
+      "Correction constatée sur place : « Close »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des défauts au 7 juin",
+      "colonnes": ["Défaut", "Responsable", "Échéance", "État"],
+      "lignes": [
+        ["Étiquette", "Nadia", "4 juin", "En retard"],
+        ["Porte", "Hugo", "11 juin", "À faire"],
+        ["Fuite poste 3", "Marc", "4 juin", "À vérifier"],
+        ["Bac", "Léa", "3 juin", "Close"]
+      ]
+    },
+    "lecture": "Un rappel est envoyé à Nadia pour l'étiquette. La fuite reste ouverte : l'action est notée faite, mais vous n'avez pas encore constaté le résultat au poste 3."
+  },
+  "prerequis": [
+    "Une liste des défauts relevés, même écrite à la main.",
+    "Un responsable et une échéance choisis pour chaque défaut.",
+    "Un moyen de prévenir chaque personne, message ou courrier électronique."
+  ],
+  "limites": [
+    "Une action notée faite sans passage sur place peut masquer un défaut toujours présent.",
+    "Des rappels trop fréquents finissent ignorés : réglez leur rythme selon l'urgence réelle.",
+    "Le suivi montre les défauts saisis, pas ceux que personne n'a signalés."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on partir d'un rapport d'audit déjà écrit ?",
+      "reponse": "Un rapport d'audit déjà écrit peut servir de point de départ : ses remarques sont reprises une par une sous forme de fiches. Vous relisez la liste, réunissez les remarques identiques, puis attribuez les noms et les dates. Une remarque trop vague est signalée pour être précisée avant d'être suivie."
+    },
+    {
+      "question": "Que faire quand la liste de défauts est très longue ?",
+      "reponse": "Une liste de défauts très longue se traite par priorité, en commençant par ce qui gêne le client, la sécurité ou la production. Fixez quelques échéances proches et réalistes. Les autres fiches restent visibles avec une date plus lointaine, au lieu de se retrouver toutes en retard."
+    },
+    {
+      "question": "Comment repérer un défaut qui revient après correction ?",
+      "reponse": "Un défaut qui revient se repère en comparant la nouvelle remarque aux fiches closes du même poste ou du même produit. Le rapprochement est proposé, et vous le confirmez ou l'écartez. S'il s'agit bien du même problème, la cause mérite d'être cherchée plutôt que l'action répétée."
+    },
+    {
+      "question": "Comment l'équipe signale-t-elle qu'une action est faite ?",
+      "reponse": "L'équipe signale une action faite directement sur la fiche, avec une courte note et, si utile, une photo de la pièce ou du poste. La fiche passe alors à l'état « À vérifier », sans se fermer seule. Le responsable qualité ou la personne que vous désignez va ensuite constater le résultat."
+    },
+    {
+      "question": "Peut-on préparer le calendrier des prochains contrôles ?",
+      "reponse": "Le calendrier des prochains contrôles peut être préparé à partir de la liste des postes à contrôler et du rythme que vous choisissez. Il sert à ne pas regarder toujours les mêmes postes. Vous déplacez librement les dates quand un chantier, une saison chargée ou une absence l'impose."
+    }
+  ],
+  "image": {
+    "alt": "Trois des quatre défauts fictifs du tableau ; la fuite au poste 3, à vérifier, est mise en couleur.",
+    "legende": "Données fictives : une action faite attend encore sa vérification.",
+    "lignes": [
+      ["Étiquette", "En retard"],
+      ["Fuite poste 3", "À vérifier"],
+      ["Bac", "Close"]
+    ],
+    "decisive": 1
+  },
+  "textes_reecrits": {
+    "titre": "Chaque défaut relevé, suivi jusqu'à sa vérification",
+    "resume_court": "Chaque défaut a un responsable, une échéance et des rappels, puis reste ouvert jusqu'à la vérification de la correction.",
+    "ce_que_ca_change": "Les points restés sans action se voient sur un tableau unique, et une correction annoncée se distingue d'une correction constatée sur le terrain.",
+    "ligne_des_comptes": "Achats et charges liés au travail refait",
+    "situation_depart": "Après un audit, une liste de quarante points est rangée dans un dossier. Chacun croit qu'un autre s'en occupe. Trois mois plus tard, une étiquette déjà signalée comme illisible provoque une nouvelle erreur, et personne ne retrouve l'action prévue.",
+    "moyen": "Les remarques des contrôles et des audits deviennent des fiches réunies sur un tableau. Des rappels partent selon les échéances. Une action déclarée faite reste ouverte jusqu'à ce que sa vérification soit notée.",
+    "etapes": [
+      "Vous choisissez les contrôles à suivre",
+      "Les fiches et les rappels sont réglés ensemble",
+      "L'équipe note chaque action réalisée",
+      "Vous constatez le résultat puis fermez la fiche"
+    ],
+    "validation_humaine": "Vous vérifiez la correction sur le terrain, fermez la fiche et tranchez les points bloqués.",
+    "formation_associee": "Votre équipe apprend à décrire un défaut et à noter son action."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null
+}

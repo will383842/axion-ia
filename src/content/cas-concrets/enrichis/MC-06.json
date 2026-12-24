@@ -1,0 +1,109 @@
+{
+  "id": "MC-06",
+  "requete_principale": "commande de produits de revente",
+  "titre_question": "Préparer la commande de produits de revente avec l'IA ?",
+  "meta_description": "Préparer la commande de produits de revente avec l'IA : stock en rayon, usage en cabine, flacons qui dorment. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer la commande de produits de revente d'un salon à partir des ventes et de l'usage en cabine, et signaler les flacons qui dorment. Axion-IA.com met en place ce suivi avec les TPE et PME ; vous validez chaque commande.",
+  "definition": "Une commande de produits de revente est la liste des articles à racheter au fournisseur pour que le salon puisse les proposer aux clientes et aux clients.",
+  "intertitres": {
+    "gain": "Voir la rupture avant le rayon vide",
+    "demonstration": "Quatre produits fictifs, deux à commander",
+    "situation": "Le shampooing demandé manque",
+    "moyen": "De la caisse au bon de commande",
+    "conditions": "Quand le stock affiché ment",
+    "validation": "Qui valide la commande ?",
+    "questions": "Vos questions sur le réassort"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA suit les ventes et l'usage en cabine, propose les quantités à racheter et signale les produits sans mouvement.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre, salon fictif ; niveau voulu fixé par la gérante.",
+      "Shampooing : 2 flacons, niveau 8.",
+      "Après-shampooing : 1 flacon, niveau 5.",
+      "Masque : 5 flacons, niveau 4.",
+      "Huile : 8 flacons, niveau 4, aucune vente ni usage depuis dix semaines."
+    ],
+    "traitement": [
+      "Quantité proposée = niveau voulu − stock, si le stock est inférieur.",
+      "Huit semaines sans mouvement : à décider."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réassort proposé au salon le 5 octobre",
+      "colonnes": ["Produit", "Stock", "Niveau voulu", "À commander", "État"],
+      "lignes": [
+        ["Shampooing", "2", "8", "6", "Proposé"],
+        ["Après-shampooing", "1", "5", "4", "Proposé"],
+        ["Masque", "5", "4", "0", "Suffisant"],
+        ["Huile", "8", "4", "0", "À décider"]
+      ]
+    },
+    "lecture": "Dix flacons sont proposés à la commande : six shampooings et quatre après-shampooings. L'huile n'est pas rachetée, et la gérante décide de la garder ou de la retirer."
+  },
+  "prerequis": [
+    "La liste des gammes suivies et leur niveau voulu en rayon.",
+    "Les ventes saisies en caisse, produit par produit, sans regroupement.",
+    "Les flacons ouverts en cabine notés par l'équipe au fil du jour."
+  ],
+  "limites": [
+    "Un flacon pris pour la cabine et non noté laisse croire qu'il est encore disponible en rayon.",
+    "Une nouveauté, une promotion ou une saison peuvent rendre les ventes passées peu utiles pour commander."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il changer de logiciel de caisse ?",
+      "reponse": "Un changement de logiciel de caisse n'est pas forcément nécessaire au suivi du réassort : les ventes peuvent parfois être reprises par connexion ou par export de fichier. On le vérifie sur votre outil avant de décider. Si la caisse ne détaille pas les produits, la saisie doit d'abord être complétée."
+    },
+    {
+      "question": "Comment compter les produits utilisés en cabine ?",
+      "reponse": "Les produits utilisés en cabine se comptent au moment où l'équipe ouvre un flacon, avec une saisie courte sur le téléphone ou sur une feuille près du bac. Un comptage régulier en réserve permet ensuite de corriger les écarts entre le stock affiché et le stock réel."
+    },
+    {
+      "question": "La commande part-elle toute seule chez le fournisseur ?",
+      "reponse": "Non, la commande ne part pas toute seule : elle reste une proposition que vous relisez. Vous changez une quantité, retirez une référence ou ajoutez un produit, puis passez la commande par votre moyen habituel. Les conditions du fournisseur, comme les lots, sont à vérifier."
+    },
+    {
+      "question": "Comment choisir le niveau voulu d'un produit ?",
+      "reponse": "Le niveau voulu d'un produit se choisit d'après ce que vous vendez et utilisez entre deux livraisons, avec une petite marge de prudence. Commencez par vos références les plus demandées. Ajustez après quelques commandes, quand vous voyez des rayons vides ou des flacons qui restent."
+    },
+    {
+      "question": "Que faire d'une gamme qui ne se vend plus ?",
+      "reponse": "Une gamme qui ne se vend plus mérite d'abord une vérification : est-elle visible en rayon, et l'équipe en parle-t-elle ? Vous pouvez ensuite l'utiliser en cabine, voir avec le fournisseur ce qui est possible, ou cesser de la commander. La décision reste la vôtre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif de réassort ; l'huile, à décider, est mise en couleur.",
+    "legende": "Données fictives : une gamme qui dort reste à décider.",
+    "lignes": [
+      ["Shampooing", "6 à commander"],
+      ["Après-shampooing", "4 à commander"],
+      ["Huile", "À décider"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La commande de produits préparée à partir des ventes",
+    "resume_court": "Les ventes et l'usage en cabine servent à proposer la commande, et les produits sans mouvement sont signalés.",
+    "ce_que_ca_change": "Vous commandez à partir de ce qui est vendu et utilisé, au lieu d'attendre le tiroir vide, et vous voyez quelles références immobilisent de l'argent en rayon sans se vendre.",
+    "situation_depart": "Le shampooing demandé par la cliente manque en rayon depuis une semaine, alors que des flacons d'une autre gamme dorment. Les commandes se font quand le tiroir est vide, et personne ne sait ce qui se vend vraiment au salon.",
+    "moyen": "Les ventes passées en caisse et les flacons utilisés en cabine mettent le stock à jour. Le tableau le compare au niveau voulu, puis propose les quantités à racheter. Les produits sans mouvement sont mis à part.",
+    "etapes": [
+      "Vous listez les gammes et leurs niveaux",
+      "Nous relions le suivi à la caisse",
+      "L'équipe note les flacons ouverts en cabine",
+      "Vous validez chaque commande"
+    ],
+    "validation_humaine": "Vous validez chaque commande et choisissez les gammes à garder ou retirer.",
+    "formation_associee": "Votre équipe apprend à suivre ses ventes et son réassort."
+  },
+  "a_verifier_droit": null
+}

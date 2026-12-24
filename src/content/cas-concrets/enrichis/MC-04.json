@@ -1,0 +1,109 @@
+{
+  "id": "MC-04",
+  "requete_principale": "créneaux annulés en institut",
+  "titre_question": "Remplir les créneaux annulés en institut avec l'IA ?",
+  "meta_description": "Proposer les créneaux annulés en institut avec l'IA : rappels, liste d'attente et place reprise. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à remplir les créneaux annulés en institut : elle envoie seule les rappels, puis propose la place libérée aux clientes en attente. Axion-IA.com met en place ce système avec les TPE et les PME ; vous fixez la règle d'annulation et les gestes commerciaux.",
+  "definition": "Les créneaux annulés en institut sont les rendez-vous qu'une cliente décommande ou déplace, et qui laissent une cabine libre si personne d'autre n'est prévenu à temps.",
+  "intertitres": {
+    "gain": "Une place libérée, proposée aux clientes en attente",
+    "demonstration": "Trois rendez-vous, celui de 14 h annulé",
+    "situation": "La cabine vide entre deux soins",
+    "moyen": "Du rappel à la liste d'attente",
+    "conditions": "Quand la place reste libre",
+    "validation": "Qui fait un geste commercial ?",
+    "questions": "Vos questions sur la liste d'attente"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA envoie les rappels, note les réponses, propose chaque place libérée aux clientes en attente et inscrit la première qui confirme.",
+  "demonstration": {
+    "entree": [
+      "12 mars, 9 h 30. Rappels partis le 11 mars.",
+      "Agenda : Mme Caron à 10 h, Mme Leroy à 14 h, Mme Morin à 16 h.",
+      "Mme Caron a confirmé ; Mme Leroy a annulé à 9 h ; Mme Morin n'a pas répondu.",
+      "Liste d'attente pour 14 h : Mme Faure, qui confirme à 9 h 20."
+    ],
+    "traitement": [
+      "Proposer la place libérée aux clientes disponibles.",
+      "La première confirmation prend le créneau."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : agenda de l'institut le 12 mars",
+      "colonnes": ["Heure", "Cliente", "Réponse", "Place"],
+      "lignes": [
+        ["10 h", "Mme Caron", "Confirmé", "Occupée"],
+        ["14 h", "Mme Leroy", "Annulé", "Libérée"],
+        ["14 h", "Mme Faure", "Confirmé", "Reprise"],
+        ["16 h", "Mme Morin", "Aucune", "À vérifier"]
+      ]
+    },
+    "lecture": "La place de 14 h est reprise par Mme Faure. Celle de 16 h reste incertaine : la gérante peut appeler Mme Morin ou garder le rendez-vous tel quel."
+  },
+  "prerequis": [
+    "Un agenda tenu dans un seul outil, à jour chaque jour.",
+    "Le moyen de contact choisi par chaque cliente pour les messages.",
+    "Une règle d'annulation écrite et connue de toute l'équipe."
+  ],
+  "limites": [
+    "Une place libérée juste avant l'heure peut ne trouver aucune cliente disponible à temps.",
+    "Un soin plus long que le créneau libéré ne peut pas être proposé à la place.",
+    "Si un rendez-vous pris au comptoir n'est pas noté, la même place peut être proposée à une autre cliente."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment la liste d'attente choisit-elle les clientes prévenues ?",
+      "reponse": "La liste d'attente prévient les clientes selon les critères que vous fixez : horaire souhaité, durée du soin, praticienne demandée. Vous pouvez prévenir tout le groupe ou une personne après l'autre. Chaque cliente sait que la place n'est prise qu'après confirmation."
+    },
+    {
+      "question": "Que fait l'institut quand une cliente ne répond pas ?",
+      "reponse": "Quand une cliente ne répond pas au rappel, l'agenda l'affiche comme à vérifier et le rendez-vous reste en place. La gérante ou son équipe décide d'appeler ou d'attendre. Un silence n'est pas une annulation, et la place n'est pas proposée à quelqu'un d'autre."
+    },
+    {
+      "question": "Un rappel automatique fait-il perdre le contact personnel ?",
+      "reponse": "Un rappel automatique ne remplace pas l'accueil ni l'appel à une cliente que vous connaissez bien. Vous écrivez le message avec vos mots et choisissez qui le reçoit. Pour certaines personnes, l'équipe peut préférer téléphoner, comme elle le fait déjà."
+    },
+    {
+      "question": "Comment retirer une cliente de la liste d'attente ?",
+      "reponse": "Pour retirer une cliente de la liste d'attente, l'équipe modifie sa fiche, et les places libérées ne lui sont plus proposées. Ses propres rendez-vous restent dans l'agenda, avec leurs rappels. Revoyez la liste de temps en temps : une cliente qui a déjà trouvé un créneau n'a plus besoin d'y figurer."
+    },
+    {
+      "question": "Peut-on limiter la liste à une seule praticienne ?",
+      "reponse": "La liste d'attente peut se limiter à une praticienne, à une cabine ou à un type de soin. Une cliente fidèle à une personne ne reçoit alors que les places qui la concernent. Réglez ces préférences avec l'équipe et revoyez-les quand le planning change."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes fictives d'un agenda d'institut ; la place de 14 h, reprise, est mise en couleur.",
+    "legende": "Données fictives : le rendez-vous de 14 h annulé, la place reprise.",
+    "lignes": [
+      ["10 h Caron", "Occupée"],
+      ["14 h Faure", "Reprise"],
+      ["16 h Morin", "À vérifier"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Rappeler les rendez-vous et proposer les places libérées",
+    "resume_court": "Chaque cliente peut confirmer, déplacer ou annuler, et une place libérée est proposée à celles qui attendent.",
+    "ce_que_ca_change": "Une annulation connue plus tôt laisse une chance de reprendre la place. La gérante n'a plus à envoyer les rappels entre deux soins.",
+    "situation_depart": "Une cliente ne vient pas : la cabine reste vide et la prestation prévue n'a pas lieu. La gérante n'ose pas écrire à chacune la veille entre deux soins, et une place libérée le matin même n'est proposée à personne.",
+    "moyen": "Avant chaque rendez-vous, un message part avec un lien pour confirmer, déplacer ou annuler. Une annulation libère la place dans l'agenda, et les clientes inscrites en attente pour cet horaire reçoivent une proposition.",
+    "etapes": [
+      "Vous fixez la règle d'annulation",
+      "Axion-IA.com met en place rappels et liste",
+      "L'équipe note les souhaits des clientes",
+      "Vous décidez des gestes commerciaux"
+    ],
+    "validation_humaine": "La gérante fixe la règle d'annulation et décide des gestes pour ses fidèles.",
+    "formation_associee": "L'équipe apprend à régler les rappels et la liste d'attente."
+  },
+  "a_verifier_droit": null
+}

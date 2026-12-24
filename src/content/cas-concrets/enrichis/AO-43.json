@@ -1,0 +1,109 @@
+{
+  "id": "AO-43",
+  "requete_principale": "suivre les demandes de formation",
+  "titre_question": "Comment suivre les demandes de formation avec l'IA ?",
+  "meta_description": "Comment suivre les demandes de formation avec l'IA : budget, piste de financement à vérifier, date et responsable. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les demandes de formation en réunissant budget, piste de financement à vérifier, date fournie par l'organisme et responsable. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez et déposez les dossiers.",
+  "definition": "Suivre les demandes de formation consiste à noter chaque besoin exprimé, son budget, sa piste de financement, les dates connues et la personne chargée d'avancer.",
+  "intertitres": {
+    "gain": "Voir les demandes avant de payer",
+    "demonstration": "Trois demandes classées par date",
+    "situation": "Des demandes éparpillées dans les messages",
+    "moyen": "Du besoin noté au rappel",
+    "conditions": "Ce que le suivi ne sait pas",
+    "validation": "La décision reste dans l'entreprise",
+    "questions": "Vos questions sur le suivi des demandes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA range les demandes selon la date fournie, rappelle les échéances notées et signale les informations qui manquent dans le suivi.",
+  "demonstration": {
+    "entree": [
+      "Suivi consulté le 7 septembre 2026. La date de l'organisme est celle qu'il a fournie par écrit, recopiée telle quelle. Les pistes de financement sont toutes à vérifier.",
+      "Demande tableur : 600 € HT, date de l'organisme 18 septembre, responsable Nadia.",
+      "Demande caisse : 450 € HT, date de l'organisme 30 septembre, responsable Paul.",
+      "Demande anglais d'accueil : 900 € HT, aucune date reçue, responsable Nadia."
+    ],
+    "traitement": [
+      "Les demandes sont classées par date fournie.",
+      "Sans date reçue, la ligne passe en fin de liste."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de trois demandes de formation",
+      "colonnes": ["Demande", "Budget HT", "Financement", "Date organisme", "Responsable"],
+      "lignes": [
+        ["Tableur", "600 €", "À vérifier", "18 septembre", "Nadia"],
+        ["Caisse", "450 €", "À vérifier", "30 septembre", "Paul"],
+        ["Anglais d'accueil", "900 €", "À vérifier", "Non reçue", "Nadia"]
+      ]
+    },
+    "lecture": "La demande tableur vient en premier, avec sa date du 18 septembre. Nadia doit aussi demander une date à l'organisme pour l'anglais d'accueil, placé en fin de liste."
+  },
+  "prerequis": [
+    "Un seul endroit où noter chaque demande de formation reçue.",
+    "Une personne responsable désignée pour chaque demande ouverte.",
+    "Les dates reçues par écrit de l'organisme, recopiées telles quelles."
+  ],
+  "limites": [
+    "Une demande faite à l'oral et jamais notée n'apparaît nulle part dans le suivi.",
+    "La date affichée vaut ce qu'on a saisi : relisez le message de l'organisme avant de vous y fier.",
+    "Le suivi ne dit pas si un financement sera accordé, ni pour quel montant."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'une demande sans date connue ?",
+      "reponse": "Une demande de formation sans date connue reste visible en fin de liste, avec la mention « non reçue ». Son responsable contacte l'organisme envisagé et note la réponse. Tant que rien n'est arrivé, aucune date n'est inventée, et la ligne rappelle qu'une information manque encore."
+    },
+    {
+      "question": "Le suivi dépose-t-il les dossiers à notre place ?",
+      "reponse": "Le suivi ne dépose aucun dossier à votre place : il rassemble les informations et rappelle les dates que vous avez notées. Le dirigeant ou la personne chargée des ressources humaines prépare l'envoi, le relit et le transmet. La ligne est ensuite mise à jour à la main."
+    },
+    {
+      "question": "Dans quel ordre les demandes apparaissent-elles ?",
+      "reponse": "Les demandes apparaissent dans l'ordre des dates fournies par les organismes, et les lignes sans date viennent ensuite. Le suivi ne note pas les personnes et ne les compare pas entre elles. Le choix des formations à lancer reste une décision prise par vous, avec votre budget."
+    },
+    {
+      "question": "Comment noter une demande reçue à la machine à café ?",
+      "reponse": "Une demande de formation reçue à la machine à café se note en quelques mots dès le retour au poste : sujet, budget s'il est connu, responsable. Les cases vides se remplissent plus tard. Mieux vaut une ligne incomplète et visible qu'un besoin oublié jusqu'à l'année suivante."
+    },
+    {
+      "question": "Peut-on suivre aussi les demandes refusées ou reportées ?",
+      "reponse": "Les demandes refusées ou reportées peuvent rester dans le suivi, avec un état clair et la raison notée. Elles quittent la liste des dossiers à préparer sans disparaître. Au moment du budget suivant, vous les relisez et décidez lesquelles rouvrir, avec une nouvelle date le cas échéant."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois demandes avec leur date ; le tableur, première échéance, est en couleur.",
+    "legende": "Données fictives : la date la plus proche ressort.",
+    "lignes": [
+      ["Tableur", "18 septembre"],
+      ["Caisse", "30 septembre"],
+      ["Anglais", "Non reçue"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les demandes de formation et leurs dates suivies au même endroit",
+    "resume_court": "Chaque demande est notée avec son budget, sa piste de financement à vérifier, sa date et son responsable.",
+    "ce_que_ca_change": "Vous voyez en un endroit les demandes ouvertes, leur budget et la prochaine date connue avant d'engager la dépense, sans fouiller dans vos messages ni interroger à nouveau toute l'équipe.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Une vendeuse demande un cours sur le tableur, un collègue parle de la caisse à la pause. Les demandes restent éparpillées dans des messages et des post-it. En janvier, personne ne sait plus dire lesquelles sont payées, attendues ou oubliées.",
+    "moyen": "Chaque demande est notée dans un suivi unique, avec budget, piste de financement à vérifier, date fournie par l'organisme et responsable. Les lignes se rangent par date, et un rappel signale celles qui approchent.",
+    "etapes": [
+      "L'équipe note chaque demande reçue",
+      "Le suivi et les rappels sont réglés avec vous",
+      "Le responsable cherche et note les dates",
+      "Vous décidez et déposez les dossiers"
+    ],
+    "validation_humaine": "Le dirigeant ou les ressources humaines décident et déposent les dossiers.",
+    "formation_associee": "Votre équipe apprend à noter une demande et à tenir les dates."
+  },
+  "a_verifier_droit": null
+}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cheminSansSuffixeMiroir } from "../suffixe-miroir";
 
 describe("cheminSansSuffixeMiroir", () => {
@@ -19,8 +19,23 @@ describe("cheminSansSuffixeMiroir", () => {
 
 describe("cheminSansSuffixeMiroir — pages déjà redirigées", () => {
   it("ne vise jamais une page elle-même redirigée (2e saut)", () => {
-    expect(cheminSansSuffixeMiroir(["cas-concrets-1"])).toBeNull();
     expect(cheminSansSuffixeMiroir(["observatoire-ia", "participer-1"])).toBeNull();
     expect(cheminSansSuffixeMiroir(["interventions-1"])).toBeNull();
+  });
+});
+
+describe("cheminSansSuffixeMiroir — hub des cas concrets, selon la clé de refonte", () => {
+  afterEach(() => {
+    vi.doUnmock("../../cas-concrets/cle");
+    vi.resetModules();
+  });
+  it.each([
+    ["allumée : renvoie vers le hub", true, "/cas-concrets"],
+    ["éteinte : rien (la page est elle-même redirigée)", false, null],
+  ])("clé %s", async (_n, allume, attendu) => {
+    vi.resetModules();
+    vi.doMock("../../cas-concrets/cle", () => ({ casConcretsAllumes: () => allume }));
+    const { cheminSansSuffixeMiroir: chemin } = await import("../suffixe-miroir");
+    expect(chemin(["cas-concrets-1"])).toBe(attendu);
   });
 });

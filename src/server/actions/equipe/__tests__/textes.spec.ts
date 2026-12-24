@@ -210,10 +210,10 @@ describe("enregistrerTexteDeWill", () => {
     expect(m.ecrire).toHaveBeenCalledTimes(1);
   });
 
-  it("« Grenoble » passe pour la fiche d'une personne de Grenoble seulement", async () => {
+  it("« Grenoble » (siège) passe quelle que soit la ville de la fiche", async () => {
     const t = "Je travaille à Grenoble avec les dirigeants.";
     m.tm.findUnique.mockResolvedValue(fiche({ citySlug: "lyon", locationLabel: "Lyon (69)" }));
-    expect((await enregistrerTexteDeWill(ID, "presentation", t, false)).ok).toBe(false);
+    expect((await enregistrerTexteDeWill(ID, "presentation", t, false)).ok).toBe(true);
     m.tm.findUnique.mockResolvedValue(
       fiche({ citySlug: "grenoble", locationLabel: "Grenoble (38)" }),
     );

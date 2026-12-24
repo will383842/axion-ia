@@ -1,0 +1,114 @@
+{
+  "id": "SP-56",
+  "requete_principale": "notes de version d'un logiciel",
+  "titre_question": "Rédiger les notes de version d'un logiciel avec l'IA ?",
+  "meta_description": "Rédiger les notes de version d'un logiciel avec l'IA : changements expliqués et pages d'aide à relire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut rédiger les notes de version d'un logiciel à partir de la liste des changements et repérer les pages d'aide à reprendre. Axion-IA.com met en place cette rédaction avec les TPE et les PME ; le responsable produit relit avant publication.",
+  "definition": "Les notes de version d'un logiciel sont le court texte qui explique aux utilisateurs ce qui change dans une nouvelle version et ce qu'ils doivent faire autrement.",
+  "intertitres": {
+    "gain": "Dire au client ce qui a changé",
+    "demonstration": "Trois changements, deux pages à relire",
+    "situation": "Le guide montre un écran disparu",
+    "moyen": "Des changements livrés au texte relu",
+    "conditions": "Quand la note raconte autre chose",
+    "validation": "Qui relit avant de publier ?",
+    "questions": "Vos questions sur la documentation produit"
+  },
+  "forme": "document",
+  "role_ia": "L'IA traduit les changements en phrases claires, propose les retouches des pages d'aide concernées et laisse la publication au responsable.",
+  "demonstration": {
+    "entree": [
+      "Version 4.2, changement 1 : export des factures au format CSV ajouté.",
+      "Changement 2 : bouton « Archiver » déplacé dans le menu Actions.",
+      "Changement 3 : correction du serveur, sans effet visible.",
+      "Pages d'aide existantes : « Exporter ses données » et « Archiver un dossier »."
+    ],
+    "traitement": [
+      "Un changement visible donne une phrase et une page à relire.",
+      "Un changement sans effet visible est écarté de la note."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : préparation des notes de la version 4.2",
+      "colonnes": ["Changement", "Note proposée", "Page d'aide", "État"],
+      "lignes": [
+        ["Export CSV", "Vos factures s'exportent en CSV", "Exporter ses données", "À relire"],
+        [
+          "Archivage",
+          "Le bouton Archiver se trouve dans le menu Actions",
+          "Archiver un dossier",
+          "À relire"
+        ],
+        ["Serveur", "Aucune", "Aucune", "Écartée"]
+      ]
+    },
+    "lecture": "Retouche proposée pour la page « Archiver un dossier » : « Ouvrez le menu Actions, puis choisissez Archiver. » La correction du serveur est écartée : vérifiez qu'elle ne change rien pour le client."
+  },
+  "prerequis": [
+    "Une liste des changements livrés, tenue par les développeurs.",
+    "Des pages d'aide réunies et modifiables au même endroit.",
+    "Une personne qui essaie le produit avant de publier."
+  ],
+  "limites": [
+    "Un changement décrit trop vite par le développeur peut produire une phrase fausse ou incomplète.",
+    "Les captures d'écran des pages d'aide restent à refaire à la main quand l'interface change.",
+    "Une modification livrée sans être notée n'apparaît ni dans la note ni dans les pages proposées."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment l'IA comprend-elle un changement technique ?",
+      "reponse": "L'IA s'appuie sur ce que les développeurs ont écrit : titre de la modification, description et demande d'origine. Un intitulé vague donne un texte vague, ou une question posée à l'équipe. Demandez une phrase sur l'effet visible pour l'utilisateur, puis essayez le changement avant publication."
+    },
+    {
+      "question": "Faut-il réécrire toute la documentation avant de commencer ?",
+      "reponse": "Non, la documentation peut être reprise au fil des versions, en commençant par les pages touchées par les derniers changements. Les pages anciennes mais très consultées passent ensuite. Notez celles que le support cite souvent : elles donnent un ordre de travail simple à suivre."
+    },
+    {
+      "question": "Peut-on garder le ton habituel de l'éditeur ?",
+      "reponse": "Oui, le ton habituel de l'éditeur peut être repris à partir de quelques notes déjà publiées que vous jugez réussies. Précisez aussi les mots à employer pour chaque écran et chaque fonction. Relisez les premières versions de près, puis ajustez les consignes quand une tournure vous gêne."
+    },
+    {
+      "question": "Que faire d'un changement encore réservé à certains clients ?",
+      "reponse": "Un changement réservé à certains clients est marqué comme tel dans la liste, avant la rédaction. La phrase préparée précise qui y accède, ou reste de côté jusqu'à l'ouverture générale. Le responsable produit choisit, pour éviter d'annoncer à tous une fonction qu'ils ne trouveront pas."
+    },
+    {
+      "question": "Le support peut-il réutiliser les notes de version ?",
+      "reponse": "Oui, le support peut réutiliser les notes de version relues pour répondre aux questions sur la nouveauté, avec un lien vers la page d'aide à jour. Attendez que la version soit en ligne. Les questions qui reviennent ensuite montrent quelles phrases ou quelles pages méritent d'être précisées."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois changements fictifs de la version 4.2 ; la correction du serveur, écartée, est mise en couleur.",
+    "legende": "Données fictives : un changement sans effet visible reste hors de la note.",
+    "lignes": [
+      ["Export CSV", "À relire"],
+      ["Archivage", "À relire"],
+      ["Serveur", "Écartée"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Notes de version et pages d'aide préparées pour relecture",
+    "resume_court": "À partir des changements livrés, les notes de version sont rédigées et les pages d'aide concernées sont proposées à la relecture.",
+    "ligne_des_comptes": "Charges de personnel",
+    "ce_que_ca_change": "Vos utilisateurs lisent ce qui a changé dans des mots simples, et vos développeurs partent d'un brouillon au lieu d'une page vide.",
+    "situation_depart": "Un nouveau client suit le guide et cherche le bouton « Archiver » là où il se trouvait trois versions plus tôt. Il finit par écrire au support. Le développeur qui l'a déplacé n'a jamais eu le temps de modifier la page.",
+    "moyen": "La liste des changements livrés est lue à chaque version. Chaque effet visible pour l'utilisateur est expliqué en une phrase simple, et la page d'aide liée est retouchée en brouillon. Rien n'est publié avant la relecture.",
+    "etapes": [
+      "Vous indiquez où noter les changements",
+      "La rédaction est réglée sur votre produit",
+      "Votre équipe essaie ce qui est décrit",
+      "Le responsable produit relit et publie"
+    ],
+    "validation_humaine": "Le responsable du produit relit chaque note et chaque page d'aide avant de les publier.",
+    "formation_associee": "Votre équipe apprend à relire une note de version simple."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,108 @@
+{
+  "id": "SA-11",
+  "requete_principale": "cabinet sans secrétariat",
+  "titre_question": "Tenir un cabinet sans secrétariat avec l'IA ?",
+  "meta_description": "Tenir un cabinet sans secrétariat avec l'IA : rendez-vous en ligne, rappel neutre, règlement, facture et relevé. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à tenir un cabinet sans secrétariat : réservation en ligne, rappel la veille, facture après règlement et relevé du samedi. Axion-IA.com met en place ce circuit avec les TPE ; vous validez plages et tarifs, et traitez les demandes délicates.",
+  "definition": "Tenir un cabinet sans secrétariat signifie que le praticien gère lui-même rendez-vous, rappels, règlements et factures, sans personne chargée de répondre au téléphone à sa place.",
+  "intertitres": {
+    "gain": "Rester en séance sans perdre les demandes",
+    "demonstration": "La semaine d'un cabinet en quatre lignes",
+    "situation": "Trois vibrations pendant la séance",
+    "moyen": "De la réservation au relevé",
+    "conditions": "Quand le circuit ne suffit pas",
+    "validation": "Que décide le praticien lui-même ?",
+    "questions": "Vos questions sur l'agenda et les règlements"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA propose les créneaux ouverts, envoie les rappels, prépare et envoie la facture après règlement, puis compose le relevé hebdomadaire.",
+  "demonstration": {
+    "entree": [
+      "Samedi 13 mars 2027. Tarif validé : 60 € TTC la séance.",
+      "Du 8 au 12 mars : 14 séances faites, 13 réglées sur place.",
+      "Semaine du 15 mars : 18 places ouvertes, 14 réservées."
+    ],
+    "traitement": [
+      "Séance réglée : facture envoyée au patient.",
+      "Séance non réglée : elle reste listée à part."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : relevé du samedi d'un praticien seul",
+      "colonnes": ["Rubrique", "Nombre", "Montant TTC", "Suite"],
+      "lignes": [
+        ["Séances faites", "14", "840 €", "Semaine close"],
+        ["Séances réglées", "13", "780 €", "Factures envoyées"],
+        ["Restant à régler", "1", "60 €", "À relancer par vous"],
+        ["Places libres", "4", "Sans objet", "À ouvrir ou bloquer"]
+      ]
+    },
+    "lecture": "Une séance de 60 € TTC reste à régler : vous choisissez comment la rappeler. La semaine du 15 mars compte encore 4 places libres, à proposer ou à bloquer."
+  },
+  "prerequis": [
+    "Vos plages d'ouverture, vos durées de séance et vos tarifs.",
+    "Un modèle de facture que vous avez relu avant le démarrage.",
+    "Un moyen de règlement utilisable en fin de séance au cabinet."
+  ],
+  "limites": [
+    "Un rendez-vous pris par téléphone et non saisi peut laisser le même créneau ouvert en ligne.",
+    "La réservation en ligne ne juge pas l'urgence d'une demande : ce tri vous revient entièrement.",
+    "Certains patients n'utilisent pas internet et continueront donc d'appeler pendant vos séances."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les patients peu à l'aise en ligne peuvent-ils encore appeler ?",
+      "reponse": "Les patients peu à l'aise en ligne peuvent continuer à appeler, car la réservation s'ajoute au téléphone. Vous saisissez alors vous-même leur rendez-vous entre deux séances, dans le même agenda. Indiquez sur votre répondeur les deux façons de réserver, et le moment où vous rappelez."
+    },
+    {
+      "question": "Que contient le rappel envoyé la veille ?",
+      "reponse": "Le rappel de la veille contient la date, l'heure, l'adresse et la façon de prévenir d'un empêchement. Il ne dit rien du motif de consultation ni d'un sujet de santé. Vous relisez ce texte avant le démarrage, puis il part seul pour chaque rendez-vous."
+    },
+    {
+      "question": "La facture convient-elle à la mutuelle du patient ?",
+      "reponse": "La facture suit le modèle que vous avez vérifié, mais chaque mutuelle peut avoir ses demandes. Avant de l'utiliser, comparez-la avec une facture déjà acceptée et interrogez votre conseil habituel. Si un patient signale un refus, corrigez le modèle, puis renvoyez le document."
+    },
+    {
+      "question": "Que se passe-t-il quand un patient annule tard ?",
+      "reponse": "Une annulation tardive libère le créneau dans l'agenda, qui redevient réservable selon vos réglages. Vous pouvez décider de le bloquer ou de le proposer à un patient qui attend. Rappelez dans le message de la veille comment prévenir d'un empêchement, pour connaître l'absence plus tôt."
+    },
+    {
+      "question": "Qui peut voir les informations des patients ?",
+      "reponse": "Les informations des patients doivent rester visibles des seules personnes à qui vous ouvrez l'agenda. Limitez l'agenda au nom, au contact et à l'horaire, sans note de santé. Demandez où les données sont conservées et comment les effacer, avant de choisir les outils."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du relevé fictif : séances faites, somme à régler mise en couleur, places libres.",
+    "legende": "Données fictives : une séance reste à régler.",
+    "lignes": [
+      ["Séances", "14"],
+      ["À régler", "60 € TTC"],
+      ["Places libres", "4"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Praticien seul : agenda, règlements et rappels sans secrétariat",
+    "resume_court": "Rendez-vous en ligne, rappel neutre, règlement en séance, facture et relevé du samedi réunis dans un même circuit.",
+    "ce_que_ca_change": "Vous voyez chaque samedi les séances réglées, ce qui reste dû et les places libres. Les demandes simples se réservent en ligne pendant que vous êtes avec un patient.",
+    "situation_depart": "L'ostéopathe est en séance, mains occupées. Le téléphone vibre trois fois. Le soir, il rappelle : deux personnes ont déjà trouvé ailleurs. Restent à préparer, à la table de la cuisine, les factures que ses patients réclament pour leur mutuelle.",
+    "moyen": "Le patient réserve un créneau ouvert et reçoit un rappel sans détail de santé. Après le règlement, la facture part. Le samedi, un relevé réunit séances, encaissements et places libres.",
+    "etapes": [
+      "Vous fixez vos plages, tarifs et textes de rappel",
+      "La réservation, le règlement et la facture sont reliés",
+      "Vos patients réservent et reçoivent leur rappel",
+      "Vous lisez le relevé et ajustez vos ouvertures"
+    ],
+    "validation_humaine": "Le praticien valide ses plages et ses tarifs, et traite lui-même toute demande délicate.",
+    "formation_associee": "La formation apprend à régler seul agenda, rappels et encaissement."
+  },
+  "a_verifier_droit": null
+}

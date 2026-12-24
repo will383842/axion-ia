@@ -1,0 +1,109 @@
+{
+  "id": "CV-08",
+  "requete_principale": "contrôler les prix d'un devis",
+  "titre_question": "Contrôler les prix d'un devis avant envoi avec l'IA ?",
+  "meta_description": "Contrôler les prix d'un devis avant envoi avec l'IA : ancien tarif, remise hors règle, poste absent. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à contrôler les prix d'un devis en le comparant à votre grille de tarifs et à vos règles de remise. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous tranchez les alertes, puis envoyez.",
+  "definition": "Contrôler les prix d'un devis consiste à vérifier, avant de le remettre au client, que les tarifs, les remises et les postes suivent les règles de l'entreprise.",
+  "intertitres": {
+    "gain": "Repérer l'écart avant l'envoi du devis",
+    "demonstration": "Un devis de peinture, trois alertes",
+    "situation": "La remise qui change selon l'auteur",
+    "moyen": "De la grille à l'alerte",
+    "conditions": "Ce que le contrôle ne voit pas",
+    "validation": "Qui tranche un écart à la règle ?",
+    "questions": "Vos questions sur le contrôle des devis"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque ligne du devis à la grille et aux règles de remise, calcule les écarts et signale un poste habituel absent.",
+  "demonstration": {
+    "entree": [
+      "Grille : peinture 22 € HT le m², préparation 8 € HT le m².",
+      "Protection des sols : 90 € HT, attendue en intérieur.",
+      "Devis intérieur de 60 m² sans protection : peinture 20 € HT, préparation 8 € HT.",
+      "Remise saisie : 150 € HT ; limite sans accord : 100 € HT."
+    ],
+    "traitement": [
+      "Montant = surface × prix unitaire.",
+      "Écart = valeur du devis − valeur de la règle."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle d'un devis de peinture avant envoi",
+      "colonnes": ["Poste", "Devis HT", "Règle HT", "Écart HT", "Alerte"],
+      "lignes": [
+        ["Peinture", "1 200 €", "1 320 €", "−120 €", "Ancien tarif ?"],
+        ["Préparation", "480 €", "480 €", "0 €", "Conforme"],
+        ["Protection des sols", "0 €", "90 €", "−90 €", "Poste absent"],
+        ["Remise", "150 €", "100 € au plus", "+50 €", "Accord requis"]
+      ]
+    },
+    "lecture": "Avant tout envoi, trois alertes restent à traiter : peinture à 20 € HT le m² au lieu de 22 €, protection des sols oubliée et remise supérieure de 50 € HT à la limite."
+  },
+  "prerequis": [
+    "Une grille de tarifs unique, datée et tenue à jour.",
+    "Des règles de remise écrites, avec la personne qui accorde.",
+    "La liste des postes habituels pour chaque type de travail."
+  ],
+  "limites": [
+    "Si la grille contient un ancien tarif, le contrôle le prendra pour juste et ne signalera rien.",
+    "Une surface mal mesurée donne un montant faux, même quand chaque prix unitaire est conforme.",
+    "Un chantier inhabituel peut déclencher des alertes inutiles, à écarter par la personne qui le connaît."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mes commerciaux pourront-ils encore accorder une remise ?",
+      "reponse": "Oui, les commerciaux peuvent encore accorder une remise dans la limite que vous avez fixée. Au-delà, le devis est marqué pour le responsable, qui accepte, ajuste ou refuse. Demandez une courte raison à chaque écart : elle aide à revoir la règle si nécessaire."
+    },
+    {
+      "question": "Que faire quand les prix de la grille changent souvent ?",
+      "reponse": "Des prix qui changent souvent se corrigent à un seul endroit, la grille, avec la date d'effet. Désignez une personne pour le faire. Les devis préparés ensuite s'appuient sur le nouveau tarif ; ceux déjà en attente restent à relire avant tout envoi."
+    },
+    {
+      "question": "Comment un poste oublié sur un devis est-il repéré ?",
+      "reponse": "Un poste oublié est repéré en comparant le devis à la liste des lignes habituelles pour ce type de travail. L'IA signale l'absence, sans ajouter la ligne d'elle-même. Vous décidez si le poste manque vraiment ou si le client s'en charge."
+    },
+    {
+      "question": "Le contrôle remplace-t-il la relecture du devis ?",
+      "reponse": "Non, le contrôle ne remplace pas la relecture du devis. Il compare des prix, des remises et des postes à vos règles. La description du travail, les quantités mesurées et les demandes du client restent à vérifier par la personne qui a fait la visite."
+    },
+    {
+      "question": "Faut-il changer de logiciel de devis ?",
+      "reponse": "Un changement de logiciel de devis n'est pas forcément nécessaire. Nous regardons d'abord ce que le vôtre permet d'exporter ou de vérifier déjà. Si le devis peut être lu en fichier, le contrôle peut se faire à côté, avant que vous ne l'envoyiez."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : peinture, protection des sols et remise mise en couleur.",
+    "legende": "Données fictives : la remise attend l'accord du responsable.",
+    "lignes": [
+      ["Peinture", "−120 € HT"],
+      ["Sols", "Poste absent"],
+      ["Remise", "+50 € HT"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le devis comparé à vos tarifs avant son envoi",
+    "resume_court": "Une grille de prix unique et un contrôle avant envoi signalent les remises hors règle, les postes absents et les anciens tarifs.",
+    "ce_que_ca_change": "Les remises hors règle et les lignes absentes sont signalées pendant que le devis peut encore être corrigé. La marge de chaque vente se défend avec les mêmes tarifs pour tous.",
+    "situation_depart": "Selon la personne qui rédige, la remise change, la protection des sols est oubliée ou un ancien tarif reste dans le modèle. On s'en aperçoit quand le client commande ou, pire, une fois le chantier terminé.",
+    "moyen": "Vos prix sont réunis dans une grille, avec les règles de remise et les postes attendus par type de travail. Avant l'envoi, chaque devis est lu ligne par ligne, et les écarts sont listés avec leur montant.",
+    "etapes": [
+      "Vous fixez les prix et les règles de remise",
+      "La grille et le contrôle sont mis en place",
+      "L'auteur du devis traite les alertes",
+      "Le responsable tranche les remises hors limite"
+    ],
+    "validation_humaine": "Tout écart à la règle est soumis au responsable avant l'envoi du devis.",
+    "formation_associee": "Votre équipe apprend à tenir la grille et à traiter une alerte."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,109 @@
+{
+  "id": "AO-40",
+  "requete_principale": "demandes de congés en boutique",
+  "titre_question": "Organiser les demandes de congés en boutique avec l'IA ?",
+  "meta_description": "Organiser les demandes de congés en boutique avec l'IA : dates réunies, présence vérifiée et chevauchements signalés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut réunir les demandes de congés en boutique et signaler les jours où la présence devient trop faible. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez de chaque réponse avant tout envoi et toute inscription définitive au calendrier.",
+  "definition": "Suivre les demandes de congés en boutique consiste à noter les dates souhaitées par chacun et à vérifier qu'il reste assez de monde pour tenir le magasin.",
+  "intertitres": {
+    "gain": "Voir les jours à découvert avant de répondre",
+    "demonstration": "Quatre demandes fictives pour juin",
+    "situation": "Deux accords donnés pour la même semaine",
+    "moyen": "De la demande déposée au calendrier commun",
+    "conditions": "Quand le calendrier induit en erreur",
+    "validation": "Qui répond à chaque demande ?",
+    "questions": "Vos questions sur le calendrier du magasin"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA range chaque demande dans le calendrier, compte les personnes présentes jour par jour et prépare une réponse que vous relisez.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 3 mai 2027. Inès, Marc, Lucie et Paul travaillent les mêmes jours.",
+      "Présence voulue : trois personnes chaque jour d'ouverture.",
+      "Inès, reçue le 26 avril : 7 au 12 juin. Marc, le 27 : 14 au 19 juin.",
+      "Lucie, reçue le 29 : 8 au 10 juin. Paul, le 30 : 21 au 26 juin."
+    ],
+    "traitement": [
+      "Les demandes sont examinées dans leur ordre d'arrivée.",
+      "Sous trois présents, un chevauchement est signalé ; sinon, « Sans conflit »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre demandes de congés examinées pour le mois de juin",
+      "colonnes": ["Personne", "Dates", "Présents si accordé", "État"],
+      "lignes": [
+        ["Inès", "7 au 12 juin", "3", "Sans conflit"],
+        ["Marc", "14 au 19 juin", "3", "Sans conflit"],
+        ["Lucie", "8 au 10 juin", "2", "Chevauchement"],
+        ["Paul", "21 au 26 juin", "3", "Sans conflit"]
+      ]
+    },
+    "lecture": "La demande de Lucie recoupe celle d'Inès. Réponse préparée : « Du 8 au 10 juin, nous ne serions que deux. Peux-tu proposer d'autres dates ? » Vous la relisez avant envoi."
+  },
+  "prerequis": [
+    "La liste de l'équipe et la présence minimale voulue au magasin.",
+    "Un seul endroit où chacun dépose ses dates souhaitées.",
+    "Les jours de repos habituels et les périodes chargées de l'année."
+  ],
+  "limites": [
+    "Compter des personnes ne suffit pas si une seule sait tenir la caisse ou préparer les commandes.",
+    "Une absence accordée de vive voix et jamais notée fausse le compte des présents ces jours-là."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment signaler une période chargée comme les fêtes ?",
+      "reponse": "Une période chargée se signale en l'inscrivant au calendrier avec une présence minimale plus élevée. Toute demande qui tombe sur ces dates est alors comparée à ce nouveau seuil. Vous pouvez aussi ajouter une note, pour que l'équipe la voie avant de choisir ses jours."
+    },
+    {
+      "question": "Que faire quand deux personnes veulent la même semaine ?",
+      "reponse": "Deux demandes sur la même semaine sont affichées ensemble, avec leur date d'arrivée et le nombre de présents restant. Parlez aux deux personnes avant de répondre : un échange de jours ou un découpage de la semaine peut convenir. Le choix final vous appartient."
+    },
+    {
+      "question": "Peut-on distinguer les compétences, par exemple la tenue de caisse ?",
+      "reponse": "Les compétences peuvent être distinguées en indiquant qui sait tenir la caisse, ouvrir le magasin ou recevoir une livraison. La vérification porte alors aussi sur la présence d'au moins une de ces personnes. La liste doit être tenue à jour quand quelqu'un apprend un nouveau geste."
+    },
+    {
+      "question": "Le calendrier partagé change-t-il dès qu'une demande arrive ?",
+      "reponse": "Non, le calendrier partagé ne montre comme accordées que les dates auxquelles vous avez répondu oui. Une demande en attente apparaît à part, pour ne pas être prise pour un accord. Après votre réponse, la ligne est mise à jour et les jours restants sont recomptés."
+    },
+    {
+      "question": "Et si une personne modifie ses dates après votre réponse ?",
+      "reponse": "Une modification de dates de congés repart comme une nouvelle demande, à côté de l'ancienne. La présence est recomptée en retirant les jours abandonnés. Vous voyez si le changement libère une semaine ou crée un nouveau conflit, puis vous répondez à la personne concernée."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre demandes fictives ; celle de Lucie, en chevauchement, est mise en couleur.",
+    "legende": "Données fictives : une demande laisserait le magasin avec deux personnes au lieu de trois.",
+    "lignes": [
+      ["Inès", "Sans conflit"],
+      ["Marc", "Sans conflit"],
+      ["Lucie", "Chevauchement"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les congés de l'équipe du magasin réunis et comparés",
+    "resume_court": "Les demandes de dates sont réunies, la présence est recomptée jour par jour et les chevauchements sont signalés avant votre réponse.",
+    "ce_que_ca_change": "Vous répondez en voyant qui sera là chaque jour. Les semaines trop dégarnies apparaissent avant l'accord, quand il est encore simple de proposer d'autres dates.",
+    "ligne_des_comptes": "Charges de personnel et intérim",
+    "situation_depart": "Les souhaits arrivent par texto, à l'oral ou sur un ticket de caisse retourné. Vous les reportez de mémoire sur le calendrier mural, dites oui à deux personnes pour la même semaine, puis découvrez le magasin presque vide ces jours-là.",
+    "moyen": "Chacun dépose ses dates au même endroit. La demande est mise en attente, comparée à la présence voulue, puis signalée en cas de conflit. Une réponse est préparée ; elle part seulement après votre choix.",
+    "etapes": [
+      "Vous fixez la présence voulue au magasin",
+      "Le dépôt des demandes et le calendrier sont réglés",
+      "Chacun indique les dates qu'il souhaite",
+      "Vous répondez, puis le calendrier est actualisé"
+    ],
+    "validation_humaine": "La réponse à chaque demande reste votre décision, et rien ne part avant elle.",
+    "formation_associee": "Votre équipe apprend à lire le calendrier et à prévoir la présence."
+  },
+  "a_verifier_droit": null
+}

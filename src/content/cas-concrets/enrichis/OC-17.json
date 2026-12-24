@@ -1,0 +1,111 @@
+{
+  "id": "OC-17",
+  "requete_principale": "point du matin du dirigeant",
+  "titre_question": "Préparer le point du matin du dirigeant avec l'IA ?",
+  "meta_description": "Préparer le point du matin du dirigeant avec l'IA : urgences, retards, chiffres de la veille et rendez-vous. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer le point du matin du dirigeant : urgences, retards, chiffres de la veille et rendez-vous sur une page. Axion-IA.com met en place ce point avec les TPE et les PME ; vous choisissez les rubriques et décidez quoi traiter.",
+  "definition": "Le point du matin du dirigeant est une page unique, lue en début de journée, qui réunit les urgences, les retards, les chiffres de la veille et les rendez-vous.",
+  "intertitres": {
+    "gain": "Voir les retards avant qu'ils pèsent",
+    "demonstration": "Cinq rubriques à lire avant de commencer",
+    "situation": "Quatre logiciels avant le premier café",
+    "moyen": "Comment la page se remplit",
+    "conditions": "Quand la page vous trompe",
+    "validation": "Qui choisit ce qui s'affiche ?",
+    "questions": "Vos questions sur la page du matin"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rassemble les informations des sources reliées, place les urgences en tête, repère les retards et signale les données manquantes.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 8 octobre 2026, 7 h 30. Banque : solde de 12 400 €.",
+      "Commandes d'hier : quatre, pour un total de 3 150 € HT.",
+      "Facture Renard de 1 800 € HT, échéance le 1er octobre, non réglée.",
+      "Livraison promise à l'atelier Vidal le 7 octobre, non expédiée.",
+      "Rendez-vous à 10 h avec la banque."
+    ],
+    "traitement": [
+      "Ce qui bloque un client aujourd'hui passe en urgence.",
+      "Une échéance dépassée et non soldée est marquée en retard."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : point du matin du jeudi 8 octobre",
+      "colonnes": ["Rubrique", "Information", "Signal"],
+      "lignes": [
+        ["Livraison", "Vidal, promise le 7, non partie", "Urgent"],
+        ["Facture", "Renard, 1 800 € HT, due le 1er", "En retard"],
+        ["Banque", "Solde : 12 400 €", "À lire"],
+        ["Veille", "4 commandes, 3 150 € HT", "À lire"],
+        ["Agenda", "Banque à 10 h", "Prévu"]
+      ]
+    },
+    "lecture": "La livraison Vidal arrive en tête, puis la facture Renard, en retard de sept jours. Vous pouvez appeler Vidal et faire relancer Renard avant le rendez-vous de 10 h."
+  },
+  "prerequis": [
+    "Des sources accessibles : banque, commandes, factures et agenda.",
+    "Des saisies tenues à jour par l'équipe la veille.",
+    "Une liste courte des rubriques que vous voulez lire."
+  ],
+  "limites": [
+    "Une commande prise au téléphone et non saisie n'apparaît pas, même si elle presse beaucoup.",
+    "Le solde lu en banque ne montre pas les paiements déjà engagés mais pas encore passés.",
+    "Si un logiciel ne peut pas être relié, sa rubrique dépend d'un export ou d'une saisie."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il ouvrir ses logiciels après le point du matin ?",
+      "reponse": "Oui, vous ouvrez encore vos logiciels pour agir, mais seulement sur le point qui le demande. La page sert à repérer : elle ne passe pas de virement, ne modifie pas une commande et n'écrit pas au client. Pour un montant important, vérifiez toujours la source avant de décider."
+    },
+    {
+      "question": "Comment le point du matin distingue-t-il l'urgent du reste ?",
+      "reponse": "La page classe une ligne en urgence selon les règles que vous fixez au départ, par exemple une livraison promise et non partie. Elle ne devine pas vos priorités. Si une ligne urgente vous paraît secondaire plusieurs matins de suite, changez la règle plutôt que de l'ignorer."
+    },
+    {
+      "question": "La page du matin peut-elle arriver sur le téléphone ?",
+      "reponse": "La page du matin peut être consultée sur un téléphone si le support choisi le permet, ce qui se décide au départ. Elle contient des montants et des noms de clients : protégez l'appareil par un code et limitez les destinataires. Évitez de la transférer dans des groupes de discussion."
+    },
+    {
+      "question": "Que montre le point du matin quand une source ne répond pas ?",
+      "reponse": "Une source qui ne répond pas est signalée sur la page, avec l'heure de la dernière lecture réussie quand elle est connue. La rubrique ne reprend pas un ancien chiffre en silence. Vous consultez alors le logiciel concerné, puis la liaison est à contrôler avant le matin suivant."
+    },
+    {
+      "question": "Une collectivité ou un cabinet peut-il s'en servir ?",
+      "reponse": "Une collectivité ou un cabinet peut utiliser le point du matin en changeant les rubriques : dossiers attendus, échéances internes, rendez-vous et demandes en attente. Les chiffres de la veille n'ont pas toujours de sens. Commencez par ce que la direction demande réellement chaque matin à ses équipes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif du matin ; la livraison Vidal, urgente, en couleur.",
+    "legende": "Données fictives : la livraison non partie passe en tête.",
+    "lignes": [
+      ["Livraison Vidal", "Urgent"],
+      ["Facture Renard", "En retard"],
+      ["Rendez-vous", "Prévu"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les urgences, les retards et les chiffres réunis chaque matin",
+    "resume_court": "Chaque matin, une page donne les urgences, les retards, les chiffres de la veille et les rendez-vous du jour.",
+    "ce_que_ca_change": "Vous repérez plus tôt un retard de livraison ou de règlement, et commencez la journée avec une vue réunie au lieu de quatre logiciels à ouvrir.",
+    "situation_depart": "Vous démarrez par un tour des messages, de la banque, des commandes et du planning. Avant le premier café, quatre logiciels sont ouverts. À 11 h, un client appelle : sa livraison promise la veille n'est pas partie, à votre insu.",
+    "moyen": "Les sources que vous choisissez sont reliées, directement ou par export. Avant l'heure prévue, leurs informations sont lues, triées selon vos règles et réunies sur une page. Une donnée absente est signalée plutôt que remplacée.",
+    "etapes": [
+      "Vous choisissez les rubriques à lire",
+      "Vos logiciels et fichiers sont reliés avec vous",
+      "La page est préparée avant votre arrivée",
+      "Vous lisez, vérifiez au besoin et décidez"
+    ],
+    "validation_humaine": "Vous choisissez ce qui apparaît sur la page et vous décidez des actions à lancer.",
+    "formation_associee": "Vous apprenez à lire la page et à agir sur ses signaux."
+  },
+  "a_verifier_droit": null
+}

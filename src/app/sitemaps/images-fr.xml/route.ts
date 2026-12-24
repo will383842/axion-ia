@@ -21,6 +21,8 @@
 // Fail-soft : si table `image_assets` absente (P2021 bootstrap) ou aucune image
 // publiée → XML vide valide (sitemap-index ignore proprement).
 
+import type { Prisma } from "../../../../prisma/generated/client";
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -32,7 +34,6 @@ import { SITE_URL } from "@/lib/seo";
 import {
   CACHE_TAGS,
   GALLERY_SEGMENT,
-  LOCALE_BCP47,
   SITEMAP_CACHE_HEADER,
   SITEMAP_CHUNK_SIZE,
 } from "@/server/image-bank/constants";
@@ -42,7 +43,12 @@ import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { escapeXml } from "@/lib/xml";
 import { entreesEpinglesSitemap, lireEpinglesPourSitemap } from "@/server/epingles/sitemap";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
-import { cheminsVuesIndexables } from "@/lib/galerie/vues-indexables";
+import {
+  dateLaPlusRecente,
+  vuesIndexablesDatees,
+  type ImageDeVue,
+} from "@/lib/galerie/vues-indexables";
+import { URLS_PAR_PAGE, decoupageActif, nombreDePages } from "@/lib/seo/sitemap-decoupage";
 
 const LANG = "fr" as const;
 const OTHER_LANG = "en" as const;
@@ -84,6 +90,18 @@ interface ImageRow {
   }>;
 }
 
+/**
+ * Découpage (P-sitemap-5) : tout est lu (le hub et ses vues comptent toutes les images), les plus
+ * anciennes d'abord, puis découpé par pages. Éteint : les 1 000 plus récentes, comme avant.
+ */
+function ordreEtPlafond(): {
+  orderBy: Prisma.ImageAssetOrderByWithRelationInput[];
+  take?: number;
+} {
+  if (!decoupageActif()) return { orderBy: [{ publishedAt: "desc" }], take: MAX_URLS };
+  return { orderBy: [{ publishedAt: "asc" }, { id: "asc" }] };
+}
+
 async function fetchPublishedImages(): Promise<ImageRow[]> {
   // P2-SITEMAP-1 audit V1 verification 2026-05-16 — early-exit explicite
   // cohérence doctrine AGENTS.md / ADR 0026 (pattern knowledge-rss.ts +
@@ -115,8 +133,7 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
           },
         },
       },
-      orderBy: { publishedAt: "desc" },
-      take: MAX_URLS,
+      ...ordreEtPlafond(),
     });
   } catch (err) {
     // Panne ≠ « aucune image » : 503 côté route.
@@ -159,7 +176,33 @@ ${e.images
   );
 }
 
-export async function GET(): Promise<Response> {
+/** Images retenues (même règle que la page `/galerie/[slug]`) : base de tous les `lastmod`. */
+function retenir(rows: ImageRow[]) {
+  const retenues: Array<{ row: ImageRow; tr: ImageRow["translations"][number]; date: Date }> = [];
+  for (const image of rows) {
+    const langTr = image.translations.find((t) => t.languageCode === LANG);
+    if (!langTr) continue;
+    // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
+    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
+    retenues.push({
+      row: image,
+      tr: langTr,
+      date: image.updatedAt ?? image.publishedAt ?? image.createdAt,
+    });
+  }
+  return retenues;
+}
+
+/** Nombre de pages du plan, pour l'index. Panne de base → `SitemapDbIndisponibleError`. */
+export async function compterPagesImagesFr(): Promise<number> {
+  return nombreDePages(retenir(await fetchPublishedImages()).length);
+}
+
+export async function GET(req?: Request): Promise<Response> {
+  return repondreImagesFr(1, req);
+}
+
+export async function repondreImagesFr(page: number, req?: Request): Promise<Response> {
   let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
   try {
     rows = await fetchPublishedImages();
@@ -171,53 +214,62 @@ export async function GET(): Promise<Response> {
     throw err;
   }
 
+  const retenues = retenir(rows);
+  const pageDImages = decoupageActif()
+    ? retenues.slice((page - 1) * URLS_PAR_PAGE, page * URLS_PAR_PAGE)
+    : retenues;
+  if (page > 1 && pageDImages.length === 0) return new Response("Not Found", { status: 404 });
+  const pourVues: ImageDeVue[] = retenues.map((r) => ({
+    slug: r.tr.slug,
+    module: r.row.module,
+    targetCity: r.row.targetCity,
+    geoPlacename: r.row.geoPlacename,
+    date: r.date,
+  }));
+
   const urlBlocks: string[] = [];
 
-  // Index galerie (page liste)
-  // Sans barre finale : `/fr/galerie/` répondait 308 vers `/fr/galerie`, et un
-  // sitemap ne doit déclarer que l'URL finale (200), pas une redirection.
-  const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}`;
-  const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}`;
-  const indexAlternates = [
-    `<xhtml:link rel="alternate" hreflang="${LOCALE_BCP47[LANG]}" href="${indexUrl}" />`,
-    // A-04 : alternate EN émis seulement si EN réactivé (sinon fuite vers 301).
-    ...(EN_ENABLED
-      ? [
-          `<xhtml:link rel="alternate" hreflang="${LOCALE_BCP47[OTHER_LANG]}" href="${indexUrlOther}" />`,
-        ]
-      : []),
-    `<xhtml:link rel="alternate" hreflang="x-default" href="${indexUrl}" />`,
-  ];
-  urlBlocks.push(
-    `  <url>
-    <loc>${indexUrl}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-    ${indexAlternates.join("\n    ")}
-  </url>`,
-  );
-
-  // Vues « voir tout » indexables du hub (rubriques, tâches, régions) : mêmes règles que la page.
-  for (const chemin of cheminsVuesIndexables()) {
+  // Le hub et ses vues restent en page 1.
+  if (page === 1) {
+    // Index galerie (page liste)
+    // Sans barre finale : `/fr/galerie/` répondait 308 vers `/fr/galerie`, et un
+    // sitemap ne doit déclarer que l'URL finale (200), pas une redirection.
+    const indexUrl = `${SITE_URL}/${LANG}/${GALLERY_SEGMENT[LANG]}`;
+    const indexUrlOther = `${SITE_URL}/${OTHER_LANG}/${GALLERY_SEGMENT[OTHER_LANG]}`;
+    const indexAlternates = [
+      `<xhtml:link rel="alternate" hreflang="${LANG}" href="${indexUrl}" />`,
+      // A-04 : alternate EN émis seulement si EN réactivé (sinon fuite vers 301).
+      ...(EN_ENABLED
+        ? [`<xhtml:link rel="alternate" hreflang="${OTHER_LANG}" href="${indexUrlOther}" />`]
+        : []),
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${indexUrl}" />`,
+    ];
+    // Hub : `lastmod` = image la plus récente ; sans image (base absente au build), pas de date inventée.
+    const dateHub = dateLaPlusRecente(pourVues);
     urlBlocks.push(
       `  <url>
-    <loc>${indexUrl}${chemin.replace(/&/g, "&amp;")}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>`,
+      <loc>${indexUrl}</loc>${dateHub ? `\n    <lastmod>${dateHub.toISOString()}</lastmod>` : ""}
+      ${indexAlternates.join("\n    ")}
+    </url>`,
     );
+
+    // Vues « voir tout » indexables du hub (rubriques, tâches, régions) : seulement celles qui ont
+    // au moins une image, chacune datée de son image la plus récente.
+    for (const vue of vuesIndexablesDatees(pourVues)) {
+      urlBlocks.push(
+        `  <url>
+      <loc>${indexUrl}${vue.chemin.replace(/&/g, "&amp;")}</loc>
+      <lastmod>${vue.lastmod.toISOString()}</lastmod>
+    </url>`,
+      );
+    }
   }
 
-  for (const image of rows) {
-    const langTr = image.translations.find((t) => t.languageCode === LANG);
-    if (!langTr) continue;
-    // S2-1 : même règle que la page `/galerie/[slug]` (noindex ⇒ hors plan du site).
-    if (!isGalleryPageIndexable(LANG, langTr, image)) continue;
-
+  for (const { row: image, tr: langTr, date } of pageDImages) {
     const pageUrl = pageUrlFor(SITE_URL, LANG, langTr.slug);
     // D3 — même URL verrouillée par l'empreinte que le DOM et le JSON-LD.
     const imageUrl = versionedImageUrl(SITE_URL, image.filePath, image);
-    const lastmod = (image.updatedAt ?? image.publishedAt ?? image.createdAt).toISOString();
+    const lastmod = date.toISOString();
 
     // Hreflang alternates pour toutes les translations publiées de cette image
     const hreflang: string[] = [];
@@ -225,8 +277,7 @@ export async function GET(): Promise<Response> {
       // A-04 : ne pas émettre d'alternate EN quand EN est désactivé (fuite → 301).
       if (!EN_ENABLED && tr.languageCode !== "fr") continue;
       const url = pageUrlFor(SITE_URL, tr.languageCode as "fr" | "en", tr.slug);
-      const code = LOCALE_BCP47[tr.languageCode as "fr" | "en"] ?? tr.languageCode;
-      hreflang.push(`<xhtml:link rel="alternate" hreflang="${code}" href="${url}" />`);
+      hreflang.push(`<xhtml:link rel="alternate" hreflang="${tr.languageCode}" href="${url}" />`);
     }
     // x-default = FR si dispo
     const frTr = image.translations.find((t) => t.languageCode === "fr");
@@ -240,8 +291,6 @@ export async function GET(): Promise<Response> {
       `  <url>
     <loc>${pageUrl}</loc>
     <lastmod>${lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
     <image:image>
       <image:loc>${imageUrl}</image:loc>
     </image:image>
@@ -250,7 +299,7 @@ export async function GET(): Promise<Response> {
     );
   }
 
-  urlBlocks.push(...(await blocsEpingles()));
+  if (page === 1) urlBlocks.push(...(await blocsEpingles()));
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
@@ -262,11 +311,9 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-      "X-Sitemap-Tag": CACHE_TAGS.sitemap,
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
+    "X-Sitemap-Tag": CACHE_TAGS.sitemap,
   });
 }

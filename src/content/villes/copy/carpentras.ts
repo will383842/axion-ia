@@ -43,8 +43,8 @@ const VILLE_COPY: VilleCopy = {
       en: "Formation collective à Carpentras pour PME du Comtat : automatisation devis-relances pour artisans, synchronisation caisse-compta pour commerces, suivi récolte pour caves coopératives. Code custom livré. Dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation d'agents IA à Carpentras pour TPE, PME et ETI locales : tri automatique des emails clients, génération de fiches techniques produit, OCR factures fournisseurs. Tarifs publics, devis sur cadrage.",
-      en: "Implémentation d'agents IA à Carpentras pour TPE, PME et ETI locales : tri automatique des emails clients, génération de fiches techniques produit, OCR factures fournisseurs. Tarifs publics, devis sur cadrage.",
+      fr: "Implémentation d'agents IA à Carpentras pour TPE et PME locales : tri automatique des emails clients, génération de fiches techniques produit, OCR factures fournisseurs. Tarifs publics, devis sur cadrage.",
+      en: "Implémentation d'agents IA à Carpentras pour TPE et PME locales : tri automatique des emails clients, génération de fiches techniques produit, OCR factures fournisseurs. Tarifs publics, devis sur cadrage.",
     },
     unAUn: {
       fr: "Accompagnement 1-à-1 à Carpentras pour dirigeants de TPE-PME : 4 sessions de coaching IA appliquées à votre métier (négoce viticole, commerce, BTP, libéral). À partir de {{price:intervention-dirigeants|flat}}.",

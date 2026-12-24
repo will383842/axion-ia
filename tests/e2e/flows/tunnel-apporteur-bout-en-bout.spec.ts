@@ -10,6 +10,11 @@
 
 import { expect, test } from "@playwright/test";
 
+import {
+  PALIERS_DU_MOIS,
+  PREMIERS_PAS,
+} from "../../../src/app/[locale]/devenir-commercial-ia/_v2027/primes-2027";
+
 test.describe("@tunnel-apporteur parcours public", () => {
   // Sous `next dev`, chaque route se compile au premier appel.
   test.setTimeout(240_000);
@@ -35,7 +40,11 @@ test.describe("@tunnel-apporteur parcours public", () => {
     // Williams (11/11/2026) : la commission s'affiche, « à titre indicatif » (interrupteur
     // `COMMISSIONS_PUBLIQUES_AFFICHEES` allumé).
     await expect(page.getByText("500", { exact: false }).first()).toBeVisible();
-    await expect(page.getByText("à titre indicatif", { exact: false }).first()).toBeVisible();
+    // La page 2027 porte le texte en deux variantes (mobile `.lap-m`, PC `.lap-d`) : on vise celle
+    // qui est AFFICHÉE à cette taille d’écran, pas la première du HTML.
+    await expect(
+      page.getByText("à titre indicatif", { exact: false }).locator("visible=true").first(),
+    ).toBeVisible();
     // Seule la Journée IA (1 490 € HT) peut porter un montant au public. On lit le contenu
     // PROPRE à la page (`<main>`) : l'en-tête, le pied et les messages globaux sont communs à
     // tout le site et verrouillés par la garde de bout en bout `tests/e2e/prix-publics.spec.ts`.
@@ -43,7 +52,25 @@ test.describe("@tunnel-apporteur parcours public", () => {
       .replace(/&nbsp;|&#160;|\u00a0|\u202f/g, " ")
       .replace(/1 ?490 ?€/g, "")
       .replace(/500 ?€/g, "");
-    expect(servi.match(/\d[\d.,]*(?: \d{3})* ?€/g) ?? [], "montant affiché").toEqual([]);
+    // Les primes d'apporteur (plan des challenges, source unique `primes-2027.ts`) sont des montants
+    // versés à l'apporteur, pas des prix d'offre : la page v2027 les affiche, eux seuls en plus.
+    const primes = [
+      PREMIERS_PAS.parJourneeEur,
+      PREMIERS_PAS.maxEur,
+      ...PALIERS_DU_MOIS.map((p) => p.montantEur),
+    ];
+    const sansPrimes = primes.reduce(
+      (texte, n) =>
+        texte.replace(
+          new RegExp(
+            `(?<!\\d ?)${n.toLocaleString("fr-FR").replace(/[\u202f\u00a0\s]/g, " ?")} ?€`,
+            "g",
+          ),
+          "",
+        ),
+      servi,
+    );
+    expect(sansPrimes.match(/\d[\d.,]*(?: \d{3})* ?€/g) ?? [], "montant affiché").toEqual([]);
 
     // ⛔ « agent commercial » est un statut de MANDATAIRE. L'article 1.2 du
     // contrat repose sur « aucun mandat », et le registre des risques du contrat

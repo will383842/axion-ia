@@ -17,8 +17,7 @@
   color: var(--color-terracotta-deep); background: var(--color-paper); font-weight: 700; text-decoration: none;
 }
 .p27 .pr-btn2:hover { background: var(--color-terracotta-soft); }
-.p27 .pr-btn2 svg, .p27 .p27-btn svg { width: 20px; height: 20px; flex: none; margin-left: 8px; }
-.p27 .pr-btn2 svg { margin-left: 0; }
+.p27 .pr-btn2 svg { width: 20px; height: 20px; flex: none; }
 .p27 .p27-sec--mocha .pr-btn2 { background: transparent; color: var(--color-mocha-fg); border-color: var(--color-mocha-fg); }
 .p27 .pr-vis { margin: 0; justify-self: center; width: 100%; }
 .p27 .pr-vis img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); }
@@ -35,7 +34,9 @@
 }
 .p27 .pr-cit p { margin: 0; font-weight: 600; line-height: 1.5; }
 .p27 .pr-cond { margin: var(--s-2) 0 0; color: var(--color-fg-muted); font-size: var(--fs-small); }
-.p27 .pr-cond a, .p27 .pr-fait a, .p27 .p27-faq a { color: var(--color-terracotta-deep); font-weight: 700; display: inline-block; padding-block: 12px; }
+/* Liens dans le texte : EN LIGNE (un bloc en ligne renvoyait le lien seul sur sa ligne), soulignés ; le remplissage vertical garde une cible de 44 px sans toucher l'interligne. */
+.p27 .pr-cond a, .p27 .pr-fait a, .p27 .p27-faq a { color: var(--color-terracotta-deep); font-weight: 700; padding-block: 12px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.p27 .pr-cond a:hover, .p27 .pr-fait a:hover, .p27 .p27-faq a:hover { color: var(--color-terracotta); }
 
 /* Faits : défilement latéral au téléphone, grille ensuite */
 .p27 .pr-faits { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -110,6 +111,11 @@
 
 /* FAQ locale (réponses avec liens) */
 .p27 .pr-faq-w { max-width: 78ch; }
+@media (min-width: 1100px) { .p27 .pr-faq-g { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-6); align-items: start; } .p27 .pr-faq-g .pr-faq-w { justify-self: end; width: 100%; } }
+.p27 .pr-faq-w summary { justify-content: space-between; gap: var(--s-2); font-weight: 700; list-style: none; }
+.p27 .pr-faq-w summary::-webkit-details-marker { display: none; }
+.p27 .pr-faq-w summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0; border-right: 2px solid var(--color-terracotta); border-bottom: 2px solid var(--color-terracotta); transform: rotate(45deg); }
+.p27 .pr-faq-w details[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
 
 /* Logos */
 .p27 .pr-logos { display: grid; gap: var(--s-3); }
@@ -136,7 +142,10 @@
 .p27 .pr-regles b, .p27 .pr-regles span { display: block; }
 .p27 .pr-regles span { color: var(--color-fg-muted); font-size: var(--fs-small); }
 .p27 .pr-pli { margin-top: var(--s-2); }
-.p27 .pr-pli summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+.p27 .pr-pli summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 12px; font-weight: 700; list-style: none; }
+.p27 .pr-pli summary::-webkit-details-marker { display: none; }
+.p27 .pr-pli summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-top: -4px; border-right: 2px solid currentcolor; border-bottom: 2px solid currentcolor; transform: rotate(45deg); }
+.p27 .pr-pli[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
 .p27 .pr-pli ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .p27 .pr-pli li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .p27 .pr-pli small { color: var(--color-fg-muted); font-size: var(--fs-small); margin-left: 8px; }
@@ -164,11 +173,15 @@
 .p27 .pr-port img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); }
 
 /* Photos du fondateur à télécharger */
-.p27 .pr-photos { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; gap: var(--s-4); }
-@media (min-width: 700px) { .p27 .pr-photos { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
+.p27 .pr-photos { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; gap: var(--s-3) 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 700px) { .p27 .pr-photos { gap: var(--s-4); } }
+@media (min-width: 900px) { .p27 .pr-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); } }
+.p27 .pr-photos li { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .p27 .pr-photos figure { margin: 0 0 var(--s-2); }
-.p27 .pr-photos img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); }
-.p27 .pr-photos figcaption { margin-top: var(--s-1); }
+.p27 .pr-photos img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); }
+.p27 .pr-photos figcaption { margin-top: var(--s-1); font-size: var(--fs-small); color: var(--color-fg-soft); }
+.p27 .pr-photos .p27-btn { margin-top: auto; }
+@media (max-width: 699px) { .p27 .pr-photos .p27-btn { width: 100%; padding-inline: 12px; font-size: 1rem; } .p27 .pr-photos img { border-radius: 18px; } }
 
 /* Textes à copier */
 .p27 .pr-textes { display: grid; gap: var(--s-3); }
@@ -190,9 +203,10 @@
 
 /* Appel final */
 .p27 .pr-final { text-align: center; }
+.p27 .pr-final .p27-h { margin-inline: auto; }
+.p27 .pr-final > p:not(.pr-cond) { margin: 0 auto; max-width: 52ch; }
 .p27 .pr-final .pr-act { justify-content: center; }
 .p27 .pr-final .pr-lienf { color: var(--color-mocha-fg); font-weight: 700; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
-.p27 .pr-chev { width: 20px; height: 20px; }
 
 /* Héros à preuves réelles (maquette 34-presse) : portrait, logo, communiqué, parutions */
 .p27 .hero-pitch { max-width: 62ch; margin-top: var(--s-3); }
@@ -201,24 +215,28 @@
 .p27 .pr-note .pr-cond { margin: 0 0 12px; }
 .p27 .pr-preuves { margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .p27 .pr-preuves .pv { position: relative; display: block; border-radius: 22px; overflow: hidden; min-width: 0; background: var(--color-paper); border: 1px solid var(--color-sand-deep); }
-.p27 .pv-portrait { grid-column: 1 / -1; aspect-ratio: 16 / 10; background: var(--color-sand); }
-.p27 .pv-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.p27 .pv-portrait { grid-column: 1 / -1; aspect-ratio: 5 / 4; background: var(--color-sand); }
+.p27 .pv-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .p27 .pv-portrait figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 14px; background: var(--color-ink); color: var(--color-mocha-fg); }
 .p27 .pv-portrait figcaption b { font-size: 1.25rem; line-height: 1.1; font-weight: 800; }
-.p27 .pv-logo { display: grid; place-items: center; padding: 18px; min-height: 96px; background: var(--color-bg); }
+.p27 .pr-preuves .pv-logo { display: grid; place-items: center; padding: 18px; min-height: 96px; background: var(--color-bg); }
 .p27 .pv-logo img { display: block; width: min(180px, 90%); height: auto; }
-.p27 .pv-com, .p27 .pv-parus { display: flex; flex-direction: column; gap: 2px; padding: 16px; text-decoration: none; color: var(--color-fg); min-height: 96px; justify-content: center; }
+/* Même poids que `.pr-preuves .pv` : sinon son `display: block` gagne et étiquette et titre se collent sur une ligne. */
+.p27 .pr-preuves .pv-com, .p27 .pr-preuves .pv-parus { display: flex; flex-direction: column; gap: 4px; padding: 16px; text-decoration: none; color: var(--color-fg); min-height: 96px; justify-content: center; }
 .p27 .pr-preuves .pv-com { background: var(--color-mocha); color: var(--color-mocha-fg); border-color: var(--color-mocha); }
 .p27 .pv-k { font-weight: 800; line-height: 1.2; color: var(--color-pep-safran); }
 .p27 .pv-parus .pv-k { color: var(--color-terracotta-deep); }
-.p27 .pv-com b, .p27 .pv-parus b { font-size: clamp(1.25rem, 1.05rem + 1vw, 1.625rem); line-height: 1.1; font-weight: 800; }
-@media (max-width: 899px) { .p27 .pv-parus { grid-column: 1 / -1; } }
-@media (min-width: 900px) {
+.p27 .pv-com b, .p27 .pv-parus b { font-size: clamp(1.25rem, 1.05rem + 1vw, 1.625rem); line-height: 1.15; font-weight: 800; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+/* À 320 px la tuile est plus étroite que « Lancement » : marges de côté réduites pour que le mot tienne entier. */
+@media (max-width: 359px) { .p27 .pr-preuves .pv-com { padding-inline: 10px; } }
+/* Dès 600 px (tablette) : portrait en colonne et trois tuiles à côté, comme à l'ordinateur ; sinon le portrait occupait un écran entier. */
+@media (max-width: 599px) { .p27 .pv-parus { grid-column: 1 / -1; } }
+@media (min-width: 600px) {
   .p27 .pr-preuves { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 14px; }
   .p27 .pv-portrait { grid-column: 1; grid-row: 1 / 4; aspect-ratio: auto; min-height: 420px; }
   .p27 .pv-portrait img { position: absolute; inset: 0; }
   .p27 .pr-preuves > .pv:not(.pv-portrait) { grid-column: 2; }
-  .p27 .pv-logo, .p27 .pv-com, .p27 .pv-parus { min-height: 120px; }
+  .p27 .pr-preuves > .pv:not(.pv-portrait) { min-height: 120px; }
 }
 
 /* Parutions */
@@ -252,7 +270,8 @@
 .p27 .pr-legal > div { background: var(--color-paper); border: 1px solid var(--color-sand-deep); border-radius: 18px; padding: 14px 18px; min-width: 0; }
 .p27 .pr-legal dt { font-size: var(--fs-small); color: var(--color-fg-muted); font-weight: 700; }
 .p27 .pr-legal dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
-.p27 .pr-bio { margin: 0 0 var(--s-2); max-width: 62ch; }
+.p27 .pr-legal dd a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-terracotta-deep); font-weight: 700; }
+.p27 .pr-bio { margin: var(--s-2) 0; max-width: 62ch; }
 .p27 .pr-meta { margin: var(--s-2) 0 0; font-size: var(--fs-small); }
 .p27 .pr-meta b { display: block; margin-bottom: 6px; }
 .p27 .pr-lien-ext { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; color: var(--color-pep-safran); }
@@ -272,3 +291,13 @@
 .p27 .pr-contact--clair .pr-formulaire { border: 1px solid var(--color-sand-deep); }
 .p27 .p27-sec--mocha .pr-cond { color: var(--color-mocha-fg-muted); }
 .p27 .p27-sec--mocha .pr-formulaire .pr-cond { color: var(--color-fg-muted); }
+
+/* Finition (22/12/2026) */
+/* Anneau de focus lisible sur le mocha (la brique sur mocha : 2,3:1) ; le formulaire, sur papier, garde la brique. */
+.p27 .p27-sec--mocha :focus-visible { outline-color: var(--color-pep-safran); }
+.p27 .p27-sec--mocha .pr-formulaire :focus-visible { outline-color: var(--color-terracotta); }
+/* Titres de cartes : pas de mot seul en dernière ligne */
+/* Titres de cartes : gras de la maquette (la remise à zéro les laissait en graisse normale), pas de mot seul en dernière ligne */
+.p27 .pr-com h3, .p27 .pr-txt h3, .p27 .pr-formulaire h3 { font-weight: 800; letter-spacing: -0.02em; }
+.p27 .pr-com h3, .p27 .pr-paru .pr-sujet, .p27 .pr-txt h3, .p27 .pr-cit p, .p27 .pr-lead, .p27 .pr-bio, .p27 .pr-com p, .p27 .pr-final p { text-wrap: pretty; }
+.p27 .pr-preuves a.pv:hover { border-color: var(--color-terracotta); }

@@ -1,0 +1,393 @@
+/*
+ * Confirmation de la demande de devis v2027 (/fr/demande-devis/confirmation) : feuille de la page, FICHIER STATIQUE,
+ * chargée APRÈS contact-recherche.css et formulaires.css. Toutes les règles sous `.p27`, classes préfixées `dc-`.
+ * Idée de la page : LA BANNETTE (la demande tamponnée « Reçue », posée dans la bannette de l'équipe ; parcours à trois
+ * arrêts). Aucun hex, aucun rgba : jetons de globals.css. Aucun JavaScript. Texte >= 16 px ; cibles >= 44 px.
+ */
+
+/* ---------- 1. Premier écran ---------- */
+.p27 .dc-hero {
+  padding-block: var(--s-2) var(--s-6);
+  overflow: clip;
+  background:
+    radial-gradient(circle at 80% 45%, color-mix(in srgb, var(--color-pep-vert-soft) 85%, transparent), transparent 48%),
+    var(--color-bg);
+}
+.p27 .dc-hero-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.p27 .dc-hero-t {
+  display: contents;
+}
+.p27 .dc-hero .p27-h--1 {
+  order: 1;
+  margin: 0;
+  font-size: clamp(2.75rem, 1rem + 7vw, 6rem);
+  line-height: 1;
+}
+.p27 .dc-hero .p27-acc {
+  text-decoration: underline wavy var(--color-pep-safran);
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
+}
+.p27 .dc-appui {
+  order: 2;
+  margin: 0;
+  max-width: 30ch;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-fg-soft);
+}
+.p27 .dc-presse {
+  order: 4;
+  display: grid;
+  gap: var(--s-1);
+}
+.p27 .dc-presse .p27-btn {
+  width: 100%;
+}
+.p27 .dc-presse .p27-micro {
+  margin: 0;
+  max-width: 44ch;
+}
+
+/* La bannette */
+.p27 .dc-fig {
+  order: 3;
+  position: relative;
+  width: min(100%, 290px);
+  margin: var(--s-3) auto var(--s-1);
+  padding-bottom: 58px;
+}
+.p27 .dc-rond {
+  position: absolute;
+  top: -14px;
+  left: -18px;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+}
+.p27 .dc-feuille {
+  position: relative;
+  display: grid;
+  gap: 0.7rem;
+  width: 82%;
+  margin-inline: auto;
+  padding: var(--s-2) var(--s-2) var(--s-6);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 14px 14px 0 0;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  transform: rotate(-4deg);
+  animation: dc-pose 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s both;
+}
+.p27 .dc-feuille b {
+  padding-bottom: 0.45rem;
+  border-bottom: 3px solid var(--color-mocha);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.p27 .dc-feuille i {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-sand-deep);
+}
+.p27 .dc-feuille i:nth-of-type(2) {
+  width: 78%;
+}
+.p27 .dc-feuille i:nth-of-type(3) {
+  width: 52%;
+}
+.p27 .dc-tampon {
+  position: absolute;
+  right: -26px;
+  top: 46%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
+  border: 3px solid var(--color-pep-vert);
+  border-radius: 12px;
+  outline: 1.5px solid var(--color-pep-vert);
+  outline-offset: 3px;
+  background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  color: var(--color-pep-vert);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  transform: rotate(9deg);
+}
+.p27 .dc-tampon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 3.2;
+}
+.p27 .dc-bannette {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  place-items: center;
+  height: 84px;
+  border-radius: 10px 10px 22px 22px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+  box-shadow: var(--shadow-elevated);
+  clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%);
+}
+.p27 .dc-bannette span {
+  padding: 0.25rem 0.8rem;
+  border-radius: 6px;
+  background: var(--color-pep-or-soft);
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 800;
+}
+@keyframes dc-pose {
+  from {
+    opacity: 0;
+    transform: rotate(-10deg) translateY(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg) translateY(0);
+  }
+}
+@media (min-width: 900px) {
+  .p27 .dc-hero {
+    padding-bottom: var(--s-8);
+  }
+  .p27 .dc-hero-g {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    gap: var(--s-6);
+    margin-top: var(--s-4);
+  }
+  .p27 .dc-hero-t {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+  }
+  .p27 .dc-appui {
+    font-size: 1.5rem;
+  }
+  .p27 .dc-presse .p27-btn {
+    width: auto;
+    min-width: 16rem;
+    justify-self: start;
+  }
+  .p27 .dc-fig {
+    width: min(100%, 440px);
+    margin: var(--s-4) var(--s-6) 0 auto;
+    padding-bottom: 86px;
+  }
+  .p27 .dc-rond {
+    top: -30px;
+    left: -44px;
+  }
+  .p27 .dc-feuille {
+    gap: 1.1rem;
+    padding: var(--s-4) var(--s-4) calc(var(--s-8) + var(--s-2));
+    border-radius: 18px 18px 0 0;
+  }
+  .p27 .dc-feuille b {
+    font-size: 1.75rem;
+  }
+  .p27 .dc-feuille i {
+    height: 11px;
+  }
+  .p27 .dc-tampon {
+    right: -60px;
+    padding: 0.6rem 1.3rem 0.6rem 1rem;
+    border-width: 4px;
+    font-size: 2.25rem;
+  }
+  .p27 .dc-tampon svg {
+    width: 40px;
+    height: 40px;
+  }
+  .p27 .dc-bannette {
+    height: 128px;
+  }
+  .p27 .dc-bannette span {
+    font-size: 1.125rem;
+  }
+}
+
+/* ---------- 2. Le parcours à trois arrêts ---------- */
+.p27 .dc-suite {
+  border-radius: 40px 40px 0 0;
+  margin-top: -40px;
+  position: relative;
+}
+.p27 .dc-parcours {
+  display: grid;
+  gap: 0;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .dc-parcours li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+}
+.p27 .dc-parcours li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(50% + 28px);
+  height: calc(100% - 56px);
+  left: 26.5px;
+  border-left: 3px dotted var(--color-border-strong);
+}
+.p27 .dc-parcours .cr-pic {
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-paper);
+}
+.p27 .dc-parcours .dc-fait .cr-pic {
+  border-color: var(--color-terracotta);
+  background: var(--color-terracotta);
+  color: var(--color-paper);
+}
+.p27 .dc-parcours b {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.p27 .dc-etat {
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg-soft);
+}
+.p27 .dc-fait .dc-etat {
+  border-color: var(--color-pep-vert);
+  background: var(--color-pep-vert);
+  color: var(--color-paper);
+}
+@media (min-width: 900px) {
+  .p27 .dc-parcours {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin-top: var(--s-6);
+  }
+  .p27 .dc-parcours li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--s-3) var(--s-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+  }
+  .p27 .dc-parcours li:nth-child(1) {
+    transform: rotate(-1.5deg);
+  }
+  .p27 .dc-parcours li:nth-child(2) {
+    margin-top: var(--s-4);
+    margin-bottom: calc(-1 * var(--s-4));
+  }
+  .p27 .dc-parcours li:nth-child(3) {
+    margin-top: var(--s-8);
+    margin-bottom: calc(-1 * var(--s-8));
+    transform: rotate(1.5deg);
+  }
+  /* le fil passe d'un arrêt à l'autre, en escalier */
+  .p27 .dc-parcours li:not(:last-child)::before {
+    top: 62px;
+    left: calc(100% + 4px);
+    width: calc(var(--s-4) - 8px);
+    height: 0;
+    border-left: 0;
+    border-top: 3px dotted var(--color-border-strong);
+  }
+  .p27 .dc-parcours .cr-pic {
+    width: 64px;
+    height: 64px;
+  }
+  .p27 .dc-parcours b {
+    font-size: 1.625rem;
+  }
+  .p27 .dc-suite {
+    padding-bottom: calc(var(--sec-v) + var(--s-8));
+  }
+}
+
+/* ---------- 3. En attendant ---------- */
+.p27 .dc-tuiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .dc-tuile {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 76px;
+  height: 100%;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  transition:
+    transform var(--duration-base) ease-out,
+    border-color var(--duration-base) ease-out;
+}
+.p27 .dc-tuile:hover {
+  border-color: var(--color-terracotta);
+  transform: translateY(-4px) rotate(-0.6deg);
+}
+.p27 .dc-tuile-t {
+  display: grid;
+  min-width: 0;
+}
+.p27 .dc-tuile-t b {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.p27 .dc-tuile-t span {
+  font-size: 1rem;
+  color: var(--color-fg-soft);
+}
+@media (min-width: 900px) {
+  .p27 .dc-tuiles {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: var(--s-3);
+  }
+  .p27 .dc-tuile {
+    padding: var(--s-3);
+  }
+  .p27 .dc-tuiles li:first-child .dc-tuile {
+    border-color: var(--color-pep-peche);
+    background: var(--color-pep-peche);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .dc-feuille {
+    animation: none;
+  }
+  .p27 .dc-tuile:hover {
+    transform: none;
+  }
+}

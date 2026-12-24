@@ -32,6 +32,7 @@ import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq } from "@/components/pages-2027/socle/Faq";
+import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -63,6 +64,7 @@ import {
   VISUEL_HERO_ALT,
   type IconeEquipe,
 } from "./contenu-2027";
+import { FAQ_RETROUVEE_A_PROPOS, SUJET_FAQ_RETROUVEE_A_PROPOS } from "./faq-retrouvee-2027";
 import { jsonLdAPropos2027 } from "./jsonld-2027";
 
 const BASE = "/refonte/pages/a-propos";
@@ -176,11 +178,13 @@ export async function CorpsAPropos2027() {
       {/* 3. La carte de France : le composant du site, les membres publiés seulement */}
       <Section fond="peche" id="carte" etiquette="t-carte">
         <div className="apr-carte-g">
-          {fiches.length > 0 ? (
-            <div className="apr-carte">
+          <div className="apr-carte">
+            {fiches.length > 0 ? (
               <CarteFranceUnique usage="collaborateurs" fiches={fiches} miniFiches={miniFiches} />
-            </div>
-          ) : null}
+            ) : (
+              <CarteFranceUnique usage="reference" />
+            )}
+          </div>
           <div className="apr-carte-t">
             <Titre niveau={2} id="t-carte" texte={CARTE.titre} />
             <p className="apr-liens">
@@ -219,7 +223,7 @@ export async function CorpsAPropos2027() {
         </div>
       </Section>
 
-      {/* 5. L'IA prépare, vous validez */}
+      {/* 5. La méthode : l'IA prépare le travail, vous le validez */}
       <Section id="methode" etiquette="t-meth">
         <Titre niveau={2} id="t-meth" texte={METHODE.titre} />
         <ol className="apr-schema" aria-label="De votre tâche à votre validation">
@@ -324,7 +328,7 @@ export async function CorpsAPropos2027() {
             </p>
           </div>
           <div>
-            <Faq id="faq-a-propos" questions={FAQ} />
+            <Faq id="faq-a-propos" questions={FAQ} enPlus={FAQ_RETROUVEE_A_PROPOS} />
             <p className="apr-liens">
               {FAQ_LIENS.map((l) => (
                 <Link key={l.href} className="apr-lien" href={`/fr${l.href}`} prefetch={false}>
@@ -348,6 +352,7 @@ export async function CorpsAPropos2027() {
           ))}
         </ul>
       </BandeauNuit>
+      <FaqRetrouvee sujet={SUJET_FAQ_RETROUVEE_A_PROPOS} questions={FAQ_RETROUVEE_A_PROPOS} />
     </CadrePage2027>
   );
 }

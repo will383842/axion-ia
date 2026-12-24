@@ -68,7 +68,7 @@ export function ImplementationHero({ isFr, villeContext }: ImplementationHeroPro
   const description = villeContext
     ? isFr
       ? `IA & automatisation au service des entreprises de ${villeContext.name} et sa région. Chaque projet, relié à vos outils actuels, est chiffré sur devis écrit.`
-      : `AI & automation consultancy serving ${villeContext.name}-area companies. Fixed fee on quote, delivery in 2 to 6 weeks. You pay once, it's yours — no monthly subscription.`
+      : `AI & automation consultancy serving ${villeContext.name}-area companies. What we install is yours. Price set in a quote, after a first call.`
     : isFr
       ? `Vos équipes passent des heures sur des tâches qui se répètent : suivi des stocks, tri des candidatures, tableaux de bord. Nous automatisons ces tâches avec l’IA, reliée à vos outils actuels, et nous la mettons en place pour vous. Vous validez chaque étape du projet. Sur devis écrit.`
       : `Chatbots, AI agents, automations, integrations with your tools… we design and ship the solution that fits your business. Real custom code, robust — not brittle no-code (Zapier, Make, n8n).`;

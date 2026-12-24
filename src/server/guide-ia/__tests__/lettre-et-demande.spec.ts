@@ -409,7 +409,7 @@ describe("inscrireALaLettre", () => {
     expect(appel.data).not.toHaveProperty("unsubscribedAt");
     expect(appel.data).not.toHaveProperty("unsubscribeToken");
     expect(appel.data["confirmToken"]).toMatch(/^[0-9a-f]{64}$/);
-    expect(appel.data["consentVersion"]).toBe("lettre-reinscription-email-v3-2026-09-26");
+    expect(appel.data["consentVersion"]).toBe("lettre-reinscription-email-v4-2026-12-22");
     // Aucune preuve : rien n'a été accepté.
     expect(recordConsentEvent).not.toHaveBeenCalled();
   });

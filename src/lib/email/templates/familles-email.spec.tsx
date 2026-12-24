@@ -31,6 +31,7 @@
  */
 
 import { texteAvenantExemple } from "@/server/email/apercu/payloads-exemple";
+import { famille2027 } from "../v2027/familles";
 import { SITE_URL } from "@/lib/site-url";
 import { describe, it, expect } from "vitest";
 import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES, familleDuHtml } from "./index";
@@ -426,7 +427,10 @@ describe("Référentiel e-mail — régime de famille (§2.5, §5.1, §5.4)", ()
       // 2026-09-29 (Will) : plus de variante tutoyée — tous les gabarits
       // vouvoient, tunnel apporteur compris.
       const soupape = /Répondez simplement à cet e-mail/;
-      if (regime.soupapeReponse) {
+      // S11 : une alerte interne (à l'équipe) ne demande pas de répondre.
+      if (famille2027(name) === "alertes") {
+        expect(html, `${name} : alerte interne sans soupape de réponse`).not.toMatch(soupape);
+      } else if (regime.soupapeReponse) {
         expect(html, `${name} : soupape de réponse attendue en famille ${famille}`).toMatch(
           soupape,
         );

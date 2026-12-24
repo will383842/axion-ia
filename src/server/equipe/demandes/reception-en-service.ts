@@ -18,7 +18,8 @@ type DbReglage = {
   };
 };
 
-async function allume(db: DbReglage, key: string): Promise<boolean> {
+/** Lecture d'un interrupteur SANS cache ni repli : LÈVE si la base est muette (contrôles au départ des e-mails). */
+export async function interrupteurAllumeOuLeve(db: DbReglage, key: string): Promise<boolean> {
   const l = await db.siteSetting.findUnique({ where: { key }, select: { value: true } });
   return l !== null && lireValeur(l.value).actif;
 }
@@ -33,7 +34,7 @@ export type LireInterrupteur = (cle: string) => Promise<boolean>;
  */
 export async function receptionAppelEnService(
   db: DbReglage = prisma as never,
-  lire: LireInterrupteur = (cle) => allume(db, cle),
+  lire: LireInterrupteur = (cle) => interrupteurAllumeOuLeve(db, cle),
 ): Promise<boolean> {
   if (!(await lire(CLES_EQUIPE.gardeDemandes))) return false;
   return lire(CLES_EQUIPE.appelReception);

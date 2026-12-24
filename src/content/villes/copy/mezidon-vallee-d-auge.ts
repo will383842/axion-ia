@@ -61,7 +61,7 @@ export const MEZIDON_VALLEE_D_AUGE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Mézidon Vallée d'Auge  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE, PME, ETI) et la complexité de vos processus métier.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables sur notre site. Devis adapté selon la taille de votre structure (TPE et PME) et la complexité de vos processus métier.",
     },
     {
       q: "Comment se déroule une mission IA dans le Pays d'Auge ?",

@@ -1,0 +1,43 @@
+/*
+ * Page « QR code inactif » (/qr/<slug>), v2027 : document servi par un gestionnaire de route, SANS globals.css.
+ * Cette feuille n'est liée que par `html-qr.tsx`, avant le socle : elle pose ce que globals.css donne ailleurs.
+ * Couleurs : copie exacte des jetons de globals.css (charte § 4), comparée par tests/unit/refonte/landings-portes.spec.tsx.
+ */
+:root {
+  --color-bg: #faf8f3;
+  --color-paper: #ffffff;
+  --color-sand: #f0e9da;
+  --color-border: #e5ddc8;
+  --color-fg: #1a1815;
+  --color-fg-muted: #5a4f44;
+  --color-terracotta: #b23f16;
+  --color-terracotta-deep: #8c3010;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --duration-fast: 150ms;
+}
+/* Sans cette règle, `width: 100%` s'ajoute aux marges intérieures : 56 à 72 px de débordement. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--color-bg);
+}
+/* Remise à zéro de globals.css : jamais le bleu du navigateur (charte : aucun bleu). */
+a {
+  color: inherit;
+}
+/* Logo en haut de page (charte § 3 : 44 px de haut, un vide égal à la pastille autour). */
+.p27 .lp-tete {
+  padding-block: 1.25rem 0;
+}
+.p27 .lp-logo {
+  display: inline-block;
+}
+.p27 .lp-logo img {
+  display: block;
+  width: 104px;
+  height: 44px;
+}

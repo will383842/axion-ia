@@ -1,0 +1,110 @@
+{
+  "id": "NV-04",
+  "requete_principale": "causes de retard des chantiers",
+  "titre_question": "Classer les causes de retard des chantiers bois avec l'IA ?",
+  "meta_description": "Classer les causes de retard des chantiers bois avec l'IA : matière, plan, reprise ou client. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut classer les causes de retard des chantiers bois à partir des notes dictées par les chefs d'équipe. Axion-IA.com met en place ce relevé avec les TPE et les PME ; vous le présentez à l'équipe et choisissez les remèdes.",
+  "definition": "Les causes de retard des chantiers sont les raisons d'organisation, comme une matière absente ou un plan modifié, qui obligent à finir plus tard que prévu.",
+  "intertitres": {
+    "gain": "Traiter d'abord la cause qui revient",
+    "demonstration": "Cinq retards, une cause en tête",
+    "situation": "Le camion de bois arrive à 15 heures",
+    "moyen": "De la note dictée au tableau",
+    "conditions": "Des causes trop vagues pour agir",
+    "validation": "Qui choisit les remèdes à tester ?",
+    "questions": "Vos questions sur le relevé des retards"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA transforme chaque note dictée en ligne datée, la range dans une des quatre causes, compte les retards et signale les notes ambiguës.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui, 30 avril 2027. Notes dictées par les chefs d'équipe en avril.",
+      "Le 6, chantier Orme : bois arrivé à 15 h. Le 13, Frêne : plan modifié.",
+      "Le 16, Orme : panneaux manquants. Le 22, Frêne : découpe refaite.",
+      "Le 27, Tilleul : camion de bois en retard."
+    ],
+    "traitement": [
+      "Quatre causes seulement : matière en retard, plan modifié, reprise, demande du client.",
+      "Chaque note est classée par chantier, sans nom de personne."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : retards notés en avril sur trois chantiers bois",
+      "colonnes": ["Cause", "Orme", "Frêne", "Tilleul", "Total"],
+      "lignes": [
+        ["Matière en retard", "2", "0", "1", "3"],
+        ["Plan modifié", "0", "1", "0", "1"],
+        ["Reprise", "0", "1", "0", "1"],
+        ["Demande du client", "0", "0", "0", "0"]
+      ]
+    },
+    "lecture": "La matière en retard explique trois des cinq retards. Vous pouvez tester un appel au fournisseur la veille de chaque livraison, puis comparer le mois suivant."
+  },
+  "prerequis": [
+    "Un chef d'équipe qui dicte la cause le jour même.",
+    "La liste courte des quatre causes, affichée à l'atelier.",
+    "Un point avec l'équipe avant de commencer le relevé."
+  ],
+  "limites": [
+    "Des notes rédigées en fin de mois mélangent les chantiers et déforment le classement.",
+    "Un retard à deux causes doit être tranché, sinon il est compté deux fois.",
+    "Le tableau montre où chercher en premier, sans prouver qu'un remède fera effet."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment présenter le relevé sans crisper l'équipe ?",
+      "reponse": "Présentez le relevé des retards à l'équipe avant de commencer : il note des causes et des chantiers, jamais des noms. Montrez un exemple de tableau et expliquez à quoi il servira. Partagez ensuite le résultat chaque mois, et demandez à l'équipe quels remèdes essayer."
+    },
+    {
+      "question": "Que dicter quand un retard survient ?",
+      "reponse": "Quand un retard survient, dictez le chantier, sa cause parmi les quatre et un détail utile, par exemple la livraison attendue ou la pièce à refaire. Deux phrases suffisent. Aucun nom de personne n'est nécessaire : le but est de retrouver ce qui a bloqué le travail ce jour-là."
+    },
+    {
+      "question": "Que faire si la cause vient du fournisseur ?",
+      "reponse": "Quand la cause d'un retard de chantier vient du fournisseur, le tableau le montre chantier par chantier, avec les dates des retards. Vous pouvez lui demander une confirmation la veille et revoir l'heure prévue avec lui. Comparez ensuite le mois suivant avant de garder cette pratique."
+    },
+    {
+      "question": "Peut-on ajouter une cinquième cause ?",
+      "reponse": "Ajouter une cinquième cause est possible, mais restez sur des faits d'organisation, faciles à reconnaître. Trop de cases rendent le classement incertain et le tableau illisible. Commencez avec les quatre, puis regardez les notes qui n'entrent nulle part avant de compléter la liste."
+    },
+    {
+      "question": "Le relevé demande-t-il un nouvel outil ?",
+      "reponse": "Non, le relevé des retards peut partir d'un téléphone et d'un tableau que vous utilisez déjà. La note est dictée, puis rangée dans la bonne ligne. L'important est la régularité : une cause notée le jour même vaut mieux qu'un bilan reconstitué de mémoire."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois causes fictives en avril ; la matière en retard, la plus fréquente, est mise en couleur.",
+    "legende": "Données fictives : la matière arrive en tête des causes.",
+    "lignes": [
+      ["Matière", "3"],
+      ["Plan modifié", "1"],
+      ["Reprise", "1"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La cause de chaque retard de chantier notée et classée",
+    "resume_court": "Les notes des chefs d'équipe sont rangées par cause et par chantier, sans aucun nom de personne.",
+    "ce_que_ca_change": "Vous voyez quelle cause revient et sur quel chantier, puis vous choisissez un remède à essayer avec vos chefs d'équipe.",
+    "ligne_des_comptes": "Charges de production",
+    "situation_depart": "Chez un constructeur de maisons bois, le vendredi finit tard parce que le camion arrive à 15 heures, et une pièce est recoupée après un plan modifié. En fin de mois, personne ne sait quelle cause pèse le plus.",
+    "moyen": "Le chef d'équipe dicte le chantier et la cause en quelques mots. Chaque note est classée parmi quatre causes d'organisation. Un tableau mensuel les compte par chantier et vous le partagez avec l'équipe.",
+    "etapes": [
+      "Vous présentez le relevé à l'équipe",
+      "Le tableau est réglé avec vous",
+      "Les chefs d'équipe dictent la cause",
+      "Vous partagez le tableau et choisissez les remèdes"
+    ],
+    "validation_humaine": "Vous présentez le relevé à l'équipe, partagez le tableau avec elle et choisissez les remèdes.",
+    "formation_associee": "Votre équipe apprend à dicter une cause courte et à lire le tableau mensuel."
+  },
+  "a_verifier_droit": null
+}

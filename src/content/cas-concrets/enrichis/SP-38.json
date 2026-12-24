@@ -1,0 +1,111 @@
+{
+  "id": "SP-38",
+  "requete_principale": "apports à la coopérative",
+  "titre_question": "Enregistrer les apports à la coopérative avec l'IA ?",
+  "meta_description": "Enregistrer les apports à la coopérative avec l'IA : pesée, qualité, adhérent et décompte préparé. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à enregistrer les apports à la coopérative : elle lit le ticket de pesée, le rattache à l'adhérent et signale une mesure absente. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable relit les décomptes.",
+  "definition": "Les apports à la coopérative sont les livraisons de récolte des adhérents, pesées et mesurées à leur arrivée, qui servent ensuite à établir le décompte de chacun.",
+  "intertitres": {
+    "gain": "Une pesée saisie, un décompte préparé",
+    "demonstration": "Quatre tickets de vendange, un degré absent",
+    "situation": "Le carnet du poids, l'autre du degré",
+    "moyen": "De la bascule au relevé",
+    "conditions": "Les pesées à reprendre à la main",
+    "validation": "Qui tranche une mesure contestée ?",
+    "questions": "Vos questions sur les pesées et décomptes"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les tickets photographiés ou dictés, les rattache à l'adhérent et à la parcelle, puis signale les informations manquantes.",
+  "demonstration": {
+    "entree": [
+      "12 septembre. Barème fictif : 900 € HT la tonne, 1 000 € HT dès 12 degrés.",
+      "Ticket : Durand, parcelle Les Pins, 4 t, 12,4 degrés.",
+      "Ticket : Roche, parcelle Le Clos, 3 t, 11,6 degrés.",
+      "Ticket : Durand, parcelle Le Mont, 2 t, 12,1 degrés.",
+      "Ticket : Vidal, parcelle La Combe, 5 t, degré non noté."
+    ],
+    "traitement": [
+      "Total HT = poids × prix de la tonne.",
+      "Sans degré, aucun montant n'est calculé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre apports de vendange pesés le 12 septembre",
+      "colonnes": ["Apport", "Poids", "Degré", "Total HT", "État"],
+      "lignes": [
+        ["Durand, Les Pins", "4 t", "12,4", "4 000 €", "À relire"],
+        ["Roche, Le Clos", "3 t", "11,6", "2 700 €", "À relire"],
+        ["Durand, Le Mont", "2 t", "12,1", "2 000 €", "À relire"],
+        ["Vidal, La Combe", "5 t", "Absent", "Non calculé", "En attente"]
+      ]
+    },
+    "lecture": "Les deux apports de Durand totalisent 6 000 € HT et celui de Roche 2 700 € HT. Le ticket Vidal, sans degré, reste en attente avant tout calcul du montant."
+  },
+  "prerequis": [
+    "Un barème de prix et de qualité écrit avant la récolte.",
+    "La liste des adhérents et de leurs parcelles, à jour.",
+    "Un moyen de saisir le ticket à la bascule, même sans réseau."
+  ],
+  "limites": [
+    "Un ticket taché ou une dictée dans le bruit peut donner un chiffre faux, à comparer avec le ticket papier.",
+    "Un apport rattaché au mauvais adhérent fausse deux décomptes tant que personne ne relit la saisie.",
+    "Le suivi applique le barème fourni, mais ne juge ni la qualité de la récolte ni un désaccord."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le pont-bascule peut-il transmettre le poids sans ressaisie ?",
+      "reponse": "Le pont-bascule peut transmettre le poids sans ressaisie si son équipement le permet, ce qui se vérifie avant la saison. Sinon, la personne à la pesée saisit ou photographie le ticket. Le poids enregistré reste comparable au ticket papier, utile quand un adhérent demande à revoir une ligne."
+    },
+    {
+      "question": "Comment traiter un apport sans mesure de qualité ?",
+      "reponse": "Un apport sans mesure de qualité reste en attente, avec son poids et son heure, sans montant calculé. La liste des attentes se traite avant de préparer les décomptes. Si la mesure ne peut plus être faite, votre responsable applique la règle que la coopérative s'est donnée."
+    },
+    {
+      "question": "Et si le réseau tombe en pleine récolte ?",
+      "reponse": "Une coupure de réseau en pleine récolte se prépare avant la saison avec une saisie de secours, sur papier ou sur un appareil hors connexion. Les tickets sont reportés au retour de la liaison. Numérotez-les pour repérer celui qui manque ou celui saisi à deux reprises."
+    },
+    {
+      "question": "L'adhérent peut-il voir ses propres apports ?",
+      "reponse": "Oui, l'adhérent peut consulter un relevé de ses apports si la coopérative ouvre cet accès, avec la date, la parcelle, le poids et la mesure. Indiquez que les lignes restent à relire avant le décompte. Un adhérent qui préfère le papier peut recevoir un relevé imprimé."
+    },
+    {
+      "question": "Peut-on changer le barème en cours de saison ?",
+      "reponse": "Un changement de barème en cours de saison se note avec sa date de début, sans effacer l'ancien. Chaque apport garde ainsi le prix qui lui correspond selon votre décision. Refaites un calcul à la main sur quelques tickets après la modification, avant de préparer les relevés suivants."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des apports ; le ticket Vidal, en attente, est en couleur.",
+    "legende": "Données fictives : un apport attend sa mesure de degré.",
+    "lignes": [
+      ["Durand, Pins", "4 000 € HT"],
+      ["Roche", "2 700 € HT"],
+      ["Vidal", "En attente"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les apports des adhérents notés à la pesée sur une fiche",
+    "resume_court": "Chaque apport est noté à la pesée avec sa qualité, rattaché à l'adhérent, puis repris dans le décompte à relire.",
+    "ce_que_ca_change": "La pesée, la mesure et l'adhérent tiennent sur la même ligne. Les informations absentes apparaissent avant le décompte, au lieu d'être cherchées des semaines plus tard dans les carnets.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "En septembre, à 21 heures, les remorques font la queue à la bascule. Le poids est noté sur un carnet, le degré sur un autre. En décembre, un adhérent interroge son décompte et il faut alors retrouver les deux feuilles.",
+    "moyen": "À la pesée, le ticket est saisi, photographié ou dicté, puis rattaché à l'adhérent et à la parcelle. Le barème fourni calcule le montant. Les lignes incomplètes restent en attente, et un relevé est préparé pour chaque adhérent.",
+    "etapes": [
+      "Vous décrivez les critères de qualité et le barème",
+      "La saisie à la pesée est réglée avec vous",
+      "La personne à la bascule enregistre chaque apport",
+      "Le responsable relit les décomptes et les attentes"
+    ],
+    "validation_humaine": "Le responsable administratif relit les décomptes et traite les cas à discuter.",
+    "formation_associee": "La formation apprend à relire un décompte et à traiter un désaccord."
+  },
+  "a_verifier_droit": null
+}

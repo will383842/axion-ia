@@ -98,7 +98,7 @@ export const BRAS_DROIT = {
   titre: "Le Bras droit IA",
   badge: `Dès que vous êtes client`,
   sous: "votre assistant intelligent, mis à votre disposition",
-  p1: "Il vous fait gagner des heures chaque semaine, sur chaque poste : ",
+  p1: "Pour vous faire gagner des heures chaque semaine, sur chaque poste. Objectif : ",
   pGras: `plus de productivité, plus de rentabilité`,
   p2: ".",
   postes: ["Un e-mail client rédigé", "Un compte rendu dicté", "Un devis relu avant envoi"],
@@ -324,7 +324,7 @@ export const APPEL = {
 /** La bande d'appel en VERSION CLIENT (sans apporteur) : ni prénom, ni téléphone, ni QR, ni verbe « appelez ». */
 export const APPEL_CLIENT = {
   titre: "Parlons-en : ",
-  suite: "réservez votre Diagnostic IA.",
+  suite: "réservez votre premier échange gratuit.",
   adresse: "Axion-IA.com · axion-ia.com",
 } as const;
 

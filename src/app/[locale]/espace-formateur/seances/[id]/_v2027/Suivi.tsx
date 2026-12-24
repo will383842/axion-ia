@@ -71,16 +71,17 @@ export function Suivi2027({
 
   return (
     <Vue feuille="formateur-suivi" classe="fd">
-      <Link href={FORMATEUR_BASE_PATH} className="fv-retour">
+      <Link href={`${FORMATEUR_BASE_PATH}/seances`} className="fv-retour">
         <Picto nom="fleche" />
-        Mes séances
+        Accompagnements
       </Link>
       <header className="fd-hero">
         <span className="fd-portrait" aria-hidden="true">
           {ini !== "" ? ini : <Picto nom="personne" />}
         </span>
         <div className="fd-hero-t">
-          <h1 className="fv-h1 fd-h1">{titre}</h1>
+          {/* Le point médian reste avec le mot qui le précède : jamais seul en début de ligne. */}
+          <h1 className="fv-h1 fd-h1">{titre.replaceAll(" · ", "\u00a0· ")}</h1>
           <p className="fd-qui">
             {beneficiaireNom ?? "Bénéficiaire non renseigné"}
             {beneficiaireEntreprise ? ` · ${beneficiaireEntreprise}` : ""}
@@ -102,7 +103,12 @@ export function Suivi2027({
           ))}
         </ol>
       </header>
-      <div className="fv-sec fd-editeur">{children}</div>
+      <section className="fv-sec fd-editeur" aria-labelledby="fd-editeur-t">
+        <h2 id="fd-editeur-t" className="fv-h2 fd-t">
+          Remplir le suivi
+        </h2>
+        {children}
+      </section>
     </Vue>
   );
 }

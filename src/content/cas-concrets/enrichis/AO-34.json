@@ -1,0 +1,118 @@
+{
+  "id": "AO-34",
+  "requete_principale": "grille d'entretien d'embauche",
+  "titre_question": "Préparer une grille d'entretien d'embauche avec l'IA ?",
+  "meta_description": "Préparer une grille d'entretien d'embauche avec l'IA : questions liées au poste et compte rendu à la même trame. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer une grille d'entretien d'embauche à partir du poste, puis mettre vos notes au propre dans la même trame. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous relisez les questions et tirez les conclusions.",
+  "definition": "Une grille d'entretien d'embauche est la liste des points à aborder et des questions prévues pour un poste, reprise à chaque rencontre afin de comparer les réponses.",
+  "intertitres": {
+    "gain": "Comparer des réponses plutôt que des impressions",
+    "demonstration": "Un poste de vendeur, trois points attendus",
+    "situation": "Chacun ses questions, chacun ses notes",
+    "moyen": "De la fiche de poste au compte rendu",
+    "conditions": "Ce que la grille ne dit pas",
+    "validation": "Qui tire les conclusions ?",
+    "questions": "Vos questions sur l'entretien de recrutement"
+  },
+  "forme": "document",
+  "role_ia": "L'IA propose une question par point du poste, range vos notes en face et signale les points restés à compléter.",
+  "demonstration": {
+    "entree": [
+      "Poste : vendeur en magasin. Points attendus : conseil au client, tenue de caisse, mise en rayon.",
+      "Notes après l'entretien fictif de Camille : « a raconté une vente de chaussures en détail ».",
+      "« Dit avoir déjà tenu une caisse, sans exemple. » Rien noté sur le rayon."
+    ],
+    "traitement": [
+      "Une question ouverte par point attendu.",
+      "Note précise : renseigné ; note vague : à creuser ; rien : non abordé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : compte rendu d'entretien pour un poste de vendeur",
+      "colonnes": ["Point", "Question préparée", "Note reprise", "État"],
+      "lignes": [
+        [
+          "Conseil",
+          "Racontez une vente avec un client hésitant.",
+          "Vente de chaussures détaillée",
+          "Renseigné"
+        ],
+        [
+          "Caisse",
+          "Racontez un soir où votre caisse était fausse.",
+          "Caisse déjà tenue, sans exemple",
+          "À creuser"
+        ],
+        ["Rayon", "Comment vous y prenez-vous pour remplir un rayon ?", "Aucune", "Non abordé"]
+      ]
+    },
+    "lecture": "Le conseil est documenté, la caisse reste à préciser et le rayon n'a pas été abordé. Vous pouvez prévoir ces deux points pour un second échange avec Camille."
+  },
+  "prerequis": [
+    "Une description du poste avec les tâches réellement attendues.",
+    "Quelques points à observer, choisis avant la première rencontre.",
+    "Des notes prises pendant l'échange ou juste après."
+  ],
+  "limites": [
+    "Une note trop courte donne un compte rendu pauvre, que la mise au propre ne complète pas.",
+    "La grille aide à comparer des réponses, mais ne dit pas quelle personne réussira au poste.",
+    "Une question proposée peut être maladroite ou sans lien avec le poste : relisez-les toutes avant la rencontre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Combien de points mettre dans une grille d'entretien ?",
+      "reponse": "Trois à six points suffisent souvent dans une grille d'entretien : ceux qui comptent vraiment pour le poste. Mieux vaut creuser quelques réponses que cocher une longue liste au pas de course. Retirez ensuite les questions qui n'apportent rien et précisez celles qui sont mal comprises."
+    },
+    {
+      "question": "La grille rend-elle l'échange trop raide ?",
+      "reponse": "La grille ne rend pas l'échange raide si elle sert de repère plutôt que de script. Vous pouvez changer l'ordre, reformuler et creuser une réponse inattendue. Gardez les mêmes points pour chaque personne reçue sur le poste, puis laissez la conversation suivre son cours."
+    },
+    {
+      "question": "L'IA classe-t-elle les candidats ?",
+      "reponse": "L'IA ne classe ni ne note les candidats avec la grille d'entretien : elle prépare les questions et range vos notes. Le compte rendu montre ce qui a été dit et ce qui manque. La comparaison et le choix restent les vôtres, après relecture de chaque trame."
+    },
+    {
+      "question": "Peut-on réutiliser la grille pour un autre poste ?",
+      "reponse": "Une grille peut servir de point de départ pour un autre poste, à condition de revoir les points attendus. Un vendeur et un préparateur de commandes n'ont pas les mêmes gestes à montrer. Repartez de la description du poste, puis gardez les questions qui conviennent encore."
+    },
+    {
+      "question": "Comment mener un entretien à deux sans se répéter ?",
+      "reponse": "Un entretien mené à deux évite les répétitions quand chacun choisit ses points avant la rencontre. La grille indique qui pose quelle question, et chacun note toutes les réponses de son côté. Les deux comptes rendus sont ensuite posés côte à côte, pour discuter des écarts de perception."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Compte rendu fictif sur trois points d'un poste de vendeur ; la caisse, à creuser, est mise en couleur.",
+    "legende": "Données fictives : un point reste à creuser, un autre à aborder.",
+    "lignes": [
+      ["Conseil", "Renseigné"],
+      ["Caisse", "À creuser"],
+      ["Rayon", "Non abordé"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une grille et un compte rendu pour chaque entretien",
+    "resume_court": "Chaque personne reçue pour un poste est interrogée sur les mêmes points, et le compte rendu suit la même trame.",
+    "ce_que_ca_change": "Au moment de choisir, vous relisez des réponses rangées sous les mêmes points. Les sujets oubliés se voient, au lieu de se perdre dans des notes éparses.",
+    "ligne_des_comptes": "Coût de recrutement",
+    "situation_depart": "Pour un même poste de vendeur, le gérant interroge surtout sur la motivation, la responsable sur la caisse. Leurs notes tiennent sur deux feuilles différentes. Une semaine plus tard, ils comparent des souvenirs et chacun défend son impression.",
+    "moyen": "La description du poste donne les points à observer. Une grille de questions est préparée avant la rencontre. Ensuite, vos notes sont rangées sous chaque point, et ce qui manque est signalé, sans être inventé.",
+    "etapes": [
+      "Vous décrivez le poste et ce qui compte",
+      "La grille et la trame sont préparées ensemble",
+      "Vous menez l'entretien et notez les réponses",
+      "Vous comparez les comptes rendus"
+    ],
+    "validation_humaine": "Vous relisez la grille et tirez vous-même les conclusions de chaque entretien.",
+    "formation_associee": "Votre équipe apprend à mener un entretien avec une grille commune."
+  },
+  "a_verifier_droit": null
+}

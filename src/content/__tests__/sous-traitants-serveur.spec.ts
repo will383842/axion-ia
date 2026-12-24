@@ -133,6 +133,8 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   // ── Plateformes internes Axion-IA ─────────────────────────────────────────
   CRM_SYNC_URL: { exempt: "Axion CRM Pro — plateforme d'Axion-IA, pas un tiers." },
   SITE_SYNC_HMAC_SECRET: { exempt: "Secret partagé site ↔ CRM interne. Aucun tiers." },
+  CRM_RESEAU_URL: { exempt: "Axion CRM Pro — plateforme d'Axion-IA, pas un tiers." },
+  CRM_RESEAU_SECRET: { exempt: "Secret partagé site ↔ CRM interne. Aucun tiers." },
   KB_INGEST_SECRET: { exempt: "Secret d'une route interne d'ingestion. Aucun tiers." },
   BACKUP_INGEST_SECRET: { exempt: "Secret d'une route interne de sauvegarde. Aucun tiers." },
 
@@ -176,6 +178,8 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   // comme depuis le worker. Lu en `process.env` brut, et resté invisible ici
   // jusqu'au 2026-09-20 faute d'être déclaré dans `src/env.ts`.
   CLOUDFLARE_API_TOKEN: { tiers: "Cloudflare" },
+  // Lecture seule des statistiques de trafic (relevé horaire, P-obs-6). Même tiers, déjà déclaré.
+  CLOUDFLARE_ANALYTICS_TOKEN: { tiers: "Cloudflare" },
   CLOUDFLARE_ZONE_ID: {
     exempt:
       "Identifiant de la zone visée, côté Axion-IA. Le tiers est déclaré par le jeton ci-dessus.",

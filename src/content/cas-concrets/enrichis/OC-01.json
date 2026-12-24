@@ -1,0 +1,112 @@
+{
+  "id": "OC-01",
+  "requete_principale": "trier ses mails par urgence",
+  "titre_question": "Trier ses mails par urgence avec l'IA ?",
+  "meta_description": "Trier ses mails par urgence avec l'IA : réclamations, devis et factures classés avec le motif. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut aider un dirigeant à trier ses mails par urgence : elle range chaque message reçu et dit pourquoi, sans rien supprimer ni répondre. Axion-IA.com met en place ce tri avec les TPE et les PME ; le dirigeant corrige les classements et agit.",
+  "definition": "Trier ses mails par urgence consiste à classer les messages reçus selon le délai dans lequel ils demandent une action, et non selon leur ordre d'arrivée.",
+  "intertitres": {
+    "gain": "L'important lu avant le bruit",
+    "demonstration": "Cinq messages fictifs, quatre niveaux",
+    "situation": "La réclamation sous les publicités",
+    "moyen": "Des consignes au classement",
+    "conditions": "Une urgence écrite avec des mots calmes",
+    "validation": "Qui a le dernier mot ?",
+    "questions": "Vos questions sur le tri des messages"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit chaque message reçu, propose une catégorie selon vos consignes et écrit en une ligne la raison du classement.",
+  "demonstration": {
+    "entree": [
+      "Jeudi 8 octobre 2026, cinq messages.",
+      "Mme Aubert : fuite revenue après votre passage, elle demande un appel ce matin.",
+      "M. Costa : accord sur le devis, date à confirmer avant lundi 12 octobre.",
+      "Fournisseur : facture à payer le 30 octobre. Boutique : promotion. Logiciel : reçu de paiement."
+    ],
+    "traitement": [
+      "Réclamation ou demande pour le jour même : « Urgent ».",
+      "Échéance dans les sept jours : « Cette semaine ».",
+      "Pièce sans action proche : « À classer » ; publicité : « À ignorer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : boîte du dirigeant triée le 8 octobre",
+      "colonnes": ["Message", "Catégorie", "Pourquoi"],
+      "lignes": [
+        ["Mme Aubert", "Urgent", "Fuite revenue, appel demandé"],
+        ["M. Costa", "Cette semaine", "Date à confirmer avant le 12"],
+        ["Facture fournisseur", "À classer", "À payer le 30 octobre"],
+        ["Reçu de paiement", "À classer", "Aucune action demandée"],
+        ["Lettre de la boutique", "À ignorer", "Publicité"]
+      ]
+    },
+    "lecture": "La réclamation de Mme Aubert passe en premier, puis le devis de M. Costa. Vous appelez, vous confirmez la date, et les trois autres messages peuvent attendre."
+  },
+  "prerequis": [
+    "Une messagerie professionnelle à laquelle un outil peut accéder.",
+    "Vos exemples de messages urgents, et de messages sans intérêt.",
+    "Des règles claires sur qui peut voir quels messages."
+  ],
+  "limites": [
+    "Une urgence écrite avec des mots calmes peut être rangée trop bas : parcourez aussi les autres catégories.",
+    "Un message reçu par texto, téléphone ou courrier reste hors du tri, même s'il presse davantage.",
+    "Le tri classe les messages, mais ne traite ni la réclamation ni le devis à votre place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un message urgent peut-il être classé à ignorer ?",
+      "reponse": "Un message urgent peut être classé à ignorer par erreur, surtout au début ou quand un client écrit de façon inhabituelle. Rien n'est supprimé : la catégorie reste consultable. Jetez-y un œil chaque jour, déplacez le message concerné, puis précisez la consigne pour les suivants."
+    },
+    {
+      "question": "Comment dire à l'IA ce qui est urgent chez vous ?",
+      "reponse": "Décrivez l'urgence avec vos situations réelles : un client sans eau chaude, un chantier arrêté, une banque qui attend une réponse. Citez aussi les personnes dont les messages passent toujours en haut. Partez de quelques anciens messages classés par vous, puis ajustez après les premiers jours."
+    },
+    {
+      "question": "Le tri répond-il aux clients à votre place ?",
+      "reponse": "Le tri ne répond à personne à votre place : il range les messages et écrit pourquoi. Vous rédigez et envoyez vos réponses depuis votre messagerie habituelle. Préparer des brouillons de réponse serait un autre réglage, à décider séparément, avec votre relecture avant tout envoi."
+    },
+    {
+      "question": "Qui peut lire les messages du dirigeant avec le tri par urgence ?",
+      "reponse": "Aucune personne n'a besoin de lire les messages du dirigeant pour les trier, mais un outil y accède. Fixez avant la mise en place quel service les traite, où les données sont conservées et qui voit le classement. Écartez du tri les dossiers personnels ou sensibles."
+    },
+    {
+      "question": "Peut-on transmettre certains messages à un membre de l'équipe ?",
+      "reponse": "Certains messages peuvent être signalés à la personne qui les traite, comme une facture pour la personne chargée des achats. Vous fixez la liste des sujets concernés et des destinataires. Commencez avec vous seul, puis ouvrez le partage quand le classement vous paraît fiable."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif de tri ; la réclamation de Mme Aubert, urgente, est en couleur.",
+    "legende": "Données fictives : la réclamation passe en premier.",
+    "lignes": [
+      ["Aubert", "Urgent"],
+      ["Costa", "Cette semaine"],
+      ["Boutique", "À ignorer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les messages du dirigeant rangés par urgence, avec le motif",
+    "resume_court": "Chaque message du dirigeant est rangé par urgence, avec une ligne qui explique son classement.",
+    "ce_que_ca_change": "Vous commencez par la réclamation ou le devis qui attend, et les publicités restent rangées à part.",
+    "situation_depart": "À 8 heures, vous ouvrez votre messagerie : une réclamation, des publicités, un devis à retourner et une facture fournisseur sont mêlés. Vous lisez dans l'ordre d'arrivée, et le message d'un client mécontent peut rester enfoui sous des promotions.",
+    "moyen": "Vous expliquez ce qui presse chez vous, avec quelques exemples. Chaque nouveau message est ensuite lu et placé dans une catégorie, avec sa raison en une ligne. Quand vous le déplacez, la consigne peut être précisée pour les messages suivants.",
+    "etapes": [
+      "Vous décrivez ce qui est urgent",
+      "Le tri est branché sur votre messagerie",
+      "Vous corrigez les classements qui ne vont pas",
+      "Vous signalez à l'équipe ses messages"
+    ],
+    "validation_humaine": "Vous pouvez déplacer tout message, et vous seul décidez de la suite à donner.",
+    "formation_associee": "Votre équipe apprend à trier ses messages et à traiter d'abord ce qui presse.",
+    "ligne_des_comptes": "Chiffre d’affaires"
+  },
+  "a_verifier_droit": null
+}

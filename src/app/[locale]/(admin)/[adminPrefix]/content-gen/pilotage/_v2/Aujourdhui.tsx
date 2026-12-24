@@ -11,6 +11,7 @@ import type {
   Section,
   VueAujourdhui,
 } from "@/server/seo-pilotage/ecran/aujourdhui";
+import { CourbeHoraire } from "./CourbeHoraire";
 
 const ETATS: Readonly<
   Record<EtatTache, { tone: "success" | "warning" | "destructive" | "neutral"; texte: string }>
@@ -25,7 +26,7 @@ const ETATS: Readonly<
 
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 const LIEN =
-  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent)]";
+  "inline-block min-h-[44px] py-2 font-semibold underline text-[color:var(--color-admin-accent-strong)]";
 
 function Indispo({ phrase }: { readonly phrase: string }) {
   return (
@@ -160,6 +161,8 @@ export function Aujourdhui({
           </section>
         </>
       ) : null}
+
+      {vue.horaire ? <CourbeHoraire vue={vue.horaire} /> : null}
 
       <section aria-labelledby="auj-fait" className="space-y-2">
         <h2 id="auj-fait" className="text-base font-semibold">

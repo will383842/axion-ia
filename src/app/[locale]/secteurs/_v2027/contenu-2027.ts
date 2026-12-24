@@ -1,7 +1,7 @@
 /**
  * Contenu des pages Secteurs v2027 (hub, fiche), lu SEULEMENT par les nouveaux corps. Source : maquettes
  * 27-secteurs (outils/donnees.py, faq.py, ajouts.py, phrases.py), état du 19/12/2026. Aucun chiffre de la matrice,
- * jamais le trio en série, « l'IA prépare, vous validez ». Les slugs restent ceux de `CLIENT_SECTORS` (tiret bas) ;
+ * jamais le trio en série, « vous validez ce que l'IA prépare ». Les slugs restent ceux de `CLIENT_SECTORS` (tiret bas) ;
  * le test d'écart vérifie slugs, libellés et ordre. Les espaces insécables sont déjà posées dans les chaînes ;
  * les mots à trait d'union et la marque sont rendus insécables à l'affichage (`typo.tsx`).
  */
@@ -183,7 +183,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à une petite entreprise du bâtiment ?",
-        r: "Oui, la Journée IA convient à une petite entreprise du bâtiment. Elle se déroule chez vous, avec vous et vos équipes, que vous soyez trois ou cinquante. Les tâches examinées sont les vôtres : plannings, pièces d’appel d’offres, gestion des échéances. Le déroulé tient compte de vos contraintes de chantier, pas d’un modèle pensé pour les grands groupes.",
+        r: "Oui, la Journée IA convient à une petite entreprise du bâtiment. Elle se déroule chez vous, avec vous et vos équipes, que vous soyez trois ou cinquante. Les tâches examinées sont les vôtres : plannings, pièces d’appel d’offres, gestion des échéances. Le déroulé tient compte de vos contraintes de chantier, pas d’un modèle tout fait.",
       },
       {
         q: "Les équipes sur les chantiers sont-elles concernées ?",
@@ -207,7 +207,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     h1: "L’IA pour hôtels et restaurants : planning sans dimanche soir",
     titreMeta: "IA pour hôtels et restaurants · Axion-IA.com",
     descriptionMeta:
-      "Planning, avis clients, demandes de groupes : l’IA prépare, vous validez. Journée IA dans vos locaux, partout en France, pour hôtels et restaurants.",
+      "Planning, avis clients, demandes de groupes : vous validez ce que l’IA prépare. Journée IA dans vos locaux, partout en France, pour hôtels et restaurants.",
     reponse:
       "Axion-IA.com forme les restaurants et les hôtels à l’IA, dans vos locaux, partout en France. Planning, avis clients, demandes de groupes : l’IA prépare un brouillon, vous validez. Rien ne part sans vous.",
     audience: "restaurants, hôtels et acteurs du tourisme",
@@ -405,7 +405,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
       },
       {
         q: "Cela convient-il à un petit cabinet ou à une étude ?",
-        r: "Oui, la Journée IA convient à un petit cabinet. Elle part de vos tâches répétitives, quelle que soit la taille de l’équipe, et reste chez vous, avec vos collaborateurs. Un cabinet de deux ou trois personnes y trouve autant de tâches à alléger qu’une grande structure : courriers, relances, tri des pièces, gestion des échéances.",
+        r: "Oui, la Journée IA convient à un petit cabinet. Elle part de vos tâches répétitives, quelle que soit la taille de l’équipe, et reste chez vous, avec vos collaborateurs. Un cabinet de deux ou trois personnes y trouve lui aussi des tâches à alléger : courriers, relances, tri des pièces, gestion des échéances.",
       },
       {
         q: "Faut-il changer de logiciel métier ?",
@@ -429,7 +429,7 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     h1: "L’IA pour commerçants : fiches produits et réassort mieux tenus",
     titreMeta: "IA pour commerçants et e-commerçants · Axion-IA.com",
     descriptionMeta:
-      "Fiches produits, avis clients, réassort : l’IA prépare, vous validez. Journée IA dans vos locaux, partout en France, pour commerces et e-commerçants.",
+      "Fiches produits, avis clients, réassort : vous validez ce que l’IA prépare. Journée IA dans vos locaux, partout en France, pour commerces et e-commerçants.",
     reponse:
       "Axion-IA.com forme les commerces, les enseignes et les e-commerçants à l’IA, dans vos locaux, partout en France. Fiches produits, avis, réassort : l’IA prépare, vous relisez avant publication. Rien ne part sans vous.",
     audience: "commerces, enseignes de distribution et e-commerçants",
@@ -577,9 +577,9 @@ export const SECTEURS_2027: readonly Secteur2027[] = [
     h1: "L’IA pour les artisans : moins d’administratif le soir",
     titreMeta: "IA pour artisans et TPE de services · Axion-IA.com",
     descriptionMeta:
-      "Agenda, fournitures, messages manqués, avis : l’IA prépare, vous validez. Journée IA dans vos locaux, partout en France, pour artisans et TPE de services.",
+      "Agenda, messages manqués, avis : vous validez ce que l’IA prépare. Journée IA dans vos locaux, partout en France, pour artisans et TPE de services.",
     reponse:
-      "Axion-IA.com forme les artisans et les TPE de services à l’IA, dans vos locaux, partout en France. Agenda, messages manqués, avis : l’IA prépare, vous validez. Rien ne part sans vous.",
+      "Axion-IA.com forme les artisans et les TPE de services à l’IA, dans vos locaux, partout en France. Agenda, messages manqués, avis : vous validez ce que l’IA prépare. Rien ne part sans vous.",
     audience: "artisans, TPE de services",
     taches: [
       {
@@ -835,7 +835,7 @@ export const ACTIVITES_2027 = [
 export const HUB_2027 = {
   titreMeta: "L’IA par secteur : ce qu’elle change · Axion-IA.com",
   descriptionMeta:
-    "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA prépare dans la journée. Choisissez votre secteur et voyez par où commencer.",
+    "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que vous y gagnez, et ce que l’IA prépare pour vous. Choisissez votre secteur et voyez par où commencer.",
 } as const;
 
 /** Date de mise à jour affichée (maquettes) : une date fixe, relue à chaque révision du contenu. */
@@ -863,7 +863,7 @@ export const HUB = {
     "Axion-IA.com présente l’IA par secteur d’activité, pour les dirigeants et leurs équipes\u00a0: dix métiers, chacun avec ses tâches chronophages et son vocabulaire. Un spécialiste vient dans vos locaux, partout en France, voir ce que l’IA y prépare.",
   titreMeta: HUB_2027.titreMeta,
   descriptionMeta: HUB_2027.descriptionMeta,
-  /** Une tâche par secteur choisi, pour « L’IA prépare, vous validez » (index dans `taches`). */
+  /** Une tâche par secteur choisi, pour « Vous validez ce que l’IA prépare » (index dans `taches`). */
   exemples: [
     { slug: "comptabilite_finance", index: 3 },
     { slug: "btp_immobilier", index: 1 },

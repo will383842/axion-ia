@@ -1,7 +1,8 @@
 /**
  * Tâche `apparences-gsc` (lot 24) : relevé borné des « apparences dans les résultats »
  * (`searchAppearance`) par type de recherche, sur 90 jours, rangé dans UNE ligne de
- * `ContentGenConfig` (clé `gsc:apparences`). Aucune migration, aucune requête d'internaute.
+ * `ContentGenConfig` (clé `gsc:apparences`). Aucune requête d'internaute. L'historique jour × type
+ * (table `GscApparenceJour`) est écrit par `apparences-archive.ts`, derrière son propre interrupteur.
  *
  * L'API Search Console ne permet PAS de combiner `searchAppearance` avec une autre dimension.
  * On liste donc d'abord les apparences (dimension `searchAppearance` seule), puis on interroge
@@ -19,8 +20,10 @@ import {
   type GscLotResultat,
   type GscSearchAnalyticsParams,
   type GscTypeRecherche,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
+import { archiveApparencesActive, archiverApparences, type ReleveWeb } from "./apparences-archive";
 import { ajouterJours, enJour } from "./dates";
+import { cleParPropriete, estProprieteActuelle, resoudreSiteUrl } from "../adaptateur/propriete";
 
 export const CLE_APPARENCES = "gsc:apparences";
 export const JOURS_APPARENCES = 90;
@@ -58,7 +61,10 @@ export interface ValeurApparences {
 }
 
 export interface DepsApparences {
-  readonly prisma: Pick<PrismaClient, "contentGenConfig">;
+  /** P-gsc-12 : autre propriété (défaut : la propriété actuelle). */
+  readonly propriete?: string;
+  readonly prisma: Pick<PrismaClient, "contentGenConfig"> &
+    Partial<Pick<PrismaClient, "gscApparenceJour">>;
   readonly recherche?: (p: GscSearchAnalyticsParams, d?: GscLotDeps) => Promise<GscLotResultat>;
   readonly maintenant?: () => Date;
   readonly env?: Readonly<Record<string, string | undefined>>;
@@ -105,13 +111,26 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
   if ((deps.env ?? process.env)["GSC_APPARENCES_ENABLED"] !== "true") {
     return { issue: "saute", motif: "eteinte" };
   }
-  const recherche = deps.recherche ?? gscSearchAnalytics;
+  const env = deps.env ?? process.env;
+  const { propriete } = deps;
+  const actuelle = estProprieteActuelle(propriete, env);
+  if (!actuelle && resoudreSiteUrl(propriete, env) === null) {
+    return { issue: "saute", motif: "propriete_non_autorisee" };
+  }
+  const lire = deps.recherche ?? gscSearchAnalytics;
+  // Propriété actuelle : appel strictement identique (un seul argument).
+  const recherche: typeof lire = actuelle
+    ? lire
+    : (p, d) => lire(p, { ...d, ...(propriete ? { propriete } : {}) });
+  const cle = cleParPropriete(CLE_APPARENCES, propriete, env);
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const fin = ajouterJours(enJour(maintenant), -RETARD_JOURS);
   const debut = ajouterJours(fin, -(JOURS_APPARENCES - 1));
   const base = { startDate: debut, endDate: fin, dataState: "final" as const, rowLimit: 5000 };
 
   const types: Record<string, ApparencesType> = {};
+  // Relevé web gardé pour l'archive ; `null` tant qu'il n'est pas entièrement lu.
+  let web: { releves: ReadonlyArray<ReleveWeb>; listeComplete: boolean } | null = null;
   for (const type of TYPES_RECHERCHE as ReadonlyArray<GscTypeRecherche>) {
     const liste = await recherche({ ...base, type, dimensions: ["searchAppearance"] });
     if (fatal(liste.etat)) return { issue: "saute", motif: liste.etat };
@@ -143,6 +162,12 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
       types[type] = { etat: "indisponible", parDate: false, lignes: [] };
       continue;
     }
+    if (type === "web") {
+      web = {
+        releves: parApparence,
+        listeComplete: liste.rows.length <= APPARENCES_MAX_PAR_TYPE,
+      };
+    }
     const l = lignes(parApparence);
     types[type] = {
       etat: "ok",
@@ -159,14 +184,25 @@ export async function tacheApparences(deps: DepsApparences): Promise<IssueAppare
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
-    where: { key: CLE_APPARENCES },
+    where: { key: cle },
     update: { value: json },
     create: {
-      key: CLE_APPARENCES,
+      key: cle,
       value: json,
       description: "Apparences dans les résultats Google par type de recherche (lot 24, 90 jours)",
     },
   });
+  // La table d'archive n'a pas de colonne de propriété : propriété actuelle seulement.
+  if (actuelle && web && archiveApparencesActive(env)) {
+    await archiverApparences({
+      prisma: deps.prisma,
+      recherche,
+      debut,
+      fin,
+      maintenant,
+      ...web,
+    });
+  }
   const ok = Object.values(types).filter((t) => t.etat === "ok").length;
   const tronques = Object.values(types).filter((t) => t.tronque === true).length;
   return { issue: "fait", ok, indisponibles: Object.keys(types).length - ok, tronques };

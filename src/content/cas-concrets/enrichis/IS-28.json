@@ -1,0 +1,112 @@
+{
+  "id": "IS-28",
+  "requete_principale": "devis chez le client",
+  "titre_question": "Faire un devis chez le client avec l'IA ?",
+  "meta_description": "Faire un devis chez le client avec l'IA : tarifs sur place, remise soumise à accord, lien qui expire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un devis chez le client avec les tarifs en vigueur, accessibles sur place, et signaler toute remise hors limite. Axion-IA.com met en place cet accès protégé avec les TPE et les PME ; vous relisez, et le responsable accorde la remise.",
+  "definition": "Un devis chez le client est un devis préparé et relu pendant la visite, avec les tarifs en vigueur et le dossier consultés depuis un téléphone ou un ordinateur portable.",
+  "intertitres": {
+    "gain": "Répondre tant que la visite est fraîche",
+    "demonstration": "Une visite, un devis et une remise",
+    "situation": "Quand les tarifs sont restés au bureau",
+    "moyen": "De la visite au lien envoyé",
+    "conditions": "Ce qu'il faut régler avant de partir",
+    "validation": "Qui accorde la remise ?",
+    "questions": "Vos questions sur le devis en visite"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA transforme les notes dictées en devis avec les tarifs en vigueur, signale la remise hors limite et prépare le lien d'envoi.",
+  "demonstration": {
+    "entree": [
+      "Le 8 juin, note dictée chez la société Lilas : « Deux établis, une pose. »",
+      "Tarifs HT en vigueur : établi 450 €, pose 200 € le forfait.",
+      "Autre note : « Le client demande 150 € HT de remise. »",
+      "Règle : remise libre jusqu'à 100 € HT ; au-delà, accord du responsable.",
+      "Le 8 juin, la commerciale relit les quantités du devis."
+    ],
+    "traitement": [
+      "Total : quantités × tarifs en vigueur, avant remise.",
+      "Remise au-dessus de la limite : envoi bloqué jusqu'à l'accord."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : devis préparé sur place, étape par étape",
+      "colonnes": ["Étape", "Responsable", "État", "Date", "Détail"],
+      "lignes": [
+        ["Devis", "Commerciale", "Préparé", "8 juin", "2 × 450 € + 200 € = 1 100 € HT"],
+        ["Relecture", "Commerciale", "Faite", "8 juin", "Quantités vérifiées"],
+        ["Remise de 150 € HT", "Responsable", "À valider", "8 juin", "Limite libre : 100 € HT"],
+        ["Envoi par lien", "Commerciale", "En attente", "—", "Après accord"]
+      ]
+    },
+    "lecture": "Le devis de 1 100 € hors taxes est prêt, mais la remise demandée dépasse la limite. Le responsable tranche à distance avant que le lien parte."
+  },
+  "prerequis": [
+    "Une liste de tarifs unique, tenue à jour par une personne désignée.",
+    "Des règles de remise écrites et connues de toute l'équipe.",
+    "Un téléphone ou un ordinateur portable protégé par un code.",
+    "Un responsable joignable pour les remises qui dépassent la limite."
+  ],
+  "limites": [
+    "Sans réseau chez le client, l'envoi attend le retour de la connexion, même si le devis est prêt.",
+    "Un appareil perdu sans code de verrouillage expose les tarifs et le dossier du client.",
+    "Une prestation qui demande une étude ne devient pas chiffrable parce que vous êtes sur place."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment protéger les tarifs sur un téléphone ?",
+      "reponse": "Les tarifs sur un téléphone se protègent avec un code de verrouillage, un accès propre à chaque personne et un retrait possible à distance. Évitez les copies dans la messagerie personnelle ou sur une clé. Désignez qui coupe l'accès quand un appareil est perdu."
+    },
+    {
+      "question": "Les bons tarifs s'affichent-ils sans connexion chez le client ?",
+      "reponse": "Sans connexion, les tarifs et les modèles utiles peuvent rester affichables sur l'appareil, selon l'outil choisi. Le devis se prépare alors sur place et part au retour de la connexion. Vérifiez avant le départ que la liste de prix affichée est bien la dernière."
+    },
+    {
+      "question": "Qu'est-ce qu'un lien d'envoi qui expire ?",
+      "reponse": "Un lien qui expire donne au client accès au devis pendant une durée que vous choisissez, puis se ferme. Une pièce jointe, elle, circule sans limite. Si le client répond après la fermeture, vous renvoyez un nouveau lien vers la version qui fait foi."
+    },
+    {
+      "question": "Le bureau voit-il la même version du devis que la commerciale ?",
+      "reponse": "Le bureau et la commerciale voient la même version grâce à un seul dossier par client, où chaque changement remplace le précédent. La version envoyée est datée et conservée. La personne restée au bureau consulte ce dossier au lieu d'un fichier reçu par message."
+    },
+    {
+      "question": "Faut-il que le client attende pendant la préparation ?",
+      "reponse": "Le client n'est pas obligé d'attendre le devis : la commerciale peut annoncer un envoi dans la journée et relire au calme. Préparer sur place sert surtout à lever les questions tout de suite, sur les quantités, les options ou la date souhaitée, tant que chacun est là."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié n'explique le délai entre une visite et l'envoi du devis.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Étapes d'un devis fictif préparé sur place ; la remise attend l'accord du responsable.",
+    "legende": "Données fictives : la remise bloque l'envoi.",
+    "lignes": [
+      ["Devis", "Préparé"],
+      ["Relecture", "Faite"],
+      ["Remise", "À valider"],
+      ["Envoi", "En attente"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le devis se prépare et se relit pendant la visite",
+    "resume_court": "Sur place, tarifs, modèles et dossier sont accessibles de façon protégée pour préparer le devis.",
+    "ce_que_ca_change": "Le devis peut arriver pendant que le client a encore le besoin en tête. Les questions se règlent devant lui, et les dossiers n'ont plus à passer par des messageries personnelles.",
+    "situation_depart": "Votre commerciale sort d'un bon rendez-vous. Les tarifs actuels sont au bureau et l'accès à distance échoue. Elle promet le devis « dans la semaine » et envoie ses notes par sa messagerie personnelle afin de tout garder.",
+    "moyen": "Un accès protégé ouvre, sur l'appareil de la commerciale, les tarifs, les modèles et le dossier. Ses notes dictées remplissent le devis, envoyé ensuite par un lien qui se ferme. Une seule version fait foi.",
+    "etapes": [
+      "Vous fixez les tarifs, les remises permises et les accès",
+      "Axion-IA.com met en place l'accès et la préparation",
+      "La commerciale dicte et relit le devis",
+      "Elle envoie, après accord pour les remises hors limite"
+    ],
+    "validation_humaine": "La commerciale relit avant l'envoi ; le responsable accorde les remises hors limite.",
+    "formation_associee": "Votre équipe apprend à préparer et relire un devis chez le client."
+  },
+  "a_verifier_droit": null
+}

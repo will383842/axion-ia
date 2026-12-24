@@ -1,0 +1,242 @@
+{
+  "slug": "vendre-en-ligne-sans-perdre-sa-marge",
+  "requete_principale": "marge de la vente en ligne",
+  "titre_question": "Marge de la vente en ligne : comment la protéger ?",
+  "meta_description": "Marge de la vente en ligne : calculez ce que chaque commande vous laisse, suivez commissions et colis, et tenez vos prix et vos fiches à jour.",
+  "reponse_directe": "Pour protéger la marge de la vente en ligne, calculez d'abord ce que vous laisse une commande sur chaque canal, après achat, commission, envoi, publicité et retours. Axion-IA.com aide les TPE et les PME à suivre ces chiffres avec l'IA ; vous gardez chaque décision.",
+  "definition": "La marge de la vente en ligne est ce qui reste d'une commande après le coût du produit, la commission, l'envoi, la publicité et les retours.",
+  "intro": "Les commandes arrivent, le chiffre monte, et pourtant le compte ne suit pas. Entre la vente et l'argent reçu, des commissions, des envois, des retours et des heures de saisie se glissent.\n\nTant que ces montants restent dans des relevés séparés, vous ne savez pas quel canal vous fait vivre. La première tâche est de les poser côte à côte, commande par commande.",
+  "signaux": [
+    "Vous connaissez vos ventes en ligne, mais pas ce qu'elles vous laissent.",
+    "Vous recevez des versements de plateformes sans pouvoir les rapprocher des commandes.",
+    "Vous remboursez des colis perdus sans toujours les réclamer au transporteur.",
+    "Vous trouvez sur votre site un prix différent de celui de la caisse.",
+    "Vous avez des produits en réserve qui attendent encore leur fiche."
+  ],
+  "parties": [
+    {
+      "intertitre": "Voir ce que laisse chaque canal",
+      "texte": "Prenez chaque canal séparément. Additionnez les ventes, puis retirez commissions, frais d'envoi, publicité et remboursements. Comparez le résultat à la somme arrivée à la banque.\n\nUn écart n'est pas forcément une erreur : un versement peut tomber plus tard. Il mérite pourtant d'être expliqué.",
+      "cas": [
+        {
+          "id": "ME-16",
+          "slug": "ventes-des-plateformes-reunies-en-un-tableau",
+          "phrase": "Vous lisez sur un seul tableau ventes, commissions, frais d'envoi et stock de chaque plateforme et de votre site, écarts signalés."
+        },
+        {
+          "id": "AA-34",
+          "slug": "encaissements-boutique-et-site-reunis",
+          "phrase": "Vous comparez chaque soir les ventes de la caisse et du site à la banque, et repérez les versements manquants à réclamer."
+        },
+        {
+          "id": "SP-28",
+          "slug": "ventes-en-livraison-rapprochees-des-versements",
+          "phrase": "Vous rapprochez vos ventes à emporter et en livraison des versements des plateformes, puis choisissez les canaux à mettre en avant."
+        }
+      ]
+    },
+    {
+      "intertitre": "Vendre au prix que vous avez décidé",
+      "texte": "Un ancien prix oublié sur le site peut rogner votre marge à chaque commande. Désignez une seule source de prix. Faites partir tous les changements de là.\n\nPour les pointes, fixez aussi les quantités que votre équipe peut préparer. Une commande refusée après coup coûte une relation.",
+      "cas": [
+        {
+          "id": "SP-18",
+          "slug": "memes-prix-en-rayon-caisse-et-ligne",
+          "phrase": "Vous saisissez un changement de prix une fois, il se reporte en rayon, en caisse et sur le site, après votre validation."
+        },
+        {
+          "id": "CV-51",
+          "slug": "commande-a-emporter-et-retrait-reserve",
+          "phrase": "Vos clients commandent en ligne et choisissent un créneau de retrait, tandis que l'équipe voit sur un écran ce qu'elle doit préparer."
+        }
+      ]
+    },
+    {
+      "intertitre": "Décrire vos produits sans y passer vos soirées",
+      "texte": "Une fiche floue amène des questions, des erreurs de commande et des retours. Rassemblez ce que vous savez déjà : dimensions, matières, usages, entretien.\n\nL'IA propose un texte à partir de ces informations. Vous corrigez, vous validez, et vous refusez toute caractéristique que personne n'a vérifiée.",
+      "cas": [
+        {
+          "id": "OC-28",
+          "slug": "fiches-produit-redigees-en-serie",
+          "phrase": "Vous faites rédiger en série des descriptions à partir de vos informations, puis vous validez par lots après relecture d'un échantillon."
+        },
+        {
+          "id": "SP-21",
+          "slug": "fiches-de-milliers-de-produits-redigees",
+          "phrase": "Vous transformez les fichiers et photos de vos fournisseurs en fiches au ton de votre boutique, avec les manques signalés."
+        }
+      ]
+    },
+    {
+      "intertitre": "Répondre aux clients d'autres langues",
+      "texte": "Un client étranger qui ne comprend pas la page s'en va. Choisissez d'abord une seule langue et vos produits les plus demandés.\n\nVérifiez que vous pouvez livrer et suivre ces commandes, et ce que coûte l'envoi. Faites relire les textes qui engagent par une personne qui maîtrise la langue.",
+      "cas": [
+        {
+          "id": "OC-36",
+          "slug": "documents-traduits-pour-clients-etrangers",
+          "phrase": "Vous obtenez votre site et vos documents traduits avec les mots de votre métier, les textes contractuels étant relus par une personne compétente."
+        },
+        {
+          "id": "CV-06",
+          "slug": "vendez-aux-clients-etrangers-dans-leur-langue",
+          "phrase": "Vous lisez en français le message d'un client étranger et validez une réponse déjà préparée dans sa langue."
+        }
+      ]
+    },
+    {
+      "intertitre": "Traiter la commande sans tout recopier",
+      "texte": "Recopier une commande dans la facture, le stock puis la comptabilité prend du temps et crée des erreurs. Dessinez le trajet d'une commande, étape par étape.\n\nMarquez chaque recopie. Ce sont les points à relier en premier, avec une liste des anomalies à contrôler.",
+      "cas": [
+        {
+          "id": "ME-13",
+          "slug": "commande-facture-stock-sans-ressaisie",
+          "phrase": "Vos commandes déclenchent la facture, retirent le stock et alimentent la comptabilité, et vous contrôlez seulement la liste des anomalies."
+        }
+      ]
+    },
+    {
+      "intertitre": "Reprendre la main sur les colis",
+      "texte": "L'envoi pèse sur chaque petite commande. Comparez les offres selon le poids et le délai promis. Relisez ensuite les factures du transporteur, suppléments compris.\n\nQuand un colis se perd, réunissez la preuve tout de suite. Un dossier préparé tard se défend mal.",
+      "cas": [
+        {
+          "id": "PI-46",
+          "slug": "transporteurs-compares-pour-chaque-expedition",
+          "phrase": "Vos étiquettes sont préparées après comparaison des offres selon le poids et le délai, puis les factures du transporteur sont contrôlées."
+        },
+        {
+          "id": "SP-24",
+          "slug": "colis-perdus-reclames-aux-transporteurs",
+          "phrase": "Vos colis perdus ou abîmés sont repérés, les preuves réunies et la demande préparée par transporteur, avant votre validation."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Comparer une même commande sur deux canaux",
+    "entree": "Une boutique fictive vend une lampe 60 € hors taxes, sur son site et sur une plateforme. Elle répartit la publicité et les retours par commande, en moyenne.",
+    "tableau": {
+      "titre": "Exemple fictif : ce que laisse une lampe selon le canal",
+      "colonnes": ["Poste par commande", "Votre site", "Plateforme"],
+      "lignes": [
+        ["Prix de vente", "60 €", "60 €"],
+        ["Achat de la lampe", "25 €", "25 €"],
+        ["Commission ou paiement", "2 €", "9 €"],
+        ["Emballage et envoi", "8 €", "8 €"],
+        ["Publicité", "10 €", "0 €"],
+        ["Retours, en moyenne", "3 €", "4 €"],
+        ["Reste", "12 €", "14 €"]
+      ]
+    },
+    "lecture": "La plateforme prend 9 € contre 2 € sur le site, mais elle laisse 14 € contre 12 €, car le site paie sa publicité. Regarder la seule commission aurait conduit à la mauvaise conclusion."
+  },
+  "premier_pas": "Lundi, choisissez votre produit le plus vendu en ligne. Sur une feuille, écrivez son prix, son coût d'achat, la commission, l'emballage, l'envoi, la publicité et les retours.\n\nFaites le calcul pour chaque canal, avec vos derniers relevés. Entourez les montants que vous ne savez pas retrouver. Ce sont eux qu'il faut aller chercher avant de changer un prix ou de quitter une plateforme.",
+  "limites": [
+    "L'IA ne rend pas un produit rentable : si le prix ne couvre pas les coûts, le calcul le montre sans le corriger.",
+    "L'IA ne choisit ni vos prix ni vos canaux de vente : vous décidez, avec votre connaissance des clients.",
+    "L'IA peut se tromper dans une fiche ou une traduction : avant la mise en ligne, relisez un échantillon de chaque lot et toutes les fiches sensibles.",
+    "L'IA travaille avec vos relevés : des frais oubliés donnent une marge trop belle."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment calculer ce que rapporte vraiment une commande en ligne ?",
+      "reponse": "Pour une commande en ligne, partez du prix payé, puis retirez le coût du produit, la commission, les frais de paiement, l'emballage, l'envoi, la publicité et une moyenne des retours. Faites le calcul pour chaque canal. Demandez à votre expert-comptable comment traiter les taxes et les frais communs pour comparer des montants cohérents."
+    },
+    {
+      "question": "Faut-il quitter une plateforme qui prend une forte commission ?",
+      "reponse": "Quitter une plateforme se décide sur ce qu'elle vous laisse, pas sur sa seule commission. Comparez avec le coût pour attirer le même client sur votre site. Regardez aussi si ces clients reviennent chez vous. Vous pouvez d'abord retirer les produits qui laissent trop peu, puis observer le résultat."
+    },
+    {
+      "question": "Comment repérer une somme qu'une plateforme n'a pas versée ?",
+      "reponse": "Rapprochez chaque relevé de plateforme avec les commandes expédiées et les sommes reçues à la banque. Classez les écarts : commission, remboursement, versement attendu ou somme inexpliquée. Seule cette dernière catégorie appelle une réclamation, avec la référence de la commande, le montant et la date."
+    },
+    {
+      "question": "L'IA peut-elle rédiger toutes mes fiches produit seule ?",
+      "reponse": "L'IA rédige vite un premier texte de fiche produit à partir de vos informations, mais elle ne doit pas publier seule. Elle peut inventer une matière ou une dimension absente du fichier. Relisez les produits sensibles un par un, les autres par échantillon, et corrigez la consigne dès qu'une erreur revient."
+    },
+    {
+      "question": "Comment réduire les retours qui mangent la marge ?",
+      "reponse": "Notez d'abord le motif de chaque retour pendant quelques semaines. Une taille mal comprise, une couleur trompeuse ou un colis abîmé n'appellent pas la même réponse. Corrigez la fiche, la photo ou l'emballage des produits les plus renvoyés, puis regardez si les motifs changent."
+    },
+    {
+      "question": "Par quoi commencer quand on est seul à tout gérer ?",
+      "reponse": "Commencez par le calcul de marge de vos produits les plus vendus, sur une simple feuille. Traitez ensuite la tâche qui vous prend le plus de soirées, souvent la saisie ou les fiches. Gardez une seule amélioration en cours, et vérifiez qu'elle tient avant d'en lancer une autre."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de la vente d'une lampe : la plateforme laisse 14 € et le site 12 € malgré une commission plus faible.",
+    "legende": "Exemple type : la commission seule ne dit pas la marge.",
+    "lignes": [
+      ["Reste : votre site", "12 €"],
+      ["Reste : plateforme", "14 €"]
+    ],
+    "decisive": 1
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "ME-16",
+      "slug": "ventes-des-plateformes-reunies-en-un-tableau"
+    },
+    {
+      "code": "AA-34",
+      "slug": "encaissements-boutique-et-site-reunis"
+    },
+    {
+      "code": "SP-28",
+      "slug": "ventes-en-livraison-rapprochees-des-versements"
+    },
+    {
+      "code": "SP-18",
+      "slug": "memes-prix-en-rayon-caisse-et-ligne"
+    },
+    {
+      "code": "OC-28",
+      "slug": "fiches-produit-redigees-en-serie"
+    },
+    {
+      "code": "SP-21",
+      "slug": "fiches-de-milliers-de-produits-redigees"
+    },
+    {
+      "code": "CV-51",
+      "slug": "commande-a-emporter-et-retrait-reserve"
+    },
+    {
+      "code": "OC-36",
+      "slug": "documents-traduits-pour-clients-etrangers"
+    },
+    {
+      "code": "CV-06",
+      "slug": "vendez-aux-clients-etrangers-dans-leur-langue"
+    },
+    {
+      "code": "ME-13",
+      "slug": "commande-facture-stock-sans-ressaisie"
+    },
+    {
+      "code": "PI-46",
+      "slug": "transporteurs-compares-pour-chaque-expedition"
+    },
+    {
+      "code": "SP-24",
+      "slug": "colis-perdus-reclames-aux-transporteurs"
+    },
+    {
+      "code": "SP-23",
+      "slug": "prix-concurrents-compares-a-votre-marge"
+    },
+    {
+      "code": "SP-22",
+      "slug": "avis-d-acheteurs-resumes-par-produit"
+    },
+    {
+      "code": "ME-15",
+      "slug": "retours-et-remboursements-sans-casse-tete"
+    },
+    {
+      "code": "TR-07",
+      "slug": "vendre-etranger-moins-de-colis-bloques"
+    }
+  ]
+}

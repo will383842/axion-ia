@@ -1,0 +1,113 @@
+{
+  "id": "JC-19",
+  "requete_principale": "tableau des litiges en cours",
+  "titre_question": "Tenir un tableau des litiges en cours avec l'IA ?",
+  "meta_description": "Tenir un tableau des litiges en cours avec l'IA : montants, honoraires, prochaines dates. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer un tableau des litiges en cours avec montants en jeu, honoraires et prochaines dates, à partir des informations notées. Axion-IA.com le met en place avec les TPE et les PME ; vos avocats confirment chaque ligne et vous décidez.",
+  "definition": "Un tableau des litiges en cours est une liste unique des désaccords ouverts de l'entreprise, avec pour chacun le montant en jeu, les honoraires payés et la prochaine date.",
+  "intertitres": {
+    "gain": "Voir chaque affaire avant de répondre",
+    "demonstration": "Trois affaires, une date toute proche",
+    "situation": "Trois avocats et une question du comptable",
+    "moyen": "D'où viennent les lignes du tableau ?",
+    "conditions": "Ce que le tableau ne sait pas",
+    "validation": "Qui confirme l'état d'une affaire ?",
+    "questions": "Vos questions sur le suivi des litiges"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relève dans les messages et notes d'honoraires les dates et les montants, propose la mise à jour et signale la date la plus proche.",
+  "demonstration": {
+    "entree": [
+      "Au 5 octobre. Client impayé : 12 400 € HT à recevoir, rendez-vous avocat le 14 octobre.",
+      "Chantier contesté : 8 000 € HT retenus par le client, expertise le 9 octobre.",
+      "Ancien salarié : 6 000 € réclamés, point avocat le 2 novembre, provision notée par le comptable : 3 000 €.",
+      "Honoraires payés, dans le même ordre : 1 800, 950 et 2 400 € HT."
+    ],
+    "traitement": [
+      "Affaires classées par prochaine date, la plus proche en tête.",
+      "Une provision ne figure que si votre comptable l'a notée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois litiges en cours au 5 octobre",
+      "colonnes": [
+        "Affaire",
+        "Montant en jeu",
+        "Honoraires payés HT",
+        "Prochaine date",
+        "Provision notée"
+      ],
+      "lignes": [
+        ["Chantier contesté", "8 000 € HT retenus", "950 €", "9 octobre", "Aucune"],
+        ["Client impayé", "12 400 € HT à recevoir", "1 800 €", "14 octobre", "Aucune"],
+        ["Ancien salarié", "6 000 € réclamés", "2 400 €", "2 novembre", "3 000 €"]
+      ]
+    },
+    "lecture": "L'expertise du chantier arrive dans quatre jours, et les honoraires payés totalisent 5 150 € HT. Vos avocats confirment chaque ligne avant que vous décidiez de négocier ou de continuer."
+  },
+  "prerequis": [
+    "Une liste des affaires ouvertes et de l'avocat chargé de chacune.",
+    "Les notes d'honoraires et les courriers des avocats, même scannés.",
+    "Une personne désignée pour noter chaque nouvelle information du dossier."
+  ],
+  "limites": [
+    "Une date annoncée au téléphone et jamais notée reste absente du tableau, même si elle approche.",
+    "Le tableau des litiges réunit des faits et des montants, sans juger vos chances de l'emporter ou de perdre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le tableau dit-il si l'affaire sera gagnée ?",
+      "reponse": "Non, le tableau des litiges ne dit pas si une affaire sera gagnée. Il réunit les dates, les montants et les honoraires déjà payés. L'appréciation du risque vient de vos avocats : notez leur avis avec sa date, puis relisez-le avant de choisir de négocier ou de continuer."
+    },
+    {
+      "question": "Qui peut consulter le suivi des affaires en cours ?",
+      "reponse": "Le suivi des affaires en cours est réservé à la direction et aux personnes qu'elle désigne. Les échanges avec vos avocats sont sensibles : fixez dès le départ qui lit, qui écrit et qui voit les montants. Retirez l'accès d'une personne qui change de fonction."
+    },
+    {
+      "question": "Que transmettre au comptable à la clôture ?",
+      "reponse": "Le comptable reçoit du tableau des litiges les montants en jeu, les honoraires payés et l'avis daté de chaque avocat. Le tableau ne calcule aucune provision : il affiche seulement le montant que le comptable a noté. Vérifiez avec vos avocats que chaque ligne est à jour avant de l'envoyer."
+    },
+    {
+      "question": "Comment noter un montant qui change en cours d'affaire ?",
+      "reponse": "Un montant qui change en cours d'affaire se corrige dans la ligne, avec la date et l'origine de l'information. Gardez l'ancien montant dans l'historique, pour comprendre ce qui a évolué. La personne désignée saisit la correction, et l'avocat la confirme si un doute subsiste."
+    },
+    {
+      "question": "L'IA peut-elle lire les courriers des avocats ?",
+      "reponse": "Oui, l'IA peut lire les courriers des avocats déposés dans l'espace prévu et en proposer la date et le montant. La lecture peut se tromper, surtout sur un scan peu net. La personne désignée compare la proposition au courrier avant de l'enregistrer dans le tableau."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois litiges fictifs et leur prochaine date ; le chantier contesté, le plus proche, est mis en couleur.",
+    "legende": "Données fictives : une expertise arrive dans quatre jours.",
+    "lignes": [
+      ["Chantier", "9 octobre"],
+      ["Client impayé", "14 octobre"],
+      ["Ancien salarié", "2 novembre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les contentieux en cours suivis dans un seul tableau de bord",
+    "resume_court": "Chaque litige montre sa prochaine date, son montant en jeu et les honoraires déjà payés, sur une seule page.",
+    "ce_que_ca_change": "Vous voyez ce que chaque litige a déjà coûté en honoraires et ce qui reste en jeu, avant de choisir de négocier ou de continuer.",
+    "situation_depart": "Un ancien salarié en désaccord, un client qui ne paie pas, un chantier contesté : trois affaires, trois avocats. Le comptable demande quelle somme prévoir. Vous retrouvez un courrier de juin, sans savoir s'il est le dernier, et répondez au jugé.",
+    "moyen": "Les dates, montants et honoraires viennent de vos courriers, de vos notes d'honoraires et des informations saisies. Ils sont réunis affaire par affaire, et chaque nouveauté est proposée à la mise à jour avant enregistrement.",
+    "etapes": [
+      "Vous listez les affaires et les avocats",
+      "Le tableau à accès limité est installé",
+      "La personne désignée note les nouvelles informations",
+      "Vous décidez de la suite avec vos avocats"
+    ],
+    "validation_humaine": "Vos avocats confirment l'état de chaque affaire ; vous décidez de la suite avec eux.",
+    "formation_associee": "Votre équipe apprend à noter et à relire chaque affaire."
+  },
+  "a_verifier_droit": null
+}

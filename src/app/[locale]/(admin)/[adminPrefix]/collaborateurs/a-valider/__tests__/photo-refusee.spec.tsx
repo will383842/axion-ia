@@ -7,12 +7,8 @@ import { describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ findMany: vi.fn() }));
 
-vi.mock("@/components/admin/collaborateurs/forcage-autorise", () => ({
-  peutForcerPublication: async () => false,
-}));
 vi.mock("@/server/actions/equipe/examen", () => ({
   relancerExamenAction: async () => {},
-  publierQuandMemeAction: async () => {},
   retenirEtPublierAction: async () => {},
 }));
 vi.mock("server-only", () => ({}));

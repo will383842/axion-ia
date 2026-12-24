@@ -11,9 +11,9 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Montigny-lès-Cormeilles (22 457 habitants, Val-d'Oise), commune située à 25 km au nord-ouest de Paris et membre de la communauté d'agglomération Val Parisis depuis 2016. Desservie par deux gares SNCF (Montigny-Beauchamp sur le RER C et Transilien H, La Frette-Montigny sur le Transilien J), la ville offre un cadre d'intervention rapide depuis Paris. Notre cabinet national y mène audits IA et automatisations en code custom pour les dirigeants locaux.",
   directAnswerFr:
-    "À Montigny-lès-Cormeilles (95370, Val-d'Oise, 22 457 habitants), Axion-IA.com intervient sur site auprès des TPE et PME, et complémentairement des ETI de l'agglomération Val Parisis. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Montigny-lès-Cormeilles (95370, Val-d'Oise, 22 457 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   directAnswerEn:
-    "À Montigny-lès-Cormeilles (95370, Val-d'Oise, 22 457 habitants), Axion-IA.com intervient sur site auprès des TPE et PME, et complémentairement des ETI de l'agglomération Val Parisis. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Montigny-lès-Cormeilles (95370, Val-d'Oise, 22 457 habitants), Axion-IA.com intervient sur site auprès des TPE et PME. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   seoHook: "RER C, Transilien H & J — agglomération Val Parisis",
   ecosystemFr:
     "Montigny-lès-Cormeilles s'inscrit dans la communauté d'agglomération Val Parisis créée en 2016, sur 4,07 km² entre 61 et 168 mètres d'altitude. Le tissu local est porté par environ 10 469 actifs résidents (15-64 ans) et un revenu médian de 21 970 €. La commune borde Cormeilles-en-Parisis, La Frette-sur-Seine, Franconville, Herblay-sur-Seine, Pierrelaye, Beauchamp et Le Plessis-Bouchard — un bassin de TPE et PME du commerce, du BTP et du transport propice à l'IA.",
@@ -40,8 +40,8 @@ export const MONTIGNY_LES_CORMEILLES_COPY: VilleCopy = {
       en: "Interventions à Montigny-lès-Cormeilles pour automatiser les tâches répétitives des TPE et PME (relances, devis, planning) en code custom — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA à Montigny-lès-Cormeilles pour TPE, PME et ETI locales (commerce, BTP, transport) — dès {{price:impl-poc|entry}}.",
-      en: "Implémentation de solutions IA à Montigny-lès-Cormeilles pour TPE, PME et ETI locales (commerce, BTP, transport) — dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation de solutions IA à Montigny-lès-Cormeilles pour TPE et PME locales (commerce, BTP, transport) — dès {{price:impl-poc|entry}}.",
+      en: "Implémentation de solutions IA à Montigny-lès-Cormeilles pour TPE et PME locales (commerce, BTP, transport) — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un des dirigeants de TPE et PME ignymontaines pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",

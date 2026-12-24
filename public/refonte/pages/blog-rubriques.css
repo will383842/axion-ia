@@ -1,0 +1,408 @@
+/*
+ * Vue d'ensemble des rubriques du blog (/fr/blog/categorie) v2027, « l'éventail » : feuille propre à la page, servie
+ * comme fichier statique et liée seulement par cette page. Elle s'ajoute à `blog.css` ; tout est sous `.p27 .bgp.br`.
+ * Aucun hex, aucun rgba : jetons de la charte. Cibles tactiles ≥ 44 px ; images à dimensions réservées (CLS 0).
+ */
+
+/* ---------- Premier écran ---------- */
+.p27 .bgp.br .br-hero {
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 12% 100%,
+      color-mix(in srgb, var(--color-pep-safran) 28%, transparent),
+      transparent 46%
+    ),
+    var(--color-bg);
+}
+.p27 .bgp.br .br-hero .in {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tete" "eventail" "actions";
+  gap: var(--s-4);
+}
+.p27 .bgp.br .br-tete {
+  grid-area: tete;
+}
+.p27 .bgp.br .br-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+}
+.p27 .bgp.br.blog-pg h1.b-h1 {
+  max-width: 14ch;
+}
+.p27 .bgp.br .br-appui {
+  margin: var(--s-4) 0 0;
+  max-width: 28ch;
+  font: 600 clamp(1.0625rem, 1rem + 0.45vw, 1.375rem) / 1.35 var(--font-sans);
+  color: var(--color-fg-muted);
+}
+/* L'éventail : cinq cartes tenues en main, celle du milieu devant. */
+.p27 .bgp.br .br-eventail {
+  grid-area: eventail;
+  position: relative;
+  height: clamp(210px, 54vw, 250px);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .bgp.br .br-eventail li {
+  --r: 0deg;
+  --x: 0%;
+  --y: 0%;
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: clamp(120px, 34vw, 150px);
+  margin-left: calc(clamp(120px, 34vw, 150px) / -2);
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  transform-origin: 50% 130%;
+  transition: transform 0.25s var(--ease);
+}
+.p27 .bgp.br .br-eventail li:nth-child(1) {
+  --r: -18deg;
+  --x: -58%;
+  --y: 6%;
+}
+.p27 .bgp.br .br-eventail li:nth-child(2) {
+  --r: -9deg;
+  --x: -30%;
+  z-index: 1;
+}
+.p27 .bgp.br .br-eventail li:nth-child(3) {
+  z-index: 2;
+  --y: -3%;
+}
+.p27 .bgp.br .br-eventail li:nth-child(4) {
+  --r: 9deg;
+  --x: 30%;
+  z-index: 1;
+}
+.p27 .bgp.br .br-eventail li:nth-child(5) {
+  --r: 18deg;
+  --x: 58%;
+  --y: 6%;
+}
+.p27 .bgp.br .br-eventail a {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 3px solid var(--color-paper);
+  border-radius: 18px;
+  background: var(--color-paper);
+  box-shadow: var(--ombre-2);
+  color: var(--color-fg);
+  text-decoration: none;
+}
+.p27 .bgp.br .br-eventail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.p27 .bgp.br .br-eventail span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-top: 4px solid var(--tc, var(--color-terracotta));
+  font: 800 0.75rem/1.15 var(--font-sans);
+}
+.p27 .bgp.br .br-eventail svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--color-terracotta);
+}
+@media (hover: hover) {
+  .p27 .bgp.br .br-eventail li:hover {
+    z-index: 3;
+    transform: translate(var(--x), calc(var(--y) - 8%)) rotate(calc(var(--r) * 0.6));
+  }
+}
+@media (min-width: 900px) {
+  .p27 .bgp.br .br-hero .in {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "tete eventail" "actions eventail";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s-7);
+    row-gap: var(--s-6);
+    align-items: start;
+  }
+  .p27 .bgp.br .br-tete {
+    align-self: end;
+    padding-top: var(--s-5);
+  }
+  .p27 .bgp.br .br-eventail {
+    align-self: center;
+    height: clamp(400px, 38vw, 540px);
+    margin: 0;
+  }
+  .p27 .bgp.br .br-eventail li {
+    width: clamp(200px, 17vw, 260px);
+    margin-left: calc(clamp(200px, 17vw, 260px) / -2);
+    bottom: 8%;
+  }
+  .p27 .bgp.br .br-eventail a {
+    border-width: 5px;
+    border-radius: 26px;
+  }
+  .p27 .bgp.br .br-eventail span {
+    min-height: 56px;
+    padding: 10px 16px;
+    font-size: 1.0625rem;
+  }
+  .p27 .bgp.br .br-eventail svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-width: 767px) {
+  .p27 .bgp.br.blog-pg h1.b-h1 {
+    max-width: none;
+    font-size: 2rem;
+  }
+  .p27 .bgp.br .br-appui {
+    margin-top: var(--s-2);
+  }
+  .p27 .bgp.br .br-actions .btn-p {
+    width: 100%;
+    justify-content: center;
+  }
+  .p27 .bgp.br .br-actions .lien-fl {
+    margin-inline: auto;
+  }
+  .p27 .bgp.br .b-barre {
+    display: none;
+  }
+}
+
+/* ---------- La grille : tailles inégales, une question par tuile ---------- */
+.p27 .bgp.br section.br-liste {
+  border-radius: clamp(28px, 5vw, 72px) clamp(28px, 5vw, 72px) 0 0;
+  padding-top: clamp(40px, 5vw, 88px);
+}
+.p27 .bgp.br .br-entete {
+  display: grid;
+  gap: var(--s-4);
+}
+.p27 .bgp.br .br-bref {
+  margin: 0;
+  max-width: 62ch;
+  padding-left: var(--s-4);
+  border-left: 4px solid var(--color-terracotta);
+  font: 500 1rem/1.55 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+.p27 .bgp.br .br-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  margin: var(--s-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .bgp.br .br-grille > li {
+  min-width: 0;
+}
+.p27 .bgp.br .br-tuile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  text-decoration: none;
+  box-shadow: var(--ombre-1);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.p27 .bgp.br .br-tuile:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+  box-shadow: var(--ombre-2);
+}
+.p27 .bgp.br .br-tuile:focus-visible {
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+.p27 .bgp.br .br-img {
+  order: 2;
+  display: block;
+  background: var(--color-sand);
+}
+.p27 .bgp.br .br-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.p27 .bgp.br .br-tx {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: var(--s-4);
+  border-left: 8px solid var(--tc, var(--color-terracotta));
+}
+.p27 .bgp.br .br-num {
+  font: italic 400 2rem/0.9 "Fraunces", "Fraunces Fallback", Georgia, serif;
+  color: var(--color-terracotta);
+}
+.p27 .bgp.br .br-q {
+  font: 800 clamp(1.375rem, 1.1rem + 1.2vw, 2rem) / 1.08 var(--font-sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.p27 .bgp.br .br-gain {
+  font: 500 1rem/1.4 var(--font-sans);
+  color: var(--color-fg-soft);
+}
+.p27 .bgp.br .br-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 4px;
+  min-height: 44px;
+}
+.p27 .bgp.br .br-pied b {
+  font: 800 1rem/1.2 var(--font-sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-terracotta-deep);
+}
+.p27 .bgp.br .br-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 800 0.9375rem/1 var(--font-sans);
+}
+.p27 .bgp.br .br-go svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.18s var(--ease);
+}
+.p27 .bgp.br .br-tuile:hover .br-go svg {
+  transform: translateX(4px);
+}
+@media (min-width: 768px) {
+  .p27 .bgp.br .br-pied b {
+    font-size: 0.875rem;
+  }
+  .p27 .bgp.br .br-grille {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-5);
+  }
+  .p27 .bgp.br .br-grille > li {
+    grid-column: span 3;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) {
+    grid-column: span 6;
+  }
+  .p27 .bgp.br .br-tuile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    border-radius: 28px;
+  }
+  .p27 .bgp.br .br-img {
+    order: 0;
+    aspect-ratio: 16 / 8;
+  }
+  .p27 .bgp.br .br-tx {
+    padding: var(--s-5);
+    border-left: 0;
+    border-top: 8px solid var(--tc, var(--color-terracotta));
+  }
+  /* La première tuile : large, sombre, image à droite. */
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-tuile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto;
+    background: var(--color-mocha);
+    color: var(--color-mocha-fg);
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-img {
+    order: 2;
+    aspect-ratio: auto;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-tx {
+    align-content: center;
+    padding: var(--s-7);
+    border-top: 0;
+    border-left: 10px solid var(--color-pep-safran);
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-q {
+    font-size: clamp(2rem, 1.2rem + 2.6vw, 3.5rem);
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-num,
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-pied b {
+    color: var(--color-pep-safran);
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-gain {
+    color: var(--color-mocha-fg-muted);
+    font-size: 1.125rem;
+  }
+}
+@media (min-width: 1024px) {
+  .p27 .bgp.br .br-grille > li {
+    grid-column: span 2;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) {
+    grid-column: span 4;
+    grid-row: span 2;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-tuile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.2fr) auto;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-img {
+    order: 0;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(1) .br-tx {
+    border-left: 0;
+    border-top: 10px solid var(--color-pep-safran);
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(n + 4) .br-tuile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    grid-template-rows: auto;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(n + 4) .br-img {
+    order: 2;
+    aspect-ratio: auto;
+  }
+  .p27 .bgp.br .br-grille > li:nth-child(n + 4) .br-tx {
+    border-top: 0;
+    border-left: 8px solid var(--tc, var(--color-terracotta));
+  }
+}
+
+.p27 .bgp.br section.br-faq {
+  padding-block: clamp(48px, 5vw, 96px);
+}
+.p27 .bgp.br .br-faq .b-faq {
+  margin-top: var(--s-6);
+  max-width: 860px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p27 .bgp.br .br-eventail li,
+  .p27 .bgp.br .br-tuile,
+  .p27 .bgp.br .br-go svg {
+    transition: none;
+  }
+  .p27 .bgp.br .br-eventail li:hover {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+  }
+  .p27 .bgp.br .br-tuile:hover {
+    transform: none;
+  }
+}

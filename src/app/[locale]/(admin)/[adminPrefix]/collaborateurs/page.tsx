@@ -33,7 +33,7 @@ import {
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Collaborateurs | Axion-IA Admin",
+  title: "Collaborateurs | Axion-IA.com Admin",
   robots: { index: false, follow: false },
 };
 

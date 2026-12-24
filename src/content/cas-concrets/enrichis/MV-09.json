@@ -1,0 +1,110 @@
+{
+  "id": "MV-09",
+  "requete_principale": "prêt pour une machine",
+  "titre_question": "Monter un dossier de prêt pour une machine avec l'IA ?",
+  "meta_description": "Monter un dossier de prêt pour une machine avec l'IA : présentation, chiffres, devis et pièces manquantes. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à monter un dossier de prêt pour une machine : présentation, liste des pièces et manques signalés. Axion-IA.com met en place ce dossier avec les TPE et les PME ; vous faites vérifier les prévisions, relisez, puis envoyez.",
+  "definition": "Un dossier de prêt pour une machine réunit la présentation de l'entreprise, ses chiffres, le devis de l'équipement et les prévisions que la banque examine.",
+  "intertitres": {
+    "gain": "Envoyer un dossier que l'on peut lire",
+    "demonstration": "Cinq rubriques, dont une pièce à fournir",
+    "situation": "La pièce réclamée deux fois",
+    "moyen": "Des notes au dossier relu",
+    "conditions": "Ce que le dossier ne règle pas",
+    "validation": "Qui relit, et qui accorde le prêt ?",
+    "questions": "Vos questions sur le dossier à la banque"
+  },
+  "forme": "document",
+  "role_ia": "L'IA rédige la présentation à partir de vos notes, range les pièces, prépare les prévisions à vérifier et signale les manques.",
+  "demonstration": {
+    "entree": [
+      "Menuiserie : scie à panneaux à 24 000 € HT, apport 4 000 €.",
+      "Demandé par la banque : présentation, bilans 2024 et 2025, devis, prévisions, relevés de juillet à septembre.",
+      "Fournis : les deux bilans, le devis, les relevés de juillet et août, vos notes et hypothèses."
+    ],
+    "traitement": [
+      "Prêt demandé = prix de la machine − apport.",
+      "Chaque pièce demandée est cochée ou signalée manquante."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier préparé pour financer une scie à panneaux",
+      "colonnes": ["Rubrique", "Contenu", "État"],
+      "lignes": [
+        ["Présentation", "Activité et utilité de la scie", "À relire"],
+        ["Financement", "Prêt de 20 000 € demandé", "À relire"],
+        ["Bilans et devis", "2024, 2025, scie 24 000 € HT", "Joints"],
+        ["Prévisions", "Tirées de vos hypothèses", "À vérifier"],
+        ["Relevés", "Septembre absent", "À fournir"]
+      ]
+    },
+    "lecture": "Le dossier n'est pas encore à envoyer : le relevé de septembre manque et les prévisions restent à vérifier avec votre expert-comptable. Les bilans et le devis sont déjà joints."
+  },
+  "prerequis": [
+    "La liste des pièces demandées par votre banque.",
+    "Vos derniers bilans et le devis de la machine.",
+    "Vos hypothèses sur les commandes que la machine permettra de traiter."
+  ],
+  "limites": [
+    "Des prévisions bâties sur des hypothèses trop optimistes restent fragiles, même présentées avec soin dans le dossier.",
+    "La liste des pièces varie d'une banque à l'autre : demandez la sienne avant de commencer.",
+    "Un bilan ancien ou des relevés incomplets ne sont pas compensés par une belle présentation de l'entreprise."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un dossier complet fait-il accepter le prêt ?",
+      "reponse": "Non, un dossier complet ne fait pas accepter le prêt, car la décision appartient à la banque. Il lui permet d'examiner votre demande avec les éléments qu'elle a réclamés. Elle peut encore poser des questions, demander une autre pièce, proposer un montant différent ou refuser."
+    },
+    {
+      "question": "Comment expliquer l'utilité de la machine à la banque ?",
+      "reponse": "Expliquez l'utilité de la machine par le travail concret qu'elle permettra : pièces découpées à l'atelier, sous-traitance évitée, commandes que vous refusez aujourd'hui. L'IA met vos notes en phrases claires. Vous retirez ce que vous ne pouvez pas étayer par un devis, un carnet ou des factures."
+    },
+    {
+      "question": "Qui établit les prévisions jointes à la demande ?",
+      "reponse": "L'IA prépare les prévisions à partir de vos chiffres et de vos hypothèses, que vous choisissez et pouvez modifier. Faites-les vérifier par votre expert-comptable avant l'envoi. Vous devez pouvoir expliquer chaque ligne à votre interlocuteur, surtout les nouvelles ventes attendues grâce à la machine."
+    },
+    {
+      "question": "Peut-on réutiliser le dossier auprès d'une autre banque ?",
+      "reponse": "Oui, le dossier peut servir de base pour une autre banque, après vérification de sa propre liste de pièces. Actualisez les relevés, la date du devis et la présentation si votre situation a bougé. Relisez surtout le nom du destinataire et les montants avant tout nouvel envoi."
+    },
+    {
+      "question": "Que faire si le devis de la machine change ?",
+      "reponse": "Si le devis de la machine change, remplacez la pièce et reprenez le montant demandé, puis les prévisions qui en dépendent. L'IA peut signaler les endroits où l'ancien prix apparaît encore. Relisez-les un par un, pour qu'aucun chiffre contradictoire ne reste par mégarde."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Dossier fictif de prêt, trois lignes du tableau ; les relevés à fournir sont mis en couleur.",
+    "legende": "Données fictives : une pièce manque avant l'envoi.",
+    "lignes": [
+      ["Présentation", "À relire"],
+      ["Prévisions", "À vérifier"],
+      ["Relevés", "À fournir"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Préparer le dossier de prêt de votre future machine",
+    "resume_court": "Présentation, chiffres, devis et prévisions sont réunis, et les pièces manquantes sont signalées avant l'envoi.",
+    "ce_que_ca_change": "Vous voyez avant l'envoi ce qui manque et ce qui reste à relire. La banque reçoit des pièces rangées, avec une explication de l'investissement.",
+    "ligne_des_comptes": "Emprunts, investissement",
+    "situation_depart": "Vous voulez financer une nouvelle machine pour l'atelier. Le soir, vous cherchez vos bilans, refaites des tableaux et rédigez une présentation. La banque réclame une pièce oubliée, puis la redemande une semaine plus tard.",
+    "moyen": "Vous fournissez la liste de la banque, vos documents et quelques notes. Le dossier est composé rubrique par rubrique : texte de présentation, montant demandé, pièces jointes et prévisions. Un contrôle compare ensuite ces éléments à la liste.",
+    "etapes": [
+      "Vous décrivez la machine et fournissez vos documents",
+      "Le dossier type est réglé avec vous",
+      "Les prévisions sont vérifiées avec votre expert-comptable",
+      "Vous relisez le dossier puis vous l'envoyez"
+    ],
+    "validation_humaine": "Vous relisez le dossier et l'envoyez ; la décision de prêter appartient à la banque.",
+    "formation_associee": "Votre équipe apprend à monter un dossier de prêt et à l'expliquer."
+  },
+  "a_verifier_droit": null
+}

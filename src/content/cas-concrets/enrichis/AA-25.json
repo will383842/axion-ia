@@ -1,0 +1,111 @@
+{
+  "id": "AA-25",
+  "requete_principale": "dates de préavis des contrats",
+  "titre_question": "Suivre les dates de préavis des contrats avec l'IA ?",
+  "meta_description": "Suivre les dates de préavis des contrats avec l'IA : calendrier unique, alertes et clause à relire. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut relever les dates de préavis des contrats, les réunir dans un calendrier et préparer des alertes avec la clause à relire. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous vérifiez, puis décidez pour chaque contrat.",
+  "definition": "Les dates de préavis des contrats sont les dates, propres à chaque contrat, avant lesquelles vous faites connaître votre choix : reconduire, renégocier ou résilier.",
+  "intertitres": {
+    "gain": "Choisir avant que la date passe",
+    "demonstration": "Quatre contrats, une date proche",
+    "situation": "Le contrat reconduit sans y penser",
+    "moyen": "Du contrat à l'alerte",
+    "conditions": "Ce qu'une alerte ne dit pas",
+    "validation": "Qui décide pour chaque contrat ?",
+    "questions": "Vos questions sur le suivi des contrats"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les contrats fournis, propose les dates de fin et de préavis, calcule la date limite, puis envoie les alertes après vérification.",
+  "demonstration": {
+    "entree": [
+      "Nous sommes le 1er mars 2027.",
+      "Maintenance : fin le 30 juin 2027, préavis de 90 jours.",
+      "Assurance des locaux : fin le 31 juillet 2027, préavis de 60 jours.",
+      "Véhicule loué : fin le 30 septembre 2027, préavis de 30 jours.",
+      "Logiciel : fin le 15 décembre 2027, préavis non retrouvé."
+    ],
+    "traitement": [
+      "Date limite proposée : date de fin moins la durée du préavis.",
+      "Classer par date ; un préavis introuvable reste à vérifier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre contrats au 1er mars 2027",
+      "colonnes": ["Contrat", "Fin", "Préavis", "Date limite", "État"],
+      "lignes": [
+        ["Maintenance", "30 juin", "90 jours", "1er avril", "À décider"],
+        ["Assurance", "31 juillet", "60 jours", "1er juin", "À suivre"],
+        ["Véhicule", "30 septembre", "30 jours", "31 août", "À suivre"],
+        ["Logiciel", "15 décembre", "Non retrouvé", "Inconnue", "À vérifier"]
+      ]
+    },
+    "lecture": "La maintenance arrive en tête : sa date limite proposée tombe dans 31 jours. Le logiciel n'a pas de date calculée ; il faut retrouver la clause avant de compter dessus."
+  },
+  "prerequis": [
+    "Les contrats en cours, avec leurs avenants, en fichier ou photo.",
+    "Une personne qui relit chaque date face au contrat.",
+    "Un agenda ou un outil consulté chaque semaine."
+  ],
+  "limites": [
+    "Un contrat oublié dans un tiroir ne déclenche aucune alerte, même si sa date approche.",
+    "Une clause ambiguë ou un avenant non transmis peut fausser la date proposée.",
+    "Le calendrier rappelle une date, mais n'envoie aucun courrier et ne négocie rien."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment vérifier une date de préavis relevée par l'IA ?",
+      "reponse": "Une date de préavis se vérifie en ouvrant le contrat à la clause citée par l'alerte. Comparez la date de départ, la durée et la façon de compter. Regardez aussi les avenants. En cas de doute sur le sens d'une clause, demandez à votre conseil habituel."
+    },
+    {
+      "question": "Combien de temps avant la date faut-il être alerté ?",
+      "reponse": "L'alerte avant la date de préavis d'un contrat doit arriver assez tôt pour demander d'autres offres, les comparer et préparer votre réponse. Une assurance ou un bail demande souvent plus de préparation qu'un petit forfait logiciel. Réglez le délai contrat par contrat, avec un rappel intermédiaire pour ceux qui comptent le plus."
+    },
+    {
+      "question": "Faut-il saisir à la main les anciens contrats ?",
+      "reponse": "Les anciens contrats peuvent être déposés en fichier ou en photo, sans ressaisie complète. L'IA propose les dates lues, que vous confirmez une à une. Une page manquante ou un texte illisible reste signalé. Commencez par les contrats les plus coûteux, puis complétez avec les autres."
+    },
+    {
+      "question": "Les contrats conclus avec vos clients entrent-ils aussi ?",
+      "reponse": "Oui, les contrats clients peuvent entrer dans le même calendrier de préavis que ceux des fournisseurs. Vous voyez alors les affaires à renouveler et pouvez appeler le client avant la fin. Distinguez les deux dans la liste, car la personne chargée de suivre n'est pas forcément la même."
+    },
+    {
+      "question": "Que faire d'un contrat dont le préavis est introuvable ?",
+      "reponse": "Un contrat sans préavis retrouvé reste dans la liste avec la mention à vérifier. Cherchez les conditions générales, les avenants ou les courriers échangés, puis interrogez le prestataire si besoin. Notez la réponse et sa source. Aucune date n'est inventée pour remplir la case."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre contrats fictifs : maintenance au 1er avril, en couleur, assurance au 1er juin, logiciel à vérifier.",
+    "legende": "Données fictives : la maintenance est à décider en premier.",
+    "lignes": [
+      ["Maintenance", "1er avril"],
+      ["Assurance", "1er juin"],
+      ["Logiciel", "À vérifier"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voir venir les dates de préavis avant la reconduction",
+    "resume_court": "Les dates de fin et de préavis sont réunies dans un calendrier, avec des alertes et la clause à relire pour chaque contrat.",
+    "ce_que_ca_change": "Vous abordez chaque échéance avec le contrat sous les yeux et le temps de choisir : garder, demander d'autres conditions ou arrêter.",
+    "situation_depart": "Assurance, maintenance, location de véhicule, forfait logiciel : ces contrats dorment dans des classeurs et boîtes e-mail. En ouvrant une facture, vous comprenez que la maintenance vient de repartir pour un an, alors que vous vouliez comparer une autre offre.",
+    "moyen": "Les contrats rassemblés sont lus un par un. Les dates relevées rejoignent un calendrier unique avec la clause d'origine. Après votre vérification, des alertes partent vers la personne désignée.",
+    "etapes": [
+      "Vous rassemblez les contrats en cours",
+      "Les dates et préavis sont relevés avec vous",
+      "Vous vérifiez les clauses citées",
+      "Une alerte prévient la personne désignée",
+      "Le dirigeant reconduit, renégocie ou résilie"
+    ],
+    "validation_humaine": "Le dirigeant décide pour chaque contrat : reconduire, renégocier ou résilier.",
+    "formation_associee": "Votre équipe apprend à lire une alerte et à préparer la renégociation."
+  },
+  "a_verifier_droit": null
+}

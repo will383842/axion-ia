@@ -1,0 +1,114 @@
+{
+  "id": "CV-37",
+  "requete_principale": "lettre aux clients professionnels",
+  "titre_question": "Préparer une lettre aux clients professionnels avec l'IA ?",
+  "meta_description": "Préparer une lettre aux clients professionnels avec l'IA : trois actualités, trois courts paragraphes à relire. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer une lettre aux clients professionnels qui ont demandé à la recevoir, en transformant vos actualités en courts paragraphes clairs. Axion-IA.com met en place cette préparation avec les TPE et les PME ; vous relisez la lettre et l'envoyez.",
+  "definition": "Une lettre aux clients professionnels est un message régulier envoyé aux entreprises qui l'ont demandé, pour leur présenter vos nouveautés, vos services et vos conseils utiles.",
+  "intertitres": {
+    "gain": "Rappeler tout ce que vous proposez",
+    "demonstration": "Trois nouvelles, trois paragraphes",
+    "situation": "Une commande passée ailleurs, faute de nouvelles",
+    "moyen": "Des notes brutes à la lettre",
+    "conditions": "Quand la lettre n'intéresse personne",
+    "validation": "Vous relisez puis vous envoyez",
+    "questions": "Vos questions sur la lettre régulière"
+  },
+  "forme": "document",
+  "role_ia": "L'IA transforme chaque actualité notée en un court paragraphe au ton de l'entreprise et signale les informations manquantes.",
+  "demonstration": {
+    "entree": [
+      "Actualité 1 : nouveau service de découpe sur mesure, ouvert le 1er septembre 2026.",
+      "Actualité 2 : dépôt fermé le vendredi 25 septembre pour inventaire ; réouverture non notée.",
+      "Actualité 3 : conseil de stockage des panneaux à plat, à l'abri de l'humidité.",
+      "Destinataires : clients professionnels qui ont demandé la lettre. Ton : direct."
+    ],
+    "traitement": [
+      "Une actualité donne un paragraphe de deux phrases au plus.",
+      "Aucune date n'est ajoutée : une information absente est signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : lettre de septembre d'un négoce",
+      "colonnes": ["Actualité", "Paragraphe préparé", "État"],
+      "lignes": [
+        ["Découpe", "Depuis le 1er septembre, nous découpons vos panneaux sur mesure.", "À relire"],
+        [
+          "Inventaire",
+          "Le dépôt sera fermé le vendredi 25 septembre pour inventaire.",
+          "Réouverture à préciser"
+        ],
+        ["Stockage", "Rangez vos panneaux à plat, à l'abri de l'humidité.", "À relire"]
+      ]
+    },
+    "lecture": "Trois notes courtes deviennent trois paragraphes. La date de réouverture manque dans vos notes : elle est signalée, pas inventée. Vous la complétez, relisez l'ensemble, puis envoyez."
+  },
+  "prerequis": [
+    "Trois ou quatre nouvelles vraies notées au fil du mois.",
+    "La liste des clients professionnels qui ont demandé la lettre.",
+    "Un outil d'envoi avec un lien pour se désinscrire."
+  ],
+  "limites": [
+    "Sans nouvelle utile à raconter, mieux vaut sauter un mois que remplir la page.",
+    "Une date ou un prix mal noté dans vos notes se retrouve tel quel dans la lettre.",
+    "La lettre rappelle votre offre, mais ne remplace pas un appel à un client important."
+  ],
+  "questions_longues": [
+    {
+      "question": "De quoi parler quand le mois a été calme ?",
+      "reponse": "Un mois calme peut donner une lettre très courte, avec un service peu connu ou un conseil d'usage tiré de votre métier. Reprenez les questions que les clients posent au comptoir. Si rien d'utile ne vient, sautez ce numéro : une lettre creuse lasse vite."
+    },
+    {
+      "question": "Comment un client cesse-t-il de recevoir la lettre ?",
+      "reponse": "Un client cesse de recevoir la lettre en cliquant sur un lien simple placé en bas du message. Son adresse sort alors de la liste d'envoi. S'il le demande par téléphone ou au comptoir, retirez-le vous-même le jour même, sans lui demander de raison."
+    },
+    {
+      "question": "Peut-on adapter la lettre à plusieurs types de clients ?",
+      "reponse": "La lettre peut être adaptée à plusieurs types de clients en changeant l'ordre des paragraphes ou un exemple. Une agence et un atelier ne lisent pas la même chose en premier. Gardez peu de versions : chacune doit être relue, et trois suffisent souvent à compliquer l'envoi."
+    },
+    {
+      "question": "Quelle longueur viser pour être lu ?",
+      "reponse": "Pour être lue, la lettre gagne à tenir sur un écran de téléphone : un titre clair, trois courts paragraphes et une façon simple de vous joindre. Placez en premier la nouvelle qui change quelque chose pour le client, par exemple une fermeture ou un nouveau service."
+    },
+    {
+      "question": "Que vérifier avant d'envoyer la lettre préparée ?",
+      "reponse": "Avant l'envoi, vérifiez les dates, les noms de produits, les prix s'il y en a et la liste des destinataires. Envoyez-vous d'abord un essai et ouvrez-le sur un téléphone. Testez chaque lien. Une erreur repérée sur l'essai se corrige avant que les clients la lisent."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois paragraphes fictifs d'une lettre ; celui de l'inventaire, à préciser, est en couleur.",
+    "legende": "Données fictives : une information manque avant l'envoi de la lettre.",
+    "lignes": [
+      ["Découpe", "À relire"],
+      ["Inventaire", "À préciser"],
+      ["Stockage", "À relire"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une lettre régulière préparée pour vos clients professionnels",
+    "resume_court": "Vos actualités deviennent de courts paragraphes, que vous relisez avant d'envoyer la lettre aux entreprises qui la demandent.",
+    "ce_que_ca_change": "Vos clients professionnels inscrits à la lettre découvrent ce que vous proposez et peuvent penser à vous quand un besoin arrive. Vous avez relu chaque nouvelle avant l'envoi.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un artisan, client depuis des années, vous dit avoir commandé une découpe sur mesure chez un autre fournisseur. Il ignorait complètement que vous la proposiez aussi. Votre dernière lettre aux clients professionnels remonte à quatorze mois, faute de temps disponible.",
+    "moyen": "Vous notez trois nouvelles en quelques mots. Chacune devient un court paragraphe au ton choisi, sans offre ni date ajoutée ; tout oubli est signalé. Vous relisez, corrigez, puis envoyez aux clients professionnels inscrits, avec un lien pour se désinscrire.",
+    "etapes": [
+      "Vous notez les nouvelles du mois",
+      "La préparation est réglée avec vous",
+      "Une personne relit et corrige",
+      "Elle envoie ou reporte la lettre"
+    ],
+    "validation_humaine": "Une personne relit la lettre, puis l'envoie ou la reporte.",
+    "formation_associee": "Votre équipe apprend à noter les nouvelles et à relire la lettre.",
+    "secteurs": ["négoce", "cabinet", "agence", "organisme de formation"]
+  },
+  "a_verifier_droit": null
+}

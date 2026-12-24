@@ -1,0 +1,111 @@
+{
+  "id": "MC-01",
+  "requete_principale": "pièces en retard au garage",
+  "titre_question": "Suivre les pièces en retard au garage avec l'IA ?",
+  "meta_description": "Suivre les pièces en retard au garage avec l'IA : véhicules, commandes et réceptions sur un tableau. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut signaler les pièces en retard au garage, véhicule par véhicule, et préparer les commandes à partir des ordres de réparation. Axion-IA.com met en place un tableau des pièces avec les TPE et les PME ; le chef d'atelier valide chaque commande.",
+  "definition": "Les pièces en retard au garage sont des pièces commandées pour un véhicule, attendues à une date prévue et toujours non reçues quand l'atelier en a besoin.",
+  "intertitres": {
+    "gain": "Savoir quel véhicule attend quoi",
+    "demonstration": "Quatre véhicules, une pièce en retard",
+    "situation": "Le pont occupé par une attente",
+    "moyen": "De l'ordre de réparation au tableau",
+    "conditions": "Quand le tableau se trompe",
+    "validation": "Qui envoie la commande ?",
+    "questions": "Vos questions sur le suivi des pièces"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA prépare les commandes depuis les ordres de réparation, compare dates prévues et réceptions, puis signale les pièces en retard.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 septembre, 8 h. Quatre véhicules à l'atelier.",
+      "Clio : plaquettes attendues le 14, non reçues.",
+      "208 : alternateur attendu le 15, reçu à l'ouverture.",
+      "Kangoo : courroie attendue le 17.",
+      "Golf : ordre de réparation, filtre à gazole à commander."
+    ],
+    "traitement": [
+      "Date prévue passée sans réception : pièce en retard.",
+      "Ordre de réparation sans commande : commande préparée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des pièces à l'atelier le 15 septembre",
+      "colonnes": ["Véhicule", "Pièce", "Date prévue", "État"],
+      "lignes": [
+        ["Clio", "Plaquettes", "14 septembre", "En retard"],
+        ["208", "Alternateur", "15 septembre", "Reçue"],
+        ["Kangoo", "Courroie", "17 septembre", "Attendue"],
+        ["Golf", "Filtre à gazole", "À fixer", "Commande à valider"]
+      ]
+    },
+    "lecture": "La Clio ressort en retard d'un jour : relancez le fournisseur ou changez l'ordre de passage. L'alternateur de la 208 peut être monté, et la commande de la Golf attend votre accord."
+  },
+  "prerequis": [
+    "Un ordre de réparation ouvert pour chaque véhicule présent.",
+    "La date prévue notée pour chaque pièce commandée au fournisseur.",
+    "Une personne qui pointe chaque réception dès l'arrivée du colis."
+  ],
+  "limites": [
+    "Une pièce livrée mais non pointée reste affichée en retard et peut déclencher une relance inutile.",
+    "Sans date annoncée par le fournisseur, le tableau ne peut pas savoir qu'une pièce tarde.",
+    "La préparation d'une commande ne remplace pas le contrôle de la référence sur le véhicule."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment le tableau sait-il qu'une pièce tarde ?",
+      "reponse": "Le tableau sait qu'une pièce tarde en comparant la date prévue avec la réception pointée. Si la date est passée et que rien n'est noté comme reçu, la ligne passe en retard. La date doit donc être saisie à la commande, puis corrigée quand le fournisseur en annonce une autre."
+    },
+    {
+      "question": "Les mécaniciens doivent-ils saisir beaucoup d'informations ?",
+      "reponse": "Les mécaniciens saisissent peu d'informations pour le suivi des pièces : l'étape du véhicule et, au besoin, la pièce reçue, en quelques touches. Le reste vient de l'ordre de réparation. Désignez qui pointe les colis à l'arrivée, sinon chacun pense qu'un autre s'en est chargé et la ligne reste ouverte."
+    },
+    {
+      "question": "Que dire au client quand sa voiture attend une pièce ?",
+      "reponse": "Au client dont la voiture attend une pièce, dites ce que montre le tableau : la pièce concernée, la date prévue au départ et la nouvelle date si le fournisseur l'a confirmée. Sans confirmation, annoncez que vous rappellerez. Ne donnez pas une heure de restitution supposée."
+    },
+    {
+      "question": "Le tableau peut-il lire le logiciel du garage ?",
+      "reponse": "Le tableau peut reprendre les informations du logiciel du garage quand celui-ci permet un export ou une connexion, ce qui se vérifie au départ. Sinon, les ordres de réparation sont saisis ou photographiés. Évitez de tenir deux listes différentes, qui finiraient par se contredire."
+    },
+    {
+      "question": "Qui contrôle la référence avant de commander ?",
+      "reponse": "La référence est contrôlée par la personne qui connaît le véhicule, avant tout envoi de la commande. La préparation reprend la désignation portée sur l'ordre de réparation, qui peut être imprécise. Le chef d'atelier vérifie la version du modèle, corrige si besoin, puis valide."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre véhicules à l'atelier ; les plaquettes de la Clio, en retard, sont mises en couleur.",
+    "legende": "Données fictives : une pièce en retard ressort dès le matin.",
+    "lignes": [
+      ["Clio", "En retard"],
+      ["208", "Reçue"],
+      ["Kangoo", "Attendue"],
+      ["Golf", "À valider"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos véhicules et vos pièces suivis sur un même tableau",
+    "resume_court": "Chaque pièce commandée, reçue ou en retard se voit sur un tableau, véhicule par véhicule, avec les commandes préparées à valider.",
+    "ce_que_ca_change": "Vous voyez quel véhicule attend quelle pièce, et vous pouvez réorganiser les passages ou répondre au client avec des éléments précis.",
+    "situation_depart": "La pièce commandée pour ce matin n'est toujours pas là. La voiture reste sur le pont, le client appelle pour savoir où elle en est, et le chef d'atelier tourne les pages d'un carnet pour retrouver la commande en question.",
+    "moyen": "Chaque véhicule présent a sa ligne : étape en cours, pièces commandées, pièces reçues. Les commandes sont préparées à partir de l'ordre de réparation. Une date dépassée sans réception fait ressortir la ligne.",
+    "etapes": [
+      "Le chef d'atelier décrit les étapes d'un passage",
+      "Le tableau et les commandes sont réglés ensemble",
+      "L'équipe pointe chaque pièce reçue",
+      "Le chef d'atelier valide commandes et passages"
+    ],
+    "validation_humaine": "Le chef d'atelier valide chaque commande avant son envoi et fixe l'ordre de passage des véhicules.",
+    "formation_associee": "Votre équipe apprend à suivre véhicules et pièces sur un tableau."
+  },
+  "a_verifier_droit": null
+}

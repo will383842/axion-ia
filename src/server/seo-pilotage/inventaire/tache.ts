@@ -16,12 +16,14 @@
  * mêmes lignes. Aucune suppression : une adresse n'est jamais retirée de l'inventaire.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
 import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
+import { ecartPlanActif, majEcartPlan, type PrismaEcartPlan } from "./ecart-plan";
 import { classerAdresse, type ContexteFamilles } from "./familles";
+import { lireDepartementsSansContenu } from "../adaptateur/axion-lib-equipe-departements-sans-contenu";
 import { majRegistreDisparues, type IssueRegistre } from "./registre-disparues";
 
 export const TAILLE_LOT = 500;
@@ -44,7 +46,7 @@ export interface DepsInventaire {
     readonly gscPageJour: PrismaGscChemins["gscPageJour"];
     /** P-technique-2 : registre des URL disparues du plan. Absent = registre non tenu. */
     readonly contentGenConfig?: Pick<PrismaClient["contentGenConfig"], "findUnique" | "upsert">;
-  };
+  } & Partial<Pick<PrismaEcartPlan, "articleTranslation" | "knowledgeTranslation">>;
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly fetchImpl?: typeof fetch;
   readonly maintenant?: () => Date;
@@ -254,10 +256,42 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
             siteRoute: deps.prisma.siteRoute,
             contentGenConfig: deps.prisma.contentGenConfig,
           },
-          { adressesPlan, jour, planComplet: adressesPlan !== null, env },
+          {
+            adressesPlan,
+            jour,
+            planComplet: adressesPlan !== null,
+            env,
+            departementsSansContenu: lireDepartementsSansContenu,
+          },
         );
       } catch {
         registre = { issue: "saute", motif: "erreur" };
+      }
+    }
+
+    // 5. P-sitemap-6 : écart plan ↔ base (éteint par défaut). Une panne ici ne fait pas échouer l'inventaire.
+    const { contentGenConfig } = deps.prisma;
+    if (ecartPlanActif(env) && contentGenConfig) {
+      try {
+        const routesVivantes = new Set<string>();
+        for (const r of routes) {
+          const n = r.pathRendered ? normaliserAdresse(`${base}${r.pathRendered}`) : null;
+          if (n) routesVivantes.add(n.chemin);
+        }
+        await majEcartPlan(
+          { ...deps.prisma, contentGenConfig },
+          {
+            adressesPlan,
+            routesIndexables,
+            routesVivantes,
+            jour: jour.toISOString().slice(0, 10),
+            env,
+          },
+        );
+      } catch (e) {
+        console.error(
+          `[seo-pilotage] écart plan/base en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
       }
     }
 

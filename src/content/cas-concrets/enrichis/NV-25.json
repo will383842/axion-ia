@@ -1,0 +1,108 @@
+{
+  "id": "NV-25",
+  "requete_principale": "suivre les sommes retenues",
+  "titre_question": "Suivre les sommes retenues sur chantier avec l'IA ?",
+  "meta_description": "Suivre les sommes retenues avec l'IA : montant, date notée au marché et réserves restantes par chantier. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les sommes retenues sur vos chantiers : montant retenu, date notée au marché et réserves restantes. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous vérifiez les dates et signez les demandes.",
+  "definition": "Suivre les sommes retenues consiste à noter, chantier par chantier, la somme retenue sur le prix, la date prévue au marché et les réserves encore ouvertes.",
+  "intertitres": {
+    "gain": "Savoir où dort chaque somme retenue",
+    "demonstration": "Trois chantiers, une demande à préparer",
+    "situation": "Des sommes qui s'empilent au bilan",
+    "moyen": "Du procès-verbal au tableau des chantiers",
+    "conditions": "Les dossiers que le tableau ne règle pas",
+    "validation": "Qui confirme les réserves, qui signe ?",
+    "questions": "Vos questions sur le tableau des retenues"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relit les marchés et procès-verbaux, relève montants et dates, signale les réserves ouvertes et prépare les demandes avec leurs pièces.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 décembre 2026. Dates lues aux marchés, à vérifier avec votre conseil.",
+      "Les Tilleuls : 6 400 € HT, 4 janvier 2027, aucune réserve.",
+      "Îlot Mercier : 9 200 € HT, 6 janvier 2027, 2 réserves.",
+      "École Pasteur : 3 100 € HT, 30 juin 2027, 1 réserve."
+    ],
+    "traitement": [
+      "Demande préparée un mois avant la date notée, sans réserve ouverte.",
+      "Réserve ouverte à un mois : à lever d'abord. Date plus lointaine : en attente."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : retenues de trois chantiers au 7 décembre",
+      "colonnes": ["Chantier", "Montant retenu HT", "Date notée", "Réserves restantes", "État"],
+      "lignes": [
+        ["Les Tilleuls", "6 400 €", "4 janvier 2027", "0", "Demande à préparer"],
+        ["Îlot Mercier", "9 200 €", "6 janvier 2027", "2", "Réserves à lever"],
+        ["École Pasteur", "3 100 €", "30 juin 2027", "1", "En attente"]
+      ]
+    },
+    "lecture": "Les trois chantiers totalisent 18 700 € HT retenus. La demande des Tilleuls se prépare maintenant ; le conducteur de travaux s'occupe d'abord des 2 réserves de l'Îlot Mercier."
+  },
+  "prerequis": [
+    "Les marchés signés et leurs avenants, en fichier ou scannés.",
+    "Les procès-verbaux de réception et la liste des réserves.",
+    "Un conducteur de travaux qui signale chaque réserve levée."
+  ],
+  "limites": [
+    "Un procès-verbal introuvable laisse le chantier incomplet dans le tableau, sans date fiable à suivre.",
+    "Une date mal lue dans un marché annoté à la main peut décaler la préparation d'une demande."
+  ],
+  "questions_longues": [
+    {
+      "question": "D'où viennent les dates affichées pour chaque retenue ?",
+      "reponse": "Les dates affichées pour chaque retenue viennent du marché et des pièces du chantier. Le tableau indique le document d'où chacune est tirée. Vous les vérifiez avec votre conseil habituel avant d'envoyer une demande, surtout pour les chantiers anciens ou les marchés modifiés en cours de route."
+    },
+    {
+      "question": "Que faire si le procès-verbal de réception est introuvable ?",
+      "reponse": "Un procès-verbal de réception introuvable place le chantier en dossier incomplet. Le conducteur de travaux le cherche dans ses archives, puis auprès du maître d'ouvrage ou de l'architecte. Tant que la pièce manque, aucune date n'est supposée et la somme reste affichée à part."
+    },
+    {
+      "question": "Comment suivre la levée des réserves d'un chantier ?",
+      "reponse": "La levée des réserves se suit avec une ligne par réserve : sa description, la personne chargée de la reprise et la date de passage. Le conducteur de travaux confirme quand elle est levée et joint le document signé ou le message reçu. Le tableau du chantier se met alors à jour."
+    },
+    {
+      "question": "Faut-il reprendre les chantiers terminés depuis longtemps ?",
+      "reponse": "Les chantiers terminés depuis longtemps peuvent être repris dans un second temps, en commençant par les montants les plus élevés. Rassemblez marché, réception et échanges avec le client. Soumettez les dossiers anciens à votre conseil avant toute démarche : le tableau recense, il ne tranche rien."
+    },
+    {
+      "question": "Un suivi des retenues remplace-t-il votre comptabilité ?",
+      "reponse": "Un suivi des retenues complète votre comptabilité sans la remplacer. La comptabilité donne le montant inscrit ; le tableau ajoute le chantier, la date notée et les réserves. Comparez les deux totaux à chaque trimestre : un écart signale un chantier oublié ou une somme déjà reçue."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois sommes retenues ; le chantier avec une demande à préparer est mis en couleur.",
+    "legende": "Données fictives : une demande à préparer avant la date notée.",
+    "lignes": [
+      ["Tilleuls", "À préparer"],
+      ["Mercier", "2 réserves"],
+      ["Pasteur", "En attente"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les sommes retenues suivies chantier par chantier",
+    "resume_court": "Montants retenus, dates notées et réserves restantes sont réunis par chantier et les demandes sont préparées à l'avance.",
+    "ce_que_ca_change": "Vous voyez quelles sommes approchent de leur date notée et quelles réserves bloquent encore. Chaque demande se prépare avec ses pièces.",
+    "ligne_des_comptes": "Créances clients",
+    "situation_depart": "Une entreprise de plomberie-chauffage de trente-cinq personnes travaille sur des immeubles neufs. Les sommes retenues s'ajoutent au bilan, les réserves traînent et personne ne note les dates.",
+    "moyen": "Les marchés et procès-verbaux sont relus. Chaque chantier reçoit son montant retenu, sa date notée et ses réserves. La demande est préparée un mois avant, avec les pièces.",
+    "etapes": [
+      "Le conducteur réunit marchés et procès-verbaux",
+      "Le tableau des retenues est dressé",
+      "Le conducteur confirme les réserves levées",
+      "Vous vérifiez puis signez chaque demande"
+    ],
+    "validation_humaine": "Le conducteur de travaux confirme la levée des réserves ; vous vérifiez les dates avec votre conseil et signez la demande.",
+    "formation_associee": "Votre équipe apprend à noter la réception et à suivre les réserves."
+  },
+  "a_verifier_droit": null
+}

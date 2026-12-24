@@ -1,0 +1,108 @@
+{
+  "id": "MC-43",
+  "requete_principale": "qualifier une demande solaire",
+  "titre_question": "Chauffagiste : qualifier une demande solaire avec l'IA ?",
+  "meta_description": "Qualifier une demande solaire avec l'IA : toit, consommation, chauffage et points à vérifier avant la visite. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à qualifier une demande solaire : elle envoie un questionnaire, signale les points douteux et prépare un brouillon de devis. Axion-IA.com met en place ce tri avec les TPE et les PME ; votre technicien juge la faisabilité et relit le devis avant envoi.",
+  "definition": "Qualifier une demande solaire consiste à réunir les informations sur le toit, la consommation et le chauffage pour préparer la visite d'un projet de panneaux solaires.",
+  "intertitres": {
+    "gain": "Visiter en sachant quoi regarder",
+    "demonstration": "Trois demandes, un seul brouillon de devis",
+    "situation": "Des fiches presque vides à rappeler",
+    "moyen": "Du questionnaire au premier devis",
+    "conditions": "Ce que le questionnaire ne voit pas",
+    "validation": "Qui juge le toit sur place ?",
+    "questions": "Vos questions sur les demandes solaires"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA envoie le questionnaire, classe les réponses, signale les points à vérifier et prépare un brouillon de devis sans l'envoyer.",
+  "demonstration": {
+    "entree": [
+      "Trois demandes reçues d'un site ; questionnaire envoyé le 14 septembre, réponses lues le 18.",
+      "Mme Colin : toit au sud, sans ombre signalée, 6 500 kWh par an, chauffage électrique.",
+      "M. Besson : toit sous un grand arbre, 4 000 kWh par an, chaudière à gaz.",
+      "M. Faure : questionnaire resté sans réponse."
+    ],
+    "traitement": [
+      "Réponses complètes sans alerte : préparer un brouillon à relire.",
+      "Ombre signalée ou réponse absente : ne préparer aucun devis."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois demandes solaires triées le 18 septembre",
+      "colonnes": ["Prospect", "Toit", "Consommation par an", "Chauffage", "État"],
+      "lignes": [
+        ["Mme Colin", "Sud, sans ombre", "6 500 kWh", "Électrique", "Brouillon à relire"],
+        ["M. Besson", "Sous un arbre", "4 000 kWh", "Gaz", "Ombre à vérifier"],
+        ["M. Faure", "Inconnu", "Inconnue", "Inconnu", "Sans réponse"]
+      ]
+    },
+    "lecture": "Le technicien prépare la visite chez Mme Colin avec un brouillon. L'ombre chez M. Besson reste à examiner, et M. Faure, resté sans réponse, peut être rappelé."
+  },
+  "prerequis": [
+    "Les informations indispensables définies par votre technicien.",
+    "Un moyen d'envoyer le questionnaire sur le téléphone du prospect.",
+    "Vos modèles de devis et vos références de matériel à jour."
+  ],
+  "limites": [
+    "Une réponse approximative sur la consommation peut orienter le brouillon vers une installation mal dimensionnée.",
+    "Le questionnaire ne voit ni l'état de la toiture ni le tableau électrique : la visite reste nécessaire.",
+    "Un prospect peu à l'aise avec son téléphone peut abandonner le questionnaire malgré un projet sérieux."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'IA peut-elle écarter un projet solaire sans technicien ?",
+      "reponse": "L'IA ne doit pas écarter seule un projet solaire : elle signale ce qui mérite attention, comme une ombre ou une information absente. Votre technicien décide de rappeler, de visiter ou d'expliquer pourquoi le projet paraît mal adapté. La demande reste visible tant qu'il n'a pas tranché."
+    },
+    {
+      "question": "Que devient un prospect qui ne répond pas au questionnaire ?",
+      "reponse": "Un prospect sans réponse au questionnaire solaire reste dans la liste avec l'état « sans réponse », au lieu de disparaître. Le commercial peut le rappeler et remplir le questionnaire avec lui au téléphone. Réglez à l'avance le moment de la relance, et le moment où la demande est mise de côté."
+    },
+    {
+      "question": "Que vaut le premier devis préparé avant la visite ?",
+      "reponse": "Le premier devis préparé avant la visite est un brouillon de travail pour le technicien, fondé sur des réponses déclarées. Il reste à relire et à corriger après l'observation du toit et de l'installation. Présentez-le au prospect seulement quand votre technicien l'a jugé cohérent."
+    },
+    {
+      "question": "Quelles questions poser sur la toiture et la consommation ?",
+      "reponse": "Les questions sur la toiture portent sur l'orientation, les ombres, la surface disponible et la couverture ; celles sur la consommation reprennent un relevé annuel. Une photo du toit et une facture d'énergie aident à répondre. Gardez le questionnaire court, et demandez les détails pendant la visite."
+    },
+    {
+      "question": "Le tri des demandes solaires convient-il aux pompes à chaleur ?",
+      "reponse": "Le tri des demandes solaires peut aussi servir aux demandes de pompe à chaleur avec un questionnaire différent. Surface chauffée, émetteurs et chauffage actuel remplacent alors une partie des questions sur le toit. Votre technicien définit les points à signaler pour chaque type de projet, avant toute mise en route."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Deux lignes du tableau fictif des demandes solaires ; l'ombre à vérifier est mise en couleur.",
+    "legende": "Données fictives : une ombre reste à voir sur place.",
+    "lignes": [
+      ["Colin", "Brouillon à relire"],
+      ["Besson", "Ombre à vérifier"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des demandes solaires complétées avant de planifier la visite",
+    "resume_court": "Un questionnaire réunit toit, consommation et chauffage, signale les points à vérifier et prépare un brouillon de devis.",
+    "ligne_des_comptes": "Chiffre d'affaires, achats de contacts",
+    "ce_que_ca_change": "Le commercial ouvre chaque demande avec les réponses réunies et les points à regarder. Il choisit quelles visites préparer et quelles personnes rappeler.",
+    "situation_depart": "Les demandes d'un site de mise en relation arrivent avec peu d'informations. Le commercial rappelle chaque prospect pour connaître le toit et la consommation, puis découvre que certains toits conviennent très mal. Pendant ce temps, d'autres projets attendent une réponse.",
+    "moyen": "Le prospect reçoit un questionnaire sur son toit, sa consommation et son chauffage. Les réponses sont réunies et les points douteux sont signalés. Quand le dossier est complet et sans alerte, un brouillon de devis est préparé pour le technicien.",
+    "etapes": [
+      "Le technicien définit les informations indispensables",
+      "Le questionnaire est réglé avec vous",
+      "Le prospect répond depuis son téléphone",
+      "Le technicien vérifie sur place et relit le devis"
+    ],
+    "validation_humaine": "Votre technicien juge la faisabilité après la visite et relit le devis avant tout envoi.",
+    "formation_associee": "Votre équipe apprend à qualifier une demande avant la visite."
+  },
+  "a_verifier_droit": null
+}

@@ -14,7 +14,8 @@ type Ligne = {
   statut: "a_valider" | "approuve" | "envoye";
 };
 type Filtre = {
-  template: string;
+  template?: string;
+  OR?: Array<{ template: string }>;
   entityType: string;
   entityId: string | { in: string[] };
   statut: { in: string[] };
@@ -23,7 +24,7 @@ type Filtre = {
 /** Faux lecteur qui applique réellement le filtre demandé ; `emailLog` lèverait s'il était lu. */
 function lecteur(lignes: Ligne[]) {
   const correspond = (l: Ligne, w: Filtre) =>
-    l.template === w.template &&
+    (w.OR ? w.OR.some((o) => o.template === l.template) : l.template === w.template) &&
     l.entityType === w.entityType &&
     (typeof w.entityId === "string"
       ? l.entityId === w.entityId
@@ -100,5 +101,27 @@ describe("devisAvecEmailEnAttente (version groupée)", () => {
     expect(findMany).not.toHaveBeenCalled();
     await devisAvecEmailEnAttente(db, ["d1", "d1"]);
     expect((findMany.mock.calls[0]?.[0].where.entityId as { in: string[] }).in).toEqual(["d1"]);
+  });
+});
+
+describe("B3 — une relance en attente compte aussi", () => {
+  it.each(["a_valider", "approuve"] as const)("relance « %s » : en attente", async (statut) => {
+    const { db, findFirst } = lecteur([
+      ligne({ entityId: "d1", template: "relance-devis-client", statut }),
+    ]);
+    expect(await emailDevisEnAttente(db, "d1")).toBe(true);
+    expect(findFirst).toHaveBeenCalledTimes(1);
+  });
+
+  it("relance déjà envoyée : ne bloque rien", async () => {
+    const { db } = lecteur([
+      ligne({ entityId: "d1", template: "relance-devis-client", statut: "envoye" }),
+    ]);
+    expect(await emailDevisEnAttente(db, "d1")).toBe(false);
+  });
+
+  it("`envoiSeul` (brouillon, refus) : la relance ne compte pas", async () => {
+    const { db } = lecteur([ligne({ entityId: "d1", template: "relance-devis-client" })]);
+    expect(await emailDevisEnAttente(db, "d1", { envoiSeul: true })).toBe(false);
   });
 });

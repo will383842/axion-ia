@@ -1,0 +1,109 @@
+{
+  "id": "CV-43",
+  "requete_principale": "chiffrer le coût des réclamations",
+  "titre_question": "Chiffrer le coût des réclamations avec l'IA ?",
+  "meta_description": "Chiffrer le coût des réclamations avec l'IA : renvois, avoirs et gestes regroupés par cause. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à chiffrer le coût des réclamations, en les regroupant par cause avec les renvois, avoirs et gestes commerciaux notés. Axion-IA.com met en place ce regroupement avec les TPE et les PME ; la direction décide quoi corriger.",
+  "definition": "Chiffrer le coût des réclamations consiste à additionner, cause par cause, les dépenses notées pour les régler : renvois, avoirs accordés et gestes commerciaux faits aux clients.",
+  "intertitres": {
+    "gain": "Savoir quel défaut corriger en premier",
+    "demonstration": "Trois causes, des totaux très différents",
+    "situation": "Chacun répare son morceau",
+    "moyen": "Des messages reçus au total par cause",
+    "conditions": "Quand le total induit en erreur",
+    "validation": "Qui décide de l'action à lancer ?",
+    "questions": "Vos questions sur le coût des défauts"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les réclamations notées, les range par cause probable et additionne pour chacune les montants saisis par votre équipe.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 8 mars, réclamations notées par l'équipe.",
+      "Colis abîmé : 2 cas, renvois 30 € HT, avoirs et gestes 180 € HT.",
+      "Erreur d'étiquette : 4 cas, 4 renvois à 15 € HT, avoirs 60 € HT.",
+      "Retard de livraison : 5 cas, aucun renvoi, gestes 50 € HT."
+    ],
+    "traitement": [
+      "Total = renvois + avoirs et gestes.",
+      "Classer les causes du total le plus élevé au plus faible."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : coût de trois causes de réclamation",
+      "colonnes": ["Cause", "Cas", "Renvois HT", "Avoirs et gestes HT", "Total HT"],
+      "lignes": [
+        ["Colis abîmé", "2", "30 €", "180 €", "210 €"],
+        ["Erreur d'étiquette", "4", "60 €", "60 €", "120 €"],
+        ["Retard de livraison", "5", "0 €", "50 €", "50 €"]
+      ]
+    },
+    "lecture": "Le retard revient le plus souvent, mais le colis abîmé coûte le plus : 210 € HT sur 380 € HT. Vérifiez d'abord l'emballage avant de choisir l'action."
+  },
+  "prerequis": [
+    "Des réclamations notées au même endroit, quel que soit leur canal.",
+    "Les avoirs, renvois et gestes saisis avec leur montant.",
+    "Une courte liste de causes, revue avec les personnes concernées."
+  ],
+  "limites": [
+    "Un geste accordé au comptoir et jamais noté diminue le coût affiché pour sa cause.",
+    "Le temps passé par l'équipe et les clients partis sans rien dire ne figurent pas dans le coût des réclamations.",
+    "Une cause probable reste une hypothèse : vérifiez quelques dossiers avant de lancer une correction."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le total par cause est-il calculé au centime ?",
+      "reponse": "Non, le total par cause est un ordre de grandeur : il additionne les montants saisis pour classer les défauts. Un renvoi oublié ou un geste non noté le minore. Pour les chiffres de votre comptabilité, appuyez-vous sur vos écritures et sur votre expert-comptable."
+    },
+    {
+      "question": "Que faire quand une réclamation a plusieurs causes ?",
+      "reponse": "Une réclamation à plusieurs causes doit être rattachée à une cause principale, pour ne pas compter deux fois la même dépense. Les autres peuvent figurer en remarque. Quand le doute revient souvent sur le même couple de causes, c'est un signe qu'il faut préciser votre liste avec l'équipe."
+    },
+    {
+      "question": "L'analyse des réclamations sert-elle à désigner un responsable ?",
+      "reponse": "Non, cette analyse sert à trouver la cause dans l'organisation, pas à désigner une personne. Les thèmes portent sur les faits : emballage, étiquette, délai annoncé. Présentez le tableau à l'équipe comme une liste de problèmes à régler ensemble, et demandez à ceux qui préparent ce qu'ils observent."
+    },
+    {
+      "question": "Avec peu de réclamations, le classement reste-t-il utile ?",
+      "reponse": "Avec peu de réclamations, le classement reste utile si une cause entraîne des dépenses lourdes. Il devient en revanche fragile : un seul gros avoir peut la placer en tête. Regardez alors plusieurs semaines ensemble et le nombre de cas, avant de décider qu'il s'agit d'un défaut répété."
+    },
+    {
+      "question": "Comment vérifier qu'une correction a changé quelque chose ?",
+      "reponse": "Une correction se vérifie en suivant la même cause les semaines suivantes : nombre de cas et montants notés. Indiquez la date du changement sur le tableau. Une baisse sur une seule semaine peut venir d'une activité plus faible, donc comparez aussi avec le nombre de commandes expédiées."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Total fictif par cause pour trois causes ; le colis abîmé, le plus coûteux, est mis en couleur.",
+    "legende": "Données fictives : la cause la plus coûteuse ressort.",
+    "lignes": [
+      ["Colis abîmé", "210 € HT"],
+      ["Étiquette", "120 € HT"],
+      ["Retard", "50 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les réclamations regroupées par cause et chiffrées",
+    "resume_court": "Chaque semaine, les réclamations sont rangées par cause avec leurs dépenses notées, pour choisir quoi corriger d'abord.",
+    "ce_que_ca_change": "Vous comparez les causes sur leurs dépenses notées, et vous choisissez celle à traiter d'abord au lieu de réparer au cas par cas.",
+    "ligne_des_comptes": "Chiffre d'affaires et charges externes",
+    "situation_depart": "« Encore une erreur d'étiquette. » Le magasinier refait le colis, la comptable prépare un avoir, la secrétaire s'excuse. Chacun règle son morceau, puis passe au dossier suivant. Personne n'a compté combien de fois ce défaut est revenu depuis janvier.",
+    "moyen": "Les messages et notes de réclamation sont relus chaque semaine et rattachés à une cause. Les montants saisis, renvois, avoirs et gestes, sont additionnés. Les causes apparaissent ensuite de la plus coûteuse à la moins coûteuse.",
+    "etapes": [
+      "Votre équipe note les réclamations et leurs montants",
+      "Les causes et le tableau sont réglés",
+      "La direction choisit la cause à traiter",
+      "Un responsable suit la correction décidée"
+    ],
+    "validation_humaine": "La direction vérifie la cause retenue, décide des actions à lancer et désigne qui les suit.",
+    "formation_associee": "Votre équipe apprend à choisir une cause et à suivre sa correction."
+  },
+  "a_verifier_droit": null
+}

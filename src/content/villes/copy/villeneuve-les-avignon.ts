@@ -9,9 +9,9 @@ export const VILLENEUVE_LES_AVIGNON_COPY: VilleCopy = {
   pitchEn:
     "Villeneuve-lès-Avignon (30), cité résidentielle face à Avignon sur la rive droite du Rhône, dotée d'un patrimoine remarquable (chartreuse, fort Saint-André). Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat et tourisme culturel. Axion-IA.com y intervient pour tous types d'activités du Grand Avignon gardois.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Villeneuve-lès-Avignon (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans, acteurs culturels et touristiques du Grand Avignon rive droite. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Villeneuve-lès-Avignon (30). Nous accompagnons les TPE et PME locales : professions libérales, entreprises de services, commerçants, artisans, acteurs culturels et touristiques du Grand Avignon rive droite. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Villeneuve-lès-Avignon (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans, acteurs culturels et touristiques du Grand Avignon rive droite. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Villeneuve-lès-Avignon (30). Nous accompagnons les TPE et PME locales : professions libérales, entreprises de services, commerçants, artisans, acteurs culturels et touristiques du Grand Avignon rive droite. Audit sur place sur mesure.",
   seoHook: "professions libérales & tourisme culturel",
   ecosystemFr:
     "Villeneuve-lès-Avignon (~13 100 hab) est une commune résidentielle premium face au palais des Papes d'Avignon. Services aux entreprises, professions libérales (santé, droit, conseil), commerces, artisanat, tourisme culturel (chartreuse, fort Saint-André, festival d'Avignon). Proximité immédiate du bassin d'emploi Grand Avignon.",

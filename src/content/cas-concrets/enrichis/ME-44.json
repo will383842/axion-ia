@@ -1,0 +1,109 @@
+{
+  "id": "ME-44",
+  "requete_principale": "remplacer un professeur absent",
+  "titre_question": "Remplacer un professeur absent à l'école avec l'IA ?",
+  "meta_description": "Remplacer un professeur absent à l'école avec l'IA : remplaçants, salles libres et messages préparés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à remplacer un professeur absent en proposant des remplaçants, des salles libres ou une date de report. Axion-IA.com met en place ces propositions avec les TPE et les PME ; vous choisissez, puis les personnes concernées sont prévenues.",
+  "definition": "Remplacer un professeur absent, dans une école de musique par exemple, c'est confier son cours à une personne disponible qui enseigne la matière, ou le reporter, puis prévenir les élèves.",
+  "intertitres": {
+    "gain": "Des solutions prêtes à comparer",
+    "demonstration": "Trois cours de guitare à replacer",
+    "situation": "L'après-midi passée au téléphone",
+    "moyen": "Des disponibilités aux messages",
+    "conditions": "Quand aucune proposition ne tient",
+    "validation": "Qui choisit la solution ?",
+    "questions": "Vos questions sur les cours à déplacer"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA croise les disponibilités, les matières et les salles saisies, propose des solutions et prépare les messages envoyés après votre choix.",
+  "demonstration": {
+    "entree": [
+      "Mardi 9 mars 2027, 7 h 45 : Paul, guitare, est absent ; cours à 10 h, 14 h et 17 h.",
+      "Guitare : Nadia libre à 10 h, Hugo à 17 h, personne à 14 h.",
+      "Salles libres : B à 10 h, A à 17 h.",
+      "Créneau libre pour Paul et le groupe : jeudi 11 mars à 14 h, salle B."
+    ],
+    "traitement": [
+      "Même matière et personne libre : remplacement proposé.",
+      "Sinon, report sur un créneau libre.",
+      "Les messages attendent votre choix."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : cours de guitare du 9 mars",
+      "colonnes": ["Cours", "Proposition", "Salle", "État"],
+      "lignes": [
+        ["10 h", "Nadia", "B", "À choisir"],
+        ["14 h", "Report au 11 mars", "B", "À choisir"],
+        ["17 h", "Hugo", "A", "À choisir"]
+      ]
+    },
+    "lecture": "Deux cours peuvent être maintenus et le troisième déplacé de deux jours. Rien ne part aux élèves tant que vous n'avez pas retenu une solution pour chaque ligne."
+  },
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "prerequis": [
+    "Un emploi du temps tenu dans un seul fichier ou logiciel.",
+    "Les matières enseignées et les disponibilités notées pour chaque professeur.",
+    "Les coordonnées des élèves ou des familles, accessibles à l'envoi."
+  ],
+  "limites": [
+    "Une disponibilité non mise à jour peut faire proposer une personne qui ne peut pas venir.",
+    "La proposition ignore ce qui n'est pas saisi : niveau d'un groupe, instrument particulier, affinités avec les élèves."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il quand aucun remplaçant n'est libre ?",
+      "reponse": "Sans remplaçant libre, l'outil propose des dates de report où le professeur, la salle et le groupe apparaissent disponibles. Vous en retenez une ou vous en saisissez une autre. Le message annonce alors le report, et les élèves peuvent répondre si la date ne leur convient pas."
+    },
+    {
+      "question": "La proposition tient-elle compte du niveau des élèves ?",
+      "reponse": "La proposition tient compte du niveau seulement s'il figure dans les fiches des cours et des professeurs. Ajoutez-y ce qui compte pour vous, comme le niveau, l'âge du groupe ou la préparation d'un concert. Vous écartez d'un geste une solution qui ne convient pas."
+    },
+    {
+      "question": "Comment les élèves sont-ils prévenus du changement ?",
+      "reponse": "Les élèves sont prévenus par le moyen que votre école utilise déjà, courriel ou SMS par exemple, avec un message préparé pour chaque cours. Vous le relisez et déclenchez l'envoi avec votre choix. Pour les plus jeunes, le message est adressé à la famille."
+    },
+    {
+      "question": "Peut-on s'en servir pour une salle indisponible ?",
+      "reponse": "Une salle indisponible se traite comme un professeur absent : les cours concernés sont listés avec les autres salles libres aux mêmes heures. Le matériel nécessaire, comme un piano ou un miroir de danse, doit être indiqué pour chaque salle, sinon la proposition peut tomber à côté."
+    },
+    {
+      "question": "Que faire si le remplaçant proposé refuse ?",
+      "reponse": "Un refus du remplaçant remet le cours à l'état « À choisir », et les autres solutions restent affichées. Contactez la personne avant de prévenir les élèves quand sa disponibilité est incertaine. Le message du groupe n'est envoyé qu'une fois la solution réellement confirmée par vous."
+    }
+  ],
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois cours de guitare fictifs et leurs solutions ; le report au 11 mars est mis en couleur.",
+    "legende": "Données fictives : des solutions à choisir avant le premier cours.",
+    "lignes": [
+      ["10 h", "Nadia"],
+      ["14 h", "Report au 11"],
+      ["17 h", "Hugo"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Remplaçants et salles libres proposés quand un professeur manque",
+    "resume_court": "Des remplaçants, des salles libres ou des dates de report sont proposés ; les messages partent après votre choix.",
+    "ce_que_ca_change": "Vous comparez des solutions déjà préparées au lieu de refaire les combinaisons à la main. Un cours peut être maintenu ou reporté, et chacun reçoit une information claire.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Dans une école de musique, un enseignant est absent et son cours doit être déplacé. La personne chargée du planning passe l'après-midi à chercher une solution et à appeler chacun, pendant que les autres demandes des familles attendent leur tour.",
+    "moyen": "Les disponibilités, les matières et les salles notées sont réunies au même endroit. Pour chaque cours touché par une absence, un remplacement ou un report est proposé, avec le message correspondant, qui attend votre choix.",
+    "etapes": [
+      "Vous saisissez disponibilités et matières",
+      "Les propositions sont réglées avec vous",
+      "Vous retenez une solution pour chaque cours",
+      "Élèves et enseignants concernés sont alors prévenus"
+    ],
+    "validation_humaine": "Le responsable pédagogique choisit une solution pour chaque cours ; aucun message ne part avant son choix.",
+    "formation_associee": "Votre équipe apprend à tenir les disponibilités à jour et à choisir une solution."
+  },
+  "a_verifier_droit": null
+}

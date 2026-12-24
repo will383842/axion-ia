@@ -1,0 +1,356 @@
+/*
+ * Pages à jeton des avis v2027 (donner son avis : client, collaborateur ; états d'une invitation).
+ * FICHIER STATIQUE lié seulement quand une de ces pages v2027 est rendue. Tout sous `.p27` ; aucun hex, aucun rgba :
+ * jetons de globals.css. Aucune image externe (le jeton est dans l'adresse). Texte ≥ 1rem, cibles ≥ 44 px.
+ */
+.p27 .avj {
+  padding-block: var(--s-3) var(--s-6);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      color-mix(in srgb, var(--color-pep-peche) 75%, transparent),
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+.p27 .avj--collaborateur {
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      color-mix(in srgb, var(--color-pep-jaune-clair) 70%, transparent),
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+.p27 .avj-g {
+  display: grid;
+  gap: var(--s-3);
+}
+.p27 .avj-t {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.p27 .avj-tete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  align-items: center;
+  gap: var(--s-2);
+}
+.p27 .avj-chip {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 var(--s-1);
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-terracotta-deep);
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.p27 .avj .p27-h--1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 1rem + 4.6vw, 4.75rem);
+}
+.p27 .avj .p27-acc {
+  display: block;
+}
+.p27 .avj-vis {
+  margin: 0;
+  transform: rotate(5deg);
+}
+.p27 .avj-vis svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .avj-appui {
+  margin: 0;
+  max-width: 40ch;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-fg-soft);
+}
+.p27 .avj-tel {
+  display: inline;
+}
+.p27 .avj-pc {
+  display: none;
+}
+.p27 .avj-etapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .avj-etapes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.p27 .avj-etapes svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--color-terracotta);
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .avj-etapes b {
+  color: var(--color-terracotta-deep);
+  font-weight: 800;
+}
+
+/* Le formulaire : une feuille de papier */
+.p27 .avj-form {
+  min-width: 0;
+  padding: var(--s-3) var(--s-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+.p27 .avj-form form {
+  max-width: none;
+  margin: 0;
+}
+/* Aides du formulaire (composants partagés, 12 px d'origine) : 16 px au téléphone, 14 px dès 768 px, sur les pages 2027 seulement. */
+.p27 .avj-form .text-xs {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.p27 .avj-form button[type="submit"] {
+  min-height: 56px;
+  font-weight: 800;
+}
+@media (max-width: 767px) {
+  .p27 .avj-form button[type="submit"] {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (min-width: 768px) {
+  .p27 .avj-tel {
+    display: none;
+  }
+  .p27 .avj-pc {
+    display: inline;
+  }
+  .p27 .avj-form {
+    padding: var(--s-4);
+  }
+  .p27 .avj-form .text-xs {
+    font-size: 0.875rem;
+  }
+}
+@media (min-width: 1000px) {
+  .p27 .avj {
+    padding-bottom: var(--s-8);
+  }
+  .p27 .avj-g {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: var(--s-6);
+    align-items: start;
+  }
+  /* Titre et ligne d'appui sur toute la largeur ; dessous, les trois temps à gauche et la feuille à droite. */
+  .p27 .avj-t {
+    position: sticky;
+    top: calc(var(--hdh, 72px) + 24px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+    align-items: center;
+    gap: var(--s-3);
+    padding-top: var(--s-3);
+  }
+  .p27 .avj-tete > div,
+  .p27 .avj-appui {
+    grid-column: 1 / -1;
+  }
+  .p27 .avj-vis {
+    grid-column: 2;
+    grid-row: 3;
+    padding: var(--s-2);
+    border-radius: 32px;
+    background: var(--color-pep-peche);
+  }
+  .p27 .avj-etapes {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .p27 .avj--collaborateur .avj-vis {
+    background: var(--color-pep-jaune-clair);
+  }
+  .p27 .avj-t > .avj-tete {
+    display: contents;
+  }
+  .p27 .avj-etapes {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+  .p27 .avj-etapes li {
+    padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+    font-size: 1.125rem;
+  }
+  .p27 .avj-etapes li:nth-child(2) {
+    margin-left: var(--s-3);
+  }
+  .p27 .avj-etapes li:nth-child(3) {
+    margin-left: var(--s-6);
+  }
+  .p27 .avj-etapes svg {
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+  }
+  .p27 .avj-form {
+    padding: var(--s-6);
+    border-radius: 32px;
+  }
+}
+
+/* États d'une invitation : une carte au centre */
+.p27 .avj-etat {
+  padding-block: var(--s-6) var(--s-8);
+}
+.p27 .avj-carte {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: var(--s-4) var(--s-3) var(--s-6);
+  border: 1px solid var(--color-border);
+  border-radius: 32px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+.p27 .avj-carte .avj-chip {
+  margin: 0;
+}
+.p27 .avj-etat .p27-h--1 {
+  font-size: clamp(2rem, 1rem + 3.6vw, 3.75rem);
+}
+.p27 .avj-etat .p27-acc {
+  display: inline;
+}
+.p27 .avj-etat-vis {
+  display: block;
+  width: 128px;
+  height: 128px;
+  transform: rotate(-4deg);
+}
+@media (min-width: 768px) {
+  .p27 .avj-carte {
+    padding: var(--s-6) var(--s-6) var(--s-8);
+  }
+  .p27 .avj-etat-vis {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+/* Visuels : chaque forme prend un jeton */
+.p27 .avj-f-safran {
+  fill: var(--color-pep-safran);
+}
+.p27 .avj-f-mocha {
+  fill: var(--color-mocha);
+}
+.p27 .avj-f-blanc {
+  fill: var(--color-paper);
+}
+.p27 .avj-f-brique {
+  fill: var(--color-terracotta);
+}
+.p27 .avj-f-vide,
+.p27 .avj-f-trait {
+  fill: var(--color-sand-deep);
+}
+.p27 .avj-f-vert {
+  fill: var(--color-pep-vert);
+}
+.p27 .avj-f-vert-doux {
+  fill: var(--color-pep-vert-soft);
+}
+.p27 .avj-f-peche {
+  fill: var(--color-pep-peche);
+}
+.p27 .avj-f-peau {
+  fill: color-mix(in srgb, var(--color-terracotta) 18%, var(--color-pep-peche));
+}
+.p27 .avj-t-coche,
+.p27 .avj-t-cordon,
+.p27 .avj-t-maillon,
+.p27 .avj-t-coupe {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p27 .avj-t-coche {
+  stroke: var(--color-paper);
+  stroke-width: 5;
+}
+.p27 .avj-t-coche--gros {
+  stroke-width: 9;
+}
+.p27 .avj-t-cordon {
+  stroke: var(--color-terracotta);
+  stroke-width: 8;
+}
+.p27 .avj-t-maillon {
+  stroke: var(--color-terracotta);
+  stroke-width: 9;
+}
+.p27 .avj-t-coupe {
+  stroke: var(--color-mocha);
+  stroke-width: 5;
+}
+
+/* Champs partagés, sur les pages 2027 seulement : libellés à 16 px, cases de 24 px, lien brique (jamais le bleu du site
+   d'avant), étoiles non choisies en contour (contraste de 3:1 au moins, et la forme change en plus de la couleur). */
+.p27 .avj-form .text-sm {
+  font-size: 1rem;
+}
+.p27 .avj-form .text-primary {
+  color: var(--color-terracotta-deep);
+}
+.p27 .avj-form label:has(> input[type="checkbox"]) {
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.p27 .avj-form input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-terracotta);
+}
+.p27 .avj-form input[name="rating"] ~ label > span:first-child {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-fg-muted);
+}
+.p27 .avj-form input[name="rating"]:checked ~ label > span:first-child,
+.p27 .avj-form input[name="rating"] ~ label:hover > span:first-child,
+.p27 .avj-form input[name="rating"] ~ label:hover ~ label > span:first-child {
+  color: var(--color-terracotta);
+  -webkit-text-stroke-color: var(--color-terracotta);
+}

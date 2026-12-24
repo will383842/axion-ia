@@ -1,0 +1,110 @@
+{
+  "id": "SP-27",
+  "requete_principale": "effectif de chaque service",
+  "titre_question": "Prévoir l'effectif de chaque service en salle avec l'IA ?",
+  "meta_description": "Prévoir l'effectif de chaque service du restaurant avec l'IA : couverts réservés, événements en ville, sans nom. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à prévoir l'effectif de chaque service en rapprochant les couverts réservés et les événements en ville, puis en proposant un nombre de personnes. Axion-IA.com met en place cette proposition avec les TPE et les PME ; le gérant compose l'équipe.",
+  "definition": "L'effectif de chaque service est le nombre de personnes prévu, en salle ou en cuisine, pour un repas donné, au regard des couverts attendus ce jour-là.",
+  "intertitres": {
+    "gain": "Préparer la semaine à partir des réservations",
+    "demonstration": "Quatre services, une soirée de concert",
+    "situation": "La grande tablée découverte trop tard",
+    "moyen": "Des couverts réservés au nombre proposé",
+    "conditions": "Ce que les réservations ne disent pas",
+    "validation": "Le gérant compose l'équipe",
+    "questions": "Vos questions sur l'effectif par service"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit les réservations et les événements notés, calcule un nombre de personnes par service et signale les services touchés par un événement.",
+  "demonstration": {
+    "entree": [
+      "Préparation du 14 septembre pour les services des 25 et 26 septembre.",
+      "Réservés : 25 septembre midi 30 couverts, soir 45 ; 26 septembre midi 50, soir 75.",
+      "Concert en ville le 26 septembre au soir.",
+      "Repère du gérant pour la salle : une personne pour 15 couverts."
+    ],
+    "traitement": [
+      "Personnes proposées = couverts ÷ 15, arrondi au nombre supérieur.",
+      "Événement en ville : « À ajuster avec l'équipe » ; sinon : « Proposé »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : effectif proposé en salle pour quatre services",
+      "colonnes": ["Service", "Couverts", "Événement", "Proposées", "État"],
+      "lignes": [
+        ["25 septembre midi", "30", "Aucun", "2", "Proposé"],
+        ["25 septembre soir", "45", "Aucun", "3", "Proposé"],
+        ["26 septembre midi", "50", "Aucun", "4", "Proposé"],
+        ["26 septembre soir", "75", "Concert", "5", "À ajuster avec l'équipe"]
+      ]
+    },
+    "lecture": "Le soir du 26 septembre demande cinq personnes en salle avant même les passages liés au concert. Le gérant en parle avec l'équipe, ajuste, puis publie le planning."
+  },
+  "prerequis": [
+    "Un carnet de réservations tenu dans un seul outil.",
+    "La liste des événements locaux notée à l'avance par le gérant.",
+    "Un repère de couverts par personne choisi pour la salle."
+  ],
+  "limites": [
+    "Les clients sans réservation n'apparaissent pas, surtout en terrasse quand le temps change.",
+    "Un même nombre de couverts demande plus de monde avec un menu long qu'avec une formule courte."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment tenir compte d'un concert dans la ville ?",
+      "reponse": "Un concert dans la ville se note à sa date avant la préparation. La proposition le signale sur le service concerné. Le gérant compare avec une soirée semblable déjà vécue, puis décide avec l'équipe s'il faut une personne en plus, en salle ou en cuisine."
+    },
+    {
+      "question": "L'IA choisit-elle les personnes qui travaillent ?",
+      "reponse": "Non, l'IA propose seulement un nombre de personnes par service, sans aucun nom. Le gérant compose l'équipe lui-même, en tenant compte des postes et des souhaits exprimés. Il peut retenir un autre nombre que celui proposé, puis publie le planning une fois ajusté."
+    },
+    {
+      "question": "Et si une grande tablée réserve au dernier moment ?",
+      "reponse": "Une grande tablée réservée au dernier moment fait monter le nombre de couverts du service. La proposition peut être recalculée et la différence affichée. Le gérant voit avec l'équipe qui est disponible, ou adapte l'offre du soir si personne ne peut venir."
+    },
+    {
+      "question": "Le repère vaut-il pour la salle et la cuisine ?",
+      "reponse": "Un seul repère de couverts par personne vaut rarement pour la salle et la cuisine à la fois. Vous pouvez en choisir un pour chaque poste et les revoir après quelques semaines. Comparez la proposition avec ce que l'équipe a vécu, service par service, avant de la suivre."
+    },
+    {
+      "question": "Que faut-il noter dans les réservations ?",
+      "reponse": "Les réservations doivent noter au minimum la date, l'heure et le nombre de couverts. La formule choisie aide aussi quand elle change la charge en cuisine. Une annulation se reporte dès qu'elle est connue, sinon la proposition prévoit du monde pour des tables vides."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Effectif fictif proposé pour quatre services ; la soirée de concert est mise en couleur.",
+    "legende": "Données fictives, en personnes par service : une soirée est à ajuster avec l'équipe.",
+    "lignes": [
+      ["25 midi", "2"],
+      ["25 soir", "3"],
+      ["26 midi", "4"],
+      ["26 soir", "5"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un nombre de personnes proposé pour chaque service, d'après les réservations",
+    "resume_court": "Les réservations et les événements en ville servent à proposer un nombre de personnes par service, que le gérant ajuste.",
+    "ce_que_ca_change": "La semaine se prépare à partir des couverts attendus. Les services chargés et les soirs calmes se voient avant de composer l'équipe.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Le gérant compose le planning à l'instinct. Une grande tablée arrive un soir de concert et la salle est débordée, tandis qu'un midi calme réunit trop de monde pour quelques tables.",
+    "moyen": "Les couverts réservés et les événements notés servent à proposer un nombre de personnes pour chaque service, en salle et en cuisine.",
+    "etapes": [
+      "Vous fixez les repères par poste",
+      "La proposition est mise en place",
+      "Vous notez les événements locaux",
+      "Le gérant compose puis publie"
+    ],
+    "validation_humaine": "Le gérant compose l'équipe et ajuste le planning avec elle avant de le publier.",
+    "formation_associee": "Votre équipe apprend à ajuster le planning aux réservations."
+  },
+  "a_verifier_droit": null
+}

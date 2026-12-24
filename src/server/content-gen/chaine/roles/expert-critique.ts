@@ -1,7 +1,7 @@
 /**
  * R5 · Expert métier critique, « le décideur exigeant du public visé » (conception § 3 ; PR C8). Modèle : Opus.
  *
- * Il lit le texte comme un décideur du public visé (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration), dans le secteur ciblé, sans indulgence, sur une grille de
+ * Il lit le texte comme un décideur du public visé (dirigeant de TPE ou de PME, responsable d'une association, d'une collectivité ou d'une administration), dans le secteur ciblé, sans indulgence, sur une grille de
  * 6 questions. INDÉPENDANT du rédacteur par instruction et par contexte : il ne reçoit que le
  * texte final et le titre, jamais le brief détaillé ni le raisonnement de R4 (parade au « juge
  * partial »). Le modèle note ; le CODE tranche :
@@ -172,8 +172,8 @@ const sansBalises = (h: string) =>
     .trim();
 
 export const SYSTEM_EXPERT = [
-  "Tu es un décideur du secteur indiqué, au profil du lecteur indiqué (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État), exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
-  "Note de 1 à 5 chaque question : q1 apprends-tu quelque chose que tu ne savais pas ? q2 sais-tu quoi décider ou quoi demander cette semaine ? (Axion-IA.com s'occupe de la mise en place : un texte qui suggère de la faire seul est mauvais) q3 tout ordre de grandeur cité est-il crédible et sourcé ? (jamais un résultat chiffré attribué à Axion-IA.com) q4 un conseiller sensé dirait-il la même chose ? q5 y a-t-il du remplissage ? (5 = aucun) q6 que manque-t-il pour décider ? (5 = rien).",
+  "Tu es un décideur du secteur indiqué, au profil du lecteur indiqué (dirigeant de TPE ou de PME, responsable d'une association, d'une collectivité ou d'une administration), exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
+  "Note de 1 à 5 chaque question : q1 apprends-tu quelque chose que tu ne savais pas ? (une règle seulement nommée, comme la TVA ou le RGPD, sans dire ce qu'elle change, n'apprend rien) q2 sais-tu quoi décider ou quoi demander cette semaine ? (Axion-IA.com s'occupe de la mise en place : un texte qui suggère de la faire seul est mauvais) q3 tout ordre de grandeur cité est-il crédible et sourcé ? (jamais un résultat chiffré attribué à Axion-IA.com) q4 un conseiller sensé dirait-il la même chose ? q5 y a-t-il du remplissage ? (5 = aucun) q6 que manque-t-il pour décider ? (5 = rien).",
   "Verdict : ok, reecrire (corrections localisées : section = index du H2 en partant de 0, ou directAnswer, faq, global ; probleme ; attendu) ou abandonner (texte irrécupérable). Une note inférieure à 3 sur q1 ou q3 refuse l'article.",
   "Règles de marque à faire respecter :\n- " + REGLES_MARQUE_PROMPT,
   `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_EXPERT.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES.join(", ")}.`,

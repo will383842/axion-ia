@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const GRASSE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA.com accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire. En complément, nos interventions couvrent les ETI locales du commerce de gros et de l'industrie chimique.",
+    "Axion-IA.com accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire.",
   pitchEn:
-    "Axion-IA.com accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire. En complément, nos interventions couvrent les ETI locales du commerce de gros et de l'industrie chimique.",
+    "Axion-IA.com accompagne les TPE et PME de Grasse, sous-préfecture des Alpes-Maritimes de 50 970 habitants. Notre cabinet conçoit du code IA sur mesure pour les artisans parfumeurs, les maisons indépendantes de la filière fragrance, les commerces du centre historique et les acteurs touristiques de la ville d'Art et d'Histoire.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
+    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
+    "Axion-IA.com se déplace à Grasse, capitale mondiale du parfum depuis le XVIIe siècle, pour automatiser les processus métier des TPE et PME locales : gestion des stocks de matières premières, suivi commercial, facturation, reporting réglementaire. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées aux artisans parfumeurs, aux hôtels-restaurants du centre et aux PME de la filière chimique-arômes. Audit sur place 4h à {{price:audit-flash|flat}}.",
   seoHook: "parfumerie, chimie fine & tourisme",
   ecosystemFr:
     "Grasse s'organise autour de la filière parfum (maisons indépendantes comme Molinard ou Charabot), du tourisme patrimonial (label Ville d'Art et d'Histoire, trois fleurs au concours des villes fleuries) et du commerce de proximité. La ville est classée pôle urbain intermédiaire par l'INSEE (2025) et s'intègre à l'aire métropolitaine Cannes-Antibes, ce qui ouvre des débouchés B2B aux PME locales.",
@@ -129,7 +129,7 @@ export const GRASSE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les structures du pôle de compétitivité PASS ?",
-            a: "Nous intervenons auprès des PME et ETI de l'écosystème PASS (Parfums, Arômes, Senteurs, Saveurs), dont la délégation est avenue Riou Blanquet à Grasse, sur leurs quatre marchés : parfumerie, cosmétique, détergence et arômes alimentaires. Nos plateformes sont calibrées pour ces cas d'usage sectoriels plutôt que des gabarits génériques.",
+            a: "Nous intervenons auprès des PME de l'écosystème PASS (Parfums, Arômes, Senteurs, Saveurs), dont la délégation est avenue Riou Blanquet à Grasse, sur leurs quatre marchés : parfumerie, cosmétique, détergence et arômes alimentaires. Nos plateformes sont calibrées pour ces cas d'usage sectoriels plutôt que des gabarits génériques.",
           },
         ],
         guarantees:
@@ -215,7 +215,7 @@ export const GRASSE_COPY: VilleCopy = {
           },
           {
             q: "Do you work with the PASS competitiveness cluster organisations?",
-            a: "We work with SMEs and mid-caps of the PASS ecosystem (Parfums, Arômes, Senteurs, Saveurs), whose delegation is on avenue Riou Blanquet in Grasse, across its four markets: perfumery, cosmetics, detergents and food aromas. Our platforms are calibrated for these sector use cases rather than generic templates.",
+            a: "We work with SMEs of the PASS ecosystem (Parfums, Arômes, Senteurs, Saveurs), whose delegation is on avenue Riou Blanquet in Grasse, across its four markets: perfumery, cosmetics, detergents and food aromas. Our platforms are calibrated for these sector use cases rather than generic templates.",
           },
         ],
         guarantees:

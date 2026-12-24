@@ -1432,7 +1432,7 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
   // quand la fiche est complète.
   donnees_opco_incompletes: {
     niveau: "important",
-    titre: "Données de l'organisme tiers du client incomplètes",
+    titre: "Fiche client incomplète pour le paiement par un tiers",
     resolutionAuto: true,
     guichet: "direction",
   },
@@ -1955,6 +1955,14 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
       "STRUCTUREL — levée par `retenirSiNecessaire` (`server/email/suppression.ts`) à l'instant de l'envoi, jamais par `evaluerAlertes`. Corriger l'adresse ne renvoie pas le message retenu : l'alerte doit rester ouverte jusqu'à ce que quelqu'un ait réémis l'envoi depuis son écran d'origine.",
     guichet: "administratif",
   },
+  devis_relance_retenue_lien: {
+    niveau: "important",
+    titre: "Relance de devis retenue : le nouveau lien de signature n'a pas été remis",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par le worker d'e-mails au départ (`server/qualiopi/devis/alerte-relance-retenue.ts`), jamais par `evaluerAlertes`. Elle reste ouverte jusqu'à ce que quelqu'un ait vérifié le devis et renvoyé un lien si besoin.",
+    guichet: "administratif",
+  },
   email_retenu_desabonne: {
     niveau: "important",
     titre: "Envoi marketing retenu : la personne s'est désabonnée",
@@ -2171,6 +2179,16 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
     resolutionAuto: false,
     motifSansResolutionAuto:
       "STRUCTUREL — levée par la sonde de santé e-mail, hors du balayage d'`evaluerAlertes`. Ce qui la ferme, c'est la vérification humaine dans « E-mails envoyés » (parti ou non), pas le temps qui passe.",
+    guichet: "direction",
+  },
+  emails_abandonnes_issue_inconnue: {
+    // W1-S6. Envoi abandonné à la durée maximale : la ligne du journal reste « en attente » (la
+    // clore en « échec » ferait renvoyer l'e-mail par les tâches planifiées).
+    niveau: "critique",
+    titre: "Des e-mails ont une issue inconnue, à vérifier",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par la sonde de santé e-mail, hors du balayage d'`evaluerAlertes`. Ce qui la ferme, c'est la vérification humaine chez le relais (parti ou non) ; la sonde cesse de la relancer après 7 jours.",
     guichet: "direction",
   },
   emails_rebonds: {

@@ -1,6 +1,8 @@
 // Écran « Visibilité » (ex-« Pilotage SEO & IA », P8) — 7 onglets, lecture seule sauf « Équipe ».
 // Composants serveur. Une valeur inconnue s'écrit « indisponible », jamais 0.
 
+import { ArticlesVille } from "./ArticlesVille";
+import type { ReleveArticlesVille } from "@/server/seo-pilotage/articles-ville/releve";
 import Link from "next/link";
 import {
   AdminBadge,
@@ -29,32 +31,61 @@ import { MoteursIa } from "./MoteursIa";
 import { MajArticles } from "./MajArticles";
 import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
-import { Indexation, SitemapsSante } from "./Indexation";
+import { Indexation, QuotaIndexationOffres, SitemapsSante } from "./Indexation";
+import { Ameliorations } from "./Ameliorations";
+import type { AmeliorationsEcran } from "@/server/seo-pilotage/ameliorations/rapports";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { MotifsGoogle } from "./MotifsGoogle";
+import { ImagesVideos } from "./ImagesVideos";
+import type { VueImagesVideos } from "@/server/seo-pilotage/images-videos/lecture";
 import { CorrectionsIndexationVue } from "./CorrectionsIndexation";
 import { Aujourdhui } from "./Aujourdhui";
 import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
+import { AnalytiqueHoraire } from "./AnalytiqueHoraire";
+import { PlansDuSite } from "./PlansDuSite";
+import type { VuePlans } from "@/server/seo-pilotage/lecture-unique/plans-du-site";
+import type { VueHoraire } from "@/server/seo-pilotage/lecture-unique/analytique-horaire";
+import { SousDomaines } from "./SousDomaines";
+import type { ReleveSousDomaines } from "@/server/seo-pilotage/hote/sous-domaines";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { SanteFeux } from "./SanteFeux";
+import { ControlesCi } from "./ControlesCi";
+import type { LigneControle } from "@/server/seo-pilotage/ci-releve/lecture";
 import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
 import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
+import { GeoConcurrentsBloc } from "./GeoConcurrents";
 import { IaGenerativeBloc } from "./IaGenerative";
+import { IaGoogleApiBloc } from "./IaGoogleApi";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
-import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
+import {
+  BingBloc,
+  IndexNowJoursBloc,
+  ReleveBingBlocs,
+  RobotsIaBloc,
+  SourcesTraficBloc,
+} from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
 import { Prospects } from "./Prospects";
 import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
+import { JournalMisesEnLigne } from "./JournalMisesEnLigne";
+import type { ReleveControle } from "@/server/seo-pilotage/controles-mise-en-ligne/lecture";
 import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
+import { ResultatsEnrichis } from "./ResultatsEnrichis";
+import { ControleImages } from "./ControleImages";
+import { PagesTemoins } from "./PagesTemoins";
+import type { VuePagesTemoins } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
+import { EnrichisInspection } from "./EnrichisInspection";
+import type { SerieEnrichis } from "@/server/seo-pilotage/lecture-unique/enrichis";
+import type { VueApparences } from "@/server/seo-pilotage/lecture-unique/apparences";
 import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { RequeteProspect } from "./RequeteProspect";
 import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
@@ -468,6 +499,7 @@ const RESULTATS: Readonly<Record<string, string>> = {
   correction_validee:
     "Correction validée : un chantier est ouvert pour l'équipe, rien n'a changé sur le site.",
   correction_ecartee: "Correction écartée : rien n'a changé sur le site.",
+  correction_remise: "Adresse remise au plan du site.",
   correction_introuvable: "Correction introuvable ou déjà traitée.",
   correction_indisponible:
     "Correction non enregistrée : le stockage est indisponible, réessayer plus tard.",
@@ -477,21 +509,27 @@ const RESULTATS: Readonly<Record<string, string>> = {
     "Export refusé, rien n'a été écrit : fichier .zip ou .csv de 2 Mo au plus, aperçu ou motif de la Search Console, 1 000 adresses au plus.",
   import_indisponible: "Export non importé : le stockage est indisponible, réessayer plus tard.",
   import_eteint: "Le dépôt d'exports est éteint : rien n'a été écrit.",
-  lecture_refusee:
-    "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
   ia_deposee: "Fichier déposé : les chiffres sont à jour.",
   ia_deja_deposee: "Ce fichier est identique au dernier dépôt : rien n'a changé.",
   ia_interdit: "Le dépôt est réservé aux administrateurs : rien n'a été écrit.",
   ia_type_inconnu: "Type de fichier inconnu : rien n'a été écrit.",
   ia_fichier_vide: "Fichier vide ou absent : rien n'a été écrit.",
   ia_fichier_trop_gros: "Fichier trop gros (2 Mo au plus) : rien n'a été écrit.",
+  ia_pas_csv:
+    "Format non reconnu : ce fichier n'est pas un CSV (classeur Excel, archive, PDF ou page web). Télécharger le fichier CSV depuis l'outil, puis le déposer : rien n'a été écrit.",
   ia_colonnes_google:
     "Colonnes non reconnues : il faut une colonne « Clics » ou « Impressions », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Google et que le type choisi est le bon : rien n'a été écrit.",
   ia_colonnes_bing:
     "Colonnes non reconnues : il faut une colonne « Citations », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Bing et que le type choisi est le bon : rien n'a été écrit.",
   ia_aucune_ligne: "Aucune ligne lisible dans ce fichier : rien n'a été écrit.",
   ia_indisponible: "Fichier non déposé : le stockage est indisponible, réessayer.",
-  lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
+  geo_enregistre:
+    "Liste enregistrée : les réponses du panel sont gardées et les mentions comptées.",
+  geo_desactive: "Liste enregistrée, collecte désactivée : plus aucune réponse n'est gardée.",
+  geo_interdit: "La liste est réservée aux administrateurs : rien n'a été écrit.",
+  geo_refuse:
+    "Liste refusée, rien n'a été écrit : dix concurrents au plus, un nom par ligne, des domaines valides (jamais celui d'Axion-IA.com).",
+  geo_indisponible: "Liste non enregistrée : le stockage est indisponible, réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
   mode_non_proposition: "Le mode « proposition » n'est pas actif : rien n'a été écrit.",
@@ -520,10 +558,17 @@ interface Props {
   /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
   readonly indexation?: IndexationEcran | null | undefined;
+  /** O9-r : rapports « Améliorations » ; absent ou éteint : rien à l'écran. */
+  readonly ameliorations?: AmeliorationsEcran | null | undefined;
   /** K5 : motifs d'exclusion par jour (onglet Google) ; `null` = indisponible. */
   readonly motifs?: VueMotifs | null | undefined;
   /** K10 : corrections d'indexation proposées (onglet Équipe) ; `null` = indisponible. */
   readonly corrections?: VueCorrections | null | undefined;
+  /** Onglet « Google » : quota du jour de l'API d'indexation des offres (`null` = non chargé). */
+  readonly quotaOffres?:
+    | { readonly envoyees: number | null; readonly quota: number; readonly allume: boolean }
+    | null
+    | undefined;
   /** Lot 22 : mises à jour d'articles à valider (onglet Équipe). */
   readonly majArticles?:
     { readonly actif: boolean; readonly lignes: ReadonlyArray<PropositionMaj> } | null | undefined;
@@ -534,10 +579,20 @@ interface Props {
   readonly alertesSeo?: ReadonlyArray<LigneAlerteSeo> | null | undefined;
   /** Onglet « Santé » : site réclamé chez Google et Bing. */
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
+  /** Onglet « Santé » : contrôles après mise en ligne (`null` = illisible, absent = non chargé). */
+  readonly journalControles?: ReadonlyArray<ReleveControle> | null | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
   /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
   readonly calendrier?: CalendrierGoogle | null | undefined;
+  /** Onglet « Google » : résultats enrichis ; `undefined` = bloc éteint, `null` = illisible. */
+  readonly apparences?: VueApparences | null | undefined;
+  /** Onglet « Google » : contrôle des images ; `undefined` = bloc éteint. */
+  readonly controleImages?: Parameters<typeof ControleImages>[0] | undefined;
+  /** Onglet « Santé » : pages témoins (G6) ; `null` = illisible, absent = jamais passée. */
+  readonly pagesTemoins?: VuePagesTemoins | null | undefined;
+  /** Onglet « Google » : résultats lus à l'inspection ; `undefined` = éteint, `null` = illisible. */
+  readonly enrichisInspection?: SerieEnrichis | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
@@ -560,8 +615,16 @@ interface Props {
   readonly objectifs?: VueObjectifs | null | undefined;
   /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
   readonly inventaire?: VueInventaire | null | undefined;
+  /** Onglet « Exploration », administrateurs : sous-domaines relevés (`null` = pas encore). */
+  readonly sousDomaines?: ReleveSousDomaines | null | undefined;
   /** Onglet « Exploration » : liste « Sorties du plan » (`null` = illisible, absent = non chargée). */
   readonly sortiesPlan?: VueSortiesPlan | null | undefined;
+  /** R12, onglets « Exploration » et « Santé » : contrôles de la CI (`null` = illisible, absent = non chargé). */
+  readonly controlesCi?: ReadonlyArray<LigneControle> | null | undefined;
+  /** Onglet « Exploration » : relevé horaire Cloudflare (`null` = illisible, absent = non chargé). */
+  readonly horaire?: VueHoraire | null | undefined;
+  /** Onglet « Exploration » : bloc « Plans du site » (`null` = illisible, absent = non chargé). */
+  readonly plansDuSite?: VuePlans | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -569,6 +632,10 @@ interface Props {
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
+  /** P-images-1 : `undefined` = éteint (bloc absent), `null` = illisible. */
+  readonly imagesVideos?: VueImagesVideos | null | undefined;
+  /** P-dc-5 : `undefined` éteint (bloc absent). */
+  readonly articlesVille?: ReleveArticlesVille | "a-calculer" | null | undefined;
   /** Filtre de la liste des pages (onglet « Google »). */
   readonly type?: string | undefined;
 }
@@ -606,11 +673,14 @@ export function PilotageV2({
   decisions = null,
   majArticles = null,
   indexation = null,
+  ameliorations = { etat: "eteint" },
   motifs = null,
   corrections = null,
+  quotaOffres = null,
   sitemaps = null,
   aujourdhui = null,
   verifications = [],
+  journalControles,
   audience,
   prospects = null,
   prospectsAutorise = false,
@@ -621,12 +691,22 @@ export function PilotageV2({
   iaBing = null,
   prospectsObjectifs,
   calendrier = null,
+  apparences,
+  controleImages,
+  pagesTemoins,
+  enrichisInspection,
   requeteProspect = null,
   marqueLibelle,
   opportunitesValeur,
   objectifs,
   inventaire,
+  sousDomaines,
   sortiesPlan,
+  controlesCi,
+  horaire,
+  imagesVideos,
+  plansDuSite,
+  articlesVille,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -701,6 +781,7 @@ export function PilotageV2({
                   opportunites={opportunitesValeur}
                   inventaire={inventaire}
                   depensesEquipe={depensesEquipeSante}
+                  controlesCi={controlesCi}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>
@@ -717,6 +798,12 @@ export function PilotageV2({
           ) : null}
           {objectifs !== undefined ? <ObjectifsTendance vue={objectifs} base={base} /> : null}
           <VerificationsMoteurs verifications={verifications} />
+          {pagesTemoins !== undefined ? (
+            <Section id="sec-temoins" titre="Pages témoins après chaque mise en ligne">
+              <PagesTemoins vue={pagesTemoins} />
+            </Section>
+          ) : null}
+          <JournalMisesEnLigne journal={journalControles} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
           </Section>
@@ -747,9 +834,35 @@ export function PilotageV2({
           <Section id="sec-calendrier" titre="Mises à jour de Google et baisses">
             <CalendrierGoogleBloc donnees={calendrier} />
           </Section>
+          {imagesVideos !== undefined ? (
+            <Section id="sec-images" titre="Images et vidéos">
+              <ImagesVideos donnees={imagesVideos} />
+            </Section>
+          ) : null}
+          {apparences !== undefined || enrichisInspection !== undefined ? (
+            <Section id="sec-enrichis" titre="Résultats enrichis">
+              {apparences !== undefined ? <ResultatsEnrichis donnees={apparences} /> : null}
+              {enrichisInspection !== undefined ? (
+                <EnrichisInspection donnees={enrichisInspection} />
+              ) : null}
+            </Section>
+          ) : null}
+          {controleImages ? (
+            <Section id="sec-images" titre="Contrôle des images">
+              <ControleImages {...controleImages} />
+            </Section>
+          ) : null}
           <Section id="sec-pages" titre="Pages du site">
             <Pages lignes={m.pages} base={base} type={type} />
           </Section>
+          {articlesVille !== undefined ? (
+            <Section id="sec-articles-ville" titre="Articles « mot-clé + ville »">
+              <ArticlesVille
+                releve={articlesVille}
+                lienCalcul={`/fr/${adminPrefix}/content-gen/pilotage?onglet=google&releve=villes#sec-articles-ville`}
+              />
+            </Section>
+          ) : null}
           <Section id="sec-recherches" titre="Recherches des internautes">
             <Requetes lignes={m.requetes} marqueLibelle={marqueLibelle} />
           </Section>
@@ -764,7 +877,9 @@ export function PilotageV2({
             )}
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
+            {quotaOffres ? <QuotaIndexationOffres {...quotaOffres} /> : null}
             <Indexation donnees={indexation} />
+            <Ameliorations donnees={ameliorations} />
             <MotifsGoogle donnees={motifs} />
             {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
             <ImportGsc autorise={prospectsAutorise} />
@@ -772,7 +887,13 @@ export function PilotageV2({
         </div>
       ) : null}
       {actif === "exploration" ? (
-        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+        <div className="space-y-6">
+          <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+          <ControlesCi lignes={controlesCi} />
+          <AnalytiqueHoraire vue={horaire} />
+          {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
+          <PlansDuSite vue={plansDuSite} />
+        </div>
       ) : null}
       {actif === "ia-bing" ? (
         <div className="space-y-8">
@@ -785,8 +906,20 @@ export function PilotageV2({
           </Section>
           <Section id="sec-bing" titre="Bing">
             <BingBloc donnees={iaBing?.bing ?? null} />
+            {iaBing?.releveBing !== undefined ? (
+              <ReleveBingBlocs donnees={iaBing.releveBing} />
+            ) : null}
+            {iaBing?.sources !== undefined ? <SourcesTraficBloc donnees={iaBing.sources} /> : null}
+          </Section>
+          <Section id="sec-geo-concurrents" titre="Concurrents dans les réponses d'IA">
+            <GeoConcurrentsBloc
+              donnees={iaBing?.geoConcurrents ?? null}
+              saisie={iaBing?.saisieConcurrents ?? null}
+              peutModifier={voitLArgent}
+            />
           </Section>
           <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
+            <IaGoogleApiBloc donnees={iaBing?.iaGoogleApi ?? null} />
             <IaGenerativeBloc
               source="google"
               donnees={iaBing?.iaGenerative?.google ?? null}
@@ -811,7 +944,10 @@ export function PilotageV2({
             <Opportunites lignes={m.opportunites} />
           </Section>
           <Section id="sec-avalider" titre="À valider">
-            <Propositions lignes={decisions?.propositions ?? null} />
+            <Propositions
+              lignes={decisions?.propositions ?? null}
+              observation={m.mode === "observation"}
+            />
             <MajArticles donnees={majArticles} />
             <CorrectionsIndexationVue donnees={corrections} autorise={prospectsAutorise} />
           </Section>

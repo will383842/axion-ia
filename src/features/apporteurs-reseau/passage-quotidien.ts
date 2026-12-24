@@ -86,6 +86,7 @@ import { lireAvenantsEnregistres } from "./avenant/depot";
 import {
   basculeVersRendezVous,
   dateEffetAvenant,
+  sansAvenantGarantie,
   DELAI_MINIMAL_BASCULE_JOURS,
   finDeProtectionRendezVous,
   optionsFenetre,
@@ -501,6 +502,7 @@ type NomEtape =
   | "pages-equipe-fin-contrat"
   | "pages-provisoires"
   | "pages-provisoires-masquees"
+  | "annonce-moteurs"
   | "fiches-departement"
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
@@ -603,6 +605,15 @@ async function passer(
         await masquerPagesProvisoiresInvisibles(maintenant, async (slug, extras) =>
           revaliderFicheDepuisLeWorker(slug, extras),
         );
+      },
+    ],
+    // Pages d'équipe en ligne jamais annoncées à IndexNow et Bing : 100 au plus, en un seul envoi (éteint avec
+    // `equipe.signalement_moteurs`). APRÈS le masquage : une page masquée ce matin n'est pas annoncée.
+    [
+      "annonce-moteurs",
+      async () => {
+        const { rattraperAnnonces } = await import("@/server/equipe/annonce-moteurs");
+        await rattraperAnnonces(maintenant);
       },
     ],
     // [B3b] Invitation à créer sa page : filet de rattrapage (elle part normalement 15 minutes après la contresignature ; éteinte par défaut : `equipe.invitation_auto`).
@@ -1010,7 +1021,8 @@ async function basculerParPages(
         ? await idsPriseDeContactRebondie(sansLigne.map((l) => l.id))
         : new Set<string>();
     for (const p of sansLigne) {
-      const avenant = avenants.get(p.apporteurId);
+      // L'avenant n° 3 (garantie) ne change ni la date ni la clause de la bascule.
+      const avenant = sansAvenantGarantie(avenants.get(p.apporteurId));
       // Avenant enregistré : la bascule est datée de sa date d'effet (art. 13.5), pas du passage.
       const reference = dateEffetAvenant(avenant) ?? maintenant;
       const d = basculeVersRendezVous({

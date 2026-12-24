@@ -11,6 +11,7 @@
 
 import { Text, Section, Row, Column, Hr } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
+import { salutation, type IdentiteSalutation } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface TopTask {
@@ -20,8 +21,7 @@ interface TopTask {
   readonly weeks: number;
 }
 
-interface Payload {
-  readonly contactName: string;
+interface Payload extends IdentiteSalutation {
   readonly reportUrl: string;
   readonly sectorLabel: string;
   readonly headcount: number;
@@ -40,9 +40,8 @@ const COPY = {
     // §3.6 — le prénom vient APRÈS le fait, dans la même phrase. Sur le modèle
     // du référentiel : « Votre place est réservée. Bonjour Marie — voici les
     // détails. » Un « Bonjour Jean, » isolé en tête consommait tout le résumé IA.
-    lead: (sector: string, headcount: number, nom: string) =>
-      `Voici l'estimation établie pour votre entreprise (${sector}, ${headcount} personne${headcount > 1 ? "s" : ""}).` +
-      (nom ? ` Bonjour ${nom} — le détail est juste en dessous.` : ""),
+    lead: (sector: string, headcount: number, salut: string) =>
+      `Voici l'estimation établie pour votre entreprise (${sector}, ${headcount} personne${headcount > 1 ? "s" : ""}). ${salut} le détail est juste en dessous.`,
     heroLabel: "Valeur annuelle du temps récupérable",
     range: (low: string, high: string) => `Fourchette réaliste : de ${low} à ${high} par an.`,
     hoursLine: (h: string, fte: string) =>
@@ -64,9 +63,8 @@ const COPY = {
     title: "Your estimated gains",
     preview: (h: string, fte: string) =>
       `${h} hours a year — the equivalent of ${fte} full-time roles.`,
-    lead: (sector: string, headcount: number, nom: string) =>
-      `Here is the estimate for your company (${sector}, ${headcount} people).` +
-      (nom ? ` Hello ${nom} — the detail is just below.` : ""),
+    lead: (sector: string, headcount: number, salut: string) =>
+      `Here is the estimate for your company (${sector}, ${headcount} people). ${salut} the detail is just below.`,
     heroLabel: "Annual value of the time you can recover",
     range: (low: string, high: string) => `Realistic range: ${low} to ${high} per year.`,
     hoursLine: (h: string, fte: string) =>
@@ -137,7 +135,7 @@ export function RoiReportEmail({
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
-        {t.lead(p.sectorLabel, p.headcount, p.contactName)}
+        {t.lead(p.sectorLabel, p.headcount, salutation(p, locale))}
       </Text>
 
       {/* ── Le chiffre ─────────────────────────────────────────────────── */}

@@ -8,6 +8,7 @@ import {
   defaultSystemRules,
 } from "@/server/chatbot/generation/system-prompt";
 import { DEFAULT_TENANT_SETTINGS } from "@/server/chatbot/constants";
+import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
 import type { ResolvedTenant } from "@/server/chatbot/tenant";
 import type { RetrievedChunk } from "@/server/chatbot/retrieval/hybrid-search";
 
@@ -57,31 +58,37 @@ describe("T-07 assembleSystemPrompt", () => {
     expect(p).toContain(String(DEFAULT_TENANT_SETTINGS.maxOfferCards));
   });
 
-  it("parle à tous les décideurs, sans étiquette TPE/PME, et impose le vouvoiement", () => {
+  it("parle aux TPE et PME de tous les métiers et aux organisations, sans étiquette TPE/PME, et impose le vouvoiement", () => {
     const p = defaultRules();
     expect(p).toContain("start-up française fondée par Williams Jullin");
-    expect(p).toContain("de l'artisan au grand groupe");
-    expect(p).toContain("administrations et services de l'État");
+    expect(p).toContain("Axion-IA.com");
+    expect(p).toContain("les TPE et les PME de tous les métiers");
+    expect(p).toContain("associations, fédérations, groupements, collectivités et administrations");
+    expect(p).not.toMatch(/\bETI\b/);
+    expect(p).toContain("Quelle que soit la taille ou la forme de la structure du visiteur");
+    expect(p).not.toMatch(/occupe pas/);
     expect(p).not.toContain("outre-mer compris");
     expect(p).not.toContain("TPE/PME");
     expect(p).toMatch(/vouvoie/i);
   });
 
-  it("dit que la Journée IA se fait dans les locaux et le Diagnostic IA en visio ou par téléphone", () => {
+  it("dit que la Journée IA se fait dans les locaux et l'échange gratuit en visio ou par téléphone", () => {
     const p = defaultRules();
     expect(p).toContain("toujours dans les locaux de l'entreprise");
     expect(p).toContain("en visio ou par téléphone");
     expect(p).not.toMatch(/cite la source/i);
   });
 
-  it("porte le message principal, la Journée IA et le rendez-vous gratuit de 45 minutes", () => {
+  it("porte le message principal, la Journée IA et l'échange gratuit, sans durée citée", () => {
     const p = defaultRules();
-    expect(p).toContain(
-      "Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place.",
-    );
+    expect(p).toContain(SLOGAN_AXION_LONG);
+    expect(p).toContain("L'IA et les automatisations sont des moyens");
     expect(p).toContain("La Journée IA");
-    expect(p).toMatch(/Diagnostic IA de 45 minutes, sans engagement/);
-    // La durée est un fait fourni : la règle anti-invention reste présente.
+    expect(p).toContain("un échange, en visio ou par téléphone, gratuit, sans engagement");
+    expect(p).not.toMatch(/45|Diagnostic IA/);
+    expect(p).toMatch(/Chaque offre se présente seule/);
+    expect(p).toMatch(/sur devis, après un échange/);
+    // La règle anti-invention reste présente.
     expect(p).toMatch(/anti-invention/);
     expect(p).toMatch(/\{\{price:/);
     // Aucun prix en chiffres dans les règles.
@@ -90,10 +97,10 @@ describe("T-07 assembleSystemPrompt", () => {
 });
 
 describe("relecture directeur", () => {
-  it("l'anti-invention nomme l'exception des règles et du rendez-vous de 45 minutes", () => {
+  it("l'anti-invention n'a plus d'exception de durée", () => {
     const p = defaultRules();
     expect(p).toMatch(/ni dans le CONTEXTE ci-dessous ni dans ces règles/);
-    expect(p).toMatch(/exception[^\n]*45 minutes/i);
+    expect(p).not.toMatch(/exception[^\n]*(durée|minutes)/i);
   });
 
   it("la Journée IA est décrite uniquement à partir du CONTEXTE", () => {
@@ -106,14 +113,15 @@ describe("relecture directeur", () => {
     expect(defaultRules()).toMatch(/pas à chaque réponse/);
   });
 
-  it("un prompt versionné actif reçoit toujours le bloc fixe (identité, prix, vouvoiement, 45 minutes)", () => {
+  it("un prompt versionné actif reçoit toujours le bloc fixe (identité, prix, vouvoiement, échange gratuit)", () => {
     const p = assembleSystemPrompt({ tenant, promptOverride: "Tu es un bot. Tutoie le visiteur." });
     expect(p).toContain("Tu es un bot.");
     expect(p).toContain("start-up française fondée par Williams Jullin");
     expect(p).toMatch(/anti-invention/);
     expect(p).toMatch(/\{\{price:journee-ia\|flat\}\}/);
     expect(p).toMatch(/VOUVOY/i);
-    expect(p).toMatch(/Diagnostic IA de 45 minutes, sans engagement/);
+    expect(p).toContain("un échange, en visio ou par téléphone, gratuit, sans engagement");
+    expect(p).not.toMatch(/45 minutes/);
   });
 
   it("interdit les mots de la doctrine dans les réponses, avec ou sans prompt versionné", () => {

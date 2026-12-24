@@ -5,7 +5,8 @@
  * (`quality/garde-doublon-sujet` : titre proche, mots communs, mot-clé dans le slug) : aucun nouvel
  * algorithme, aucun appel modèle, aucune migration. Le corpus comparé est celui de la chaîne :
  * articles publiés + jobs en file (`plan-365/controle-doublon-io`) + les titres de la liste 2027
- * (`TITRES_2027_PRIORITE`, la source que la chaîne lit pour cette liste).
+ * (`TITRES_2027_PRIORITE`, la source que la chaîne lit pour cette liste) + les pages de cas concrets
+ * (`quality/pages-cas-concrets`).
  *
  * Échec OUVERT : une lecture qui échoue donne un corpus partiel (journalisé), jamais un tirage
  * bloqué. Lecture mise en cache 60 s (plusieurs tirages se suivent dans le même processus).
@@ -18,6 +19,7 @@ import {
   type ContenuExistant,
   type DoublonDetecte,
 } from "../quality/garde-doublon-sujet";
+import { pagesCasConcrets } from "../quality/pages-cas-concrets";
 
 const DUREE_CACHE_MS = 60_000;
 
@@ -31,6 +33,14 @@ export function corpusTitres2027(): ReadonlyArray<ContenuExistant> {
   }));
 }
 
+/** Part du corpus qui est dans le code (titres 2027, pages de cas) : toujours disponible. */
+function corpusDuCode(): ReadonlyArray<ContenuExistant> {
+  return [
+    ...corpusTitres2027(),
+    ...pagesCasConcrets().map((p) => ({ ...p, source: "publie" as const })),
+  ];
+}
+
 let cache: { corpus: ReadonlyArray<ContenuExistant>; expire: number } | null = null;
 
 /** Remet le cache à zéro : tests uniquement. */
@@ -42,7 +52,7 @@ export function __reinitialiserCorpusCampagne(): void {
 export async function chargerCorpusCampagne(
   jobId?: string,
 ): Promise<ReadonlyArray<ContenuExistant>> {
-  if (process.env.DATABASE_URL?.includes("stub.invalid")) return corpusTitres2027();
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return corpusDuCode();
   if (cache && cache.expire > Date.now() && !jobId) return cache.corpus;
   let publies: ReadonlyArray<{ titre: string; slug: string }> = [];
   let enFile: ReadonlyArray<{ titre: string; slug: string }> = [];
@@ -55,17 +65,18 @@ export async function chargerCorpusCampagne(
     console.warn(
       JSON.stringify({
         event: "keyword_doublon_campagne_lecture_echec",
-        message: "Lecture du corpus anti-doublon impossible : contrôle partiel (titres 2027 seuls)",
+        message:
+          "Lecture du corpus anti-doublon impossible : contrôle partiel (titres 2027 et cas concrets seuls)",
         erreur: e instanceof Error ? e.message : String(e),
         timestamp: new Date().toISOString(),
       }),
     );
-    return corpusTitres2027();
+    return corpusDuCode();
   }
   const corpus: ContenuExistant[] = [
     ...publies.map((p) => ({ ...p, source: "publie" as const })),
     ...enFile.map((p) => ({ ...p, source: "en_file" as const })),
-    ...corpusTitres2027(),
+    ...corpusDuCode(),
   ];
   if (!jobId) cache = { corpus, expire: Date.now() + DUREE_CACHE_MS };
   return corpus;

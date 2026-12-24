@@ -1,0 +1,111 @@
+{
+  "id": "MV-28",
+  "requete_principale": "rendez-vous avant un salon",
+  "titre_question": "Prendre des rendez-vous avant un salon avec l'IA ?",
+  "meta_description": "Prendre des rendez-vous avant un salon avec l'IA : contacts à inviter, créneaux, équipe et produits à montrer. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à préparer des rendez-vous avant un salon en proposant à vos contacts un créneau, un interlocuteur et une invitation à relire. Axion-IA.com met en place ce plan avec les TPE et les PME ; votre équipe relit et envoie chaque message.",
+  "definition": "Prendre des rendez-vous avant un salon consiste à convenir d'une heure précise sur le stand avec des clients et des prospects choisis, et à prévoir qui les accueille.",
+  "intertitres": {
+    "gain": "Un stand où chacun sait qui accueillir",
+    "demonstration": "Trois contacts, trois créneaux à proposer",
+    "situation": "Le stand réservé, l'agenda vide",
+    "moyen": "De la liste de contacts à l'agenda",
+    "conditions": "Quand une invitation ne suffit pas",
+    "validation": "Qui décide des invitations ?",
+    "questions": "Vos questions sur les invitations au salon"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA croise vos contacts, les présences de l'équipe et les produits à montrer, puis propose un agenda et rédige les invitations.",
+  "demonstration": {
+    "entree": [
+      "Lundi 1er mars 2027 ; salon du 13 au 15 avril.",
+      "Julie reçoit le 13 avril, Marc les 14 et 15.",
+      "Besoins notés : Atelier Brun, présentoir ; Société Vidal, étagère ; Maison Roche, comptoir.",
+      "Ces trois produits seront exposés.",
+      "Créneaux libres : 13 avril à 10 h, 14 à 14 h, 15 à 11 h."
+    ],
+    "traitement": [
+      "Dans l'ordre de la liste, chaque contact reçoit un créneau libre, un interlocuteur présent et le produit correspondant.",
+      "Toute invitation reste à relire avant envoi."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : invitations préparées pour un salon en avril",
+      "colonnes": ["Contact", "Créneau proposé", "Reçu par", "Produit montré", "Invitation"],
+      "lignes": [
+        ["Atelier Brun", "13 avril, 10 h", "Julie", "Présentoir", "À relire"],
+        ["Société Vidal", "14 avril, 14 h", "Marc", "Étagère", "À relire"],
+        ["Maison Roche", "15 avril, 11 h", "Marc", "Comptoir", "À relire"]
+      ]
+    },
+    "lecture": "Trois invitations sont prêtes à relire, à six semaines environ de l'ouverture. Aucun rendez-vous n'est encore pris : chaque contact doit d'abord recevoir le message et répondre."
+  },
+  "prerequis": [
+    "Un objectif simple pour le salon, fixé par la direction.",
+    "Une liste de clients et prospects avec leurs coordonnées à jour.",
+    "Les jours de présence de chaque membre de l'équipe.",
+    "Les produits exposés et les arguments déjà utilisés en vente."
+  ],
+  "limites": [
+    "Une invitation envoyée ne vaut pas rendez-vous : seule la réponse du contact le confirme.",
+    "Un fichier de contacts ancien peut désigner une personne partie ou un besoin qui a changé.",
+    "Le plan ne remplace pas la discussion sur le stand, qui dépend de votre équipe."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quand envoyer les invitations à un salon professionnel ?",
+      "reponse": "Les invitations à un salon professionnel s'envoient assez tôt pour que le contact puisse réserver son déplacement et son créneau. La préparation peut commencer environ six semaines avant l'ouverture. Ajustez selon vos clients : certains organisent leur visite longtemps à l'avance, d'autres se décident la dernière semaine."
+    },
+    {
+      "question": "L'IA envoie-t-elle seule les messages d'invitation ?",
+      "reponse": "Non, l'IA rédige les messages d'invitation au salon et votre équipe les envoie après relecture. Vérifiez le nom, le besoin évoqué, la date et l'heure. Retirez toute allusion que le destinataire pourrait mal comprendre, et ajoutez une phrase personnelle quand vous connaissez bien la personne."
+    },
+    {
+      "question": "Que faire quand un contact ne répond pas à l'invitation ?",
+      "reponse": "Un contact sans réponse peut recevoir une relance courte, avec un autre créneau et un moyen simple de refuser. Préparez-la à partir du premier message, puis relisez-la avant envoi. Libérez ensuite l'horaire si le silence dure, pour que l'équipe accueille les visiteurs de passage sur le stand."
+    },
+    {
+      "question": "Comment noter les demandes de devis reçues sur le stand ?",
+      "reponse": "Les demandes de devis reçues sur le stand se notent juste après l'échange, avec le nom, le besoin, le produit montré et la suite promise. Une note dictée sur téléphone peut suffire. Le soir, l'équipe relit la liste et complète les oublis tant que les conversations restent fraîches."
+    },
+    {
+      "question": "Comment savoir s'il faut revenir au salon l'an prochain ?",
+      "reponse": "Le bilan du salon aide à juger s'il faut revenir : rendez-vous proposés, rendez-vous tenus, demandes de devis et suites obtenues. Comparez ces éléments avec l'objectif fixé et les dépenses engagées. Certaines affaires mûrissent lentement ; la direction peut donc refaire le point quelques mois plus tard."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Agenda fictif de trois rendez-vous proposés avant un salon ; la ligne du contact Brun est mise en couleur.",
+    "legende": "Données fictives : trois créneaux à proposer, pas encore confirmés.",
+    "lignes": [
+      ["Brun", "13 avril"],
+      ["Vidal", "14 avril"],
+      ["Roche", "15 avril"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un salon préparé avec des contacts, des créneaux et une équipe",
+    "resume_court": "Objectifs, invitations, planning du stand et arguments sont préparés avant le salon, puis le bilan compare le prévu au réalisé.",
+    "ce_que_ca_change": "Votre équipe sait qui inviter, qui accueille et quoi montrer. Après le salon, les rendez-vous tenus et les demandes de devis aident à juger s'il faut revenir à ce salon l'année suivante.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Votre PME a réservé un stand et l'hôtel pour trois jours. À six semaines de l'ouverture, personne ne sait quels clients passeront. Les produits à montrer, les invitations et le tour de présence attendent une réunion qui recule sans cesse.",
+    "moyen": "La direction fixe l'objectif et le budget. Contacts, présences et produits sont réunis, puis un agenda et des messages à relire sont proposés à l'équipe. Après le salon, le prévu est mis en face du réalisé.",
+    "etapes": [
+      "La direction fixe objectifs et budget",
+      "Le plan et les invitations sont préparés",
+      "L'équipe relit, envoie et confirme",
+      "Après le salon, le bilan est lu"
+    ],
+    "validation_humaine": "La direction choisit objectifs et invitations ; le commercial ajuste les arguments.",
+    "formation_associee": "Votre équipe apprend à préparer ses rendez-vous et à noter les demandes."
+  },
+  "a_verifier_droit": null
+}

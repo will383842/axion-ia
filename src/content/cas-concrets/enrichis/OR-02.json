@@ -1,0 +1,108 @@
+{
+  "id": "OR-02",
+  "requete_principale": "relancer les cotisations impayées",
+  "titre_question": "Comment relancer les cotisations impayées avec l'IA ?",
+  "meta_description": "Relancer les cotisations impayées avec l'IA : paiements rapprochés, rappel amical, puis courrier plus ferme. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à relancer les cotisations impayées en vérifiant d'abord les paiements reçus, puis en adaptant le ton du message. Axion-IA.com met en place ce suivi avec les associations et les fédérations ; le trésorier valide le courrier ferme et décide des remises ou des échelonnements.",
+  "definition": "Une cotisation impayée est la somme qu'un membre devait verser à l'organisation pour son adhésion et qui n'a pas été reçue à la date prévue.",
+  "intertitres": {
+    "gain": "Vérifier les paiements avant de relancer",
+    "demonstration": "Trois membres, trois suites au 15 mars",
+    "situation": "Des relances parties en ordre dispersé",
+    "moyen": "Du paiement reçu à la relance",
+    "conditions": "Les cas à traiter de vive voix",
+    "validation": "Quelles décisions reviennent au trésorier ?",
+    "questions": "Vos questions sur les cotisations"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA prépare les appels, rapproche les paiements reçus, envoie le rappel amical validé et soumet le courrier ferme au trésorier.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 15 mars. Cotisations attendues le 15 février.",
+      "Grille : petite structure 150 €, structure moyenne 300 €.",
+      "Atelier Brun, petite structure : rien reçu, aucun rappel.",
+      "Cabinet Morel, structure moyenne : rien reçu, rappel amical le 1er mars.",
+      "Garage Petit, petite structure : 150 € reçus le 14 mars."
+    ],
+    "traitement": [
+      "Chaque paiement est rapproché de l'appel avant toute relance.",
+      "Jamais rappelé : rappel amical. Déjà rappelé : courrier ferme."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de trois cotisations au 15 mars",
+      "colonnes": ["Membre", "Cotisation", "Reçu", "Reste dû", "Suite"],
+      "lignes": [
+        ["Atelier Brun", "150 €", "0 €", "150 €", "Rappel amical envoyé"],
+        ["Cabinet Morel", "300 €", "0 €", "300 €", "Courrier ferme à valider"],
+        ["Garage Petit", "150 €", "150 €", "0 €", "Aucune relance"]
+      ]
+    },
+    "lecture": "Sur 600 € appelés, 150 € sont reçus et 450 € restent dus. Le Garage Petit sort des relances, et le courrier destiné au Cabinet Morel attend le trésorier."
+  },
+  "prerequis": [
+    "Une liste des membres avec leur catégorie et leurs coordonnées.",
+    "Une grille de cotisations validée pour l'année en cours.",
+    "Un relevé des paiements reçus, mis à jour avant les relances."
+  ],
+  "limites": [
+    "Un paiement reçu en espèces et jamais noté peut entraîner une relance envoyée à tort.",
+    "Un membre en désaccord avec l'organisation attend une conversation, plutôt qu'un courrier de plus."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un membre qui a payé hier risque-t-il d'être relancé ?",
+      "reponse": "Un membre qui a payé hier est écarté des relances si son règlement figure déjà dans les paiements reçus. Importez donc le relevé juste avant chaque envoi. Un virement sans nom reconnaissable est signalé au trésorier, qui le rattache au bon membre ou demande une précision."
+    },
+    {
+      "question": "Comment traiter un virement qui couvre plusieurs cotisations ?",
+      "reponse": "Un virement qui couvre plusieurs cotisations est signalé au trésorier, qui le répartit entre les membres concernés. Cela arrive quand une structure paie pour ses filiales ou ses antennes. Tant que la répartition n'est pas confirmée, les relances liées à ce virement sont suspendues."
+    },
+    {
+      "question": "Peut-on accorder un échelonnement à un membre en difficulté ?",
+      "reponse": "Oui, le trésorier peut accorder un échelonnement à un membre en difficulté, et lui seul en décide dans le suivi des cotisations. Les nouvelles dates sont notées dans la fiche du membre. Les relances générales s'arrêtent, puis un rappel est préparé si une échéance convenue passe sans règlement."
+    },
+    {
+      "question": "Qui passe l'appel quand le courrier reste sans réponse ?",
+      "reponse": "L'appel qui suit un courrier sans réponse est passé par un responsable de l'organisation, et non par l'IA. La fiche préparée rappelle le montant dû, les messages déjà envoyés et leurs dates. Le responsable note ensuite la réponse du membre et la suite convenue."
+    },
+    {
+      "question": "Que faire quand un membre a changé de catégorie ?",
+      "reponse": "Un membre qui a changé de catégorie doit être corrigé dans la liste avant la préparation de son appel. Si l'appel est déjà parti, le trésorier valide un appel rectifié et le suivi reprend le nouveau montant. Une revue annuelle des catégories évite ces reprises."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (INSEE, INJEP, sources associatives) : aucun chiffre officiel trouvé sur les cotisations d'adhésion impayées.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois cotisations ; le courrier à Morel, à valider, est mis en couleur.",
+    "legende": "Données fictives : un courrier ferme attend le trésorier.",
+    "lignes": [
+      ["Brun", "Rappel envoyé"],
+      ["Morel", "À valider"],
+      ["Petit", "À jour"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des appels de cotisation suivis et des relances au bon ton",
+    "resume_court": "Les appels sont préparés par catégorie, les paiements rapprochés et les relances graduées, avec la main laissée au trésorier.",
+    "ce_que_ca_change": "Les paiements sont vérifiés avant de relancer. Le trésorier voit ce qui est rentré et ce qui reste dû, et les membres à jour risquent moins d'être dérangés.",
+    "situation_depart": "En début d'année, le secrétariat prépare les appels de cotisation un par un, selon la catégorie du membre. Les retards s'accumulent, les relances partent en désordre, un membre qui vient de payer reçoit parfois le même rappel que les autres.",
+    "moyen": "Chaque appel est préparé selon la catégorie du membre. Les paiements reçus sont rapprochés des appels, puis les relances suivent trois niveaux : rappel, courrier, appel.",
+    "etapes": [
+      "Le trésorier fixe la grille et les règles de relance",
+      "L'équipe vérifie la catégorie de chaque membre",
+      "Appels, rapprochement et relances sont réglés avec vous",
+      "Le trésorier suit les retards et arbitre"
+    ],
+    "validation_humaine": "Le trésorier valide la grille, le modèle de rappel et chaque courrier ferme ; il décide des remises, échelonnements et radiations.",
+    "formation_associee": "La formation apprend à votre équipe à relancer avec le bon ton."
+  },
+  "a_verifier_droit": null
+}

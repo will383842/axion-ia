@@ -1,0 +1,112 @@
+{
+  "id": "MV-18",
+  "requete_principale": "dossier d'absence du dirigeant",
+  "titre_question": "Préparer un dossier d'absence du dirigeant avec l'IA ?",
+  "meta_description": "Préparer un dossier d'absence du dirigeant avec l'IA : contacts, échéances de la semaine, contrats. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer un dossier d'absence du dirigeant qui réunit les contacts, les échéances de la semaine et l'emplacement des contrats. Axion-IA.com met en place ce dossier avec les TPE et les PME ; vous désignez les personnes, et les mots de passe restent à part.",
+  "definition": "Un dossier d'absence du dirigeant rassemble les contacts, les échéances proches et l'emplacement des documents dont l'équipe a besoin quand le responsable est soudain injoignable.",
+  "intertitres": {
+    "gain": "Savoir quoi faire dès le premier matin",
+    "demonstration": "Une semaine sans vous, sur une page",
+    "situation": "Tout est dans la tête d'une personne",
+    "moyen": "Des notes éparses au dossier partagé",
+    "conditions": "Ce qu'un dossier ne débloque pas",
+    "validation": "Qui choisit les remplaçants ?",
+    "questions": "Vos questions sur l'absence imprévue"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA rassemble les échéances et les contacts, indique où sont les documents, signale les sujets sans personne désignée et répond aux recherches.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 juin 2027 : le dirigeant est absent à l'improviste.",
+      "Agenda : livraison Caron le 8, commande prête ; devis Petit à envoyer le 9.",
+      "Fournisseur Bois Sud à rappeler le 10, contrat dans « achats ». Autres dossiers : atelier, devis, banque.",
+      "Désignés à l'avance : Nadia pour les clients, Marc pour l'atelier et les achats.",
+      "Rendez-vous banque le 11 : aucune personne désignée."
+    ],
+    "traitement": [
+      "Les échéances de la semaine sont classées par date.",
+      "Une ligne sans nom est marquée « À désigner »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échéances de la semaine du 7 juin sans dirigeant",
+      "colonnes": ["Date", "Échéance", "Relais", "Document", "État"],
+      "lignes": [
+        ["8 juin", "Livraison Caron", "Marc", "Dossier atelier", "Prête"],
+        ["9 juin", "Devis Petit", "Nadia", "Dossier devis", "À envoyer"],
+        ["10 juin", "Bois Sud", "Marc", "Contrat, dossier achats", "À rappeler"],
+        ["11 juin", "Banque", "Aucun", "Dossier banque", "À désigner"]
+      ]
+    },
+    "lecture": "Trois échéances ont une personne et un dossier. Celle du 11 reste sans personne désignée : l'équipe le voit dès lundi et peut déplacer le rendez-vous."
+  },
+  "prerequis": [
+    "Un agenda tenu à jour avec les échéances et les rendez-vous.",
+    "Des contrats rangés dans des emplacements connus et partagés.",
+    "Des remplaçants choisis et prévenus avant toute absence."
+  ],
+  "limites": [
+    "Une promesse faite oralement à un client et jamais notée reste invisible pour l'équipe.",
+    "Un dossier préparé puis oublié affiche vite d'anciens contacts et de vieux emplacements.",
+    "Le dossier indique où est l'information ; il ne remplace pas un échange préalable avec les personnes désignées."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que contient le dossier d'absence en pratique ?",
+      "reponse": "Le dossier d'absence contient les contacts utiles, les échéances de la semaine et l'emplacement des contrats, devis et commandes. Il indique aussi qui prévenir en premier. Il reste court : une page par semaine et quelques liens valent mieux qu'un classeur que personne n'ouvre."
+    },
+    {
+      "question": "Les mots de passe figurent-ils dans le dossier ?",
+      "reponse": "Non, les mots de passe ne figurent ni dans le dossier d'absence ni dans l'assistant. Ils restent dans un coffre sécurisé, à part. Le dossier mentionne seulement l'existence de ce coffre ; vous réglez séparément qui peut l'ouvrir et dans quelles circonstances, avec vos conseils habituels."
+    },
+    {
+      "question": "Comment choisir qui prend le relais ?",
+      "reponse": "Vous choisissez vous-même les personnes qui prennent le relais, sujet par sujet : clients, atelier, achats, banque. Pour les pouvoirs qui vont avec, réglez la question à froid avec votre avocat et votre banque. Le dossier reprend les noms retenus et signale les sujets où personne n'est désigné."
+    },
+    {
+      "question": "Et si je travaille seul, sans salarié ?",
+      "reponse": "Quand vous travaillez seul, le dossier d'absence s'adresse à une personne de confiance que vous choisissez. Il liste les clients à prévenir, les rendez-vous à déplacer et l'emplacement des documents. Réglez à l'avance ses pouvoirs avec votre avocat et votre banque."
+    },
+    {
+      "question": "Comment éviter qu'un dossier devienne périmé ?",
+      "reponse": "Un dossier d'absence reste utile quand les échéances sont tirées de l'agenda et des outils déjà tenus à jour. Fixez un moment régulier pour relire les contacts et les noms. Un essai, un jour où vous êtes absent exprès, révèle aussi ce que l'équipe ne trouve pas."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Échéances fictives d'une semaine ; le rendez-vous banque, sans personne désignée, est mis en couleur.",
+    "legende": "Données fictives : un sujet reste sans remplaçant.",
+    "lignes": [
+      ["Caron", "Marc"],
+      ["Devis", "Nadia"],
+      ["Bois", "Marc"],
+      ["Banque", "À désigner"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "L'équipe retrouve l'essentiel quand vous êtes absent",
+    "resume_court": "Contacts, échéances de la semaine et emplacement des contrats sont réunis dans un dossier consultable par les personnes désignées.",
+    "ce_que_ca_change": "Le matin d'une absence imprévue, chacun voit les échéances proches, qui appeler et où chercher, au lieu d'attendre votre retour.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un lundi, vous êtes absent sans avoir pu prévenir. Un camion doit partir demain, un client attend son devis et un fournisseur un appel. L'équipe ignore où sont les contrats et qui doit répondre à qui.",
+    "moyen": "Les échéances de l'agenda, les contacts et les emplacements des documents sont réunis à l'avance. Un assistant aide l'équipe à les retrouver. Les mots de passe restent dans un coffre sécurisé, hors de cet assistant.",
+    "etapes": [
+      "Vous désignez les personnes par sujet",
+      "Le dossier et l'assistant sont préparés avec vous",
+      "L'équipe essaie de retrouver les informations",
+      "Vous réglez les pouvoirs avec votre avocat et votre banque"
+    ],
+    "validation_humaine": "Vous désignez les personnes et réglez les pouvoirs avec votre avocat et votre banque.",
+    "formation_associee": "Votre équipe apprend à se servir du dossier et à le tenir à jour."
+  },
+  "a_verifier_droit": null
+}

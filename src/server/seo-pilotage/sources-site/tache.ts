@@ -7,6 +7,8 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { enDate, enJour, ajouterJours } from "../ingestion/dates";
+import { enregistrerPoint, resumerSourcesSite } from "../series/ecrire";
+import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { signalerModificationsIndexNow, type IssueIndexNow } from "./indexnow";
 import { lireObjectifs28j, lirePagesArrivee28j, lirePlausible } from "./plausible";
 import { lireSentry } from "./sentry";
@@ -51,12 +53,8 @@ export async function tacheSourcesSite(deps: {
   let indexes = new Set<string>();
   try {
     const debut = ajouterJours(enJour(maintenant), -FENETRE_INDEXEES_JOURS);
-    const l = await deps.prisma.gscPageJour.groupBy({
-      by: ["chemin"],
-      where: { typeRecherche: "web", date: { gte: enDate(debut) } },
-      _sum: { impressions: true },
-    });
-    indexes = new Set(l.filter((x) => (x._sum.impressions ?? 0) > 0).map((x) => x.chemin));
+    const l = await lireClicsGoogleParChemin(deps.prisma, { debut: enDate(debut) });
+    indexes = new Set(l.filter((x) => x.impressions > 0).map((x) => x.chemin));
   } catch {
     // Sans la liste, l'alerte n'a rien à comparer : les chiffres Sentry restent écrits.
   }
@@ -88,6 +86,8 @@ export async function tacheSourcesSite(deps: {
       description: "Visites par origine (moteurs, IA) et erreurs par page (lot 31)",
     },
   });
+
+  await enregistrerPoint(deps.prisma, "sources-site", resumerSourcesSite(valeur), maintenant);
 
   let indexnow: IssueIndexNow;
   try {

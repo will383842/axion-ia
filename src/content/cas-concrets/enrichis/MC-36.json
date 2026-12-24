@@ -1,0 +1,110 @@
+{
+  "id": "MC-36",
+  "requete_principale": "précommandes de bûches de Noël",
+  "titre_question": "Suivre les précommandes de bûches de Noël avec l'IA ?",
+  "meta_description": "Suivre les précommandes de bûches de Noël avec l'IA : en ligne, message et comptoir réunis pour le laboratoire. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut réunir les précommandes de bûches de Noël reçues en ligne, par message et au comptoir, puis envoyer les rappels de retrait. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous acceptez ou refusez les demandes au-delà de vos limites.",
+  "definition": "Les précommandes de bûches de Noël sont les demandes réservées à l'avance par les clients, avec un parfum, une quantité et un jour de retrait à préparer au laboratoire.",
+  "intertitres": {
+    "gain": "Produire d'après ce qui est demandé",
+    "demonstration": "Trois parfums, un au-delà de la limite",
+    "situation": "Des bons de commande sur des papiers",
+    "moyen": "Trois entrées, un récapitulatif",
+    "conditions": "Là où le récapitulatif se trompe",
+    "validation": "Les demandes en trop vous reviennent",
+    "questions": "Vos questions sur les commandes de fêtes"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA réunit les commandes, additionne les bûches par jour, met à part les demandes en trop et envoie les rappels convenus.",
+  "demonstration": {
+    "entree": [
+      "Lundi 21 décembre 2026 : commandes à retirer le jeudi 24.",
+      "Limites par parfum : chocolat 30, fruits rouges 20, praliné 15.",
+      "En ligne : 18 chocolat, 12 fruits rouges, 9 praliné.",
+      "Par message et au comptoir : 11 chocolat, 11 fruits rouges, 5 praliné."
+    ],
+    "traitement": [
+      "Les commandes de toutes les sources s'additionnent par parfum.",
+      "Les demandes sont prises dans l'ordre d'arrivée ; au-delà d'une limite, elles attendent votre réponse.",
+      "La veille du retrait, un rappel part aux clients dont la commande est confirmée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bûches à retirer le jeudi 24 décembre",
+      "colonnes": ["Parfum", "Demandées", "Limite", "État"],
+      "lignes": [
+        ["Chocolat", "29", "30", "Confirmées"],
+        ["Fruits rouges", "23", "20", "20 confirmées, 3 en attente"],
+        ["Praliné", "14", "15", "Confirmées"]
+      ]
+    },
+    "lecture": "Le laboratoire prépare les quantités confirmées. Pour les fruits rouges, les trois bûches demandées en dernier attendent : vous relevez la limite, proposez un autre parfum ou refusez."
+  },
+  "prerequis": [
+    "Une liste de produits avec les parfums et les tailles proposés.",
+    "Des limites de production fixées par parfum et par jour.",
+    "Une habitude : chaque commande prise au comptoir est saisie aussitôt."
+  ],
+  "limites": [
+    "Une commande notée sur un papier et jamais saisie n'entre ni dans le total ni dans les rappels.",
+    "Un message vague, sans parfum ni jour de retrait, oblige à rappeler le client avant de compter.",
+    "Le récapitulatif compte les commandes, mais ne dit pas combien de bûches prévoir pour la vente libre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment saisir une commande prise au téléphone ?",
+      "reponse": "Une commande prise au téléphone est saisie par la personne qui décroche, dans le même formulaire que le comptoir. Elle note le nom, le parfum, la quantité et le jour de retrait, puis relit à voix haute. La demande rejoint ensuite le total du jour avec les autres."
+    },
+    {
+      "question": "Que reçoit le client avant de venir ?",
+      "reponse": "Avant de venir, le client reçoit un rappel avec ce qu'il a commandé et le jour prévu pour le retrait. Vous choisissez le texte et le moment d'envoi. Si ses coordonnées manquent ou sont mal saisies, le rappel n'arrive pas : la liste signale qui appeler."
+    },
+    {
+      "question": "Un client peut-il modifier sa commande ?",
+      "reponse": "Oui, un client peut modifier sa commande jusqu'à la date que vous fixez, par le moyen que vous choisissez. Le total est alors recalculé et la nouvelle demande est soumise aux mêmes limites. Passé cette date, la demande vous est transmise, car le laboratoire a peut-être commencé."
+    },
+    {
+      "question": "Le laboratoire a-t-il besoin d'un écran ?",
+      "reponse": "Non, le laboratoire n'a pas besoin d'un écran : le récapitulatif peut être imprimé et affiché près du plan de travail. Indiquez l'heure d'impression sur la feuille. Après un changement, remplacez l'ancienne version pour que personne ne prépare d'après des quantités dépassées."
+    },
+    {
+      "question": "Les plateaux et les viandes peuvent-ils suivre le même circuit ?",
+      "reponse": "Oui, les plateaux et les viandes peuvent suivre le même circuit de précommande que les bûches, avec leurs propres choix, unités et limites. Un plateau se compte par pièce, une viande souvent par poids. Ajoutez une famille de produits à la fois, et faites relire le récapitulatif par la personne qui prépare."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Commandes fictives de bûches : chocolat 29, praliné 14, et trois aux fruits rouges en attente, en couleur.",
+    "legende": "Données fictives : un parfum dépasse la limite fixée.",
+    "lignes": [
+      ["Chocolat", "29"],
+      ["Fruits rouges", "3 en attente"],
+      ["Praliné", "14"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos commandes de fêtes réunies pour le comptoir et le laboratoire",
+    "resume_court": "Les précommandes sont réunies, comptées par jour de retrait et rappelées aux clients, avec les demandes hors limite à part.",
+    "ce_que_ca_change": "Le laboratoire travaille d'après une seule liste des demandes saisies. Vous voyez quel parfum approche de sa limite, et le comptoir retrouve chaque commande par le nom du client.",
+    "ligne_des_comptes": "Chiffre d'affaires et matières premières",
+    "situation_depart": "À l'approche de Noël, le téléphone sonne sans arrêt pendant qu'une file attend au comptoir. Une bûche est notée sur un sachet, une autre sur le cahier. Au laboratoire, personne ne sait exactement combien de bûches préparer par jour.",
+    "moyen": "Les demandes en ligne, les messages et les saisies du comptoir alimentent le même récapitulatif. Il les classe par jour de retrait et par parfum. Au-delà d'une limite, la demande attend votre réponse. Un rappel part au client la veille.",
+    "etapes": [
+      "Vous fixez les produits et les limites",
+      "La prise de commande est mise en place",
+      "Votre équipe saisit les demandes du comptoir",
+      "Vous répondez aux demandes hors limite"
+    ],
+    "validation_humaine": "Vous fixez les limites et décidez du sort des demandes placées en attente.",
+    "formation_associee": "Votre équipe apprend à saisir les précommandes et à lire le récapitulatif."
+  },
+  "a_verifier_droit": null
+}

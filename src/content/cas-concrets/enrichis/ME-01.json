@@ -1,0 +1,113 @@
+{
+  "id": "ME-01",
+  "requete_principale": "facture d'avancement de chantier",
+  "titre_question": "Préparer une facture d'avancement de chantier avec l'IA ?",
+  "meta_description": "Préparer une facture d'avancement de chantier avec l'IA : avancement par lot, avenants acceptés, puis relecture. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer votre facture d'avancement de chantier à partir de l'avancement saisi par lot et des avenants acceptés par le client. Axion-IA.com met en place ce suivi avec les TPE et les PME ; l'avancement est confirmé, puis vous relisez avant d'envoyer.",
+  "definition": "Une facture d'avancement de chantier demande au client de payer la part des travaux déjà réalisée, déduction faite de ce qui a été facturé.",
+  "intertitres": {
+    "gain": "Facturer pendant que le chantier avance",
+    "demonstration": "Trois lots et un avenant à facturer",
+    "situation": "Le carnet du conducteur de travaux",
+    "moyen": "De la saisie au brouillon de facture",
+    "conditions": "Ce qui retarde la facture",
+    "validation": "Qui confirme les travaux avant la facture ?",
+    "questions": "Vos questions sur la facturation d'avancement"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA reprend l'avancement saisi, calcule le montant de chaque lot, ajoute l'avenant accepté et signale celui qui reste sans accord.",
+  "demonstration": {
+    "entree": [
+      "Prix HT au m² : maçonnerie 100 m² à 200 €, cloisons 80 à 150 €, peinture 200 à 40 €.",
+      "Avancement saisi le 30 septembre : 60 m², 40 m², 0 m².",
+      "Déjà facturé HT : maçonnerie 6 000 €, autres lots 0 €.",
+      "Muret en plus, 900 € HT : accepté par écrit, terminé. Prise, 250 € HT : sans accord."
+    ],
+    "traitement": [
+      "Lot : surface faite × prix − déjà facturé.",
+      "Avenant terminé et accepté : ajouté.",
+      "Avenant sans accord : laissé hors total, signalé."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : facture d'avancement préparée au 30 septembre",
+      "colonnes": ["Ligne", "Réalisé", "Cumul HT", "Déjà facturé HT", "À facturer HT"],
+      "lignes": [
+        ["Maçonnerie", "60 sur 100 m²", "12 000 €", "6 000 €", "6 000 €"],
+        ["Cloisons", "40 sur 80 m²", "6 000 €", "0 €", "6 000 €"],
+        ["Peinture", "0 sur 200 m²", "0 €", "0 €", "0 €"],
+        ["Avenant muret", "Terminé", "900 €", "0 €", "900 €"],
+        ["Avenant prise", "Sans accord", "—", "—", "Hors total"]
+      ]
+    },
+    "lecture": "Le brouillon totalise 12 900 € hors taxes à facturer. La prise reste à part : vous demandez l'accord écrit du client avant de l'ajouter à une facture."
+  },
+  "prerequis": [
+    "Le marché découpé en lots, avec le montant de chacun.",
+    "Les factures déjà émises sur le chantier, faciles à retrouver.",
+    "Un conducteur de travaux qui saisit l'avancement à date fixe.",
+    "Les avenants acceptés rangés avec le dossier du chantier."
+  ],
+  "limites": [
+    "Une surface saisie trop largement donne une facture que le client peut contester, avec photos à l'appui.",
+    "Un travail demandé de vive voix et jamais noté n'apparaît ni dans le brouillon ni dans les alertes.",
+    "Les conditions particulières de votre marché restent à vérifier avec votre conseil habituel avant l'envoi."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment saisir l'avancement depuis le chantier ?",
+      "reponse": "L'avancement se saisit depuis le chantier en quelques mots ou chiffres, lot par lot, sur un téléphone. Ajoutez une photo datée quand le point peut se discuter. La personne qui saisit reste celle qui connaît le terrain, et elle confirme avant que la facture soit préparée."
+    },
+    {
+      "question": "Que faire si le client conteste l'avancement ?",
+      "reponse": "Un avancement contesté se discute avec des éléments concrets : photos datées, surfaces posées, ouvrages terminés. Reprenez avec le client le lot concerné, puis corrigez la saisie si elle était trop large. La facture suivante repart du montant réellement facturé, pour garder un cumul juste."
+    },
+    {
+      "question": "Un avenant sans accord écrit entre-t-il dans la facture ?",
+      "reponse": "Un avenant sans accord écrit reste hors du total de la facture d'avancement, et il est signalé à part. Envoyez au client une description courte avec le prix, puis attendez sa réponse. Une fois l'accord rangé dans le dossier, l'avenant rejoint la facture suivante s'il est réalisé."
+    },
+    {
+      "question": "Comment éviter de facturer deux fois le même travail ?",
+      "reponse": "Le travail déjà facturé est soustrait du cumul de chaque lot avant de calculer le nouveau montant. Cela suppose que toutes les factures précédentes soient rattachées au chantier. Vérifiez surtout la première préparation, puis comparez le cumul affiché avec votre comptabilité avant l'envoi."
+    },
+    {
+      "question": "Faut-il changer de logiciel de facturation ?",
+      "reponse": "Le logiciel de facturation actuel peut souvent rester en place, et le suivi des lots prépare les montants à côté. Une liaison entre les deux se vérifie avant la mise en place. Sans liaison possible, vous recopiez le brouillon relu, ce qui demande un contrôle des totaux."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre lignes du tableau fictif : deux lots, l'avenant muret et la prise, hors total, en couleur.",
+    "legende": "Données fictives : la prise attend l'accord du client.",
+    "lignes": [
+      ["Maçonnerie", "6 000 € HT"],
+      ["Cloisons", "6 000 € HT"],
+      ["Muret", "900 € HT"],
+      ["Prise", "Hors total"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La facture d'avancement préparée à partir de la saisie du chantier",
+    "resume_court": "L'avancement saisi depuis le chantier prépare la facture, avec les avenants acceptés.",
+    "ce_que_ca_change": "La facture peut se préparer dès que l'avancement est confirmé, et les travaux ajoutés se voient avant d'être oubliés.",
+    "situation_depart": "Le chantier avance, mais la facture attend que le conducteur de travaux retrouve dans son carnet ce qui est fait. Au bureau, on reprend le marché à la main, et le muret demandé sur place n'est noté nulle part.",
+    "moyen": "Chaque lot du marché est inscrit avec son montant. Le conducteur de travaux saisit l'avancement depuis le terrain. Le calcul retire ce qui a déjà été facturé, ajoute les avenants acceptés et réalisés, et présente un brouillon à relire.",
+    "etapes": [
+      "Vous transmettez le marché et les avenants",
+      "Le suivi par lot est réglé avec vous",
+      "Le conducteur de travaux confirme l'avancement",
+      "Vous relisez la facture, puis l'envoyez"
+    ],
+    "validation_humaine": "Le conducteur de travaux confirme l'avancement, puis vous relisez la facture avant envoi.",
+    "formation_associee": "Votre équipe apprend à facturer l'avancement au fil du chantier."
+  },
+  "a_verifier_droit": null
+}

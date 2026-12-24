@@ -1,0 +1,111 @@
+{
+  "id": "G-13",
+  "requete_principale": "accord avant un achat",
+  "titre_question": "Demander un accord avant un achat, avec l'aide de l'IA ?",
+  "meta_description": "Demander un accord avant un achat avec l'IA : montant, durée, personne à prévenir et remplaçant. Exemple fictif, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer une demande d'accord avant un achat, avec le coût total, la durée, la date de sortie et la personne à prévenir. Axion-IA.com met en place ce circuit interne avec les TPE et les PME ; vous fixez les montants.",
+  "definition": "Demander un accord avant un achat consiste à transmettre la dépense envisagée à la personne désignée, avec son montant et sa durée, avant de commander.",
+  "intertitres": {
+    "gain": "Voir le coût total avant de commander",
+    "demonstration": "Un photocopieur sur trois ans",
+    "situation": "L'achat accepté pour dépanner",
+    "moyen": "De la demande à la réponse",
+    "conditions": "Les achats qui contournent la règle",
+    "validation": "Vous fixez les montants",
+    "questions": "Vos questions sur le circuit d'achat"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA calcule le coût total, repère que la règle demande un accord et transmet la demande à la personne disponible.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre 2026. Règle interne : accord au-delà de 1 000 € HT ou de 12 mois.",
+      "Offre de photocopieur : 89 € HT par mois pendant 36 mois.",
+      "Début le 1er octobre 2026 ; date de sortie le 30 septembre 2029.",
+      "Dirigeant en congé. Remplaçante : Nadia. Demandeur : Marc."
+    ],
+    "traitement": [
+      "Coût total = mensualité × durée.",
+      "Dirigeant absent : la demande va à la remplaçante."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : demande d'accord pour un photocopieur",
+      "colonnes": ["Élément", "Demande transmise"],
+      "lignes": [
+        ["Coût total", "3 204 € HT"],
+        ["Durée", "36 mois"],
+        ["Date de sortie", "30 septembre 2029"],
+        ["Personne prévenue", "Nadia, remplaçante"],
+        ["État", "Attend sa réponse"]
+      ]
+    },
+    "lecture": "L'offre dépasse les deux seuils internes. Nadia voit le coût total de 3 204 € HT, et pas seulement la mensualité. Elle doit encore répondre à Marc avant toute commande."
+  },
+  "prerequis": [
+    "Des montants et des durées écrits par le dirigeant.",
+    "Un remplaçant nommé pour chaque personne qui donne un accord.",
+    "Une habitude claire : demander avant de commander."
+  ],
+  "limites": [
+    "Un achat commandé au téléphone sans passer par la demande échappe entièrement au circuit.",
+    "Un coût total oublie les consommables ou les options absents de l'offre transmise.",
+    "La demande éclaire la décision, mais ne dit pas si l'offre est avantageuse."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le circuit ralentit-il les petits achats ?",
+      "reponse": "Le circuit d'accord avant achat n'a pas à ralentir les petits achats : sous les limites que vous fixez, chacun commande comme aujourd'hui. Seules les dépenses plus lourdes ou plus longues passent par une demande. Si trop de demandes arrivent pour des broutilles, relevez le montant et observez le résultat."
+    },
+    {
+      "question": "Que contient une demande d'accord utile ?",
+      "reponse": "Une demande d'accord utile dit ce qu'on veut acheter, pourquoi, le coût total, la durée et la date à laquelle on peut en sortir. Le nom du demandeur et l'échéance de réponse complètent l'ensemble. La personne qui décide n'a alors pas besoin de rappeler pour comprendre."
+    },
+    {
+      "question": "Comment traiter un achat urgent pendant une absence ?",
+      "reponse": "Un achat urgent pendant une absence va au remplaçant désigné, qui répond dans les limites que vous avez écrites. La demande porte la mention « urgent » et la raison. Si le montant dépasse ce qu'il peut accepter, prévoyez à l'avance comment vous joindre, ou l'achat attend."
+    },
+    {
+      "question": "Peut-on changer en cours d'année les montants soumis à accord ?",
+      "reponse": "Les montants soumis à accord peuvent être changés en cours d'année par le dirigeant, quand l'activité ou l'équipe évolue. Notez la date du changement et prévenez les personnes concernées. L'écran de demande affiche la règle en vigueur, pour que personne ne se fie à un ancien message ou à sa mémoire."
+    },
+    {
+      "question": "Que fait-on d'une demande restée sans réponse ?",
+      "reponse": "Une demande d'accord d'achat restée sans réponse reste affichée comme en attente, avec la date d'envoi et le nom de la personne prévenue. Un rappel lui est adressé au délai choisi. Aucune commande ne part sur ce silence : le demandeur relance ou passe par le remplaçant."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois éléments d'une demande d'accord fictive ; le coût total de 3 204 € HT est en couleur.",
+    "legende": "Données fictives : le coût total apparaît avant la commande.",
+    "lignes": [
+      ["Coût total", "3 204 € HT"],
+      ["Durée", "36 mois"],
+      ["Prévenue", "Nadia"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un accord demandé avant les achats lourds ou de longue durée",
+    "resume_court": "Une règle interne dit quand demander un accord, à qui, et qui remplace la personne absente.",
+    "ce_que_ca_change": "Les dépenses longues vous arrivent avec leur coût total et leur date de sortie avant la commande, et l'équipe sait à qui s'adresser quand vous n'êtes pas là pour répondre.",
+    "ligne_des_comptes": "Achats",
+    "situation_depart": "Un commercial passe au bureau pendant vos congés. Votre chef d'atelier accepte « pour dépanner » un photocopieur sur trois ans. Il n'a vu que la mensualité, et personne ne lui avait dit à partir de quel montant demander d'abord votre accord.",
+    "moyen": "Vous écrivez la règle : montant, durée, personne à prévenir et remplaçant. Une demande saisie est comparée à cette règle. Au-delà, elle part à la bonne personne avec le coût total et la date de sortie.",
+    "etapes": [
+      "Vous fixez montants et remplaçants",
+      "La règle et l'envoi sont réglés",
+      "L'équipe saisit la demande avant commande",
+      "La personne prévenue répond au demandeur"
+    ],
+    "validation_humaine": "Vous fixez les montants et pouvez les changer à tout moment.",
+    "formation_associee": "Votre équipe apprend à préparer une demande avant de commander."
+  },
+  "a_verifier_droit": null
+}

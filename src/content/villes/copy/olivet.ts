@@ -9,9 +9,9 @@ export const OLIVET_COPY: VilleCopy = {
   pitchEn:
     "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME d'Olivet, au sud d'Orléans — acteurs de la Cosmetic Valley, horticulture et pépinières, services et commerce de la métropole orléanaise. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Olivet, commune résidentielle et économique du sud d'Orléans, dans le Loiret. Au cœur d'un territoire structuré par la Cosmetic Valley, une longue tradition horticole et un tissu de services, nous nous déplaçons sur site pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Olivet, commune résidentielle et économique du sud d'Orléans, dans le Loiret. Au cœur d'un territoire structuré par la Cosmetic Valley, une longue tradition horticole et un tissu de services, nous nous déplaçons sur site pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans frais cachés ni dépendance à un éditeur.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Olivet, commune résidentielle et économique du sud d'Orléans, dans le Loiret. Au cœur d'un territoire structuré par la Cosmetic Valley, une longue tradition horticole et un tissu de services, nous nous déplaçons sur site pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Olivet, commune résidentielle et économique du sud d'Orléans, dans le Loiret. Au cœur d'un territoire structuré par la Cosmetic Valley, une longue tradition horticole et un tissu de services, nous nous déplaçons sur site pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans frais cachés ni dépendance à un éditeur.",
   seoHook: "Cosmetic Valley & horticulture",
   ecosystemFr:
     "Olivet, au sud d'Orléans, conjugue un cadre verdoyant le long du Loiret, une tradition horticole et de pépinières réputée, et l'appartenance au territoire de la Cosmetic Valley, premier pôle mondial de la parfumerie-cosmétique. La commune accueille des entreprises de services, des laboratoires, du commerce et des PME industrielles dans le sillage de la métropole orléanaise. Pour ces TPE et PME, l'IA bien dosée fluidifie la gestion commerciale, le suivi qualité et la relation client sans alourdir des structures à taille humaine.",
@@ -242,7 +242,7 @@ export const OLIVET_COPY: VilleCopy = {
     },
     {
       q: "Connaît-on les tarifs à l'avance ?",
-      a: "Oui. Axion-IA.com publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Olivet avant de vous engager.",
+      a: "Oui. Axion-IA.com publie une grille tarifaire claire, sans devis opaque ni frais cachés. Vous connaissez le coût d'un audit ou d'une intervention à Olivet avant de vous engager.",
     },
     {
       q: "Mes données sont-elles protégées et conformes au RGPD ?",

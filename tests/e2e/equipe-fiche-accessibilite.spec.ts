@@ -26,8 +26,6 @@ const texte = (n: number): string =>
     .repeat(10)
     .slice(0, n);
 
-let villeCreee = false;
-
 /** Lit la fiche semée via le serveur : prouve qu'il lit la même base que ce test (sonde de démarrage). */
 async function sonderServeur(page: Page): Promise<void> {
   const reponse = await page.request.get(CHEMIN);
@@ -38,9 +36,12 @@ async function sonderServeur(page: Page): Promise<void> {
 }
 
 async function semer(): Promise<void> {
-  if (!(await prisma.city.findUnique({ where: { slug: "lyon" }, select: { id: true } }))) {
-    await prisma.city.create({
-      data: {
+  // La ville « lyon » est partagée entre specs : créée si absente, jamais retirée. `createMany` +
+  // `skipDuplicates` est atomique (ON CONFLICT DO NOTHING) ; lire puis créer ne l'est pas, et `upsert` à
+  // `update` vide non plus avec Prisma 5.
+  await prisma.city.createMany({
+    data: [
+      {
         slug: "lyon",
         name: "Lyon",
         population: 522_000,
@@ -54,9 +55,9 @@ async function semer(): Promise<void> {
         populationTier: 1,
         priority: 1,
       },
-    });
-    villeCreee = true;
-  }
+    ],
+    skipDuplicates: true,
+  });
   const maintenant = new Date();
   await prisma.teamMember.create({
     data: {
@@ -98,12 +99,6 @@ async function nettoyer(): Promise<void> {
     .deleteMany({ where: { member: { slug: SLUG } } })
     .catch(() => undefined);
   await prisma.teamMember.deleteMany({ where: { slug: SLUG } });
-  // La ville n'est supprimée que si ce worker l'a créée ET qu'aucune autre fiche ne l'utilise.
-  if (villeCreee) {
-    const autres = await prisma.teamMember.count({ where: { citySlug: "lyon" } });
-    if (autres === 0) await prisma.city.deleteMany({ where: { slug: "lyon" } });
-    villeCreee = false;
-  }
 }
 
 /** Contrôles de base faits à la main, en complément d'axe (qui ne teste pas tout). */

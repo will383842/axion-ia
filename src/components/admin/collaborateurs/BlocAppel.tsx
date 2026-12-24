@@ -1,6 +1,6 @@
 /**
  * Bloc « Appel » de la fiche d'une demande (ancre `#appel`) : le journal des appels, le formulaire pour noter un
- * appel, l'examen d'un appel (super administrateur), et les trois gestes de l'équipe. Composant SERVEUR ; la page ne
+ * appel, l'examen d'un appel et la question à l'apporteur (super administrateur), et les trois gestes de l'équipe. Composant SERVEUR ; la page ne
  * le rend que si `equipe.console_appels` est allumé. Ne demande jamais au client de confirmer l'appel.
  */
 import {
@@ -13,11 +13,13 @@ import {
   neplusRelancer,
   reprendreDemande,
 } from "@/server/actions/equipe/gestes-equipe";
+import { poserQuestionAppel } from "@/server/actions/equipe/question-appel";
 import { nouvelleCleEnvoi } from "@/server/equipe/demandes/appel-equipe";
 import type { BlocAppel as Donnees, LigneJournal } from "@/server/equipe/demandes/bloc-appel";
 
 import { FormulaireAppel } from "./FormulaireAppel";
 import { FormulaireExamen } from "./FormulaireExamen";
+import { FormulaireQuestion } from "./FormulaireQuestion";
 import { GesteExclusion, GesteReprise, GesteSiret } from "./GestesDemande";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", {
@@ -55,7 +57,16 @@ function phrase(l: LigneJournal): string {
   return `${DATE.format(l.faitAt)} — ${qui} : ${NATURES[l.nature] ?? "Appel"}${suite}${controle}${corrigee}`;
 }
 
-export function BlocAppel({ donnees, role }: { donnees: Donnees; role: string }) {
+export function BlocAppel({
+  donnees,
+  role,
+  questionOuverte = false,
+}: {
+  donnees: Donnees;
+  role: string;
+  /** `equipe.e_mails_demande_appel` : éteint, la question à l'apporteur n'est pas proposée. */
+  questionOuverte?: boolean;
+}) {
   const d = donnees;
   const cle = nouvelleCleEnvoi();
   const examinables = d.lignes.filter(
@@ -113,6 +124,14 @@ export function BlocAppel({ donnees, role }: { donnees: Donnees; role: string })
                   ouvrir={ouvrirExamenAppel}
                   clore={cloreExamenAppel}
                 />
+                {questionOuverte && l.auteur === "apporteur" ? (
+                  <FormulaireQuestion
+                    demandeId={d.demandeId}
+                    ligneId={l.id}
+                    derniereLigneId={d.derniereLigneId}
+                    action={poserQuestionAppel}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>

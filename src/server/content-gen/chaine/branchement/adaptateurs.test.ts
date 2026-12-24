@@ -245,7 +245,8 @@ const contenu = (o: Partial<ContenuARelire> = {}): ContenuARelire => ({
 describe("sortieDepuisContenu : apports (B07) et mot-clé (B05)", () => {
   const B =
     "<!--apport:B--><p>Selon l'<a href=\"https://www.insee.fr/x\">Insee</a> (2025), 18 % des PME utilisent l'IA.</p><!--/apport-->";
-  const C = "<!--apport:C--><p>L'AI Act concerne l'employeur.</p><!--/apport-->";
+  const C =
+    "<!--apport:C--><p>L'AI Act concerne l'employeur qui fait utiliser un outil d'IA à ses équipes.</p><!--/apport-->";
 
   it("garde les apports dans la sortie, jamais dans le HTML, et pose le mot-clé principal", () => {
     const c = contenu();
@@ -430,5 +431,46 @@ describe("sortieDepuisContenu : relecture obligatoire (C44)", () => {
   it("ne pose rien sinon", () => {
     const r = sortieDepuisContenu(contenu({ relectureObligatoire: false }), s);
     expect(r.chaine).not.toHaveProperty("relectureObligatoire");
+  });
+});
+
+describe("questionsConnues (GEO-D)", () => {
+  const mc = sujet().motCle;
+  const mot = mc.split(/\s+/).find((m) => m.length > 4) ?? mc;
+  const requetes = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ requete: `comment utiliser ${mot} cas ${i} ?` }));
+
+  it("sans source : liste vide", () => {
+    expect(besoinDepuisSujetPlan365(sujet(), "j").strateg.questionsConnues).toEqual([]);
+  });
+
+  it("requêtes fournies : remplies, plafonnées à 20, origine et référence", () => {
+    const b = besoinDepuisSujetPlan365(sujet(), "j", { requetesSearchConsole: requetes(35) });
+    expect(b.strateg.questionsConnues).toHaveLength(20);
+    expect(b.strateg.questionsConnues[0]).toEqual({
+      question: `comment utiliser ${mot} cas 0 ?`,
+      origine: "search-console",
+      reference: `comment utiliser ${mot} cas 0 ?`,
+    });
+  });
+
+  it("écarte : hors question, sans mot commun, donnée personnelle, doublon", () => {
+    const b = besoinDepuisSujetPlan365(sujet(), "j", {
+      requetesSearchConsole: [
+        { requete: `${mot} prix logiciel` },
+        { requete: "comment cuire des pâtes ?" },
+        { requete: `comment utiliser ${mot} avec jean@exemple.fr ?` },
+        { requete: `comment utiliser ${mot} ?` },
+        { requete: `Comment utiliser ${mot}` },
+      ],
+      besoinsReserve: [
+        { id: "b1", question: `Quel coût pour ${mot} ?` },
+        { id: "b2", question: `Appelez le 06 12 34 56 78 pour ${mot}` },
+      ],
+    });
+    expect(b.strateg.questionsConnues.map((q) => [q.origine, q.question])).toEqual([
+      ["search-console", `comment utiliser ${mot} ?`],
+      ["autre-source", `Quel coût pour ${mot} ?`],
+    ]);
   });
 });

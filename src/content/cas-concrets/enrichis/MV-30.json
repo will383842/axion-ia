@@ -1,0 +1,110 @@
+{
+  "id": "MV-30",
+  "requete_principale": "devis de cabinet lisible",
+  "titre_question": "Rendre un devis de cabinet lisible avec l'IA ?",
+  "meta_description": "Rendre un devis de cabinet lisible avec l'IA : texte structuré, accès décrit et contact écrit. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à rendre un devis de cabinet lisible, à décrire l'accès aux locaux et à proposer un contact écrit. Axion-IA.com met en place ces modèles avec les TPE et les PME ; vous choisissez les adaptations et organisez les essais.",
+  "definition": "Un devis de cabinet lisible est un document en texte réel, avec des titres clairs et des lignes ordonnées, qu'un outil de lecture d'écran peut parcourir.",
+  "intertitres": {
+    "gain": "Être compris dès le premier envoi",
+    "demonstration": "Trois gestes pour un même cabinet",
+    "situation": "Un devis envoyé comme une photo",
+    "moyen": "De l'état des lieux aux modèles",
+    "conditions": "Ce qu'un modèle ne règle pas seul",
+    "validation": "Qui essaie les documents avant envoi ?",
+    "questions": "Vos questions sur les documents lisibles"
+  },
+  "forme": "document",
+  "role_ia": "L'IA repère les documents en image, propose une version en texte structuré, rédige la description d'accès et un message de contact.",
+  "demonstration": {
+    "entree": [
+      "Cabinet de conseil : le devis type part aujourd'hui sous forme d'image.",
+      "Accès, décrit nulle part : une marche de 15 cm à l'entrée, sonnette à gauche, rampe mobile sur demande.",
+      "Contact actuel : téléphone seulement.",
+      "Adresse de messagerie de l'accueil : disponible, relevée par Julie."
+    ],
+    "traitement": [
+      "Le texte du devis est repris avec des titres et un tableau.",
+      "L'accès est décrit tel qu'il est, sans l'embellir. Chaque version reste à relire ou à essayer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois adaptations préparées pour un cabinet",
+      "colonnes": ["Geste", "Avant", "Version préparée", "État"],
+      "lignes": [
+        ["Devis", "Image", "Texte avec titres", "À essayer"],
+        ["Accès", "Rien d'écrit", "Marche, rampe, sonnette", "À relire"],
+        ["Contact", "Téléphone", "Message écrit à l'accueil", "À essayer"]
+      ]
+    },
+    "lecture": "Le devis passe en texte, l'accès est décrit et un message écrit devient possible. Des personnes concernées qui le souhaitent peuvent essayer ces versions avant leur diffusion."
+  },
+  "prerequis": [
+    "Vos documents types les plus envoyés, devis compris.",
+    "Une description exacte de l'entrée, faite sur place.",
+    "Une personne qui relève et traite les messages écrits."
+  ],
+  "limites": [
+    "Un document en texte mal structuré reste pénible à parcourir avec un outil de lecture.",
+    "Une description d'accès devient fausse dès que des travaux ou du mobilier changent l'entrée.",
+    "Une adresse de contact que personne ne relève laisse le client sans réponse."
+  ],
+  "questions_longues": [
+    {
+      "question": "Pourquoi un devis en image gêne-t-il la lecture ?",
+      "reponse": "Un devis en image gêne la lecture parce qu'un outil de lecture d'écran ne trouve aucun texte à lire. Il est aussi difficile à agrandir proprement ou à copier. Une version en texte, avec des titres et un tableau simple, peut être parcourue ligne par ligne."
+    },
+    {
+      "question": "Le handicap d'un client est-il noté quelque part ?",
+      "reponse": "Non, le handicap d'un client n'est ni demandé ni enregistré. Les documents lisibles et le contact écrit sont proposés à tout le monde, sans que personne ait à se justifier. Le client choisit simplement le moyen qui lui convient pour vous joindre ou vous lire."
+    },
+    {
+      "question": "Quels moyens de contact proposer en plus du téléphone ?",
+      "reponse": "En plus du téléphone, proposez un message écrit simple : courriel, message sur mobile ou formulaire court. Choisissez celui que quelqu'un relèvera chaque jour. Indiquez-le au même endroit que le numéro, sur vos devis et votre site, avec la manière dont vous répondez."
+    },
+    {
+      "question": "Comment faire essayer les documents avant de les diffuser ?",
+      "reponse": "Proposez à des personnes concernées par un handicap, si elles le souhaitent, de lire un devis d'essai et la page d'accès avec leurs propres outils. Demandez ce qui bloque, puis corrigez le modèle. Utilisez un devis fictif, pour ne montrer les informations d'aucun client."
+    },
+    {
+      "question": "Faut-il refaire tous les anciens documents ?",
+      "reponse": "Non, pour rendre vos documents lisibles, commencez par ceux que vous envoyez le plus : devis type, courrier de rendez-vous et page d'accès. Les anciens peuvent être repris à la demande. Un modèle bien construit évite ensuite de corriger chaque nouvel envoi à la main."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois adaptations fictives pour un cabinet ; le devis passé en texte est mis en couleur.",
+    "legende": "Données fictives : le devis en image devient un texte structuré.",
+    "lignes": [
+      ["Devis", "Texte"],
+      ["Accès", "Décrit"],
+      ["Contact", "Message écrit"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un devis lisible, un accès décrit et un contact écrit",
+    "resume_court": "Les documents types passent en texte structuré, l'entrée est décrite et un moyen de contact écrit s'ajoute au téléphone.",
+    "ce_que_ca_change": "Davantage de personnes peuvent lire vos documents, préparer leur venue et vous joindre sans passer par un appel.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une cliente malvoyante reçoit votre devis sous forme de photo et ne peut pas le lire. Un client en fauteuil cherche en vain s'il y a une marche. Une personne sourde n'a qu'un numéro pour vous joindre.",
+    "moyen": "Les documents envoyés, la page d'accès et les moyens de contact sont passés en revue. Des modèles en texte structuré sont préparés, l'entrée est décrite telle qu'elle est, et un message écrit est ajouté.",
+    "etapes": [
+      "Vous désignez la personne qui suit le sujet",
+      "L'état des lieux est dressé avec vous",
+      "Vous choisissez les adaptations à appliquer",
+      "Des volontaires essaient les nouveaux documents"
+    ],
+    "validation_humaine": "Des volontaires essaient les documents ; vous choisissez les adaptations et relisez chaque description avant sa diffusion.",
+    "formation_associee": "Votre équipe apprend à produire un devis et un courrier lisibles à partir des modèles.",
+    "secteurs": ["cabinets", "commerce", "hôtellerie-restauration", "associations"]
+  },
+  "a_verifier_droit": null
+}

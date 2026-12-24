@@ -33,7 +33,7 @@ export const TITRE = "Axion-IA.com : l’IA concrète pour votre entreprise";
 
 /** Meta description (le prix est un jeton ; ≤ `META_DESCRIPTION_MAX` une fois résolue). */
 export const DESCRIPTION_META =
-  "Transformez votre entreprise avec l’IA, de l’artisan au grand groupe : temps gagné, coûts réduits, équipes formées. Tout commence en une journée, {{PRIX}}.";
+  "Transformez votre entreprise avec l’IA, de l’artisan à la PME : temps gagné, coûts réduits, équipes formées. Tout commence en une journée, {{PRIX}}.";
 
 /** Sous-ligne de la carte d'aperçu `/api/og`. */
 export const OG_EYEBROW = "La Journée IA, dans vos locaux";
@@ -54,10 +54,11 @@ export const CONTENU = {
     // Les trois parties du h1 : IDENTIQUES aux clés `home.heroTitlePart1`,
     // `home.heroTitleEm` et `home.heroTitlePart2` de `src/messages/fr.json`
     // (verrouillé par `accueil-journee-ia.spec.ts`).
-    titrePartie1: "On vous parle d’IA partout. Vous ne savez plus par où commencer.",
-    titreEm: "Nous, si.",
+    // Accroche décidée par Williams le 22/12/2026 (la même que l'accueil v2027, `_v2027/Corps.tsx`).
+    titrePartie1: "Plus de rentabilité, moins de charges.",
+    titreEm: "Mettez l’IA au travail chez vous.",
     titrePartie2: "",
-    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs vrais dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
+    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs propres dossiers. Vous recevez ensuite un rapport chiffré, en heures et en euros.`,
     lienJournee: "Découvrir la Journée IA · {{PRIX}}",
     reassurance: MICRO_TEXTE_RDV,
   },
@@ -81,7 +82,7 @@ export const CONTENU = {
         {
           repere: "L’après-midi · 4 h de formation",
           texte:
-            "Vos équipes, sur leurs vrais dossiers. Une attestation de formation nominative par personne.",
+            "Vos équipes, sur leurs propres dossiers. Une attestation de formation nominative par personne.",
         },
         {
           repere: "Le rapport détaillé · vos priorités",
@@ -133,7 +134,7 @@ export const CONTENU = {
   miseEnPlace: {
     titre: "Des implémentations IA sur mesure",
     chapeau:
-      "Après la journée, nous mettons en place ce qui rapporte le plus chez vous. L’IA prépare, vous validez. Sur devis écrit, au forfait, si vous le décidez.",
+      "Après la journée, nous mettons en place ce qui rapporte le plus chez vous. Vous validez ce que l’IA prépare. Sur devis écrit, au forfait, si vous le décidez.",
     etiquette: "Exemple type",
     cartes: [
       {
@@ -177,8 +178,9 @@ export const CONTENU = {
   // Dans l'ordre de la maquette ; `slot` = clé de `HOME_IMAGES`.
   raisons: [
     {
-      titre: "Un seul interlocuteur.",
-      texte: "Une même personne suit votre dossier, de l’audit à la mise en place.",
+      titre: "Une équipe qui connaît votre dossier.",
+      texte:
+        "Du premier échange à la mise en place, une équipe suit votre entreprise et vos chiffres.",
       slot: "why-04-meme-expert",
     },
     {
@@ -188,7 +190,7 @@ export const CONTENU = {
       slot: "why-05-votre-rythme",
     },
     {
-      titre: "Vos vrais dossiers.",
+      titre: "Vos propres dossiers.",
       texte: "Vos équipes apprennent sur leurs propres tâches, pas sur de la théorie.",
       slot: "why-01-aucun-intermediaire",
     },
@@ -199,7 +201,7 @@ export const CONTENU = {
     },
     {
       titre: "Rien ne part sans votre accord.",
-      texte: "L’IA prépare, vous validez avant chaque envoi chez un client.",
+      texte: "Vous validez ce que l’IA a préparé avant chaque envoi chez un client.",
       slot: "why-02-cinq-metiers",
     },
     {
@@ -277,7 +279,6 @@ export const CONTENU = {
     texte:
       "La Journée IA se passe dans vos locaux, où que vous soyez ; l’appel gratuit, en visio ou par téléphone.",
     lien: "Où nous intervenons, partout en France",
-    ariaCarte: "Carte de France : Axion-IA.com intervient partout en France",
   },
 
   faq: {

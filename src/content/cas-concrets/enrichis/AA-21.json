@@ -1,0 +1,118 @@
+{
+  "id": "AA-21",
+  "requete_principale": "faux RIB fournisseur",
+  "titre_question": "Faux RIB fournisseur : le repérer avec l'IA ?",
+  "meta_description": "Faux RIB fournisseur : repérer avec l'IA un compte changé ou une facture reçue deux fois, avant de payer. Exemple sur données fictives et limites.",
+  "reponse_directe": "Face au risque de faux RIB fournisseur, l'IA peut comparer chaque facture à votre historique et signaler un compte nouveau avant le paiement. Axion-IA.com met en place ce contrôle avec les TPE et les PME ; vous appelez le fournisseur au numéro déjà connu.",
+  "definition": "Un faux RIB fournisseur désigne des coordonnées bancaires qui ne sont pas celles du fournisseur, envoyées pour qu'un paiement qui lui est dû parte vers un autre compte.",
+  "intertitres": {
+    "gain": "Un doute signalé avant le virement",
+    "demonstration": "Une facture comparée à la fiche connue",
+    "situation": "Le message qui annonce une nouvelle banque",
+    "moyen": "Ce qui est comparé avant paiement",
+    "conditions": "Les limites de cette vérification",
+    "validation": "Qui valide un nouveau compte ?",
+    "questions": "Vos questions sur les changements de RIB"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque facture à la fiche et aux paiements passés, puis signale un compte nouveau, un montant inhabituel ou une facture déjà vue.",
+  "demonstration": {
+    "entree": [
+      "Fiche du fournisseur : compte finissant par 4821, factures habituelles de 1 100 à 1 300 €.",
+      "Facture F-112 : 1 200 €, payée le 4 mai.",
+      "Reçue ce jour : facture F-118, 3 600 €, compte finissant par 9037.",
+      "Le même courriel joint à nouveau la facture F-112."
+    ],
+    "traitement": [
+      "Compte différent de la fiche : appel obligatoire au numéro enregistré.",
+      "Montant hors des habitudes : à comparer avec la commande.",
+      "Numéro et montant déjà payés : ne pas régler."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : facture reçue comparée à la fiche fournisseur",
+      "colonnes": ["Point contrôlé", "Connu", "Reçu", "À faire"],
+      "lignes": [
+        ["Compte bancaire", "…4821", "…9037", "Appeler avant tout"],
+        ["Montant F-118", "1 100 à 1 300 €", "3 600 €", "Vérifier la commande"],
+        ["Facture F-112", "payée le 4 mai", "jointe à nouveau", "Ne pas repayer"]
+      ]
+    },
+    "lecture": "Le compte a changé et le montant sort des habitudes. Rien n'est payé ni modifié avant l'appel au numéro déjà enregistré, puis l'accord d'une seconde personne."
+  },
+  "prerequis": [
+    "Des fiches fournisseurs avec le compte et le téléphone vérifiés.",
+    "Un historique des factures et des paiements accessible au même endroit.",
+    "Une seconde personne pour accepter tout changement, au besoin votre comptable externe."
+  ],
+  "limites": [
+    "Les contrôles de RIB réduisent le risque sans le supprimer : un fraudeur patient peut passer au travers.",
+    "Si la fiche contient déjà un mauvais compte, la comparaison ne verra aucune différence.",
+    "Une alerte ignorée ou validée dans l'urgence ne protège pas le paiement concerné."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand un fournisseur annonce un nouveau RIB ?",
+      "reponse": "Ne changez aucun RIB à partir du seul message reçu, même s'il semble venir de la bonne personne. Appelez le fournisseur au numéro déjà enregistré chez vous, notez qui a répondu et ce qui a été dit, puis faites valider le changement par une seconde personne."
+    },
+    {
+      "question": "Pourquoi ne pas appeler le numéro indiqué dans le courriel ?",
+      "reponse": "Le numéro indiqué dans le courriel peut avoir été choisi par l'auteur du message, qui confirmerait alors lui-même la fausse information. Le numéro déjà présent dans votre fiche, ou sur un ancien document vérifié, ne dépend pas de ce message. C'est lui qu'il faut composer."
+    },
+    {
+      "question": "Une facture reçue deux fois est-elle toujours signalée ?",
+      "reponse": "Non, une facture reçue deux fois est signalée seulement si le fournisseur, le numéro et le montant correspondent à une facture déjà connue. Un document mal scanné ou renuméroté peut échapper à cette comparaison. Une ressemblance partielle mérite donc aussi un regard, avec le bon de commande sous les yeux."
+    },
+    {
+      "question": "Que faire si le virement est déjà parti vers un faux compte ?",
+      "reponse": "Après un virement vers un faux compte, appelez tout de suite votre banque et demandez ce qu'elle peut encore faire. Gardez le courriel, la facture et la preuve du virement sans les modifier. Prévenez le vrai fournisseur, puis demandez à votre conseil habituel les démarches à suivre."
+    },
+    {
+      "question": "L'IA peut-elle dire qu'un RIB est faux ?",
+      "reponse": "Non, l'IA ne peut pas prouver qu'un RIB est faux : elle signale un écart avec ce que vous connaissez déjà. Un nouveau compte peut être parfaitement réel. Seul le contact direct avec le fournisseur, au numéro vérifié, permet à votre équipe de décider s'il faut l'accepter."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "Selon la Banque de France, la police judiciaire a été informée en 2025 de 640 fraudes au faux ordre de virement visant des personnes morales, pour 43 millions d’euros de préjudice (recensement non exhaustif).",
+    "valeur": "640 affaires",
+    "periode": "2025",
+    "source": "Observatoire de la sécurité des moyens de paiement (Banque de France)",
+    "titre": "Rapport annuel 2025 de l’Observatoire de la sécurité des moyens de paiement",
+    "url": "https://www.banque-france.fr/system/files/2026-09/Rapport_2025_de_l_OSMP.pdf",
+    "publie_le": "2026-09-07",
+    "consulte_le": "2026-12-22",
+    "extrait": "Ainsi, en 2025, pour les seuls FOVI à l’encontre des personnes morales, la Direction nationale de la police judiciaire (DNPJ) a été informée de 640 affaires pour un préjudice total de 43 millions d’euros, contre 680 affaires en 2024 pour un préjudice total de 36 millions d’euros."
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comparaison fictive d'une facture et d'une fiche fournisseur ; le nouveau compte bancaire est mis en évidence.",
+    "legende": "Données fictives : le compte reçu diffère du compte connu.",
+    "lignes": [
+      ["Compte connu", "…4821"],
+      ["Compte reçu", "…9037"],
+      ["Montant F-118", "3 600 €"],
+      ["F-112", "déjà payée"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque facture est comparée à la fiche du fournisseur avant d'être payée",
+    "resume_court": "Chaque facture est comparée à la fiche du fournisseur, et tout changement de compte bancaire impose un appel au numéro connu.",
+    "ce_que_ca_change": "Un compte nouveau, un montant inhabituel ou une facture déjà vue vous est signalé avant le virement. Vous pouvez vérifier tant que l'argent n'est pas parti.",
+    "situation_depart": "Vendredi, 17 h. Un courriel semble venir du fournisseur habituel : « Voici nos nouvelles coordonnées bancaires. » La comptable, pressée, modifie la fiche et paie. Le vrai fournisseur, lui, n'a jamais écrit.",
+    "moyen": "Chaque facture est comparée à la fiche du fournisseur et aux paiements passés. Un changement de compte ou un virement inhabituel déclenche un rappel de la règle d'appel, et la réponse est notée.",
+    "etapes": [
+      "Vous fixez la règle d'appel et d'accord",
+      "Les contrôles sont réglés avec vous",
+      "La comptable appelle au numéro déjà connu",
+      "Une seconde personne valide le changement"
+    ],
+    "validation_humaine": "Tout nouveau compte est confirmé par téléphone, puis validé par une seconde personne.",
+    "formation_associee": "Votre équipe apprend à appeler le numéro connu avant tout changement."
+  }
+}

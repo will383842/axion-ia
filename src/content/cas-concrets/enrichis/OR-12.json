@@ -1,0 +1,110 @@
+{
+  "id": "OR-12",
+  "requete_principale": "annuaire des adhérents à jour",
+  "titre_question": "Tenir un annuaire des adhérents à jour avec l'IA ?",
+  "meta_description": "Tenir un annuaire des adhérents à jour avec l'IA : écarts repérés, fiches à confirmer, retraits demandés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à tenir un annuaire des adhérents à jour en comparant le fichier aux fiches publiées et en préparant les demandes de vérification. Axion-IA.com met en place ce suivi avec les fédérations ; chaque membre confirme sa fiche, le secrétariat relit avant publication.",
+  "definition": "Un annuaire des adhérents à jour est une liste publiée des membres dont les coordonnées et les informations affichées correspondent à ce que chacun d'eux a confirmé.",
+  "intertitres": {
+    "gain": "Des fiches confirmées par chaque membre",
+    "demonstration": "Quatre fiches comparées, trois à traiter",
+    "situation": "La ligne coupée qu'un client découvre",
+    "moyen": "Du fichier des membres à l'annuaire",
+    "conditions": "Quand l'annuaire reste faux",
+    "validation": "Qui confirme une fiche ?",
+    "questions": "Vos questions sur l'annuaire des membres"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare le fichier et l'annuaire, liste les écarts et rédige les demandes aux membres, que le secrétariat relit puis envoie.",
+  "demonstration": {
+    "entree": [
+      "Lundi 7 septembre. Atelier Arnal : adresse différente entre fichier et annuaire.",
+      "Cabinet Brun : fiche confirmée par le membre le 3 septembre, identique au fichier.",
+      "Garage Colin : un client signale une ligne coupée le 4 septembre.",
+      "Boulangerie Diaz : demande de retrait de son e-mail publié."
+    ],
+    "traitement": [
+      "Tout écart attend la confirmation du membre.",
+      "Un retrait demandé est préparé, puis relu par le secrétariat."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre fiches de l'annuaire au 7 septembre",
+      "colonnes": ["Membre", "Constat", "Action préparée", "État"],
+      "lignes": [
+        ["Atelier Arnal", "Adresse différente", "Demande au membre", "À confirmer"],
+        ["Cabinet Brun", "Fiche identique", "Aucune", "Confirmée"],
+        ["Garage Colin", "Ligne coupée signalée", "Demande au membre", "À confirmer"],
+        ["Boulangerie Diaz", "Retrait de l'e-mail", "Retrait préparé", "À valider"]
+      ]
+    },
+    "lecture": "Une fiche est confirmée, deux attendent la réponse du membre et le retrait de l'e-mail attend le secrétariat. Aucune coordonnée n'est remplacée par une supposition."
+  },
+  "prerequis": [
+    "Un fichier des adhérents unique, tenu par une personne désignée.",
+    "La liste des informations que vous publiez pour chaque membre.",
+    "Une adresse de contact utilisable pour chaque membre."
+  ],
+  "limites": [
+    "Un membre qui ne répond jamais laisse une fiche incertaine, à signaler ou à retirer selon vos règles.",
+    "Si le fichier des adhérents est lui-même ancien, la comparaison ne verra pas les changements récents.",
+    "Une ligne coupée non signalée et identique dans le fichier et l'annuaire passe inaperçue jusqu'à un appel."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment un membre demande-t-il le retrait d'une information ?",
+      "reponse": "Le membre écrit ou téléphone au secrétariat en indiquant l'information de l'annuaire à retirer, comme un e-mail ou un portable. La demande est notée avec sa date, et la modification de la fiche est préparée. Elle reste visible dans le suivi jusqu'à ce que l'annuaire en ligne soit à jour."
+    },
+    {
+      "question": "Qui corrige une coordonnée fausse signalée par un client ?",
+      "reponse": "La coordonnée fausse signalée par un client est d'abord transmise au secrétariat, avec la date et la fiche concernée. Une demande est préparée pour le membre, qui indique la bonne information. La fiche publiée est modifiée après sa réponse, pas sur la seule foi du signalement."
+    },
+    {
+      "question": "Faut-il refaire notre site pour publier un annuaire ?",
+      "reponse": "Refaire votre site n'est pas forcément nécessaire : l'annuaire peut souvent s'ajouter aux pages existantes. Cela dépend de l'outil qui gère le site et de votre fichier. Axion-IA.com le vérifie au départ avec la personne qui s'en occupe, avant de décider de la façon de relier les deux."
+    },
+    {
+      "question": "Que faire quand un membre ne répond pas à la demande ?",
+      "reponse": "Quand un membre ne répond pas, sa fiche reste marquée à confirmer dans le suivi du secrétariat. Vous pouvez relancer par téléphone, profiter d'une réunion ou masquer l'information douteuse. La règle se choisit à l'avance, pour que chaque fiche soit traitée de la même façon."
+    },
+    {
+      "question": "L'IA peut-elle repérer les fiches répétées ?",
+      "reponse": "L'IA peut signaler des fiches qui semblent répétées, avec le même nom, la même adresse ou le même numéro. Deux établissements voisins peuvent toutefois se ressembler. Le secrétariat compare les fiches et, au besoin, interroge le membre avant de fusionner ou de supprimer quoi que ce soit."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre fiches fictives ; celle du Garage Colin, à confirmer, est mise en couleur.",
+    "legende": "Données fictives : une ligne coupée attend la réponse du membre.",
+    "lignes": [
+      ["Brun", "Confirmée"],
+      ["Colin", "À confirmer"],
+      ["Diaz", "À valider"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un annuaire des membres comparé au fichier des adhérents",
+    "resume_court": "Les écarts entre le fichier et l'annuaire sont listés, les membres sont sollicités et les fiches douteuses restent signalées au secrétariat.",
+    "ce_que_ca_change": "Un client peut trouver des coordonnées confirmées par le membre lui-même. Le secrétariat suit les fiches en attente au fil des mois, au lieu d'attendre la grande reprise annuelle.",
+    "ligne_des_comptes": "Cotisations",
+    "situation_depart": "Un client cherche un artisan dans l'annuaire de la fédération. Il appelle le numéro affiché et tombe sur une ligne coupée. La liste est reprise une fois par an, depuis un fichier où personne ne sait quelle coordonnée est récente.",
+    "moyen": "Le fichier des adhérents sert de base à l'annuaire. Les écarts sont listés et chaque membre concerné reçoit du secrétariat une demande de vérification. Une fois confirmée, la fiche est relue par le secrétariat, puis publiée.",
+    "etapes": [
+      "Le secrétariat choisit les informations publiées",
+      "Le fichier et l'annuaire sont reliés avec vous",
+      "Chaque membre confirme ou corrige sa fiche",
+      "Le secrétariat tranche les cas litigieux"
+    ],
+    "validation_humaine": "Chaque membre confirme sa propre fiche ; le secrétariat relit les changements et tranche les cas litigieux.",
+    "formation_associee": "Votre secrétariat apprend à suivre les fiches qui attendent une réponse."
+  },
+  "a_verifier_droit": null
+}

@@ -106,12 +106,10 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
       ).toBe(true);
     expect(formatTierPrice(JOURNEE_IA_TIER)).toMatch(/€/);
   });
-  it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement (hors S05, dont la maquette n'en porte pas)", () => {
+  it("l'appel à l'action est le premier échange gratuit, sans engagement (hors S05, dont la maquette n'en porte pas)", () => {
     if (f.cle === "formation") return;
-    expect(texte).toContain("Diagnostic IA");
+    expect(texte).toContain("premier échange");
     expect(texte).toContain("gratuit");
-    // « 45 minutes » (gabarit) ou « 45 min » (S02, mot pour mot de sa maquette)
-    expect(texte).toMatch(/45 min/);
     expect(texte).toMatch(/sans engagement/i);
   });
   it("la garantie est citée mot pour mot (apostrophes ’ comprises) là où la fiche la porte", () => {
@@ -148,8 +146,8 @@ describe("les services", () => {
     expect(f.avant[0]).not.toHaveProperty("garantie");
     expect(f.avant[0]).toMatchObject({ titre: "La Journée IA ", accent: "chez vous" });
   });
-  it("le Diagnostic IA de la maquette : 45 min, visio ou téléphone, sans engagement", () => {
-    expect(f.appel).toMatchObject({ grand: "45 min", sous: "visio ou téléphone" });
+  it("le premier échange de la maquette : Gratuit, visio ou téléphone, sans engagement", () => {
+    expect(f.appel).toMatchObject({ grand: "Gratuit", sous: "visio ou téléphone" });
   });
 });
 
@@ -158,13 +156,13 @@ describe("S05 formation et S06 audit (mot pour mot comme les maquettes validées
   const audit = ficheAudit();
   it("S05 : « Former vos équipes à l'IA », trois niveaux, cachet 4 h à 2 jours, durées, métiers et secteurs, aucun montant", () => {
     expect(form.hero.avant + form.hero.accent).toBe("Former vos équipes à l’IA");
-    expect(form.hero.chapo).toBe("Sur site, avec vos vrais dossiers. Partout en France.");
+    expect(form.hero.chapo).toBe("Sur site, avec vos propres dossiers. Partout en France.");
     expect(form.cartes.map((c) => c.titre)).toEqual(["Générale", "Par métier", "Par secteur"]);
     expect(DONNEES_FORMATION.cachet).toEqual({ grand: "4 h", petit: "à 2 jours" });
     expect(DONNEES_FORMATION.titreCartes).toEqual({
       avant: "Trois ",
       accent: "niveaux",
-      apres: ", un seul interlocuteur",
+      apres: ", une équipe avec vous",
     });
     expect(DONNEES_FORMATION.durees.map((d) => `${d.nombre} ${d.unite}`)).toEqual([
       "4 h",
@@ -177,23 +175,18 @@ describe("S05 formation et S06 audit (mot pour mot comme les maquettes validées
     expect(tout(form)).not.toMatch(/€|déduit/i);
     expect(form.bonus).toBeUndefined();
   });
-  it("S06 : « L'audit IA de votre entreprise », quatre formules, 45 min / 1 contact / Sur devis, aucun montant", () => {
+  it("S06 : « L'audit IA de votre entreprise », deux niveaux, Gratuit / Rapport / Sur devis, aucun montant", () => {
     const t = tout(audit);
     expect(audit.hero.avant + audit.hero.accent + audit.hero.apres).toBe(
       "L’audit IA de votre entreprise",
     );
     expect(audit.hero.chapo).toBe("Voir où l’IA fait gagner du temps, avant d’investir.");
-    expect(audit.cartes.map((c) => c.titre)).toEqual([
-      "Audit sur place · 1 journée",
-      "Audit ciblé",
-      "Stratégique PME",
-      "Stratégique ETI",
-    ]);
-    expect(DONNEES_AUDIT.cachet).toEqual({ grand: "1 jour", petit: "sur place" });
-    expect(DONNEES_AUDIT.titreCartes.accent).toBe("quatre");
+    expect(audit.cartes.map((c) => c.titre)).toEqual(["Audit ciblé", "Audit stratégique"]);
+    expect(DONNEES_AUDIT.cachet).toEqual({ grand: "2", petit: "niveaux" });
+    expect(DONNEES_AUDIT.titreCartes.accent).toBe("deux");
     expect(DONNEES_AUDIT.bande.map((b) => b.grand + (b.petit ?? ""))).toEqual([
-      "45 min",
-      "1 contact",
+      "Gratuit",
+      "Rapport",
       "Sur devis",
     ]);
     expect(t).toContain("Solo : à distance");
@@ -255,7 +248,7 @@ describe("la mise en place (S07)", () => {
     expect(FORMATS_S07).toEqual([
       { format: "Pilote IA", texte: "Un cas d’usage prioritaire" },
       { format: "PME", texte: "Plusieurs cas, équipes formées" },
-      { format: "ETI", texte: "Déploiement transverse" },
+      { format: "Plusieurs services", texte: "Déploiement transverse" },
       { format: "Grand programme", texte: "Programme annuel" },
     ]);
     expect(TITRE_ETAPES_S07).toEqual({ avant: "Comment ", accent: "ça se passe" });
@@ -291,14 +284,14 @@ describe("la prochaine étape (S10, A5)", () => {
   it("format A5 ; textes de la maquette validée par Will (S10-prochaine-etape)", () => {
     expect(f.format).toBe("A5");
     expect(f.hero.avant + f.hero.accent).toBe("Merci pour notre échange");
-    expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : un Diagnostic IA gratuit.");
+    expect(f.hero.chapo).toBe("La suite, si vous le souhaitez : un premier échange gratuit.");
     expect(f.appel).toMatchObject({
-      grand: "45",
-      titre: "Diagnostic IA gratuit",
-      texte: "45 minutes, en visio ou au téléphone. Sans engagement.",
+      grand: "Gratuit",
+      titre: "Premier échange gratuit",
+      texte: "En visio ou au téléphone. Sans engagement.",
     });
     expect(f.phraseQr).toBe(
-      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre Diagnostic IA.",
+      "Scannez le code : vous arrivez sur ma page web, d’où vous réservez votre premier échange gratuit.",
     );
   });
   it("trois lignes à remplir à la main sous « Ce dont nous avons parlé »", () => {

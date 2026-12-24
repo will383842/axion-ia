@@ -1,0 +1,110 @@
+{
+  "id": "NV-03",
+  "requete_principale": "reprise du matériel loué",
+  "titre_question": "Demander la reprise du matériel loué avec l'IA ?",
+  "meta_description": "Demander la reprise du matériel loué avec l'IA : retours prévus, rappels au chantier et demandes prêtes. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer la reprise du matériel loué : suivi par chantier, rappel au chef et demande au loueur. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le chef confirme la fin du besoin et vous envoyez la demande.",
+  "definition": "La reprise du matériel loué est le retour au loueur d'un engin ou d'un équipement dont le chantier n'a plus besoin, à la suite d'une demande.",
+  "intertitres": {
+    "gain": "Rendre l'engin quand le travail s'arrête",
+    "demonstration": "Trois matériels dehors, une demande prête",
+    "situation": "La pelle louée pour deux jours",
+    "moyen": "De la facture au rappel",
+    "conditions": "Quand le suivi passe à côté",
+    "validation": "Qui dit que c'est fini ?",
+    "questions": "Vos questions sur les locations"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les factures de location, rattache chaque matériel à son chantier, envoie le rappel au chef et prépare la demande de reprise.",
+  "demonstration": {
+    "entree": [
+      "Point du 8 juin ; tarifs facturés par jour.",
+      "Mini-pelle, Les Tilleuls, 180 € HT : retour prévu le 12 juin ; fin confirmée ce matin.",
+      "Compacteur, Mairie, 60 € HT : retour prévu le 9 juin ; rappel sans réponse.",
+      "Nacelle, Moreau, 140 € HT : retour prévu le 18 juin."
+    ],
+    "traitement": [
+      "La veille du retour prévu, le chef reçoit un rappel.",
+      "Fin du besoin confirmée : la demande de reprise est préparée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : matériel loué encore dehors au 8 juin",
+      "colonnes": ["Matériel", "Chantier", "Retour prévu", "Prix HT / jour", "État"],
+      "lignes": [
+        ["Mini-pelle", "Les Tilleuls", "12 juin", "180 €", "Demande prête"],
+        ["Compacteur", "Mairie", "9 juin", "60 €", "Sans réponse"],
+        ["Nacelle", "Moreau", "18 juin", "140 €", "À suivre"]
+      ]
+    },
+    "lecture": "La mini-pelle n'a plus d'utilité avant sa date de retour : vous pouvez envoyer la demande prête. Pour le compacteur, attendu demain, appelez le chef de chantier aujourd'hui."
+  },
+  "prerequis": [
+    "Les factures et bons de location transmis dès leur réception.",
+    "Un chantier identifiable sur chaque location ou sa commande.",
+    "Des chefs de chantier joignables sur leur téléphone."
+  ],
+  "limites": [
+    "Un matériel pris au comptoir sans bon transmis reste absent du tableau jusqu'à la facture.",
+    "Envoyer une demande ne suffit pas : vérifiez que le loueur a bien repris le matériel.",
+    "La date de fin facturée dépend des conditions du loueur, à relire avec lui au départ."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si le chef de chantier ne répond pas au rappel ?",
+      "reponse": "Un rappel resté sans réponse laisse le matériel affiché comme dehors, à la vue du bureau. La personne qui suit les locations appelle alors le chef de chantier. La demande attend sa confirmation, pour ne pas faire enlever un engin utile."
+    },
+    {
+      "question": "Où retrouver une demande de reprise déjà envoyée ?",
+      "reponse": "Une demande de reprise envoyée se retrouve dans le suivi, avec sa date, le matériel, le chantier et les références de la location. Demandez au loueur de répondre par écrit et rangez sa réponse au même endroit. Vous relisez ainsi l'échange avant de le rappeler."
+    },
+    {
+      "question": "Le suivi aide-t-il à choisir entre louer et acheter ?",
+      "reponse": "Le suivi des locations montre ce que vous avez réellement payé pour chaque type de matériel, sur la période choisie. Comparez ce total au prix d'achat, à l'entretien, au transport et au rangement. Cette comparaison éclaire votre décision, qui reste la vôtre."
+    },
+    {
+      "question": "Les factures de plusieurs loueurs peuvent-elles être réunies ?",
+      "reponse": "Les factures de plusieurs loueurs peuvent alimenter un même tableau, même si leur présentation diffère. Les références, les dates et les montants relevés sont vérifiés au départ pour chaque loueur. Une ligne impossible à rattacher à un chantier est signalée et complétée par vous."
+    },
+    {
+      "question": "Et si le chantier prend du retard ?",
+      "reponse": "Un chantier en retard peut avoir besoin du matériel au-delà de la date prévue. Le chef de chantier le signale en réponse au rappel, avec une nouvelle date. Prévenez le loueur selon ses conditions, puis le tableau suit cette nouvelle échéance au lieu de l'ancienne."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois matériels loués fictifs ; la mini-pelle, dont la demande est prête, est mise en couleur.",
+    "legende": "Données fictives : une demande de reprise est prête.",
+    "lignes": [
+      ["Mini-pelle", "Demande prête"],
+      ["Compacteur", "Sans réponse"],
+      ["Nacelle", "À suivre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Suivre le matériel loué et demander sa reprise",
+    "resume_court": "Chaque matériel dehors est suivi par chantier, et la demande de reprise est préparée quand la fin du besoin est confirmée.",
+    "ce_que_ca_change": "Le bureau peut voir quel engin est dehors, sur quel chantier et jusqu'à quand. La fin du besoin remonte du terrain, et la demande de reprise destinée au loueur se prépare aussitôt.",
+    "situation_depart": "Votre expert-comptable signale une ligne « locations » qui a grossi. Dans les factures, une pelle louée pour deux jours a été reconduite chaque semaine, et un compacteur est resté sur un chantier terminé. Personne n'avait appelé le loueur.",
+    "moyen": "Chaque facture ou bon de location est lu, puis rattaché à un chantier. La veille du retour prévu, un message demande au chef s'il a encore besoin du matériel. S'il a terminé, la demande de reprise est préparée.",
+    "etapes": [
+      "Vous transmettez les factures et les bons de location de vos loueurs",
+      "Les locations sont rattachées aux chantiers et le tableau réglé avec vous",
+      "Le chef de chantier confirme la fin du besoin après le rappel",
+      "Vous relisez la demande de reprise préparée, puis vous l'envoyez au loueur",
+      "Deux fois par an, vous comparez location et achat sur les montants payés"
+    ],
+    "validation_humaine": "Le chef de chantier confirme la fin du besoin ; vous envoyez la demande et décidez des achats.",
+    "formation_associee": "Votre équipe apprend à confirmer le retour du matériel depuis le chantier.",
+    "ligne_des_comptes": "Charges externes, locations"
+  },
+  "a_verifier_droit": null
+}

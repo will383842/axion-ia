@@ -9,6 +9,7 @@
 // glossaire). Une entrée qui porte un mot ou un sujet hors de ce canal (`propreLlms`) est
 // écartée d'ici, sans toucher à sa source : elle reste servie par sa page.
 
+import { sansDateDeCreation } from "@/lib/identite-sans-date-creation";
 import {
   ACCESSIBILITE_LLMS,
   auFormatNorme,
@@ -23,6 +24,7 @@ import {
   propreLlms,
 } from "@/app/_llms/faits-communs";
 import {
+  ligneCartographieLlms,
   ligneObservatoireLlms,
   offresLlms,
   sectionGlossaireLlms,
@@ -72,6 +74,7 @@ import {
   hubsTypePourLlms,
   sectionCollaborateursLlms,
 } from "@/app/_llms/collaborateurs";
+import { sectionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -92,6 +95,9 @@ export const dynamic = "force-dynamic";
  */
 const FAQ_HORS_CANAL =
   /%|\d\s?×|×\s?\d|\bROI\b|senior|constaté|\d+\s?h(?:eures)?\s(?:ouvrées|par (?:jour|semaine))|sous \d+\s?(?:h|heures|jours)\b|en \d+ (?:jours|semaines|mois)|\bParis\b|Lyon|Marseille|garanti|international|étranger/i;
+
+/** Ce qui n'est pas une des cinq offres du guide : aucune question qui le présente. */
+const HORS_OFFRES = /coaching|sites? (?:web|internet)|sites? vitrines?/i;
 
 /** Compare deux questions sans tenir compte de la casse ni du dessin de l'apostrophe. */
 const cleQuestion = (q: string) =>
@@ -122,6 +128,7 @@ export async function GET() {
     imagesPharesPourLlms(),
   ]);
   const sectionVideos = auFormatNorme(sectionVideosLlms(await videosPubliees(), SITE_URL, true));
+  const sectionSituations = sectionSituationsLlms(await situationsPourLlms(), SITE_URL);
   // Avis clients (M20) : même règle que les pages /avis (rien tant qu'aucun avis n'est publié).
   const sectionAvis = (await avisPublies())
     ? `## Avis clients\n\nChaque avis est déposé par un client, relu à la main par le fondateur avant publication ; les avis positifs comme négatifs sont publiés, du plus récent au plus ancien, sans tri sur la note. Tous les avis : ${SITE_URL}/fr/avis. Règles de contrôle : ${SITE_URL}/fr/avis/charte. Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n\n`
@@ -144,6 +151,7 @@ export async function GET() {
     return (
       propreLlms(texte) &&
       !FAQ_HORS_CANAL.test(texte) &&
+      !HORS_OFFRES.test(f.fr.question) &&
       !questionsDeReference.has(cleQuestion(f.fr.question))
     );
   })
@@ -177,6 +185,7 @@ export async function GET() {
           "",
           ligneConditionsLlms(SITE_URL),
           ligneTarifsLlms(SITE_URL),
+          ligneCartographieLlms(SITE_URL),
         ]
       : []),
     ...autourDeLaJournee.flatMap((o) => [
@@ -211,9 +220,9 @@ Les questions fréquentes des dirigeants et de leurs équipes, chacune sur sa pa
 
 ${faqBlock}
 
-${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionAvis}## Qui sommes-nous, contact
+${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionSituations}${sectionAvis}## Qui sommes-nous, contact
 
-Axion-IA.com est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises.
+Axion-IA.com est ${sansDateDeCreation() ? `dirigée par ${FOUNDER.fullName}` : `une start-up française fondée par ${FOUNDER.fullName}, son dirigeant`} ; ses collaborateurs interviennent dans les locaux des entreprises.
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, sa fondation et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
@@ -242,6 +251,14 @@ ${APPORTEURS_QUESTIONS_LLMS.map((q) => `**${q.question}** ${q.reponse}`).join("\
 
 Pages : ${SITE_URL}/fr/devenir-commercial-ia · dossier de 3 minutes : ${SITE_URL}/fr/devenir-commercial-ia/candidature
 ${sectionBlog}${sectionVideos}
+## Versions texte (Markdown)
+
+Les pages indexables de ces rubriques existent aussi en texte brut ; remplacer {slug} par la fin de l’adresse de la page (404 pour une page non indexée).
+
+${["blog", "actualites", "guides", "centre-aide", "faq", "glossaire", "connaissances"]
+  .map((type) => `- Version texte, /fr/${type}/{slug} : ${SITE_URL}/api/markdown/${type}/{slug}`)
+  .join("\n")}
+
 ## Observatoire
 
 ${ligneObservatoireLlms(SITE_URL)}

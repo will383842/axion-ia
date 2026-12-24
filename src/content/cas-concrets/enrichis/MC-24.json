@@ -1,0 +1,114 @@
+{
+  "id": "MC-24",
+  "requete_principale": "disponibilité du matériel loué",
+  "titre_question": "Suivre la disponibilité du matériel loué avec l'IA ?",
+  "meta_description": "Suivre la disponibilité du matériel loué avec l'IA : retours en retard, réparations et réservations. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à suivre la disponibilité du matériel loué, entre les retours, les réparations et les réservations. Axion-IA.com met en place un calendrier du matériel avec les loueurs TPE et PME ; vous relisez les messages de retard et arbitrez les demandes en conflit.",
+  "definition": "La disponibilité du matériel loué indique, pour chaque appareil et chaque date, s'il est libre, réservé, encore chez un client ou immobilisé pour une réparation.",
+  "intertitres": {
+    "gain": "Répondre au comptoir avec la bonne information",
+    "demonstration": "Trois nacelles, une seule à proposer",
+    "situation": "La nacelle promise n'est pas rentrée",
+    "moyen": "Des départs et retours au calendrier",
+    "conditions": "Les mouvements que le calendrier ignore",
+    "validation": "Qui passe en priorité ?",
+    "questions": "Vos questions sur le parc de location"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA tient le calendrier à partir des départs, retours et réparations notés, repère les retards et prépare le message au client concerné.",
+  "demonstration": {
+    "entree": [
+      "Le 10 juin au matin. Demande au comptoir : une nacelle pour le 11 juin.",
+      "Nacelle 1 : retour prévu le 9 juin, non rentrée ; réservée par Petit le 11.",
+      "Nacelle 2 : en réparation jusqu'au 12 juin.",
+      "Nacelle 3 : rentrée et contrôlée, aucune réservation."
+    ],
+    "traitement": [
+      "Un retour prévu dépassé passe « En retard » et un message est préparé.",
+      "Un appareil en retard ou en réparation n'est pas proposé à la location."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : disponibilité de trois nacelles le 10 juin",
+      "colonnes": [
+        "Matériel",
+        "État au 10 juin",
+        "Réservation",
+        "Pour le 11 juin",
+        "Message de retard"
+      ],
+      "lignes": [
+        ["Nacelle 1", "En retard", "Petit, le 11", "Non proposée", "À relire"],
+        ["Nacelle 2", "En réparation", "Aucune", "Non proposée", "Aucun"],
+        ["Nacelle 3", "Libre", "Aucune", "Proposable", "Aucun"]
+      ]
+    },
+    "lecture": "La nacelle 3 est la seule proposable, mais Petit attend la nacelle 1. Vous choisissez : la réserver à Petit ou la louer au nouveau client."
+  },
+  "prerequis": [
+    "Une liste du matériel avec un nom propre à chaque appareil.",
+    "Les départs et retours notés au moment où ils ont lieu.",
+    "Une personne qui signale les pannes et leur date de reprise."
+  ],
+  "limites": [
+    "Un retour du matin noté seulement le soir laisse le comptoir travailler sur une information dépassée.",
+    "Une date de fin de réparation reste une estimation : confirmez-la auprès de l'atelier avant de promettre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que dit le message envoyé pour un retour en retard ?",
+      "reponse": "Le message de retard rappelle l'appareil, la date de retour prévue et demande quand il sera rapporté. Son ton est réglé avec vous. Il est préparé pour relecture, puis vous l'envoyez : vous pouvez aussi préférer un appel pour un client que vous connaissez bien."
+    },
+    {
+      "question": "Comment traiter un matériel rentré mais sale ou incomplet ?",
+      "reponse": "Un matériel rentré mais sale ou incomplet prend un état à part, par exemple à préparer, avec ce qui manque. Il n'est pas proposé tant que cet état reste affiché. L'équipe le passe à libre après le nettoyage et la vérification des accessoires."
+    },
+    {
+      "question": "Peut-on réserver un appareil précis ou seulement une catégorie ?",
+      "reponse": "Une réservation peut porter sur une catégorie, comme une nacelle d'une certaine hauteur, ou sur un appareil précis. La catégorie laisse plus de souplesse quand un retour traîne. Gardez l'appareil précis pour les demandes qui l'exigent vraiment, et notez pourquoi."
+    },
+    {
+      "question": "Le comptoir peut-il consulter le calendrier sur téléphone ?",
+      "reponse": "Le calendrier du matériel loué peut être consulté sur téléphone si l'outil retenu le permet, ce que l'on vérifie au départ. Un commercial en visite voit alors les mêmes états que le comptoir. La saisie des retours reste de préférence sur place, devant l'appareil."
+    },
+    {
+      "question": "Que faire quand deux agences se partagent un appareil ?",
+      "reponse": "Un appareil partagé entre deux agences figure une seule fois au calendrier, avec l'agence où il se trouve. Une demande de l'autre agence s'inscrit comme un transfert à prévoir, avec une date. Les deux responsables s'accordent avant que la réservation soit confirmée au client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois nacelles fictives, en retard, en réparation ou libre ; la première est mise en couleur.",
+    "legende": "Données fictives : un retour en retard bloque une réservation du lendemain.",
+    "lignes": [
+      ["Nacelle 1", "En retard"],
+      ["Nacelle 2", "Réparation"],
+      ["Nacelle 3", "Libre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le matériel libre, réservé ou en retard au comptoir",
+    "resume_court": "Le comptoir consulte pour chaque appareil son état, ses réservations et les retours attendus.",
+    "ce_que_ca_change": "Le comptoir peut vérifier un appareil avant de répondre au client. Un retour en retard qui touche une réservation ressort au calendrier, et vous cherchez une solution avant l'arrivée du client.",
+    "ligne_des_comptes": "Chiffre d'affaires de location",
+    "situation_depart": "Au comptoir, on promet une nacelle pour le lendemain en regardant le cahier. L'engin est encore chez un client qui n'a pas rappelé. Le nouveau client arrive à 8 heures, et une autre réservation attendait déjà le même appareil.",
+    "moyen": "Chaque départ, retour et réparation est noté dans un calendrier par appareil. Il compare les retours attendus aux réservations du comptoir, signale les conflits entre les deux et prépare un message pour chaque retard, à relire avant tout envoi.",
+    "etapes": [
+      "Vous listez chaque appareil du parc",
+      "Axion-IA.com règle le calendrier et les messages",
+      "Votre équipe note les retours et les réparations",
+      "Vous arbitrez les demandes en conflit"
+    ],
+    "validation_humaine": "Vous relisez le message de retard et choisissez quel client passe en priorité.",
+    "formation_associee": "Votre équipe apprend à noter chaque mouvement du matériel."
+  },
+  "a_verifier_droit": null
+}

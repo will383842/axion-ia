@@ -213,7 +213,7 @@ describe("composants communs (S2)", () => {
     expect(html).toContain('href="/journee-ia"');
     expect(html).toContain('href="/contact"');
     for (const [visible, aria] of [
-      ["Diagnostic IA, 45 min", "Diagnostic IA, 45 min, gratuit"],
+      ["Un premier échange gratuit", "Un premier échange gratuit"],
       ["Découvrir la Journée IA", "Découvrir la Journée IA"],
       ["Écrire un message", "Écrire un message"],
     ] as const) {

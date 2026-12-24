@@ -1,0 +1,109 @@
+{
+  "id": "ME-26",
+  "requete_principale": "photo de chaque livraison",
+  "titre_question": "Ranger la photo de chaque livraison avec l'IA ?",
+  "meta_description": "Ranger la photo de chaque livraison avec l'IA : tournée préparée la veille et bons de livraison rangés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à préparer la tournée la veille, puis à ranger la photo de chaque livraison avec son bon. Axion-IA.com met en place cet outil avec les TPE et les PME ; la responsable d'exploitation valide chaque tournée avant le départ.",
+  "definition": "La photo de chaque livraison est l'image de la marchandise prise au déchargement, rangée avec le bon, l'heure de remise et les réserves éventuelles.",
+  "intertitres": {
+    "gain": "Retrouver un bon sans fouiller le camion",
+    "demonstration": "Trois clients servis dans la matinée",
+    "situation": "Le bon froissé au fond de la cabine",
+    "moyen": "De la commande au bon rangé",
+    "conditions": "Ce qui gêne en tournée",
+    "validation": "Qui arrête la tournée du lendemain ?",
+    "questions": "Vos questions sur la tournée et les bons"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA propose l'ordre des arrêts selon horaires et charge, puis classe chaque photo avec le bon du client concerné.",
+  "demonstration": {
+    "entree": [
+      "Tournée du mercredi 18 novembre, préparée le mardi 17.",
+      "Les trois commandes tiennent dans un seul camion. Réception : Lune, boulangerie, dès 8 h ; Mistral, garage, dès 10 h ; Adèle, fleuriste, dès 11 h.",
+      "Au déchargement : un carton abîmé chez Mistral.",
+      "Heures notées au déchargement, photos jointes : Lune 8 h 40, Mistral 10 h 15, Adèle 11 h 30."
+    ],
+    "traitement": [
+      "Les arrêts sont ordonnés selon l'heure de réception des clients.",
+      "Chaque photo est rangée avec le bon et l'heure de remise."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : livraisons du mercredi 18 novembre",
+      "colonnes": ["Ordre prévu", "Client", "Heure de remise", "Photo", "Réserve"],
+      "lignes": [
+        ["1", "Lune", "8 h 40", "Jointe", "Aucune"],
+        ["2", "Mistral", "10 h 15", "Jointe", "Carton abîmé"],
+        ["3", "Adèle", "11 h 30", "Jointe", "Aucune"]
+      ]
+    },
+    "lecture": "La réserve de Mistral ressort avec la photo du carton abîmé et l'heure de 10 h 15. La responsable peut rappeler le garage avec le bon sous les yeux."
+  },
+  "prerequis": [
+    "Des commandes saisies la veille avec adresse et horaires d'ouverture.",
+    "Un téléphone avec appareil photo pour chaque chauffeur en tournée.",
+    "Une responsable d'exploitation qui relit la tournée proposée chaque soir."
+  ],
+  "limites": [
+    "Une commande ajoutée le matin même oblige à revoir à la main la tournée préparée la veille.",
+    "Une photo sombre ou trop rapprochée ne montre pas clairement ce qui a été déposé chez le client.",
+    "Sans réseau sur place, la photo peut arriver dans le dossier plus tard que prévu."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment retrouver le bon quand un client conteste une livraison ?",
+      "reponse": "Pour retrouver le bon quand un client conteste, cherchez par nom de client ou par date. La fiche affiche le bon, la photo, l'heure de remise notée et la réserve éventuelle. Vous envoyez ces éléments au client et échangez sur pièces, sans appeler le chauffeur en pleine tournée."
+    },
+    {
+      "question": "Que fait le chauffeur quand la marchandise arrive abîmée ?",
+      "reponse": "Quand la marchandise arrive abîmée, le chauffeur photographie le colis et note la réserve sur son téléphone. La ligne ressort pour la responsable, qui contacte le client et décide de la suite. Une consigne simple aide : une photo d'ensemble, puis une photo du défaut."
+    },
+    {
+      "question": "La tournée proposée tient-elle compte des camions différents ?",
+      "reponse": "Oui, la tournée proposée peut tenir compte de la place disponible dans chaque camion, si vous la renseignez. Les volumes des commandes doivent alors être saisis de la même façon. La responsable garde la main : elle déplace un arrêt, change de véhicule ou ajoute une contrainte connue."
+    },
+    {
+      "question": "Comment habituer les chauffeurs à prendre la photo ?",
+      "reponse": "Les chauffeurs prennent l'habitude de la photo quand le geste est court et toujours placé au même moment, juste après le déchargement. Commencez avec un seul camion, sans changer vos bons actuels. Regardez ensemble les premières images, puis écrivez une consigne simple avant d'équiper les autres."
+    },
+    {
+      "question": "Un déménageur peut-il aussi ranger la photo de chaque livraison ?",
+      "reponse": "Oui, un déménageur peut utiliser le même principe en photographiant les meubles au chargement et à l'arrivée. Les images sont rangées avec le dossier du client. Définissez quels objets photographier, surtout les fragiles, pour que l'équipe n'ait pas à hésiter sur place."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois livraisons fictives ; la réserve de Mistral pour un carton abîmé est mise en couleur.",
+    "legende": "Données fictives : une réserve ressort sur la tournée.",
+    "lignes": [
+      ["Lune", "8 h 40"],
+      ["Mistral", "Carton abîmé"],
+      ["Adèle", "11 h 30"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La tournée préparée la veille et chaque bon rangé avec sa photo",
+    "resume_court": "La tournée est préparée la veille, et chaque bon de livraison est rangé avec sa photo pour être retrouvé.",
+    "ce_que_ca_change": "Quand un client appelle, vous retrouvez le bon et la photo. La tournée du lendemain est prête à être relue dès la veille.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client appelle : il dit ne pas avoir reçu une palette. Le bon de livraison est resté dans un camion, froissé, avec une écriture illisible. Personne ne sait quoi lui répondre.",
+    "moyen": "La veille, les arrêts sont ordonnés selon les horaires des clients et la charge des camions. Au déchargement, le chauffeur photographie la marchandise, et l'image rejoint le bon.",
+    "etapes": [
+      "La responsable saisit commandes et horaires",
+      "La tournée et le rangement sont réglés avec vous",
+      "La responsable valide la tournée la veille",
+      "Le chauffeur photographie au déchargement"
+    ],
+    "validation_humaine": "La responsable d'exploitation valide chaque tournée et traite les imprévus.",
+    "formation_associee": "Votre équipe apprend à préparer une tournée et à ranger les bons."
+  },
+  "a_verifier_droit": null
+}

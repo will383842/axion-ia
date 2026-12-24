@@ -1,0 +1,111 @@
+{
+  "id": "AA-51",
+  "requete_principale": "suivre un dossier de sinistre",
+  "titre_question": "Suivre un dossier de sinistre avec l'IA ?",
+  "meta_description": "Suivre un dossier de sinistre avec l'IA : pièces à réunir, déclaration préparée et relances à faire. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre un dossier de sinistre : liste des pièces, projet de déclaration, relances préparées et réponses attendues. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez, envoyez et jugez la proposition d'indemnisation.",
+  "definition": "Suivre un dossier de sinistre consiste à garder au même endroit la déclaration, les pièces réunies, les échanges avec l'assureur et la prochaine action, jusqu'à la réponse finale.",
+  "intertitres": {
+    "gain": "Savoir où en est le dossier",
+    "demonstration": "Un dégât des eaux, une semaine après",
+    "situation": "Des photos sur trois téléphones",
+    "moyen": "Du premier constat aux relances",
+    "conditions": "Ce que le suivi ne tranche pas",
+    "validation": "Qui relit avant chaque envoi ?",
+    "questions": "Vos questions après un sinistre"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA propose la liste des pièces, rédige la déclaration et les relances, puis signale les éléments en attente sans rien envoyer.",
+  "demonstration": {
+    "entree": [
+      "Mercredi 10 mars 2027. Dégât des eaux en boutique le 2 mars.",
+      "Le 3 mars, vous avez envoyé déclaration, photos et facture du présentoir : 850 € HT.",
+      "Devis de peinture demandé le 4 mars, non reçu.",
+      "Aucune réponse de l'assureur notée au dossier."
+    ],
+    "traitement": [
+      "Une pièce demandée et non reçue passe « À relancer ».",
+      "Sans réponse sept jours après un envoi, la ligne « Réponse » passe aussi « À relancer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dossier de dégât des eaux au 10 mars 2027",
+      "colonnes": ["Élément", "Dernier envoi", "État"],
+      "lignes": [
+        ["Déclaration", "3 mars", "Envoyée"],
+        ["Photos des dégâts", "3 mars", "Envoyées"],
+        ["Facture du présentoir, 850 € HT", "3 mars", "Envoyée"],
+        ["Devis de peinture", "4 mars", "À relancer"],
+        ["Réponse de l'assureur", "3 mars", "À relancer"]
+      ]
+    },
+    "lecture": "Deux actions restent ouvertes : relancer le peintre pour le devis et demander des nouvelles à l'assureur. Les deux messages sont préparés ; vous les relisez avant envoi."
+  },
+  "prerequis": [
+    "Vos contrats d'assurance retrouvables, avec le contact à prévenir.",
+    "Un dossier unique pour les photos, factures, devis et courriers.",
+    "Une personne désignée pour noter chaque échange avec l'assureur."
+  ],
+  "limites": [
+    "Un appel à l'assureur non noté au dossier peut faire préparer une relance devenue inutile.",
+    "Le suivi ne dit ni ce que votre contrat couvre, ni quand déclarer : demandez-le à l'assureur ou au courtier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles pièces réunir juste après un sinistre ?",
+      "reponse": "Les premières pièces à réunir après un sinistre sont celles qui montrent les dégâts et leur valeur : photos datées, factures d'achat, devis de remise en état. La liste proposée dépend du type d'incident. Demandez à votre assureur ce qu'il attend précisément, puis complétez la liste avec sa réponse."
+    },
+    {
+      "question": "L'IA sait-elle ce que couvre mon contrat d'assurance ?",
+      "reponse": "L'IA peut retrouver dans votre contrat les passages qui semblent concerner l'incident, sans dire ce qui vous sera payé. Sa lecture peut manquer une exclusion ou un avenant. Relisez les passages signalés et posez la question à votre assureur ou à votre courtier avant d'engager des frais."
+    },
+    {
+      "question": "Que faire si la proposition d'indemnisation paraît trop basse ?",
+      "reponse": "Une proposition d'indemnisation qui paraît trop basse se compare d'abord, poste par poste, avec vos factures et vos devis. Vous pouvez demander à l'assureur le détail de son calcul, ou vous faire conseiller. Le dossier rassemble les pièces utiles à cette discussion ; la décision reste la vôtre."
+    },
+    {
+      "question": "Le suivi convient-il aussi à un accident de véhicule ?",
+      "reponse": "Un accident de véhicule se suit comme un autre sinistre, avec une liste de pièces différente : constat, photos, coordonnées, devis du garage. Ajoutez la date d'immobilisation et le besoin d'un véhicule de remplacement, s'il y en a un. Chaque réponse attendue devient une ligne, avec son dernier envoi."
+    },
+    {
+      "question": "Comment l'équipe transmet-elle les photos prises sur place ?",
+      "reponse": "Les photos prises sur place sont déposées par l'équipe dans le dossier du sinistre, depuis le téléphone, avec une courte description. Prévoyez des vues d'ensemble et des vues de près, avant tout rangement quand c'est possible et sans danger. Vous écartez ensuite les images floues ou sans rapport."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre des cinq lignes d'un dossier fictif ; le devis à relancer est mis en couleur.",
+    "legende": "Données fictives : deux relances restent à faire.",
+    "lignes": [
+      ["Déclaration", "Envoyée"],
+      ["Photos", "Envoyées"],
+      ["Devis", "À relancer"],
+      ["Assureur", "À relancer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Votre déclaration de sinistre préparée et le dossier suivi",
+    "resume_court": "Les pièces sont listées, la déclaration préparée et chaque réponse attendue reste visible avec la prochaine action à mener.",
+    "ce_que_ca_change": "Après un incident, vous voyez ce qui est parti, ce qui manque et qui doit être relancé, sans reconstituer toute l'histoire à partir de vos courriels et de vos appels.",
+    "ligne_des_comptes": "Autres produits (indemnités)",
+    "situation_depart": "Une canalisation fuit un mardi matin au fond de votre boutique. Les photos restent sur trois téléphones, la facture du comptoir est introuvable et, trois semaines plus tard, personne ne peut dire si l'assureur a répondu au premier message envoyé.",
+    "moyen": "À partir de votre description, une liste de pièces et un projet de déclaration sont préparés. Chaque document reçu rejoint le dossier. Les envois sont notés avec leur date, et les attentes trop longues font préparer une relance.",
+    "etapes": [
+      "Vous rassemblez vos contrats d'assurance",
+      "La liste et les rappels sont réglés avec vous",
+      "L'équipe dépose photos et justificatifs",
+      "Vous relisez, envoyez et suivez la réponse"
+    ],
+    "validation_humaine": "Vous relisez la déclaration et les relances avant l'envoi, puis décidez de la suite à donner à la proposition de l'assureur.",
+    "formation_associee": "Votre équipe apprend à réunir les pièces et à noter chaque échange."
+  },
+  "a_verifier_droit": null
+}

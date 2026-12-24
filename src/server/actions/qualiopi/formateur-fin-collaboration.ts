@@ -30,9 +30,9 @@ import {
   jourParis,
   preavisJours,
   refusFin,
-  texteFinCollaboration,
   valeursAvertissement,
 } from "@/server/qualiopi/formateurs-independants/fin-collaboration";
+import { texteFinCollaboration } from "@/server/qualiopi/formateurs-independants/fin-collaboration-texte";
 import {
   deciderFinCollaboration,
   desactiverApresFin,

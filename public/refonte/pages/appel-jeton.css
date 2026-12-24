@@ -1,36 +1,89 @@
 /*
  * Écrans à jeton du rendez-vous v2027 (annuler, déplacer) : feuille de la page, FICHIER STATIQUE lié seulement si la
  * nouvelle version est rendue. Toutes les règles sous `.p27 .jt`. Aucun hex, aucun rgba : jetons de globals.css.
- * Texte ≥ 16 px, cibles ≥ 44 px (boutons 56 px), aucune largeur fixe, aucune animation.
+ * Texte ≥ 16 px, cibles ≥ 44 px (boutons 56 px), aucune largeur fixe.
+ *
+ * Premier écran en DEUX ZONES à l'ordinateur (titre et geste à gauche, visuel à droite) ; au téléphone, l'ordre est
+ * recomposé par la grille nommée : titre, visuel, puis geste. Un visuel par geste (`visuels-jeton.tsx`) :
+ * page d'agenda dont le créneau se détache (annuler), deux feuillets reliés par une flèche (déplacer), lien de
+ * l'e-mail coupé en deux (lien refusé). Un seul accent fort : l'orange brique. Le mouvement (le créneau qui se
+ * soulève, la flèche qui se trace) ne joue qu'une fois et seulement hors `prefers-reduced-motion`.
  */
 .p27 .jt {
-  padding-block: clamp(2rem, 5vw, 4.5rem);
+  padding-block: clamp(1.25rem, 4vw, 4rem) clamp(2.5rem, 5vw, 4.5rem);
+  overflow: clip;
+  background:
+    radial-gradient(
+      circle at 88% 6%,
+      color-mix(in srgb, var(--color-pep-peche) 60%, transparent),
+      transparent 52%
+    ),
+    var(--color-bg);
 }
-.p27 .jt-w {
-  max-width: 560px;
-  margin-inline: auto;
-  width: 100%;
-  text-align: left;
+.p27 .jt-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tete" "visuel" "corps";
+  gap: var(--s-3);
 }
+.p27 .jt-z-tete {
+  grid-area: tete;
+  min-width: 0;
+}
+.p27 .jt-z-visuel {
+  grid-area: visuel;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 14px 10px 6px;
+}
+.p27 .jt-z-corps {
+  grid-area: corps;
+  min-width: 0;
+}
+/* Aplat organique derrière le visuel : la forme change d'un geste à l'autre (agenda, feuillets, lien). */
+.p27 .jt-z-visuel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4% 2% 0 8%;
+  border-radius: 58% 42% 46% 54% / 48% 56% 44% 52%;
+  background: var(--color-pep-peche);
+  transform: rotate(-5deg);
+}
+.p27 .jt-z-visuel:has(.jt-dd)::before {
+  inset: 22% 10% 4% 4%;
+  border-radius: 44% 56% 60% 40% / 56% 42% 58% 44%;
+  background: var(--color-sand);
+  transform: rotate(4deg);
+}
+.p27 .jt-z-visuel:has(.jt-lc)::before {
+  inset: 8% 0 -4% 14%;
+  border-radius: 50% 50% 38% 62% / 60% 44% 56% 40%;
+  background: var(--color-pep-or-soft);
+}
+
+/* ── Tête : pastille d'état, titre, une phrase ─────────────────────────────────────────────────────────────── */
 .p27 .jt-top {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--s-3);
-  text-align: center;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
 }
 .p27 .jt-pic {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 24px;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
   background: var(--color-terracotta);
   color: var(--color-paper);
+  transform: rotate(-4deg);
 }
 .p27 .jt-pic svg {
-  width: 38px;
-  height: 38px;
+  width: 28px;
+  height: 28px;
 }
 .p27 .jt-pic--att {
   background: var(--color-pep-safran);
@@ -42,26 +95,29 @@
 }
 .p27 .jt-top h1 {
   margin: 0;
-  max-width: 18ch;
+  max-width: 15ch;
+  font-size: clamp(2rem, 1rem + 3.6vw, 4rem);
   text-wrap: balance;
 }
 .p27 .jt-top p {
   margin: 0;
-  max-width: 34ch;
+  max-width: 38ch;
   font-size: 1.125rem;
   font-weight: 500;
   line-height: 1.5;
   color: var(--color-fg-soft);
+  text-wrap: pretty;
 }
+
+/* ── Récapitulatif : le créneau (date en grand, heure, format) ─────────────────────────────────────────────── */
 .p27 .jt-recap {
   display: flex;
   align-items: stretch;
-  margin-top: var(--s-4);
   background: var(--color-paper);
   border: 1px solid var(--color-sand-deep);
-  border-radius: var(--radius-card);
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: var(--shadow-subtle);
+  box-shadow: var(--shadow-card);
 }
 .p27 .jt-jour {
   flex: none;
@@ -70,8 +126,8 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 96px;
-  padding: 14px 12px;
+  min-width: 92px;
+  padding: 12px;
   background: var(--color-terracotta-soft);
   color: var(--color-terracotta-deep);
   text-align: center;
@@ -99,7 +155,7 @@
   flex-direction: column;
   gap: 6px;
   justify-content: center;
-  padding: 14px 16px;
+  padding: 12px 16px;
   min-width: 0;
 }
 .p27 .jt-qd b {
@@ -122,6 +178,174 @@
   flex: none;
   color: var(--color-terracotta);
 }
+/* Étiquette du feuillet (« Actuellement », « Nouveau »). */
+.p27 .jt-recap .e {
+  margin-bottom: 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* ── Visuel « annuler » : la page d'agenda ──────────────────────────────────────────────────────────────────── */
+.p27 .jt-ag {
+  position: relative;
+  max-width: 460px;
+  margin-inline: auto;
+  padding: 30px clamp(14px, 4vw, 28px) clamp(14px, 3vw, 24px);
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 28px;
+  box-shadow: var(--shadow-elevated);
+  transform: rotate(-1.5deg);
+}
+.p27 .jt-ag-an {
+  position: absolute;
+  inset: -11px 8% auto;
+  display: flex;
+  justify-content: space-between;
+}
+.p27 .jt-ag-an i {
+  width: 10px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--color-mocha);
+}
+.p27 .jt-ag-l {
+  display: grid;
+  gap: 12px;
+  margin-block: 0 14px;
+}
+.p27 .jt-ag-l--bas {
+  display: none;
+  margin-block: 16px 0;
+}
+.p27 .jt-ag-r {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 18px;
+}
+.p27 .jt-ag-r i {
+  flex: none;
+  width: 26px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-sand-deep);
+}
+.p27 .jt-ag-r u {
+  flex: 1;
+  height: 2px;
+  background: var(--color-sand);
+}
+.p27 .jt-ag-r b {
+  height: 18px;
+  border-radius: 9px;
+  background: var(--color-sand);
+}
+.p27 .jt-ag-r b.court {
+  width: 46%;
+}
+.p27 .jt-ag-r b.long {
+  width: 64%;
+}
+/* L'emplacement du créneau : un contour en pointillés, et la carte du créneau posée de travers par-dessus. */
+.p27 .jt-ag-c {
+  position: relative;
+  display: grid;
+  min-height: 92px;
+}
+.p27 .jt-ag-vide {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--color-terracotta);
+  border-radius: 20px;
+  background: var(--color-terracotta-soft);
+}
+.p27 .jt-ag-carte {
+  position: relative;
+  transform: translate(8px, -10px) rotate(2.4deg);
+  transform-origin: 0 100%;
+}
+.p27 .jt-ag-carte .jt-recap {
+  border: 2px solid var(--color-terracotta);
+  box-shadow: var(--shadow-elevated);
+}
+.p27 .jt-ag[data-etat="libere"] .jt-ag-c,
+.p27 .jt-ag[data-etat="vide"] .jt-ag-c {
+  place-items: center;
+}
+.p27 .jt-ag[data-etat="vide"] .jt-ag-vide {
+  border-color: var(--color-sand-deep);
+  background: var(--color-bg);
+}
+.p27 .jt-ag-lib {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px 8px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-safran);
+  color: var(--color-fg);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: var(--shadow-card);
+  transform: rotate(-5deg);
+}
+.p27 .jt-ag-lib svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ── Visuel « déplacer » : deux feuillets de date reliés par une flèche ─────────────────────────────────────── */
+.p27 .jt-dd {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(12px, 4vw, 44px);
+  align-items: start;
+  max-width: 500px;
+  margin-inline: auto;
+  padding-block: 34px 8px;
+}
+.p27 .jt-dd-a {
+  transform: rotate(-3deg);
+}
+.p27 .jt-dd-n {
+  transform: translateY(10px) rotate(2deg);
+}
+.p27 .jt-dd-f {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: clamp(92px, 26vw, 132px);
+  height: auto;
+  color: var(--color-terracotta);
+  transform: translateX(-50%);
+}
+.p27 .jt-recap--barre,
+.p27 .jt-recap--nouveau {
+  flex-direction: column;
+}
+.p27 .jt-recap--barre .jt-jour,
+.p27 .jt-recap--nouveau .jt-jour {
+  min-width: 0;
+  padding: 14px 10px 12px;
+}
+.p27 .jt-recap--barre .jt-jour .n,
+.p27 .jt-recap--nouveau .jt-jour .n {
+  font-size: clamp(2.75rem, 12vw, 3.75rem);
+}
+.p27 .jt-recap--barre .jt-qd,
+.p27 .jt-recap--nouveau .jt-qd {
+  padding: 12px 12px 14px;
+}
+.p27 .jt-recap--barre .jt-jour {
+  background: var(--color-sand);
+  color: var(--color-fg-soft);
+}
 .p27 .jt-recap--barre .jt-qd b {
   text-decoration: line-through;
   text-decoration-thickness: 3px;
@@ -129,15 +353,129 @@
 }
 .p27 .jt-recap--nouveau {
   border: 2px solid var(--color-terracotta);
+  box-shadow: var(--shadow-elevated);
 }
 .p27 .jt-recap--nouveau .jt-jour {
   background: var(--color-terracotta);
   color: var(--color-paper);
 }
+/* Feuillets sans date (créneau à choisir, déplacement fait, ancien créneau libéré). */
+.p27 .jt-recap--decor .jt-jour {
+  min-height: 118px;
+}
+.p27 .jt-recap--decor .jt-jour svg {
+  width: 60px;
+  height: 60px;
+}
+.p27 .jt-recap--decor .jt-qd i {
+  display: block;
+  width: 72%;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--color-sand);
+}
+.p27 .jt-recap--decor .jt-qd i + i {
+  width: 46%;
+}
+.p27 .jt-recap--barre.jt-recap--decor {
+  border: 2px dashed var(--color-sand-deep);
+  background: var(--color-bg);
+  box-shadow: none;
+}
+.p27 .jt-recap--barre.jt-recap--decor .jt-jour {
+  background: none;
+}
+
+/* ── Visuel « lien refusé » : le lien de l'e-mail, coupé par un retour à la ligne ───────────────────────────── */
+.p27 .jt-lc {
+  position: relative;
+  max-width: 430px;
+  margin-inline: auto;
+}
+.p27 .jt-lc-mail {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: clamp(18px, 4vw, 28px);
+  background: var(--color-paper);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 24px;
+  box-shadow: var(--shadow-elevated);
+  transform: rotate(1.5deg);
+}
+.p27 .jt-lc-o {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-pep-peche);
+}
+.p27 .jt-lc-t {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--color-sand);
+}
+.p27 .jt-lc-t--1 {
+  width: 72%;
+}
+.p27 .jt-lc-t--2 {
+  width: 48%;
+}
+.p27 .jt-lc-t--3 {
+  display: none;
+  width: 60%;
+}
+.p27 .jt-lc-u {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-terracotta-deep);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.p27 .jt-lc-u--2 {
+  transform: translateX(34%) rotate(-5deg);
+}
+.p27 .jt-lc-z {
+  width: 100%;
+  height: 12px;
+  color: var(--color-terracotta);
+}
+.p27 .jt-lc[data-motif="expire"] .jt-lc-u--1 {
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+.p27 .jt-lc:not([data-motif="coupe"]) .jt-lc-z,
+.p27 .jt-lc:not([data-motif="coupe"]) .jt-lc-u--2 {
+  display: none;
+}
+.p27 .jt-lc-b {
+  position: absolute;
+  top: -16px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--color-pep-safran);
+  color: var(--color-fg);
+  box-shadow: var(--shadow-card);
+  transform: rotate(8deg);
+}
+.p27 .jt-lc-b svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* ── Geste : un seul bouton principal, une sortie discrète ──────────────────────────────────────────────────── */
 .p27 .jt-act {
   display: grid;
   gap: 12px;
-  margin-top: var(--s-4);
 }
 .p27 .jt-act .p27-btn {
   width: 100%;
@@ -149,7 +487,7 @@
   cursor: pointer;
 }
 .p27 .jt-act .p27-btn--sec {
-  background: var(--color-paper);
+  background: none;
   color: var(--color-fg);
   border: 2px solid var(--color-mocha);
 }
@@ -157,9 +495,14 @@
   background: var(--color-mocha);
   color: var(--color-paper);
 }
+.p27 .jt-act .p27-btn--mocha:hover {
+  background: var(--color-ink);
+}
+.p27 .jt-act .p27-btn--sec:hover {
+  background: var(--color-sand);
+}
 .p27 .jt-autre {
-  margin: var(--s-3) 0 0;
-  text-align: center;
+  margin: 0;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.4;
@@ -180,7 +523,7 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  margin-top: var(--s-3);
+  margin-bottom: var(--s-3);
   padding: 14px 16px;
   border-radius: 16px;
   border: 2px solid var(--color-terracotta);
@@ -195,16 +538,18 @@
   flex: none;
   color: var(--color-terracotta-deep);
 }
+/* « Ce que vous pouvez faire » : une carte posée de travers, à bord brique (jamais de cul-de-sac). */
 .p27 .jt-aide {
-  margin-top: var(--s-4);
-  padding: 18px;
-  border-radius: var(--radius-card);
+  padding: 16px 18px;
+  border-radius: 20px;
   background: var(--color-paper);
   border: 1px solid var(--color-sand-deep);
+  border-left: 6px solid var(--color-terracotta);
+  box-shadow: var(--shadow-card);
 }
 .p27 .jt-aide b {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   font-size: 1.125rem;
   font-weight: 800;
   line-height: 1.2;
@@ -216,29 +561,174 @@
   line-height: 1.5;
   color: var(--color-fg-soft);
 }
+.p27 .jt-reste {
+  margin: var(--s-2) 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-fg-soft);
+}
 .p27 .jt-note {
-  margin: var(--s-4) 0 0;
-  text-align: center;
+  margin: var(--s-3) 0 0;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.4;
   color: var(--color-fg-soft);
 }
 .p27 .jt-creneaux {
-  margin-top: var(--s-3);
+  margin-top: var(--s-2);
+}
+/* Report « sur place » : l'ancien composant garde son texte et ses classes, dans la colonne de gauche. */
+.p27 .jt-ancien {
+  max-width: 34rem;
+}
+.p27 .jt-ancien h1 {
+  font-family: var(--font-sans) !important;
+  font-size: clamp(2rem, 1rem + 3.6vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.p27 .jt-ancien p {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.p27 .jt-ancien a[data-cta] {
+  min-height: 56px;
+  border-radius: var(--radius-pill);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.p27 .jt-ancien p a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+}
+.p27 .jt-g:not(:has(.jt-z-tete)) {
+  grid-template-areas: "corps" "visuel";
+}
+/* Téléphone, écran du calendrier : les feuillets rapetissent pour que les créneaux arrivent plus vite. */
+.p27 .jt-g--large .jt-dd {
+  max-width: 300px;
+  margin-inline: 0 auto;
+  padding-block: 34px 14px;
+}
+
+/* Téléphone : les feuillets sont étroits, le texte seul y tient (pictogrammes retirés, aucun mot coupé). */
+@media (max-width: 899px) {
+  .p27 .jt-recap--barre .jt-qd svg,
+  .p27 .jt-recap--nouveau .jt-qd svg {
+    display: none;
+  }
+  .p27 .jt-recap--barre .jt-qd,
+  .p27 .jt-recap--nouveau .jt-qd {
+    overflow-wrap: anywhere;
+  }
 }
 @media (max-width: 380px) {
   .p27 .jt-jour {
-    min-width: 84px;
+    min-width: 80px;
     padding-inline: 8px;
   }
+  .p27 .jt-qd {
+    padding-inline: 12px;
+  }
 }
-.p27 .jt-act .p27-btn--mocha:hover {
-  background: var(--color-ink);
+
+/* ── Ordinateur : deux zones ────────────────────────────────────────────────────────────────────────────────── */
+@media (min-width: 900px) {
+  .p27 .jt-g {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-areas: "tete visuel" "corps visuel";
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: clamp(2rem, 6vw, 6rem);
+    row-gap: var(--s-4);
+    min-height: min(560px, calc(100svh - 16rem));
+  }
+  .p27 .jt-g:not(.jt-g--large) .jt-z-tete {
+    align-self: end;
+  }
+  .p27 .jt-g--large {
+    grid-template-areas: "tete visuel" "corps corps";
+    grid-template-rows: auto auto;
+    min-height: 0;
+  }
+  .p27 .jt-g:not(:has(.jt-z-tete)) {
+    grid-template-areas: "corps visuel";
+    grid-template-rows: auto;
+    align-items: center;
+  }
+  .p27 .jt-z-visuel {
+    align-self: center;
+    padding: 28px 24px;
+  }
+  .p27 .jt-g:not(.jt-g--large) .jt-z-corps {
+    max-width: 34rem;
+  }
+  .p27 .jt-top {
+    gap: 16px;
+  }
+  .p27 .jt-top p {
+    font-size: 1.25rem;
+  }
+  .p27 .jt-ag-l--bas,
+  .p27 .jt-lc-t--3 {
+    display: grid;
+  }
+  .p27 .jt-ag {
+    max-width: 500px;
+  }
+  .p27 .jt-ag-c {
+    min-height: 104px;
+  }
+  .p27 .jt-act .p27-btn {
+    width: auto;
+    justify-self: start;
+    min-width: 20rem;
+  }
+  .p27 .jt-g--large .jt-z-visuel {
+    padding-block: 8px;
+  }
+  .p27 .jt-dd,
+  .p27 .jt-g--large .jt-dd {
+    max-width: 500px;
+    margin-inline: auto;
+    padding-block: 40px 22px;
+  }
+  .p27 .jt-dd-n {
+    transform: translateY(20px) rotate(2deg);
+  }
 }
-.p27 .jt-act .p27-btn--sec:hover {
-  background: var(--color-sand);
-}
-.p27 .jt-w--large {
-  max-width: 760px;
+
+/* ── Mouvement : une fois, à l'arrivée ; rien si l'on a demandé moins d'animations ──────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .p27 .jt-ag-carte {
+    animation: jt-detache 700ms var(--ease-out-editorial) 250ms backwards;
+  }
+  .p27 .jt-ag-lib {
+    animation: jt-pose 500ms var(--ease-out-editorial) 250ms backwards;
+  }
+  .p27 .jt-dd-f path {
+    stroke-dasharray: 160;
+    animation: jt-trace 800ms ease-out 200ms backwards;
+  }
+  @keyframes jt-detache {
+    from {
+      transform: none;
+    }
+  }
+  @keyframes jt-pose {
+    from {
+      opacity: 0;
+      transform: scale(0.6) rotate(8deg);
+    }
+  }
+  @keyframes jt-trace {
+    from {
+      stroke-dashoffset: 160;
+    }
+  }
 }

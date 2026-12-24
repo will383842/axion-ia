@@ -1,5 +1,5 @@
 /**
- * Redirections d'hôte (lot 25) : `http://apex` → `https://apex` et `www` → apex, chacune en UN SEUL
+ * Redirections d'hôte (lot 25) : `http://apex`, `http://www` et `https://www` → `https://apex`, chacune en UN SEUL
  * 301 (pas de chaîne). Lecture sans suivre les redirections.
  */
 
@@ -42,15 +42,18 @@ export async function verifierRedirection(
 export interface ResultatRedirections {
   readonly httpVersHttps: EtatRedirection;
   readonly wwwVersApex: EtatRedirection;
+  /** `http://www` → `https://apex` en un saut (R6). Absent d'un instantané ancien. */
+  readonly httpWwwVersApex?: EtatRedirection;
 }
 
 export async function verifierRedirections(
   apex: string,
   lire: LireRedirection = lireRedirectionReelle,
 ): Promise<ResultatRedirections> {
-  const [httpVersHttps, wwwVersApex] = await Promise.all([
+  const [httpVersHttps, wwwVersApex, httpWwwVersApex] = await Promise.all([
     verifierRedirection(`http://${apex}/fr`, `https://${apex}/fr`, lire),
     verifierRedirection(`https://www.${apex}/fr`, `https://${apex}/fr`, lire),
+    verifierRedirection(`http://www.${apex}/fr`, `https://${apex}/fr`, lire),
   ]);
-  return { httpVersHttps, wwwVersApex };
+  return { httpVersHttps, wwwVersApex, httpWwwVersApex };
 }

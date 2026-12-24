@@ -142,11 +142,11 @@
       "faq": [
         {
           "question": "Quel devis ouvre droit à la déduction ?",
-          "reponse": "Un outil qui enchaîne seul des tâches, ou des logiciels reliés entre eux, recommandé dans votre rapport. Le devis doit atteindre un montant minimal, fixé par ces conditions."
+          "reponse": "Un devis de mise en place recommandée dans votre rapport. Il peut s'agir d'un outil qui enchaîne seul des tâches, ou de logiciels reliés entre eux. Un montant minimal est fixé par les conditions générales de vente."
         },
         {
           "question": "Que se passe-t-il si je signe après le délai ?",
-          "reponse": "La déduction ne s'applique plus. Elle exige un devis signé dans le délai prévu."
+          "reponse": "La déduction ne s'applique plus. Le délai est écrit dans les conditions générales de vente."
         },
         {
           "question": "La déduction peut-elle servir plusieurs fois ?",
@@ -205,7 +205,7 @@
         },
         {
           "question": "Que contient la Journée IA par rapport à l'audit ?",
-          "reponse": "Elle réunit les deux en une seule journée dans votre entreprise. Pour l'audit seul, une prestation dédiée existe."
+          "reponse": "La Journée IA réunit l'audit et la formation en une seule journée, dans vos locaux. L'audit seul reste possible : c'est une prestation à part."
         },
         {
           "question": "Une mairie ou une association peut-elle suivre la même démarche qu'une entreprise ?",
@@ -242,7 +242,7 @@
       "title": "Répondre plus vite aux consultations avec l'IA",
       "alt": "Trois entonnoirs emboîtés dans des arches, flèche pointillée qui descend vers des pièces",
       "caption": "Du premier message au devis : chaque étape peut être préparée à l'avance par l'outil.",
-      "description": "Votre société de services informatiques répond-elle à chaque consultation en repartant d'une page blanche ? Prenons un bureau d'études qui reçoit la demande d'un client privé : questionnaire à remplir, devis à chiffrer, références à joindre. Les mêmes paragraphes reviennent d'une réponse à l'autre, et chacun demande du temps à reprendre. Trois entonnoirs sont emboîtés, sur la bannière, dans des arches, du plus grand au plus petit. Une flèche pointillée descend de l'un à l'autre, jusqu'à des pièces. L'image ne promet aucun résultat. Nous mettons en place, sur mesure, un assistant qui prépare le premier jet. Nous le mettons en place sur devis écrit : l'IA propose, vous validez. Il peut aussi préparer la relance d'un prospect resté sans réponse, ou le message qui fixe un rendez-vous. Votre équipe relit, corrige et envoie. Pour cadrer votre besoin : un échange, en visio ou par téléphone, sans engagement.",
+      "description": "Votre bureau d'études répond-il à chaque consultation en repartant d'une page blanche ? Un client privé envoie sa demande : questionnaire à remplir, devis à chiffrer, références à joindre. Les mêmes paragraphes reviennent d'une réponse à l'autre, et chacun demande du temps à reprendre. Trois entonnoirs sont emboîtés, sur la bannière, dans des arches, du plus grand au plus petit. Une flèche pointillée descend de l'un à l'autre, jusqu'à des pièces. L'image ne promet aucun résultat. Nous mettons en place, sur devis écrit, un assistant qui prépare le premier jet : l'IA propose, vous validez. Il peut aussi préparer la relance d'un prospect resté sans réponse, ou le message qui fixe un rendez-vous. Votre équipe relit, corrige et envoie. Pour cadrer votre besoin : un échange, en visio ou par téléphone, sans engagement.",
       "aiSummary": "Axion-IA.com met en place sur mesure un assistant qui prépare les réponses à des consultations, devis et relances. Votre équipe relit et valide.",
       "metaTitle": "Préparer vos réponses aux consultations avec l'IA",
       "metaDescription": "Devis, relances de prospects, réponses à des consultations : une mise en place sur mesure prépare le premier jet. Votre équipe relit et envoie.",
@@ -295,9 +295,9 @@
     "height": 630,
     "fiche": {
       "title": "Boulanger-pâtissier : repérer les tâches à confier à l'IA",
-      "alt": "Cinq disques de plus en plus grands le long d'une courbe pointillée, sur fond jaune",
-      "caption": "Cinq disques qui grossissent : chaque tâche repérée compte, une à une.",
-      "description": "Vos nuits de fournil sont-elles suivies de soirées à saisir des commandes et des fiches de production ? Un boulanger-pâtissier reçoit des commandes de gâteaux, de buffets et de pains pour des entreprises. Chacune demande un devis, une fiche de production, parfois un message de confirmation. Cinq disques grandissent, sur la bannière, le long d'une courbe pointillée, au bout de laquelle une flèche monte. Le fond est jaune. Le visuel illustre une idée : de petites tâches, repérées une à une, finissent par compter. Notre audit les liste avec vous. Nous regardons ce qui est répété, ce qui prend du temps, ce qui coince. Certaines tâches s'y prêtent, d'autres non. Ensuite, vous choisissez ce que vous voulez confier à l'IA, et quand. Le savoir-faire du four reste le vôtre. Seul le papier qui l'entoure est regardé. Écrivez-nous pour décrire votre semaine type.",
+      "alt": "Quatre disques de plus en plus grands le long d'une courbe pointillée, sur fond jaune",
+      "caption": "Quatre disques qui grossissent : chaque tâche repérée compte, une à une.",
+      "description": "Vos nuits de fournil sont-elles suivies de soirées à saisir des commandes et des fiches de production ? Un boulanger-pâtissier reçoit des commandes de gâteaux, de buffets et de pains pour des entreprises. Chacune demande un devis, une fiche de production, parfois un message de confirmation. Quatre disques grandissent, sur la bannière, le long d'une courbe pointillée, au bout de laquelle une flèche monte. Le fond est jaune. Le visuel illustre une idée : de petites tâches, repérées une à une, finissent par compter. Notre audit les liste avec vous. Nous regardons ce qui est répété, ce qui prend du temps, ce qui coince. Certaines tâches s'y prêtent, d'autres non. Ensuite, vous choisissez ce que vous voulez confier à l'IA, et quand. Le savoir-faire du four reste le vôtre. Seul le papier qui l'entoure est regardé. Écrivez-nous pour décrire votre semaine type.",
       "aiSummary": "L'audit d'Axion-IA.com liste les tâches d'un boulanger-pâtissier, des commandes aux fiches de production. Il repère celles où l'IA peut aider, une par une.",
       "metaTitle": "Boulanger-pâtissier : quelles tâches confier à l'IA ?",
       "metaDescription": "Commandes, devis, fiches de production : l'audit d'Axion-IA.com passe vos tâches en revue une à une. Il repère celles où l'IA peut vous aider.",
@@ -321,7 +321,7 @@
         },
         {
           "question": "Et si l'audit ne trouve aucune tâche utile ?",
-          "reponse": "Toutes les tâches ne se prêtent pas à l'IA. L'audit classe celles qui s'y prêtent et les chiffre en heures et en argent. La suite, c'est vous qui la décidez."
+          "reponse": "L'audit vous le dit. Toutes les tâches ne se prêtent pas à l'IA, et il classe seulement celles qui s'y prêtent. La suite, c'est vous qui la décidez."
         },
         {
           "question": "Que raconter au départ sur ma semaine type ?",

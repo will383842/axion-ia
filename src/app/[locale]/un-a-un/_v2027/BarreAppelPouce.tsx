@@ -5,13 +5,14 @@
  * Même rendu que `faq/_v2027/BarreAppel` (FAQ, blog), sans dépendre de la feuille de la FAQ.
  */
 import Link from "next/link";
+import { classeEvenementAppel, repereAppel } from "@/lib/appel/evenement-appel";
 
 export function BarreAppelPouce({ depuis }: { depuis: string }) {
   return (
     <div className="p27-pouce">
       <Link
-        className="p27-pouce-btn"
-        href={`/fr/appel?depuis=${encodeURIComponent(depuis)}`}
+        className={`p27-pouce-btn ${classeEvenementAppel(repereAppel(depuis))}`.trim()}
+        href="/fr/appel"
         prefetch={false}
       >
         Réserver un appel{" "}

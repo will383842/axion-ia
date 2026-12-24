@@ -1,0 +1,111 @@
+{
+  "id": "ME-47",
+  "requete_principale": "facture de fin de projet",
+  "titre_question": "Préparer la facture de fin de projet d'agence avec l'IA ?",
+  "meta_description": "Préparer la facture de fin de projet avec l'IA en agence : devis, demandes ajoutées et acompte rapprochés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut préparer la facture de fin de projet en rapprochant le devis, les demandes ajoutées et l'acompte déjà facturé. Axion-IA.com met en place ce bilan avec les TPE et les PME ; le directeur de projet relit la facture avant de l'envoyer.",
+  "definition": "Une facture de fin de projet est la dernière facture d'une mission : elle reprend les travaux livrés et convenus, puis retire les sommes déjà facturées au client.",
+  "intertitres": {
+    "gain": "Retrouver chaque travail avant de facturer",
+    "demonstration": "Cinq postes, dont un reste à confirmer",
+    "situation": "Le projet est livré, la facture attend",
+    "moyen": "Du devis accepté au bilan de mission",
+    "conditions": "Ce qui rend le bilan incomplet",
+    "validation": "Qui tranche les lignes à confirmer ?",
+    "questions": "Vos questions sur la facture finale"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche le devis, les demandes ajoutées et l'acompte, puis prépare la facture et isole les lignes sans accord écrit.",
+  "demonstration": {
+    "entree": [
+      "Devis accepté, prix HT : cadrage 1 200 €, maquettes 2 400 €, développement 3 000 €.",
+      "Acompte déjà facturé : 2 000 € HT.",
+      "Page ajoutée, 450 € HT, acceptée par message écrit ; retouches photo, 300 € HT, demandées par téléphone.",
+      "Les cinq travaux sont livrés."
+    ],
+    "traitement": [
+      "Facture finale = travaux livrés et convenus, moins l'acompte.",
+      "Une demande sans accord écrit reste à confirmer."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bilan avant la facture finale d'un site",
+      "colonnes": ["Poste", "Prix HT", "Accord", "État"],
+      "lignes": [
+        ["Cadrage", "1 200 €", "Devis", "Prêt"],
+        ["Maquettes", "2 400 €", "Devis", "Prêt"],
+        ["Développement", "3 000 €", "Devis", "Prêt"],
+        ["Page ajoutée", "450 €", "Message écrit", "Prêt"],
+        ["Retouches photo", "300 €", "Aucun écrit", "À confirmer"]
+      ]
+    },
+    "lecture": "Les quatre postes prêts font 7 050 € HT, soit 5 050 € HT après l'acompte. Les retouches photo, sans accord écrit, restent à part : parlez-en d'abord avec le client."
+  },
+  "prerequis": [
+    "Un devis accepté et lisible, avec le prix de chaque poste.",
+    "Les demandes ajoutées notées au même endroit que le projet.",
+    "La liste des acomptes et des factures déjà envoyés."
+  ],
+  "limites": [
+    "Une demande acceptée à l'oral et jamais notée n'apparaît pas dans le bilan préparé.",
+    "Un devis global, sans détail par poste, rend la comparaison avec le travail livré très approximative.",
+    "Le bilan ne dit pas si le client est satisfait : appelez-le avant d'envoyer la facture."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'une demande ajoutée sans accord écrit ?",
+      "reponse": "Une demande ajoutée sans accord écrit reste hors de la facture préparée, avec la mention « à confirmer ». Reprenez l'échange avec le client, rappelez ce qui a été demandé et livré, puis décidez : la facturer après son accord, l'offrir, ou la reporter sur un prochain devis."
+    },
+    {
+      "question": "Et si les temps passés n'ont pas été notés ?",
+      "reponse": "Des temps passés non notés empêchent de savoir ce que le projet a vraiment rapporté, même si la facture peut être préparée à partir du devis. Le bilan signale la saisie manquante. Fixez pour le projet suivant une saisie courte, faite chaque semaine par chaque intervenant."
+    },
+    {
+      "question": "Comment traiter un poste prévu mais non réalisé ?",
+      "reponse": "Un poste prévu mais non réalisé est signalé à part, sans être ajouté à la facture préparée. Le directeur de projet vérifie s'il est abandonné, reporté ou remplacé par un autre travail. Une explication écrite au client évite une discussion confuse au moment où il reçoit la facture."
+    },
+    {
+      "question": "Le bilan de projet sert-il après l'envoi de la facture ?",
+      "reponse": "Oui, le bilan de projet sert aussi après l'envoi de la facture, pour chiffrer les devis suivants. Vous voyez quelles demandes sont arrivées en cours de route et, si les temps sont notés, quels postes ont débordé. Prévoyez ces travaux dans votre prochaine proposition, ou dites comment les ajouts seront acceptés."
+    },
+    {
+      "question": "Que change l'IA par rapport à un tableur de suivi ?",
+      "reponse": "L'IA lit le devis, les messages du client et la liste des factures, puis remplit le bilan à votre place. Un tableur calcule très bien, mais attend que vous saisissiez chaque ligne. Les montants proposés restent à relire : un message mal compris peut créer une ligne inexacte."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes fictives du bilan de projet ; les retouches photo, à confirmer, sont mises en couleur.",
+    "legende": "Données fictives : une demande sans accord écrit reste à part.",
+    "lignes": [
+      ["Développement", "3 000 € HT"],
+      ["Page ajoutée", "450 € HT"],
+      ["Retouches photo", "À confirmer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le bilan de projet qui prépare la facture finale",
+    "resume_court": "Devis, demandes ajoutées et acompte sont rapprochés dans un bilan, qui prépare la facture finale et met de côté les lignes à confirmer.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "Vous voyez avant l'envoi quels travaux livrés figurent sur la facture et quelles demandes restent à discuter avec le client.",
+    "situation_depart": "Le site est en ligne depuis trois semaines. Le directeur de projet cherche dans ses messages la page ajoutée en mars, et personne ne sait si les retouches photo avaient été acceptées. La facture finale attend toujours sur un bureau.",
+    "moyen": "À la livraison, le devis accepté, les demandes notées et les factures déjà envoyées sont réunis. Chaque travail livré est rapproché de son accord. La facture est préparée, et les points douteux sont listés à part.",
+    "etapes": [
+      "Vous rassemblez le devis et les demandes",
+      "Le modèle de bilan est réglé avec vous",
+      "Vous tranchez les lignes à confirmer",
+      "Le directeur de projet relit, puis envoie"
+    ],
+    "validation_humaine": "Le directeur de projet décide du sort de chaque ligne à confirmer et relit la facture avant de l'envoyer.",
+    "formation_associee": "Votre équipe apprend à noter les demandes et à lire le bilan."
+  },
+  "a_verifier_droit": null
+}

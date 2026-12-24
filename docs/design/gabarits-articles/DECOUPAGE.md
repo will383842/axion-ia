@@ -9,10 +9,10 @@ Lire d'abord `PLAN.md` (contraintes §1, correspondance §3, règles §6-§9, r�
 > - **en-tête du site identique à l'en-tête réel** : on réutilise `Header` (`src/components/nav/Header.tsx`), déjà rendu par `src/app/[locale]/layout.tsx` avec `<main id="main">`. Plus d'« en-tête mocha » propre au blog, aucun nouveau composant d'en-tête, aucune modification de `Header.tsx`, `NavLink.tsx`, `MobileNav.tsx` ni `HeaderPrestationsMenu.tsx` dans ce chantier (seul `Breadcrumbs.tsx` reçoit une variante v2, voir S2) ;
 > - **héros (grand titre) sur fond terracotta** (`HerosArticle`, section 07 du socle) ;
 > - **une vraie photo sous le titre pour chaque article**, tirée de la photo de l'article ou, à défaut, de la banque d'images du site (`public/images/axion-ia-*.avif|.webp`) ; jamais un dessin, jamais un SVG, jamais un aplat seul ;
-> - **boutons sur le côté** : Journée IA, Diagnostic IA 45 min, Écrire un message (carte collante sur ordinateur, barre fixe sur téléphone, un seul `<aside>`) ;
+> - **boutons sur le côté** : Journée IA, Premier échange gratuit, Écrire un message (carte collante sur ordinateur, barre fixe sur téléphone, un seul `<aside>`) ;
 > - **encart vidéo** selon `docs/pilotage-seo-geo/CONCEPTION-ENCART-VIDEO.md` (façade sans lecteur, rendu seulement si une vraie vidéo est publiée) ;
 > - **mobile d'abord** et typographie française soignée au caractère près ;
-> - **la marque est terracotta**. Le bleu `--color-primary` reste un jeton du site (liens, bouton « Réserver un appel » de l'en-tête réel), jamais une couleur de marque. Les maquettes l'emploient encore sur le bouton « Diagnostic IA » (`btn--bleu`) : **point ouvert soumis à Will avant S2** (PLAN §15.9).
+> - **la marque est terracotta**. Le bleu `--color-primary` reste un jeton du site (liens, bouton « Réserver un appel » de l'en-tête réel), jamais une couleur de marque. Les maquettes l'emploient encore sur le bouton du premier échange (`btn--bleu`, ancien libellé à remplacer par « Premier échange gratuit ») : **point ouvert soumis à Will avant S2** (PLAN §15.9).
 >
 > Rappels v2 toujours valables : plusieurs appels à l'action (PLAN §15.3) ; PR **A1** (actualités) et **GU1** (guides pilier) ; la CSS des gabarits n'entre jamais dans `globals.css`, elle est importée par les seules routes d'article (PLAN §15.7). **Chaque PR est ouverte en brouillon** (règle CI du dépôt) et passée « prête » une seule fois, à la fin. Aucune PR ne relève un cliquet `size-limit`. Aucune PR ne touche `prisma/`. Tous les textes visibles passent par `next-intl` (`src/messages/fr.json` et `src/messages/en.json`, EN toujours désactivé).
 
@@ -114,8 +114,8 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
     - LCP : `loading="eager"`, `fetchPriority="high"`, `sizes="(min-width: 1024px) 41.5em, calc(100vw - 32px)"` (à recaler sur la colonne réelle), `width`/`height` connus ou `fill` dans le cadre à ratio fixe.
   - **Grille** (section 09) : téléphone d'abord, une colonne, gouttière de 16 px ; à partir de 1 024 px, `grid-template-columns: minmax(0, 41.5em) minmax(17rem, 20rem)` et `article` en `subgrid`. Le héros occupe la colonne de lecture ; la carte d'action démarre à la ligne 1 de la colonne droite, **posée dans le bandeau terracotta**, puis colle sous la barre (`top: calc(var(--header-h) + 1rem)`) ; le sommaire colle juste dessous (`--hauteur-carte`, `--sommaire-haut`, `--sommaire-max`, recalés pour les écrans peu hauts : 1 000 px et 860 px).
   - **`ColonneActions`** (section 12) : **un seul `<aside aria-label="Passer à l'action">`** placé après `</article>`, qui sert à la fois de carte (≥ 1 024 px) et de barre fixe (< 1 024 px).
-    - ordinateur : carte mocha-soft, filet terracotta-on-mocha, titre « Passer de la lecture _à l'action_ », sous-titre « Pour votre PME, partout en France. », trois actions dans l'ordre du DOM : « Diagnostic IA, 45 min » (`method1Title`), « Découvrir la Journée IA » (terracotta plein), « Écrire un message » (contour) ; réassurance (« Confirmation immédiate », « Annulable en un clic », « Partout en France ») masquée sous 860 px de haut ;
-    - téléphone : barre fixe à 3 cellules de 56 px minimum, ordre visuel Journée IA · Diagnostic IA (au centre, pastille « 45 min ») · Message, `safe-area-inset-bottom`, `body` qui réserve la hauteur de la barre, `scroll-padding-bottom` pour que le focus ne passe jamais dessous ; chaque `aria-label` contient le texte visible ;
+    - ordinateur : carte mocha-soft, filet terracotta-on-mocha, titre « Passer de la lecture _à l'action_ », sous-titre « Pour votre PME, partout en France. », trois actions dans l'ordre du DOM : « Premier échange gratuit » (clé propre aux gabarits, pas `method1Title`), « Découvrir la Journée IA » (terracotta plein), « Écrire un message » (contour) ; réassurance (« Confirmation immédiate », « Annulable en un clic », « Partout en France ») masquée sous 860 px de haut ;
+    - téléphone : barre fixe à 3 cellules de 56 px minimum, ordre visuel Journée IA · Premier échange (au centre) · Message, `safe-area-inset-bottom`, `body` qui réserve la hauteur de la barre, `scroll-padding-bottom` pour que le focus ne passe jamais dessous ; chaque `aria-label` contient le texte visible ;
     - couleur du Diagnostic : les maquettes portent `btn--bleu` (jeton `--color-primary`). **À trancher par Will avant d'écrire ce bouton** : la marque est terracotta ; si Will retire le bleu, Diagnostic passe en terracotta plein et Journée IA en terracotta-deep ou contour, sans nouvelle couleur ;
     - props : `gabarit` (pour `depuis=<gabarit>-colonne`) et l'identité Qualiopi optionnelle : mention rendue **uniquement** si `getQualiopiPublicIdentity()` renvoie une valeur ;
     - liens : `lienDiagnostic(depuis)`, `/journee-ia` et `/contact`, via le `Link` de next-intl.
@@ -153,7 +153,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
 - **Consigne** : maquette `maquettes-v2/analyse.html`.
   - Haut de page : `HerosArticle` (pastilles « Analyse » + catégorie, signe « 4 sem. » avec ses barres, décor), `PhotoArticle`, « En bref ».
   - Corps : sommaire H2+H3 ; numéros « 04 / 07 » au-dessus des H2 ; « Revenir au sommaire » au-delà de 2 500 mots ; relances « Dans la suite » ; schéma constat → causes → leviers, chiffre clé et citation **seulement** s'ils viennent du corps balisé par le générateur (`BALISAGE-ENCADRES.md`).
-  - `CtaMilieu` après la 3e section : bouton principal « Diagnostic IA, 45 min », lien « Voir le déroulé de la Journée IA ».
+  - `CtaMilieu` après la 3e section : bouton principal « Premier échange gratuit », lien « Voir le déroulé de la Journée IA ».
   - Fin de page conforme PLAN §4 : résumé « Ce qu'il faut retenir », FAQ, encart vidéo (si vidéo publiée), sources, carte auteur, badge Qualiopi, mention IA, partage ; puis hors article « Aller plus loin », « À lire aussi », guide gratuit, `CtaFin`.
   - C'est aussi le rendu de repli de tous les autres gabarits tant qu'ils ne sont pas livrés : le garder robuste (tableaux, FAQ absente, image absente → photo de repli, aucune citation).
 - **Tests** : règle commune ; rendu avec/sans FAQ, sans `featuredImage` (photo de repli, jamais de SVG), sans citation ; articles en fichiers (`source !== "db"`) ; seuil de 2 500 mots.
@@ -169,7 +169,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
   - `ArticleEtapes` à partir de `parseStepsFromBody` : pastilles géantes « Étape n sur N » avec jauge, durée par étape si présente ; sommaire = étapes.
   - Pour `calculator_roi` : formule en `code`/`pre` (Inconsolata, sous la ligne de flottaison) et tableau des scénarios via `TableauDefilant` ; **aucun prix, aucun calculateur interactif**.
   - Résumé de fin en check-list « Vous avez terminé si… ».
-  - `CtaMilieu` et `CtaFin` mettent en avant la **Journée IA** (bouton terracotta, lien « ou un Diagnostic IA, 45 min »).
+  - `CtaMilieu` et `CtaFin` mettent en avant la **Journée IA** (bouton terracotta, lien « ou un Premier échange gratuit »).
 - **Tests** : règle commune ; rendu avec 0, 1 et 5 étapes (sans étapes → mise en page Analyse) ; `calculator_roi` sans aucun montant ajouté par le gabarit.
 - **Budget Web Vitals (AGENTS.md)** : LCP ≤ 1 800 ms p75 · INP ≤ 100 ms p75 · CLS = 0 · TBT ≤ 150 ms · First Load JS ≤ 75 KB gz par route (aucune gate : mesure manuelle, écrite dans la PR). Photo = LCP probable ; jauges et pastilles en CSS pur ; aucun `"use client"`. Dégradation = STOP & ASK Will + ADR.
 
@@ -182,7 +182,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
   - Phrase de neutralité (`.neutralite`, `data-aeo="neutrality"`) puis face-à-face A / « ou » / B en tête (`.duel`, `role="group"`).
   - Premier tableau du corps remonté dans « En bref » (extraction serveur du premier `<table>`, retiré du corps pour éviter le doublon) ; `TableauVisuel` à coches et croix (texte « Oui » / « Non » / « Partiel » dans le DOM, vrai `<table>`, première colonne collante) ; entrée « Tableau récapitulatif » au sommaire ; surtitre « Alternatives à … » pour `alternative_to`.
   - Points forts / limites en deux colonnes, cartes « Pour qui ? », arbre de décision en 3 questions, verdict « ça dépend de… ». Aucun « gagnant », aucune note, aucun prix.
-  - `CtaMilieu` : bouton « Diagnostic IA, 45 min », lien « Écrire un message ».
+  - `CtaMilieu` : bouton « Premier échange gratuit », lien « Écrire un message ».
 - **Tests** : règle commune ; sans tableau → pas de bloc « En bref » tabulaire ; tableau unique non dupliqué ; défilement horizontal à 320 px sans débordement de page ; contraste de l'en-tête de tableau (≥ AA).
 - **Budget Web Vitals (AGENTS.md)** : LCP ≤ 1 800 ms p75 · INP ≤ 100 ms p75 · CLS = 0 · TBT ≤ 150 ms · First Load JS ≤ 75 KB gz par route (aucune gate : mesure manuelle, écrite dans la PR). Photo = LCP probable ; tableau défilant sans JS ; aucun `"use client"`. Dégradation = STOP & ASK Will + ADR.
 
@@ -194,7 +194,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
   - Héros terracotta, signe « 10 » ; phrase de neutralité ; critères de sélection en grandes pastilles.
   - Chaque option devient une `CarteSelection` (`.tache` : numéro géant Fraunces, « n sur N », rubriques pour qui / points forts / limites). Compteur CSS (aucun JS) limité aux H2 des options (pas à « FAQ », « Sources »).
   - Bandeau mocha « Par où commencer ? » à mi-liste ; tableau de synthèse (si présent) en résumé de fin, sans aucune note inventée.
-  - `CtaMilieu` : bouton principal **Journée IA** (terracotta), lien « Diagnostic IA, 45 min ».
+  - `CtaMilieu` : bouton principal **Journée IA** (terracotta), lien « Premier échange gratuit ».
 - **Tests** : règle commune ; compteur limité aux options ; 3 et 10 options ; lecteur d'écran : le numéro CSS ne duplique pas un numéro textuel déjà présent dans le titre.
 - **Budget Web Vitals (AGENTS.md)** : LCP ≤ 1 800 ms p75 · INP ≤ 100 ms p75 · CLS = 0 · TBT ≤ 150 ms · First Load JS ≤ 75 KB gz par route (aucune gate : mesure manuelle, écrite dans la PR). Photo = LCP probable ; numéros par compteur CSS ; aucun `"use client"`. Dégradation = STOP & ASK Will + ADR.
 
@@ -207,7 +207,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
   - `FicheContexte` en carte mocha, alimentée **uniquement** par les métadonnées existantes (secteur, taille si présente, ville via `getVille`, catégorie) ; champs absents omis ; tampon « Exemple type, pas un client » si l'article n'est pas un cas client vérifié.
   - `Frise` Avant / Pendant / Après **sans chiffre** ; « Ce que l'équipe a appris » ; résumé de fin = frise compacte.
   - **Interdit** : encadré de résultats chiffrés, mise en valeur d'un témoignage, citation attribuée, tout chiffre extrait du corps.
-  - `CtaMilieu` : bouton principal **Journée IA** en terracotta (la maquette le dessine en `btn--bleu` : on suit la règle PLAN §15.3, Journée IA = terracotta), lien « Diagnostic IA, 45 min ».
+  - `CtaMilieu` : bouton principal **Journée IA** en terracotta (la maquette le dessine en `btn--bleu` : on suit la règle PLAN §15.3, Journée IA = terracotta), lien « Premier échange gratuit ».
 - **Tests** : règle commune ; fiche sans ville ni secteur ; test de garde : le rendu ne contient aucun `<strong>` de chiffre généré par le gabarit, ni le mot « témoignage ».
 - **Budget Web Vitals (AGENTS.md)** : LCP ≤ 1 800 ms p75 · INP ≤ 100 ms p75 · CLS = 0 · TBT ≤ 150 ms · First Load JS ≤ 75 KB gz par route (aucune gate : mesure manuelle, écrite dans la PR). Photo = LCP probable ; frise en CSS ; aucun `"use client"`. Dégradation = STOP & ASK Will + ADR.
 
@@ -219,7 +219,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
   - Héros terracotta, signe « RAG. » (le terme). Bloc définition qui chevauche le héros : terme géant, prononciation et sigle développé **seulement** s'ils existent en métadonnées, réponse directe dans `<dfn>` (balisage `aside.en-bref` conservé, sans double cadre).
   - Carte « En une phrase / En pratique / À ne pas confondre avec » ; photo réduite (même fichier, `sizes` plus petit, crédit conservé) à côté de la fiche du terme sur grand écran.
   - Sommaire masqué sous 4 entrées ; « Termes liés » en pastilles via `TermesGlossaireLies` ; lien vers `/glossaire`.
-  - `CtaMilieu` : bouton principal « Diagnostic IA, 45 min », lien « Le glossaire complet ».
+  - `CtaMilieu` : bouton principal « Premier échange gratuit », lien « Le glossaire complet ».
 - **Tests** : règle commune ; 2 et 5 entrées de sommaire ; sans termes liés ; sans prononciation ni sigle.
 - **Budget Web Vitals (AGENTS.md)** : LCP ≤ 1 800 ms p75 · INP ≤ 100 ms p75 · CLS = 0 · TBT ≤ 150 ms · First Load JS ≤ 75 KB gz par route (aucune gate : mesure manuelle, écrite dans la PR). Ici la photo réduite n'est probablement pas le LCP (le terme géant l'est) : garder quand même ses dimensions réservées et `sizes` réduit ; aucun `"use client"`. Dégradation = STOP & ASK Will + ADR.
 
@@ -230,7 +230,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
 - **Consigne** : maquette `maquettes-v2/faq.html`.
   - Héros terracotta, signe « ? ». La FAQ est le corps : `ArticleFaq` remonte après la réponse directe, première question ouverte (`premiereOuverte`), niveau de titre cohérent ; sommaire = questions ; photo comme les autres gabarits (de l'article ou de repli).
   - Grille mocha « Les N questions, par thème » (porte d'entrée, le sommaire reste le seul `<nav>`) ; thèmes en pastilles **si** le générateur fournit des thèmes, sinon une seule liste. Couleurs de thème fixées pour tout le site (plum, sage ; le thème « Cadre légal » de la maquette est en bleu, `primary` / `primary-soft` : **à revoir avec Will** au même titre que le bleu du Diagnostic).
-  - Cartes `<details>` numérotées ; encart « Votre question n'est pas là ? » après la 4e question : bouton principal **Écrire un message** (contour), lien « ou un Diagnostic IA, 45 min ».
+  - Cartes `<details>` numérotées ; encart « Votre question n'est pas là ? » après la 4e question : bouton principal **Écrire un message** (contour), lien « ou un Premier échange gratuit ».
   - Pour `qa_derived` : appliquer `abaisserH1` et vérifier qu'aucun `<script type="application/ld+json">` ne survit dans le corps (sinon double FAQPage/QAPage) ; **mesurer d'abord sur un article réel**.
 - **Tests** : règle commune ; `qa_derived` avec H1 et JSON-LD dans le corps → un seul h1 et zéro script dans le corps ; une seule `FAQPage` émise ; chaque `Question.name` présent dans `[data-faq-q]`.
 - **Budget Web Vitals (AGENTS.md)** : LCP ≤ 1 800 ms p75 · INP ≤ 100 ms p75 · CLS = 0 · TBT ≤ 150 ms · First Load JS ≤ 75 KB gz par route (aucune gate : mesure manuelle, écrite dans la PR). Photo = LCP probable ; `<details>` natifs, aucun script d'accordéon ; aucun `"use client"`. Dégradation = STOP & ASK Will + ADR.
@@ -244,7 +244,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
   - Photo : celle de l'article ou de repli ; jamais la photo de la maquette dont le nom annonce un chiffre (`…-45-pourcent-…`).
   - `RangeeChiffres` (chiffres géants) et barres horizontales CSS **uniquement** à partir du relevé structuré, valeur écrite en texte, piste en `aria-hidden` ; jamais par expression régulière du HTML. Encadré « Comment lire ces chiffres » (champ, période, échantillon). Le bandeau « chiffres d'illustration » de la maquette (`.bandeau-fictif`) n'existe pas en production.
   - Sans donnée structurée : rendu Analyse avec le bandeau (s'il a une date). Contraste : mocha + ivoire (13,70:1).
-  - `CtaMilieu` : bouton principal **Journée IA** en terracotta (la maquette le dessine en `btn--bleu`), lien « Diagnostic IA, 45 min ».
+  - `CtaMilieu` : bouton principal **Journée IA** en terracotta (la maquette le dessine en `btn--bleu`), lien « Premier échange gratuit ».
 - **Tests** : règle commune ; avec et sans relevé ; aucun chiffre rendu qui ne vient pas de la donnée structurée.
 - **Budget Web Vitals (AGENTS.md)** : LCP ≤ 1 800 ms p75 · INP ≤ 100 ms p75 · CLS = 0 · TBT ≤ 150 ms · First Load JS ≤ 75 KB gz par route (aucune gate : mesure manuelle, écrite dans la PR). Photo = LCP probable ; barres en CSS pur, aucune bibliothèque de graphiques ; la lecture du relevé reste serveur ; aucun `"use client"`. Dégradation = STOP & ASK Will + ADR.
 
@@ -258,7 +258,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
   - En-tête du site : celui du layout, rien à faire. Héros terracotta : date du jour en évidence (`.date-une`, chiffre décoratif `aria-hidden`, la date lisible reste dans `<time>`), source d'origine en pastille, signe « Art. 4 » (ou équivalent tiré des métadonnées, sinon aucun signe).
   - Photo sous le titre : `article.featuredImage` (déjà rendue aujourd'hui seulement si elle existe) ou photo de repli `actualite` de `photos-repli.ts`.
   - Triptyque « Ce qui change / Pour qui / Que faire maintenant » qui reprend le « Point clé » existant (`data-aeo` conservé) ; encadré « Source d'origine » avec lien et date (`newsSourceName` / `newsSourceUrl`) ; frise des dates **si** l'article en fournit. Article court : pas de résumé de fin, le triptyque en tient lieu.
-  - `ColonneActions` avec `depuis=actualite-colonne` ; `CtaMilieu` (bouton « Diagnostic IA, 45 min », lien « Écrire un message ») et `CtaFin`. La capture e-mail existante (`ArticleNewsletterInline`, `source="actualites-fin-article"`) reste la seule de la page.
+  - `ColonneActions` avec `depuis=actualite-colonne` ; `CtaMilieu` (bouton « Premier échange gratuit », lien « Écrire un message ») et `CtaFin`. La capture e-mail existante (`ArticleNewsletterInline`, `source="actualites-fin-article"`) reste la seule de la page.
   - Encart vidéo : `/actualites` n'est pas une page hôte aujourd'hui (`GABARITS_HOTES`, `apres-publication.ts`) ; l'encart n'y est rendu qu'une fois les hôtes étendus (PR E6 de la conception vidéo), sinon rien.
   - `<article>` englobe désormais l'en-tête et les sources, pas seulement le corps. Le badge « Brève (non indexée) » n'est plus affiché au public ; le `noindex` lui-même ne change pas.
   - Le JSON-LD (`NewsArticle`, `BreadcrumbList`), les metadata, `og:image` et l'URL restent identiques.
@@ -275,7 +275,7 @@ L'encart vidéo des gabarits réutilise le composant existant (`EncartEnVideo`) 
   - Sommaire en grille de chapitres avec progression (`--p` en style en ligne, décor) et durée totale ; bandeaux de chapitre mocha / terracotta en alternance « Chapitre n sur N » (durée, temps restant, « Aller au chapitre suivant » avec le numéro masqué visuellement).
   - Étapes structurées : les ids `step-N` sont conservés. Feuille de route finale en résumé de fin. FAQ et sources ramenées **dans** l'article.
   - Mise en page ordinateur propre à ce gabarit : le sommaire reste dans la colonne de lecture, la carte d'action colle en haut de la colonne droite.
-  - Deux `CtaMilieu` : « Diagnostic IA, 45 min » (lien « Le guide IA entreprise, 40 pages »), puis Journée IA en terracotta (la maquette le dessine en `btn--bleu`), lien « Écrire un message ». « Téléchargez le guide » : réutiliser `ArticleNewsletterInline` (`source="guides-fin-article"`), sans nouveau formulaire.
+  - Deux `CtaMilieu` : « Premier échange gratuit » (lien « Le guide IA entreprise, 40 pages »), puis Journée IA en terracotta (la maquette le dessine en `btn--bleu`), lien « Écrire un message ». « Téléchargez le guide » : réutiliser `ArticleNewsletterInline` (`source="guides-fin-article"`), sans nouveau formulaire.
   - Encart vidéo : comme A1, seulement une fois `/guides` déclaré hôte (E6) ; sinon rien.
   - Corriger au passage, **seulement si le propriétaire valide** : les articles liés codés en dur en `/blog/` → route résolue (`segmentForArticleType`, supprime des 308) ; l'affichage de l'auteur et des dates.
   - `HowTo.totalTime` (rempli avec le temps de lecture) : signalé, traité dans J1 ou F1.

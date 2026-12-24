@@ -5,12 +5,14 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { RelanceImages } from "@/components/galerie/RelanceImages";
 import { Feuilles2027, FinNuit2027, Icone2027 } from "@/components/pages-2027/ressources/commun";
 import { Heros2027, dateLongue } from "@/app/[locale]/actualites/_v2027/commun";
 import {
   FIN_GALERIE_2027,
   LICENCE_2027,
   PASTILLE_GALERIE_2027,
+  PASTILLE_LOGOS_2027,
   SCENE_ALT_2027,
   SCENE_GALERIE_2027,
 } from "./contenu-2027";
@@ -45,7 +47,7 @@ export interface PropsGalerie2027 {
   bref: string;
   /** Pastille du héros (texte court). */
   pastille?: string;
-  /** Nombre d'images libres de droits annoncé. */
+  /** Nombre d'images annoncé, sous licence CC BY 4.0 sauf logos et images réservées. */
   nbImages: number;
   /** Fil d'Ariane (dernier = page courante). Les adresses portent déjà la requête de la vue. */
   fil: ReadonlyArray<{ nom: string; href: string }>;
@@ -60,7 +62,7 @@ export interface PropsGalerie2027 {
   faq: ReadonlyArray<QuestionFaq> | null;
   /** Offres liées, la plus proche de la rubrique en tête. */
   offres: ReadonlyArray<{ nom: string; href: string; texte: string }>;
-  /** Mention particulière (logos : tous droits réservés). */
+  /** Mention de la rubrique des logos (tous droits réservés) : remplace tout texte « CC BY » du cadre. */
   mention?: string;
   /** Nœuds JSON-LD de la page (graphe de l'ancienne page, sans BreadcrumbList ni FAQPage). */
   graphe: ReadonlyArray<Record<string, unknown>>;
@@ -74,6 +76,7 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
   return (
     <CadrePage2027 cle="galerie">
       <Feuilles2027 />
+      <RelanceImages />
       <JsonLd graphe={p.graphe} />
       <Heros2027
         fond="peche"
@@ -81,7 +84,11 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
         retour={{ nom: "Accueil", href: "" }}
         titre={p.h1}
         bref={p.bref}
-        bas={<p className="ac-pastille">{p.pastille ?? PASTILLE_GALERIE_2027}</p>}
+        bas={
+          <p className="ac-pastille">
+            {p.pastille ?? (p.mention ? PASTILLE_LOGOS_2027 : PASTILLE_GALERIE_2027)}
+          </p>
+        }
         maj={
           p.maj ? (
             <>
@@ -97,7 +104,7 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
         <Titre niveau={2} texte={{ avant: "Les ", accent: "images" }} id="t-images" />
         <p className="ac-chapo">
           {p.mention ??
-            `${p.nbImages} image${p.nbImages > 1 ? "s" : ""} libre${p.nbImages > 1 ? "s" : ""} de droits, licence CC BY 4.0 (hors logos et images à droits réservés).`}
+            `${p.nbImages} image${p.nbImages > 1 ? "s" : ""}. Licence CC BY 4.0, hors logos et images réservées.`}
         </p>
         <nav aria-label="Filtrer par rubrique">
           <ul className="gg-chips">
@@ -215,27 +222,30 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
         </Section>
       ) : null}
 
-      <Section id="licence" etiquette="t-licence">
-        <Titre
-          niveau={2}
-          texte={{ avant: "Licence : ce que vous ", accent: "pouvez faire" }}
-          id="t-licence"
-        />
-        <div className="gg-trois">
-          {LICENCE_2027.map((l, i) => (
-            <div key={l.titre}>
-              <h3>
-                <Icone2027
-                  nom={(["copie", "crayon", "modifier"] as const)[i] ?? "coche"}
-                  classe="gg-ico"
-                />{" "}
-                {l.titre}
-              </h3>
-              <p>{l.texte}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
+      {/* Rubrique des logos : ces trois gestes valent pour la CC BY, jamais pour un logo. */}
+      {p.mention ? null : (
+        <Section id="licence" etiquette="t-licence">
+          <Titre
+            niveau={2}
+            texte={{ avant: "Licence : ce que vous ", accent: "pouvez faire" }}
+            id="t-licence"
+          />
+          <div className="gg-trois">
+            {LICENCE_2027.map((l, i) => (
+              <div key={l.titre}>
+                <h3>
+                  <Icone2027
+                    nom={(["copie", "crayon", "modifier"] as const)[i] ?? "coche"}
+                    classe="gg-ico"
+                  />{" "}
+                  {l.titre}
+                </h3>
+                <p>{l.texte}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
 
       {p.faq && p.faq.length > 0 ? (
         <Section fond="sable" id="faq" etiquette="t-faq">

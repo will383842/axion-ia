@@ -1,0 +1,111 @@
+{
+  "id": "JC-25",
+  "requete_principale": "avancement du dossier comptable",
+  "titre_question": "Montrer l'avancement du dossier comptable avec l'IA ?",
+  "meta_description": "Montrer l'avancement du dossier comptable avec l'IA : réponses au client, documents retrouvés, conseils transmis. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut montrer à chaque client l'avancement du dossier comptable, retrouver ses documents et répondre sur le fonctionnement du cabinet, sans relecture à chaque message. Axion-IA.com installe cet espace en ligne avec les TPE et PME ; les demandes de conseil vont aux collaborateurs.",
+  "definition": "L'avancement du dossier comptable indique au client l'étape où se trouve son travail au cabinet, les pièces reçues et celles que le cabinet attend encore.",
+  "intertitres": {
+    "gain": "Un client informé sans appeler",
+    "demonstration": "Quatre questions, dont une pour un collaborateur",
+    "situation": "Trois endroits à fouiller pour répondre",
+    "moyen": "De l'état du dossier à la réponse",
+    "conditions": "Quand l'écran affiche un état ancien",
+    "validation": "Qui prend les demandes de conseil ?",
+    "questions": "Vos questions sur l'espace client du cabinet"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA lit la question du client, affiche l'état saisi par le cabinet ou le document demandé, et transmet les demandes de conseil.",
+  "demonstration": {
+    "entree": [
+      "Dossier fictif Moreau : bilan en révision, relevé de mars attendu.",
+      "Facture du cabinet de mars classée ; Sophie, collaboratrice, suit ce dossier.",
+      "Questions : où en est le bilan, où trouver cette facture, que manque-t-il ?",
+      "Autre question : acheter ou louer son véhicule ?"
+    ],
+    "traitement": [
+      "Fonctionnement ou suivi : réponse à partir du dossier.",
+      "Demande de conseil : transmise à Sophie, sans avis donné."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre questions du client Moreau",
+      "colonnes": ["Question du client", "Réponse affichée", "État"],
+      "lignes": [
+        ["Où en est mon bilan ?", "Bilan en révision au cabinet", "Répondu"],
+        ["Où trouver la facture de mars ?", "Lien vers la facture de mars", "Répondu"],
+        ["Que vous manque-t-il ?", "Relevé de mars attendu", "Répondu"],
+        ["Dois-je acheter ou louer mon véhicule ?", "Demande envoyée à Sophie", "Transmis"]
+      ]
+    },
+    "lecture": "Trois réponses s'affichent aussitôt à partir du dossier de Moreau. La quatrième demande un conseil : Sophie la reçoit et répond elle-même, avec sa connaissance du client."
+  },
+  "prerequis": [
+    "Un état d'avancement tenu à jour pour chaque dossier.",
+    "Des réponses sur le fonctionnement du cabinet, rédigées et relues.",
+    "Un accès personnel pour chaque client, testé avant ouverture."
+  ],
+  "limites": [
+    "Si un collaborateur oublie de changer l'état du dossier, le client lit une information dépassée.",
+    "Une question mal formulée peut mêler suivi et conseil : dans le doute, elle doit être transmise.",
+    "L'espace client du cabinet informe le client, mais ne remplace pas les rendez-vous où se discutent ses choix."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que répond l'espace à une demande de conseil ?",
+      "reponse": "L'espace client du cabinet comptable ne donne aucun conseil : il lui indique que sa demande est transmise et à qui. Le collaborateur la reçoit avec le nom du dossier et la question telle qu'elle a été écrite. Il répond ensuite par le moyen habituel du cabinet, ou propose un rendez-vous."
+    },
+    {
+      "question": "Qui doit mettre à jour l'état d'un dossier ?",
+      "reponse": "La personne qui fait avancer le dossier en change l'état, au moment où elle termine une étape. Choisissez peu d'étapes, avec des mots que le client comprend, comme « pièces attendues » ou « en révision ». Une liste trop fine sera vite abandonnée en période chargée."
+    },
+    {
+      "question": "Et si le client ne veut pas d'espace en ligne ?",
+      "reponse": "Un client qui préfère appeler son cabinet comptable peut continuer à le faire, et l'accueil lui répond comme avant. La personne au téléphone consulte alors le même état de dossier, au lieu de chercher dans plusieurs endroits. L'espace ajoute un moyen d'obtenir l'information, sans en retirer aucun."
+    },
+    {
+      "question": "Les réponses sur le fonctionnement peuvent-elles être fausses ?",
+      "reponse": "Une réponse sur le fonctionnement du cabinet peut être fausse si elle a été mal rédigée ou si une règle du cabinet a changé. Relisez la liste à chaque changement d'organisation. Prévoyez aussi un bouton pour signaler une réponse douteuse, traité par une personne nommée à l'avance."
+    },
+    {
+      "question": "Comment facturer un conseil demandé depuis l'espace ?",
+      "reponse": "Le conseil demandé depuis l'espace client se facture selon les conditions que le cabinet a déjà convenues avec le client. Décidez à l'avance ce qui entre dans la mission courante. Le collaborateur prévient le client avant d'engager un travail en plus, pour éviter une mauvaise surprise."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre questions fictives d'un client de cabinet ; la demande sur le véhicule, transmise, est mise en couleur.",
+    "legende": "Données fictives : la question de conseil part chez une collaboratrice.",
+    "lignes": [
+      ["Bilan", "Répondu"],
+      ["Facture", "Répondu"],
+      ["Pièce manquante", "Répondu"],
+      ["Véhicule", "Transmis"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le suivi du dossier visible par le client, le conseil transmis",
+    "resume_court": "Le client consulte l'état de son dossier et ses documents, et ses demandes de conseil arrivent à un collaborateur.",
+    "ce_que_ca_change": "Le client peut voir lui-même où en est son dossier. En période chargée, vos collaborateurs peuvent être moins interrompus et garder leur attention pour les questions qui demandent leur jugement.",
+    "ligne_des_comptes": "Honoraires du cabinet",
+    "situation_depart": "« Quand aurai-je mon bilan ? » La collaboratrice décroche en pleine période chargée. Elle cherche dans le logiciel, puis dans les e-mails, puis sur le bureau d'un collègue. Pendant ce temps, son propre travail attend, et le client rappellera sans doute bientôt.",
+    "moyen": "Le cabinet tient un état par dossier et rédige ses réponses sur son fonctionnement. Le client se connecte à son accès personnel, pose sa question, et lit la réponse tirée de son seul dossier.",
+    "etapes": [
+      "Le cabinet rédige ses réponses de fonctionnement",
+      "L'espace client est réglé avec vous",
+      "Les collaborateurs tiennent les états à jour",
+      "Ils reprennent les demandes de conseil"
+    ],
+    "validation_humaine": "Toute demande de conseil est remise à un collaborateur, qui y répond lui-même.",
+    "formation_associee": "Votre équipe apprend à tenir les états et à reprendre les demandes."
+  },
+  "a_verifier_droit": null
+}

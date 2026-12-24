@@ -24,6 +24,7 @@ import { lireEtablissementParSiret } from "./annuaire";
 import { siretValide } from "./etablissement-presentation";
 import { ATTENTE_MAX_PAR_ENTREPRISE } from "./file-attente-regles";
 import { rendreDisponible } from "./contact-auto";
+import { confirmerDementi, estDementiPar, saisirDementi } from "./dementi-saisie";
 import { constaterManquement } from "./manquement";
 import type { ApercuRendu } from "./apercu-envoi";
 import type { GabaritApporteur } from "./envois";
@@ -266,8 +267,17 @@ export async function dementirPresentationAction(
   const id = texte(fd, "id");
   if (!UUID.test(id)) return { etat: "erreur", message: "Présentation inconnue." };
   if (texte(fd, "confirmer") !== "oui") return { etat: "erreur", message: "Confirme d'abord." };
+  const dementiPar = texte(fd, "dementiPar");
+  if (!estDementiPar(dementiPar))
+    return {
+      etat: "erreur",
+      message: "Indiquez qui le dit : l'entreprise ou la personne contactée.",
+    };
+  // Ordre voulu : saisie, démenti, confirmation. La saisie ne bloque jamais le démenti.
+  const saisi = await saisirDementi(id, dementiPar);
   const r = await dementirPresentation(id);
   if (!r.ok) return { etat: "erreur", message: r.message };
+  if (saisi) await confirmerDementi(id, dementiPar);
   rafraichir();
   return { etat: "ok", message: "Notée comme démentie." };
 }

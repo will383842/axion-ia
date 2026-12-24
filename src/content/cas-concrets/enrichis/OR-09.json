@@ -1,0 +1,110 @@
+{
+  "id": "OR-09",
+  "requete_principale": "consolider les rapports des sections",
+  "titre_question": "Consolider les rapports des sections avec l'IA ?",
+  "meta_description": "Consolider les rapports des sections avec l'IA : modèle commun, rapports manquants et écarts à vérifier. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à consolider les rapports des sections en reprenant leurs chiffres, en signalant les manques et les écarts surprenants. Axion-IA.com met en place ce suivi pour les associations et fédérations ; vous vérifiez les écarts et envoyez les rappels.",
+  "definition": "Consolider les rapports des sections consiste à réunir les informations envoyées par chaque structure locale, avec les mêmes rubriques, pour obtenir une vue d'ensemble du réseau.",
+  "intertitres": {
+    "gain": "Un tableau au lieu des recopies",
+    "demonstration": "Quatre sections, une manque à l'appel",
+    "situation": "Des photos de cahiers à déchiffrer",
+    "moyen": "Du rapport local au total",
+    "conditions": "Des chiffres à ne pas additionner",
+    "validation": "Qui valide un écart surprenant ?",
+    "questions": "Vos questions sur la remontée annuelle"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA reprend les chiffres des envois reçus, les range par rubrique, compare avec l'an dernier et prépare les rappels que vous envoyez.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 20 janvier 2027 ; rapports attendus le 15 janvier.",
+      "Nord : 120 adhérents, 14 actions ; 115 adhérents l'an dernier.",
+      "Est : 85 adhérents, 9 actions ; 90 l'an dernier.",
+      "Sud : 240 adhérents, 11 actions ; 95 l'an dernier.",
+      "Ouest : rien reçu ; 70 adhérents l'an dernier."
+    ],
+    "traitement": [
+      "Un écart surprenant attend la vérification du responsable.",
+      "Seules les sections prêtes entrent dans le total."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : remontée de quatre sections au 20 janvier 2027",
+      "colonnes": ["Section", "Adhérents", "Actions", "An dernier", "État"],
+      "lignes": [
+        ["Nord", "120", "14", "115", "Prête"],
+        ["Est", "85", "9", "90", "Prête"],
+        ["Sud", "240", "11", "95", "À vérifier"],
+        ["Ouest", "Inconnu", "Inconnu", "70", "Manquante"]
+      ]
+    },
+    "lecture": "Le total provisoire compte 205 adhérents et 23 actions, sur deux sections. Le Sud doit confirmer ses 240 adhérents ; l'Ouest, en retard de cinq jours, attend un rappel."
+  },
+  "prerequis": [
+    "Une courte liste de rubriques choisie avec les sections.",
+    "Un correspondant identifié dans chaque section ou club local.",
+    "Les chiffres de l'année précédente, pour comparer les envois."
+  ],
+  "limites": [
+    "Une photo de cahier floue ou raturée peut être mal lue : le chiffre repris reste à contrôler.",
+    "Si les sections comptent différemment les adhérents, le total additionne des choses qui ne se comparent pas.",
+    "Un écart avec l'an dernier signale une question, sans dire s'il s'agit d'une erreur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les sections accepteront-elles un modèle de rapport de plus ?",
+      "reponse": "Un modèle de rapport est mieux accepté s'il remplace les demandes dispersées et reste court. Construisez-le avec deux ou trois sections avant de l'étendre. Expliquez à quoi sert chaque rubrique, et retirez celles que personne au siège ne lit ou n'utilise."
+    },
+    {
+      "question": "Que faire d'une section qui n'envoie rien ?",
+      "reponse": "Une section qui n'envoie rien apparaît comme manquante dans le tableau et reçoit un rappel préparé. Vous l'envoyez, puis vous appelez si le silence continue. L'appel permet souvent de savoir si la section manque de temps, d'aide ou de bénévoles."
+    },
+    {
+      "question": "Peut-on reprendre les photos et les e-mails reçus ?",
+      "reponse": "Oui, les photos et les e-mails reçus peuvent servir de point de départ au tableau des sections. L'IA en tire les chiffres lisibles et garde le lien avec le document d'origine. Les passages illisibles sont signalés, puis confirmés auprès de la section avant d'entrer dans le total."
+    },
+    {
+      "question": "Les chiffres consolidés peuvent-ils servir aux demandes de subvention ?",
+      "reponse": "Les chiffres consolidés peuvent appuyer une demande de subvention une fois vérifiés et accompagnés de leur source. Indiquez combien de sections sont comprises dans chaque total. Adaptez ensuite les rubriques à ce que demande le dossier, que vous relisez avant de l'utiliser."
+    },
+    {
+      "question": "Comment comparer des sections qui comptent différemment ?",
+      "reponse": "Des sections qui comptent différemment doivent d'abord s'accorder sur une définition simple de chaque rubrique. Précisez par exemple qui est compté comme adhérent et à quelle date. Tant que la règle n'est pas la même, présentez les chiffres séparément, sans les additionner."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : Nord prête, Sud à vérifier mis en couleur, Ouest manquante.",
+    "legende": "Données fictives : le chiffre du Sud attend une vérification.",
+    "lignes": [
+      ["Nord", "Prête"],
+      ["Sud", "À vérifier"],
+      ["Ouest", "Manquante"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les rapports des sections réunis dans un tableau d'ensemble",
+    "resume_court": "Un modèle commun réunit les rapports des sections, signale les envois manquants et les écarts à vérifier avant le total.",
+    "ce_que_ca_change": "Le siège recopie moins à la main et peut se concentrer sur la vérification. Il voit quelle section n'a rien envoyé et laquelle a peut-être besoin d'un coup de main.",
+    "situation_depart": "Chaque janvier, la salariée du siège réclame le rapport de chaque club. Elle reçoit des tableaux, des photos de cahiers et des e-mails. Elle recopie le tout, sans savoir vraiment ce qui se passe sur le terrain.",
+    "moyen": "Toutes les structures répondent avec les mêmes rubriques. Les envois sont rassemblés, les valeurs reportées dans un tableau avec leur origine, puis comparées à l'année précédente. Les absents et les écarts surprenants sont mis en évidence.",
+    "etapes": [
+      "Le siège choisit les rubriques avec les sections",
+      "Le modèle et le tableau sont mis en place",
+      "Chaque section remplit et envoie son rapport",
+      "Le responsable vérifie les écarts avant consolidation"
+    ],
+    "validation_humaine": "Le responsable du réseau contrôle les écarts surprenants avant la consolidation.",
+    "formation_associee": "Les équipes apprennent à remplir et contrôler une remontée commune."
+  },
+  "a_verifier_droit": null
+}

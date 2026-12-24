@@ -1,0 +1,110 @@
+{
+  "id": "G-30",
+  "requete_principale": "chiffrer un poste de paysagiste",
+  "titre_question": "Chiffrer un poste de paysagiste avec l'IA ?",
+  "meta_description": "Chiffrer un poste de paysagiste avec l'IA : coût mensuel complet face à la marge des chantiers refusés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à chiffrer un poste de paysagiste en plaçant son coût mensuel complet, donné par votre comptable, face à la marge des chantiers refusés. Axion-IA.com met en place ce calcul avec vous ; vous fixez les hypothèses et décidez.",
+  "definition": "Chiffrer un poste de paysagiste consiste à comparer ce qu'il coûte chaque mois, tout compris, avec la marge que les chantiers ajoutés rapporteraient à l'entreprise.",
+  "intertitres": {
+    "gain": "Savoir si le carnet paie le poste",
+    "demonstration": "Six mois de refus, trois hypothèses",
+    "situation": "Des chantiers refusés sans les compter",
+    "moyen": "Du carnet des refus au calcul",
+    "conditions": "Quand le calcul trompe le paysagiste",
+    "validation": "Qui décide d'ouvrir le poste ?",
+    "questions": "Vos questions sur le poste envisagé"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA additionne les chantiers refusés que vous avez notés, calcule la marge mensuelle de chaque hypothèse et la compare au coût du poste.",
+  "demonstration": {
+    "entree": [
+      "Coût mensuel complet du poste, donné par le comptable : 3 600 €.",
+      "Chantiers refusés sur six mois, marge avant ce poste : 27 000 € HT.",
+      "Hypothèses choisies : la moitié, les deux tiers ou la totalité revient."
+    ],
+    "traitement": [
+      "Marge mensuelle = marge des chantiers refusés × part retrouvée ÷ 6 mois.",
+      "Écart = marge mensuelle moins coût du poste."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : un poste face aux chantiers refusés",
+      "colonnes": ["Hypothèse", "Part retrouvée", "Marge HT par mois", "Coût par mois", "Écart"],
+      "lignes": [
+        ["Basse", "La moitié", "2 250 €", "3 600 €", "−1 350 €"],
+        ["Moyenne", "Deux tiers", "3 000 €", "3 600 €", "−600 €"],
+        ["Haute", "Totalité", "4 500 €", "3 600 €", "+900 €"]
+      ]
+    },
+    "lecture": "Seule l'hypothèse haute couvre le poste. Il faudrait retrouver quatre cinquièmes de la marge des chantiers refusés pour atteindre l'équilibre : vérifiez d'abord quels clients attendraient vraiment."
+  },
+  "prerequis": [
+    "Les chantiers refusés notés avec leur montant et leur date.",
+    "Un coût mensuel complet du poste fourni par votre comptable.",
+    "La marge habituelle de chaque type de chantier, même estimée."
+  ],
+  "limites": [
+    "Un chantier refusé au printemps ne reviendra pas forcément, surtout si le client a signé ailleurs.",
+    "La moyenne sur six mois masque les mois creux, où le poste coûte sans chantier en face.",
+    "Le calcul ignore le temps passé à former la nouvelle personne et le matériel à acheter."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment estimer la marge d'un chantier refusé ?",
+      "reponse": "La marge d'un chantier refusé s'estime à partir de chantiers comparables déjà faits : prix hors taxes, moins fournitures, location de matériel et déplacements. Notez-la au moment du refus, tant que la demande est fraîche. Si vous hésitez entre deux montants, gardez le plus bas, quitte à le corriger ensuite."
+    },
+    {
+      "question": "Que demander au comptable pour connaître le coût du poste ?",
+      "reponse": "Le comptable peut vous donner un coût mensuel complet pour le poste décrit : indiquez le métier, l'expérience attendue et la date de début souhaitée. Ajoutez vous-même ce qu'il ne connaît pas, comme l'outillage, les vêtements ou une place dans le véhicule. Demandez-lui aussi quelles dépenses tombent la première année seulement."
+    },
+    {
+      "question": "Comment prévoir une baisse des commandes après l'embauche ?",
+      "reponse": "Une baisse des commandes après l'embauche se prépare en refaisant le calcul avec l'hypothèse basse, mois par mois, avant de décider. Vous voyez alors le manque à couvrir et la trésorerie nécessaire. Regardez aussi ce qui peut occuper la personne en saison creuse : entretien chez des clients réguliers, réparations, préparation des chantiers."
+    },
+    {
+      "question": "Faut-il comparer une embauche avec la sous-traitance ?",
+      "reponse": "Oui, comparer une embauche avec la sous-traitance aide à choisir, surtout quand les chantiers arrivent par à-coups. Posez le prix hors taxes demandé par le sous-traitant face à la marge du même chantier. La marge restante est souvent plus faible, mais aucune charge fixe ne continue pendant les mois sans commande."
+    },
+    {
+      "question": "Qu'apporte l'IA de plus qu'un calcul sur papier ?",
+      "reponse": "L'IA sert surtout à rassembler les refus notés dans des messages, des devis et un carnet, puis à refaire le calcul quand une hypothèse change. L'opération elle-même reste simple et vous pouvez la refaire à la main. Relisez les montants repris, car un devis mal lu fausse les trois lignes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois hypothèses fictives de marge face au coût d'un poste ; la basse est mise en couleur.",
+    "legende": "Données fictives : l'hypothèse basse ne couvre pas le poste.",
+    "lignes": [
+      ["Basse", "−1 350 €"],
+      ["Moyenne", "−600 €"],
+      ["Haute", "+900 €"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos chantiers refusés paient-ils un poste de plus ?",
+    "resume_court": "Posez le coût complet d'un poste face à la marge des chantiers refusés, hypothèse basse comprise, avant de décider.",
+    "ligne_des_comptes": "Chiffre d'affaires et charges de personnel",
+    "ce_que_ca_change": "Vous discutez du poste avec des montants sous les yeux. Vous voyez ce que l'hypothèse basse laisserait à votre charge chaque mois.",
+    "situation_depart": "Une entreprise de paysage refuse des chantiers faute de bras. Au printemps, le gérant répond non à une cour à paver, puis à deux haies. Il ne note rien et ignore si ces refus suffiraient à payer un poste.",
+    "moyen": "Les refus sont notés avec leur marge estimée. L'IA les rassemble, calcule une marge mensuelle moyenne pour trois hypothèses et la compare au coût donné par le comptable. Vous modifiez une hypothèse et le tableau se recalcule sous vos yeux.",
+    "etapes": [
+      "Vous notez les chantiers refusés",
+      "Le comptable donne le coût mensuel",
+      "Le calcul est réglé avec vous",
+      "Vous choisissez les hypothèses et décidez"
+    ],
+    "validation_humaine": "Vous fixez la part des chantiers que vous pensez retrouver, puis vous décidez d'ouvrir ou non le poste.",
+    "formation_associee": "L'équipe apprend à noter un refus et à lire les trois hypothèses.",
+    "secteurs": ["paysagiste"],
+    "tache": "Chiffrer un poste face à la marge des chantiers refusés avant de décider."
+  },
+  "a_verifier_droit": null
+}

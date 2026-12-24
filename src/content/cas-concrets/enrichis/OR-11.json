@@ -1,0 +1,110 @@
+{
+  "id": "OR-11",
+  "requete_principale": "bilan d'une formation",
+  "titre_question": "Faire le bilan d'une formation avec l'IA ?",
+  "meta_description": "Faire le bilan d'une formation avec l'IA : inscrits, recettes et coûts réunis action par action. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut préparer le bilan d'une formation en réunissant les inscrits ayant réglé, les recettes et les coûts saisis. Axion-IA.com met en place ce suivi avec les TPE, les PME et les associations ; la direction vérifie puis valide chaque bilan.",
+  "definition": "Le bilan d'une formation est le récapitulatif qui met face à face les inscrits, les recettes et les coûts d'une action, pour décider de la reconduire ou non.",
+  "intertitres": {
+    "gain": "Voir ce que chaque action rapporte",
+    "demonstration": "Trois formations, une en dessous de zéro",
+    "situation": "Un bilan écrit de mémoire",
+    "moyen": "Des inscriptions au bilan",
+    "conditions": "Ce qui fausse le résultat affiché",
+    "validation": "Qui valide et qui décide ?",
+    "questions": "Vos questions sur le bilan des actions"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit inscriptions, règlements et coûts saisis, calcule le résultat de chaque action et rédige un projet de bilan à vérifier.",
+  "demonstration": {
+    "entree": [
+      "Trois formations à 120 € HT par inscrit.",
+      "Inscrits ayant réglé : devis 14, accueil 6, numérique 11.",
+      "Devis et accueil, chacune : intervenant 600 €, salle 250 €, supports 100 € HT.",
+      "Numérique : intervenant 700 €, salle 300 €, supports 100 € HT."
+    ],
+    "traitement": [
+      "Recettes = inscrits ayant réglé × prix.",
+      "Résultat = recettes − coûts saisis.",
+      "Tout résultat négatif est mis en évidence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : bilan de trois formations proposées aux adhérents",
+      "colonnes": ["Formation", "Inscrits", "Recettes HT", "Coûts HT", "Résultat HT"],
+      "lignes": [
+        ["Devis", "14", "1 680 €", "950 €", "+730 €"],
+        ["Accueil", "6", "720 €", "950 €", "−230 €"],
+        ["Numérique", "11", "1 320 €", "1 100 €", "+220 €"]
+      ]
+    },
+    "lecture": "La formation accueil ne couvre pas ses coûts : il manque 230 € HT. La direction peut revoir sa date, son annonce, son tarif, ou la maintenir pour son utilité."
+  },
+  "prerequis": [
+    "Une liste d'inscriptions réunie au même endroit pour chaque action.",
+    "Les règlements notés avec le nom de l'action concernée.",
+    "Les coûts de salle, d'intervenant et de supports saisis."
+  ],
+  "limites": [
+    "Le temps passé par votre équipe n'apparaît pas dans les coûts tant qu'il n'est pas saisi.",
+    "Une facture d'intervenant reçue en retard rend le résultat provisoire : indiquez-le sur le bilan.",
+    "Un résultat négatif ne dit rien, à lui seul, de l'intérêt de l'action pour vos adhérents."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir si une journée a rapporté quelque chose ?",
+      "reponse": "Une journée de formation a couvert ses frais quand ses recettes encaissées dépassent les coûts saisis pour elle. Le bilan met les deux côte à côte et affiche l'écart. Regardez aussi ce qui manque encore, comme un règlement attendu ou une facture non reçue, avant de conclure."
+    },
+    {
+      "question": "L'annonce d'une formation part-elle à tous les adhérents ?",
+      "reponse": "L'annonce d'une formation peut viser seulement les profils concernés, d'après les informations de votre fichier. L'équipe relit la liste des destinataires et le message avant l'envoi. Un fichier mal tenu oublie des personnes intéressées : profitez de chaque inscription pour le mettre à jour."
+    },
+    {
+      "question": "Une inscription réglée en retard est-elle comptée ?",
+      "reponse": "Une inscription réglée en retard entre dans les recettes dès que le règlement est noté, car le calcul ne retient que les sommes reçues. En attendant, elle reste signalée comme à encaisser. Refaites le bilan après les derniers règlements, avant de le présenter au bureau."
+    },
+    {
+      "question": "Faut-il compter les adhérents invités gratuitement ?",
+      "reponse": "Oui, comptez les adhérents invités gratuitement parmi les participants, mais pas parmi les recettes. Ils occupent une place et peuvent peser sur les supports ou le repas. Les noter à part permet de voir si la gratuité explique un résultat faible, puis d'en parler en bureau."
+    },
+    {
+      "question": "L'enquête de satisfaction entre-t-elle dans le bilan ?",
+      "reponse": "Les réponses à l'enquête de satisfaction peuvent figurer dans le bilan, à côté des montants. L'IA peut regrouper les remarques qui reviennent. Lisez aussi les commentaires complets, surtout quand peu de personnes ont répondu : quelques avis ne représentent pas tous les participants."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Bilan fictif de trois formations ; le résultat négatif de la formation accueil est mis en couleur.",
+    "legende": "Données fictives : une formation ne couvre pas ses coûts.",
+    "lignes": [
+      ["Devis", "+730 € HT"],
+      ["Accueil", "−230 € HT"],
+      ["Numérique", "+220 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le résultat de chaque formation proposée à vos adhérents",
+    "resume_court": "Inscriptions, règlements et coûts sont réunis pour chaque action, avec un bilan à vérifier par la direction.",
+    "ce_que_ca_change": "La direction compare les actions sur les mêmes bases. Elle repère celles qui ne couvrent pas leurs coûts avant de préparer le programme suivant.",
+    "ligne_des_comptes": "Recettes de formation et d'événements",
+    "situation_depart": "Les inscriptions arrivent par courriel, par téléphone et sur des bulletins papier. Les attestations sont tapées une à une. En fin d'année, le bureau demande quelles journées reconduire, et le bilan se reconstitue de mémoire, facture après facture.",
+    "moyen": "Chaque action dispose de sa fiche : annonce préparée, inscriptions, règlements, rappels et coûts. Après la séance, ces éléments sont rassemblés en un projet de bilan, et les montants manquants sont signalés au lieu d'être devinés.",
+    "etapes": [
+      "La direction choisit le programme et les tarifs",
+      "Le parcours d'inscription et de bilan est réglé avec vous",
+      "L'équipe saisit les présences et les coûts",
+      "La direction vérifie puis valide chaque bilan"
+    ],
+    "validation_humaine": "La direction choisit le programme, fixe les tarifs et valide les bilans.",
+    "formation_associee": "Votre équipe apprend à suivre les inscriptions, les recettes et les coûts d'une action."
+  },
+  "a_verifier_droit": null
+}

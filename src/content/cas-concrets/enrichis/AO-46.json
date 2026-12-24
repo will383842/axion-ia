@@ -1,0 +1,112 @@
+{
+  "id": "AO-46",
+  "requete_principale": "liste de départ d'un salarié",
+  "titre_question": "Suivre la liste de départ d'un salarié avec l'IA ?",
+  "meta_description": "Suivre la liste de départ d'un salarié avec l'IA : matériel, accès, forfait mobile et dossiers, avec date et responsable. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer la liste de départ d'un salarié : dossiers à transmettre, matériel, accès et forfaits, chacun avec responsable et date. Axion-IA.com met en place ce suivi avec les TPE et les PME ; les rappels internes partent après relecture par les ressources humaines.",
+  "definition": "Une liste de départ d'un salarié réunit ce qui doit être transmis, rendu, fermé ou arrêté au plus tard le dernier jour, avec une personne chargée de chaque point.",
+  "intertitres": {
+    "gain": "Voir ce qui reste à rendre ou fermer",
+    "demonstration": "Cinq points ouverts avant le 14 mai",
+    "situation": "Deux mois après, un forfait encore facturé",
+    "moyen": "D'un modèle par poste au suivi",
+    "conditions": "Quand la liste laisse un trou",
+    "validation": "Qui relit la liste de départ ?",
+    "questions": "Vos questions sur la liste de départ"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA dresse la liste à partir du modèle du poste, propose les dates, puis envoie les rappels une fois la liste relue.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui, 3 mai 2027. Léa, commerciale, part le 14 mai au soir.",
+      "Modèle du poste : trois dossiers clients, ordinateur, badge, logiciel de ventes, forfait mobile.",
+      "Marc reprend les dossiers ; Sonia, des ressources humaines, récupère le matériel.",
+      "Hugo gère les accès ; Nora, de la comptabilité, arrête le forfait."
+    ],
+    "traitement": [
+      "Dossiers : deux jours avant le départ ; le reste, le dernier jour.",
+      "Un point reste ouvert jusqu'à la confirmation de son responsable.",
+      "Les rappels partent après relecture par Sonia."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : points à suivre pour le départ de Léa",
+      "colonnes": ["Point", "Responsable", "Date", "État"],
+      "lignes": [
+        ["Dossiers clients", "Marc", "12 mai", "À transmettre"],
+        ["Ordinateur", "Sonia", "14 mai", "À récupérer"],
+        ["Badge", "Sonia", "14 mai", "À récupérer"],
+        ["Accès ventes", "Hugo", "14 mai", "À fermer"],
+        ["Forfait mobile", "Nora", "14 mai", "À arrêter"]
+      ]
+    },
+    "lecture": "La passation vient en premier, deux jours avant le départ, pour que Marc puisse interroger Léa. Les quatre autres points sont à confirmer pour le 14 mai."
+  },
+  "prerequis": [
+    "Un modèle de liste pour chaque poste, même très court.",
+    "La date du dernier jour connue et notée dès l'annonce.",
+    "Un inventaire du matériel et des accès remis à l'arrivée."
+  ],
+  "limites": [
+    "Un accès créé sans être noté n'apparaît pas dans la liste et peut rester ouvert.",
+    "Une confirmation cochée sans vérification donne une fausse impression que le matériel a bien été rendu.",
+    "La liste suit les tâches, mais ne traite pas les documents de départ : voyez votre conseil habituel."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment retrouver tous les accès d'un salarié qui part ?",
+      "reponse": "Les accès d'un salarié qui part se retrouvent en partant du modèle du poste, puis en ajoutant ceux ouverts en cours de route. Demandez à son responsable et à votre informaticien de compléter la liste. Notez ensuite chaque nouvel accès le jour de sa création, pour le départ suivant."
+    },
+    {
+      "question": "Que se passe-t-il quand un point reste ouvert ?",
+      "reponse": "Un point resté ouvert demeure visible sur la liste de départ, avec son responsable et sa date dépassée. Une fois la liste relue, un rappel est envoyé à ce responsable au rythme que vous choisissez. Si la difficulté persiste, la personne qui suit le départ prend le relais et décide quoi faire."
+    },
+    {
+      "question": "Comment organiser la passation des dossiers clients ?",
+      "reponse": "La passation des dossiers clients s'organise avant le dernier jour, avec un repreneur nommé pour chaque dossier. La personne qui part note l'état, la prochaine action et le contact utile. Le repreneur lit ces notes à temps pour poser ses questions de vive voix."
+    },
+    {
+      "question": "La même liste convient-elle à tous les postes ?",
+      "reponse": "Non, la même liste de départ ne convient pas à tous les postes : un commercial, un cuisinier et un comptable n'ont ni le même matériel ni les mêmes accès. Préparez un modèle court par poste, à partir d'un tronc commun, puis complétez-le à chaque départ."
+    },
+    {
+      "question": "Quand faut-il lancer la liste de départ ?",
+      "reponse": "La liste de départ se lance dès que la date du dernier jour est connue, pour laisser le temps de transmettre les dossiers. Un départ très rapproché resserre les dates : commencez alors par la passation et les accès, puis planifiez la remise du matériel."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des cinq points fictifs du départ de Léa ; les dossiers clients, à transmettre en premier, sont en couleur.",
+    "legende": "Données fictives : les dossiers se transmettent avant le dernier jour.",
+    "lignes": [
+      ["Dossiers clients", "12 mai"],
+      ["Badge", "14 mai"],
+      ["Accès ventes", "14 mai"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le départ d'un salarié suivi point par point",
+    "resume_court": "Dossiers, matériel, accès et forfaits sont listés dès l'annonce du départ, avec une date et un responsable pour chaque point.",
+    "ligne_des_comptes": "Charges de personnel, forfaits et matériel",
+    "ce_que_ca_change": "Vous voyez ce qui reste à transmettre, à rendre ou à arrêter d'ici au dernier jour, et qui doit s'en occuper.",
+    "situation_depart": "Deux mois après le départ d'une commerciale, son forfait mobile figure encore sur la facture. Son badge est introuvable, et un client rappelle au sujet d'une offre que personne n'a reprise. Chacun pensait qu'un collègue s'en était chargé.",
+    "moyen": "À l'annonce du départ, le modèle du poste est repris et daté. Chaque point reçoit un responsable. Les ressources humaines relisent la liste, puis les rappels partent et les points confirmés se ferment un à un.",
+    "etapes": [
+      "Vous décrivez la liste de chaque poste",
+      "Le suivi est mis en place avec vous",
+      "Les ressources humaines relisent la liste",
+      "Chaque responsable confirme son propre point"
+    ],
+    "validation_humaine": "Les ressources humaines, ou le dirigeant dans une petite équipe, relisent la liste avant les rappels ; le manager suit les points restés ouverts.",
+    "formation_associee": "Votre équipe apprend à préparer un départ et à suivre la liste."
+  },
+  "a_verifier_droit": null
+}

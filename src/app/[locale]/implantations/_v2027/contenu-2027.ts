@@ -6,6 +6,8 @@
  * `journee-ia-locale` fournit les textes déjà testés (longueurs, unicité, mots interdits).
  */
 
+import { DATE_MAJ_IMPLANTATIONS } from "@/content/villes/journee-ia-locale";
+
 export const CHEMIN_IMPLANTATIONS = "/implantations";
 
 /** Nombre de villes principales sur le hub (hors Grenoble : jamais citée dans le maillage). */
@@ -31,7 +33,7 @@ export const HUB = {
   /** Meta description et description de la WebPage : sans délai de remise du rapport (le prix est un jeton). */
   descriptionMeta:
     "La Journée IA se tient dans vos locaux, partout en France : audit le matin, vos équipes formées l’après-midi, rapport chiffré ensuite. {{PRIX}}.",
-  mentionsLegales: "Mentions légales : AXION IA SAS · siège social à Grenoble (38).",
+  mentionsLegales: "Axion-IA.com · siège social à Grenoble (38) · interventions partout en France.",
 } as const;
 
 /** Ordre des treize régions sur le hub (maquette 37). */
@@ -85,7 +87,8 @@ export const MOMENTS = [
   { quand: "Le soir", titre: "Le point avec le dirigeant" },
 ] as const;
 
-export const ENSUITE = `Ensuite : un rapport chiffré, en heures et en euros.`;
+/** Suite de la phrase : `CorpsHub` écrit déjà « Ensuite : » devant. */
+export const ENSUITE = `un rapport chiffré, en heures et en euros.`;
 
 export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   {
@@ -102,7 +105,7 @@ export const FAQ_HUB: ReadonlyArray<{ q: string; r: string }> = [
   },
   {
     q: "Pour quelles organisations ?",
-    r: "Entreprises, associations, collectivités, administrations et organisations : TPE, PME, ETI et grands groupes.",
+    r: "TPE, PME, associations, collectivités et administrations.",
   },
   {
     q: "Comment réserver ?",
@@ -138,4 +141,4 @@ export const TACHES_EXEMPLES = [
   "Veille réglementaire",
 ] as const;
 
-export const DATE_MAJ_ISO = "2026-12-17";
+export const DATE_MAJ_ISO = DATE_MAJ_IMPLANTATIONS;

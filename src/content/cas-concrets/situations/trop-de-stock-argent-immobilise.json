@@ -1,0 +1,254 @@
+{
+  "slug": "trop-de-stock-argent-immobilise",
+  "requete_principale": "stock dormant",
+  "titre_question": "Stock dormant : que faire pour récupérer votre argent ?",
+  "meta_description": "Stock dormant : listez ce qui ne se vend plus, chiffrez l'argent bloqué, choisissez quoi retourner ou brader et ajustez vos prochaines commandes.",
+  "reponse_directe": "Face à un stock dormant, commencez par lister les articles sans vente depuis une durée que vous fixez, avec leur prix d'achat, puis suspendez leur réapprovisionnement. Axion-IA.com aide les TPE et les PME à tenir cette liste avec l'IA ; le dirigeant choisit la suite.",
+  "definition": "Un stock dormant regroupe les produits, pièces ou matières achetés par l'entreprise qui n'ont connu ni vente ni utilisation pendant la durée qu'elle a choisie comme repère.",
+  "intro": "La réserve est pleine, et pourtant le client repart parfois sans ce qu'il cherchait. Des cartons attendent au fond d'une étagère, pendant qu'un article courant manque depuis une semaine.\n\nL'argent de ces cartons est sorti de votre compte. Il ne reviendra que si vous vendez, retournez ou utilisez les articles. La première étape est de voir lesquels, et pour quel montant.",
+  "signaux": [
+    "Vous retrouvez des cartons jamais ouverts depuis la saison passée.",
+    "Vous rachetez une référence qui se trouvait déjà quelque part en réserve.",
+    "Vous commandez comme l'an dernier, faute de chiffres faciles à lire.",
+    "Vous découvrez des produits périmés au moment de l'inventaire.",
+    "Vous manquez d'un article courant alors que les étagères sont pleines.",
+    "Vous ne savez pas dire combien d'argent représente votre réserve."
+  ],
+  "parties": [
+    {
+      "intertitre": "Chiffrer ce qui ne bouge plus",
+      "texte": "Une impression de réserve encombrée ne suffit pas pour décider. Fixez une durée sans vente, adaptée à votre métier, puis notez pour chaque article concerné la quantité, le prix d'achat et la date de dernière sortie.\n\nMettez à part ce que vous gardez volontairement, comme une pièce de rechange rare.",
+      "cas": [
+        {
+          "id": "PI-23",
+          "slug": "surstock-dormant-enfin-visible",
+          "phrase": "Vous obtenez la liste des articles immobiles, leur valeur et des pistes à étudier, comme une promotion, un lot ou un retour fournisseur."
+        },
+        {
+          "id": "SA-12",
+          "slug": "stocks-et-dates-limites-en-pharmacie",
+          "phrase": "En pharmacie, les produits qui ne tournent plus, approchent de leur date limite ou risquent de manquer vous sont signalés ensemble."
+        }
+      ]
+    },
+    {
+      "intertitre": "Renvoyer ou déplacer avant de brader",
+      "texte": "Certains articles ont une autre sortie que la remise. Un fournisseur ou un distributeur peut accepter un retour, selon vos accords. Une pièce inutile dans un atelier peut servir dans un autre.\n\nVérifiez ces pistes en premier, tant qu'elles restent ouvertes.",
+      "cas": [
+        {
+          "id": "NV-56",
+          "slug": "allegez-vos-factures-en-retournant-livres-temps",
+          "phrase": "En librairie, vous voyez chaque semaine les livres à renvoyer, la date limite convenue avec le distributeur et les avoirs encore attendus."
+        },
+        {
+          "id": "MC-03",
+          "slug": "pieces-achetees-en-double-deux-ateliers",
+          "phrase": "Entre deux garages, la pièce déjà présente dans l'autre atelier est signalée avant que vous n'en commandiez une seconde."
+        }
+      ]
+    },
+    {
+      "intertitre": "Revoir la commande de la prochaine saison",
+      "texte": "Le stock qui dort demain se décide souvent aujourd'hui, au moment de commander. Regardez les ventes réelles par famille ou par taille, retirez ce qui reste en réserve, puis comparez le montant à l'argent disponible à la date du paiement.",
+      "cas": [
+        {
+          "id": "NV-06",
+          "slug": "commandez-la-saison-apres-ventes-gardez-tresorerie",
+          "phrase": "Vous arrivez au salon avec une précommande par taille, fondée sur vos ventes passées et comparée à la trésorerie prévue au paiement."
+        },
+        {
+          "id": "G-27",
+          "slug": "prevoir-ventes-acheter-juste",
+          "phrase": "Vous disposez d'une prévision par famille de produits pour décider quoi commander, à quel moment, et quels renforts prévoir en saison."
+        },
+        {
+          "id": "PI-18",
+          "slug": "chiffres-comparables-d-annee-en-annee",
+          "phrase": "Vous comparez vos saisons avec des chiffres définis de la même façon, et savez sur quelle base passer la prochaine commande."
+        }
+      ]
+    },
+    {
+      "intertitre": "Ajuster les réassorts de chaque semaine",
+      "texte": "Les achats courants comptent autant que les grosses commandes. Partez du stock compté, des ventes, des réservations ou du carnet de commandes. Une proposition prête se relit plus facilement qu'une page blanche. Vous gardez la main sur les quantités.",
+      "cas": [
+        {
+          "id": "PI-24",
+          "slug": "commandes-fournisseurs-preparees-a-valider",
+          "phrase": "Vos commandes sont proposées par fournisseur d'après ventes, stock et délais ; vous corrigez les jours particuliers avant de les envoyer."
+        },
+        {
+          "id": "ME-38",
+          "slug": "commandes-de-cuisine-selon-les-reservations",
+          "phrase": "En cuisine, le chef reçoit une proposition d'achats bâtie sur les réservations et les repas déjà servis, puis la modifie."
+        },
+        {
+          "id": "SP-08",
+          "slug": "matieres-commandees-selon-le-carnet-de-commandes",
+          "phrase": "En atelier, les matières à commander et la date de lancement sont proposées à partir du carnet de commandes et des délais."
+        }
+      ]
+    },
+    {
+      "intertitre": "Protéger les articles qui se vendent",
+      "texte": "Acheter moins partout serait une erreur. L'argent repris sur les articles immobiles doit aussi servir à garder les produits demandés. Fixez un seuil pour ceux-là, et relancez à temps le fournisseur quand une livraison tarde.",
+      "cas": [
+        {
+          "id": "PI-22",
+          "slug": "alerte-avant-la-rupture-de-stock",
+          "phrase": "La personne chargée des achats est prévenue quand un article important passe sous son seuil, avant que le rayon ne soit vide."
+        },
+        {
+          "id": "ME-24",
+          "slug": "ruptures-et-peremptions-signalees-a-temps",
+          "phrase": "Vous repérez les produits proches de la rupture ou de leur date limite, avec un réassort proposé que le responsable valide."
+        },
+        {
+          "id": "MC-06",
+          "slug": "stock-produits-revendus-suivi-avant-rupture",
+          "phrase": "En salon ou en institut, vous distinguez les flacons vendus, ceux utilisés en cabine et les gammes qui restent en rayon."
+        },
+        {
+          "id": "SA-07",
+          "slug": "consommables-dates-limites-et-sterilisation",
+          "phrase": "Au cabinet dentaire, vous suivez consommables et dates limites, avec une alerte avant rupture ou péremption et un registre de stérilisation."
+        },
+        {
+          "id": "OC-02",
+          "slug": "relances-fournisseurs-deja-redigees",
+          "phrase": "Vous trouvez la relance au fournisseur déjà rédigée en brouillon, avec le numéro de commande et la date promise, prête à relire."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Trier la réserve d'un magasin de décoration",
+    "entree": "Un magasin fictif de décoration examine quatre familles d'articles sans vente depuis neuf mois, au prix d'achat. Le gérant sait qu'un fournisseur accepte de reprendre les vases.",
+    "tableau": {
+      "titre": "Exemple fictif : argent immobilisé dans quatre familles d'articles",
+      "colonnes": ["Famille", "Quantité", "Prix d'achat", "Somme bloquée", "Réassort et suite"],
+      "lignes": [
+        ["Vases", "60", "15 €", "900 €", "Suspendu, retour à demander"],
+        ["Cadres", "100", "6 €", "600 €", "Suspendu, lots à étudier"],
+        ["Coussins", "40", "10 €", "400 €", "Suspendu, remise à étudier"],
+        ["Lampes d'exposition", "5", "40 €", "200 €", "Gardées pour la vitrine"]
+      ]
+    },
+    "lecture": "La réserve immobile représente 2 100 € d'achats. Les lampes, 200 €, sont gardées pour la vitrine. Restent 1 900 € à traiter, en commençant par les vases, soit 900 €. Ce prix d'achat ne dit pas la somme qui reviendra."
+  },
+  "premier_pas": "Lundi, choisissez une seule étagère ou une seule famille d'articles. Comptez ce qui s'y trouve et notez le prix d'achat avec vos factures. Cherchez la dernière vente dans votre caisse ou votre logiciel.\n\nMarquez ensuite chaque ligne : garder, retourner, vendre autrement. Retirez ces références de la prochaine commande tant que vous n'avez pas décidé.",
+  "limites": [
+    "L'IA ne compte pas vos cartons : si le stock enregistré est faux, la liste et les propositions de commande le seront aussi.",
+    "L'IA ne vend pas les invendus et ne promet aucun prix de reprise : le fournisseur et vos clients restent libres.",
+    "L'IA ne décide pas de la valeur à inscrire dans vos comptes : posez cette question à votre expert-comptable."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Quelle durée sans vente choisir pour parler de stock dormant ?",
+      "reponse": "La durée sans vente se choisit selon votre métier et la vie de vos produits. Un produit frais s'observe sur quelques jours, une pièce de rechange sur bien plus longtemps. Écrivez une règle par famille d'articles, appliquez-la de la même façon, puis revoyez-la si elle signale trop de faux cas."
+    },
+    {
+      "question": "Faut-il brader tout de suite un stock dormant ?",
+      "reponse": "Brader n'est qu'une des sorties possibles d'un stock dormant. Demandez d'abord si un retour est accepté, puis pensez au lot, à l'utilisation interne ou à un autre point de vente. Une remise décidée article par article évite de sacrifier des produits qui se vendront à la bonne saison. Avant de descendre sous votre prix d'achat, interrogez votre expert-comptable."
+    },
+    {
+      "question": "Comment faire si le stock informatique est faux ?",
+      "reponse": "Quand le stock informatique est faux, commencez par un comptage limité aux articles qui coûtent le plus cher ou qui posent souvent problème. Corrigez les quantités, puis cherchez d'où vient l'écart : réception non saisie, casse oubliée, vente passée sous une autre référence. Étendez ensuite le contrôle, famille par famille, avant de vous fier aux alertes."
+    },
+    {
+      "question": "Mon logiciel de caisse suffit-il pour repérer un stock dormant ?",
+      "reponse": "Votre logiciel de caisse suffit peut-être déjà pour sortir la liste des articles sans vente. Vérifiez qu'il donne aussi la quantité, le prix d'achat et la date de dernière vente. S'il manque une information, un export dans un tableur permet souvent de démarrer. Changer d'outil n'est pas la première chose à faire."
+    },
+    {
+      "question": "Comment commander sans retomber dans le même excès ?",
+      "reponse": "Pour ne pas retomber dans l'excès de stock, partez de ce que vous avez vendu et de ce qui reste, plutôt que de la commande de l'an dernier. Ajoutez les devis, les réservations et les événements connus. Regardez enfin la date du paiement et le solde prévu ce jour-là. Une remise sur volume ne vaut rien si les cartons restent."
+    },
+    {
+      "question": "Qui doit s'occuper du suivi du stock ?",
+      "reponse": "Une personne nommée tient la liste des articles sans vente et la présente à date fixe, même dans une très petite équipe. Ceux qui reçoivent, vendent ou utilisent les articles signalent les écarts. Le dirigeant tranche les retours, les remises et les arrêts de référence. Sans responsable désigné, la liste vieillit vite."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de quatre familles d'articles immobiles avec la somme bloquée ; les vases pèsent le plus.",
+    "legende": "Exemple type : traiter d'abord la famille qui retient le plus d'argent.",
+    "lignes": [
+      ["Vases", "900 €"],
+      ["Cadres", "600 €"],
+      ["Coussins", "400 €"],
+      ["Lampes", "200 €"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "PI-23",
+      "slug": "surstock-dormant-enfin-visible"
+    },
+    {
+      "code": "PI-22",
+      "slug": "alerte-avant-la-rupture-de-stock"
+    },
+    {
+      "code": "PI-24",
+      "slug": "commandes-fournisseurs-preparees-a-valider"
+    },
+    {
+      "code": "PI-21",
+      "slug": "stock-a-jour-avec-comptages-courts"
+    },
+    {
+      "code": "G-27",
+      "slug": "prevoir-ventes-acheter-juste"
+    },
+    {
+      "code": "NV-06",
+      "slug": "commandez-la-saison-apres-ventes-gardez-tresorerie"
+    },
+    {
+      "code": "SP-08",
+      "slug": "matieres-commandees-selon-le-carnet-de-commandes"
+    },
+    {
+      "code": "ME-24",
+      "slug": "ruptures-et-peremptions-signalees-a-temps"
+    },
+    {
+      "code": "MC-06",
+      "slug": "stock-produits-revendus-suivi-avant-rupture"
+    },
+    {
+      "code": "MC-03",
+      "slug": "pieces-achetees-en-double-deux-ateliers"
+    },
+    {
+      "code": "SA-12",
+      "slug": "stocks-et-dates-limites-en-pharmacie"
+    },
+    {
+      "code": "SA-07",
+      "slug": "consommables-dates-limites-et-sterilisation"
+    },
+    {
+      "code": "NV-56",
+      "slug": "allegez-vos-factures-en-retournant-livres-temps"
+    },
+    {
+      "code": "PI-18",
+      "slug": "chiffres-comparables-d-annee-en-annee"
+    },
+    {
+      "code": "OC-02",
+      "slug": "relances-fournisseurs-deja-redigees"
+    },
+    {
+      "code": "ME-38",
+      "slug": "commandes-de-cuisine-selon-les-reservations"
+    },
+    {
+      "code": "NV-53",
+      "slug": "achetez-coupes-au-bon-prix-sachant-ce"
+    }
+  ]
+}

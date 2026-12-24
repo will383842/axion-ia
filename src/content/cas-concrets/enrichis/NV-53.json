@@ -1,0 +1,111 @@
+{
+  "id": "NV-53",
+  "requete_principale": "rentabilité d'une coupe de bois",
+  "titre_question": "Calculer la rentabilité d'une coupe de bois avec l'IA ?",
+  "meta_description": "Calculer la rentabilité d'une coupe de bois avec l'IA : achat, abattage, transport, volumes et ventes suivis par lot. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre la rentabilité d'une coupe de bois en reliant achat, abattage, transport, volumes sciés et ventes à un même numéro. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous estimez chaque coupe et fixez votre offre.",
+  "definition": "La rentabilité d'une coupe de bois compare ce que rapportent les planches vendues avec ce que le lot a coûté à acheter, abattre, débarder et transporter.",
+  "intertitres": {
+    "gain": "Savoir ce que chaque lot a laissé",
+    "demonstration": "Trois coupes, du bois acheté aux planches",
+    "situation": "La marge globale cache les lots faibles",
+    "moyen": "Un numéro suit le bois",
+    "conditions": "Quand les lots se mélangent",
+    "validation": "Qui chiffre la prochaine offre ?",
+    "questions": "Vos questions sur le suivi des coupes"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rattache les journées dictées, les bons de transport, les volumes et les ventes à chaque coupe, puis calcule ce qui reste.",
+  "demonstration": {
+    "entree": [
+      "Coupe 12, vallon : bois 9 000, abattage et débardage 4 800, transport 2 400 € HT.",
+      "Coupe 13, bord de route : bois 12 500, abattage et débardage 2 900, transport 1 100 € HT.",
+      "Coupe 14, plateau : bois 8 000, abattage et débardage 3 500, transport 1 500 € HT.",
+      "Grumes puis planches, en m³, coupes 12 à 14 : 200 puis 100, 200 puis 120, 160 puis 88.",
+      "Planches toutes vendues, même ordre : 19 000, 22 800 et 16 700 € HT."
+    ],
+    "traitement": [
+      "Coût suivi = bois + abattage, débardage, transport.",
+      "Reste avant sciage et charges générales = ventes − coût suivi."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : reste par coupe après bois, abattage et transport",
+      "colonnes": ["Coupe", "Coût suivi HT", "Planches / grumes", "Ventes HT", "Reste HT"],
+      "lignes": [
+        ["12", "16 200 €", "100 / 200 m³", "19 000 €", "2 800 €"],
+        ["13", "16 500 €", "120 / 200 m³", "22 800 €", "6 300 €"],
+        ["14", "13 000 €", "88 / 160 m³", "16 700 €", "3 700 €"]
+      ]
+    },
+    "lecture": "La coupe 13, la plus chère, laisse 6 300 € HT avant sciage. La coupe 12 n'en laisse que 2 800 : transport et rendement ont pesé, le sciage reste à payer."
+  },
+  "prerequis": [
+    "Un numéro unique pour chaque coupe, repris sur tous les bons.",
+    "Des journées d'abattage et de débardage notées par coupe.",
+    "Les volumes de grumes entrées et de planches sorties par lot.",
+    "Des factures de vente qui indiquent la coupe d'origine."
+  ],
+  "limites": [
+    "Le reste affiché ne comprend ni le sciage ni les charges générales de votre entreprise.",
+    "Quand des grumes de plusieurs coupes se mélangent à la scierie, le rendement devient une estimation.",
+    "Une coupe dont les planches sont encore en stock ne se compare pas à une coupe vendue."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment suivre des bois de plusieurs coupes mélangés à la scierie ?",
+      "reponse": "Des bois mélangés à la scierie se suivent mal, et le tableau doit le signaler. Sciez par lot quand l'organisation le permet, avec un repère sur les piles. Sinon, notez une répartition estimée par le chef d'équipe ; le rendement de chaque coupe concernée est alors marqué comme approximatif."
+    },
+    {
+      "question": "L'IA peut-elle estimer une coupe sur pied à ma place ?",
+      "reponse": "Non, l'IA ne remplace pas votre estimation d'une coupe sur pied. Elle rappelle ce qu'ont donné des lots comparables : accès, coût d'abattage, transport et rendement relevés. Vous marchez la parcelle, jugez les arbres et le terrain, puis fixez le prix que vous êtes prêt à proposer."
+    },
+    {
+      "question": "Que dicte le chef d'équipe à la fin d'une journée ?",
+      "reponse": "Le chef d'équipe dicte le numéro de la coupe, la date, le nombre de personnes, le travail fait et les engins utilisés. La phrase peut rester simple, comme au téléphone. Une information manquante ou un numéro inconnu est signalé, afin qu'il soit corrigé tant que la journée reste en mémoire."
+    },
+    {
+      "question": "Peut-on comparer deux coupes avant que toutes les planches soient vendues ?",
+      "reponse": "Deux coupes peuvent être comparées sur leurs coûts et leur rendement avant la fin des ventes. Le reste par coupe, lui, demeure provisoire tant que des planches sont en stock. Affichez la mention provisoire sur la ligne et évitez de valoriser ce stock à un prix que vous n'avez pas encore obtenu."
+    },
+    {
+      "question": "Que change le suivi par coupe avant un nouvel achat ?",
+      "reponse": "Avant un nouvel achat, le suivi par coupe fait ressortir les lots qui ressemblent à la parcelle visée. Vous voyez leur coût d'abattage, leur transport et leur rendement relevés. Ces repères nourrissent votre offre, sans dire ce que donnera la prochaine coupe : essences, qualité et météo peuvent différer."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Reste fictif avant sciage pour trois coupes de bois ; la ligne de la coupe 13 est en couleur.",
+    "legende": "Données fictives : la coupe 13 laisse le plus avant sciage et charges.",
+    "lignes": [
+      ["Coupe 12", "2 800 € HT"],
+      ["Coupe 13", "6 300 € HT"],
+      ["Coupe 14", "3 700 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque coupe de bois suivie de l'achat à la planche vendue",
+    "resume_court": "Chaque coupe porte un numéro qui relie son achat, ses journées de travail, son transport, son rendement et ses ventes.",
+    "ce_que_ca_change": "Vous préparez l'offre suivante avec les coûts et les rendements relevés sur des coupes comparables, au lieu de vous fier au seul total connu une fois l'année terminée.",
+    "ligne_des_comptes": "Achats de matières premières",
+    "situation_depart": "Vous achetez des coupes sur pied pour votre scierie. L'une était chère mais proche de la route, l'autre bon marché au fond d'un vallon. En fin d'année, la marge globale déçoit, sans vous dire laquelle de ces coupes a pesé.",
+    "moyen": "Le numéro de coupe figure sur les journées dictées, les bons de transport, les entrées à la scierie et les ventes. Un tableau rassemble ces pièces pour chaque lot, calcule le reste et montre les informations encore manquantes.",
+    "etapes": [
+      "Vous numérotez chaque coupe achetée",
+      "Le chef d'équipe dicte les journées",
+      "Les pièces sont reliées aux lots",
+      "Vous comparez avant de faire l'offre"
+    ],
+    "validation_humaine": "L'exploitant estime la coupe et fixe lui-même son offre.",
+    "formation_associee": "Votre équipe apprend à dicter les journées passées sur chaque coupe."
+  },
+  "a_verifier_droit": null
+}

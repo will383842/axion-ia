@@ -228,7 +228,7 @@ export const FICHE_AUBERVILLIERS: FicheLocale = {
     },
     {
       q: "Une entreprise de La Courneuve ou de Pantin peut-elle réserver ?",
-      a: "Oui, toute structure de la Métropole du Grand Paris peut le faire, et la ville de La Courneuve ou celle de Pantin en font partie. Audit et formation se déroulent chez vous, la formation accueillant 15 personnes au plus. Adresse et date se fixent lors de l’entretien gratuit de 45 minutes, avant de réserver.",
+      a: "Oui, toute structure de la Métropole du Grand Paris peut le faire, et la ville de La Courneuve ou celle de Pantin en font partie. Audit et formation se déroulent chez vous, la formation accueillant 15 personnes au plus. Adresse et date se fixent lors de l’entretien gratuit, avant de réserver.",
     },
     {
       q: "Le Campus Condorcet est-il à Aubervilliers ?",

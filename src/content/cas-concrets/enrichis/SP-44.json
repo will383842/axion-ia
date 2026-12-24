@@ -1,0 +1,112 @@
+{
+  "id": "SP-44",
+  "requete_principale": "retours des stagiaires par module",
+  "titre_question": "Trier les retours des stagiaires par module avec l'IA ?",
+  "meta_description": "Trier les retours des stagiaires par module avec l'IA : remarques regroupées et mises à jour proposées au formateur. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut regrouper les retours des stagiaires par module et proposer des mises à jour de vos supports de cours. Axion-IA.com met en place ce tri avec les TPE et les PME ; vous choisissez les changements, puis publiez la nouvelle version.",
+  "definition": "Trier les retours des stagiaires par module, c'est rattacher chaque remarque de fin de stage à la partie du cours concernée, pour voir lesquelles reviennent.",
+  "intertitres": {
+    "gain": "Relier chaque remarque à la bonne séquence",
+    "demonstration": "Huit fiches fictives sur la gestion des stocks",
+    "situation": "La même critique, session après session",
+    "moyen": "Des fiches remplies au support retouché",
+    "conditions": "Ce que les fiches ne racontent pas",
+    "validation": "Quels changements garder dans le cours ?",
+    "questions": "Vos questions sur les fiches de stage"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit les fiches, rattache chaque remarque à un module, compte les mentions et rédige une proposition de retouche du support.",
+  "demonstration": {
+    "entree": [
+      "Stage fictif « Gestion des stocks » : huit fiches, quatre modules.",
+      "Inventaire : « trop de théorie le matin », sur cinq fiches.",
+      "Commandes : « exemples éloignés de notre métier », sur trois fiches.",
+      "Tableur : « exercice trop court », sur deux fiches.",
+      "Litiges fournisseurs : « texte trop petit », sur une fiche."
+    ],
+    "traitement": [
+      "Chaque remarque est rattachée au module qu'elle vise.",
+      "Dès deux mentions, la retouche est à examiner ; sinon, à surveiller."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : remarques classées sur les quatre modules du stage",
+      "colonnes": ["Module", "Mentions", "Retouche proposée", "État"],
+      "lignes": [
+        ["Inventaire", "5", "Exercice avant l'exposé", "À examiner"],
+        ["Commandes", "3", "Cas tirés du métier", "À examiner"],
+        ["Tableur", "2", "Séance d'exercice allongée", "À examiner"],
+        ["Litiges", "1", "Caractères agrandis", "À surveiller"]
+      ]
+    },
+    "lecture": "Le module d'inventaire arrive en tête avec cinq mentions sur huit fiches. Trois retouches sont à examiner ; la quatrième reste à surveiller, et le support n'est pas modifié sans votre choix."
+  },
+  "prerequis": [
+    "Vos supports de cours dans des fichiers que l'on peut modifier.",
+    "Des fiches de fin de stage lisibles, saisies ou photographiées.",
+    "Le nom du stage et de la session sur chaque fiche."
+  ],
+  "limites": [
+    "Quelques fiches seulement ne disent pas ce que pense tout le groupe, surtout si plusieurs stagiaires n'ont rien rendu.",
+    "Une remarque vague, comme « pas terrible », ne désigne aucun module et demande à être classée à la main.",
+    "Une retouche proposée peut alléger une notion utile : relisez-la au regard de vos objectifs pédagogiques."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'une remarque qui ne vise aucun module précis ?",
+      "reponse": "Une remarque sans module précis est rangée à part, dans une liste générale sur l'organisation du stage. Elle peut parler de la salle, des horaires ou du rythme. Vous la lisez vous-même et la rattachez à un module si vous reconnaissez de quoi elle parle."
+    },
+    {
+      "question": "Une seule critique suffit-elle à revoir une séquence ?",
+      "reponse": "Une seule critique peut suffire à revoir une séquence si elle signale une erreur de fond ou un document illisible. Le nombre de mentions sert à classer, pas à décider. Vous gardez la main sur la priorité, y compris pour une remarque isolée mais juste."
+    },
+    {
+      "question": "Comment comparer les avis d'une session à l'autre ?",
+      "reponse": "Les avis de deux sessions se comparent quand les fiches gardent les mêmes modules et les mêmes questions. Vous voyez alors si une critique revient après une retouche. Si le programme change beaucoup, la comparaison devient fragile et mérite d'être lue avec prudence."
+    },
+    {
+      "question": "Les fiches papier remplies à la main peuvent-elles servir ?",
+      "reponse": "Les fiches papier peuvent servir après une photo nette et une relecture du texte reconnu. Une écriture difficile ou une rature donne parfois un mot faux. Gardez les originaux à portée et corrigez les passages douteux avant de compter les mentions par module."
+    },
+    {
+      "question": "Et si deux stagiaires demandent des choses opposées ?",
+      "reponse": "Deux demandes opposées de stagiaires sont affichées côte à côte, avec leur nombre de mentions. L'un veut davantage de théorie, l'autre davantage de pratique. Le tri ne tranche pas : vous pouvez prévoir un complément à lire, un exercice en option ou garder la séquence telle quelle."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre modules fictifs et leurs mentions ; le module Inventaire, cité cinq fois, est mis en couleur.",
+    "legende": "Données fictives : l'inventaire concentre le plus de remarques.",
+    "lignes": [
+      ["Inventaire", "5"],
+      ["Commandes", "3"],
+      ["Tableur", "2"],
+      ["Litiges", "1"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les remarques de fin de stage classées module par module",
+    "resume_court": "Les remarques sont regroupées par module, comptées, puis accompagnées d'une proposition de retouche que le formateur garde ou écarte.",
+    "ce_que_ca_change": "Vous voyez quelle partie du cours concentre les critiques avant la prochaine session, et vous retravaillez d'abord celle-là, avec les remarques sous les yeux.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Pour la troisième session de suite, une fiche indique « trop de théorie le matin ». La pile reste sur une étagère, le support ne bouge pas, et l'entreprise cliente qui envoyait dix personnes par an n'en inscrit désormais plus que deux.",
+    "moyen": "Vous déposez les supports et les fiches. Les remarques proches sont réunies sous le module concerné, avec leur nombre et leur texte d'origine. Une retouche est suggérée pour chacune, puis vous l'acceptez, la modifiez ou l'écartez.",
+    "etapes": [
+      "Vous déposez les supports et les fiches",
+      "Le classement par module est réglé avec vous",
+      "Vous choisissez les retouches à garder",
+      "Vous relisez et publiez la nouvelle version"
+    ],
+    "validation_humaine": "Le formateur relit les propositions et décide de chaque changement de contenu.",
+    "formation_associee": "Votre équipe apprend à retoucher un cours à partir des avis reçus."
+  },
+  "a_verifier_droit": null
+}

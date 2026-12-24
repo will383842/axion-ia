@@ -1,0 +1,112 @@
+{
+  "id": "AA-19",
+  "requete_principale": "faire approuver une facture fournisseur",
+  "titre_question": "Faire approuver une facture fournisseur avec l'IA ?",
+  "meta_description": "Faire approuver une facture fournisseur avec l'IA : bonne personne, rappel et réponse sur téléphone. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut faire approuver une facture fournisseur en l'envoyant à la bonne personne et en la rappelant si elle tarde. Axion-IA.com met en place ce circuit avec les PME ; l'approbateur désigné accepte ou refuse, et rien n'est payé sans son accord.",
+  "definition": "Faire approuver une facture fournisseur, c'est obtenir de la personne désignée qu'elle confirme que la dépense correspond bien à la commande avant son paiement.",
+  "intertitres": {
+    "gain": "La bonne personne répond, où qu'elle soit",
+    "demonstration": "Quatre factures, quatre réponses à suivre",
+    "situation": "La facture qui attend sur un bureau",
+    "moyen": "Du courrier reçu à l'accord",
+    "conditions": "Ce que le circuit ne règle pas",
+    "validation": "Qui dit oui au paiement ?",
+    "questions": "Vos questions sur l'accord des factures"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit chaque facture, l'envoie à l'approbateur prévu selon le service et le montant, puis lui envoie un rappel s'il tarde.",
+  "demonstration": {
+    "entree": [
+      "Aujourd'hui : 12 mai.",
+      "Plomberie, chantier : 1 450 € HT, reçue le 5 mai, acceptée le 6.",
+      "Outillage, atelier : 380 € HT, reçue le 6 mai, sans réponse.",
+      "Nacelle : 4 200 € HT, reçue le 11 mai.",
+      "Matériaux, chantier : 920 € HT, refusée, livraison incomplète."
+    ],
+    "traitement": [
+      "Chantier : chef d'équipe ; atelier : responsable d'atelier.",
+      "Au-dessus de 3 000 € HT : le dirigeant.",
+      "Sans réponse après deux jours : un rappel."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de quatre factures fournisseurs au 12 mai",
+      "colonnes": ["Facture", "Montant HT", "Approbateur", "État", "Suite"],
+      "lignes": [
+        ["Plomberie", "1 450 €", "Chef d'équipe", "Acceptée", "À payer"],
+        ["Outillage", "380 €", "Responsable d'atelier", "Rappel envoyé", "Attendre la réponse"],
+        ["Nacelle", "4 200 €", "Dirigeant", "En attente", "Décision attendue"],
+        ["Matériaux", "920 €", "Chef d'équipe", "Refusée", "Joindre le fournisseur"]
+      ]
+    },
+    "lecture": "Une seule facture sur les quatre est prête à payer. L'outillage a reçu un rappel, la nacelle attend le dirigeant et la facture des matériaux est à revoir avec le fournisseur."
+  },
+  "prerequis": [
+    "Les factures arrivent à une adresse ou dans un dossier unique.",
+    "Un approbateur et un remplaçant désignés pour chaque service.",
+    "Des montants limites décidés par le dirigeant et notés clairement.",
+    "Un téléphone ou un ordinateur pour chaque personne qui approuve."
+  ],
+  "limites": [
+    "Une facture restée dans une boîte aux lettres personnelle n'entre pas dans le circuit et ne reçoit aucun rappel.",
+    "Un accord donné trop vite, sans regarder la livraison, laisse passer une facture qui aurait dû être refusée.",
+    "Le circuit ne crée pas l'argent : une facture acceptée peut encore attendre si le compte est trop juste."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que se passe-t-il si l'approbateur est en congé ?",
+      "reponse": "La facture d'un approbateur en congé part vers le remplaçant désigné à l'avance. Notez les absences dans le circuit avant le départ. Sans remplaçant prévu, la facture reste en attente et les rappels n'ont aucun effet : désignez au moins deux personnes pour chaque service."
+    },
+    {
+      "question": "Comment l'approbateur refuse-t-il une facture ?",
+      "reponse": "L'approbateur refuse la facture depuis son téléphone et ajoute un commentaire court, par exemple une livraison incomplète ou un prix différent de celui prévu. La comptable sait alors quoi demander au fournisseur. La facture reste visible avec son motif jusqu'à la correction ou à l'avoir."
+    },
+    {
+      "question": "La comptable voit-elle où en est chaque facture ?",
+      "reponse": "La comptable voit l'état de chaque facture et le nom de la personne attendue, sur une seule liste. Elle peut repérer les factures proches de leur échéance et appeler l'approbateur concerné. Elle n'a plus à demander autour d'elle qui détient le document ni à fouiller les bureaux."
+    },
+    {
+      "question": "L'IA peut-elle payer une facture toute seule ?",
+      "reponse": "Non, l'IA ne paie aucune facture dans le circuit d'approbation. Elle transmet le document, envoie les rappels et garde la trace des réponses. L'approbateur désigné décide, puis la comptable prépare le paiement avec vos outils habituels, après avoir vérifié le montant et les coordonnées du fournisseur."
+    },
+    {
+      "question": "Et si la facture n'indique ni service ni chantier ?",
+      "reponse": "Une facture sans service ni chantier reconnu est mise de côté pour la comptable, qui choisit l'approbateur à la main. Demandez à vos fournisseurs de reporter le nom du chantier ou la référence de commande. Les factures suivantes sont alors plus faciles à orienter."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Recherche du 22/12/2026 (rapport 2025 de l'Observatoire des délais de paiement) : les circuits de validation trop longs sont cités comme cause de retards, sans chiffre ; aucun chiffre officiel trouvé.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre factures fournisseurs ; l'outillage, avec un rappel envoyé, est mis en couleur.",
+    "legende": "Données fictives : un rappel part vers l'atelier.",
+    "lignes": [
+      ["Plomberie", "Acceptée"],
+      ["Outillage", "Rappel envoyé"],
+      ["Nacelle", "En attente"],
+      ["Matériaux", "Refusée"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque facture fournisseur arrive à la personne qui doit dire oui",
+    "resume_court": "Chaque facture part vers le bon responsable, qui répond depuis son téléphone et reçoit un rappel s'il tarde.",
+    "ce_que_ca_change": "Vous voyez quelles factures sont acceptées avant leur échéance. Un retard qui dure se repère plus tôt, et chaque dépense passe d'abord devant la personne qui sait si la livraison est conforme.",
+    "situation_depart": "La facture du plombier arrive sur le bureau du comptable, qui cherche à savoir s'il peut la payer. Le chef d'équipe est sur un chantier. La feuille reste sous une pile jusqu'au jour où le fournisseur appelle pour la réclamer.",
+    "moyen": "La facture reçue est lue : fournisseur, montant, service ou chantier. Ces indications désignent l'approbateur, qui voit le document sur son téléphone. Sa réponse revient ensuite à la comptable, avec son commentaire éventuel.",
+    "etapes": [
+      "Vous désignez les approbateurs et les montants limites",
+      "Le circuit et les rappels sont réglés avec vous",
+      "L'approbateur accepte ou refuse la facture",
+      "La comptable paie les factures acceptées"
+    ],
+    "validation_humaine": "L'approbateur désigné décide ; aucune facture n'est payée sans son accord.",
+    "formation_associee": "Votre équipe apprend à approuver ou refuser depuis son téléphone."
+  }
+}

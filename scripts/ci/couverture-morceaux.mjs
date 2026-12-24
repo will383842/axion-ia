@@ -1,14 +1,20 @@
 #!/usr/bin/env node
 /**
- * Répartition des fichiers de test Vitest entre les 4 morceaux de « Gate A · couverture »
+ * Répartition des fichiers de test Vitest entre les 5 morceaux de « Gate A · couverture »
  * (job `gate-a-couverture-morceau`), PAR DURÉE et non plus par ordre de fichiers (`--shard=N/4`).
  *
  * Pourquoi : `--shard` découpe dans l'ordre. Mesure d'un run : 919 / 828 / 783 / 1056 s, le morceau 3
  * dépassait 15 min. La liste des fichiers de chaque morceau vit dans `scripts/ci/couverture-morceaux.jsonc`
  * (durées relevées une fois par le rapporteur `rapporteur-durees-vitest.mjs`, puis figées : elles ne sont pas remesurées à chaque run ; répartition gloutonne par durée décroissante, à régénérer à la main avec `repartir`).
  *
+ * 2026-12-22 : 4 -> 5 morceaux. 2026-12-23 : la liste ne passe plus par la ligne de commande (limite système de
+ * 131 ko par argument) : la CI l'écrit dans un fichier, lu par `vitest.config.ts` (`LISTE_FICHIERS_DE_TEST`).
+ * Durées régénérées depuis les journaux des runs 51157527351,
+ * 51166087822 et 51174393470 : temps des tests MESURÉ par fichier (médiane, vitesse des runners neutralisée) ;
+ * préparation + collecte ESTIMÉES par fichier, calées sur leur total mesuré en CI.
+ *
  * Usage :
- *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 4), un par ligne
+ *   node scripts/ci/couverture-morceaux.mjs <n>            fichiers du morceau n (1 à 5), un par ligne
  *   node scripts/ci/couverture-morceaux.mjs repartir <durees.json>
  *                                                          recalcule le fichier JSON depuis les durées
  *                                                          mesurées. Les produire :
@@ -22,7 +28,7 @@
  * Garanties (verrouillées par tests/unit/ci/la-suite-vitest-tourne-une-fois.spec.ts) :
  *  - tout fichier de test que Vitest découvre est dans EXACTEMENT un morceau ;
  *  - un fichier ABSENT du JSON (nouveau test) est attribué automatiquement, de façon déterministe
- *    (même résultat dans les quatre jobs), au morceau le moins chargé : jamais d'oubli ;
+ *    (même résultat dans les cinq jobs), au morceau le moins chargé : jamais d'oubli ;
  *  - un fichier du JSON qui n'existe plus est ignoré ; un fichier listé deux fois est compté une fois,
  *    dans le premier morceau qui le porte : jamais de doublon.
  */
@@ -31,10 +37,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const TOTAL = 4;
-/** Octets d'un morceau = somme des (longueur du chemin + 3) ; la spec garde 110000, on vise 100000. */
-export const OCTETS_PAR_FICHIER = 3;
-export const LIMITE_OCTETS = 100000;
+export const TOTAL = 5;
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 // `.jsonc` et non `.json` : le fichier liste des chemins de tests, dont certains portent le nom de gabarits
 // d'e-mail en sommeil ; la garde `aucun-e-mail-ne-parle-de-financement-tiers` lit tout `scripts/**/*.json`
@@ -54,6 +57,8 @@ export function fichiersDeTest(cwd = RACINE) {
     {
       cwd,
       encoding: "utf8",
+      // Appelé aussi DEPUIS un test d'un morceau : sans cela, `list` ne rendrait que la liste du morceau.
+      env: { ...process.env, LISTE_FICHIERS_DE_TEST: undefined },
       maxBuffer: 64 * 1024 * 1024,
       stdio: ["ignore", "pipe", "inherit"],
     },
@@ -72,7 +77,7 @@ export function fichiersDeTest(cwd = RACINE) {
  */
 export function repartir(existants, repartition) {
   const presents = new Set(existants);
-  const morceaux = Array.from({ length: TOTAL }, () => ({ charge: 0, octets: 0, fichiers: [] }));
+  const morceaux = Array.from({ length: TOTAL }, () => ({ charge: 0, fichiers: [] }));
   const vus = new Set();
   const durees = [];
   (repartition.morceaux ?? []).slice(0, TOTAL).forEach((m, i) => {
@@ -81,7 +86,6 @@ export function repartir(existants, repartition) {
       vus.add(f);
       morceaux[i].fichiers.push(f);
       morceaux[i].charge += d;
-      morceaux[i].octets += f.length + OCTETS_PAR_FICHIER;
       durees.push(d);
     }
   });
@@ -91,17 +95,9 @@ export function repartir(existants, repartition) {
   for (const f of existants) {
     if (vus.has(f)) continue;
     vus.add(f);
-    // Le moins chargé en durée PARMI ceux qui restent sous la limite d'octets après ajout ; si aucun,
-    // le plus court en octets (la ligne de commande d'un morceau est un seul argument : E2BIG).
-    const cout = f.length + OCTETS_PAR_FICHIER;
-    const indices = morceaux.map((_, i) => i);
-    const sous = indices.filter((i) => morceaux[i].octets + cout < LIMITE_OCTETS);
-    const cible = sous.length
-      ? sous.reduce((a, i) => (morceaux[i].charge < morceaux[a].charge ? i : a))
-      : indices.reduce((a, i) => (morceaux[i].octets < morceaux[a].octets ? i : a));
+    const cible = morceaux.reduce((a, m, i) => (m.charge < morceaux[a].charge ? i : a), 0);
     morceaux[cible].fichiers.push(f);
     morceaux[cible].charge += mediane;
-    morceaux[cible].octets += cout;
   }
   return morceaux.map((m) => m.fichiers.sort());
 }

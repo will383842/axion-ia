@@ -70,6 +70,7 @@ export default async function AvisCollaborateurParLienPage({ params, searchParam
       const { CorpsEtatJeton2027 } = await import("../../../_v2027/CorpsDonner");
       return (
         <CorpsEtatJeton2027
+          genre="collaborateur"
           etiquette="Avis des collaborateurs"
           titre={message.titre}
           texte={
@@ -112,7 +113,7 @@ export default async function AvisCollaborateurParLienPage({ params, searchParam
       <HoneypotField />
 
       <fieldset className="min-w-0 space-y-4">
-        <legend className={SECTION}>⭐ Votre avis sur la collaboration</legend>
+        <legend className={SECTION}>Votre avis sur la collaboration</legend>
         <NoteEtoiles />
         <div>
           <label htmlFor="comment" className={LABEL}>
@@ -151,7 +152,7 @@ export default async function AvisCollaborateurParLienPage({ params, searchParam
       </fieldset>
 
       <fieldset className="min-w-0 space-y-4">
-        <legend className={SECTION}>👤 Vous</legend>
+        <legend className={SECTION}>Vous</legend>
         <div className="grid gap-4 md:grid-cols-2">
           {prenom ? (
             <div>
@@ -215,7 +216,7 @@ export default async function AvisCollaborateurParLienPage({ params, searchParam
       </label>
 
       {erreur && ERREURS[erreur] ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-error text-sm font-medium">
           {ERREURS[erreur]}
         </p>
       ) : null}
@@ -234,6 +235,7 @@ export default async function AvisCollaborateurParLienPage({ params, searchParam
     const { CorpsJeton2027 } = await import("../../../_v2027/CorpsJeton");
     return (
       <CorpsJeton2027
+        genre="collaborateur"
         etiquette="Avis des collaborateurs"
         titre={{ avant: "Donnez votre ", accent: "avis" }}
         intro="Votre avis est libre. Il n'a aucun effet sur votre contrat ni sur vos commissions. Notre équipe le relit avant de le publier."

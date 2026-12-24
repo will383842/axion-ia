@@ -1,0 +1,111 @@
+{
+  "id": "AO-07",
+  "requete_principale": "suivi d'un appel d'offres",
+  "titre_question": "Organiser le suivi d'un appel d'offres avec l'IA ?",
+  "meta_description": "Organisez le suivi d'un appel d'offres avec l'IA : étapes, responsables, états et dates sur une seule page. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut tenir à jour, sur une seule page, le suivi d'un appel d'offres : étapes, responsables, états, dates et pièces manquantes. Axion-IA.com met en place ce suivi avec les PME qui répondent aux marchés ; l'équipe corrige, puis le dirigeant valide et signe.",
+  "definition": "Le suivi d'un appel d'offres consiste, pour l'entreprise qui répond, à savoir à tout moment où en est chaque étape, qui doit agir, à quelle date et ce qui manque.",
+  "intertitres": {
+    "gain": "Savoir qui doit agir, et quand",
+    "demonstration": "Cinq étapes d'une offre, dont une bloquée",
+    "situation": "Pourquoi on perd le fil du dossier",
+    "moyen": "Comment le dossier avance jusqu'au dépôt",
+    "conditions": "Quand ce suivi ne suffit pas",
+    "validation": "Quelles décisions vous reviennent ?",
+    "questions": "Vos questions sur le suivi des offres"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA compare les pièces reçues à la liste demandée, met à jour l'état des étapes et signale ce qui bloque.",
+  "demonstration": {
+    "entree": [
+      "Le 10 mars. Échéance : 20 mars.",
+      "Direction : décision, signature ; assistante : pièces ; chef de projet : mémoire ; études : prix.",
+      "Prévu : décision 3 mars, pièces 9, mémoire 11, prix 13, signature et dépôt 18.",
+      "Reçus : accord de la direction, pièces complètes, prix partiels. Références : trois demandées, aucune reçue."
+    ],
+    "traitement": [
+      "Accord reçu : « Validée » ; pièces complètes : « Prêtes » ; prix partiels : « En cours ».",
+      "Sans références : mémoire « Bloqué ».",
+      "Mémoire ou prix manquant : signature « En attente »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des cinq étapes d'un appel d'offres",
+      "colonnes": ["Étape", "Responsable", "État", "Date prévue", "Ce qui manque"],
+      "lignes": [
+        ["Décision", "Direction", "Validée", "3 mars", "—"],
+        ["Pièces", "Assistante", "Prêtes", "9 mars", "—"],
+        ["Mémoire", "Chef de projet", "Bloqué", "11 mars", "3 références"],
+        ["Prix", "Études", "En cours", "13 mars", "prix définitifs"],
+        ["Signature et dépôt", "Direction", "En attente", "18 mars", "mémoire et prix"]
+      ]
+    },
+    "lecture": "Le mémoire technique bloque, et la signature avec lui : trois références manquent. Vous le savez le 10 mars, dix jours avant l'échéance, et non la veille."
+  },
+  "prerequis": [
+    "Le règlement de la consultation et toutes ses annexes.",
+    "Un responsable désigné pour chaque étape de la réponse.",
+    "Vos pièces habituelles et références rangées au même endroit."
+  ],
+  "limites": [
+    "Si l'équipe continue d'échanger ses fichiers ailleurs, le tableau affiche un état qui n'est plus vrai.",
+    "Le parcours ne décide pas si l'offre vaut la peine : cette question reste celle du dirigeant.",
+    "Une réponse décidée quelques jours avant la date limite laisse peu de place aux relectures prévues."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le suivi d'un appel d'offres convient-il à une petite équipe ?",
+      "reponse": "Oui, si le parcours de réponse à l'appel d'offres est réduit au nombre réel de personnes : l'une d'elles peut tenir plusieurs rôles. Retirez les étapes qui ne servent pas à votre type de marché. Pour une réponse très courte, une simple liste avec quatre dates et un responsable peut suffire."
+    },
+    {
+      "question": "Que se passe-t-il si une étape de la réponse n'est pas validée ?",
+      "reponse": "Une étape non validée de l'appel d'offres reste en attente, son responsable est relancé et les suivantes qui en dépendent ne sont pas lancées. Toute l'équipe voit ce qui bloque et pourquoi. La direction peut alors réaffecter la tâche, fournir la pièce manquante ou décider de ne pas déposer l'offre."
+    },
+    {
+      "question": "Qu'apporte l'IA de plus qu'un tableau partagé pour suivre une offre ?",
+      "reponse": "L'IA déduit l'état de chaque étape des pièces reçues, qu'elle compare à la liste demandée. Un tableau partagé, lui, dépend de chacun pour rester à jour. Elle nomme aussi la pièce manquante et l'étape retenue : par exemple, trois références manquantes bloquent le mémoire, puis la signature."
+    },
+    {
+      "question": "Comment suivre un rectificatif publié après le début du travail ?",
+      "reponse": "Ajoutez le rectificatif au dossier dès sa publication, puis faites comparer ses changements avec les pièces déjà prêtes. Les étapes touchées repassent en cours, avec leur responsable. Vérifiez aussi la date limite, qui peut avoir bougé, directement sur la plateforme de l'acheteur."
+    },
+    {
+      "question": "Comment éviter deux versions différentes du mémoire technique ?",
+      "reponse": "Pour le mémoire technique, désignez un seul dossier commun et un responsable pour chaque document. Les corrections se font sur ce fichier, et non sur des copies envoyées par courriel. Le suivi indique qui travaille sur quelle pièce. Avant la relecture finale, vérifiez ensemble que la version ouverte est bien la dernière."
+    }
+  ],
+  "chiffre_public": null,
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif de suivi d'un appel d'offres ; quatre étapes affichées, le mémoire technique est bloqué.",
+    "legende": "Données fictives : le mémoire bloque la signature.",
+    "lignes": [
+      ["Pièces", "Prêtes"],
+      ["Mémoire", "Bloqué"],
+      ["Prix", "En cours"],
+      ["Signature", "En attente"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "ce_que_ca_change": "Vous voyez ce qui manque et qui doit agir. Les heures passées à chercher où en est le dossier peuvent aller au mémoire et au prix, donc à la qualité de l'offre.",
+    "etapes": [
+      "Vous désignez qui fait quoi et qui valide",
+      "Le parcours de la réponse est construit avec votre équipe",
+      "L'équipe complète, corrige et valide sa partie",
+      "Vous signez après la dernière relecture"
+    ],
+    "validation_humaine": "Trois décisions vous reviennent : répondre ou non, valider le prix, signer. L'équipe corrige le reste.",
+    "titre": "Chaque étape de l'appel d'offres a son responsable et sa date",
+    "resume_court": "De l'annonce au dépôt, chacun reçoit les documents utiles à son étape et la valide, sur un suivi commun.",
+    "situation_depart": "Une réponse à un appel d'offres réunit la décision, les pièces, le mémoire, le prix et la signature. Les tâches se croisent, les fichiers circulent, et à l'approche de l'échéance vous ne savez plus où en est le dossier.",
+    "moyen": "Le dossier suit cinq étapes : décision, pièces, mémoire technique, prix, puis signature et dépôt. À chaque étape, la personne concernée reçoit les documents utiles, puis valide ou corrige.",
+    "formation_associee": "La formation apprend à votre équipe à répondre étape par étape."
+  },
+  "motif": "Aucun chiffre retenu : ceux qui ont été trouvés ne portent pas sur le suivi d'une réponse."
+}

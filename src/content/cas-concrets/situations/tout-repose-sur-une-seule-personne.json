@@ -1,0 +1,211 @@
+{
+  "slug": "tout-repose-sur-une-seule-personne",
+  "requete_principale": "dépendance à un salarié clé",
+  "titre_question": "Dépendance à un salarié clé : que faire ?",
+  "meta_description": "Dépendance à un salarié clé : listez ce qu'une seule personne sait faire, mettez-le par écrit et organisez le relais avant une absence ou un départ.",
+  "reponse_directe": "Face à une dépendance à un salarié clé, listez d'abord ce que cette personne est seule à savoir faire, puis mettez par écrit les tâches les plus fréquentes et désignez un remplaçant pour chacune. Axion-IA.com aide les TPE et les PME à organiser cette transmission avec l'IA.",
+  "definition": "Une dépendance à un salarié clé est une situation où une tâche utile à l'entreprise s'arrête ou ralentit fortement dès que cette personne est absente.",
+  "intro": "Tout va bien tant que cette personne est là. Elle connaît les clients, retrouve les dossiers, répare la machine et sait pourquoi tel fournisseur livre le mardi. Puis elle prend des congés, et les questions s'empilent.\n\nLe risque porte aussi sur vous, si vous êtes la seule mémoire de la maison. \n\nLa réponse consiste à sortir peu à peu ce savoir des têtes, en commençant par ce qui sert le plus souvent, avec la personne concernée à vos côtés.",
+  "signaux": [
+    "Vous appelez la même personne pendant ses congés pour débloquer un devis ou une commande.",
+    "Vous repoussez une réponse au client parce que « seul Marc saura » retrouver l'historique.",
+    "Vous ne savez pas quels accès, mots de passe et logiciels dépendent d'un seul collaborateur.",
+    "Vous voyez les nouveaux poser chaque jour les mêmes questions aux mêmes anciens.",
+    "Vous redoutez l'annonce d'un départ plus que la perte d'un client."
+  ],
+  "parties": [
+    {
+      "intertitre": "Sortir le savoir-faire des têtes",
+      "texte": "Demandez à la personne de raconter les gestes qu'elle fait sans y penser : les exceptions, les pièges, les habitudes de chaque client. Un entretien court chaque semaine suffit pour commencer.\n\nPrésentez la démarche comme une reconnaissance de son métier. Elle doit relire ce qui est écrit, sinon le texte reste théorique.\n\nCommencez par les situations vécues : la dernière panne, la dernière commande urgente, le dernier client mécontent. Elles font revenir des détails qu'une question générale ne fait jamais sortir.",
+      "cas": [
+        {
+          "id": "MV-21",
+          "slug": "savoir-du-dirigeant-transmis-avant-son-depart",
+          "phrase": "Vos clients, fournisseurs, façons de faire et pièges connus sont mis en fiches que votre successeur interroge, après votre relecture."
+        },
+        {
+          "id": "OC-52",
+          "slug": "supports-de-formation-tires-des-procedures",
+          "phrase": "Vos procédures écrites deviennent des fiches illustrées et des questionnaires, validés par la personne experte, que le nouveau suit avec un référent."
+        },
+        {
+          "id": "AO-38",
+          "slug": "livret-accueil-qui-repond-aux-questions",
+          "phrase": "Le nouveau pose ses questions courantes à un livret tenu à jour et à un assistant, sans interrompre chaque fois les mêmes collègues."
+        }
+      ]
+    },
+    {
+      "intertitre": "Rendre les réponses trouvables par toute l'équipe",
+      "texte": "Un savoir écrit mais introuvable ne sert à rien. Réunissez les documents utiles, désignez ceux qui font foi et retirez les anciennes versions.\n\nFixez aussi un classement simple, par client, sujet et date. Chacun doit pouvoir chercher seul avant de déranger un collègue, et savoir d'où vient la réponse obtenue.",
+      "cas": [
+        {
+          "id": "OC-10",
+          "slug": "savoir-de-l-entreprise-en-une-question",
+          "phrase": "Votre équipe pose sa question en mots courants et reçoit une réponse tirée de vos propres documents, avec sa source affichée."
+        },
+        {
+          "id": "PI-05",
+          "slug": "document-retrouve-pendant-l-appel-client",
+          "phrase": "Vous cherchez une pièce par client, date ou sujet pendant l'appel, et chacun ne voit que ce qu'il a le droit de voir."
+        },
+        {
+          "id": "OC-45",
+          "slug": "une-seule-version-de-chaque-document",
+          "phrase": "Vos documents de travail sont réunis à un seul endroit, avec une version de référence que chacun retrouve sans la demander au collègue habituel."
+        },
+        {
+          "id": "JC-18",
+          "slug": "questions-de-contrat-des-equipes-traitees",
+          "phrase": "Vos équipes retrouvent les réponses de contrat déjà validées par votre avocat ou juriste ; toute question nouvelle leur est transmise."
+        }
+      ]
+    },
+    {
+      "intertitre": "Ne plus faire d'une personne le guichet unique",
+      "texte": "Souvent, la personne clé reçoit tout : la panne, la demande de matériel, la question d'un client. Décidez qui répond à chaque type de demande, et qui prend le relais en son absence.\n\nSuivre la demande par écrit évite qu'elle reste dans un téléphone ou dans une mémoire.\n\nCommencez avec un seul type de demande, celui qui revient le plus. Élargissez quand l'équipe a pris l'habitude.",
+      "cas": [
+        {
+          "id": "OC-46",
+          "slug": "une-seule-adresse-pour-les-demandes",
+          "phrase": "Chaque demande interne arrive au bon responsable par une adresse unique et reste suivie jusqu'à sa solution, sans être perdue en route."
+        }
+      ]
+    },
+    {
+      "intertitre": "Préparer le jour où la personne part",
+      "texte": "Un départ annoncé laisse peu de temps pour tout reprendre. Gardez à jour la liste des accès, du matériel, des logiciels et des clients suivis par chacun.\n\nPour les obligations liées au départ, voyez avec votre expert-comptable ou votre avocat. La passation du travail, elle, se prépare dès maintenant.\n\nSans départ en vue, faites un essai : pendant une journée, le remplaçant prend la main et note ce qui lui manque.",
+      "cas": [
+        {
+          "id": "AO-46",
+          "slug": "depart-salarie-sans-rien-oublier",
+          "phrase": "Vous suivez dès l'annonce du départ les documents, le matériel et la passation des dossiers, chaque étape étant validée par un responsable."
+        },
+        {
+          "id": "IS-08",
+          "slug": "depart-salarie-acces-fermes-clients-transmis",
+          "phrase": "Vous cochez chaque accès à fermer, chaque service à arrêter et chaque client à confier, puis décidez du sort des fichiers."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Choisir par quelle tâche commencer l'écriture",
+    "entree": "Une entreprise fictive de six personnes note cinq tâches, le nombre de personnes capables de les faire et leur fréquence. Elle traite d'abord les tâches connues d'une seule personne, de la plus fréquente à la plus rare.",
+    "tableau": {
+      "titre": "Exemple fictif : cinq tâches classées pour organiser le relais",
+      "colonnes": ["Tâche", "Personnes capables", "Fois par mois", "Priorité d'écriture"],
+      "lignes": [
+        ["Préparer les devis", "1", "20", "1"],
+        ["Passer les commandes", "1", "8", "2"],
+        ["Régler la découpeuse", "1", "4", "3"],
+        ["Clore les comptes du mois", "1", "1", "4"],
+        ["Accueillir au comptoir", "4", "100", "Pas urgent"]
+      ]
+    },
+    "lecture": "Quatre tâches sur cinq ne peuvent être faites que par une seule personne, soit 33 fois par mois. Les devis et les commandes en représentent 28 : on les écrit en premier. L'accueil, pourtant très fréquent, a déjà quatre personnes."
+  },
+  "premier_pas": "Lundi, prenez une feuille et écrivez les tâches qui vous inquiètent si une personne manque demain. Pour chacune, notez qui sait la faire et combien de fois elle revient dans le mois.\n\nEntourez celles qu'une seule personne maîtrise. Choisissez la plus fréquente et demandez à cette personne une demi-heure cette semaine pour vous la montrer. Un collègue prend des notes puis essaie seul.\n\nVendredi, relisez ces notes avec les deux personnes et fixez le créneau de la semaine suivante.",
+  "limites": [
+    "L'IA ne devine pas ce que personne n'a raconté : sans entretiens et sans relecture par la personne concernée, les fiches restent incomplètes.",
+    "L'IA ne remplace ni l'expérience du geste ni la relation avec un client : un remplaçant doit aussi pratiquer.",
+    "L'IA ne décide pas qui accède à quoi ni ce qui reste confidentiel : vous validez ces choix.",
+    "L'IA ne retient pas un salarié qui veut partir : ce sujet se traite par le dialogue."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment demander à un salarié d'écrire ce qu'il sait sans le braquer ?",
+      "reponse": "Pour qu'un salarié écrive ce qu'il sait sans se braquer, expliquez-lui que vous voulez protéger l'équipe et lui permettre de partir en congé sans être appelé. Proposez des échanges courts où une autre personne prend les notes. Faites-lui relire le résultat et reconnaissez son travail. Évitez de présenter la démarche comme la préparation de son remplacement."
+    },
+    {
+      "question": "Par quoi commencer si la personne clé part bientôt ?",
+      "reponse": "Commencez par les tâches qui bloquent les clients ou les encaissements, puis les accès et les mots de passe. Faites faire ces tâches par le successeur pendant que la personne est encore là. Notez les questions restées sans réponse. Pour les obligations liées au départ, consultez votre expert-comptable ou votre avocat."
+    },
+    {
+      "question": "Et si la personne indispensable, c'est le dirigeant lui-même ?",
+      "reponse": "Le dirigeant indispensable commence par noter, pendant une semaine, chaque question qu'on vient lui poser. Cette liste montre ce qui peut être écrit ou délégué. Traitez d'abord les demandes les plus fréquentes et nommez une personne pour chacune. Gardez pour vous les décisions qui engagent vraiment l'entreprise."
+    },
+    {
+      "question": "Combien de temps consacrer à la transmission du savoir d'un salarié clé ?",
+      "reponse": "Pour transmettre le savoir d'un salarié clé, mieux vaut un petit créneau chaque semaine qu'un grand chantier repoussé sans cesse. Choisissez une heure fixe, traitez une seule tâche à la fois et arrêtez-vous quand un collègue réussit à la faire seul. Vous avancez ainsi sans désorganiser le travail courant, et vous corrigez au fil des essais."
+    },
+    {
+      "question": "Comment savoir si une fiche est vraiment utilisable ?",
+      "reponse": "Une fiche est utilisable quand un collègue qui ne connaît pas la tâche la réussit en la suivant. Faites ce test en présence de la personne qui sait, sans qu'elle intervienne tout de suite. Chaque hésitation montre une étape manquante. Ajoutez-la, datez la fiche et désignez qui la tient à jour."
+    },
+    {
+      "question": "Faut-il acheter un logiciel pour partager le savoir de l'entreprise ?",
+      "reponse": "Un logiciel n'est pas la première chose à acheter pour partager le savoir de l'entreprise. Un dossier commun bien rangé et quelques fiches claires permettent déjà de tester la méthode. Si les documents deviennent nombreux et les recherches pénibles, étudiez alors une recherche avec les sources, en choisissant qui voit quoi."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif de trois tâches connues d'une seule personne ; les devis, à faire vingt fois par mois, passent en premier.",
+    "legende": "Exemple type : écrire d'abord la tâche fréquente qu'une seule personne sait faire.",
+    "lignes": [
+      ["Devis", "20 par mois"],
+      ["Commandes", "8 par mois"],
+      ["Découpeuse", "4 par mois"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "OC-10",
+      "slug": "savoir-de-l-entreprise-en-une-question"
+    },
+    {
+      "code": "PI-05",
+      "slug": "document-retrouve-pendant-l-appel-client"
+    },
+    {
+      "code": "OC-52",
+      "slug": "supports-de-formation-tires-des-procedures"
+    },
+    {
+      "code": "MV-21",
+      "slug": "savoir-du-dirigeant-transmis-avant-son-depart"
+    },
+    {
+      "code": "OC-46",
+      "slug": "une-seule-adresse-pour-les-demandes"
+    },
+    {
+      "code": "IS-08",
+      "slug": "depart-salarie-acces-fermes-clients-transmis"
+    },
+    {
+      "code": "AO-38",
+      "slug": "livret-accueil-qui-repond-aux-questions"
+    },
+    {
+      "code": "AO-46",
+      "slug": "depart-salarie-sans-rien-oublier"
+    },
+    {
+      "code": "JC-18",
+      "slug": "questions-de-contrat-des-equipes-traitees"
+    },
+    {
+      "code": "OC-45",
+      "slug": "une-seule-version-de-chaque-document"
+    },
+    {
+      "code": "PI-04",
+      "slug": "passation-preparee-avant-chaque-depart"
+    },
+    {
+      "code": "OC-11",
+      "slug": "procedures-ecrites-depuis-le-geste-metier"
+    },
+    {
+      "code": "OC-41",
+      "slug": "passation-preparee-avant-une-absence"
+    },
+    {
+      "code": "MV-18",
+      "slug": "entreprise-qui-tourne-quand-le-dirigeant-manque"
+    }
+  ]
+}

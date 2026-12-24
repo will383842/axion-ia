@@ -126,8 +126,8 @@ const DIRIGEANTS_PROGRAMME: FormationProgramme = {
           timeEn: "14:00",
           titleFr: "Atelier 2 — Cas d'usage prioritaires par fonction",
           titleEn: "Workshop 2 — Priority use cases by function",
-          descFr: "Quels usages testent les ETI/grandes entreprises de votre secteur.",
-          descEn: "What mid-market and enterprise peers in your sector are testing.",
+          descFr: "Quels usages testent, de la TPE à la PME, les entreprises de votre secteur.",
+          descEn: "What small and mid-sized businesses in your sector are testing.",
         },
         { time: "15 h 30", timeEn: "15:30", titleFr: "Pause", titleEn: "Break" },
         {

@@ -1,0 +1,111 @@
+{
+  "id": "CV-14",
+  "requete_principale": "raisons des devis refusés",
+  "titre_question": "Connaître les raisons des devis refusés avec l'IA ?",
+  "meta_description": "Connaître les raisons des devis refusés avec l'IA : une question après chaque refus, puis une synthèse à lire. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à réunir les raisons des devis refusés et à les résumer chaque trimestre, à partir des réponses clients et des notes de l'équipe. Axion-IA.com met en place ce recueil avec les TPE et les PME ; vous validez la question, puis décidez quoi corriger.",
+  "definition": "Un devis refusé est une proposition que le client a explicitement écartée, à la différence d'un devis resté sans réponse, dont la décision n'est pas encore connue.",
+  "intertitres": {
+    "gain": "Comprendre avant de toucher aux prix",
+    "demonstration": "Cinq refus, une idée à vérifier",
+    "situation": "Quand tout refus devient « trop cher »",
+    "moyen": "Du refus à la synthèse trimestrielle",
+    "conditions": "Ce que les réponses ne disent pas",
+    "validation": "Qui choisit la correction ?",
+    "questions": "Vos questions sur les devis refusés"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA envoie la question validée après un refus noté, classe les réponses reçues et prépare la synthèse du trimestre.",
+  "demonstration": {
+    "entree": [
+      "Votre idée de départ sur les cinq refus : trop cher.",
+      "Arnaud, 4 200 € HT : « il fallait commencer plus tôt ».",
+      "Blanc, 2 800 € HT : « démarrage trop tardif ».",
+      "Caron, 6 500 € HT : « nous ne pouvions pas attendre ».",
+      "Denis, 3 100 € HT : « prix trop élevé » ; Élie, 1 900 € HT : silence."
+    ],
+    "traitement": [
+      "Question validée par vous, envoyée après chaque refus noté.",
+      "Sans réponse, la raison reste « inconnue »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : idée de départ et raisons reçues après refus",
+      "colonnes": ["Client", "Montant HT", "Idée de départ", "Raison reçue"],
+      "lignes": [
+        ["Arnaud", "4 200 €", "Trop cher", "Début trop tardif"],
+        ["Blanc", "2 800 €", "Trop cher", "Début trop tardif"],
+        ["Caron", "6 500 €", "Trop cher", "Début trop tardif"],
+        ["Denis", "3 100 €", "Trop cher", "Prix"],
+        ["Élie", "1 900 €", "Trop cher", "Inconnue"]
+      ]
+    },
+    "lecture": "Trois refus sur cinq pointent la date de début, soit 13 500 € HT de devis. Un seul cite le prix. Avant de baisser vos tarifs, regardez votre planning."
+  },
+  "prerequis": [
+    "Des refus notés sur le devis, même d'un seul mot.",
+    "Une question courte écrite à votre ton et approuvée.",
+    "Quelqu'un pour noter ce que les clients disent au téléphone.",
+    "Un moment chaque trimestre pour lire la synthèse."
+  ],
+  "limites": [
+    "Avec très peu de refus, la synthèse montre des cas isolés, pas une tendance.",
+    "Un client poli peut citer le délai alors que le prix a compté aussi.",
+    "La synthèse indique où regarder, mais ne dit pas si la correction est rentable."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les clients répondent-ils vraiment après avoir refusé un devis ?",
+      "reponse": "Les clients ne répondent pas tous après un refus, et certaines raisons resteront inconnues. Un message court, sans argumentaire de vente, rend la réponse plus facile. Les retours entendus au téléphone complètent le recueil : demandez à l'équipe de les noter le jour même, avec les mots du client."
+    },
+    {
+      "question": "Que faire si la raison donnée est toujours le prix ?",
+      "reponse": "Un prix toujours cité comme raison demande de regarder les affaires concernées une par une. Comparez leur contenu, leur marge et ce que le client attendait. Une offre plus simple, avec moins d'options, peut alors être étudiée avant toute baisse de tarif sur l'ensemble."
+    },
+    {
+      "question": "Qui lit la synthèse des devis refusés ?",
+      "reponse": "La synthèse des devis refusés est lue par le dirigeant et reste dans l'entreprise, sans envoi aux clients. Elle rassemble les raisons, les montants et les notes de l'équipe. Le dirigeant s'en sert pour choisir une correction : un délai, une présentation, une option, puis observer les refus suivants."
+    },
+    {
+      "question": "Comment distinguer un devis refusé d'un devis sans réponse ?",
+      "reponse": "Un devis est noté refusé quand le client l'a dit, et reste en attente tant qu'il se tait. Ne mélangez pas les deux : le premier reçoit la question sur la raison, le second une relance. Sinon, la synthèse prête une décision à des clients indécis."
+    },
+    {
+      "question": "Comment formuler la question posée après un refus ?",
+      "reponse": "La question posée après un refus gagne à tenir en deux lignes, avec un remerciement et une seule demande. Par exemple : qu'est-ce qui a le plus pesé dans votre choix ? Proposez quelques réponses à cocher et une ligne libre, sans relancer la vente."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur les motifs de refus des devis.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Synthèse fictive de cinq refus ; début trop tardif, trois refus, en couleur.",
+    "legende": "Données fictives : la date de début pèse plus que le prix.",
+    "lignes": [
+      ["Début trop tardif", "3 refus"],
+      ["Prix", "1 refus"],
+      ["Inconnue", "1 refus"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Comprenez ce qui fait refuser vos devis avant de corriger",
+    "resume_court": "Après un refus, la raison est demandée, puis les réponses sont rassemblées dans une synthèse que le dirigeant lit.",
+    "ce_que_ca_change": "Vous ne baissez plus vos prix sur une simple impression. Vous savez ce que les clients ont répondu et pouvez corriger un délai, une présentation ou une option.",
+    "situation_depart": "Le devis refusé rejoint la pile. « Trop cher », pensez-vous, et le suivant part moins cher. En réalité, trois des cinq derniers clients voulaient surtout commencer plus tôt, et personne n'avait pensé à leur poser la question.",
+    "moyen": "Quand un refus est noté, un court message demande au client ce qui a pesé. Sa réponse et les notes d'appel sont classées par motif : délai, prix, contenu, autre. La synthèse rapproche chaque motif des montants concernés.",
+    "etapes": [
+      "Vous choisissez la question posée après un refus",
+      "L'envoi et le classement sont mis en place",
+      "L'équipe ajoute ce qu'elle entend au téléphone",
+      "Le dirigeant lit puis décide"
+    ],
+    "validation_humaine": "Vous validez la question au départ ; la correction à apporter reste votre décision.",
+    "formation_associee": "Votre équipe apprend à lire la synthèse et à choisir quoi corriger."
+  }
+}

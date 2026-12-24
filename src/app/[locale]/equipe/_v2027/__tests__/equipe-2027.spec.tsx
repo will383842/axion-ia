@@ -52,8 +52,6 @@ const fiches = [
 
 const donnees: DonneesEquipe2027 = {
   groupes: [{ id: "apporteur", libellePluriel: "Collaborateurs", fiches }],
-  nbCollaborateurs: 2,
-  nbVilles: 2,
   carte: <p>carte</p>,
   indexables: [
     { slug: "williams", estDirigeantPrincipal: true },
@@ -136,8 +134,8 @@ describe("rendu du corps", () => {
       expect(lienResolu(sansLocale), h).toBe(true);
     }
     expect(hrefs).toContain("/fr/appel");
-    expect(hrefs).toContain("/devenir-commercial-ia");
-    expect(hrefs).toContain("/carrieres");
+    expect(hrefs).toContain("/fr/devenir-commercial-ia");
+    expect(hrefs).toContain("/fr/carrieres");
     expect(hrefs.filter((h) => /^https?:/.test(h))).toEqual([]);
   });
 

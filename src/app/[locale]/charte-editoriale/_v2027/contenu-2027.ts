@@ -118,15 +118,15 @@ export const TITRE_FAQ = "Questions sur la charte";
 
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
-    q: "Qui écrit vos contenus ?",
+    q: "Vos contenus sont-ils écrits par une IA ?",
     r: "Les contenus du site sont rédigés par l’équipe Axion-IA.com avec l’aide d’une IA, sous la responsabilité de Williams Jullin, fondateur. Des contrôles précèdent la publication. Une personne relit quand un contrôle bloque, et sur signalement. Détail sur la page Transparence IA.",
   },
   {
-    q: "Signaler une erreur ?",
+    q: "Comment signaler une erreur dans un contenu ?",
     r: "Vous signalez une erreur par la page Corrections : nous accusons réception, vérifions, corrigeons et datons la correction sur la page concernée. Indiquez l’adresse de la page, la phrase ou le chiffre en cause, et une source vérifiable. Vous recevez une confirmation écrite de la prise en compte.",
   },
   {
-    q: "Contenus sponsorisés ?",
+    q: "Publiez-vous des contenus sponsorisés ?",
     r: "Non, nous sommes indépendants sur le plan éditorial. Aucun contenu n’est sponsorisé et personne ne nous paie pour être cité. Nous choisissons les outils recommandés sur des critères de fonctionnement. Tout lien commercial est déclaré dans l’article concerné, comme l’exige cette charte éditoriale.",
   },
   {

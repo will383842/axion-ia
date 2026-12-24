@@ -144,7 +144,7 @@ export const FICHE_DIJON: FicheLocale = {
     },
     {
       q: "Une entreprise de Chenôve ou d’Ahuy peut-elle réserver ?",
-      a: "Oui. Les 23 communes de la métropole dijonnaise sont couvertes, Chenôve, Ahuy et Chevigny-Saint-Sauveur comprises. Il n’y a aucune agence locale : l’équipe se rend dans vos locaux, après un premier échange gratuit de 45 minutes qui arrête la date et l’adresse. Rien n’est facturé avant ce moment, et le programme est identique d’une ville à l’autre.",
+      a: "Oui. Les 23 communes de la métropole dijonnaise sont couvertes, Chenôve, Ahuy et Chevigny-Saint-Sauveur comprises. Il n’y a aucune agence locale : l’équipe se rend dans vos locaux, après un premier échange gratuit qui arrête la date et l’adresse. Rien n’est facturé avant ce moment, et le programme est identique d’une ville à l’autre.",
     },
     {
       q: "Quelles écoles et universités entourent Dijon ?",

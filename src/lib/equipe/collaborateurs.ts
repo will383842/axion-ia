@@ -7,21 +7,18 @@
  * hors demande d'effacement. Aucun contact (e-mail chiffré, hash, jeton de retrait, note de preuve).
  */
 import { prisma } from "@/lib/prisma";
+import { baseAbsente } from "./base-absente";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
+import { CLE_ANCIENNES_ADRESSES_HUB, anciennesAdressesDepuisValeur } from "./adresses-hub";
 import { estSlugRedirige } from "./redirections";
 import { lireFicheProvisoire, type FicheProvisoirePublique } from "./provisoire-lecture";
 import { debutFenetreNouvelArrivant, estNouvelArrivant } from "./nouvel-arrivant";
 import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export type { MembrePublic } from "./depuis-membre";
-
-/** Test identique à `src/lib/cities.ts`. */
-export function isStubDatabase(): boolean {
-  return process.env["DATABASE_URL"]?.includes("stub.invalid") ?? false;
-}
 
 const SELECT_PUBLIC = {
   // Lu pour retrouver la similarité de la fiche seulement ; retiré avant de rendre la fiche.
@@ -94,7 +91,7 @@ function estTableAbsente(e: unknown): boolean {
 }
 
 async function ouVide<T>(vide: T, lecture: () => Promise<T>): Promise<T> {
-  if (isStubDatabase()) return vide;
+  if (baseAbsente()) return vide;
   try {
     return await lecture();
   } catch (e) {
@@ -191,7 +188,7 @@ export function listMapPoints(): Promise<PointCarteMembre[]> {
 export type FicheEquipeResolue =
   | { type: "williams" }
   | { type: "membre"; membre: MembrePublic }
-  /** Page provisoire (avatar, prénom, lieu) : `noindex`, jamais dans le plan du site ni les `llms`. */
+  /** Page générique (avatar, prénom, lieu) : indexée, au plan du site et dans les `llms`, sauf coupe-circuit. */
   | { type: "provisoire"; fiche: FicheProvisoirePublique }
   | { type: "auteur"; profil: NonNullable<Awaited<ReturnType<typeof lireAuteur>>> }
   | { type: "deplace"; slug: string }
@@ -205,7 +202,9 @@ function lireAuteur(slug: string) {
 /**
  * Ordre de résolution de `/equipe/[slug]` : (1) « williams » STATIQUE (jamais la base) ;
  * (2) `TeamMember` publié ; (2 bis) ancienne adresse d'un membre publié (`deplace`) ; (3) `AuthorProfile`
- * actif (Manon) ; (4) adresse d'une page retirée ou effacée (`retire`, par empreinte) ; sinon null (404).
+ * actif (Manon) ; (4) adresse qui a déjà été en ligne mais n'est plus servie (`retire` : empreinte d'une page
+ * retirée ou effacée, fiche encore en base, page d'auteur désactivée, adresse de hub) ; sinon null : jamais en
+ * ligne (404).
  */
 export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeResolue> {
   if (slug === SLUG_DIRIGEANT_PRINCIPAL) return { type: "williams" };
@@ -237,8 +236,59 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
   if (actuel) return { type: "deplace", slug: actuel.slug };
   const profil = await lireAuteur(slug);
   if (profil && profil.isActive) return { type: "auteur", profil };
+  // Page d'auteur désactivée : rien ne dit si elle a été en ligne, le renvoi 307 est gardé dans le doute.
+  if (profil) return { type: "retire" };
   if (await estSlugRedirige(prisma, slug)) return { type: "retire" };
+  if (await adresseDejaEnLigne(slug)) return { type: "retire" };
+  if (await estAdresseDeHub(slug)) return { type: "retire" };
   return null;
+}
+
+/**
+ * Adresse, actuelle ou ancienne, d'un hub par type non servi (interrupteur éteint, type désactivé ou sans fiche).
+ * La base ne garde pas la trace d'une mise en ligne passée d'un hub : dans le doute, le renvoi 307 est gardé, même
+ * pour un hub jamais ouvert. Une panne remonte (jamais changée en 404).
+ */
+function estAdresseDeHub(slug: string): Promise<boolean> {
+  return ouVide<boolean>(false, async () => {
+    // Lecture directe : `lireTypesCollaborateur` écarte les types désactivés et avale les pannes.
+    const type = await prisma.teamMemberType.findFirst({
+      where: { hubSlug: slug },
+      select: { slug: true },
+    });
+    if (type) return true;
+    const l = await prisma.siteSetting.findUnique({
+      where: { key: CLE_ANCIENNES_ADRESSES_HUB },
+      select: { value: true },
+    });
+    return Object.hasOwn(anciennesAdressesDepuisValeur(l?.value), slug);
+  });
+}
+
+/**
+ * Filet de l'empreinte : la fiche existe encore et son adresse (actuelle ou ancienne) a été en ligne, sans être
+ * servie aujourd'hui (page provisoire éteinte, accord retiré, préavis, retrait antérieur à l'empreinte, effacement
+ * demandé). Mêmes critères que `aEteEnLigne`. Un brouillon jamais mis en ligne n'y répond pas.
+ */
+function adresseDejaEnLigne(slug: string): Promise<boolean> {
+  return ouVide<boolean>(false, async () => {
+    const l = await prisma.teamMember.findFirst({
+      where: {
+        AND: [
+          { OR: [{ slug }, { previousSlugs: { has: slug } }] },
+          {
+            OR: [
+              { publishedAt: { not: null } },
+              { provisoireEnLigneAt: { not: null } },
+              { provisoireGabarit: { not: null } },
+            ],
+          },
+        ],
+      },
+      select: { id: true },
+    });
+    return Boolean(l);
+  });
 }
 
 /**

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
+import { FeuillePartenaires } from "@/components/partenaires/EncartsParrainage";
 import { OFFRE_SYSTEME_IO, type TuileSystemeIo } from "@/content/partenaires/offres";
 import {
   classeEvenementPartenaire,
@@ -91,13 +91,20 @@ function sansCoupure(texte: string): ReactNode {
   );
 }
 
-export function EncartSystemeIo({ maintenant }: { maintenant: Date }) {
+export function EncartSystemeIo({
+  maintenant,
+  feuille = true,
+}: {
+  maintenant: Date;
+  /** `false` : la page a déjà écrit `<FeuillePartenaires />` plus haut (une seule feuille par page). */
+  feuille?: boolean;
+}) {
   void maintenant;
   const o = OFFRE_SYSTEME_IO;
   if (!parrainageActif() || !o.actif || !o.lien.startsWith("https://")) return null;
   return (
     <aside className="sy-enc" aria-label="Publicité : offre partenaire" data-nosnippet>
-      <FeuillePage2027 cle="partenaires" />
+      {feuille ? <FeuillePartenaires /> : null}
       <span className="pa-pub">{o.etiquette}</span>
       <p className="sy-t">{o.titre}</p>
       <p className="sy-l">{o.phrase}</p>

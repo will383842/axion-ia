@@ -1,0 +1,111 @@
+{
+  "id": "TR-09",
+  "requete_principale": "dates de formations et matériel",
+  "titre_question": "Suivre les dates de formations et matériel avec l'IA ?",
+  "meta_description": "Suivre les dates de formations et matériel avec l'IA : dates saisies par l'entreprise, rappels choisis et stages à réserver. Exemple fictif.",
+  "reponse_directe": "L'IA aide à suivre les dates de formations et matériel que vous saisissez, à envoyer les rappels choisis et à lister les stages à réserver. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable décide de la suite.",
+  "definition": "Suivre les dates de formations et matériel consiste à noter les échéances fournies par l'entreprise, puis à être prévenu assez tôt pour réserver ou remplacer.",
+  "intertitres": {
+    "gain": "Être prévenu avant de chercher une place",
+    "demonstration": "Quatre dates sur les prochains mois",
+    "situation": "La date découverte le matin même",
+    "moyen": "Des dates saisies aux rappels",
+    "conditions": "Quand un rappel manque ou arrive tard",
+    "validation": "Le responsable organise les réservations",
+    "questions": "Vos questions sur les stages et le matériel"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA range les dates saisies, envoie les rappels au délai choisi et liste les stages restés à réserver.",
+  "demonstration": {
+    "entree": [
+      "Point du 14 septembre. Rappel choisi : 60 jours avant la date saisie.",
+      "Formation chariot, équipe quai : 30 octobre, stage non réservé.",
+      "Formation secourisme : 18 décembre, stage non réservé.",
+      "Harnais n° 4 : 2 octobre, remplacement commandé.",
+      "Extincteur atelier : 20 octobre, intervention non fixée."
+    ],
+    "traitement": [
+      "Date à 60 jours ou moins sans action prévue : « À réserver ».",
+      "Action notée : « Prévu » ; date à plus de 60 jours : « Plus tard »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dates suivies au 14 septembre",
+      "colonnes": ["Élément", "Date saisie", "Action notée", "État"],
+      "lignes": [
+        ["Formation chariot", "30 octobre", "Aucune", "À réserver"],
+        ["Formation secourisme", "18 décembre", "Aucune", "Plus tard"],
+        ["Harnais n° 4", "2 octobre", "Commandé", "Prévu"],
+        ["Extincteur atelier", "20 octobre", "Aucune", "À réserver"]
+      ]
+    },
+    "lecture": "Au 14 septembre, le stage chariot et l'intervention sur l'extincteur sont à réserver. Le secourisme, à plus de soixante jours, remontera dans la liste le 19 octobre."
+  },
+  "prerequis": [
+    "La liste des formations et du matériel avec leurs dates.",
+    "Un délai de rappel choisi pour chaque sorte d'élément.",
+    "Une personne désignée pour réserver les stages et commander."
+  ],
+  "limites": [
+    "Une date jamais saisie ne déclenche aucun rappel : contrôlez la liste de départ avec soin.",
+    "Le délai choisi peut être trop court quand les organismes de stage ont peu de places."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment être prévenu assez tôt pour réserver ?",
+      "reponse": "Être prévenu assez tôt dépend du délai que vous choisissez pour chaque sorte d'élément. Un stage demandé à l'avance mérite un rappel plus long qu'un achat de matériel. Regardez les délais de vos organismes habituels, puis ajustez après la première série de réservations."
+    },
+    {
+      "question": "Qui reçoit le rappel en cas d'absence ?",
+      "reponse": "Le rappel peut être envoyé à une personne désignée et à un remplaçant, selon votre organisation. Convenez de ce second destinataire dès le départ. La liste partagée reste consultable, de sorte qu'un collègue voit ce qui est à réserver sans attendre un retour."
+    },
+    {
+      "question": "L'IA dit-elle qui peut occuper un poste ?",
+      "reponse": "Non, l'IA rappelle les dates et ne juge jamais si une personne peut occuper un poste. Cette question se traite avec vos conseils habituels. La liste sert seulement à ne pas découvrir une date le matin où il faut agir."
+    },
+    {
+      "question": "Peut-on regrouper plusieurs stages à réserver ?",
+      "reponse": "Oui, plusieurs stages à réserver peuvent être regroupés en une seule demande à l'organisme, quand les dates sont proches. La liste les affiche par sorte et par mois. Vous choisissez le créneau qui gêne le moins l'activité, puis notez la réservation."
+    },
+    {
+      "question": "D'où viennent les dates suivies par l'IA ?",
+      "reponse": "Les dates suivies viennent de votre entreprise : attestations de stage, factures de matériel, notices et carnets. L'IA peut aider à les lire sur une pièce, mais une personne vérifie chaque date avant de la retenir. Elle n'en calcule aucune d'elle-même."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre éléments du suivi fictif ; la formation chariot, à réserver, est en couleur.",
+    "legende": "Données fictives : deux actions sont à réserver.",
+    "lignes": [
+      ["Chariot", "À réserver"],
+      ["Secourisme", "Plus tard"],
+      ["Extincteur", "À réserver"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dates de formations et de matériel rappelées à l'avance",
+    "resume_court": "Les dates saisies pour les formations et le matériel déclenchent des rappels et une liste de stages à réserver.",
+    "ce_que_ca_change": "Les réservations se préparent avec de l'avance, et des stages proches peuvent être groupés. Une date saisie reste visible jusqu'à l'action prévue.",
+    "ligne_des_comptes": "Charges externes (formation)",
+    "situation_depart": "Lundi, sept heures, un camion arrive au quai. Le chef d'équipe retrouve dans un carnet la date de formation chariot : elle est passée, et aucun stage n'a été réservé.",
+    "moyen": "Les dates fournies par l'entreprise sont réunies dans une liste. Chaque sorte d'élément a son délai de rappel, et les réservations notées changent l'état.",
+    "etapes": [
+      "Vous fournissez dates et délais",
+      "Les rappels sont mis en place",
+      "Le responsable réserve les stages",
+      "L'équipe note chaque action faite"
+    ],
+    "validation_humaine": "Le responsable décide des réservations ; l'IA ne juge jamais si une personne peut occuper un poste.",
+    "formation_associee": "Votre équipe apprend à tenir les dates de formations et de matériel.",
+    "secteurs": ["BTP", "industrie", "transport", "restauration", "agriculture"]
+  },
+  "a_verifier_droit": null
+}

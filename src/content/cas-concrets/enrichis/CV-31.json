@@ -1,0 +1,126 @@
+{
+  "id": "CV-31",
+  "requete_principale": "avis sur un restaurant",
+  "titre_question": "Répondre à un avis sur un restaurant avec l'IA ?",
+  "meta_description": "Répondre à un avis sur un restaurant avec l'IA : réponse préparée, corrigée par vous, publiée avec votre accord. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut préparer une réponse à un avis sur un restaurant ou un commerce, sans reprendre aucun détail personnel, pour que vous la corrigiez. Axion-IA.com met en place cette préparation avec les TPE et les PME ; rien n'est publié sans vous.",
+  "definition": "Répondre à un avis sur un restaurant consiste à écrire, sous le commentaire public d'un client, quelques lignes calmes que les futurs clients liront eux aussi.",
+  "intertitres": {
+    "gain": "Ne plus répondre sur le coup",
+    "demonstration": "Un avis sévère, deux versions de réponse",
+    "situation": "La réponse écrite après le service",
+    "moyen": "De l'alerte à la publication",
+    "conditions": "Ce que la préparation ne sait pas",
+    "validation": "Votre accord avant toute publication",
+    "questions": "Vos questions sur les réponses publiques"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA signale le nouvel avis, rédige une réponse au ton choisi, écarte les détails personnels et laisse la publication au responsable.",
+  "demonstration": {
+    "entree": [
+      "Avis reçu, restaurant fictif : « Samedi soir, pour l'anniversaire de ma mère, plats tièdes et longue attente. »",
+      "Ton choisi : remercier, reconnaître le fait, proposer d'en parler par téléphone.",
+      "Fait connu de la responsable, Léa : un four était en panne samedi soir."
+    ],
+    "traitement": [
+      "La réponse ne reprend ni nom ni détail personnel.",
+      "La publication attend l'accord de la responsable."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réponse à un avis de restaurant",
+      "colonnes": ["Étape", "Texte", "État"],
+      "lignes": [
+        ["Avis reçu", "Plats tièdes, longue attente", "Signalé"],
+        [
+          "Réponse préparée",
+          "Merci, désolés pour l'attente et les plats tièdes. Appelez-nous.",
+          "Proposée"
+        ],
+        [
+          "Réponse corrigée",
+          "Merci. Un four en panne nous a ralentis ; désolés pour l'attente et les plats tièdes. Appelez-nous.",
+          "Attend l'accord de Léa"
+        ]
+      ]
+    },
+    "lecture": "L'anniversaire cité dans l'avis n'apparaît dans aucune réponse. Léa ajoute la panne du four, qu'elle seule connaissait, puis décide de publier ou de retoucher encore."
+  },
+  "prerequis": [
+    "Un accès à la page où les avis sont publiés.",
+    "Quelques exemples de réponses qui ressemblent à votre maison.",
+    "Une personne désignée pour corriger et donner son accord."
+  ],
+  "limites": [
+    "La préparation ignore ce qui s'est passé en salle tant que personne ne l'ajoute.",
+    "Un avis ironique peut être mal compris : relisez toujours le commentaire original avant la réponse.",
+    "Une réponse publique calme ne fait pas disparaître le problème signalé par le client."
+  ],
+  "questions_longues": [
+    {
+      "question": "La réponse préparée est-elle publiée automatiquement ?",
+      "reponse": "Non, la réponse préparée n'est pas publiée automatiquement : elle reste un brouillon tant que le responsable n'a pas donné son accord. Vous pouvez la raccourcir, la réécrire entièrement ou décider de ne pas répondre. Seule la version que vous avez choisie part sur la page publique."
+    },
+    {
+      "question": "Que faire d'un avis qui semble ne venir d'aucun client ?",
+      "reponse": "Un avis qui semble ne venir d'aucun client peut être signalé à la plateforme avec la fonction qu'elle prévoit. L'IA vous montre cet avis comme les autres, sans dire s'il est faux et sans le signaler à votre place. Vous le relisez, puis vous décidez vous-même de faire ou non ce signalement."
+    },
+    {
+      "question": "Pourquoi écarter les détails donnés par le client lui-même ?",
+      "reponse": "Les détails donnés par le client, comme un anniversaire ou un prénom, sont écartés parce qu'une réponse publique n'a pas besoin de les répéter. Parlez du repas et du service. Si un point demande des précisions, proposez un appel et traitez-le hors de la page."
+    },
+    {
+      "question": "Faut-il aussi répondre aux avis positifs ?",
+      "reponse": "Les avis positifs méritent aussi un mot, quand vous avez le temps de le personnaliser. Une phrase de remerciement qui reprend le plat ou le service apprécié suffit. Variez les formulations : la même ligne copiée sous chaque commentaire se remarque vite et paraît automatique."
+    },
+    {
+      "question": "Comment donner à l'IA le ton de la maison ?",
+      "reponse": "Le ton de la maison se transmet avec quelques réponses que vous avez aimées et une courte liste de tournures à éviter. Dites si vous tutoyez, si la réponse porte un prénom et quelle longueur vous préférez. Corrigez les premiers brouillons, puis mettez la consigne à jour."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois étapes fictives d'une réponse à un avis ; la version corrigée, en attente, est en couleur.",
+    "legende": "Données fictives : la réponse attend un accord.",
+    "lignes": [
+      ["Avis", "Signalé"],
+      ["Préparée", "Proposée"],
+      ["Corrigée", "Attend Léa"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des réponses calmes aux avis, préparées pour que vous les corrigiez",
+    "resume_court": "Chaque nouvel avis est signalé et une réponse à votre ton est préparée, publiée seulement avec votre accord.",
+    "ce_que_ca_change": "Les personnes qui comparent deux adresses lisent aussi vos réponses. Une réponse calme et précise montre comment vous traitez une remarque. Vous n'écrivez plus sous le coup de l'émotion.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un avis sévère arrive un samedi soir. Vous le lisez après le service, fatigué, et répondez trop vite, ou pas du tout pendant trois semaines. Les compliments, eux, restent sans merci. Les futurs clients voient ce silence sous chaque commentaire.",
+    "moyen": "Chaque nouvel avis est signalé avec un brouillon de réponse, rédigé selon vos consignes et sans détail personnel. Le responsable ajoute les faits qu'il connaît, corrige les tournures, puis donne ou non son accord à la publication.",
+    "etapes": [
+      "Vous décrivez le ton à respecter",
+      "L'alerte et les brouillons sont réglés",
+      "Le responsable corrige la réponse",
+      "Il donne son accord pour publier"
+    ],
+    "validation_humaine": "Le responsable corrige la réponse, et rien n'est publié sans son accord.",
+    "formation_associee": "Votre équipe apprend à répondre à un avis sans s'emporter.",
+    "secteurs": [
+      "hôtellerie-restauration",
+      "commerce",
+      "artisan",
+      "agence",
+      "vente en ligne",
+      "immobilier",
+      "agriculture (vente directe)",
+      "organisme de formation"
+    ]
+  },
+  "a_verifier_droit": null
+}

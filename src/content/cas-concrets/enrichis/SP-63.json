@@ -1,0 +1,120 @@
+{
+  "id": "SP-63",
+  "requete_principale": "fuites répétées du réseau d'eau",
+  "titre_question": "Repérer les fuites répétées du réseau d'eau avec l'IA ?",
+  "meta_description": "Repérer les fuites répétées du réseau d'eau avec l'IA : signalements, lieux et interventions réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à repérer les fuites répétées du réseau d'eau en réunissant signalements, lieux et interventions saisis par vos agents. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre responsable technique choisit l'ordre des travaux.",
+  "definition": "Les fuites répétées du réseau d'eau sont des fuites qui reviennent dans la même rue ou au même point, et dont la cause mérite d'être recherchée.",
+  "intertitres": {
+    "gain": "Voir la rue où les fuites reviennent",
+    "demonstration": "Quatre lieux suivis, deux causes à chercher",
+    "situation": "Des fiches papier qui ne se parlent pas",
+    "moyen": "Du signalement de terrain à la carte",
+    "conditions": "Ce que le compte des fuites ignore",
+    "validation": "Qui choisit les travaux à lancer ?",
+    "questions": "Vos questions sur le suivi du réseau"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rapproche les signalements et les interventions par lieu, compte les fuites sur douze mois et met en évidence celles qui reviennent.",
+  "demonstration": {
+    "entree": [
+      "Au 15 mars 2027.",
+      "Rue des Lilas : fuites les 8 janvier, 2 et 14 mars, dernière à traiter.",
+      "Route Haute : fuites le 3 avril 2026 et le 12 mars, réparées.",
+      "Chemin du Moulin : fuite du 20 février, réparée.",
+      "Place Verte : compteur en panne le 11 mars."
+    ],
+    "traitement": [
+      "Deux fuites ou plus en douze mois : cause à chercher.",
+      "Un compteur en panne n'est pas une fuite : visite à prévoir."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : lieux suivis au 15 mars 2027",
+      "colonnes": ["Lieu", "Fuites sur 12 mois", "Dernier fait", "État", "Signal"],
+      "lignes": [
+        ["Rue des Lilas", "3", "14 mars", "À traiter", "Cause à chercher"],
+        ["Route Haute", "2", "12 mars", "Réparée", "Cause à chercher"],
+        ["Chemin du Moulin", "1", "20 février", "Réparée", "Aucun"],
+        ["Place Verte", "0", "11 mars", "Compteur en panne", "Visite à prévoir"]
+      ]
+    },
+    "lecture": "La rue des Lilas cumule trois fuites, dont une à traiter. Les deux fuites de la route Haute, déjà réparées, sont à comparer sur place."
+  },
+  "prerequis": [
+    "Un lieu précis noté pour chaque signalement, même ancien.",
+    "Des types d'intervention communs à tous les agents de terrain.",
+    "Un téléphone de travail pour saisir les relevés sur place."
+  ],
+  "limites": [
+    "Une rue mal orthographiée ou un lieu vague peut séparer deux fuites survenues au même endroit.",
+    "Deux fuites proches peuvent avoir des causes différentes : seul l'examen sur place permet de conclure.",
+    "Les incidents restés sur d'anciennes fiches papier et non repris n'entrent pas dans le compte des fuites."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment repérer qu'une fuite revient au même endroit ?",
+      "reponse": "Une fuite qui revient se repère en rapprochant le lieu et la date de chaque intervention. L'IA regroupe les saisies d'une même rue ou d'un même point, selon la précision que vous choisissez. Le responsable ouvre ensuite les fiches et les photos pour vérifier qu'il s'agit du même problème."
+    },
+    {
+      "question": "La saisie fonctionne-t-elle quand le téléphone ne capte pas ?",
+      "reponse": "La saisie sans réseau dépend de l'outil retenu, qui doit garder la fiche sur le téléphone puis la transmettre plus tard. Ce fonctionnement se teste sur votre territoire avant tout usage courant. En attendant l'envoi, la fiche n'apparaît pas au bureau : l'agent prévient pour une urgence."
+    },
+    {
+      "question": "Les relevés de compteurs peuvent-ils rejoindre le suivi des fuites ?",
+      "reponse": "Les relevés de compteurs peuvent rejoindre le suivi des fuites, saisis sur place ou repris d'un export quand votre matériel le permet. Ils restent distincts des signalements de fuite. Une consommation inhabituelle ouvre une question à vérifier, sans prouver qu'il existe une fuite à cet endroit."
+    },
+    {
+      "question": "Faut-il reprendre l'historique des anciennes fiches papier ?",
+      "reponse": "L'historique papier n'a pas à être repris en entier pour commencer le suivi des fuites d'eau. Choisissez les secteurs qui posent souvent problème et une période récente. Chaque fiche reprise garde sa date d'origine ; quand le lieu reste illisible, laissez-la de côté au lieu de le supposer."
+    },
+    {
+      "question": "Une carte suffit-elle pour décider de remplacer une conduite ?",
+      "reponse": "Une carte des fuites ne suffit pas pour décider de remplacer une conduite. Elle indique où regarder en premier. L'âge du tuyau, la nature du sol, la pression et l'avis de vos agents comptent aussi, et le responsable technique arbitre avec ces éléments."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En 2024, les réseaux français de distribution d’eau potable perdaient en moyenne environ un litre d’eau sur cinq en fuites, selon l’Office français de la biodiversité.",
+    "valeur": "21% de fuites",
+    "periode": "2024",
+    "source": "Office français de la biodiversité, observatoire Sispea",
+    "titre": "Publication du 16ème rapport national de l’Observatoire des services publics d’eau et d’assainissement, édition 2026",
+    "url": "https://ofb.gouv.fr/sites/ofb-gouv-fr/files/2026-07/cp_sispea_2024_0.pdf",
+    "publie_le": "2026-06-25",
+    "consulte_le": "2026-12-22",
+    "extrait": "A l’échelle nationale, le rendement moyen du réseau de distribution d’eau potable est de 79 % en 2024. Il y a donc 21% de fuites dans les réseaux d’eau potable"
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lieux fictifs sur quatre ; la rue des Lilas et ses trois fuites sont mises en couleur.",
+    "legende": "Données fictives : une rue où les fuites reviennent mérite un examen.",
+    "lignes": [
+      ["Rue des Lilas", "3 fuites"],
+      ["Route Haute", "2 fuites"],
+      ["Moulin", "1 fuite"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les interventions sur le réseau d'eau réunies par lieu",
+    "resume_court": "Signalements, photos et interventions sont notés par lieu, et les endroits où les fuites reviennent sont mis en évidence.",
+    "ce_que_ca_change": "Le responsable voit les interventions passées avant d'envoyer une équipe. Un lieu réparé plusieurs fois peut être examiné dans son ensemble, au lieu d'être traité comme une panne isolée à chaque appel.",
+    "ligne_des_comptes": "Charges d'entretien",
+    "situation_depart": "Un agent répare une fuite rue des Lilas et remplit une fiche qui reste dans son véhicule. Deux mois plus tard, un collègue intervient au même carrefour sans savoir qu'on y a déjà creusé ni ce qui avait été constaté.",
+    "moyen": "Chaque signalement devient une fiche avec lieu, photo et suite donnée. Les agents la complètent sur place. Les fiches d'un même endroit sont rapprochées sur une carte, puis les répétitions sont signalées au responsable, avec le détail des passages précédents.",
+    "etapes": [
+      "Vous définissez les types d'intervention",
+      "La saisie de terrain et la carte sont installées",
+      "Vos agents notent sur place",
+      "Votre responsable choisit les priorités"
+    ],
+    "validation_humaine": "Le responsable technique vérifie les rapprochements proposés, fixe les priorités et décide des travaux importants à engager.",
+    "formation_associee": "Vos agents apprennent à saisir une intervention sur le terrain."
+  },
+  "a_verifier_droit": null
+}

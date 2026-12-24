@@ -1,0 +1,113 @@
+{
+  "id": "SP-42",
+  "requete_principale": "trouver un formateur disponible",
+  "titre_question": "Trouver un formateur disponible et proche avec l'IA ?",
+  "meta_description": "Comment trouver un formateur disponible et proche avec l'IA : compétences, dates et frais de route réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à trouver un formateur disponible pour une session, en croisant compétences, dates, distance et tarifs convenus. Axion-IA.com met en place cette recherche avec les TPE et les PME ; le responsable pédagogique choisit la personne et confirme les conditions.",
+  "definition": "Trouver un formateur disponible consiste à repérer, pour une session donnée, les personnes qui ont la compétence demandée, sont libres ce jour-là et peuvent s'y rendre.",
+  "intertitres": {
+    "gain": "Comparer les profils avant d'appeler",
+    "demonstration": "Quatre profils pour une session à Tours",
+    "situation": "Un désistement à cinq jours de la session",
+    "moyen": "Des fiches à la liste proposée",
+    "conditions": "Quand la liste proposée trompe",
+    "validation": "Qui choisit le formateur de la session ?",
+    "questions": "Vos questions sur l'affectation des formateurs"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit les fiches, écarte les profils non adaptés ou pris, calcule les frais de route et classe les personnes restantes.",
+  "demonstration": {
+    "entree": [
+      "Mercredi 10 mars 2027 : désistement pour le lundi 15 mars, bureautique, Tours.",
+      "Marc : bureautique, libre, à 20 km, 400 € HT la journée.",
+      "Julie : bureautique, libre, à 110 km, 380 € HT.",
+      "Paul : bureautique, pris le 15, à 8 km. Nora : comptabilité, libre, à 5 km.",
+      "Route : 0,50 € HT par kilomètre, aller et retour."
+    ],
+    "traitement": [
+      "Écarter les personnes prises ou sans la compétence.",
+      "Total = journée + distance × 2 × 0,50 €.",
+      "Classer les totaux du plus bas au plus haut."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre profils examinés pour le 15 mars",
+      "colonnes": ["Formateur", "Distance", "Journée HT", "Total HT", "État"],
+      "lignes": [
+        ["Marc", "20 km", "400 €", "420 €", "Proposition 1"],
+        ["Julie", "110 km", "380 €", "490 €", "Proposition 2"],
+        ["Paul", "8 km", "—", "—", "Pris le 15"],
+        ["Nora", "5 km", "—", "—", "Autre compétence"]
+      ]
+    },
+    "lecture": "Marc revient à 420 € HT, route comprise. Julie a un tarif plus bas mais atteint 490 € HT. Vous appelez la personne choisie pour confirmer sa venue."
+  },
+  "prerequis": [
+    "Une fiche par formateur : compétences, zones et tarifs convenus.",
+    "Des disponibilités que chaque formateur tient à jour lui-même.",
+    "Une règle écrite pour calculer les frais de déplacement."
+  ],
+  "limites": [
+    "Une disponibilité non mise à jour fait proposer un formateur qui a déjà un autre engagement.",
+    "La distance seule ignore les horaires de train, la circulation et l'hébergement parfois nécessaire.",
+    "Une compétence notée en un seul mot peut cacher un niveau mal adapté au groupe inscrit."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le formateur le plus proche est-il toujours proposé en premier ?",
+      "reponse": "Non, le formateur le plus proche n'est pas forcément proposé en premier : la compétence et la disponibilité filtrent d'abord les profils. Vient ensuite le coût total, qui ajoute la route à la journée. Vous pouvez aussi préférer une personne qui connaît déjà le groupe ou le site."
+    },
+    {
+      "question": "Comment obtenir des disponibilités à jour des formateurs indépendants ?",
+      "reponse": "Les disponibilités des formateurs indépendants restent à jour quand la saisie est très courte et utile pour eux. Une demande mensuelle avec quelques dates à cocher peut suffire. Avant de confirmer une session, un appel reste prudent, car un agenda rempli il y a trois semaines a pu changer."
+    },
+    {
+      "question": "Que se passe-t-il si aucun profil ne convient ?",
+      "reponse": "Quand aucun profil ne convient, la recherche l'indique au lieu de proposer un choix approchant sans le dire. Elle montre ce qui bloque : date, compétence ou éloignement. Vous pouvez alors déplacer la session, élargir la zone ou contacter un nouveau formateur, puis créer sa fiche."
+    },
+    {
+      "question": "Faut-il saisir toutes les compétences avant de commencer ?",
+      "reponse": "Non, vous pouvez commencer avec les formations que vous donnez le plus souvent et les formateurs qui les animent. Chaque nouvelle demande complète ensuite les fiches. Utilisez les mêmes mots d'une fiche à l'autre, sinon une personne compétente en tableur peut rester invisible sous un autre intitulé."
+    },
+    {
+      "question": "Comment suivre les frais de route après la session ?",
+      "reponse": "Les frais de route peuvent être suivis sur la même fiche de session : montant prévu, justificatifs reçus et date du règlement. L'écart avec le montant prévu devient visible avant de payer. Vous vérifiez les pièces avec votre méthode habituelle, et votre expert-comptable reste votre interlocuteur pour leur traitement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre profils fictifs pour le 15 mars ; Marc, proposé en premier, est mis en couleur.",
+    "legende": "Données fictives : le profil proposé en premier ressort.",
+    "lignes": [
+      ["Marc", "420 € HT"],
+      ["Julie", "490 € HT"],
+      ["Paul", "Pris le 15"],
+      ["Nora", "Autre compétence"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les formateurs adaptés et disponibles proposés pour chaque session",
+    "resume_court": "Pour une nouvelle session, les profils compétents et libres sont listés avec leurs frais de route, et vous choisissez.",
+    "ce_que_ca_change": "Vous comparez les profils adaptés avec leurs frais avant d'appeler, au lieu de parcourir toute votre liste de contacts dans l'urgence.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Mercredi, le formateur prévu lundi se désiste. Douze stagiaires sont inscrits et la salle est réservée. Le responsable pédagogique appelle quinze personnes au hasard de son répertoire et finit par retenir quelqu'un à trois cents kilomètres, train et hôtel compris.",
+    "moyen": "Chaque formateur a une fiche avec compétences, zones, disponibilités et tarifs convenus. Pour une session, la recherche écarte les profils inadaptés, calcule les frais et classe les autres. Vous appelez ensuite la personne choisie pour confirmer les conditions.",
+    "etapes": [
+      "Vous décrivez compétences, zones et tarifs",
+      "Les fiches et la recherche sont réglées avec vous",
+      "Les formateurs indiquent leurs dates libres",
+      "Vous choisissez et confirmez la venue"
+    ],
+    "validation_humaine": "Le responsable pédagogique choisit le formateur, l'appelle et confirme avec lui les conditions de la session.",
+    "formation_associee": "Votre équipe apprend à choisir un formateur parmi les profils proposés."
+  },
+  "a_verifier_droit": null
+}

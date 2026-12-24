@@ -1,0 +1,110 @@
+{
+  "id": "AA-27",
+  "requete_principale": "réclamer les justificatifs manquants",
+  "titre_question": "Réclamer les justificatifs manquants avec l'IA ?",
+  "meta_description": "Réclamer les justificatifs manquants avec l'IA : débits sans pièce, relance de la bonne personne et arrêt à réception. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut réclamer les justificatifs manquants en repérant les débits sans pièce et en relançant la bonne personne. Axion-IA.com met en place ces relances avec les TPE et les PME ; vous fixez leur rythme et tranchez les cas sans pièce.",
+  "definition": "Réclamer les justificatifs manquants consiste à demander, pour chaque dépense du relevé sans ticket ni facture, la pièce à la personne qui a payé, jusqu'à réponse.",
+  "intertitres": {
+    "gain": "Demander la pièce tant qu'on s'en souvient",
+    "demonstration": "Quatre débits, deux pièces encore absentes",
+    "situation": "La liste qui traîne jusqu'à la clôture",
+    "moyen": "Du relevé au message ciblé",
+    "conditions": "Les limites du rapprochement",
+    "validation": "Que faire d'une pièce introuvable ?",
+    "questions": "Vos questions sur les tickets manquants"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA compare le relevé aux pièces déposées, envoie à chaque personne la liste de ses débits sans pièce puis cesse de relancer à la réception.",
+  "demonstration": {
+    "entree": [
+      "6 juillet. Relevé de juin, montants TTC ; premier message envoyé le 2 juillet.",
+      "Léa : station le 12 juin, 64 € ; restaurant le 24 juin, 82 €, note déposée depuis le message.",
+      "Marc : quincaillerie le 18 juin, 37 €, ticket déjà déposé ; parking le 27 juin, 12 €.",
+      "Marc répond qu'il n'a pas de ticket de parking."
+    ],
+    "traitement": [
+      "Pas de pièce quatre jours après le message : une relance part.",
+      "Pièce déclarée introuvable : les relances s'arrêtent et la ligne vous est remise."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : pièces des débits de juin au 6 juillet",
+      "colonnes": ["Date", "Dépense", "Personne", "Débit TTC", "État"],
+      "lignes": [
+        ["12 juin", "Station", "Léa", "64 €", "Relancée le 6 juillet"],
+        ["18 juin", "Quincaillerie", "Marc", "37 €", "Pièce reçue"],
+        ["24 juin", "Restaurant", "Léa", "82 €", "Pièce reçue"],
+        ["27 juin", "Parking", "Marc", "12 €", "Sans pièce, à trancher"]
+      ]
+    },
+    "lecture": "Deux débits ont leur pièce. Léa reçoit une relance pour la station, et la ligne de parking vous revient : vous demandez au cabinet comptable comment la traiter."
+  },
+  "prerequis": [
+    "Un export régulier du relevé bancaire et des cartes.",
+    "Un seul endroit où déposer les tickets et les factures.",
+    "Le nom de la personne qui utilise chaque moyen de paiement."
+  ],
+  "limites": [
+    "Une dépense payée en espèces n'apparaît pas au relevé et demande un autre suivi.",
+    "Un ticket illisible peut être classé à tort : regardez les pièces signalées comme douteuses."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment éviter que les relances lassent l'équipe ?",
+      "reponse": "Les relances lassent moins quand un seul message réunit toutes les pièces d'une personne, avec la date, le commerçant et le montant. Vous choisissez leur fréquence et un jour habituel d'envoi. Elles s'arrêtent dès que la pièce est déposée ou déclarée introuvable."
+    },
+    {
+      "question": "Comment la personne envoie-t-elle son ticket ?",
+      "reponse": "La personne qui a payé peut photographier son ticket avec son téléphone et le déposer dans le dossier prévu, ou répondre au message avec la photo. Le montant et la date lus sur l'image sont comparés au débit. Un écart laisse la ligne ouverte pour vérification."
+    },
+    {
+      "question": "Que se passe-t-il si deux débits ont le même montant ?",
+      "reponse": "Deux débits du même montant sont départagés par la date et le nom du commerçant lus sur la pièce. Quand cela ne suffit pas, les deux lignes restent marquées à confirmer. La personne concernée indique alors à quelle dépense correspond son ticket."
+    },
+    {
+      "question": "Qui reçoit la relance quand une carte est partagée ?",
+      "reponse": "Pour une carte partagée, la relance part vers la personne désignée comme responsable de cette carte. Elle peut indiquer qui a fait l'achat, et la ligne est alors réaffectée. Un carnet de prise de carte, même simple, facilite beaucoup cette recherche."
+    },
+    {
+      "question": "Les prélèvements sans ticket sont-ils réclamés aussi ?",
+      "reponse": "Les prélèvements d'un fournisseur sont listés quand la facture manque, mais la demande suit un autre chemin. Il faut souvent télécharger cette facture dans un espace client. Vous désignez qui s'en charge, et la ligne reste ouverte jusqu'au dépôt de la facture."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre dépenses fictives et l'état de leur pièce ; la station, relancée, est mise en couleur.",
+    "legende": "Données fictives : une dépense de station attend encore son justificatif.",
+    "lignes": [
+      ["Station", "Relancée"],
+      ["Quincaillerie", "Reçue"],
+      ["Restaurant", "Reçue"],
+      ["Parking", "À trancher"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque dépense sans pièce réclamée à la bonne personne",
+    "resume_court": "Les débits sans justificatif sont listés et la personne qui a payé est relancée avec un message précis.",
+    "ce_que_ca_change": "La demande part quand la personne se souvient encore de l'achat. Vous voyez à tout moment les pièces reçues, celles attendues et les cas à régler avec votre cabinet comptable.",
+    "ligne_des_comptes": "Charges externes",
+    "situation_depart": "Le relevé de juin montre des dépenses sans ticket. Le cabinet comptable demande les pièces, vous promettez de les retrouver. La liste traîne jusqu'à la clôture, et plus personne ne sait ce qu'était ce débit à la station.",
+    "moyen": "Le relevé est comparé aux pièces déposées. Chaque débit sans pièce donne un message à la personne qui a payé, avec date, commerçant et montant. La relance suit le rythme choisi et cesse dès la réception de la pièce.",
+    "etapes": [
+      "Vous désignez qui répond pour chaque carte",
+      "Axion-IA.com règle la liste et les relances",
+      "Chaque personne dépose ensuite sa pièce",
+      "Vous tranchez les cas sans pièce"
+    ],
+    "validation_humaine": "Vous fixez le rythme des relances et tranchez les dépenses déclarées sans pièce.",
+    "formation_associee": "Votre équipe apprend à déposer un ticket et à répondre à une demande."
+  },
+  "a_verifier_droit": null
+}

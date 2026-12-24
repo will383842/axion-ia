@@ -1,0 +1,112 @@
+{
+  "id": "JC-10",
+  "requete_principale": "suivre les rejets de formalités",
+  "titre_question": "Notaire : suivre les rejets de formalités avec l'IA ?",
+  "meta_description": "Notaire : suivre les rejets de formalités avec l'IA, chaque envoi avec un état, une date et un responsable. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider une étude de notaire à suivre les rejets de formalités en proposant, pour chaque retour reçu, le dossier et l'état à inscrire. Axion-IA.com met en place ce suivi avec vous ; le clerc met à jour chaque état.",
+  "definition": "Suivre les rejets de formalités consiste à repérer chaque envoi refusé après signature, à désigner qui le reprend et à noter son état jusqu'au retour attendu.",
+  "intertitres": {
+    "gain": "Reprendre un rejet même en absence",
+    "demonstration": "Quatre envois, un rejet repris",
+    "situation": "Le retour resté dans une boîte",
+    "moyen": "Du retour reçu au tableau",
+    "conditions": "Quand le tableau prend du retard",
+    "validation": "Qui arbitre un dossier bloqué ?",
+    "questions": "Vos questions sur les retours rejetés"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit les retours déposés dans la boîte commune, propose le dossier et l'état correspondants, et met les rejets en tête.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre : Camille, chargée du dossier 041, est absente.",
+      "041 : dépôt au service rejeté le 11 septembre, repris par Sacha.",
+      "038 : demande de document bloquée depuis le 2 septembre, remise au notaire.",
+      "044 : envoi à la mairie, retour du 10 septembre, suivi d'Alex.",
+      "047 : dépôt au service à envoyer le 14 septembre par Sacha."
+    ],
+    "traitement": [
+      "Un rejet passe en tête du tableau.",
+      "En cas d'absence, un collègue présent le reprend."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : envois suivis au 14 septembre",
+      "colonnes": ["Dossier", "Envoi", "État", "Date", "Responsable"],
+      "lignes": [
+        ["041", "Dépôt au service", "Rejet repris", "11 septembre", "Sacha"],
+        ["038", "Demande de document", "Bloqué", "2 septembre", "Notaire"],
+        ["044", "Envoi à la mairie", "Retour reçu", "10 septembre", "Alex"],
+        ["047", "Dépôt au service", "À envoyer", "14 septembre", "Sacha"]
+      ]
+    },
+    "lecture": "Le rejet du dossier 041 est repris par Sacha sans attendre le retour de Camille. Le dossier 038, resté bloqué, revient au notaire pour qu'il arbitre."
+  },
+  "prerequis": [
+    "Une boîte commune où arrivent les retours des envois.",
+    "Un numéro de dossier présent sur chaque envoi et retour.",
+    "Un remplaçant désigné pour chaque personne chargée du suivi."
+  ],
+  "limites": [
+    "Un retour reçu sur une messagerie personnelle n'entre pas dans le tableau tant qu'il n'est pas transféré.",
+    "Un numéro de dossier absent ou mal lu oblige à rattacher le retour à la main.",
+    "Le tableau des formalités dit où en est un envoi, sans juger le contenu des actes."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que devient un rejet quand le clerc est absent ?",
+      "reponse": "Un rejet reçu pendant une absence apparaît en tête du tableau commun, avec sa date. Le remplaçant désigné le reprend et inscrit son nom comme responsable. Il n'a pas à fouiller une messagerie personnelle, à condition que les retours arrivent bien dans la boîte partagée de l'étude."
+    },
+    {
+      "question": "L'IA envoie-t-elle les formalités à la place de l'équipe ?",
+      "reponse": "L'IA suit les formalités sans les envoyer à la place de l'équipe. Les envois se font dans vos logiciels et démarches habituels. Le tableau reçoit les dates et les retours, puis montre ce qui reste à faire. Une personne vérifie le rattachement proposé avant de changer un état."
+    },
+    {
+      "question": "Comment reprendre les dossiers déjà en retard ?",
+      "reponse": "Les dossiers en retard se saisissent en premier, avec leur dernier état connu et un responsable. Indiquez « à vérifier » quand l'état est incertain, au lieu de le supposer. L'équipe voit alors la liste à traiter et peut commencer par les rejets restés sans reprise."
+    },
+    {
+      "question": "Que faire si l'IA rattache mal un retour ?",
+      "reponse": "Un retour mal rattaché se corrige à la main, en choisissant le bon numéro de dossier. Le clerc ouvre toujours le message d'origine avant de changer l'état. Quand le numéro manque ou reste illisible, le retour est placé dans une courte liste à trier, sans dossier attribué."
+    },
+    {
+      "question": "Comment voir qu'un envoi n'a reçu aucun retour ?",
+      "reponse": "Un envoi sans retour reste visible avec sa date de départ et son état d'attente. Vous fixez vous-même le moment où une ligne doit être relue, selon vos habitudes. Le tableau la remonte alors au responsable, qui relance, vérifie sa boîte ou signale le blocage au notaire."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre envois d'une étude ; le rejet repris est mis en couleur.",
+    "legende": "Données fictives : un rejet est repris par un collègue présent.",
+    "lignes": [
+      ["041", "Rejet repris"],
+      ["038", "Bloqué"],
+      ["044", "Retour reçu"],
+      ["047", "À envoyer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les rejets de formalités repris même en cas d'absence",
+    "resume_court": "Chaque envoi a un état, une date et un responsable, et un rejet se reprend depuis le tableau commun.",
+    "ligne_des_comptes": "Charges de personnel",
+    "ce_que_ca_change": "Les rejets sont visibles de l'équipe et non d'une seule boîte. Chacun sait quel dossier reprendre et lequel attend le notaire.",
+    "situation_depart": "Un client appelle l'étude au sujet d'un dossier signé. Un envoi avait été rejeté pour une date erronée, et le message dormait dans la boîte d'une collègue absente. Personne d'autre dans l'étude ne l'avait vu ni n'avait repris l'envoi.",
+    "moyen": "Les retours arrivent dans une boîte commune. L'IA propose le dossier et l'état, le clerc vérifie puis met à jour le tableau. Les rejets remontent en tête, avec le nom de la personne présente chargée de les reprendre sans attendre.",
+    "etapes": [
+      "L'étude liste ses types d'envoi",
+      "Le tableau et la boîte sont réglés",
+      "Le clerc met à jour chaque état",
+      "Le notaire arbitre les blocages"
+    ],
+    "validation_humaine": "Le clerc met à jour chaque état et le notaire arbitre les blocages.",
+    "formation_associee": "L'équipe apprend à rattacher un retour et à reprendre un rejet."
+  },
+  "a_verifier_droit": null
+}

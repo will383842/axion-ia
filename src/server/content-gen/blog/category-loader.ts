@@ -12,6 +12,7 @@ import {
   type ArticleRouteSegment,
 } from "@/server/content-gen/blog/resolve-article-route";
 import { sansDocumentsInternes } from "@/server/content-gen/shared/sans-documents-internes";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 export interface BlogCategoryArticle {
   readonly slug: string;
@@ -162,7 +163,8 @@ export async function getDbArticlesByCategorySlug(
       },
     })
     .catch(() => []);
-  return rows.flatMap((a) => {
+  return rows.flatMap((ligne) => {
+    const a = sansPhotoCachee(ligne);
     const t = a.translations[0];
     if (!t) return [];
     // Garde-fou 2026-07-11 : un slug à slash 404 (route à segment unique) → ne pas

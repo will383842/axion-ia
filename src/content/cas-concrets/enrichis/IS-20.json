@@ -1,0 +1,110 @@
+{
+  "id": "IS-20",
+  "requete_principale": "masquer une demande de devis",
+  "titre_question": "Masquer une demande de devis avant de l'envoyer à l'IA ?",
+  "meta_description": "Masquer une demande de devis avant de l'envoyer à l'IA : nom, adresse et compte remplacés, puis relecture. Exemple fictif et limites.",
+  "reponse_directe": "Masquer une demande de devis avant de la confier à l'IA consiste à y remplacer le nom, l'adresse et les coordonnées bancaires, puis à relire. Axion-IA.com règle ce masquage avec les TPE et les PME ; vous choisissez les outils autorisés et la liste masquée.",
+  "definition": "Masquer une demande de devis, c'est remplacer les éléments qui désignent le client par des repères neutres avant de transmettre le texte à un outil d'IA.",
+  "intertitres": {
+    "gain": "Utiliser l'IA en montrant moins",
+    "demonstration": "Une demande, un détail oublié",
+    "situation": "Le message copié tel quel",
+    "moyen": "Du message reçu au texte masqué",
+    "conditions": "Ce que le masquage laisse passer",
+    "validation": "Qui choisit les outils autorisés ?",
+    "questions": "Vos questions sur le masquage"
+  },
+  "forme": "document",
+  "role_ia": "Un réglage remplace nom, adresse et compte par des repères, puis l'IA rédige un projet de réponse à partir du texte masqué.",
+  "demonstration": {
+    "entree": [
+      "Message fictif de Julie Caron : une étagère à fabriquer.",
+      "Adresse : 12 rue des Lilas ; compte : FR00 0000 0000.",
+      "Texte libre : « sonnez à côté de l'école Jean-Moulin »."
+    ],
+    "traitement": [
+      "Nom, adresse et compte sont remplacés par des repères.",
+      "Une personne relit le texte avant son envoi à l'outil."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : une demande de devis avant et après masquage",
+      "colonnes": ["Élément", "Dans le message", "Après masquage"],
+      "lignes": [
+        ["Nom", "Julie Caron", "[Client]"],
+        ["Adresse", "12 rue des Lilas", "[Adresse]"],
+        ["Compte bancaire", "FR00 0000 0000", "[Compte]"],
+        ["Lieu cité dans le texte", "école Jean-Moulin", "Oublié, à retirer"]
+      ]
+    },
+    "lecture": "Trois éléments sont remplacés, mais le nom de l'école est resté. La personne qui relit le retire à la main avant que le texte parte vers l'outil."
+  },
+  "prerequis": [
+    "La liste des informations que votre entreprise veut masquer.",
+    "Un outil d'IA choisi et réglé avec la direction.",
+    "Une personne qui relit le texte avant son envoi."
+  ],
+  "limites": [
+    "Un détail glissé dans une phrase libre, comme un voisin ou un commerce, peut passer inaperçu.",
+    "Le masquage réduit ce qui sort de l'entreprise, sans rendre le texte anonyme à coup certain.",
+    "Une photo ou un plan joint n'est pas traité comme du texte et demande un tri séparé."
+  ],
+  "questions_longues": [
+    {
+      "question": "Le masquage attrape-t-il tout ?",
+      "reponse": "Le masquage n'attrape pas tout, surtout dans les phrases libres où un client cite un lieu, un proche ou son commerce. Les noms, adresses et comptes écrits de façon habituelle se repèrent mieux. Relisez chaque texte avant l'envoi et notez les oublis pour compléter la liste des éléments à masquer."
+    },
+    {
+      "question": "Comment remettre le vrai nom dans la réponse ?",
+      "reponse": "Le vrai nom du client se remet après le travail de l'outil, à partir d'une correspondance gardée dans l'entreprise. Le projet revient avec les repères, que vous remplacez à la main ou par un réglage. Relisez la réponse entière avant de l'envoyer, pour ne laisser aucun repère entre crochets."
+    },
+    {
+      "question": "Que mettre dans une règle d'une page sur l'usage de l'IA ?",
+      "reponse": "La règle d'une page sur l'usage de l'IA dit quels outils sont autorisés, ce qui se masque, ce qui ne sort pas et qui relit. C'est un choix de votre entreprise, à écrire avec des exemples tirés de vos messages ordinaires. Elle tient sur une feuille pour être lue avant de coller un texte."
+    },
+    {
+      "question": "Que faire des outils gratuits déjà utilisés ?",
+      "reponse": "Les outils d'IA gratuits déjà utilisés se recensent d'abord, en demandant à chacun sans reproche à quoi ils servent. Proposez ensuite un outil choisi qui rend le même service. Une interdiction sans solution de remplacement pousse souvent les usages à continuer en cachette, hors de toute règle commune."
+    },
+    {
+      "question": "Faut-il aussi masquer les prix et les dimensions ?",
+      "reponse": "Les prix et les dimensions se masquent seulement si vous ne voulez pas les voir sortir. Les dimensions sont souvent nécessaires pour préparer une réponse utile. Vos tarifs internes et vos marges peuvent rester hors du texte : ajoutez les montants vous-même une fois le projet de réponse revenu."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Masquage fictif d'une demande de devis ; le lieu oublié dans le texte est en couleur.",
+    "legende": "Données fictives : un détail reste à retirer à la relecture.",
+    "lignes": [
+      ["Nom", "Masqué"],
+      ["Adresse", "Masquée"],
+      ["Compte", "Masqué"],
+      ["Lieu cité", "Oublié"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Utiliser l'IA en exposant moins vos clients",
+    "resume_court": "Nom, adresse et coordonnées bancaires sont remplacés avant l'envoi à un outil choisi par vous, puis une personne relit.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "ce_que_ca_change": "Vous faites préparer vos réponses en transmettant moins d'éléments sur le client. Ce qui sort est décidé à l'avance et relu.",
+    "situation_depart": "Dans une menuiserie, une collaboratrice copie un message entier dans un outil gratuit : nom, adresse, compte bancaire. La réponse proposée est bonne, mais personne dans l'atelier ne sait ce que cet outil pourra faire ensuite de tout le texte reçu.",
+    "moyen": "L'entreprise choisit ses outils et écrit sa règle. Un réglage remplace les éléments listés par des repères. Une personne relit et retire à la main ce qui reste. Elle transmet ensuite le texte à l'IA.",
+    "etapes": [
+      "Vous listez les éléments à masquer",
+      "Les outils sont choisis et réglés",
+      "Une personne relit le texte masqué",
+      "Les vrais noms reviennent après la réponse"
+    ],
+    "validation_humaine": "La direction choisit les outils autorisés et la liste des éléments à masquer.",
+    "formation_associee": "L'équipe apprend à masquer, relire et appliquer la règle d'une page."
+  },
+  "a_verifier_droit": null
+}

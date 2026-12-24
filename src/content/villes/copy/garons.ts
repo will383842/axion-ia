@@ -9,9 +9,9 @@ export const GARONS_COPY: VilleCopy = {
   pitchEn:
     "Garons (30), commune de l'agglomération nîmoise sud accueillant l'aéroport Nîmes-Alès-Camargue-Cévennes. Tissu TPE/PME logistique aéroportuaire, services aux entreprises, commerces, artisanat BTP et viticulture Costières de Nîmes. Axion-IA.com accompagne entreprises et indépendants de la zone aéroport / agglo Nîmes sud.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Garons (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique aéroportuaire, services aux entreprises, commerçants, artisans BTP et viticulteurs Costières de l'agglo nîmoise sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Garons (30). Nous accompagnons les TPE et PME locales : entreprises logistique aéroportuaire, services aux entreprises, commerçants, artisans BTP et viticulteurs Costières de l'agglo nîmoise sud. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Garons (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique aéroportuaire, services aux entreprises, commerçants, artisans BTP et viticulteurs Costières de l'agglo nîmoise sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Garons (30). Nous accompagnons les TPE et PME locales : entreprises logistique aéroportuaire, services aux entreprises, commerçants, artisans BTP et viticulteurs Costières de l'agglo nîmoise sud. Audit sur place sur mesure.",
   seoHook: "agglomération nîmes",
   ecosystemFr:
     "Garons (~5 400 hab) accueille l'aéroport Nîmes-Alès-Camargue-Cévennes (ancienne base aéronavale). Logistique aéroportuaire, services aux entreprises, viticulture Costières de Nîmes, artisanat BTP et commerces. Zone d'activité dynamique portée par l'aéroport et la proximité de Nîmes (10 min).",

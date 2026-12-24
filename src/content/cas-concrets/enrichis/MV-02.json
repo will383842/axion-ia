@@ -1,0 +1,110 @@
+{
+  "id": "MV-02",
+  "requete_principale": "marge au démarrage",
+  "titre_question": "Suivre sa marge au démarrage avec l'IA ?",
+  "meta_description": "Suivre sa marge au démarrage avec l'IA : ventes, achats et charges semaine par semaine. Exemple fictif d'une boulangerie, conditions et limites.",
+  "reponse_directe": "L'IA peut aider à suivre sa marge au démarrage en réunissant chaque semaine ventes, achats et charges à partir des pièces déposées. Axion-IA.com met en place ce tableau avec les TPE et les PME ; vous relisez les chiffres et décidez.",
+  "definition": "Suivre sa marge au démarrage consiste à comparer chaque semaine les ventes aux achats correspondants, puis à voir si ce qui reste couvre les charges de l'entreprise.",
+  "intertitres": {
+    "gain": "Savoir tôt si la marge tient",
+    "demonstration": "Quatre semaines d'une boulangerie, une dans le rouge",
+    "situation": "Le cahier et le tiroir",
+    "moyen": "Des pièces déposées au tableau",
+    "conditions": "Ce que le tableau ne voit pas",
+    "validation": "Qui relit les chiffres de la semaine ?",
+    "questions": "Vos questions sur les premiers mois"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA lit les tickets de caisse et les factures déposés, les range par semaine, calcule le reste et signale une semaine négative.",
+  "demonstration": {
+    "entree": [
+      "Caisse, semaines 1 à 4 : ventes HT de 4 200, 4 600, 4 100 et 4 800 €.",
+      "Factures de farine, beurre et emballages : 1 500, 1 600, 2 300 et 1 700 € HT.",
+      "Salaires, loyer et énergie : 2 000 € par semaine, loyer et énergie hors taxes."
+    ],
+    "traitement": [
+      "Reste = ventes moins achats moins charges.",
+      "Une semaine sous zéro est mise en évidence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre premières semaines d'une boulangerie",
+      "colonnes": ["Semaine", "Ventes HT", "Achats HT", "Charges", "Reste"],
+      "lignes": [
+        ["1", "4 200 €", "1 500 €", "2 000 €", "700 €"],
+        ["2", "4 600 €", "1 600 €", "2 000 €", "1 000 €"],
+        ["3", "4 100 €", "2 300 €", "2 000 €", "−200 €"],
+        ["4", "4 800 €", "1 700 €", "2 000 €", "1 100 €"]
+      ]
+    },
+    "lecture": "La semaine 3 passe à −200 € : les achats montent quand les ventes baissent. Avant de revoir un prix, vérifiez si une partie de ces achats est encore en réserve."
+  },
+  "prerequis": [
+    "Les tickets ou l'export de caisse, déposés chaque semaine.",
+    "Toutes les factures fournisseurs, sorties du tiroir et photographiées.",
+    "La liste des charges fixes avec leurs montants et leurs dates."
+  ],
+  "limites": [
+    "Des achats mis en réserve pèsent sur une semaine alors qu'ils serviront les suivantes.",
+    "Une facture jamais déposée gonfle le reste affiché et peut fausser une décision de prix.",
+    "Le tableau compte les factures reçues, pas l'argent réellement sorti du compte en banque."
+  ],
+  "questions_longues": [
+    {
+      "question": "Pourquoi une marge positive peut-elle cacher un manque d'argent ?",
+      "reponse": "Une marge positive peut cacher un manque d'argent quand les fournisseurs sont à payer avant que les ventes suffisent. Les dépenses de départ pèsent aussi. Regardez à part le solde en banque et les échéances proches, que le reste hebdomadaire ne montre pas seul."
+    },
+    {
+      "question": "Comment répartir le loyer mensuel sur les semaines ?",
+      "reponse": "Le loyer mensuel se répartit sur les semaines selon une règle simple, choisie au départ et gardée ensuite. Cette part sert à lire la marge, pas à dire quand l'argent sort. Notez aussi la date réelle du paiement, pour ne pas la découvrir trop tard."
+    },
+    {
+      "question": "Faut-il compter sa propre rémunération dans les charges ?",
+      "reponse": "Votre propre rémunération mérite d'apparaître sur une ligne visible, même si vous la versez irrégulièrement au début. Sans elle, le reste paraît plus confortable qu'il ne l'est. La façon de la traiter dans vos comptes se voit avec votre expert-comptable."
+    },
+    {
+      "question": "Que regarder quand une semaine devient négative ?",
+      "reponse": "Une semaine négative se lit d'abord ligne par ligne : ventes, achats, puis charges. Un jour de fermeture, une grosse commande de farine ou des invendus peuvent l'expliquer. Comparez avec les semaines voisines avant de changer un prix ou une quantité produite."
+    },
+    {
+      "question": "Peut-on suivre la marge produit par produit ?",
+      "reponse": "La marge produit par produit demande de connaître les ingrédients, les quantités et les pertes de chaque recette. Commencez par le total de la semaine, plus simple à tenir. Ajoutez ensuite quelques produits phares, si les données de la caisse le permettent."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Montants fictifs de quatre semaines ; la semaine 3, sous zéro, est mise en couleur.",
+    "legende": "Données fictives : la semaine 3 passe sous zéro.",
+    "lignes": [
+      ["Semaine 1", "700 €"],
+      ["Semaine 2", "1 000 €"],
+      ["Semaine 3", "−200 €"],
+      ["Semaine 4", "1 100 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Lire chaque semaine sa marge pendant les premiers mois",
+    "resume_court": "Ventes, achats et charges sont réunis chaque semaine dans une vue simple, à relire avec vos échéances.",
+    "ce_que_ca_change": "Une semaine qui se tend apparaît pendant que le mois avance. Vos décisions de prix et d'achat partent de chiffres notés, pas d'une impression.",
+    "situation_depart": "Une jeune boulangerie-pâtisserie démarre. La gérante note les ventes sur un cahier et glisse les factures fournisseurs dans un tiroir. Après quelques semaines, elle ne sait plus si elle gagne de l'argent ou si elle avance celui de ses fournisseurs.",
+    "moyen": "Vous déposez les pièces au fil de l'eau : export de caisse, factures photographiées, loyer et échéances. Elles sont lues et rangées par semaine dans un petit tableau de bord, qui montre ce qui reste une fois tout déduit.",
+    "etapes": [
+      "Vous listez recettes et dépenses à suivre",
+      "Axion-IA.com met en place le tableau",
+      "Vous déposez vos pièces",
+      "Vous relisez chaque semaine les chiffres"
+    ],
+    "validation_humaine": "Vous relisez les chiffres chaque semaine, puis vous décidez des prix et des achats.",
+    "formation_associee": "La formation apprend à lire ses premiers chiffres chaque semaine.",
+    "ligne_des_comptes": "Marge"
+  },
+  "a_verifier_droit": null
+}

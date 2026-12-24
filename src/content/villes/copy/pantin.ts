@@ -10,9 +10,9 @@ export const PANTIN_COPY: VilleCopy = {
   pitchEn:
     "Pantin (61 929 habitants en 2023, Seine-Saint-Denis) est une commune de la première couronne parisienne, située à environ 6,4 km de Notre-Dame. Connue pour sa transformation rapide le long du canal de l'Ourcq, elle accueille à la fois de grandes implantations (BNP Paribas aux Grands Moulins de Pantin, Hermès, Chanel) et un tissu dense de TPE et PME locales — commerces, ateliers, agences, créateurs. Axion-IA.com y intervient en priorité auprès des petites structures, en code custom, sans no-code.",
   directAnswerFr:
-    "Axion-IA.com se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées sous 5 jours ouvrés.",
+    "Axion-IA.com se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Interventions sur site planifiées sous 5 jours ouvrés.",
   directAnswerEn:
-    "Axion-IA.com se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Les ETI sont accompagnées plus marginalement. Interventions sur site planifiées sous 5 jours ouvrés.",
+    "Axion-IA.com se déplace à Pantin (Seine-Saint-Denis, 61 929 habitants) pour accompagner les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. Si la commune est connue pour le siège BNP Paribas (Grands Moulins de Pantin) et la présence d'Hermès et Chanel, notre cœur de cible reste les petites structures du canal de l'Ourcq : commerces, ateliers d'artisans, agences créatives, cabinets, prestataires B2B. Interventions sur site planifiées sous 5 jours ouvrés.",
   seoHook: "TPE PME canal Ourcq & reconversion tertiaire",
   ecosystemFr:
     "Pantin (5,01 km²) connaît depuis les années 1990 une transformation accélérée, particulièrement marquée dans les années 2020. Les anciennes zones industrielles le long du canal de l'Ourcq se sont reconverties en pôles tertiaires et créatifs : BNP Paribas a installé son centre des Grands Moulins, Hermès et Chanel y ont des opérations. Autour de ces ancres, le tissu local reste majoritairement composé de TPE et PME — commerces de proximité, restaurants, ateliers d'art et de mode, agences, prestataires B2B — qui constituent notre cible principale d'accompagnement IA.",
@@ -240,7 +240,7 @@ export const PANTIN_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Pantin ?",
-      a: "Priorité aux TPE et PME du commerce, des services, des ateliers de mode et d'artisanat d'art (héritage du canal de l'Ourcq), du numérique et des agences créatives. Les PME du secteur financier autour des Grands Moulins sont également accompagnées. Les ETI restent marginales dans notre activité.",
+      a: "Priorité aux TPE et PME du commerce, des services, des ateliers de mode et d'artisanat d'art (héritage du canal de l'Ourcq), du numérique et des agences créatives. Les PME du secteur financier autour des Grands Moulins sont également accompagnées.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Pantin ?",

@@ -1,0 +1,108 @@
+{
+  "id": "OR-10",
+  "requete_principale": "rendez-vous chez un élu",
+  "titre_question": "Préparer un rendez-vous chez un élu avec l'IA ?",
+  "meta_description": "Préparer un rendez-vous chez un élu avec l'IA : faits retrouvés, sources jointes et points non prouvés signalés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à préparer un rendez-vous chez un élu en retrouvant les faits utiles, leurs sources et l'historique des échanges, puis en rédigeant un brouillon de dossier. Axion-IA.com met en place cette méthode avec les petites organisations ; votre direction décide du message.",
+  "definition": "Un rendez-vous chez un élu est un temps d'échange où une organisation présente la situation de ses membres, des faits vérifiables et des demandes précises qu'elle souhaite voir étudiées.",
+  "intertitres": {
+    "gain": "Des faits retrouvés, des sources jointes",
+    "demonstration": "Quatre éléments, dont un non prouvé",
+    "situation": "L'exemple perdu dans les anciens e-mails",
+    "moyen": "Des archives à la fiche de rendez-vous",
+    "conditions": "Ce qu'un dossier ne prouve pas",
+    "validation": "Qui décide de ce qui est dit ?",
+    "questions": "Vos questions sur le dossier d'entrevue"
+  },
+  "forme": "document",
+  "role_ia": "L'IA cherche les éléments liés au sujet, les rattache à leur source, signale ce qui n'est pas prouvé et rédige le brouillon.",
+  "demonstration": {
+    "entree": [
+      "Sujet : accès des commerçants pendant des travaux de voirie ; rendez-vous avec une élue locale.",
+      "Enquête interne de mars : 46 réponses, dont 31 signalent des livraisons difficiles.",
+      "E-mail d'une adhérente : livraison repartie deux fois, accord pour citer sans son nom.",
+      "Note de réunion : « le chiffre d'affaires baisse beaucoup », sans document à l'appui.",
+      "Proposition de l'équipe, à valider : demander un créneau de livraison réservé."
+    ],
+    "traitement": ["Chaque élément garde sa source.", "Sans document : « Non prouvé »."],
+    "sortie": {
+      "titre": "Exemple fictif : arguments préparés pour un rendez-vous sur la voirie",
+      "colonnes": ["Élément", "Source", "État"],
+      "lignes": [
+        ["31 réponses sur 46 : livraisons difficiles", "Enquête de mars", "Sourcé"],
+        ["Livraison repartie deux fois", "E-mail, à citer sans nom", "Sourcé"],
+        ["Demande : créneau de livraison réservé", "Proposition à valider", "À décider"],
+        ["Forte baisse du chiffre d'affaires", "Aucun document", "Non prouvé"]
+      ]
+    },
+    "lecture": "Deux faits s'appuient sur une source, la demande attend l'accord de la direction et la baisse d'activité reste à prouver : ne la présentez pas comme un constat."
+  },
+  "prerequis": [
+    "Vos enquêtes, comptes rendus et échanges accessibles à la recherche.",
+    "Une règle claire sur la citation des témoins et adhérents.",
+    "Un responsable qui vérifie chaque source avant le rendez-vous."
+  ],
+  "limites": [
+    "Une enquête à laquelle peu de membres ont répondu ne décrit pas toute la profession.",
+    "Un fait absent des archives rassemblées ne sera pas retrouvé, même s'il est connu de l'équipe.",
+    "Le dossier prépare l'entretien, mais ne dit ni quelle position prendre ni ce que l'élu décidera."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'un chiffre dont la source manque ?",
+      "reponse": "Un chiffre sans source est marqué « Non prouvé » et reste hors du message tant que rien ne l'appuie. Cherchez le document d'origine ou interrogez la personne qui l'a cité. Faute de réponse, présentez une situation vécue, clairement donnée comme un cas isolé."
+    },
+    {
+      "question": "Peut-on citer les messages reçus des adhérents ?",
+      "reponse": "Les messages reçus des adhérents peuvent nourrir le dossier préparé pour un élu, à condition de les relire un par un avant de les citer. Par prudence, retirez le nom et les détails qui permettent de reconnaître l'entreprise. Au moindre doute, appelez l'adhérent et choisissez la formule avec lui."
+    },
+    {
+      "question": "Le brouillon peut-il être remis tel quel à l'élu ?",
+      "reponse": "Non, le brouillon du dossier se relit avant toute remise à l'élu. La direction vérifie les faits, le ton et les demandes, puis retire ce qui reste interne. Une version courte, limitée à quelques points appuyés, se prête souvent mieux à l'entretien."
+    },
+    {
+      "question": "Comment retrouver ce qui a déjà été dit à un élu ?",
+      "reponse": "L'historique avec un élu se retrouve dans vos courriers, comptes rendus et notes de rencontre, s'ils ont été conservés. La fiche de rendez-vous les rassemble par date, avec les demandes déjà formulées et les réponses notées. Un échange oral jamais écrit n'y figure pas."
+    },
+    {
+      "question": "Comment rendre compte aux adhérents après l'entretien ?",
+      "reponse": "Le compte rendu aux adhérents part de la fiche de rendez-vous, complétée de ce qui a réellement été dit et répondu. L'IA peut en préparer une première version. La direction la relit, distingue les demandes portées des engagements obtenus, puis choisit sa diffusion."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif des arguments ; la baisse, non prouvée, est mise en couleur.",
+    "legende": "Données fictives : un argument reste à prouver.",
+    "lignes": [
+      ["Livraisons", "Sourcé"],
+      ["Créneau", "À décider"],
+      ["Baisse", "Non prouvé"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Un dossier d'entrevue avec des faits et leurs sources",
+    "resume_court": "Faits, sources et historique sont réunis dans un brouillon de dossier, que la direction relit avant le rendez-vous avec l'élu.",
+    "ce_que_ca_change": "Vous arrivez au rendez-vous avec des faits rattachés à leur source. Ensuite, vous pouvez montrer à vos membres ce qui a été porté en leur nom.",
+    "ligne_des_comptes": "Cotisations",
+    "situation_depart": "Le rendez-vous avec l'élue est jeudi. Le chargé de mission sait qu'une adhérente a décrit exactement le problème, quelque part dans deux ans d'e-mails. Il fouille les enquêtes, les comptes rendus et les dossiers partagés pour réunir des arguments solides.",
+    "moyen": "Vous indiquez le sujet et l'interlocuteur. Les enquêtes, courriels et notes rassemblés sont parcourus. Les éléments utiles reviennent avec leur origine. Un brouillon et une fiche de rendez-vous sont composés, et les affirmations sans preuve restent marquées pour vérification.",
+    "etapes": [
+      "Le chargé de mission indique sujet et interlocuteur",
+      "Axion-IA.com met en place la recherche dans vos archives",
+      "L'équipe vérifie chaque source du brouillon",
+      "La direction arrête le message et les demandes"
+    ],
+    "validation_humaine": "La direction relit le dossier et décide de ce qui sera dit pendant le rendez-vous.",
+    "formation_associee": "Votre équipe apprend à retrouver une source et à bâtir un argumentaire."
+  },
+  "a_verifier_droit": null
+}

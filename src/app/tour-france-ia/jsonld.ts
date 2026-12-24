@@ -20,7 +20,7 @@
 // toutes sur le site, avec en plus `name` et `url` (la page n'émet pas le nœud
 // qu'il référence). Pas de `HowTo`, pas de `speakable`.
 
-import { BRAND } from "@/lib/brand";
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
 import { imageObjectCarte } from "@/lib/images/cartes";
 import { SITE_URL } from "@/lib/site-url";
@@ -50,7 +50,7 @@ export function jsonLdDuTour(): Record<string, unknown> {
   const url = `${SITE_URL}${META.chemin}`;
   const organisation = {
     "@id": `${SITE_URL}/#organization`,
-    name: BRAND.name,
+    name: NOM_ENTITE_JSONLD,
     url: SITE_URL,
   };
   return {
@@ -78,7 +78,7 @@ export function jsonLdDuTour(): Record<string, unknown> {
         url,
         provider: organisation,
         areaServed: { "@type": "Country", name: "France" },
-        audience: { "@type": "BusinessAudience", name: "Entreprises, de la TPE à l’ETI" },
+        audience: { "@type": "BusinessAudience", name: "Entreprises, de la TPE à la PME" },
         // Dit comme le texte visible : la journée offerte, sa sélection et sa contrepartie.
         offers: {
           "@type": "Offer",

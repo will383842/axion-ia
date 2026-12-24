@@ -1,0 +1,110 @@
+{
+  "id": "PI-43",
+  "requete_principale": "rentabilité de deux boutiques",
+  "titre_question": "Comparer la rentabilité de deux boutiques avec l'IA ?",
+  "meta_description": "Comparer la rentabilité de deux boutiques avec l'IA : ventes, achats, personnel et loyer par adresse. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à comparer la rentabilité de deux boutiques en répartissant ventes, achats, personnel, loyer et frais communs entre les adresses. Axion-IA.com met en place ce tableau mensuel avec les TPE et les PME ; vous validez la règle de partage et décidez.",
+  "definition": "La rentabilité de deux boutiques se mesure par ce qui reste des ventes de chacune, une fois retirés ses achats, son personnel, son loyer et sa part des frais communs.",
+  "intertitres": {
+    "gain": "Savoir quelle adresse laisse le moins",
+    "demonstration": "Deux boulangeries, un mois côte à côte",
+    "situation": "La file sur le trottoir, la caisse basse",
+    "moyen": "Des factures communes aux deux colonnes",
+    "conditions": "Les écarts qu'un seul mois exagère",
+    "validation": "Qui fixe la règle de partage ?",
+    "questions": "Vos questions sur la comparaison des boutiques"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA répartit les factures, les heures et les frais communs entre les deux adresses, puis calcule ce qui reste à chacune.",
+  "demonstration": {
+    "entree": [
+      "Ventes du mois, hors taxes : Centre 30 000 €, Gare 24 000 €.",
+      "Achats livrés, hors taxes : Centre 9 000 €, Gare 8 400 €.",
+      "Personnel, d'après les heures notées : 10 000 € pour chaque adresse.",
+      "Loyer : Centre 3 000 €, Gare 4 000 €. Frais communs : 1 200 €."
+    ],
+    "traitement": [
+      "Frais communs partagés à parts égales, selon la règle choisie.",
+      "Reste = ventes − achats − personnel − loyer et frais communs. Écart = Gare − Centre."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : un mois comparé entre deux boulangeries",
+      "colonnes": ["Poste", "Centre HT", "Gare HT", "Écart HT"],
+      "lignes": [
+        ["Ventes", "30 000 €", "24 000 €", "−6 000 €"],
+        ["Achats", "9 000 €", "8 400 €", "−600 €"],
+        ["Personnel", "10 000 €", "10 000 €", "0 €"],
+        ["Loyer et frais communs", "3 600 €", "4 600 €", "+1 000 €"],
+        ["Reste", "7 400 €", "1 000 €", "−6 400 €"]
+      ]
+    },
+    "lecture": "La Gare garde 1 000 €, contre 7 400 € au Centre. Son personnel coûte autant alors qu'elle vend 6 000 € de moins : examinez d'abord cette ligne, puis les achats et le loyer."
+  },
+  "prerequis": [
+    "Les ventes de chaque boutique enregistrées séparément, mois par mois.",
+    "Les factures d'achats, avec le détail des livraisons par adresse.",
+    "Les heures de l'équipe notées selon la boutique où elle travaille."
+  ],
+  "limites": [
+    "Si les heures partagées ne sont pas notées, le coût du personnel par adresse reste très approximatif.",
+    "Un seul mois peut tromper : des travaux dans la rue ou une fête locale changent les ventes.",
+    "Le tableau ne remplace ni votre comptabilité ni les conseils de votre expert-comptable avant d'ouvrir ailleurs."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment répartir une facture d'achats commune aux deux boutiques ?",
+      "reponse": "Une facture commune se répartit d'abord d'après le détail des livraisons à chaque adresse, quand le fournisseur le donne. Sans ce détail, choisissez une clé simple, par exemple les quantités reçues en boutique. Gardez la même règle chaque mois, et notez les lignes partagées de cette façon."
+    },
+    {
+      "question": "Comment compter les vendeuses qui passent d'un magasin à l'autre ?",
+      "reponse": "Les heures des vendeuses mobiles se comptent dans la boutique où elles ont travaillé, jour par jour. Une case dans le planning suffit à noter l'adresse. Le coût de chaque personne est alors réparti selon ces heures, et non selon son magasin d'origine."
+    },
+    {
+      "question": "Que faire si le partage des frais communs paraît injuste ?",
+      "reponse": "Un partage des frais communs qui paraît injuste se discute avant de lire les résultats du mois suivant. Essayez une autre clé, comme les ventes ou les heures, et comparez les deux tableaux. Si la conclusion change avec la clé, l'écart mérite d'être examiné ligne par ligne."
+    },
+    {
+      "question": "L'IA peut-elle dire pourquoi une boutique gagne moins ?",
+      "reponse": "L'IA peut montrer quelles lignes séparent les deux boutiques, mais la cause reste à vérifier sur place. Un personnel qui pèse lourd peut venir des horaires, d'heures mal notées ou de ventes trop faibles. Vous regardez le magasin, interrogez l'équipe, puis décidez de la ligne à corriger."
+    },
+    {
+      "question": "Faut-il attendre un an avant de comparer les boutiques ?",
+      "reponse": "Non, les deux boutiques peuvent être comparées dès le premier mois complet, avec prudence. Ce premier tableau sert surtout à repérer les données manquantes et à tester la règle de partage. Plusieurs mois permettent ensuite de distinguer un écart durable d'un accident ou d'une saison."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Résultat fictif de deux boulangeries ; la Gare, avec 1 000 € HT restants, est mise en couleur.",
+    "legende": "Données fictives : une adresse laisse beaucoup moins que l'autre.",
+    "lignes": [
+      ["Reste au Centre", "7 400 € HT"],
+      ["Reste à la Gare", "1 000 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Deux boutiques comparées adresse par adresse, chaque mois",
+    "resume_court": "Ventes, achats, personnel et loyer sont répartis entre vos deux adresses, puis présentés côte à côte, avec les écarts à examiner.",
+    "ce_que_ca_change": "Vous voyez quelles lignes séparent les deux adresses et vous savez où regarder en premier, avant d'envisager une troisième boutique.",
+    "ligne_des_comptes": "Achats et charges de personnel",
+    "situation_depart": "Vous avez ouvert une deuxième boulangerie il y a dix-huit mois. La file va jusqu'au trottoir, pourtant il reste à peine plus d'argent qu'avec une seule. Une facture couvre les deux magasins et deux vendeuses passent de l'un à l'autre.",
+    "moyen": "Les ventes, les achats, les heures, le loyer et les frais communs sont rattachés à chaque adresse selon une règle écrite. Chaque mois, les deux colonnes sont calculées et les écarts les plus lourds sont mis en avant.",
+    "etapes": [
+      "Vous validez la règle de partage",
+      "Les chiffres sont répartis par adresse",
+      "L'équipe note les heures partagées",
+      "Vous lisez les écarts et décidez"
+    ],
+    "validation_humaine": "Vous validez la règle de partage des frais communs et décidez de la suite.",
+    "formation_associee": "Votre équipe apprend à comparer deux adresses et à examiner un écart."
+  },
+  "a_verifier_droit": null
+}

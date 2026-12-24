@@ -1,0 +1,109 @@
+{
+  "id": "NV-16",
+  "requete_principale": "argent à mettre de côté",
+  "titre_question": "Prévoir l'argent à mettre de côté en indépendant avec l'IA ?",
+  "meta_description": "Préparer l'argent à mettre de côté en indépendant avec l'IA : une réserve estimée à chaque somme reçue. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut repérer chaque somme reçue et proposer l'argent à mettre de côté, d'après les parts que vous donne votre expert-comptable habituel. Axion-IA.com met en place cette réserve estimée avec les indépendants et les TPE ; vous vérifiez et faites chaque virement.",
+  "definition": "L'argent à mettre de côté est la réserve estimée qu'un indépendant isole sur chaque somme reçue, pour préparer les paiements à venir sans les confondre avec son revenu.",
+  "intertitres": {
+    "gain": "Savoir ce qui reste vraiment disponible",
+    "demonstration": "Trois règlements découpés avant vendredi",
+    "situation": "Un compte plein en mai, vide en juillet",
+    "moyen": "Du relevé bancaire au message du vendredi",
+    "conditions": "Ce qu'une réserve estimée ne dit pas",
+    "validation": "Qui fait le virement de réserve ?",
+    "questions": "Vos questions sur la réserve après encaissement"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA repère les sommes reçues sur le relevé, applique les parts fournies, additionne la réserve proposée et prépare le message du vendredi.",
+  "demonstration": {
+    "entree": [
+      "Reçu le 14 décembre 2026 : 1 200 € ; le 16 : 2 400 € ; le 17 : 900 €.",
+      "Parts fictives données par l'expert-comptable, pour 100 € reçus : TVA 16 €, cotisations 20 €, impôt 6 €.",
+      "La réserve va sur un compte à part, tenu par l'indépendante.",
+      "Jour du message : vendredi 18 décembre."
+    ],
+    "traitement": [
+      "Chaque part = somme reçue ÷ 100 × montant par tranche.",
+      "Réserve = total des trois parts ; reste = somme reçue moins la réserve."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : réserve proposée sur trois règlements de décembre",
+      "colonnes": ["Somme reçue", "TVA", "Cotisations", "Impôt", "Réserve"],
+      "lignes": [
+        ["1 200 €", "192 €", "240 €", "72 €", "504 €"],
+        ["2 400 €", "384 €", "480 €", "144 €", "1 008 €"],
+        ["900 €", "144 €", "180 €", "54 €", "378 €"]
+      ]
+    },
+    "lecture": "Vendredi, le message propose de virer 1 890 € sur le compte de réserve. Il reste 2 610 € sur les sommes reçues : vous vérifiez, puis faites vous-même le virement."
+  },
+  "prerequis": [
+    "Un relevé bancaire consultable, même exporté chaque semaine.",
+    "Des parts à réserver écrites par votre expert-comptable.",
+    "Un compte ou une enveloppe distincte pour la réserve."
+  ],
+  "limites": [
+    "La réserve proposée est une estimation et peut différer des sommes finalement réclamées à l'indépendant.",
+    "Un virement personnel ou un remboursement pris pour une vente fausse la réserve de la semaine."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il donner la main sur votre compte pour constituer une réserve ?",
+      "reponse": "Non, vous gardez la main sur votre compte : la réserve est seulement proposée et vous faites vous-même chaque virement. La lecture du relevé se règle au départ, par export de fichier ou par une connexion limitée à la consultation quand votre banque la propose."
+    },
+    {
+      "question": "Que faire quand les parts à réserver changent ?",
+      "reponse": "Des parts à réserver qui changent se mettent à jour avec votre expert-comptable, à la date qu'il vous indique. Les messages suivants utilisent les nouvelles valeurs. Gardez une trace des anciennes : vous comprendrez plus tard pourquoi deux sommes identiques ont donné deux réserves différentes."
+    },
+    {
+      "question": "Comment la réserve traite-t-elle un acompte reçu ?",
+      "reponse": "Un acompte reçu est traité comme une somme encaissée et donne lieu à sa propre proposition. Le solde de la facture en donnera une autre à son arrivée. Si l'acompte doit être rendu, signalez-le : la réserve correspondante est alors retirée du total proposé."
+    },
+    {
+      "question": "Et si la réserve gêne les dépenses du mois ?",
+      "reponse": "Une réserve qui gêne les dépenses du mois montre surtout que le reste disponible est plus petit que le solde affiché. Vous pouvez revoir vos dépenses, relancer une facture attendue ou en parler à votre expert-comptable. Le virement proposé reste entre vos mains."
+    },
+    {
+      "question": "Un calendrier des paiements à venir est-il possible ?",
+      "reponse": "Un calendrier des paiements à venir peut accompagner la réserve. Vous y saisissez les dates communiquées par votre expert-comptable et les montants annoncés quand vous les connaissez. Il compare ce qui est déjà mis de côté avec ce qui approche, sans décider des sommes dues."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Découpage fictif de trois sommes reçues, avec leur réserve ; la plus grosse est mise en couleur.",
+    "legende": "Données fictives : une réserve proposée pour chaque somme reçue.",
+    "lignes": [
+      ["1 200 €", "504 € à réserver"],
+      ["2 400 €", "1 008 € à réserver"],
+      ["900 €", "378 € à réserver"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Une réserve proposée à chaque somme reçue",
+    "resume_court": "À chaque règlement reçu, une réserve estimée est proposée d'après les parts données par votre expert-comptable.",
+    "ce_que_ca_change": "Vous distinguez mieux la part à garder de côté et le reste disponible. Vos prix et vos dépenses se discutent sur une base plus lisible.",
+    "ligne_des_comptes": "Trésorerie",
+    "situation_depart": "Une graphiste indépendante reçoit trois beaux règlements en mai. En juillet, plusieurs paiements tombent la même semaine, alors que l'argent est parti dans un ordinateur et dans le quotidien.",
+    "moyen": "Le relevé bancaire signale chaque somme reçue. Les parts données par l'expert-comptable servent à proposer une réserve. Le vendredi, un message réunit les montants de la semaine.",
+    "etapes": [
+      "Vous fixez les parts avec votre expert-comptable",
+      "La lecture du relevé est réglée avec vous",
+      "Chaque somme reçue est découpée",
+      "Vous vérifiez puis faites le virement"
+    ],
+    "validation_humaine": "Vous vérifiez chaque proposition et faites vous-même chaque virement.",
+    "formation_associee": "Vous apprenez à lire votre compte en séparant la réserve du reste.",
+    "secteurs": ["graphiste", "consultant", "artisan seul", "formateur indépendant", "commerçant"]
+  },
+  "a_verifier_droit": null
+}

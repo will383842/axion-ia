@@ -17,8 +17,8 @@ import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { Link } from "@/i18n/navigation";
 import type { VilleServiceCopyLocale } from "@/content/villes/copy/types";
+import { filtrerTarifsParTailleAffichee } from "@/content/villes/filtre-tailles-affichees";
 import {
-  AUDIT_TIERS,
   INTERVENTION_TIERS,
   UN_A_UN_TIERS,
   getEntryTier,
@@ -45,10 +45,6 @@ export interface VilleServiceDetailSectionProps {
 }
 
 // Sprint 14.10.5 — CTAs prix dérivés du SSOT pricing.ts (zéro hardcode).
-// Will 2026-07-17 — le tier audit-flash est `isFromPrice` : on passe par
-// `formatTierPrice` (et non `formatAmount(amount)`) pour rendre « À partir
-// de 1 190 € » comme partout ailleurs sur les audits.
-const auditFlashTier = getTierById(AUDIT_TIERS, "audit-flash");
 // R7 (ordre de Williams du 08/11/2026) : les CTA ne portent plus de montant — on passe
 // le PALIER à `formatTierPrice`, qui lit l'interrupteur de pricing.ts (« Sur devis »).
 const formationJourTier = getTierById(INTERVENTION_TIERS, "formation-generale-1j");
@@ -62,12 +58,8 @@ const SERVICE_META = {
     labelEn: "AI audit",
     eyebrowFr: "Audit IA opérationnel",
     eyebrowEn: "Operational AI audit",
-    ctaFr: prixAffichable(auditFlashTier)
-      ? `Demander un audit Flash · ${formatTierPrice(auditFlashTier, "fr", { compact: true })}`
-      : "Demander un audit Flash",
-    ctaEn: prixAffichable(auditFlashTier)
-      ? `Request a Flash audit · ${formatTierPrice(auditFlashTier, "en", { compact: true })}`
-      : "Request a Flash audit",
+    ctaFr: "Demander un audit IA",
+    ctaEn: "Request an AI audit",
   },
   interventions: {
     accent: "terracotta" as const,
@@ -146,6 +138,8 @@ export function VilleServiceDetailSection({
   const meta = SERVICE_META[service as keyof typeof SERVICE_META];
   const eyebrow = isFr ? meta.eyebrowFr : meta.eyebrowEn;
   const labelService = isFr ? meta.labelFr : meta.labelEn;
+  // Public TPE/PME : les lignes ETI et Grande entreprise ne sont plus affichées.
+  const tarifsAffiches = filtrerTarifsParTailleAffichee(copy.pricing);
 
   return (
     <Section
@@ -224,7 +218,7 @@ export function VilleServiceDetailSection({
       ) : null}
 
       {/* PRICING — grille tarifaire par taille INSEE */}
-      {copy.pricing.length > 0 ? (
+      {tarifsAffiches.length > 0 ? (
         <div className="mb-14">
           <h2
             className="text-fg mb-6 text-2xl leading-tight font-semibold tracking-tight"
@@ -241,7 +235,7 @@ export function VilleServiceDetailSection({
               : "Official INSEE classification. Quote tailored to your company size, no overbilling."}
           </p>
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {copy.pricing.map((tier, idx) => (
+            {tarifsAffiches.map((tier, idx) => (
               <li
                 key={idx}
                 className={`bg-bg shadow-subtle rounded-2xl border-2 p-6 ${ACCENT_BORDER[meta.accent]}`}
@@ -275,12 +269,12 @@ export function VilleServiceDetailSection({
           Le champ `copy.testimonials` a été SUPPRIMÉ des fichiers villes et de
           leur type le 2026-10-09 : aucune donnée fausse ne peut revenir. */}
 
-      {/* GUARANTEES — engagement contractuel */}
+      {/* GUARANTEES — engagements */}
       {copy.guarantees ? (
         <div className={`bg-halo-warm border-terracotta/40 mb-12 rounded-2xl border-2 p-6 sm:p-8`}>
           <p className="text-terracotta-deep mb-3 inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase">
             <ShieldCheck aria-hidden="true" className="h-4 w-4" />
-            {isFr ? "Garanties contractuelles" : "Contractual guarantees"}
+            {isFr ? "Nos engagements" : "Our commitments"}
           </p>
           <p
             className="text-fg text-base leading-relaxed sm:text-lg"

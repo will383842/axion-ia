@@ -1,0 +1,112 @@
+{
+  "id": "AA-54",
+  "requete_principale": "comptes de plusieurs sociétés",
+  "titre_question": "Réunir les comptes de plusieurs sociétés avec l'IA ?",
+  "meta_description": "Réunir les comptes de plusieurs sociétés avec l'IA : avances, loyers et prestations entre elles mis face à face. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut aider à réunir les comptes de plusieurs sociétés et à mettre face à face leurs avances, loyers et prestations, pour faire ressortir les écarts. Axion-IA.com met en place ce rapprochement avec les TPE et les PME ; vous relisez les résultats avec votre comptable.",
+  "definition": "Réunir les comptes de plusieurs sociétés consiste à présenter leurs chiffres de la même façon et à comparer ce que chacune a enregistré de ses échanges avec les autres.",
+  "intertitres": {
+    "gain": "Savoir ce qu'une société doit à l'autre",
+    "demonstration": "Quatre échanges, deux écarts à expliquer",
+    "situation": "L'avance dont le montant s'est perdu",
+    "moyen": "De chaque logiciel à la page commune",
+    "conditions": "Quand le rapprochement reste incomplet",
+    "validation": "Qui relit les rapprochements ?",
+    "questions": "Vos questions sur les échanges entre sociétés"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA met les chiffres de chaque société au même format, rapproche leurs échanges, calcule les écarts et liste ce qui reste à expliquer.",
+  "demonstration": {
+    "entree": [
+      "Sociétés au 30 septembre : Travaux, Murs et Boutique.",
+      "Avance de Travaux à Boutique : 12 000 € chez Travaux, 9 000 € chez Boutique.",
+      "Loyers de septembre de Murs : 2 000 € HT à Travaux, 800 € HT à Boutique, identiques des deux côtés.",
+      "Prestation de Travaux pour Boutique : 1 500 € HT chez Travaux, rien chez Boutique."
+    ],
+    "traitement": [
+      "Chercher chaque échange des deux côtés.",
+      "Écart = montant fourni − montant reçu ; non nul : « À expliquer ».",
+      "Une ligne absente vaut zéro."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échanges entre trois sociétés à fin septembre",
+      "colonnes": ["Échange", "Société qui fournit", "Société qui reçoit", "Écart", "État"],
+      "lignes": [
+        ["Avance à Boutique", "12 000 €", "9 000 €", "3 000 €", "À expliquer"],
+        ["Loyer payé par Travaux", "2 000 € HT", "2 000 € HT", "0 € HT", "Concordant"],
+        ["Loyer payé par Boutique", "800 € HT", "800 € HT", "0 € HT", "Concordant"],
+        ["Prestation", "1 500 € HT", "Absente", "1 500 € HT", "À expliquer"]
+      ]
+    },
+    "lecture": "Les deux loyers concordent. L'avance diffère de 3 000 € et la prestation manque chez Boutique : votre équipe cherche la pièce, puis le comptable choisit la suite."
+  },
+  "prerequis": [
+    "Un export récent des comptes de chaque société concernée.",
+    "Une présentation commune choisie avec votre comptable ou votre cabinet.",
+    "La liste des avances, loyers et prestations entre vos sociétés.",
+    "Une personne qui connaît l'histoire des échanges passés."
+  ],
+  "limites": [
+    "Si une société saisit ses pièces avec retard, des écarts apparaissent alors qu'il manque seulement une écriture.",
+    "Deux montants identiques peuvent concorder et être faux tous les deux : relisez les pièces importantes.",
+    "La page commune sert à piloter et ne remplace pas les comptes établis par votre cabinet."
+  ],
+  "questions_longues": [
+    {
+      "question": "La page commune remplace-t-elle les comptes établis par le cabinet ?",
+      "reponse": "Non, la page commune à vos sociétés ne remplace pas les comptes établis par votre cabinet : c'est une vue pour décider. Elle présente les chiffres de chaque société de la même façon et liste les échanges entre elles. Pour tout document officiel, adressez-vous à votre expert-comptable."
+    },
+    {
+      "question": "Comment faire si les sociétés utilisent des logiciels différents ?",
+      "reponse": "Des logiciels différents n'empêchent pas la page commune si chacun peut fournir un export de ses comptes. Les rubriques sont alors reliées à une présentation unique, puis ces liens sont revus quand un compte change. La faisabilité se vérifie au départ, logiciel par logiciel."
+    },
+    {
+      "question": "Que faire d'un écart qui reste inexpliqué ?",
+      "reponse": "Un écart inexpliqué reste inscrit sur la page avec son montant, les deux sociétés concernées et les pièces déjà consultées. Ne l'effacez pas pour équilibrer le tableau. Transmettez la ligne à votre comptable, qui dira quelle pièce chercher et s'il faut corriger une écriture."
+    },
+    {
+      "question": "Peut-on voir ce que chaque société gagne ou perd ?",
+      "reponse": "Oui, le résultat de chaque société peut figurer sur la page commune à vos sociétés, à partir de ses propres comptes. Lisez-le à côté des échanges entre elles : un loyer ou une prestation facturée en interne déplace un montant d'une société à l'autre et change la lecture."
+    },
+    {
+      "question": "À quel rythme rapprocher les échanges entre sociétés ?",
+      "reponse": "Les échanges entre sociétés se rapprochent au rythme où vos comptes sont saisis, par exemple chaque mois ou chaque trimestre. Un rythme régulier évite de chercher des pièces anciennes en fin d'année. Choisissez avec votre comptable le jour où ce rapprochement est fait."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Comparaison fictive entre sociétés : écart d'avance mis en couleur, loyers concordants et prestation absente.",
+    "legende": "Données fictives : l'avance n'a pas le même montant partout.",
+    "lignes": [
+      ["Écart avance", "3 000 €"],
+      ["Écart loyers", "0 € HT"],
+      ["Écart prestation", "1 500 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les chiffres de vos sociétés réunis et leurs échanges rapprochés",
+    "resume_court": "Les chiffres de vos sociétés sont présentés de la même façon, et leurs avances, loyers et prestations sont rapprochés.",
+    "ce_que_ca_change": "Les écarts entre vos sociétés apparaissent ligne par ligne. Vous pouvez demander une explication précise avant de décider d'aider, d'investir ou d'arrêter.",
+    "ligne_des_comptes": "Résultat, comptes entre sociétés",
+    "situation_depart": "Vous avez une société de travaux, une société qui possède les murs et une petite boutique. La première avance de l'argent à la troisième « le temps que ça reparte ». En décembre, personne ne sait plus combien il reste dû.",
+    "moyen": "Les comptes de chaque société sont exportés puis rangés sous les mêmes rubriques, sur une page commune. Les avances, loyers et prestations entre elles sont listés des deux côtés, et chaque différence est ensuite signalée avec son montant.",
+    "etapes": [
+      "Votre comptable fixe une présentation commune",
+      "Les chiffres de chaque société sont réunis",
+      "Votre équipe cherche l'explication des écarts",
+      "Vous relisez les rapprochements avec votre comptable"
+    ],
+    "validation_humaine": "Vous relisez les rapprochements avec votre comptable ou votre responsable financier.",
+    "formation_associee": "Votre équipe apprend à expliquer un écart entre deux sociétés."
+  },
+  "a_verifier_droit": null
+}

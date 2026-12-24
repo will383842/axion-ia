@@ -8,7 +8,7 @@
  * Écrivain unique de la carte : un lancement manuel simultané = dernier écrivain gagne, sans gravité.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import type { LectureKw } from "@/server/content-gen/seo/bing-wmt-client";
+import type { LectureKw } from "../adaptateur/axion-server-content-gen-seo-bing-wmt-client";
 import { MOTIF_CLE_ABSENTE } from "../bing/releve";
 import { buildStub } from "../interrupteur";
 import { ecrireCarte, ecrireSearchVolume, lireCandidats, lireCarte, lireGsc } from "./stockage";

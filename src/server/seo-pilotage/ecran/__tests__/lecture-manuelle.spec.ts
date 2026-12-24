@@ -29,7 +29,7 @@ function fiche(lueLe: string, surcharge: Record<string, unknown> = {}): FicheMen
 }
 
 describe("contenu fixe de la fiche", () => {
-  it("14 lignes fixes (dont Bing AI, motifs d'exclusion, signaux web, HTTPS, améliorations) et 10 questions Copilot", () => {
+  it("17 lignes fixes (dont Bing AI, Site Scan, motifs d'exclusion, signaux web, HTTPS, améliorations) et 10 questions Copilot", () => {
     expect([...CLES_LIGNES]).toEqual([
       "actions_manuelles",
       "securite",
@@ -39,14 +39,37 @@ describe("contenu fixe de la fiche", () => {
       "liens_csv",
       "utilisateurs",
       "bing_ai_performance",
+      "bing_site_scan",
       "associations",
       "emails_google",
       "pages_motifs",
       "signaux_web",
       "https",
       "ameliorations",
+      "valider_correction",
+      "parametres_exploration",
     ]);
     expect(QUESTIONS_COPILOT).toHaveLength(10);
+  });
+  it("une fiche ancienne (14 lignes) lit les deux nouvelles lignes « non lu », jamais « rien à signaler »", () => {
+    const lignes: Record<string, unknown> = {};
+    for (const cle of CLES_LIGNES.slice(0, 14)) lignes[cle] = { statut: "rien_a_signaler" };
+    const copilot = QUESTIONS_COPILOT.map((question) => ({ question, reponse: "réponse fictive" }));
+    const r = validerDepotFiche({ lueLe: "2026-12-01", lignes, copilot }, { relecture: true });
+    if (!r.ok) throw new Error(r.erreurs.join(" ; "));
+    expect(r.fiche.lignes["valider_correction"]).toEqual({ statut: "non_lue" });
+    expect(r.fiche.lignes["parametres_exploration"]).toEqual({ statut: "non_lue" });
+    const etat = etatLectureMensuelle(r.fiche, "2026-12-02");
+    expect(etat.lignes.find((l) => l.cle === "valider_correction")?.etat).toBe("non_lu");
+    expect(etat.lignes.find((l) => l.cle === "parametres_exploration")?.etat).toBe("non_lu");
+    expect(etat.global).toBe("non_lu");
+  });
+  it("le DÉPÔT d'une fiche à 14 lignes est refusé (les deux nouvelles lignes sont exigées)", () => {
+    const lignes: Record<string, unknown> = {};
+    for (const cle of CLES_LIGNES.slice(0, 14)) lignes[cle] = { statut: "rien_a_signaler" };
+    const copilot = QUESTIONS_COPILOT.map((question) => ({ question, reponse: "réponse fictive" }));
+    const r = validerDepotFiche({ lueLe: "2026-12-01", lignes, copilot });
+    expect(r.ok).toBe(false);
   });
 });
 
@@ -181,5 +204,26 @@ describe("textes produits", () => {
     const e = etatLectureMensuelle(null, AUJOURDHUI);
     const tout = JSON.stringify([e, QUESTIONS_COPILOT, libelleEtat("alerte")]);
     expect(tout).not.toMatch(/GSC|HCU|GEO/);
+  });
+});
+
+describe("rappel mensuel (P-gsc-11)", () => {
+  it("fiche périmée : le dernier passage reste affiché, avec l'alerte", () => {
+    const e = etatLectureMensuelle(fiche("2026-10-30"), AUJOURDHUI);
+    expect(e.lueLe).toBeNull();
+    expect(e.dernierPassage).toEqual({ le: "2026-10-30", ageJours: 35 });
+    expect(e.aRefaire).toBe(true);
+  });
+  it("fiche récente : pas de rappel", () => {
+    const e = etatLectureMensuelle(fiche("2026-10-31"), AUJOURDHUI);
+    expect(e.dernierPassage).toEqual({ le: "2026-10-31", ageJours: 34 });
+    expect(e.aRefaire).toBe(false);
+  });
+  it("aucune fiche, ou fiche datée du futur : rappel, sans dernier passage inventé", () => {
+    for (const f of [null, fiche("2026-12-10")]) {
+      const e = etatLectureMensuelle(f, AUJOURDHUI);
+      expect(e.dernierPassage).toBeNull();
+      expect(e.aRefaire).toBe(true);
+    }
   });
 });

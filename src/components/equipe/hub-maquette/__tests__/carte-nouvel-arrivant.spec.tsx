@@ -39,7 +39,7 @@ describe("CarteHub : nouvel arrivant", () => {
     expect(container.querySelector(".liste .nv-l")?.textContent).toBe(MENTION);
     expect(container.querySelectorAll(".liste .nv-l")).toHaveLength(1);
     expect(container.querySelector(".leg li.nv-leg")?.textContent).toContain(MENTION);
-    expect(container.querySelector(".leg li.nv-leg .nb2")?.textContent).toBe("1");
+    expect(container.querySelector(".leg li.nv-leg")?.textContent).not.toMatch(/\d/);
   });
 
   it("la liste garde autant de vrais liens que de points", () => {

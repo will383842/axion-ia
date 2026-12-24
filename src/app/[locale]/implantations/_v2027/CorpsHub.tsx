@@ -3,8 +3,8 @@
  * Source : maquette 37-implantations/maquette-implantations-hub.html. Une seule carte de France (`CarteHub` : fond
  * unique et treize repères-liens, cadre sombre de la maquette), treize régions numérotées,
  * villes en pastilles, bande du prix, FAQ en deux colonnes, bandeau de nuit. Régions d'outre-mer : pages inchangées,
- * non citées sur le hub (décision proposée au pilote, voir PR). Grenoble : jamais citée dans le maillage (une seule
- * mention d'adresse légale en bas de page).
+ * non citées sur le hub (décision proposée au pilote, voir PR). Grenoble (siège) n'est plus cachée (lot S4) : citable
+ * comme siège, jamais comme seule zone (mention d'adresse légale en bas de page).
  */
 import Link from "next/link";
 
@@ -133,11 +133,7 @@ export function CorpsHub2027() {
             <ul className="imh-regs">
               {regionsAffichees.map((r, i) => (
                 <li key={r.slug}>
-                  <Link
-                    className="imh-reg"
-                    href={adresse(`/implantations/${r.slug}`)}
-                    prefetch={false}
-                  >
+                  <a className="imh-reg" href={adresse(`/implantations/${r.slug}`)}>
                     <span className="imh-reg-n">{i + 1}</span>
                     <span className="imh-reg-t">
                       <b>{r.nameFr}</b>
@@ -146,7 +142,7 @@ export function CorpsHub2027() {
                       </small>
                     </span>
                     <FlecheIm />
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -160,13 +156,12 @@ export function CorpsHub2027() {
               <ul className="imh-villes">
                 {villes.map((v) => (
                   <li key={v.slug}>
-                    <Link
+                    <a
                       href={adresse(`/implantations/${v.region}/${v.slug}`)}
-                      prefetch={false}
                       aria-label={`La Journée IA ${aVille(v.nameFr)}`}
                     >
                       {v.nameFr}
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>

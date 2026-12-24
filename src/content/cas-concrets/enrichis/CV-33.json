@@ -1,0 +1,110 @@
+{
+  "id": "CV-33",
+  "requete_principale": "clients qui commandent moins",
+  "titre_question": "Repérer les clients qui commandent moins avec l'IA ?",
+  "meta_description": "Repérer les clients qui commandent moins avec l'IA : rythme, montants et réclamations croisés, fiche d'alerte. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut repérer les clients qui commandent moins en suivant leur rythme d'achat, leurs montants et les réclamations restées sans réponse. Axion-IA.com met en place cette alerte avec les TPE et les PME ; le responsable décide qui rappelle chaque client.",
+  "definition": "Les clients qui commandent moins sont ceux dont les achats s'espacent ou diminuent par rapport à leurs habitudes, ce qui peut être le premier signe d'un départ.",
+  "intertitres": {
+    "gain": "Rappeler avant que les commandes s'arrêtent",
+    "demonstration": "Trois clients, une fiche à traiter",
+    "situation": "Le signal était là, en trois endroits",
+    "moyen": "Trois signes simples par client",
+    "conditions": "Quand une baisse n'annonce pas un départ",
+    "validation": "Qui reprend contact avec le client ?",
+    "questions": "Vos questions sur les baisses de commandes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rapproche les commandes et les réclamations de chaque client, compte les signes inhabituels et prépare une fiche quand deux se croisent.",
+  "demonstration": {
+    "entree": [
+      "Point fait le lundi 5 octobre 2026 ; montants hors taxes.",
+      "Rivet commande tous les 14 jours, pour 900 €. Dernière commande : 7 septembre, 600 €. Réclamation du 14 septembre sans réponse.",
+      "Colin : tous les 30 jours, 500 €. Dernière : 21 septembre, 300 €. Aucune réclamation.",
+      "Noé : tous les 7 jours, 200 €. Dernière : 28 septembre, 200 €. Aucune réclamation."
+    ],
+    "traitement": [
+      "Signes : délai dépassé, montant en baisse, réclamation sans réponse.",
+      "Deux signes ou plus : fiche au responsable.",
+      "Un seul signe : client à suivre."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois clients examinés le lundi 5 octobre",
+      "colonnes": ["Client", "Sans commande depuis", "Montant HT", "Réclamation", "Signal"],
+      "lignes": [
+        ["Rivet", "28 jours", "600 € au lieu de 900 €", "Sans réponse", "Fiche d'alerte"],
+        ["Colin", "14 jours", "300 € au lieu de 500 €", "Aucune", "À suivre"],
+        ["Noé", "7 jours", "200 €, habituel", "Aucune", "Aucun"]
+      ]
+    },
+    "lecture": "Rivet réunit trois signes, dont une réclamation ouverte depuis trois semaines : appelez d'abord pour la régler. Colin montre seulement une baisse de montant, à surveiller."
+  },
+  "prerequis": [
+    "Un historique de commandes daté, avec le montant de chacune.",
+    "Des réclamations notées au même endroit, avec la réponse donnée.",
+    "Un responsable qui lit les fiches et organise les rappels."
+  ],
+  "limites": [
+    "Un client saisonnier peut sembler partir alors qu'il suit simplement son calendrier habituel de commandes.",
+    "Une réclamation reçue au téléphone et jamais notée n'entre dans aucun signe, même si elle pèse lourd.",
+    "La fiche signale un changement, mais n'en donne pas la cause : seul l'échange avec le client l'éclaire."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment distinguer une baisse saisonnière d'un vrai départ ?",
+      "reponse": "Une baisse saisonnière se reconnaît en comparant le client à la même période de l'année précédente, quand l'historique existe. Vous pouvez aussi noter ses fermetures et ses pics habituels. Sans ce recul, la fiche reste une question à poser, pas la preuve qu'il part."
+    },
+    {
+      "question": "Que dire à un client qui commande moins ?",
+      "reponse": "À un client qui commande moins, partez d'un fait concret et d'une question ouverte : sa dernière livraison s'est-elle bien passée, ses besoins ont-ils changé ? S'il reste une réclamation, traitez-la avant de parler d'une nouvelle commande. Notez sa réponse sur la fiche pour la suite."
+    },
+    {
+      "question": "Comment choisir le délai qui déclenche une alerte ?",
+      "reponse": "Le délai d'alerte se règle sur le rythme de chaque client, pas sur une durée unique pour tous. Deux semaines de silence comptent pour un acheteur hebdomadaire, mais pas pour un acheteur trimestriel. Commencez avec quelques jours de marge, puis corrigez ce délai quand les fiches se révèlent inutiles ou trop tardives."
+    },
+    {
+      "question": "Peut-on repérer le départ d'un client récent ?",
+      "reponse": "Le départ d'un client récent se repère mal par ses achats, car ses commandes sont trop peu nombreuses pour montrer un rythme habituel. Suivez alors surtout ses réclamations et la date convenue pour sa prochaine commande. Le rythme pourra être calculé quand plusieurs achats auront été enregistrés."
+    },
+    {
+      "question": "Faut-il appeler tous les clients en alerte le même jour ?",
+      "reponse": "Non, les clients en alerte se rappellent selon ce qui presse et ce qu'ils représentent pour vous. Une réclamation sans réponse passe avant une simple baisse de montant. Le responsable fixe l'ordre, confie chaque appel à une personne et vérifie ensuite que la fiche a reçu une suite."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Signaux fictifs de trois clients au 5 octobre ; la fiche de Rivet est mise en couleur.",
+    "legende": "Données fictives : un client réunit trois signes.",
+    "lignes": [
+      ["Rivet", "Fiche d'alerte"],
+      ["Colin", "À suivre"],
+      ["Noé", "Aucun"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les baisses de commandes repérées client par client",
+    "resume_court": "Commandes plus espacées, montant en baisse, réclamation sans réponse : quand deux signes se croisent, le responsable reçoit une fiche.",
+    "ce_que_ca_change": "Vous pouvez reprendre contact quand le client commande encore un peu, avec sa réclamation et ses derniers achats sous les yeux, au lieu de constater son absence des mois plus tard.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client commandait tous les quinze jours, puis une fois par mois. En avril, il a signalé une erreur de livraison que personne n'a traitée. En juin, il ne commande plus rien. Chaque information existait, mais dans trois fichiers différents.",
+    "moyen": "Pour chaque client, l'historique sert à établir un rythme et un montant habituels. Les réclamations sont rapprochées de ces données. Quand deux signes se croisent, une fiche dit au responsable ce qui a changé et depuis quand.",
+    "etapes": [
+      "Vous choisissez les seuils avec Axion-IA.com",
+      "Vos ventes et réclamations sont rapprochées",
+      "Le responsable reçoit la fiche d'alerte",
+      "Il décide qui appelle le client"
+    ],
+    "validation_humaine": "Le responsable décide de l'action à mener et de la personne qui rappelle.",
+    "formation_associee": "Votre équipe apprend à lire une alerte et à reprendre contact."
+  },
+  "a_verifier_droit": null
+}

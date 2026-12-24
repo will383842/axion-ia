@@ -1,0 +1,110 @@
+{
+  "id": "OR-32",
+  "requete_principale": "grille de visite de magasin",
+  "titre_question": "Remplir une grille de visite de magasin avec l'IA ?",
+  "meta_description": "Remplir une grille de visite de magasin avec l'IA : vitrine, signalétique et présentation des produits, puis écarts à discuter. Exemple fictif.",
+  "reponse_directe": "L'IA peut transformer les notes de l'animateur en grille de visite de magasin, sur la vitrine, la signalétique et la présentation des produits. Axion-IA.com met en place cette grille ; l'animateur discute chaque écart avec le point de vente et choisit l'aide.",
+  "definition": "Une grille de visite de magasin est la liste des points de vitrine, de signalétique et de présentation que l'animateur regarde sur place pour noter les écarts.",
+  "intertitres": {
+    "gain": "Une visite qui débouche sur une aide",
+    "demonstration": "Cinq points prévus, deux écarts notés",
+    "situation": "Des notes de visite jamais reprises",
+    "moyen": "Des notes dictées à la grille",
+    "conditions": "Quand la grille passe à côté",
+    "validation": "Qui choisit l'aide à apporter ?",
+    "questions": "Vos questions sur les visites du réseau"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA range les notes de visite sous les points prévus, signale les écarts et les points non vus, puis propose des pistes d'aide.",
+  "demonstration": {
+    "entree": [
+      "Visite du magasin de Tours, 8 mars 2027. Points : vitrine du mois, affiche d'entrée, panneaux de rayon, nouveautés en tête, présentoir de caisse.",
+      "Notes : « vitrine conforme au guide ; ancienne affiche à l'entrée ; panneaux en place ; nouveautés au fond ; présentoir non regardé »."
+    ],
+    "traitement": [
+      "Note différente du point attendu : « Écart ».",
+      "Point sans observation : « Non vu »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : visite du magasin de Tours le 8 mars",
+      "colonnes": ["Point", "Constat", "État", "Aide proposée"],
+      "lignes": [
+        ["Vitrine du mois", "Conforme au guide", "Conforme", "Aucune"],
+        ["Affiche d'entrée", "Ancienne affiche", "Écart", "Envoyer la nouvelle"],
+        ["Panneaux de rayon", "En place", "Conforme", "Aucune"],
+        ["Nouveautés", "Au fond", "Écart", "Les placer en tête"],
+        ["Présentoir de caisse", "Non regardé", "Non vu", "Le regarder à la prochaine visite"]
+      ]
+    },
+    "lecture": "Deux écarts sont à discuter sur place : l'affiche et l'emplacement des nouveautés. Le présentoir de caisse, non regardé, reste en attente au lieu d'être compté comme conforme."
+  },
+  "prerequis": [
+    "Une liste courte de points visibles, avec l'attendu de chacun.",
+    "Un guide de présentation partagé avec tous les points de vente.",
+    "Des notes prises pendant la visite, écrites ou dictées."
+  ],
+  "limites": [
+    "Un guide imprécis produit des écarts discutables que personne ne sait trancher.",
+    "Une visite à un moment de forte affluence donne une image peu représentative.",
+    "Une note trop vague reste à préciser avant de compter comme un écart."
+  ],
+  "questions_longues": [
+    {
+      "question": "Combien de points mettre dans une grille de visite ?",
+      "reponse": "Cinq points suffisent pour commencer une grille de visite, si chacun se regarde facilement et mène à une action. Choisissez-les dans la vitrine, la signalétique et la présentation des produits. Retirez les points que personne ne sait juger, et précisez l'attendu avec des mots ou un schéma partagés."
+    },
+    {
+      "question": "Le point de vente peut-il remplir la grille lui-même ?",
+      "reponse": "Oui, le point de vente peut remplir la grille lui-même avant une visite ou entre deux passages. L'animateur compare ensuite avec ce qu'il observe et en parle avec lui. Les différences servent souvent à préciser une consigne que chacun comprenait autrement, avant la visite suivante."
+    },
+    {
+      "question": "Comment présenter un écart sans braquer le magasin ?",
+      "reponse": "Un écart se présente en montrant le point attendu et le constat, puis en demandant ce qui l'explique. Un support manquant ou un manque de place sont possibles. L'animateur convient avec le point de vente d'une aide simple et d'une date pour y revenir ensemble."
+    },
+    {
+      "question": "Les notes dictées suffisent-elles à remplir la grille ?",
+      "reponse": "Les notes dictées suffisent souvent quand elles nomment le point regardé et ce qui est vu. L'IA les range, mais laisse en non vu ce qui n'est pas mentionné. Relisez la grille avant de quitter le magasin, pour corriger un mot mal compris ou compléter."
+    },
+    {
+      "question": "Comment suivre les mêmes points d'une visite à l'autre ?",
+      "reponse": "Les mêmes points se suivent en gardant une grille stable et la date de chaque visite. L'animateur voit ce qui a été corrigé et ce qui reste ouvert chez un point de vente. Un écart présent dans plusieurs magasins peut signaler une consigne à réécrire au siège."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Visite fictive d'un magasin, quatre points sur les cinq du tableau ; l'affiche est mise en couleur.",
+    "legende": "Données fictives : des écarts à discuter avec le point de vente.",
+    "lignes": [
+      ["Vitrine", "Conforme"],
+      ["Affiche", "Écart"],
+      ["Panneaux", "Conforme"],
+      ["Nouveautés", "Écart"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des visites de magasin notées et des écarts discutés",
+    "resume_court": "Les notes de visite remplissent une grille sur la vitrine, la signalétique et la présentation, et l'animateur choisit l'aide avec le point de vente.",
+    "ce_que_ca_change": "Vous repartez de chaque visite avec des constats classés et des aides à discuter. La visite suivante reprend les points restés ouverts au lieu de repartir de zéro.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "L'animateur visite un magasin, note une ancienne affiche à l'entrée sur son carnet, puis file au suivant. Au retour, les pages s'accumulent et personne ne sait ce qui a été corrigé.",
+    "moyen": "Le réseau choisit les points visibles et l'attendu. Les notes de visite sont rangées sous chaque point. Les écarts ressortent et une piste d'aide est proposée pour en discuter.",
+    "etapes": [
+      "Le réseau choisit les points à regarder",
+      "La grille est préparée avec vous",
+      "L'animateur note ses constats en visite",
+      "L'animateur discute chaque écart et choisit l'aide"
+    ],
+    "validation_humaine": "L'animateur discute chaque écart avec le point de vente et choisit l'aide. Aucun salarié n'est nommé ni évalué, et aucune personne n'est photographiée.",
+    "formation_associee": "Vos animateurs apprennent à noter un constat utile en visite."
+  },
+  "a_verifier_droit": null
+}

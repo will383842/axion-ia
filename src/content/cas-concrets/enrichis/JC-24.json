@@ -1,0 +1,111 @@
+{
+  "id": "JC-24",
+  "requete_principale": "suivre les bilans du cabinet",
+  "titre_question": "Suivre les bilans du cabinet comptable avec l'IA ?",
+  "meta_description": "Suivre les bilans du cabinet avec l'IA : étape, responsable et blocage de chaque dossier sur un tableau. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les bilans du cabinet en réunissant, dossier par dossier, l'étape, le responsable et le blocage. Axion-IA.com met en place un tableau de suivi avec les cabinets comptables ; vous répartissez le travail et décidez des relances aux clients.",
+  "definition": "Suivre les bilans du cabinet consiste à savoir, pour chaque dossier de la campagne, à quelle étape il se trouve, qui s'en occupe et ce qui le retient.",
+  "intertitres": {
+    "gain": "Voir les blocages pendant qu'on peut agir",
+    "demonstration": "Quatre dossiers un lundi d'avril",
+    "situation": "Chacun connaît les siens, personne l'ensemble",
+    "moyen": "Des étapes notées au tableau commun",
+    "conditions": "Quand le tableau raconte une vieille histoire",
+    "validation": "Qui répartit les dossiers bloqués ?",
+    "questions": "Vos questions sur la saison des bilans"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA regroupe les étapes notées pour chaque dossier, compte les jours d'attente et place les blocages en tête du tableau.",
+  "demonstration": {
+    "entree": [
+      "Lundi 12 avril 2027. Boulangerie Aubert, suivie par Nadia : relevé bancaire demandé le 1er avril, non reçu.",
+      "Garage Morin, Hugo : comptes arrêtés, relecture à faire.",
+      "Fleuriste Colin, Nadia : liasse préparée, à relire.",
+      "Agence Rivet, Hugo : pièces reçues, saisie à faire."
+    ],
+    "traitement": [
+      "Les pièces manquantes passent en tête, avec les jours d'attente.",
+      "Viennent ensuite les relectures, puis les autres travaux."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : point sur quatre dossiers de bilan",
+      "colonnes": ["Dossier", "Responsable", "Situation", "Prochaine action"],
+      "lignes": [
+        ["Aubert", "Nadia", "Relevé attendu, 11 jours", "Relancer le client"],
+        ["Morin", "Hugo", "Comptes à relire", "Réserver un créneau"],
+        ["Colin", "Nadia", "Liasse à relire", "Réserver un créneau"],
+        ["Rivet", "Hugo", "Pièces à saisir", "Saisir les pièces"]
+      ]
+    },
+    "lecture": "Le dossier Aubert attend son relevé depuis 11 jours : la relance passe en premier. Deux relectures se suivent, à placer dans l'agenda avant qu'elles s'accumulent."
+  },
+  "prerequis": [
+    "Une liste des dossiers de la campagne avec leur responsable.",
+    "Des étapes communes, définies ensemble avant la saison des bilans.",
+    "Des collaborateurs qui notent l'avancement au fil du travail."
+  ],
+  "limites": [
+    "Un dossier avancé mais non mis à jour apparaît en retard et fausse la répartition.",
+    "Le tableau des bilans signale une pièce manquante sans juger la difficulté réelle du dossier à traiter.",
+    "Si chaque collaborateur définit ses étapes à sa façon, la comparaison perd son sens."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quelles étapes afficher pour chaque dossier de bilan ?",
+      "reponse": "Les étapes d'un dossier de bilan peuvent rester courtes : pièces reçues, saisie, comptes arrêtés, relecture, liasse prête, envoi. Gardez celles qui changent l'action du jour. Une liste trop fine se remplit mal, et le tableau perd vite sa valeur pour l'équipe."
+    },
+    {
+      "question": "Le tableau peut-il lire le logiciel de comptabilité ?",
+      "reponse": "Le tableau de suivi des bilans peut lire le logiciel de comptabilité quand celui-ci permet une connexion ou un export, ce qui se vérifie au départ. Certaines étapes remontent alors sans ressaisie. Les autres, comme une relecture commencée, restent notées à la main par le collaborateur chargé du dossier."
+    },
+    {
+      "question": "Comment repérer un client qui tarde à répondre ?",
+      "reponse": "Un client qui tarde à répondre ressort par le nombre de jours écoulés depuis la demande de pièce. Vous fixez à partir de quelle durée relancer. Un brouillon de message peut être préparé avec la liste des pièces attendues, que vous relisez avant tout envoi."
+    },
+    {
+      "question": "Quand mettre en place le tableau de campagne ?",
+      "reponse": "Le tableau de suivi des bilans se met en place de préférence avant la saison des bilans, pendant une période plus calme. L'équipe l'essaie sur quelques dossiers, corrige les étapes mal nommées et choisit le moment de mise à jour. La date de départ se fixe avec vous."
+    },
+    {
+      "question": "Le suivi remplace-t-il la réunion d'équipe ?",
+      "reponse": "Le suivi des dossiers ne remplace pas la réunion d'équipe : il lui évite de commencer par un tour de table sur l'avancement. Vous partez des blocages affichés et discutez des solutions. La difficulté d'un dossier ou la charge d'une personne se comprend en parlant."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre dossiers fictifs de bilan avec leur situation ; le dossier Aubert est mis en couleur.",
+    "legende": "Données fictives : une pièce manquante passe en tête.",
+    "lignes": [
+      ["Aubert", "11 jours"],
+      ["Morin", "Relecture"],
+      ["Colin", "Relecture"],
+      ["Rivet", "Saisie"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La campagne des bilans suivie dossier par dossier au cabinet",
+    "resume_court": "Chaque dossier de la campagne montre son étape, son responsable et ce qui le retient, pour répartir le travail.",
+    "ce_que_ca_change": "Vous voyez quels dossiers attendent une pièce et lesquels attendent une relecture, puis vous déplacez du travail avant que tout se concentre sur les mêmes personnes.",
+    "ligne_des_comptes": "Charges de personnel, honoraires",
+    "situation_depart": "Au printemps, chacun sait à peu près où en sont ses dossiers. L'associé, lui, apprend au détour d'un couloir qu'un bilan attend un relevé depuis des jours et que plusieurs relectures vont arriver dans la même semaine.",
+    "moyen": "Chaque dossier porte des étapes communes et un responsable. Les informations viennent de vos logiciels quand ils le permettent, sinon des collaborateurs. La liasse peut être préparée à partir de la comptabilité, puis relue par l'expert-comptable.",
+    "etapes": [
+      "Vous définissez les étapes et les responsables",
+      "Le tableau est réglé avec votre équipe",
+      "Les collaborateurs notent l'avancement de chaque dossier",
+      "Vous lisez les blocages et répartissez"
+    ],
+    "validation_humaine": "Vous décidez qui reprend un dossier, quand relancer le client et quelles relectures planifier.",
+    "formation_associee": "Votre équipe apprend à tenir le tableau et à traiter les blocages chaque matin."
+  },
+  "a_verifier_droit": null
+}

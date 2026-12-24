@@ -19,7 +19,7 @@ export const CHEMIN_FONCTION = "/implementation/par-fonction";
 /* ───────────────────────────── Hub ───────────────────────────── */
 
 export const HUB = {
-  title: "Mise en place de l’IA dans votre entreprise · Axion-IA.com",
+  title: "Automatisation et mise en place de l’IA · Axion-IA.com",
   description:
     "Mise en place de l’IA dans votre entreprise : service client, ventes, administratif, RH. L’IA est reliée à vos outils, vous validez. Sur devis écrit.",
   nomFil: "Mise en place de l’IA",
@@ -28,7 +28,7 @@ export const HUB = {
     accent: "plus",
     apres: ".",
   },
-  appui: "Reliée à vos outils.",
+  appui: "Vos tâches automatisées, l’IA reliée à vos outils.",
   enBref:
     "La mise en place de l’IA par Axion-IA.com relie l’IA à vos outils : service client, ventes, administratif, RH. Pour les entreprises, associations et collectivités, partout en France, sur devis écrit.",
   chemin: [
@@ -765,7 +765,7 @@ export const FONCTIONS: ReadonlyArray<FonctionV2027> = [
         titre: "Clients à risque",
         texte:
           "Vous êtes alerté quand un client montre des signes de départ, pour le rappeler à temps.",
-        public: "Abonnements, services récurrents",
+        public: "Services récurrents",
         icone: "t-bell",
       },
       {

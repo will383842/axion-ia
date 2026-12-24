@@ -98,7 +98,7 @@ const ContentPoliciesSchema = z
     // C2 (2026-11) — autorisation de publier SANS relecture (retour arrière). Optionnelle :
     // absent = non autorisé. Les deux interrupteurs ci-dessus n'agissent que si elle vaut true.
     publicationSansRelectureAutorisee: z.boolean().optional(),
-    // C44 lot 2 (R7) : publication automatique des articles du blog. Absent = allumée.
+    // C44 lot 2 (R7) : publication automatique des articles du blog. Absent = éteinte.
     publicationAutoBlog: z.boolean().optional(),
   })
   .strict();
@@ -399,7 +399,7 @@ export interface ContentPolicies {
    * d'auto-publication sont cochés (config enregistrée avant C2). Défaut : false.
    */
   readonly publicationSansRelectureAutorisee?: boolean;
-  /** C44 lot 2 (R7) : publication automatique du blog sans relecture ; absent = allumée, `false` la coupe. */
+  /** C44 lot 2 (R7) : publication automatique du blog sans relecture ; absent = éteinte, seul `true` l'allume. */
   readonly publicationAutoBlog?: boolean;
 }
 
@@ -469,9 +469,9 @@ export async function updatePolicies(input: ContentPolicies): Promise<ResultatAc
 // /settings/llms-txt
 // ────────────────────────────────────────────────────────────────────
 
-const LLMS_TXT_DEFAULT = `# Axion-IA — Cabinet IA opérationnel français
+const LLMS_TXT_DEFAULT = `# Axion-IA.com, start-up française de l'IA en entreprise
 
-> Cabinet IA opérationnel français pour TPE, PME, ETI et grands comptes.
+> Start-up française de l'IA en entreprise, pour les TPE et les PME.
 > Auteur principal : Manon (IA disclosed, doctrine éditoriale v2.1).
 > Périmètre : audit IA, intervention, implémentation, conseil stratégique.
 

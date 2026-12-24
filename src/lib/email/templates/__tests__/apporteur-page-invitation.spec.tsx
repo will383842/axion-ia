@@ -36,7 +36,7 @@ const CAS = [
     payload: { prenom: "Camille", variante: "invitation", rappel: 1 },
     objet: "Votre page web, si vous le souhaitez toujours",
     corps: [
-      "Il y a quelques jours, nous vous avons proposé une page à votre prénom sur le site d'Axion-IA.com. Nous vous en reparlons une fois, simplement au cas où notre message vous aurait échappé.",
+      "Il y a quelques jours, nous vous avons proposé une page à votre prénom sur le site d'Axion-IA.com. Nous nous permettons de vous en reparler, au cas où notre message vous aurait échappé.",
       "Cette page reste facultative, et ne pas la demander n'a aucune conséquence.",
       "Créer ma page",
       "Si vous ne souhaitez pas de page, dites-le en un clic depuis le même écran : nous ne vous en reparlerons plus.",

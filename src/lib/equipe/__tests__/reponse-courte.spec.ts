@@ -93,7 +93,7 @@ describe("reponseCourte : matrice", () => {
                 expect(compterMots(t), ctx).toBeGreaterThanOrEqual(40);
                 expect(compterMots(t), ctx).toBeLessThanOrEqual(60);
                 for (const re of interdits) expect(t, ctx).not.toMatch(re);
-                expect(t, ctx).toContain("ETI");
+                expect(t, ctx).toContain("PME");
                 expect(t, ctx).toContain("associations");
                 expect(t, ctx).toContain("tous les secteurs");
                 expect(phrasesReponse(t).join(" "), ctx).toBe(t);

@@ -1,0 +1,109 @@
+{
+  "id": "NV-02",
+  "requete_principale": "sous-traiter ou usiner en interne",
+  "titre_question": "Sous-traiter ou usiner en interne : décider avec l'IA ?",
+  "meta_description": "Sous-traiter ou usiner en interne, avec l'IA : heures libres par machine et coûts hors taxes côte à côte. Exemple fictif et limites.",
+  "reponse_directe": "Pour choisir de sous-traiter ou usiner en interne, l'IA peut réunir heures de machine libres, temps prévus, prix du confrère et coût en atelier. Axion-IA.com met en place cette fiche avec les PME ; votre chef d'atelier décide de chaque envoi.",
+  "definition": "Sous-traiter ou usiner en interne est le choix, pièce par pièce, entre confier une fabrication à un confrère et la produire avec les machines et l'équipe de l'atelier.",
+  "intertitres": {
+    "gain": "Regarder les machines avant d'envoyer",
+    "demonstration": "Trois pièces, trois situations",
+    "situation": "Envoyé dehors pour être sûr",
+    "moyen": "Des pointages à la fiche d'envoi",
+    "conditions": "Ce que les heures libres ne disent pas",
+    "validation": "Qui décide d'envoyer la pièce ?",
+    "questions": "Vos questions sur la sous-traitance"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche les temps prévus des heures libres de chaque machine, place les deux coûts côte à côte et signale les blocages.",
+  "demonstration": {
+    "entree": [
+      "Trois pièces à livrer sous trois semaines.",
+      "Bride : 12 h prévues, 20 h libres au centre d'usinage.",
+      "Axe : 16 h prévues, 6 h libres au tour.",
+      "Engrenage : aucune machine de taillage dans l'atelier.",
+      "Confrère HT : 900, 700, 600 €. Atelier HT : bride 640, axe 610 €."
+    ],
+    "traitement": [
+      "Comparer les heures prévues aux heures libres sur la période.",
+      "Afficher le prix du confrère et le coût en atelier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois pièces à envoyer dehors ou garder",
+      "colonnes": ["Pièce", "Heures prévues / libres", "Confrère HT", "Atelier HT", "Constat"],
+      "lignes": [
+        ["Bride", "12 h / 20 h", "900 €", "640 €", "Atelier possible"],
+        ["Axe", "16 h / 6 h", "700 €", "610 €", "Heures manquantes"],
+        ["Engrenage", "Sans machine", "600 €", "Sans objet", "Pas de machine"]
+      ]
+    },
+    "lecture": "La bride peut rester en atelier. Pour l'axe, il manque 10 h : le coût interne plus bas ne suffit pas. L'engrenage part chez le confrère, si le chef d'atelier le confirme."
+  },
+  "prerequis": [
+    "Des temps prévus par pièce et par machine, même approximatifs.",
+    "Des pointages réguliers pour connaître la charge réelle des machines.",
+    "Une règle d'envoi à l'extérieur fixée par le dirigeant."
+  ],
+  "limites": [
+    "Des heures libres sur une machine ne servent à rien sans opérateur formé ni matière disponible.",
+    "Un coût interne calculé sans outillage ni réglage fait paraître l'atelier moins cher qu'il ne l'est.",
+    "Une panne ou une commande urgente change la charge après la décision : la fiche doit être relue."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment connaître les heures vraiment libres d'une machine ?",
+      "reponse": "Les heures libres d'une machine se déduisent de sa capacité sur la période, moins les travaux déjà placés et les arrêts prévus. Les pointages de l'atelier corrigent ensuite les temps estimés. Les premières semaines servent surtout à repérer les écarts entre le planning affiché et la réalité."
+    },
+    {
+      "question": "Que mettre dans le coût d'une pièce faite en atelier ?",
+      "reponse": "Le coût d'une pièce faite en atelier peut réunir matière, temps machine, temps de l'opérateur, outillage et réglage. Vous choisissez la méthode avec la personne qui suit vos comptes, puis vous la gardez stable. Sans cela, deux fiches ne se comparent pas d'un mois à l'autre."
+    },
+    {
+      "question": "La fiche décide-t-elle à la place du chef d'atelier ?",
+      "reponse": "Non, la fiche ne décide pas à la place du chef d'atelier : elle réunit la charge, le prix du confrère et le coût interne. Lui connaît l'état réel d'une machine, les compétences présentes et les urgences. Sa décision et sa raison sont notées pour être relues ensuite."
+    },
+    {
+      "question": "Pourquoi noter la raison de chaque envoi à l'extérieur ?",
+      "reponse": "La raison notée de chaque envoi montre ce qui pousse vraiment le travail dehors : machine absente, savoir-faire manquant ou date trop proche. Relue chaque mois, cette liste aide le dirigeant à discuter la règle, l'organisation du planning ou un besoin de formation."
+    },
+    {
+      "question": "Faut-il arrêter de travailler avec son confrère sous-traitant ?",
+      "reponse": "Non, votre confrère sous-traitant reste utile quand la machine, le savoir-faire ou la place au planning vous manquent. La fiche sert à choisir les pièces à lui confier. Le prévenir plus tôt de vos besoins prévisibles peut aussi faciliter l'organisation de son côté."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif de trois pièces ; la bride, faisable en atelier, est mise en couleur.",
+    "legende": "Données fictives : la bride peut rester en atelier.",
+    "lignes": [
+      ["Bride", "Atelier possible"],
+      ["Axe", "Heures manquantes"],
+      ["Engrenage", "Pas de machine"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La charge de vos machines regardée avant d'envoyer une pièce dehors",
+    "resume_court": "Heures libres, prix du confrère et coût en atelier sont réunis avant chaque envoi, et les raisons sont relues chaque mois.",
+    "ce_que_ca_change": "Vous décidez d'un envoi en voyant la charge réelle des machines et les deux coûts. La ligne de sous-traitance se discute pièce par pièce, avec ses raisons.",
+    "situation_depart": "Dans un atelier d'usinage de trente-cinq personnes, la ligne « sous-traitance » grossit. Dès que le planning semble plein, le chef d'atelier envoie des pièces chez un confrère pour tenir la date. Le même jour, un centre d'usinage attend sa matière.",
+    "moyen": "Commandes et temps prévus sont placés machine par machine, puis actualisés par les pointages. Avant un envoi, une fiche affiche la charge sur trois semaines, le prix du confrère et votre coût estimé. Le motif retenu rejoint un relevé mensuel.",
+    "etapes": [
+      "Le dirigeant fixe la règle d'envoi à l'extérieur.",
+      "Axion-IA.com réunit avec vous commandes et temps par machine.",
+      "L'atelier met le planning à jour par ses pointages.",
+      "Le chef d'atelier décide, puis le dirigeant relit les raisons."
+    ],
+    "validation_humaine": "Le chef d'atelier décide de chaque envoi ; le dirigeant fixe la règle.",
+    "formation_associee": "Votre équipe apprend à lire la charge des machines avant d'envoyer une pièce."
+  },
+  "a_verifier_droit": null
+}

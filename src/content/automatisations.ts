@@ -2,7 +2,7 @@
 // Page /implementation : 8 cartes en entrée, chaque slug a sa page dédiée.
 // Promesse forte : forfait fixe, pas de maintenance mensuelle imposée,
 // bénéfice ressenti dès la livraison. Langage non-technique pour visiteurs
-// non-informés (artisan → grand compte). Source design lock : titleEm
+// non-informés (artisan → PME). Source design lock : titleEm
 // terracotta italique, FR canonique, EN miroir.
 
 export type AutomatisationSlug =
@@ -59,14 +59,14 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos clients obtiennent une réponse jour et nuit. Vos avis montent. Vos équipes ne croulent plus sous les mails.",
       intro:
-        "Le service client est la fonction où l'IA donne le résultat le plus visible en premier : moins d'attente, plus d'avis positifs, des équipes soulagées. Voici ce qu'on peut installer chez vous, en forfait fixe, sans abonnement mensuel.",
+        "Le service client est la fonction où l'IA donne le résultat le plus visible en premier : moins d'attente, plus d'avis positifs, des équipes soulagées. Voici ce qu'on peut installer chez vous, en forfait fixe.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
           title: "Chatbot site web 24/7",
           benefit:
             "Vos clients obtiennent une réponse à 2h du matin. Vous récupérez des ventes pendant que vous dormez.",
-          audience: "Tous secteurs · Artisan → Grand compte",
+          audience: "Tous secteurs · Artisan → PME",
         },
         {
           title: "Tri et réponse automatique des mails",
@@ -121,13 +121,13 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Your customers get answers day and night. Your reviews climb. Your teams stop drowning in emails.",
       intro:
-        "Customer service is the area where AI delivers the most visible result first: less waiting, more positive reviews, relieved teams. Here is what we install for you, on a fixed fee, with no monthly subscription.",
+        "Customer service is the area where AI delivers the most visible result first: less waiting, more positive reviews, relieved teams. Here is what we install for you, on a fixed fee.",
       itemsTitle: "What we install",
       items: [
         {
           title: "24/7 website chatbot",
           benefit: "Your customers get answers at 2am. You capture sales while you sleep.",
-          audience: "All sectors · SMB → Enterprise",
+          audience: "All sectors · Small business → SMB",
         },
         {
           title: "Automatic email triage and replies",
@@ -187,7 +187,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos commerciaux ne perdent plus leur temps. Vos devis partent plus vite. Vos prospects vous trouvent au lieu de l'inverse.",
       intro:
-        "La fonction commerciale est celle où l'IA fait gagner le plus d'argent visible : plus de devis envoyés, mieux ciblés, mieux relancés. On installe ces automatisations en forfait fixe, sans commission ni abonnement.",
+        "La fonction commerciale est celle où l'IA fait gagner le plus d'argent visible : plus de devis envoyés, mieux ciblés, mieux relancés. On installe ces automatisations en forfait fixe, sans commission.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
@@ -200,7 +200,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Prospection LinkedIn ciblée",
           benefit:
             "200 prospects qualifiés contactés chaque semaine avec un message personnalisé, sans commercial dédié.",
-          audience: "B2B PME → ETI",
+          audience: "B2B, TPE, PME",
         },
         {
           title: "Scoring automatique des leads entrants",
@@ -223,7 +223,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Assistant commercial pour préparer les RDV",
           benefit:
             "Avant chaque RDV, votre commercial reçoit une fiche : historique du client, actu de l'entreprise, points de douleur, accroches possibles.",
-          audience: "PME B2B, grands comptes",
+          audience: "PME B2B",
         },
         {
           title: "Suivi et priorisation du pipeline",
@@ -248,7 +248,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Your salespeople stop wasting time. Your quotes go out faster. Your prospects find you instead of the other way around.",
       intro:
-        "Sales is where AI generates the most visible revenue: more quotes sent, better targeted, better followed up. We install these automations on a fixed fee, no commission, no subscription.",
+        "Sales is where AI generates the most visible revenue: more quotes sent, better targeted, better followed up. We install these automations on a fixed fee, no commission.",
       itemsTitle: "What we install",
       items: [
         {
@@ -261,7 +261,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Targeted LinkedIn prospecting",
           benefit:
             "200 qualified prospects contacted each week with a personalized message, no dedicated rep.",
-          audience: "B2B SMB → mid-market",
+          audience: "B2B SMB",
         },
         {
           title: "Automatic inbound lead scoring",
@@ -282,7 +282,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Sales assistant for meeting prep",
           benefit:
             "Before each meeting, your rep gets a brief: customer history, company news, pain points, opening lines.",
-          audience: "B2B SMB, enterprise",
+          audience: "B2B SMB",
         },
         {
           title: "Pipeline tracking and prioritization",
@@ -331,7 +331,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Génération d'articles SEO",
           benefit:
             "Votre site remonte sur Google sur vos mots-clés métier, sans payer 1 500 €/mois à une agence." /* price-exempt: coût agence SEO concurrente, pas un tarif Axion-IA.com */,
-          audience: "PME → grands groupes",
+          audience: "TPE, PME",
         },
         {
           title: "Création de visuels produits",
@@ -392,7 +392,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "SEO article generation",
           benefit:
             "Your site climbs on Google on your industry keywords, without paying €1,500/month to an agency." /* price-exempt: competitor SEO agency cost, not an Axion-IA.com price */,
-          audience: "Small business → mid-market",
+          audience: "Small business → SMB",
         },
         {
           title: "Product visual creation",
@@ -438,7 +438,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vos équipes administratives passent moins de temps sur les tâches répétitives. Les erreurs de saisie disparaissent. Le classement se fait tout seul.",
       intro:
-        "Le back-office est l'usage IA le moins glamour mais le plus rentable : c'est là que vos équipes perdent le plus de temps sur des tâches répétitives. On automatise au forfait, sans abonnement.",
+        "Le back-office est l'usage IA le moins glamour mais le plus rentable : c'est là que vos équipes perdent le plus de temps sur des tâches répétitives. On automatise au forfait.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
@@ -499,7 +499,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Your admin teams spend less time on repetitive tasks. Data entry errors disappear. Filing happens by itself.",
       intro:
-        "Back-office is the least glamorous but most profitable AI use: this is where your teams waste the most time on repetitive tasks. Fixed-fee automation, no subscription.",
+        "Back-office is the least glamorous but most profitable AI use: this is where your teams waste the most time on repetitive tasks. Fixed-fee automation.",
       itemsTitle: "What we install",
       items: [
         {
@@ -564,14 +564,14 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "Vous triez vos candidatures plus vite. Vos nouveaux arrivants trouvent les réponses sans solliciter vos équipes. Vos équipes ne posent plus 50 fois la même question.",
       intro:
-        "L'IA appliquée aux RH fait gagner du temps sur le recrutement, l'onboarding et le quotidien des équipes. Tout au forfait, sans abonnement par utilisateur.",
+        "L'IA appliquée aux RH fait gagner du temps sur le recrutement, l'onboarding et le quotidien des équipes. Tout au forfait.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
           title: "Tri automatique des CV reçus",
           benefit:
             "Vos CV deviennent une présélection, avec scoring par adéquation au poste et raisons claires.",
-          audience: "PME → grand groupe (recrutement actif)",
+          audience: "PME (recrutement actif)",
         },
         {
           title: "Réponse automatique aux candidats",
@@ -583,7 +583,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Chatbot interne sur vos procédures",
           benefit:
             "Vos équipes obtiennent une réponse instantanée à toutes leurs questions RH/IT/paie. Plus de tickets, plus d'interruptions.",
-          audience: "PME → ETI (>30 personnes)",
+          audience: "PME",
         },
         {
           title: "Génération automatique de fiches de poste",
@@ -594,7 +594,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Onboarding automatisé d'un nouveau salarié",
           benefit:
             "Parcours J-1 / J+1 / J+7 / J+30 envoyé automatiquement. Plus aucun nouveau perdu les premiers jours.",
-          audience: "PME → grand groupe",
+          audience: "TPE, PME",
         },
         {
           title: "Gestion intelligente des plannings et congés",
@@ -625,13 +625,13 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageDescription:
         "You sort applications faster. New hires find answers without asking your teams. Teams stop asking the same question 50 times.",
       intro:
-        "AI applied to HR saves time on hiring, onboarding and daily team operations. All on fixed fees, no per-seat subscription.",
+        "AI applied to HR saves time on hiring, onboarding and daily team operations. All on fixed fees.",
       itemsTitle: "What we install",
       items: [
         {
           title: "Automatic CV screening",
           benefit: "Your CVs become a shortlist, with role-fit scoring and clear reasons.",
-          audience: "SMB → enterprise (active recruiting)",
+          audience: "SMB (active recruiting)",
         },
         {
           title: "Automatic candidate replies",
@@ -643,7 +643,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Internal chatbot on your procedures",
           benefit:
             "Your teams get instant answers to all HR/IT/payroll questions. No more tickets, no more interruptions.",
-          audience: "SMB → mid-market (>30 people)",
+          audience: "SMB",
         },
         {
           title: "Automatic job description generation",
@@ -654,7 +654,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Automated new-hire onboarding",
           benefit:
             "D-1 / D+1 / D+7 / D+30 journey sent automatically. No new hire lost in the first days.",
-          audience: "SMB → enterprise",
+          audience: "SMB",
         },
         {
           title: "Smart scheduling and leave management",
@@ -696,7 +696,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Tableau de bord IA mis à jour automatiquement",
           benefit:
             "Chaque matin, vous voyez votre boîte en un coup d'œil : CA, marges, alertes, points à traiter aujourd'hui.",
-          audience: "PME → grands groupes",
+          audience: "TPE, PME",
         },
         {
           title: "Analyse client automatique",
@@ -708,7 +708,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Détection des clients à risque de partir",
           benefit:
             "Vous êtes alerté avant qu'un client mécontent s'en aille. Vous le rattrapez à temps, vous gardez le CA.",
-          audience: "Abonnement, services récurrents, B2B SaaS",
+          audience: "Services récurrents, B2B SaaS",
         },
         {
           title: "Synthèse automatique des retours clients",
@@ -758,7 +758,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Auto-updated AI dashboard",
           benefit:
             "Every morning, you see your business at a glance: revenue, margins, alerts, today's priorities.",
-          audience: "Small business → mid-market",
+          audience: "Small business → SMB",
         },
         {
           title: "Automatic customer analysis",
@@ -770,7 +770,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Customer-churn risk detection",
           benefit:
             "You get alerted before an unhappy customer leaves. You save the deal in time, you keep the revenue.",
-          audience: "Subscription, recurring services, B2B SaaS",
+          audience: "Recurring services, B2B SaaS",
         },
         {
           title: "Automatic synthesis of customer feedback",
@@ -952,7 +952,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Chatbot interne RH / IT / paie / procédures",
           benefit:
             "Vos équipes obtiennent une réponse instantanée à toutes leurs questions internes. Plus d'interruptions, plus de tickets.",
-          audience: "PME → grand groupe",
+          audience: "TPE, PME",
         },
         {
           title: "Résumé automatique des réunions de direction",
@@ -970,7 +970,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Recherche intelligente dans la base documentaire",
           benefit:
             "Vos équipes trouvent vite ce qu'elles cherchaient longtemps dans Drive ou SharePoint.",
-          audience: "PME → grand groupe",
+          audience: "TPE, PME",
         },
         {
           title: "Assistant procédures qualité et conformité",
@@ -1008,7 +1008,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Internal HR / IT / payroll chatbot",
           benefit:
             "Your teams get instant answers to internal questions. No more interruptions, no more tickets.",
-          audience: "SMB → enterprise",
+          audience: "SMB",
         },
         {
           title: "Automatic leadership meeting summaries",
@@ -1026,7 +1026,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
           title: "Smart search across your document library",
           benefit:
             "Your teams quickly find what they used to spend ages looking for in Drive or SharePoint.",
-          audience: "SMB → enterprise",
+          audience: "SMB",
         },
         {
           title: "Quality & compliance procedures assistant",

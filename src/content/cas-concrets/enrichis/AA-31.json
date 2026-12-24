@@ -1,0 +1,118 @@
+{
+  "id": "AA-31",
+  "requete_principale": "trou de trésorerie",
+  "titre_question": "Anticiper un trou de trésorerie avec l'IA ?",
+  "meta_description": "Anticiper un trou de trésorerie avec l'IA : encaissements, salaires et TVA, semaine par semaine. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA aide à repérer un trou de trésorerie des semaines à l'avance, en réunissant encaissements attendus, factures à payer, salaires et impôts. Axion-IA.com met en place cette prévision avec les TPE et les PME ; chaque lundi, le dirigeant corrige les hypothèses et décide.",
+  "definition": "Un trou de trésorerie est un moment où l'argent disponible dans l'entreprise ne suffit plus à payer les dépenses à régler, même quand les ventes se portent bien.",
+  "intertitres": {
+    "gain": "Voir venir la semaine difficile",
+    "demonstration": "À quoi ressemblent quatre semaines de prévision ?",
+    "situation": "Pourquoi le solde bancaire trompe",
+    "moyen": "D'où viennent les chiffres du lundi ?",
+    "conditions": "Quand cette prévision ne marche pas",
+    "validation": "Qui corrige les hypothèses ?",
+    "questions": "Vos questions sur la prévision de trésorerie"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rassemble les encaissements et les dépenses attendus, calcule le solde de chaque semaine et signale celle qui devient négative.",
+  "demonstration": {
+    "entree": [
+      "Solde en banque ce lundi : 18 000 €.",
+      "Clients attendus, semaines 1 à 4 : 9 000, 4 000, 4 000, 12 000 €.",
+      "Achats courants : 6 000 € (semaine 1), 5 000 € (2), 5 000 € (4).",
+      "Semaine 3 : loyer 2 500 €, TVA 3 000 €, salaires 14 000 €, achats 8 000 €."
+    ],
+    "traitement": [
+      "Solde de fin de semaine = solde précédent + encaissements − sorties.",
+      "Chaque encaissement est placé à sa date probable de règlement.",
+      "Toute semaine sous zéro est mise en évidence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : prévision de trésorerie sur quatre semaines",
+      "colonnes": ["Semaine", "Encaissements", "Sorties", "Solde"],
+      "lignes": [
+        ["1", "9 000 €", "6 000 €", "21 000 €"],
+        ["2", "4 000 €", "5 000 €", "20 000 €"],
+        ["3", "4 000 €", "27 500 € (loyer, TVA, salaires, achats)", "−3 500 €"],
+        ["4", "12 000 €", "5 000 €", "3 500 €"]
+      ]
+    },
+    "lecture": "La semaine 3 passe à −3 500 € alors que le solde du jour rassure. Vous le voyez deux semaines avant : décaler d'une semaine les achats de la semaine 3 suffirait à rester au-dessus de zéro."
+  },
+  "prerequis": [
+    "Un relevé bancaire à jour, même exporté à la main.",
+    "La liste des factures clients avec leurs dates d'échéance.",
+    "Les dates des salaires, du loyer et des impôts.",
+    "Une personne disponible chaque lundi pour relire la prévision."
+  ],
+  "limites": [
+    "Si les factures ne sont saisies qu'en fin de mois, la prévision arrive trop tard pour agir.",
+    "Un solde positif le vendredi peut cacher un découvert en milieu de semaine : vérifiez le jour des grosses sorties.",
+    "La prévision ne remplace ni votre comptabilité ni les conseils de votre expert-comptable sur vos choix."
+  ],
+  "questions_longues": [
+    {
+      "question": "Une prévision de trésorerie peut-elle se tromper ?",
+      "reponse": "Oui, une prévision de trésorerie peut se tromper, surtout quand un client paie plus tard que prévu. Une facture oubliée ou une dépense imprévue la fausse aussi. C'est pourquoi elle est refaite chaque lundi : vous comparez le solde annoncé au solde réel, puis vous corrigez les hypothèses."
+    },
+    {
+      "question": "Que faire quand une semaine passe dans le rouge ?",
+      "reponse": "Quand une semaine de trésorerie passe dans le rouge, regardez d'abord quelles sorties pèsent et quels encaissements manquent, puis choisissez l'action la plus simple. Vous pouvez relancer une facture échue, décaler un achat qui peut attendre ou prévenir votre banque avant la date. Votre expert-comptable peut vous aider à trancher."
+    },
+    {
+      "question": "Peut-on réunir les soldes de plusieurs banques ?",
+      "reponse": "Oui, les soldes de plusieurs banques peuvent être réunis dans le même tableau de trésorerie, par export de fichiers ou par connexion quand vos outils le permettent. Le total sert de point de départ à la prévision. Gardez aussi le détail par compte, car un compte peut manquer d'argent alors que l'ensemble reste positif."
+    },
+    {
+      "question": "Comment prévoir un client qui paie toujours en retard ?",
+      "reponse": "Pour un client toujours en retard, placez son règlement à la date où il paie habituellement, et non à la date inscrite sur la facture. Son historique sert d'hypothèse de départ, que vous corrigez après un appel ou un accord. La semaine concernée se recalcule, et vous voyez si ce retard crée une tension."
+    },
+    {
+      "question": "Qu'apporte l'IA de plus qu'un tableur de trésorerie ?",
+      "reponse": "L'IA remplit le tableau de trésorerie à votre place : chaque semaine, elle lit vos relevés et vos factures, puis signale la semaine à risque. Le calcul lui-même, un tableur le fait très bien. Les montants et les dates restent à vérifier : une facture mal lue fausse le solde de la semaine."
+    }
+  ],
+  "chiffre_public": {
+    "phrase": "En France, les retards de paiement atteignaient 13,4 jours fin 2025, selon la Banque de France.",
+    "valeur": "13,4 jours",
+    "periode": "fin 2025",
+    "source": "Banque de France, Observatoire des délais de paiement",
+    "titre": "Le rapport annuel 2025 de l’Observatoire des délais de paiement : des résultats contrastés selon les acteurs",
+    "url": "https://www.banque-france.fr/system/files/2026-09/CP_RA-ODP_20260924.pdf",
+    "publie_le": "2026-09-24",
+    "consulte_le": "2026-12-22",
+    "extrait": "En 2025, malgré une amélioration constatée à partir du second semestre 2025, les retards de paiement en France demeurent légèrement au-dessus de la moyenne européenne, s’établissant à 13,4 jours en fin d’année."
+  },
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif de trésorerie sur quatre semaines ; la troisième passe à −3 500 €.",
+    "legende": "Données fictives : la semaine 3 passe dans le rouge.",
+    "lignes": [
+      ["Semaine 1", "21 000 €"],
+      ["Semaine 2", "20 000 €"],
+      ["Semaine 3", "−3 500 €"],
+      ["Semaine 4", "3 500 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "etapes": [
+      "Vous indiquez vos échéances et vos hypothèses",
+      "Le tableau et ses sources sont réglés avec vous",
+      "Vous lisez la prévision le lundi",
+      "Vous décidez de l'action à mener"
+    ],
+    "ce_que_ca_change": "Les tensions de trésorerie peuvent se voir venir des semaines à l'avance : vous relancez un client, décalez un achat ou parlez à votre banque avant d'être au pied du mur.",
+    "situation_depart": "Vous regardez votre solde bancaire et il vous rassure. Pourtant le loyer, la TVA, les salaires et trois grosses factures fournisseurs tombent dans la même quinzaine. La tension apparaît à la dernière minute.",
+    "validation_humaine": "Vous ajustez les hypothèses : retards probables, grosses entrées exceptionnelles.",
+    "formation_associee": "Votre équipe apprend à lire la prévision et à décider chaque lundi.",
+    "moyen": "Les chiffres viennent de votre banque, de vos factures clients et fournisseurs, de vos salaires et de vos impôts. Ils sont réunis dans une prévision semaine par semaine, remise à jour chaque lundi."
+  }
+}

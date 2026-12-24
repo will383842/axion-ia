@@ -1,0 +1,119 @@
+{
+  "id": "PI-48",
+  "requete_principale": "la casse et les pannes",
+  "titre_question": "Noter la casse et les pannes d'atelier avec l'IA ?",
+  "meta_description": "Noter la casse et les pannes avec l'IA : fait, date, responsable du suivi, mesure prise et causes qui reviennent. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à noter la casse et les pannes, à les classer par cause et à montrer les mesures encore ouvertes. Axion-IA.com met en place ce registre ; un responsable du suivi choisit la mesure et clôt la ligne.",
+  "definition": "Noter la casse et les pannes consiste à écrire chaque incident matériel ou de service, sa date, qui le traite, la mesure prise et son état.",
+  "intertitres": {
+    "gain": "Traiter la cause, pas seulement l'effet",
+    "demonstration": "Quatre incidents, une cause qui revient",
+    "situation": "Raconté à la pause, jamais écrit",
+    "moyen": "D'une phrase dictée à la mesure",
+    "conditions": "Ce que le registre ne voit pas",
+    "validation": "Qui choisit la mesure à prendre ?",
+    "questions": "Vos questions sur la casse et les pannes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA transforme une phrase dictée en ligne datée, propose une cause, puis compte les incidents de même cause.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 26 mars 2027.",
+      "2 mars : colis abîmé, emballage trop léger ; suivi : expédition ; carton renforcé, fait.",
+      "9 mars : panne de la scie, lame usée ; suivi : atelier ; révision prévue.",
+      "16 mars : colis abîmé, emballage trop léger ; suivi : expédition ; à choisir.",
+      "23 mars : commande incomplète, article oublié ; suivi : magasin ; liste de contrôle, faite."
+    ],
+    "traitement": [
+      "Même cause répétée : « revient ».",
+      "Mesure faite : « Clos » ; sinon « Ouvert »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : incidents matériels et de service de mars",
+      "colonnes": ["Date", "Fait et cause", "Suivi", "Mesure", "État"],
+      "lignes": [
+        ["2 mars", "Colis abîmé, emballage trop léger", "Expédition", "Carton renforcé", "Clos"],
+        ["9 mars", "Panne de scie, lame usée", "Atelier", "Révision prévue", "Ouvert"],
+        [
+          "16 mars",
+          "Colis abîmé, emballage trop léger",
+          "Expédition",
+          "À choisir",
+          "Ouvert, revient"
+        ],
+        ["23 mars", "Commande incomplète, article oublié", "Magasin", "Liste de contrôle", "Clos"]
+      ]
+    },
+    "lecture": "L'emballage trop léger apparaît deux fois, malgré le carton renforcé. Vérifiez si ce carton a servi le 16 mars avant de choisir une autre mesure."
+  },
+  "prerequis": [
+    "Une personne désignée pour le suivi de chaque type d'incident.",
+    "Un formulaire court accessible depuis un téléphone ou un poste.",
+    "Une liste simple de causes, comprise par toute l'équipe."
+  ],
+  "limites": [
+    "Un incident jamais signalé n'apparaît dans aucun total, même s'il revient souvent.",
+    "Une cause mal choisie disperse des incidents semblables et masque leur répétition.",
+    "Une ligne close ne prouve pas que la mesure a réglé le problème."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels incidents faut-il noter dans le registre de casse et de pannes ?",
+      "reponse": "Le registre de casse et de pannes reçoit les incidents matériels et de service : colis abîmé, panne, commande incomplète, retour d'une pièce. Précisez ce périmètre dès le départ, avec deux ou trois exemples tirés de votre activité, pour que chacun sache quoi écrire et ce qui reste hors du registre."
+    },
+    {
+      "question": "Comment rendre la déclaration rapide pour l'équipe ?",
+      "reponse": "Une déclaration rapide tient en une phrase dictée ou quelques cases : quoi, où, quand. L'IA propose la date et la cause, que le responsable du suivi corrige au besoin. Plus le formulaire est court, plus les petits incidents répétés ont une chance d'être écrits."
+    },
+    {
+      "question": "Pourquoi compter par cause et non par personne ?",
+      "reponse": "Compter par cause montre ce qu'il faut changer dans le travail : un emballage, un réglage, une étape oubliée. Le registre ne compte rien par personne. Présentez-le ainsi à l'équipe, pour que les incidents soient notés simplement et que la discussion porte sur la mesure."
+    },
+    {
+      "question": "Comment vérifier qu'une mesure a marché ?",
+      "reponse": "Une mesure se vérifie en regardant si la même cause revient après sa mise en place. Fixez une date de relecture sur la ligne. Si l'incident réapparaît, rouvrez la question avec l'équipe concernée, vérifiez que la mesure a bien été appliquée, puis ajustez."
+    },
+    {
+      "question": "Le registre de casse et de pannes remplace-t-il les discussions d'atelier ?",
+      "reponse": "Non, le registre ne remplace pas les discussions d'atelier, il leur donne une base écrite. Un point régulier sur les lignes ouvertes suffit souvent : ce qui revient, ce qui est fait, ce qui bloque. Les décisions prises sont ensuite notées en face de chaque incident."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Registre fictif de quatre incidents ; le second colis abîmé, encore ouvert, est mis en couleur.",
+    "legende": "Données fictives : le colis abîmé revient et reste ouvert.",
+    "lignes": [
+      ["Colis abîmé", "Clos"],
+      ["Panne", "Ouvert"],
+      ["Colis abîmé", "Ouvert"],
+      ["Commande", "Clos"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La casse et les pannes notées, avec les causes qui reviennent",
+    "resume_court": "Chaque incident matériel ou de service est noté, confié à un responsable du suivi, et les causes répétées apparaissent avec les mesures ouvertes.",
+    "ce_que_ca_change": "Vous voyez quelles causes reviennent et quelles mesures restent ouvertes. L'équipe peut traiter l'origine d'une casse au lieu de réparer à chaque fois sans trace écrite.",
+    "ligne_des_comptes": "Charges d'exploitation",
+    "situation_depart": "Un colis arrive abîmé, la scie s'arrête, une commande part incomplète. On en parle à la pause, puis on oublie. Deux semaines plus tard, un autre colis du même type arrive cassé.",
+    "moyen": "Chaque incident est dicté ou saisi en quelques mots. Une cause est proposée, un responsable du suivi désigné, puis les lignes de même cause sont regroupées dans un tableau.",
+    "etapes": [
+      "Vous choisissez les causes et les responsables du suivi",
+      "Le registre et le formulaire sont préparés ensemble",
+      "L'équipe note chaque incident matériel constaté",
+      "Le responsable du suivi choisit la mesure"
+    ],
+    "validation_humaine": "Le responsable du suivi choisit la mesure, puis clôt la ligne.",
+    "formation_associee": "Votre équipe apprend à noter un incident et suivre sa mesure.",
+    "secteurs": ["industrie", "BTP", "hôtellerie-restauration", "transport", "enseignement"]
+  },
+  "a_verifier_droit": null
+}

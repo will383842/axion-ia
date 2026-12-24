@@ -18,13 +18,14 @@ export function CorpsHubVide2027() {
         ]}
         titre={{ avant: "Avis clients ", accent: "Axion-IA.com" }}
         intro="Les premiers retours de nos clients arrivent ici, relus à la main avant publication, positifs comme négatifs."
+        visuel="vide"
         introTel="Relus à la main, positifs comme négatifs."
       >
         <Bouton href="/fr/avis/deposer">Déposer un avis</Bouton>
         <LienDiscret href="/fr/avis/charte">Comment nous contrôlons les avis</LienDiscret>
       </HeroAvis>
 
-      <Section etiquette="av-regles">
+      <Section fond="sable" etiquette="av-regles">
         <Titre
           niveau={2}
           texte={{ avant: "Ce que nous ", accent: "respectons", apres: " pour chaque avis" }}
@@ -34,15 +35,15 @@ export function CorpsHubVide2027() {
           {REGLES.map((r) => (
             <li key={r.t}>
               <b>{r.t}</b>
-              <span className="av-tel-non">{r.d}</span>
+              <span>{r.d}</span>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section fond="sable" etiquette="av-etapes">
+      <Section etiquette="av-etapes">
         <Titre niveau={2} texte={{ avant: "Comment ", accent: "ça marche" }} id="av-etapes" />
-        <ol className="av-etapes">
+        <ol className="av-etapes av-etapes--ligne">
           {ETAPES.map((e, i) => (
             <li key={e.t}>
               <i>{i + 1}</i>

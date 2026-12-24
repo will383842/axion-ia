@@ -7,6 +7,9 @@
  */
 
 import type { Metadata } from "next";
+import { SOURCE_POPULATIONS_REGIONS } from "@/content/sources-locales";
+import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
+import { SourceChiffre } from "@/components/local/SourceChiffre";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -23,6 +26,7 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
+import { LienSimple } from "@/components/nav/LienSimple";
 
 import { REGIONS } from "@/content/regions";
 import { getIndexableVillesCore } from "@/content/villes/core";
@@ -157,7 +161,7 @@ export default async function ImplantationsHub({ params }: Props) {
                 shape="pill"
                 track="hub_cta_diagnostic"
               >
-                Réserver un Diagnostic IA
+                Réserver un premier échange gratuit
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Cta>
               <Cta
@@ -222,7 +226,8 @@ export default async function ImplantationsHub({ params }: Props) {
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {REGIONS.map((region) => (
             <li key={region.slug}>
-              <Link
+              <LienSimple
+                locale={locale}
                 href={`/implantations/${region.slug}` as never}
                 data-cta-tracking="hub_region"
                 data-source-region={region.slug}
@@ -249,10 +254,12 @@ export default async function ImplantationsHub({ params }: Props) {
                   aria-hidden="true"
                   className="text-fg-muted group-hover:text-terracotta mt-1 h-4 w-4 shrink-0 transition"
                 />
-              </Link>
+              </LienSimple>
             </li>
           ))}
         </ul>
+        <SourceChiffre source={SOURCE_POPULATIONS_REGIONS} />
+        <SignaturePageLocale />
       </Section>
 
       {/* ── Villes principales (les autres : via leur région et le sitemap) ── */}
@@ -266,14 +273,15 @@ export default async function ImplantationsHub({ params }: Props) {
           <ul className="flex flex-wrap justify-center gap-2">
             {principales.map((v) => (
               <li key={v.slug}>
-                <Link
+                <LienSimple
+                  locale={locale}
                   href={`/implantations/${v.region}/${v.slug}` as never}
                   data-cta-tracking="hub_ville_principale"
                   data-source-ville={v.slug}
                   className="bg-sand text-fg hover:text-terracotta focus-visible:ring-terracotta inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
                 >
                   {`La Journée IA ${aVille(v.nameFr)}`}
-                </Link>
+                </LienSimple>
               </li>
             ))}
           </ul>
@@ -292,18 +300,18 @@ export default async function ImplantationsHub({ params }: Props) {
               className="text-paper text-[clamp(1.75rem,3.5vw,2.75rem)] leading-tight font-semibold tracking-tight"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Votre Journée IA commence par 45 minutes gratuites
+              Votre Journée IA commence par un premier échange gratuit
             </h2>
             <p className="text-paper/85 text-base leading-relaxed sm:text-lg">
-              Diagnostic IA gratuit et facultatif de 45 minutes, en visio ou par téléphone : une
-              première tâche chiffrée, et la date de votre journée fixée ensemble.
+              Premier échange gratuit et facultatif, en visio ou par téléphone : une première tâche
+              chiffrée, et la date de votre journée fixée ensemble.
             </p>
             <Link
               href={lienRendezVous("implantations-bas") as never}
               data-cta-tracking="hub_cta_final_diagnostic"
               className="bg-paper text-terracotta cta-lift focus-visible:ring-paper inline-flex h-14 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              Réserver un Diagnostic IA
+              Réserver un premier échange gratuit
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -312,7 +320,7 @@ export default async function ImplantationsHub({ params }: Props) {
 
       <StickyMobileCta
         href={lienRendezVous("implantations-bas")}
-        label="Réserver un Diagnostic IA"
+        label="Réserver un premier échange gratuit"
         track="hub-sticky-mobile"
         threshold={600}
       />

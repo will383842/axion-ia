@@ -239,6 +239,7 @@ async function chargerInfosPratiques(
         ? { lienLettre: `${base}${FORMATEUR_BASE_PATH}?lettre=${mission.lettreMissionId}` }
         : {}),
       formateurPrenomNom: `${sf.trainer.prenom} ${sf.trainer.nom}`,
+      prenom: sf.trainer.prenom,
       titreFormation: s.titreSession,
       numeroSession: s.numero,
       dateDebut: fmtDateLongue(s.dateDebut),

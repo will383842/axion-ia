@@ -1,0 +1,110 @@
+{
+  "id": "AO-06",
+  "requete_principale": "première version du mémoire technique",
+  "titre_question": "Rédiger la première version du mémoire technique avec l'IA ?",
+  "meta_description": "Première version du mémoire technique avec l'IA : anciens dossiers, critères de notation et passages à compléter. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut rédiger une première version du mémoire technique à partir de vos anciens dossiers, de vos références et de l'annonce. Axion-IA.com met en place cette rédaction avec les TPE et les PME ; un responsable relit, corrige et complète avant envoi.",
+  "definition": "La première version du mémoire technique est un brouillon qui suit les critères de l'annonce et reprend vos méthodes, avant que vous le corrigiez et le complétiez.",
+  "intertitres": {
+    "gain": "Partir d'un brouillon, pas d'une page blanche",
+    "demonstration": "Quatre critères, un passage à compléter",
+    "situation": "Trois soirées à réécrire la même chose",
+    "moyen": "De l'annonce au brouillon organisé",
+    "conditions": "Ce qui affaiblit le brouillon",
+    "validation": "Qui relit les engagements écrits ?",
+    "questions": "Vos questions sur le mémoire à retravailler"
+  },
+  "forme": "document",
+  "role_ia": "L'IA lit l'annonce, retrouve les passages utiles dans vos anciens dossiers, rédige un brouillon par critère et signale les manques.",
+  "demonstration": {
+    "entree": [
+      "Annonce : nettoyage de locaux communaux. Méthode 40 points, équipe 30, produits 20, intervention urgente 10.",
+      "Ancien mémoire d'une école : méthode de passage et contrôle qualité.",
+      "Fiche équipe : une cheffe de site, trois agents formés.",
+      "Note produits : liste des détergents utilisés. Rien sur l'intervention urgente."
+    ],
+    "traitement": [
+      "Un chapitre par critère, dans l'ordre des points.",
+      "Aucun engagement ajouté sans source : le passage reste « à compléter »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : brouillon d'un mémoire pour quatre critères",
+      "colonnes": ["Chapitre", "Points", "Source reprise", "État"],
+      "lignes": [
+        ["Méthode", "40", "Ancien mémoire d'école", "À relire"],
+        ["Équipe", "30", "Fiche équipe", "À relire"],
+        ["Produits", "20", "Note produits", "À relire"],
+        ["Intervention urgente", "10", "Aucune", "À compléter"]
+      ]
+    },
+    "lecture": "Trois chapitres du brouillon sont rédigés et attendent votre relecture. Le quatrième reste à compléter : c'est à vous de dire qui intervient en urgence, et comment."
+  },
+  "prerequis": [
+    "Quelques anciens mémoires, de préférence ceux qui vous représentent bien.",
+    "Le règlement de consultation avec les critères de notation.",
+    "Une liste à jour de vos références, équipes et moyens.",
+    "Un responsable disponible pour retravailler le brouillon avant l'envoi."
+  ],
+  "limites": [
+    "Un ancien dossier périmé peut réintroduire un matériel vendu ou une personne partie de l'entreprise.",
+    "Le brouillon ne connaît pas la visite du site : ajoutez ce que vous avez observé sur place.",
+    "Une annonce mal scannée peut faire manquer un critère : comparez toujours le plan avec l'original."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'acheteur reconnaîtra-t-il un texte écrit par l'IA ?",
+      "reponse": "Un texte d'IA laissé tel quel peut sembler passe-partout à un acheteur. Remplacez les formules générales par vos exemples de terrain, le nom des personnes prévues et la façon dont vous traiterez ce site précis. Le brouillon sert de charpente ; ce qui vous distingue vient de vous."
+    },
+    {
+      "question": "Que faire si nos anciens mémoires sont en désordre ?",
+      "reponse": "Des mémoires en désordre ne bloquent pas le démarrage. Commencez par deux ou trois dossiers dont vous êtes satisfait, puis classez leurs passages par thème : méthode, équipe, matériel, qualité. Cette petite bibliothèque s'enrichit ensuite à chaque réponse, avec les textes que vous avez relus."
+    },
+    {
+      "question": "Le brouillon peut-il inventer un engagement ?",
+      "reponse": "Oui, un brouillon produit par l'IA peut contenir une phrase qui vous engage sans base réelle. La règle est de laisser « à compléter » ce qui n'a pas de source, mais elle ne dispense pas de relire. Vérifiez chaque délai, effectif et matériel annoncé avant l'envoi."
+    },
+    {
+      "question": "Comment traiter un critère jamais rencontré auparavant ?",
+      "reponse": "Un critère nouveau apparaît dans le brouillon comme un chapitre vide ou partiel, avec la mention à compléter. Notez vos idées en quelques lignes, ou dictez-les, puis faites-les mettre en forme. Vous relisez le résultat et l'ajoutez à votre bibliothèque pour la prochaine réponse."
+    },
+    {
+      "question": "Nos dossiers restent-ils réservés à notre équipe ?",
+      "reponse": "Vos dossiers peuvent être réservés à votre équipe grâce aux réglages d'accès de l'outil retenu. Vous décidez au départ qui peut les ouvrir, les modifier ou en ajouter. Écartez aussi ce qui ne sert pas à rédiger une réponse, comme les brouillons abandonnés ou les notes internes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : méthode et équipe à relire, intervention à compléter, en couleur.",
+    "legende": "Données fictives : un chapitre reste à compléter par vous.",
+    "lignes": [
+      ["Méthode", "À relire"],
+      ["Équipe", "À relire"],
+      ["Intervention", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le mémoire technique : un brouillon organisé que vous retravaillez",
+    "resume_court": "Vos anciens dossiers, vos références et l'annonce servent à préparer un brouillon du mémoire, organisé selon les critères de notation.",
+    "ce_que_ca_change": "Vous commencez par relire et corriger un texte organisé. Votre attention peut aller aux points propres à ce marché et aux engagements que vous pouvez tenir.",
+    "situation_depart": "Face à la page blanche, le responsable passe trois soirées à reformuler ce qu'il a écrit pour d'autres marchés. La bonne description de la méthode dort dans un vieux dossier, sous un nom obscur. Le dépôt approche, texte inachevé.",
+    "moyen": "L'annonce fournit le plan et les critères. Vos anciens mémoires, références et fiches d'équipe fournissent la matière. Le brouillon assemble les deux, chapitre par chapitre, dans l'ordre de la notation, et marque clairement ce qui manque.",
+    "etapes": [
+      "Votre équipe rassemble ses anciens dossiers et références",
+      "La rédaction est réglée avec vous",
+      "Le responsable reprend le texte avec ses exemples de terrain",
+      "Il vérifie chaque engagement avant envoi"
+    ],
+    "validation_humaine": "Un responsable relit chaque phrase, corrige, ajoute les engagements réels. Rien ne part sans sa relecture.",
+    "formation_associee": "Votre équipe apprend à bâtir un mémoire technique à son image."
+  },
+  "a_verifier_droit": null
+}

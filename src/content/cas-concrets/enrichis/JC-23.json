@@ -1,0 +1,107 @@
+{
+  "id": "JC-23",
+  "requete_principale": "réclamer une pièce comptable manquante",
+  "titre_question": "Réclamer une pièce comptable manquante avec l'IA ?",
+  "meta_description": "Réclamer une pièce comptable manquante avec l'IA : rapprochement avec la banque et demande précise au client. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à réclamer une pièce comptable manquante en rapprochant les dépôts du client et ses lignes de banque. Axion-IA.com met en place ce suivi avec les TPE et les PME ; votre collaboratrice relit chaque demande avant son envoi.",
+  "definition": "Réclamer une pièce comptable manquante, c'est demander au client le justificatif précis d'une dépense, avec sa date, son montant et son libellé, pour pouvoir la saisir.",
+  "intertitres": {
+    "gain": "Une demande que le client comprend",
+    "demonstration": "Trois paiements face aux pièces déposées",
+    "situation": "Les relances de fin de mois",
+    "moyen": "De la photo à la demande précise",
+    "conditions": "Quand le rapprochement se trompe",
+    "validation": "Qui contrôle avant la saisie ?",
+    "questions": "Vos questions sur la collecte des pièces"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA lit les pièces déposées, les rapproche des lignes de banque, refuse aussitôt une photo floue et prépare les demandes précises.",
+  "demonstration": {
+    "entree": [
+      "Banque du client Morin : station-service, 184 € TTC, le 12 mars.",
+      "Puis papeterie, 96 € TTC, le 15, et péage, 42 € TTC, le 22.",
+      "Déposés : la facture de papeterie et une photo floue du péage."
+    ],
+    "traitement": [
+      "Une pièce est rapprochée d'un paiement de même montant.",
+      "Une photo illisible est refusée dès le dépôt."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : contrôle des pièces de mars du client Morin",
+      "colonnes": ["Paiement", "Montant TTC", "Pièce", "État"],
+      "lignes": [
+        ["12 mars, station-service", "184 €", "Aucune", "À demander"],
+        ["15 mars, papeterie", "96 €", "Facture lue", "À contrôler"],
+        ["22 mars, péage", "42 €", "Photo floue", "À reprendre"]
+      ]
+    },
+    "lecture": "Demande préparée : « Il manque la facture du 12 mars, 184 € TTC, station-service. » La photo du péage, refusée au dépôt, reste à refaire par le client."
+  },
+  "prerequis": [
+    "Les relevés bancaires du client accessibles au cabinet, même exportés.",
+    "La liste des pièces attendues pour chaque type de client.",
+    "Un moyen simple pour le client de déposer une photo."
+  ],
+  "limites": [
+    "Deux dépenses du même montant à des dates proches peuvent être mal associées à leurs factures.",
+    "Un paiement en espèces n'apparaît pas à la banque : son justificatif ne sera pas réclamé.",
+    "La lecture d'un ticket froissé ou effacé peut donner un montant faux, à corriger."
+  ],
+  "questions_longues": [
+    {
+      "question": "Mes clients peu à l'aise avec le téléphone y arriveront-ils ?",
+      "reponse": "Les clients du cabinet peu à l'aise avec le téléphone peuvent continuer à apporter leurs pièces comptables sur papier au début. Le cabinet les numérise alors à leur place. Pour les autres, le dépôt se limite à une photo, et une consigne courte avec un exemple net aide à commencer."
+    },
+    {
+      "question": "Mon logiciel de tenue ne collecte-t-il pas déjà les pièces ?",
+      "reponse": "Certains logiciels de tenue couvrent déjà une partie de la collecte ou du rapprochement. Il faut donc regarder ce que votre cabinet utilise avant d'ajouter un outil. Si la fonction existe et vous convient, le travail porte sur son réglage et sur les habitudes des clients."
+    },
+    {
+      "question": "Que se passe-t-il quand un montant est mal lu ?",
+      "reponse": "Un montant mal lu peut empêcher le rapprochement ou associer la mauvaise ligne de banque. La collaboratrice compare la pièce à l'écran avec le montant proposé, puis corrige. Rien n'est tenu pour juste avant sa vérification, en particulier sur les tickets pâles."
+    },
+    {
+      "question": "À quel moment envoyer les demandes au client ?",
+      "reponse": "Les demandes de pièces comptables peuvent partir à un rythme convenu avec le cabinet, par exemple chaque semaine, après relecture. Regroupez les manques d'un même client dans un seul message. Une pièce reçue entre-temps sort de la liste dès qu'elle est lue et rapprochée."
+    },
+    {
+      "question": "Peut-on adapter les pièces attendues à chaque client ?",
+      "reponse": "Les pièces attendues peuvent être définies par type de client, puis ajustées dossier par dossier. Un artisan et un commerce n'envoient pas les mêmes documents. La collaboratrice retire une attente devenue inutile, pour que le client ne reçoive pas de demande sans objet."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois paiements fictifs d'un client ; la pièce de la station-service à demander est mise en couleur.",
+    "legende": "Données fictives : une facture précise reste à demander au client.",
+    "lignes": [
+      ["Station-service", "À demander"],
+      ["Papeterie", "À contrôler"],
+      ["Péage", "À reprendre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces manquantes de chaque client demandées une par une",
+    "resume_court": "Le client dépose ses pièces depuis son téléphone ; le cabinet prépare une demande précise pour chaque justificatif absent.",
+    "ce_que_ca_change": "Le client sait quel document chercher. La collaboratrice passe des rappels généraux à une liste de manques, et la saisie peut démarrer sur les pièces reçues.",
+    "situation_depart": "Chaque fin de mois, la collaboratrice relance ses clients. Il manque une facture d'achat, un relevé, un justificatif de frais. Certains envoient des photos floues ou des papiers en retard, et la saisie de leur dossier démarre tard.",
+    "moyen": "Les dépôts des clients sont lus et classés au fil du mois. Chaque pièce est comparée aux mouvements de la banque, et un paiement sans justificatif devient une demande datée et chiffrée.",
+    "etapes": [
+      "Le cabinet fixe les pièces attendues",
+      "Le dépôt et le rapprochement sont réglés",
+      "Le client dépose ses documents au fil du mois",
+      "La collaboratrice contrôle puis envoie les demandes"
+    ],
+    "validation_humaine": "La collaboratrice contrôle les pièces lues et relit les demandes avant leur envoi au client.",
+    "formation_associee": "Votre équipe apprend à contrôler les pièces lues et les manques."
+  },
+  "a_verifier_droit": null
+}

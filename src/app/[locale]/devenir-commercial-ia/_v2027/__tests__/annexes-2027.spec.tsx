@@ -55,9 +55,9 @@ const texteDe = (html: string) =>
     .replace(/\s+/g, " ");
 
 describe("interrupteur", () => {
-  it("la clé lue est éteinte : rien ne change pour le visiteur", () => {
+  it("la clé lue est allumée (lot 5) : les annexes 2027 sont servies", () => {
     expect(CLE_ANNEXES).toBe("landing-annonce");
-    expect(REFONTE.pages[CLE_ANNEXES]).toBe("ancienne");
+    expect(REFONTE.pages[CLE_ANNEXES]).toBe("nouvelle");
   });
 
   it.each(NOMS)("%s : la route lit la clé, en import dynamique, et garde l'ancien rendu", (a) => {

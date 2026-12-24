@@ -1,0 +1,110 @@
+{
+  "id": "TR-13",
+  "requete_principale": "solde d'une carte cadeau",
+  "titre_question": "Suivre le solde d'une carte cadeau avec l'IA ?",
+  "meta_description": "Suivre le solde d'une carte cadeau avec l'IA : achats, soins utilisés, points et parrainages sur une fiche. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre le solde d'une carte cadeau à partir des ventes et des utilisations saisies en caisse. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez les règles, corrigez et envoyez les remerciements.",
+  "definition": "Le solde d'une carte cadeau est la somme que son porteur peut encore dépenser chez vous, après déduction de tout ce qui a déjà été utilisé.",
+  "intertitres": {
+    "gain": "Répondre au comptoir sans feuilleter",
+    "demonstration": "Trois cartes cadeaux et un parrainage",
+    "situation": "Un carnet qui contredit la cliente",
+    "moyen": "Du passage en caisse au solde",
+    "conditions": "Quand le solde affiché trompe",
+    "validation": "Qui peut offrir un geste ?",
+    "questions": "Vos questions sur les cartes cadeaux"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA reprend les ventes et les passages saisis, recalcule chaque solde, compte les parrainages et prépare un remerciement que vous envoyez.",
+  "demonstration": {
+    "entree": [
+      "Date du jour : 26 décembre 2026.",
+      "Aubry : carte de 80 € TTC, soin de 50 € le 10 octobre.",
+      "Lenoir : carte de 60 € TTC, aucune utilisation.",
+      "Caron : carte de 100 € TTC, soins de 45 € et 55 €.",
+      "Faure : trois amies venues ; 50 points par amie."
+    ],
+    "traitement": [
+      "Solde = montant de la carte − soins enregistrés.",
+      "Points = nombre d'amies venues × 50."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : cartes cadeaux et parrainage au 26 décembre",
+      "colonnes": ["Cliente", "Acquis", "Utilisé", "Reste", "À faire"],
+      "lignes": [
+        ["Aubry", "80 € TTC", "50 € TTC", "30 € TTC", "Annoncer le solde"],
+        ["Lenoir", "60 € TTC", "0 € TTC", "60 € TTC", "Rien"],
+        ["Caron", "100 € TTC", "100 € TTC", "0 € TTC", "Rien"],
+        ["Faure", "150 points", "0 point", "150 points", "Remerciement à préparer"]
+      ]
+    },
+    "lecture": "Au comptoir, la fiche Aubry affiche 30 € TTC restants, avec le soin du 10 octobre. Faure compte 150 points pour trois amies : un remerciement reste à préparer."
+  },
+  "prerequis": [
+    "Les cartes cadeaux déjà vendues, avec leur solde connu.",
+    "Une règle écrite pour les points et le parrainage.",
+    "Chaque passage en caisse saisi le jour même."
+  ],
+  "limites": [
+    "Un soin encaissé sans être saisi laisse un solde trop élevé, que l'IA ne peut pas deviner.",
+    "Si deux clientes portent le même nom sans numéro de carte, les utilisations risquent d'être mélangées.",
+    "Une ancienne carte jamais reportée reste à vérifier à la main, carnet ou souche à l'appui."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que deviennent les cartes en papier déjà distribuées ?",
+      "reponse": "Les cartes en papier déjà distribuées peuvent continuer à servir. Au prochain passage, vous reportez leur solde sur la fiche de la cliente après l'avoir vérifié avec elle. Notez le numéro de la carte, pour retrouver l'origine du montant en cas de question."
+    },
+    {
+      "question": "Le suivi des cartes cadeaux fonctionne-t-il avec ma caisse ?",
+      "reponse": "Le suivi des cartes cadeaux dépend d'abord de ce que votre caisse sait déjà faire. Nous regardons les soldes qu'elle gère et les informations qu'elle permet d'exporter. Une liaison n'est envisagée que s'il manque quelque chose ; sinon, le réglage existant peut suffire."
+    },
+    {
+      "question": "Puis-je offrir un geste en dehors des règles de fidélité ?",
+      "reponse": "Oui, un geste en dehors des règles de fidélité reste possible, et vous le décidez. Saisissez-le sur la fiche avec sa date et une courte raison. Le solde en tient alors compte, et une collègue comprend pourquoi la cliente a reçu cet avantage."
+    },
+    {
+      "question": "Que faire quand la cliente conteste le solde affiché ?",
+      "reponse": "Un solde de carte cadeau contesté se vérifie ligne par ligne avec la cliente : date de l'achat, puis chaque utilisation enregistrée. Si une ligne manque ou paraît fausse, comparez avec le carnet ou le ticket. Corrigez ensuite la fiche en notant qui l'a fait et pourquoi."
+    },
+    {
+      "question": "Comment reconnaître une cliente qui a parrainé des amies ?",
+      "reponse": "Une cliente qui a parrainé des amies est reconnue si le nom de la marraine est demandé à la première visite. Ajoutez cette case à la fiche de chaque nouvelle cliente. Sans cette question posée à l'accueil, le parrainage passe inaperçu et aucun remerciement n'est préparé."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : soldes Aubry et Lenoir, points Faure mis en couleur.",
+    "legende": "Données fictives : le parrainage de Faure appelle un remerciement.",
+    "lignes": [
+      ["Aubry", "30 € TTC"],
+      ["Lenoir", "60 € TTC"],
+      ["Faure", "150 points"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Cartes cadeaux, points et parrainages suivis sur la même fiche",
+    "resume_court": "Cartes cadeaux, points et parrainages réunis sur une fiche par cliente, pour annoncer un solde et préparer les remerciements.",
+    "ce_que_ca_change": "Au comptoir, votre équipe lit le même montant, avec le détail des utilisations. Les clientes qui en amènent d'autres apparaissent, et vous voyez quels avantages sont réellement utilisés.",
+    "situation_depart": "Le 26 décembre, dans un institut de beauté, une cliente présente sa carte cadeau. Le carnet indique un autre montant que le sien, la gérante cède. Derrière elle attend une habituée qui a envoyé trois amies, sans qu'on l'ait noté.",
+    "moyen": "Chaque carte vendue reçoit un numéro, rattaché à la fiche de la cliente. À chaque passage, l'équipe saisit le montant utilisé et, pour une nouvelle venue, le nom de la marraine. Le solde et les points sont alors recalculés.",
+    "etapes": [
+      "Vous fixez les points et la règle du parrainage",
+      "Les soldes en cours sont repris et vérifiés",
+      "L'équipe saisit chaque passage en caisse",
+      "Vous envoyez les remerciements préparés"
+    ],
+    "validation_humaine": "Vous fixez les règles, corrigez un solde ou offrez un geste, et envoyez vous-même les remerciements.",
+    "formation_associee": "L'équipe apprend à tenir les cartes et à fidéliser sans brader."
+  },
+  "a_verifier_droit": null
+}

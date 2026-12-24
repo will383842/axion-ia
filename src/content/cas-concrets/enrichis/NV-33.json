@@ -1,0 +1,109 @@
+{
+  "id": "NV-33",
+  "requete_principale": "référence de pièce sur photo",
+  "titre_question": "Trouver une référence de pièce sur photo avec l'IA ?",
+  "meta_description": "Trouver une référence de pièce sur photo avec l'IA : numéro de série, plans et commandes, prix confirmé par un technicien. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut proposer une référence de pièce sur photo et numéro de série, avec prix et délai, à partir de vos plans et commandes passées. Axion-IA.com met en place cette recherche avec les PME ; votre technicien confirme chaque référence avant envoi.",
+  "definition": "Trouver une référence de pièce sur photo, c'est identifier la bonne pièce de rechange à partir d'une image envoyée par le client et du numéro de sa machine.",
+  "intertitres": {
+    "gain": "Un prix de pièce envoyé plus vite",
+    "demonstration": "Une photo, un numéro, trois références",
+    "situation": "La référence cachée dans les vieux plans",
+    "moyen": "De la photo à la référence proposée",
+    "conditions": "Quand la photo ne suffit pas",
+    "validation": "Ce que le technicien confirme",
+    "questions": "Vos questions sur les pièces de rechange"
+  },
+  "forme": "echange",
+  "role_ia": "L'IA lit le numéro et la photo, cherche dans les nomenclatures et les commandes, puis prépare des références à confirmer.",
+  "demonstration": {
+    "entree": [
+      "Message client : « machine série 2041, la courroie est abîmée », photo jointe.",
+      "Nomenclature de la série 2041, même ensemble : courroie C-118, galet d'usure G-07, capteur de sécurité S-30.",
+      "Tarif HT : courroie 64 €, galet 28 €, capteur 90 €.",
+      "Délai noté au stock : trois jours pour chaque pièce."
+    ],
+    "traitement": [
+      "Lister la pièce demandée et celles du même ensemble.",
+      "Retenir toute pièce de sécurité jusqu'au contrôle du technicien."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : références proposées pour la machine série 2041",
+      "colonnes": ["Référence", "Pièce", "Prix HT", "Délai", "État"],
+      "lignes": [
+        ["C-118", "Courroie", "64 €", "3 jours", "À confirmer"],
+        ["G-07", "Galet d'usure", "28 €", "3 jours", "À confirmer"],
+        ["S-30", "Capteur de sécurité", "90 €", "3 jours", "Contrôle requis"]
+      ]
+    },
+    "lecture": "La courroie et le galet totalisent 92 € hors taxes et attendent le technicien. Le capteur, pièce de sécurité, n'est pas proposé au client tant que son contrôle n'est pas fait."
+  },
+  "prerequis": [
+    "Des plans et des nomenclatures lisibles, au moins numérisés.",
+    "Un numéro de série visible sur chaque machine en service.",
+    "Des tarifs et des délais de pièces tenus à jour.",
+    "Un technicien disponible dans la journée pour confirmer les références."
+  ],
+  "limites": [
+    "Une machine modifiée chez le client peut porter une pièce différente de celle inscrite sur vos plans.",
+    "Deux pièces presque identiques ne se distinguent pas toujours sur une photo floue ou mal éclairée.",
+    "Sans plan ni ancienne commande pour une machine, la recherche revient entièrement à vos techniciens."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les plans anciens sur papier peuvent-ils servir à la recherche ?",
+      "reponse": "Les plans anciens sur papier peuvent servir à la recherche après avoir été numérisés et relus. Commencez par les machines qui reçoivent le plus de demandes de pièces. Les annotations manuscrites méritent une vérification par un technicien, car elles signalent souvent une modification jamais reportée ailleurs."
+    },
+    {
+      "question": "Que faire si le numéro de série est illisible ?",
+      "reponse": "Un numéro de série illisible oblige à identifier la machine autrement avant de proposer une pièce. Demandez la date d'achat, le modèle ou une photo de la machine entière, puis retrouvez la vente dans vos dossiers. Le technicien confirme la machine avant de chercher la référence."
+    },
+    {
+      "question": "Mes plans sont-ils montrés au client ?",
+      "reponse": "Non, vos plans restent internes : le client reçoit seulement la référence, le prix et le délai confirmés. La recherche se fait dans vos propres documents. Décidez aussi qui, dans l'entreprise, peut ouvrir les plans et consulter les anciennes commandes des clients."
+    },
+    {
+      "question": "Peut-on proposer les pièces d'usure avant la casse ?",
+      "reponse": "Les pièces d'usure d'une machine peuvent être proposées avant la casse, à partir de sa nomenclature et des commandes passées. Vous choisissez les pièces concernées et le moment d'envoi. Le technicien vérifie la liste, pour éviter de proposer une pièce déjà remplacée ou inadaptée."
+    },
+    {
+      "question": "Que se passe-t-il si la référence proposée est fausse ?",
+      "reponse": "Une référence fausse doit être arrêtée par le technicien avant que le prix parte. S'il la corrige, notez la bonne pièce dans le dossier de la machine pour la demande suivante. En cas de doute, il demande une mesure ou une seconde photo au client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur le temps de recherche d'une référence de pièce.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois références fictives de pièces ; le capteur de sécurité, à contrôler, est en couleur.",
+    "legende": "Données fictives : la pièce de sécurité attend le contrôle.",
+    "lignes": [
+      ["Courroie", "64 € HT"],
+      ["Galet", "28 € HT"],
+      ["Capteur", "Contrôle requis"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null,
+  "textes_reecrits": {
+    "titre": "Numéro de série et photo mènent à la référence à confirmer",
+    "resume_court": "Le numéro de série et une photo permettent de proposer une référence et un prix, confirmés par un technicien.",
+    "ce_que_ca_change": "Les demandes de pièces peuvent recevoir leur prix plus vite, ce qui aide à garder la vente. Les techniciens cherchent moins dans les vieux plans et restent disponibles pour les dépannages.",
+    "situation_depart": "Vous fabriquez des machines d'emballage depuis quarante ans. Quand un client demande une pièce, deux techniciens fouillent les vieux plans, parfois une heure. Le client attend son prix deux jours, fait refaire la pièce ailleurs, et la vente vous échappe.",
+    "moyen": "Plans, nomenclatures et anciennes commandes sont réunis et rangés par numéro de machine. Le client envoie ce numéro et une photo ; une référence, son prix et son délai sont préparés, puis soumis au technicien avant toute réponse au client.",
+    "etapes": [
+      "Le service technique rassemble les plans",
+      "Ils sont classés par machine",
+      "Le client envoie numéro et photo",
+      "Le technicien confirme la référence"
+    ],
+    "validation_humaine": "Le technicien confirme chaque référence et contrôle toute pièce de sécurité avant envoi.",
+    "formation_associee": "Votre équipe apprend à confirmer une référence et à répondre vite."
+  }
+}

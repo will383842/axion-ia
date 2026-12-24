@@ -9,9 +9,9 @@ export const VAUVERT_COPY: VilleCopy = {
   pitchEn:
     "Vauvert (30), commune de la Petite Camargue gardoise aux portes des Costières de Nîmes. Tissu TPE/PME viticulture Costières, agriculture Camargue, commerces, artisanat BTP et services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin de la Vaunage sud et Petite Camargue.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Vauvert (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs Costières de Nîmes, exploitants agricoles Camargue, commerçants, artisans BTP et professions libérales de la Petite Camargue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Vauvert (30). Nous accompagnons les TPE et PME locales : viticulteurs Costières de Nîmes, exploitants agricoles Camargue, commerçants, artisans BTP et professions libérales de la Petite Camargue. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Vauvert (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs Costières de Nîmes, exploitants agricoles Camargue, commerçants, artisans BTP et professions libérales de la Petite Camargue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Vauvert (30). Nous accompagnons les TPE et PME locales : viticulteurs Costières de Nîmes, exploitants agricoles Camargue, commerçants, artisans BTP et professions libérales de la Petite Camargue. Audit sur place sur mesure.",
   seoHook: "viticulture costières & agriculture camargue",
   ecosystemFr:
     "Vauvert (~11 700 hab) est une commune de la Petite Camargue gardoise, entre Nîmes et Aigues-Mortes. Viticulture Costières de Nîmes (AOP), agriculture camarguaise (riz, élevage), commerces centre-ville, artisanat BTP et services aux entreprises. Économie agri-viticole dominante.",

@@ -1,0 +1,109 @@
+{
+  "id": "MC-44",
+  "requete_principale": "pièces d'un chantier solaire",
+  "titre_question": "Suivre les pièces d'un chantier solaire avec l'IA ?",
+  "meta_description": "Suivre les pièces d'un chantier solaire avec l'IA : manques repérés, état, date de demande et personne qui relance. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les pièces d'un chantier solaire et à repérer celles qui manquent, à partir de la liste que votre entreprise fournit. Axion-IA.com met en place ce suivi avec vous ; votre responsable contrôle chaque dossier avant de l'envoyer.",
+  "definition": "Les pièces d'un chantier solaire sont les documents que l'entreprise prévoit pour ce dossier, suivis un par un jusqu'à leur réception lisible.",
+  "intertitres": {
+    "gain": "Voir ce qui manque au dossier",
+    "demonstration": "Quatre pièces, une encore attendue",
+    "situation": "Un document introuvable deux mois après",
+    "moyen": "De la liste fournie au suivi",
+    "conditions": "Ce qui échappe au suivi des pièces",
+    "validation": "Qui contrôle le dossier avant l'envoi ?",
+    "questions": "Vos questions sur les dossiers de chantier"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA range les documents reçus dans le dossier du chantier, compare à la liste fournie et signale ce qui manque ou reste illisible.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre : chantier Martin, quatre pièces demandées le 1er septembre.",
+      "Devis accepté et photo du toit reçus ; facture du matériel reçue.",
+      "Plan d'implantation pas encore reçu ; Nadia est chargée de la relance."
+    ],
+    "traitement": [
+      "Une pièce reçue et lisible est marquée reçue.",
+      "Une pièce non reçue est relancée par la personne désignée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des pièces du chantier Martin",
+      "colonnes": ["Pièce", "État", "Demandée le", "Relance par"],
+      "lignes": [
+        ["Devis accepté", "Reçue", "1er septembre", "Sans relance"],
+        ["Photo du toit", "Reçue", "1er septembre", "Sans relance"],
+        ["Facture matériel", "Reçue", "1er septembre", "Sans relance"],
+        ["Plan d'implantation", "Manquante", "1er septembre", "Nadia"]
+      ]
+    },
+    "lecture": "Trois pièces sont reçues. Le plan d'implantation, demandé il y a treize jours, manque encore : Nadia fait une relance avant que le responsable contrôle le dossier."
+  },
+  "prerequis": [
+    "Une liste des pièces définie par l'entreprise pour chaque type de chantier.",
+    "Un dossier unique par chantier où déposer les documents reçus.",
+    "Une personne désignée pour chaque relance à effectuer."
+  ],
+  "limites": [
+    "Une liste incomplète au départ laisse croire qu'un dossier est prêt alors qu'il manque une pièce.",
+    "Un document envoyé sur un téléphone personnel n'est pas pris en compte tant qu'il n'est pas déposé.",
+    "La lisibilité d'une photo ou d'un scan reste à vérifier à l'œil avant l'envoi."
+  ],
+  "questions_longues": [
+    {
+      "question": "Qui établit la liste des pièces à suivre ?",
+      "reponse": "Votre entreprise établit la liste des pièces à suivre, pour chaque type de chantier, et la modifie quand ses besoins changent. L'outil ne la devine pas. Désignez la personne qui la tient à jour, et appliquez la nouvelle version aux chantiers concernés après l'avoir relue."
+    },
+    {
+      "question": "Le client peut-il envoyer ses documents par un lien ?",
+      "reponse": "Le client peut envoyer ses documents par un lien, s'il le souhaite et si les fichiers restent simples à déposer. La pièce arrive dans le bon dossier et l'équipe vérifie sa lisibilité. Gardez une autre voie pour les personnes qui préfèrent un envoi par courrier."
+    },
+    {
+      "question": "Comment relancer pour une pièce absente ?",
+      "reponse": "Une pièce absente se relance par la personne désignée, avec un message qui nomme la pièce et le chantier. L'IA peut préparer ce message ; vous le relisez avant de l'envoyer. Notez la date de la relance, pour qu'un collègue ne la redemande pas le même jour."
+    },
+    {
+      "question": "Que faire quand un document est illisible ?",
+      "reponse": "Un document illisible est marqué à refaire, et non reçu. Demandez une nouvelle photo à plat, entière et bien éclairée, ou un nouveau fichier. La ligne reste ouverte tant que la version lisible n'est pas dans le dossier, afin que le responsable ne le tienne pas pour complet."
+    },
+    {
+      "question": "Plusieurs chantiers peuvent-ils être suivis ensemble ?",
+      "reponse": "Plusieurs chantiers peuvent être suivis ensemble sur une même vue, qui montre pour chacun les pièces encore attendues. Triez par date de demande pour traiter d'abord les plus anciennes. Gardez un dossier séparé par chantier, pour éviter qu'un document d'un client se retrouve chez un autre."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes d'un suivi fictif de chantier ; le plan d'implantation, manquant, est en couleur.",
+    "legende": "Données fictives : un plan manque au dossier du chantier.",
+    "lignes": [
+      ["Devis", "Reçu"],
+      ["Facture", "Reçue"],
+      ["Plan", "Manquant"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les pièces de chaque chantier suivies jusqu'au dossier complet",
+    "resume_court": "La liste fournie par votre entreprise montre les pièces reçues, manquantes, leur date de demande et qui relance.",
+    "ligne_des_comptes": "Créances clients",
+    "ce_que_ca_change": "Les pièces qui manquent apparaissent pendant que le chantier est encore frais. Chacun sait qui doit relancer et depuis quelle date la demande attend.",
+    "situation_depart": "Le chantier est terminé depuis deux mois, mais le dossier reste ouvert : un document manque et personne ne sait s'il a été demandé. L'entreprise a déjà payé le matériel et le client appelle régulièrement pour savoir où cela en est.",
+    "moyen": "Pour chaque chantier, la liste fournie par l'entreprise est ouverte dans un dossier. Les documents reçus sont rattachés, les manques restent visibles de tous et la personne désignée relance directement à partir de la ligne concernée.",
+    "etapes": [
+      "Vous fournissez la liste des pièces",
+      "Le suivi par chantier est installé",
+      "L'équipe dépose chaque document dès réception",
+      "Le responsable contrôle le dossier avant l'envoi"
+    ],
+    "validation_humaine": "Le responsable contrôle chaque dossier avant l'envoi.",
+    "formation_associee": "L'équipe apprend à déposer une pièce et à noter une relance."
+  },
+  "a_verifier_droit": null
+}

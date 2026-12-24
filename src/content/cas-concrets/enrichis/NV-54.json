@@ -1,0 +1,109 @@
+{
+  "id": "NV-54",
+  "requete_principale": "compter le linge par client",
+  "titre_question": "Blanchisserie : compter le linge par client avec l'IA ?",
+  "meta_description": "Compter le linge par client avec l'IA : quantités livrées et reprises, écart suivi chaque mois. Exemple sur données fictives, conditions et limites.",
+  "reponse_directe": "L'IA peut aider une blanchisserie à compter le linge par client, à partir des quantités livrées et reprises notées par les chauffeurs. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le dirigeant décide seul de la suite, client par client.",
+  "definition": "Compter le linge par client consiste à noter, à chaque passage, les pièces livrées et reprises chez lui, pour suivre l'écart entre les deux.",
+  "intertitres": {
+    "gain": "Voir chez quels clients l'écart se creuse",
+    "demonstration": "Trois clients, un mois de tournées",
+    "situation": "Des draps manquent, sans savoir chez qui",
+    "moyen": "Du camion au relevé mensuel",
+    "conditions": "Des comptages qui se discutent",
+    "validation": "Le dirigeant choisit la suite",
+    "questions": "Vos questions sur le suivi du linge"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA additionne les quantités saisies, calcule l'écart de chaque client et prépare le brouillon de son relevé mensuel.",
+  "demonstration": {
+    "entree": [
+      "Mars 2027, serviettes. Hôtel Aubin : 400 livrées, 352 reprises.",
+      "Restaurant Lys : 250 livrées, 244 reprises.",
+      "Hôtel Roux : 300 livrées, 297 reprises.",
+      "Seuil d'attention choisi par le dirigeant : 20 pièces."
+    ],
+    "traitement": [
+      "Écart = pièces livrées − pièces reprises.",
+      "Un écart supérieur au seuil est mis en évidence."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : serviettes livrées et reprises en mars 2027",
+      "colonnes": ["Client", "Livrées", "Reprises", "Écart", "État"],
+      "lignes": [
+        ["Hôtel Aubin", "400", "352", "48", "À discuter"],
+        ["Restaurant Lys", "250", "244", "6", "Sous le seuil"],
+        ["Hôtel Roux", "300", "297", "3", "Sous le seuil"]
+      ]
+    },
+    "lecture": "L'Hôtel Aubin présente un écart de 48 serviettes sur le mois, au-dessus du seuil de 20 pièces. C'est une base de discussion, pas la preuve d'une perte."
+  },
+  "prerequis": [
+    "Des familles de linge simples, communes à tous les chauffeurs.",
+    "Un téléphone par tournée pour saisir livraisons et reprises.",
+    "Un responsable qui relit les relevés chaque fin de mois."
+  ],
+  "limites": [
+    "Une saisie oubliée sur une tournée crée un écart qui n'existe pas.",
+    "Le linge encore dans les chambres du client compte comme manquant ce mois-là.",
+    "Le relevé ne dit pas si une pièce est perdue, abîmée ou simplement gardée."
+  ],
+  "questions_longues": [
+    {
+      "question": "Et si le client conteste le comptage du chauffeur ?",
+      "reponse": "Un comptage contesté se discute à partir de l'historique des passages, date par date. Faites confirmer les quantités à la livraison quand c'est possible, par la personne qui reçoit. Si un doute reste, un comptage à deux sur les passages suivants aide à retrouver d'où vient l'écart."
+    },
+    {
+      "question": "Les chauffeurs auront-ils le temps de compter ?",
+      "reponse": "Le comptage par les chauffeurs se fait par grande famille de linge, avec quelques chiffres à saisir à chaque arrêt. Testez la méthode sur une seule tournée avant de l'étendre. Vous verrez si l'écran est lisible et si une saisie doit être simplifiée."
+    },
+    {
+      "question": "Peut-on suivre les écarts d'un mois à l'autre ?",
+      "reponse": "Les écarts de linge peuvent être suivis d'un mois à l'autre pour chaque client, famille par famille. Un écart qui se répète est plus parlant qu'un seul mois chargé. Vous voyez aussi quand du linge revient en retard, ce qui réduit un manque apparu plus tôt."
+    },
+    {
+      "question": "Que contient le relevé montré au client ?",
+      "reponse": "Le relevé mensuel montre les passages, les pièces livrées, les pièces reprises et l'écart, avec les dates. Il sert de base à une conversation avec le client, sans montant ajouté par l'IA. Le dirigeant le relit et choisit de l'envoyer, d'appeler ou d'attendre."
+    },
+    {
+      "question": "Comment démarrer sans historique fiable ?",
+      "reponse": "Le suivi du linge peut démarrer avec un compte à zéro pour chaque client, à une date que vous annoncez à l'équipe. Les premières semaines servent à repérer les saisies manquantes et les familles mal définies. Les écarts deviennent lisibles quand les livraisons et les reprises sont notées régulièrement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Écarts fictifs de serviettes pour trois clients ; l'Hôtel Aubin, à 48, est mis en couleur.",
+    "legende": "Données fictives : un écart dépasse le seuil choisi.",
+    "lignes": [
+      ["Aubin", "48 pièces"],
+      ["Lys", "6 pièces"],
+      ["Roux", "3 pièces"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Suivez le linge livré et repris chez chaque client",
+    "resume_court": "Les passages des chauffeurs alimentent un compte de linge par client et un relevé mensuel.",
+    "ce_que_ca_change": "Vous voyez chez quels clients l'écart se creuse et vous ouvrez la discussion avec des quantités datées.",
+    "ligne_des_comptes": "Achats de linge",
+    "situation_depart": "Votre blanchisserie loue et lave le linge d'hôtels et de restaurants. Les chauffeurs livrent des piles et en reprennent moins. Chaque année, des draps sont rachetés sans savoir chez qui ils restent. Le compte précis par client n'existe pas encore.",
+    "moyen": "Le chauffeur saisit les quantités à chaque passage, par famille de linge. Un compte par client calcule l'écart et un relevé mensuel est préparé. Le dirigeant le relit avant toute suite à donner.",
+    "etapes": [
+      "Vous définissez les familles de linge à compter",
+      "La saisie est testée sur une tournée",
+      "Les chauffeurs notent les quantités à chaque passage",
+      "Le dirigeant relit les relevés du mois"
+    ],
+    "validation_humaine": "Le dirigeant décide seul de la suite, client par client.",
+    "formation_associee": "Votre équipe apprend à compter le linge livré et repris à chaque passage."
+  },
+  "a_verifier_droit": null
+}

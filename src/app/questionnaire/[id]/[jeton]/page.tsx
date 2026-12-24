@@ -29,7 +29,7 @@ import { insecable } from "./textes";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Questionnaire — Axion-IA",
+  title: "Questionnaire · Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -52,9 +52,9 @@ export default async function QuestionnairePage({ params, searchParams }: PagePr
   // Refonte 2027 : châssis et écrans de fin de la maquette (éteint = pages actuelles, inchangées). Le questionnaire
   // lui-même (QuestionnaireComplet) garde son habillage et sa logique.
   const v2027 = await pageNouvelle("questionnaire-client", "fr");
-  const { Coquille2027, EcranDeFin2027 } = v2027
+  const { Coquille2027, EcranDeFin2027, SceneOuverte2027 } = v2027
     ? await import("./_v2027/Coquille2027")
-    : { Coquille2027: null, EcranDeFin2027: null };
+    : { Coquille2027: null, EcranDeFin2027: null, SceneOuverte2027: null };
   const Cadre = Coquille2027 ?? Coquille;
   const Fin = EcranDeFin2027 ?? EcranDeFin;
 
@@ -81,14 +81,22 @@ export default async function QuestionnairePage({ params, searchParams }: PagePr
       puces: d.puces,
     };
   });
+  const questionnaire = (
+    <QuestionnaireComplet
+      questionnaireId={questionnaireId}
+      jeton={jeton}
+      questions={questions}
+      erreur={erreur}
+    />
+  );
   return (
     <Cadre>
-      <QuestionnaireComplet
-        questionnaireId={questionnaireId}
-        jeton={jeton}
-        questions={questions}
-        erreur={erreur}
-      />
+      {/* v2027 : la fiche de préparation à côté du questionnaire, qui porte le nombre de questions. */}
+      {SceneOuverte2027 ? (
+        <SceneOuverte2027 n={questions.length}>{questionnaire}</SceneOuverte2027>
+      ) : (
+        questionnaire
+      )}
     </Cadre>
   );
 }

@@ -298,7 +298,7 @@ export default async function ConfirmePage({ params, searchParams }: Props) {
     (type === "diagnostic" || type === "echange_projet") &&
     (await pageNouvelle("appel", locale))
   ) {
-    const { CorpsConfirme2027 } = await import("../_v2027/Ecrans");
+    const { CorpsConfirme2027 } = await import("../_v2027/EcranConfirme");
     const { creneauLisible2027 } = await import("../_v2027/composants");
     return (
       <CorpsConfirme2027
@@ -345,8 +345,10 @@ export default async function ConfirmePage({ params, searchParams }: Props) {
  */
 function nomDuRendezVous(type: TypeRendezVous | null, formateur = false, tour = false): string {
   if (formateur) return configDuChoix("formateur").nom;
-  if (tour) return configDuChoix("tour").nom;
-  if (type === "diagnostic" || type === "echange_projet") return LIBELLES_TYPE_RENDEZ_VOUS[type];
+  // Jamais `configDuChoix("tour").nom` : ce nom interne ne se montre plus à l'écran.
+  if (tour) return "Visio de présentation";
+  if (type === "diagnostic") return configDuChoix("diagnostic").nom;
+  if (type === "echange_projet") return LIBELLES_TYPE_RENDEZ_VOUS[type];
   // L'échange apporteur et la rencontre au salon portent leur nom de la table des
   // types (2026-10-05) : « Premier contact » ne leur correspond pas.
   const choix = choixDuTypeRendezVous(type);
@@ -383,7 +385,7 @@ function Confirme({
                 ? "Vous allez recevoir notre confirmation par e-mail, puis l'invitation d'agenda avec le lien de la visioconférence."
                 : "Vous allez recevoir l'invitation d'agenda par e-mail, avec le lien de la visioconférence."
               : tour
-                ? "Vous allez recevoir un e-mail de confirmation, avec le lien pour annuler ou déplacer si besoin. Pendant la visio, nous faisons connaissance et nous vous présentons le Tour France IA."
+                ? "Vous allez recevoir un e-mail de confirmation, avec le lien pour annuler ou déplacer si besoin. Pendant la visio, nous faisons connaissance et nous vous présentons La Journée IA et répondons à vos questions."
                 : "Vous allez recevoir un e-mail de confirmation, avec le lien pour annuler ou déplacer si besoin."
           }
         />
@@ -416,6 +418,8 @@ function Confirme({
           format={detail.format}
           lienReunion={detail.lienReunion}
           adresse={detail.adresse}
+          // LIBELLE-DIAG : aucun type connu (nul, « autre ») = rendez-vous public, sans durée.
+          montrerDuree={formateur || tour || type === "apporteur" || type === "salon"}
         />
       ) : null}
 
@@ -448,15 +452,17 @@ function CarteRendezVous({
   format,
   lienReunion,
   adresse,
+  montrerDuree,
 }: {
   debut: Date;
   fin: Date | null;
   format: DetailEvenement["format"];
   lienReunion: string | null;
   adresse: string | null;
+  montrerDuree: boolean;
 }) {
   const { jour, heure } = quandEnDeux(debut);
-  const minutes = dureeEnMinutes(debut, fin);
+  const minutes = montrerDuree ? dureeEnMinutes(debut, fin) : null;
   const PictoFormat =
     format === "visio"
       ? Video
@@ -635,7 +641,7 @@ function CeQuiSePasseMaintenant({
                 Picto: Video,
                 titre: "Une visio pour faire connaissance",
                 corps:
-                  "Rien à préparer. Nous vous présentons le Tour France IA, puis vous décidez si vous confirmez votre participation.",
+                  "Rien à préparer. Nous vous présentons La Journée IA et répondons à vos questions, puis vous décidez si vous confirmez votre participation.",
               },
             ]
           : []),

@@ -26,14 +26,14 @@ import type { VilleCopy } from "./types";
 
 export const VILLEURBANNE_COPY: VilleCopy = {
   pitchFr:
-    "Villeurbanne (69100) concentre 13 426 établissements actifs, le campus LyonTech-La Doua (INSA Lyon, CPE Lyon, UCBL — 25 000 étudiants, CNRS, Inria), le siège mondial FORVIA MATERI'ACT et un tissu de PME tech et d'intégrateurs IT dense. Axion-IA.com peut y intervenir sur site, des startups du Carré de Soie aux ETI industrielles, distinctement de Lyon.",
+    "Villeurbanne (69100) concentre 13 426 établissements actifs, le campus LyonTech-La Doua (INSA Lyon, CPE Lyon, UCBL — 25 000 étudiants, CNRS, Inria), le siège mondial FORVIA MATERI'ACT et un tissu de PME tech et d'intégrateurs IT dense. Axion-IA.com peut y intervenir sur site, des startups du Carré de Soie aux PME industrielles, distinctement de Lyon.",
   pitchEn:
-    "Villeurbanne (69100) hosts 13,426 active businesses, the LyonTech-La Doua campus (INSA Lyon, CPE Lyon, UCBL — 25,000 students, CNRS, Inria), FORVIA MATERI'ACT's world HQ and a dense cluster of tech SMEs and IT integrators. Axion-IA.com delivers on site, from Carré de Soie startups to industrial mid-caps — as a distinct city from Lyon.",
+    "Villeurbanne (69100) hosts 13,426 active businesses, the LyonTech-La Doua campus (INSA Lyon, CPE Lyon, UCBL — 25,000 students, CNRS, Inria), FORVIA MATERI'ACT's world HQ and a dense cluster of tech SMEs and IT integrators. Axion-IA.com delivers on site, from Carré de Soie startups to industrial SMEs — as a distinct city from Lyon.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Villeurbanne (69100) : nous cartographions ce qui peut être automatisé dans votre entreprise villeurbannaise et chiffrons le ROI. Du cabinet IT Gratte-Ciel à l'ETI industrielle campus Doua, 4 niveaux du Sur place au Stratégique ETI selon votre taille.",
-      en: "Operational AI audit in Villeurbanne (69100): we map what can be automated at your company and quantify the ROI. From IT firms around Gratte-Ciel to industrial mid-caps at campus Doua, 4 tiers from Sur place to Mid-cap Strategic.",
+      fr: "Audit IA opérationnel à Villeurbanne (69100) : nous cartographions ce qui peut être automatisé dans votre entreprise villeurbannaise et chiffrons le ROI. Du cabinet IT Gratte-Ciel à la PME industrielle campus Doua, Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services).",
+      en: "Operational AI audit in Villeurbanne (69100): we map what can be automated at your company and quantify the ROI. From IT firms around Gratte-Ciel to industrial SMEs at campus Doua, Two levels: targeted audit (one department) or strategic audit (several departments).",
     },
     interventions: {
       fr: "Interventions IA à Villeurbanne : formats sur site d'une à plusieurs journées. Vos collaborateurs repartent avec des outils IA installés sur leur poste, configurés pour leur métier réel — IT, R&D, industrie, services.",
@@ -48,15 +48,15 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: "Individual AI coaching in Villeurbanne: 1-to-1 sessions for executives, tech founders and researcher-entrepreneurs from campus Doua and Carré de Soie. Programme tailored to your role, your sector and your pace.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME tech et ETI villeurbannaises — site vitrine pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Villeurbanne tech SMEs and mid-caps — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME tech villeurbannaises — site vitrine pour spin-offs INSA Lyon / campus LyonTech-La Doua et intégrateurs IT du Carré de Soie, espace client interactif, dashboard métier connecté à votre CRM/ERP SAP. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Villeurbanne tech SMEs — showcase site for INSA Lyon / LyonTech-La Doua campus spin-offs and Carré de Soie IT integrators, interactive customer space, business dashboard connected to your SAP CRM/ERP. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Villeurbanne (69100) dans vos locaux — quartier Gratte-Ciel, campus LyonTech-La Doua, Carré de Soie et communes de la Métropole. Villeurbanne est une ville distincte de Lyon (69123) : 2e ville du Rhône, 13 426 établissements actifs, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. Nous accompagnons les entreprises tech, ETI industrielles et grandes entreprises villeurbannaises sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Villeurbanne (69100) dans vos locaux — quartier Gratte-Ciel, campus LyonTech-La Doua, Carré de Soie et communes de la Métropole. Villeurbanne est une ville distincte de Lyon (69123) : 2e ville du Rhône, 13 426 établissements actifs, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. Nous accompagnons les entreprises tech et PME industrielles villeurbannaises sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that intervenes in Villeurbanne (69100) at your premises — Gratte-Ciel district, LyonTech-La Doua campus, Carré de Soie and Métropole communes. Villeurbanne is a distinct city from Lyon (69123): 2nd city in Rhône, 13,426 active businesses, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. We support Villeurbanne micro-businesses, tech SMEs, industrial mid-caps and large enterprises on their operational AI use cases — costed diagnosis, demos on real data, concrete action plan. No tech lock-in.",
+    "Axion-IA.com is an AI company that intervenes in Villeurbanne (69100) at your premises — Gratte-Ciel district, LyonTech-La Doua campus, Carré de Soie and Métropole communes. Villeurbanne is a distinct city from Lyon (69123): 2nd city in Rhône, 13,426 active businesses, INSA Lyon, CNRS, Inria, FORVIA MATERI'ACT. We support Villeurbanne micro-businesses, tech SMEs and industrial SMEs on their operational AI use cases — costed diagnosis, demos on real data, concrete action plan. No tech lock-in.",
 
   seoHook: "it, logiciel & r&d, sciences",
   topSectorsNaf: [
@@ -85,7 +85,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Villeurbanne ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Quels secteurs sont prioritaires à Villeurbanne pour une mission IA ?",
@@ -100,8 +100,8 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       a: "Nous intervenons directement dans vos locaux villeurbannais, comme partout en France.",
     },
     {
-      q: "Axion-IA.com travaille-t-il avec FORVIA MATERI'ACT ou les ETI industrielles de Villeurbanne ?",
-      a: "Nous accompagnons les ETI industrielles et les grands groupes implantés à Villeurbanne sur leurs cas IA opérationnels : automatisation rapports qualité, analyse données matériaux, documentation réglementaire, gestion fournisseurs. Confidentialité stricte dès le démarrage, données traitées sur votre infrastructure.",
+      q: "Axion-IA.com travaille-t-il avec FORVIA MATERI'ACT ou les PME industrielles de Villeurbanne ?",
+      a: "Nous accompagnons les PME industrielles implantées à Villeurbanne sur leurs cas IA opérationnels : automatisation rapports qualité, analyse données matériaux, documentation réglementaire, gestion fournisseurs. Confidentialité stricte dès le démarrage, données traitées sur votre infrastructure.",
     },
     {
       q: "Vos interventions sont-elles éligibles aux aides French Tech One Lyon-St-Étienne ?",
@@ -114,13 +114,13 @@ export const VILLEURBANNE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com à Villeurbanne (69100) cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE IT du quartier Gratte-Ciel aux ETI industrielles du campus LyonTech-La Doua et aux grands groupes comme FORVIA MATERI'ACT. Villeurbanne est notre terrain d'intervention à part entière — distinctement de Lyon.",
+        hero: "L'audit IA Axion-IA.com à Villeurbanne (69100) cartographie ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement. Un même audit, sur devis, sert les TPE IT du quartier Gratte-Ciel, les PME industrielles du campus LyonTech-La Doua, les associations et les collectivités. Villeurbanne est notre terrain d'intervention à part entière — distinctement de Lyon.",
         whyHere: [
           "Villeurbanne concentre un écosystème IT et ingénierie unique en France : campus LyonTech-La Doua (INSA Lyon, CPE Lyon, UCBL, ENSSIB, IUT Lyon 1, CNRS, Inria) — 25 000 étudiants et chercheurs — génère une demande d'audits IA à haute valeur technique.",
           "Tissu B2B villeurbannais sectorisé : IT et numérique (993 établissements section J), activités spécialisées et scientifiques (4 172 établissements sections M+N), industrie matériaux (FORVIA MATERI'ACT), conseil et intégration ERP (TVH Consulting).",
           "Nos consultants se déplacent dans tous les quartiers de Villeurbanne : Gratte-Ciel, campus Doua, Carré de Soie (ZAC Vaulx-en-Velin / Villeurbanne), Bonnevay, Charpennes, Cusset. Aucun rabattement sur Lyon — on vient chez vous.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux villeurbannais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -153,13 +153,13 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises IT et cabinets villeurbannais jusqu'à une dizaine de collaborateurs — Gratte-Ciel, Charpennes, Cusset.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
               "Idéal pour les PME numériques, éditeurs logiciels, intégrateurs ERP et agences villeurbannaises de quelques dizaines à 250 collaborateurs.",
           },
@@ -179,11 +179,11 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Villeurbanne ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
+            a: "Nous partons de votre activité et des processus que vous voulez faire étudier : plus ils sont nombreux, plus l'audit demande de temps. Un éditeur de logiciels et un industriel des matériaux n'auront donc pas le même calendrier. La durée est décidée avec vous au brief de cadrage initial, avant le début du travail.",
           },
           {
-            q: "Quel ROI puis-je attendre pour une ETI industrielle à Villeurbanne ?",
-            a: "Sur les audits Stratégique ETI, le ROI identifié à 12 mois représente typiquement plusieurs équivalents temps plein gagnés sur les workflows automatisables — rapports qualité matériaux, suivi R&D, qualification appels d'offres ERP, documentation réglementaire. Le livrable détaille les chiffres précis pour votre cas.",
+            q: "Quel ROI puis-je attendre pour une PME industrielle à Villeurbanne ?",
+            a: "Votre livrable répond à cette question à partir de vos propres dossiers : rapports qualité matériaux, suivi R&D, appels d'offres ERP, documentation réglementaire. Pour chaque tâche à automatiser, il donne un gain estimé, puis un ordre de priorité. Avant l'audit, tout chiffre serait une supposition, et nous n'en donnons pas.",
           },
           {
             q: "Mes données R&D ou industrielles restent-elles confidentielles ?",
@@ -206,7 +206,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit in Villeurbanne (69100) maps what can be automated at your company and quantifies the ROI. Four tiers from Sur place to Mid-cap Strategic cover every size, from IT micro-businesses around Gratte-Ciel to industrial mid-caps at LyonTech-La Doua campus and large groups such as FORVIA MATERI'ACT. Villeurbanne is our standalone engagement territory — not a Lyon satellite.",
+        hero: "Axion-IA.com's AI audit in Villeurbanne (69100) maps what can be automated at your company and quantifies the ROI. The same audit, on quote, serves IT micro-businesses around Gratte-Ciel, industrial SMEs at the LyonTech-La Doua campus, associations and local authorities. Villeurbanne is our standalone engagement territory — not a Lyon satellite.",
         whyHere: [
           "Villeurbanne hosts a unique French IT and engineering ecosystem: LyonTech-La Doua campus (INSA Lyon, CPE Lyon, UCBL, ENSSIB, IUT Lyon 1, CNRS, Inria) — 25,000 students and researchers — generating high-value-technical AI audit demand.",
           "Villeurbanne B2B fabric by sector: IT and digital (993 establishments, section J), specialised scientific activities (4,172 establishments, sections M+N), materials industry (FORVIA MATERI'ACT), consulting and ERP integration (TVH Consulting).",
@@ -245,13 +245,13 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Villeurbanne freelancers, IT micro-firms and practices up to about ten staff — Gratte-Ciel, Charpennes, Cusset.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "Ideal for digital SMEs, software publishers, ERP integrators and agencies in Villeurbanne from a few dozen to 250 staff.",
           },
@@ -271,11 +271,11 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Villeurbanne?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
+            a: "We start from your activity and the processes you want studied: the more there are, the more time the audit takes. A software publisher and a materials manufacturer will therefore not have the same schedule. The duration is decided with you at the initial framing brief, before work begins.",
           },
           {
-            q: "What ROI can I expect for an industrial mid-cap in Villeurbanne?",
-            a: "On Mid-cap Strategic audits, identified 12-month ROI typically represents several FTEs saved on automatable workflows — materials quality reports, R&D tracking, ERP tender qualification, regulatory documentation. The deliverable details exact figures for your case.",
+            q: "What ROI can I expect for an industrial SME in Villeurbanne?",
+            a: "Your deliverable answers this from your own files: materials quality reports, R&D tracking, ERP tenders, regulatory documentation. For each task to automate it gives an estimated gain, then an order of priority. Before the audit, any figure would be guesswork, so we do not give one.",
           },
           {
             q: "Does my R&D or industrial data stay confidential?",
@@ -307,7 +307,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           "Tous les quartiers de Villeurbanne couverts en présentiel : Gratte-Ciel, campus LyonTech-La Doua, Carré de Soie, Charpennes, Cusset, Bonnevay. Nous venons dans vos locaux.",
           "Le format collectif (1 journée) est calibré pour les PME IT et les équipes R&D de quelques personnes à une centaine de collaborateurs. Les ingénieurs et développeurs repartent avec des outils configurés sur leurs vrais projets.",
           "Le format Conférence convient aux plénières d'entreprise (auditoriums campus Doua, salles Carré de Soie, espaces Bel Air Camp).",
-          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des ETI industrielles et des startups deep tech en phase de scale.",
+          "Le format Dirigeants permet un cadrage en huis-clos pour les comités de direction des PME industrielles et des startups deep tech en phase de scale.",
           "Vocabulaire ajusté à votre secteur dominant : IT/numérique, ingénierie/R&D, matériaux/industrie, conseil ERP. Pas de session générique recyclée.",
         ],
         methodology: [
@@ -399,7 +399,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
           "All Villeurbanne districts covered in person: Gratte-Ciel, LyonTech-La Doua campus, Carré de Soie, Charpennes, Cusset, Bonnevay. We come to your offices.",
           "The group format is calibrated for IT SMEs and R&D teams from a few people to about a hundred staff. Engineers and developers leave with tools configured for their real projects.",
           "The Talk format suits corporate plenaries (campus Doua auditoriums, Carré de Soie rooms, Bel Air Camp spaces).",
-          "The Executives format enables in-camera framing for industrial mid-cap and deep tech startup executive committees in scale phase.",
+          "The Executives format enables in-camera framing for industrial SME and deep tech startup executive committees in scale phase.",
           "Vocabulary adjusted to your dominant sector: IT/digital, engineering/R&D, materials/industry, ERP consulting. No recycled generic session.",
         ],
         methodology: [
@@ -490,12 +490,12 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       fr: {
         hero: "L'implémentation IA Axion-IA.com à Villeurbanne (69100) met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux villeurbannais — Gratte-Ciel, campus Doua, Carré de Soie ou tout autre quartier.",
         whyHere: [
-          "Villeurbanne concentre une part croissante des missions d'implémentation IT et ingénierie : éditeurs logiciels, intégrateurs ERP SAP (TVH Consulting), équipes R&D campus Doua (INSA, UCBL, Inria) et ETI industrielles (FORVIA MATERI'ACT).",
+          "Villeurbanne concentre une part croissante des missions d'implémentation IT et ingénierie : éditeurs logiciels, intégrateurs ERP SAP (TVH Consulting), équipes R&D campus Doua (INSA, UCBL, Inria) et entreprises industrielles (FORVIA MATERI'ACT).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux villeurbannais : alignement des équipes, accès aux données techniques ou de production, validation des intégrations CRM/ERP/outils IT.",
           "Itérations à distance ensuite avec un point quotidien court en visio et une visite mensuelle pour démos d'avancement avec votre comité de direction ou responsable technique.",
           "Recette finale toujours en présentiel à Villeurbanne : passation de pouvoir, formation des équipes sur leur poste, documentation runbook remise — que ce soit en bureau, en laboratoire R&D ou en atelier industriel.",
           "Formation incluse pour vos collaborateurs identifiés clés : ils deviennent les ambassadeurs IA internes, autonomes après la fin de mission.",
-          "Cas typiques villeurbannais : PME IT (agents support, copilotes développeurs, automatisation documentation), équipes R&D campus Doua (analyse données expérimentales, synthèse bibliographique, reporting), ETI industrielles (automatisation rapports qualité matériaux, gestion fournisseurs), intégrateurs ERP (assistant paramétrage SAP, qualification besoins clients).",
+          "Cas typiques villeurbannais : PME IT (agents support, copilotes développeurs, automatisation documentation), équipes R&D campus Doua (analyse données expérimentales, synthèse bibliographique, reporting), PME industrielles (automatisation rapports qualité matériaux, gestion fournisseurs), intégrateurs ERP (assistant paramétrage SAP, qualification besoins clients).",
         ],
         methodology: [
           {
@@ -548,7 +548,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Villeurbanne ?",
-            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Le tarif est-il fixe ou au temps passé ?",
@@ -577,12 +577,12 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's AI implementation in Villeurbanne (69100) brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Villeurbanne offices — Gratte-Ciel, campus Doua, Carré de Soie or any other district.",
         whyHere: [
-          "Villeurbanne hosts a growing share of our IT and engineering implementation missions: software publishers, SAP ERP integrators (TVH Consulting), R&D teams at campus Doua (INSA, UCBL, Inria) and industrial mid-caps (FORVIA MATERI'ACT).",
+          "Villeurbanne hosts a growing share of our IT and engineering implementation missions: software publishers, SAP ERP integrators (TVH Consulting), R&D teams at campus Doua (INSA, UCBL, Inria) and industrial companies (FORVIA MATERI'ACT).",
           "Kick-off always happens in person at your Villeurbanne offices: team alignment, access to technical or production data, CRM/ERP/IT tool integration validation.",
           "Remote iterations afterwards with a short daily on video and a monthly on-site visit for progress demos with your executive committee or technical lead.",
           "Final acceptance always in person in Villeurbanne: handover, team training on their workstations, runbook documentation delivered — whether in an office, R&D lab or industrial workshop.",
           "Training included for your identified key staff: they become internal AI ambassadors, autonomous after mission end.",
-          "Typical Villeurbanne cases: IT SMEs (support agents, developer copilots, documentation automation), campus Doua R&D teams (experimental data analysis, bibliographic synthesis, reporting), industrial mid-caps (materials quality report automation, supplier management), ERP integrators (SAP configuration assistant, client needs qualification).",
+          "Typical Villeurbanne cases: IT SMEs (support agents, developer copilots, documentation automation), campus Doua R&D teams (experimental data analysis, bibliographic synthesis, reporting), industrial SMEs (materials quality report automation, supplier management), ERP integrators (SAP configuration assistant, client needs qualification).",
         ],
         methodology: [
           {
@@ -635,7 +635,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Villeurbanne take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Is the price fixed or time-based?",
@@ -667,7 +667,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       fr: {
         hero: "L'accompagnement individuel Axion-IA.com à Villeurbanne (69100) s'adresse aux dirigeants, fondateurs tech, chercheurs-entrepreneurs et managers IT qui veulent accélérer leur montée en compétence IA à leur propre rythme. Sessions 1-to-1 sur site ou hybrides, ajustées à votre rôle, votre secteur villeurbannais (IT, ingénierie, R&D, industrie) et vos cas d'usage réels.",
         whyHere: [
-          "Villeurbanne concentre un vivier unique de profils tech avancés : fondateurs de startups deep tech (INSA Booster, Pulsalys), chercheurs-entrepreneurs campus Doua (CNRS, Inria, UCBL), directeurs IT de PME IT Gratte-Ciel, responsables R&D ETI industrielles.",
+          "Villeurbanne concentre un vivier unique de profils tech avancés : fondateurs de startups deep tech (INSA Booster, Pulsalys), chercheurs-entrepreneurs campus Doua (CNRS, Inria, UCBL), directeurs IT de PME IT Gratte-Ciel, responsables R&D de PME industrielles.",
           "Le format 1-to-1 est adapté aux emplois du temps contraints : sessions planifiées selon votre disponibilité, pas de groupe, pas de programme figé — juste votre cas, votre rythme.",
           "Villeurbanne est notre terrain d'accompagnement individuel tech : la densité de profils ingénierie et IT génère des besoins spécifiques — IA appliquée au code, à la recherche, à la gestion de projet technique, à la veille technologique.",
           "Démos sur vos projets réels : on travaille sur vos documents, vos outils, votre stack technique. Pas de mise en scène pédagogique — vous repartez avec des habitudes et des outils installés.",
@@ -759,7 +759,7 @@ export const VILLEURBANNE_COPY: VilleCopy = {
       en: {
         hero: "Axion-IA.com's individual AI coaching in Villeurbanne (69100) targets executives, tech founders, researcher-entrepreneurs and IT managers who want to accelerate their AI skills at their own pace. 1-to-1 sessions on site or hybrid, tailored to your role, your Villeurbanne sector (IT, engineering, R&D, industry) and your real use cases.",
         whyHere: [
-          "Villeurbanne hosts a unique pool of advanced tech profiles: deep tech startup founders (INSA Booster, Pulsalys), researcher-entrepreneurs at campus Doua (CNRS, Inria, UCBL), IT directors at Gratte-Ciel IT SMEs, R&D managers at industrial mid-caps.",
+          "Villeurbanne hosts a unique pool of advanced tech profiles: deep tech startup founders (INSA Booster, Pulsalys), researcher-entrepreneurs at campus Doua (CNRS, Inria, UCBL), IT directors at Gratte-Ciel IT SMEs, R&D managers at industrial SMEs.",
           "The 1-to-1 format fits constrained schedules: sessions planned to your availability, no group, no fixed curriculum — just your case, your pace.",
           "Villeurbanne is our main individual tech coaching ground: the density of engineering and IT profiles generates specific needs — AI applied to code, research, technical project management, technology watch.",
           "Demos on your real projects: we work on your documents, your tools, your tech stack. No pedagogical staging — you leave with habits and installed tools.",

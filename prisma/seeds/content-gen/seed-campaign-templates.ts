@@ -62,7 +62,7 @@ const TEMPLATES = [
   {
     slug: "interventions-formations-all",
     name: "Interventions & Formations — Toutes cibles",
-    description: "Articles formations IA pour TPE, PME, ETI et GE — blog pilier + keywords + Q/R.",
+    description: "Articles formations IA pour TPE et PME — blog pilier + keywords + Q/R.",
     config: {
       verticals: ["interventions_formations"],
       target: ALL_TARGETS,

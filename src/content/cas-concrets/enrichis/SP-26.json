@@ -1,0 +1,110 @@
+{
+  "id": "SP-26",
+  "requete_principale": "repas d'entreprise",
+  "titre_question": "Suivre les demandes de repas d'entreprise avec l'IA ?",
+  "meta_description": "Suivre les demandes de repas d'entreprise avec l'IA : menu, convives, acompte et prochain rappel sur une fiche. Exemple sur données fictives.",
+  "reponse_directe": "L'IA aide à suivre chaque demande de repas d'entreprise sur une fiche : menu choisi, nombre de convives, acompte reçu ou non et prochain rappel. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable valide chaque envoi.",
+  "definition": "Une demande de repas d'entreprise est le message d'une société qui souhaite réserver pour un groupe, suivi depuis la proposition jusqu'à la fiche remise à la cuisine.",
+  "intertitres": {
+    "gain": "Chaque groupe garde sa place dans la liste",
+    "demonstration": "Trois repas d'entreprise à des stades différents",
+    "situation": "La proposition envoyée puis oubliée",
+    "moyen": "De la demande à la fiche cuisine",
+    "conditions": "Ce que la fiche ne peut savoir",
+    "validation": "Le responsable relit propositions et rappels",
+    "questions": "Vos questions sur les demandes de groupes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA range les demandes reçues dans des fiches, repère ce qui manque et prépare la proposition ou le rappel à valider.",
+  "demonstration": {
+    "entree": [
+      "Point du 14 septembre.",
+      "Société Arbel : menu Automne choisi, 24 convives, acompte reçu, repas le 2 octobre.",
+      "Cabinet Vidal : proposition envoyée le 4 septembre, sans réponse ni menu choisi, 12 convives, acompte non reçu.",
+      "Atelier Noé : menu Terroir choisi, 18 convives, acompte non reçu."
+    ],
+    "traitement": [
+      "Sans réponse : « Rappel à préparer ».",
+      "Menu choisi sans acompte : « Acompte à suivre ».",
+      "Menu et acompte notés : « Fiche cuisine prête »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois repas d'entreprise au 14 septembre",
+      "colonnes": ["Demande", "Menu", "Convives", "Acompte", "Prochain geste"],
+      "lignes": [
+        ["Société Arbel", "Automne", "24", "Reçu", "Fiche cuisine prête"],
+        ["Cabinet Vidal", "À choisir", "12", "Non reçu", "Rappel à préparer"],
+        ["Atelier Noé", "Terroir", "18", "Non reçu", "Acompte à suivre"]
+      ]
+    },
+    "lecture": "La fiche cuisine d'Arbel est prête pour le 2 octobre. Pour Vidal, un rappel attend d'être relu ; pour l'Atelier Noé, le responsable vérifie l'acompte avant de relancer."
+  },
+  "prerequis": [
+    "Une adresse ou un cahier unique où noter chaque demande.",
+    "Vos menus de groupe avec leurs prix, tenus à jour.",
+    "Un responsable désigné pour relire les messages avant leur envoi."
+  ],
+  "limites": [
+    "Une demande prise au téléphone et jamais notée reste en dehors du suivi et des rappels.",
+    "Un nombre de convives changé de vive voix doit être reporté, sinon la fiche cuisine reste fausse.",
+    "La fiche cuisine ne contient pas les allergies : demandez-les à l'organisateur et transmettez-les avant chaque repas."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment noter une demande reçue par téléphone ?",
+      "reponse": "Une demande reçue par téléphone se note juste après l'appel, en dictant ou en tapant la date, le nombre de convives et le souhait exprimé. La fiche propose les champs manquants. Vous la relisez, puis le suivi démarre comme pour une demande arrivée par e-mail."
+    },
+    {
+      "question": "Que faire quand le nombre de convives change ?",
+      "reponse": "Un changement du nombre de convives se reporte sur la fiche dès qu'il est annoncé. La fiche cuisine est alors préparée de nouveau, avec la date de la modification. Prévenez l'équipe de cuisine de vive voix quand le repas est proche, sans compter sur la seule fiche."
+    },
+    {
+      "question": "Comment traiter les besoins particuliers des convives ?",
+      "reponse": "Les besoins particuliers des convives se traitent par un échange direct entre le client et le restaurant, hors de l'outil. La fiche de suivi ne les recueille pas. Le responsable prend contact avec l'organisateur, puis transmet à la cuisine selon l'organisation habituelle de la maison."
+    },
+    {
+      "question": "Un rappel peut-il partir sans relecture ?",
+      "reponse": "Non, un rappel ne part pas sans relecture. Le message est préparé à partir de la fiche, avec la date et le menu envisagé. Le responsable le corrige au besoin, puis l'envoie. Il peut aussi choisir d'appeler à la place."
+    },
+    {
+      "question": "Les réservations ordinaires entrent-elles dans le suivi ?",
+      "reponse": "Les réservations ordinaires peuvent rester dans votre outil habituel. Le suivi vise surtout les repas de groupe, qui demandent une proposition, un menu et plusieurs échanges. Vous fixez avec Axion-IA.com le nombre de convives à partir duquel une demande ouvre sa propre fiche."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois repas ; la demande Vidal, à rappeler, est mise en couleur.",
+    "legende": "Données fictives : un rappel attend d'être relu.",
+    "lignes": [
+      ["Arbel", "Fiche prête"],
+      ["Vidal", "Rappel"],
+      ["Noé", "Acompte à suivre"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les repas d'entreprise suivis de la demande à la fiche cuisine",
+    "resume_court": "Chaque demande de repas d'entreprise a sa fiche avec menu, convives, acompte et prochain rappel.",
+    "ce_que_ca_change": "Les demandes de groupes sont réunies au même endroit. Vous voyez lesquelles attendent une réponse et ce que la cuisine doit préparer.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Une entreprise demande un repas pour douze personnes. La proposition part, personne ne rappelle, et l'acompte d'un autre groupe est noté dans un carnet. La veille, la cuisine découvre que le nombre de convives a changé.",
+    "moyen": "Chaque demande ouvre une fiche avec le menu, le nombre de convives et l'acompte. Les rappels sont préparés aux dates choisies et la cuisine reçoit sa fiche.",
+    "etapes": [
+      "Vous décrivez menus et demandes",
+      "Le suivi est mis en place",
+      "L'équipe note chaque échange",
+      "Le responsable relit puis envoie"
+    ],
+    "validation_humaine": "Le responsable valide chaque proposition et chaque rappel.",
+    "formation_associee": "Votre équipe apprend à tenir une fiche de repas de groupe."
+  },
+  "a_verifier_droit": null
+}

@@ -27,14 +27,14 @@ import type { VilleCopy } from "./types";
 
 export const LILLE_COPY: VilleCopy = {
   pitchFr:
-    "Lille regroupe 28 800 établissements actifs, les sièges de Decathlon, Auchan, La Redoute et OVHcloud, le 1er incubateur numérique de France (EuraTechnologies) et le hub ferroviaire le mieux connecté d'Europe du Nord. Axion-IA.com peut y intervenir sur site auprès des TPE du Vieux-Lille aux directions IA des ETI d'Euralille.",
+    "Lille regroupe 28 800 établissements actifs, les sièges de Decathlon, Auchan, La Redoute et OVHcloud, le 1er incubateur numérique de France (EuraTechnologies) et le hub ferroviaire le mieux connecté d'Europe du Nord. Axion-IA.com peut y intervenir sur site auprès des TPE du Vieux-Lille aux directions IA des PME d'Euralille.",
   pitchEn:
-    "Lille hosts 28,800 active businesses, the French HQs of Decathlon, Auchan, La Redoute and OVHcloud, France's leading digital incubator (EuraTechnologies) and Northern Europe's best-connected rail hub. Axion-IA.com delivers on site, from Vieux-Lille micro-businesses to Euralille mid-cap AI leadership.",
+    "Lille hosts 28,800 active businesses, the French HQs of Decathlon, Auchan, La Redoute and OVHcloud, France's leading digital incubator (EuraTechnologies) and Northern Europe's best-connected rail hub. Axion-IA.com delivers on site, from Vieux-Lille micro-businesses to Euralille SME AI leadership.",
 
   servicesContext: {
     audit: {
-      fr: "Audit IA opérationnel à Lille : nous identifions vos processus automatisables et chiffrons le ROI. 4 niveaux du Sur place au Stratégique ETI, adaptés à toutes les tailles du tissu lillois.",
-      en: "Operational AI audit in Lille: we identify automatable processes and quantify the ROI. 4 tiers from Sur place to Mid-cap Strategic, calibrated to every size in the Lille business fabric.",
+      fr: "Audit IA opérationnel à Lille : nous identifions vos processus automatisables et chiffrons le ROI. Deux niveaux : audit ciblé (un service) ou audit stratégique (plusieurs services), adaptés à toutes les tailles du tissu lillois.",
+      en: "Operational AI audit in Lille: we identify automatable processes and quantify the ROI. Two levels: targeted audit (one department) or strategic audit (several departments), calibrated to every size in the Lille business fabric.",
     },
     interventions: {
       fr: "Interventions IA à Lille : formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs repartent autonomes sur des outils IA configurés pour leur travail réel.",
@@ -45,19 +45,19 @@ export const LILLE_COPY: VilleCopy = {
       en: "AI implementation in Lille: we deploy AI into your existing tools (CRM, ERP, email, e-commerce) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
-      fr: "Coaching IA individuel à Lille — à partir de {{price:intervention-dirigeants|flat}}. Un spécialiste de l’équipe Axion-IA.com dédié à votre cas, dans vos locaux lillois ou de la métropole : directeur retail, responsable supply chain, fondateur EuraTechnologies ou manager d'un siège grand groupe qui veut progresser seul, sur ses propres données et enjeux.",
+      fr: "Coaching IA individuel à Lille — à partir de {{price:intervention-dirigeants|flat}}. Un spécialiste de l’équipe Axion-IA.com dédié à votre cas, dans vos locaux lillois ou de la métropole : directeur retail, responsable supply chain, fondateur EuraTechnologies ou manager d'un siège d'entreprise qui veut progresser seul, sur ses propres données et enjeux.",
       en: "Individual AI coaching in Lille — from {{price:intervention-dirigeants|compact}} excl. VAT. A specialist from the Axion-IA.com team dedicated to your case, at your Lille or metropolitan premises: retail director, supply chain manager, EuraTechnologies founder or large-group HQ manager who wants to progress alone, on their own data and challenges.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises et ETI lilloise — site vitrine pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Design system Axion-IA.com, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Lille SMEs and mid-caps — showcase site for retail, e-commerce and logistics, interactive customer space, business dashboard connected to your CRM/ERP/WMS. Axion-IA.com design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour les entreprises lilloises — site vitrine pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Lille SMEs — showcase site for retail, e-commerce and logistics, interactive customer space, business dashboard connected to your CRM/ERP/WMS. Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Lille (59350) dans vos locaux, dans la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing et communes limitrophes. Nous accompagnons les entreprises, ETI et grandes entreprises lilloise — des startups d'EuraTechnologies aux sièges retail de la métropole — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Lille (59350) dans vos locaux, dans la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing et communes limitrophes. Nous accompagnons les entreprises lilloises — des startups d'EuraTechnologies aux sièges retail de la métropole — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA.com is an AI company that delivers on site in Lille (59350) across the metropolitan area: Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing and surrounding communes. We support Lille micro-businesses, SMEs, mid-caps and large enterprises — from EuraTechnologies startups to major retail HQs — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an AI company that delivers on site in Lille (59350) across the metropolitan area: Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing and surrounding communes. We support Lille micro-businesses and SMEs — from EuraTechnologies startups to major retail HQs — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "distribution, retail tech & transfrontalier",
 
@@ -85,13 +85,13 @@ export const LILLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lilloise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du Vieux-Lille aux directions IA des sièges retail d'Euralille. Restitution toujours en présentiel dans vos locaux, livrable PDF chiffré remis en main propre.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lilloise et chiffre le retour sur investissement à 12-24 mois. L'audit fait l'objet d'un devis, pour les TPE du Vieux-Lille, les PME du commerce, de la logistique et du numérique, les associations et les collectivités. Restitution toujours en présentiel dans vos locaux, livrable PDF chiffré remis en main propre.",
         whyHere: [
           "Lille est une place prioritaire pour Axion-IA.com : tissu retail/e-commerce le plus dense de France hors Île-de-France, sièges de groupes internationaux (Decathlon, Auchan, La Redoute) et 466 startups issues d'EuraTechnologies.",
           "Secteurs B2B lillois surreprésentés dans nos mandats : retail omnicanal, logistique supply chain, IT/SaaS EuraTechnologies, banque/assurance Euralille, industrie agroalimentaire (Bonduelle, Euralimentaire).",
           "Nos consultants se déplacent sur l'ensemble de la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul et communes limitrophes.",
           "Restitutions toujours en présentiel : atelier d'idéation dans vos locaux, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Tarifs publics affichés : vous savez exactement ce que vous payez avant de signer, sans devis opaque à négocier.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Aucun lock-in : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit.",
         ],
         methodology: [
@@ -124,15 +124,15 @@ export const LILLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "TPE",
-            price: "Audit sur place",
+            price: "Audit IA sur devis",
             detail:
               "Adapté aux indépendants, micro-entreprises et cabinets lillois jusqu'à une dizaine de collaborateurs — artisans, agences, startups pre-seed EuraTechnologies.",
           },
           {
             sizeLabel: "PME",
-            price: "Audit Ciblé ou Stratégique PME",
+            price: "Audit IA sur devis",
             detail:
-              "Pour les PME retail, logistique, IT ou services de quelques dizaines à 250 collaborateurs — ETI familiales, scale-ups EuraTechnologies, grossistes métropolitains.",
+              "Pour les PME retail, logistique, IT ou services de quelques dizaines à 250 collaborateurs — PME familiales, scale-ups EuraTechnologies, grossistes métropolitains.",
           },
           {
             sizeLabel: "ETI",
@@ -150,7 +150,7 @@ export const LILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure un audit IA Axion-IA.com à Lille ?",
-            a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage initial.",
+            a: "Un e-commerçant voudra peut-être étudier son service client et ses stocks, une entreprise d'assurance ses dossiers et ses courriers. C'est ce périmètre, avec votre activité, qui donne la durée de l'audit. Nous la fixons avec vous dès le brief de cadrage initial, avant de commencer.",
           },
           {
             q: "Axion-IA.com connaît-il les spécificités du retail et de la logistique lilloise ?",
@@ -166,7 +166,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Quelle différence avec un audit Big Four ou un cabinet de conseil traditionnel ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée plutôt que de longues missions. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis écrit noir sur blanc après un premier échange gratuit. Méthode condensée plutôt que de longues missions. Et surtout : aucun lock-in, vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -177,7 +177,7 @@ export const LILLE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA.com's AI audit maps what can be automated at your Lille company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Vieux-Lille micro-businesses to Euralille large-enterprise HQs. Read-out always in person at your premises, costed PDF deliverable handed over face to face.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Lille company and quantifies the 12-24 month return on investment. The audit is subject to a quote, for Vieux-Lille micro-businesses, SMEs in retail, logistics and digital, associations and local authorities. Read-out always in person at your premises, costed PDF deliverable handed over face to face.",
         whyHere: [
           "Lille is a priority location for Axion-IA.com: densest retail/e-commerce fabric in France outside Île-de-France, international group HQs (Decathlon, Auchan, La Redoute) and 466 EuraTechnologies start-ups.",
           "Lille B2B sectors over-represented in our mandates: omnichannel retail, logistics supply chain, IT/SaaS EuraTechnologies, banking/insurance Euralille, agri-food industry (Bonduelle, Euralimentaire).",
@@ -216,13 +216,13 @@ export const LILLE_COPY: VilleCopy = {
         pricing: [
           {
             sizeLabel: "Micro-business",
-            price: "Sur place audit",
+            price: "AI audit on quote",
             detail:
               "Suited to Lille freelancers, micro-firms and practices up to about ten staff — artisans, agencies, pre-seed EuraTechnologies startups.",
           },
           {
             sizeLabel: "SME",
-            price: "Targeted or SME Strategic audit",
+            price: "AI audit on quote",
             detail:
               "For retail, logistics, IT or services SMEs from a few dozen to 250 staff — family-owned firms, EuraTechnologies scale-ups, metropolitan wholesalers.",
           },
@@ -242,7 +242,7 @@ export const LILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com AI audit take in Lille?",
-            a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
+            a: "An online retailer may want to study its customer service and stock, an insurance business its files and correspondence. That scope, together with your activity, gives the length of the audit. We set it with you at the initial framing brief, before starting the work.",
           },
           {
             q: "Does Axion-IA.com know the Lille retail and logistics sector?",
@@ -274,7 +274,7 @@ export const LILLE_COPY: VilleCopy = {
       fr: {
         hero: "Les interventions IA Axion-IA.com à Lille se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — que vous soyez une équipe retail, logistique, IT ou finance.",
         whyHere: [
-          "Lille est l'une de nos places prioritaires d'intervention : tissu PME/ETI retail et e-commerce, startups EuraTechnologies, sièges de grands groupes (Decathlon, Auchan, La Redoute, OVHcloud) — toutes tailles, tous secteurs.",
+          "Lille est l'une de nos places prioritaires d'intervention : tissu de PME retail et e-commerce, startups EuraTechnologies, sièges de grands groupes (Decathlon, Auchan, La Redoute, OVHcloud) — toutes tailles, tous secteurs.",
           "Toute la métropole lilloise couverte en présentiel : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul, Lesquin et communes limitrophes.",
           "Le format collectif (1 journée) est calibré pour les structures de quelques personnes à une centaine de collaborateurs — idéal pour les PME lilloise en transformation digitale.",
           "Le format Conférence convient aux plénières d'entreprise (Lille Grand Palais, auditoriums Euralille, campus EuraTechnologies, Plaine Images Tourcoing).",
@@ -519,7 +519,7 @@ export const LILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de temps dure une implémentation Axion-IA.com à Lille ?",
-            a: "Cela dépend de l'ampleur. Un POC TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
+            a: "Cela dépend de l'ampleur. Un POC TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
             q: "Axion-IA.com peut-il s'intégrer à notre plateforme e-commerce ou notre WMS ?",
@@ -606,7 +606,7 @@ export const LILLE_COPY: VilleCopy = {
         faq: [
           {
             q: "How long does an Axion-IA.com implementation in Lille take?",
-            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
+            a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
             q: "Can Axion-IA.com integrate with our e-commerce platform or WMS?",
@@ -636,11 +636,11 @@ export const LILLE_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA.com à Lille s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres données et enjeux métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux lillois — Euralille, EuraTechnologies, Roubaix, Villeneuve-d'Ascq ou siège d'un grand groupe de la métropole.",
+        hero: "Le coaching IA individuel Axion-IA.com à Lille s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres données et enjeux métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un spécialiste de l’équipe Axion-IA.com est entièrement dédié à vous dans vos locaux lillois — Euralille, EuraTechnologies, Roubaix, Villeneuve-d'Ascq ou siège d'une entreprise de la métropole.",
         whyHere: [
-          "Lille concentre des dirigeants et directeurs de grands groupes retail (Decathlon, Auchan, La Redoute, Boulanger) dont les données stratégiques (catalogues, pricing, supply chain) sont trop sensibles pour un cadre collectif — le coaching individuel est la seule option viable.",
+          "Lille concentre des dirigeants et directeurs d'entreprises retail (Decathlon, Auchan, La Redoute, Boulanger) dont les données stratégiques (catalogues, pricing, supply chain) sont trop sensibles pour un cadre collectif — le coaching individuel est la seule option viable.",
           "Les fondateurs et directeurs de startups EuraTechnologies ont des besoins IA très spécifiques (intégration produit, stack technique) et un emploi du temps incompatible avec un programme de groupe.",
-          "Les directeurs supply chain et DSI d'ETI logistiques (Villeneuve-d'Ascq, Lesquin) bénéficient d'un accompagnement individuel centré sur leurs systèmes existants (WMS, ERP, plateforme e-commerce) — pas sur des exemples génériques.",
+          "Les directeurs supply chain et DSI de PME logistiques (Villeneuve-d'Ascq, Lesquin) bénéficient d'un accompagnement individuel centré sur leurs systèmes existants (WMS, ERP, plateforme e-commerce) — pas sur des exemples génériques.",
           "Aucun minimum de participants, aucune date imposée : vous choisissez le créneau dans vos locaux lillois selon vos contraintes opérationnelles.",
           "Les managers de fonctions transverses (RH, finance, communication, juridique) des sièges d'Euralille bénéficient d'un coaching individuel centré sur leurs workflows propres — non dilué dans une session pluridisciplinaire.",
           "À la fin de la session, vous repartez avec des outils IA configurés sur vos propres cas lillois — génération de fiches produits, optimisation emails, synthèse de données supply chain.",
@@ -649,7 +649,7 @@ export const LILLE_COPY: VilleCopy = {
           {
             step: "Diagnostic individuel",
             detail:
-              "Entretien de cadrage dédié (30-45 min) pour cerner votre profil, votre secteur dominant (retail, e-commerce, logistique, IT, agroalimentaire), vos priorités et contraintes de confidentialité.",
+              "Entretien de cadrage dédié pour cerner votre profil, votre secteur dominant (retail, e-commerce, logistique, IT, agroalimentaire), vos priorités et contraintes de confidentialité.",
           },
           {
             step: "Préparation sur-mesure",
@@ -709,7 +709,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "La session est-elle confidentielle ?",
-            a: "Totalement. Confidentialité stricte dès le cadrage, vos données commerciales et stratégiques ne quittent pas vos locaux lillois. Aucun partage avec d'autres clients. Particulièrement important pour les sièges de grands groupes retail.",
+            a: "Totalement. Confidentialité stricte dès le cadrage, vos données commerciales et stratégiques ne quittent pas vos locaux lillois. Aucun partage avec d'autres clients. Particulièrement important pour les sièges d'entreprises retail.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour commander un coaching ?",
@@ -728,7 +728,7 @@ export const LILLE_COPY: VilleCopy = {
         whyHere: [
           "Lille hosts directors and executives at major retail groups (Decathlon, Auchan, La Redoute, Boulanger) whose strategic data (catalogues, pricing, supply chain) is too sensitive for a group setting — individual coaching is the only viable option.",
           "EuraTechnologies founders and directors have very specific AI needs (product integration, technical stack) and schedules incompatible with a group programme.",
-          "Supply chain directors and CIOs at logistics mid-caps (Villeneuve-d'Ascq, Lesquin) benefit from individual coaching focused on their existing systems (WMS, ERP, e-commerce platform) — not generic examples.",
+          "Supply chain directors and CIOs at logistics SMEs (Villeneuve-d'Ascq, Lesquin) benefit from individual coaching focused on their existing systems (WMS, ERP, e-commerce platform) — not generic examples.",
           "No minimum participants, no imposed date: you choose the slot at your Lille premises within your operational constraints.",
           "Managers of cross-functional roles (HR, finance, communications, legal) at Euralille HQs benefit from individual coaching focused on their own workflows — not diluted in a multi-disciplinary session.",
           "At session end, you leave with AI tools configured on your own Lille cases — product sheet generation, email optimisation, supply chain data synthesis.",
@@ -991,7 +991,7 @@ export const LILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Lille ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il à EuraTechnologies et dans toute la métropole lilloise ?",

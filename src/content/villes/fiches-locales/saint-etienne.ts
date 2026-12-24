@@ -174,7 +174,7 @@ export const FICHE_SAINT_ETIENNE: FicheLocale = {
     },
     {
       q: "Venez-vous dans les communes autour de Saint-Étienne ?",
-      a: "Oui, dans les 53 communes de la métropole, d’Aboën à Andrézieux-Bouthéon ou à Chagnon. Il n’y a pas de bureau ligérien à rejoindre : nous venons chez vous. La date et l’adresse se calent lors d’un premier échange gratuit de 45 minutes. Le programme est le même que dans toute autre ville française.",
+      a: "Oui, dans les 53 communes de la métropole, d’Aboën à Andrézieux-Bouthéon ou à Chagnon. Il n’y a pas de bureau ligérien à rejoindre : nous venons chez vous. La date et l’adresse se calent lors d’un premier échange gratuit. Le programme est le même que dans toute autre ville française.",
     },
     {
       q: "Quels repères d’innovation existent à Saint-Étienne ?",

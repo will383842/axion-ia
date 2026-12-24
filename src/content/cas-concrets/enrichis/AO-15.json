@@ -1,0 +1,112 @@
+{
+  "id": "AO-15",
+  "requete_principale": "échéances des marchés en cours",
+  "titre_question": "Suivre les échéances des marchés en cours avec l'IA ?",
+  "meta_description": "Suivre les échéances des marchés en cours avec l'IA : livrables, retards et renouvellements à préparer. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut suivre les échéances des marchés en cours : elle réunit les dates des livrables et des renouvellements à préparer, puis signale ce qui presse. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous décidez des suites.",
+  "definition": "Les échéances des marchés en cours sont les dates à tenir pendant leur exécution : livrables à remettre, points prévus avec le client et préparation des renouvellements.",
+  "intertitres": {
+    "gain": "Voir la date avant qu'elle soit passée",
+    "demonstration": "Quatre échéances, un retard à traiter",
+    "situation": "Des dates rangées dans chaque dossier",
+    "moyen": "Des documents du marché aux rappels",
+    "conditions": "Ce que le calendrier ne voit pas",
+    "validation": "Qui relit les dates et note les envois ?",
+    "questions": "Vos questions sur le suivi des marchés"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relève les dates dans les documents de chaque marché, calcule les jours restants, repère les envois non notés et prépare les rappels.",
+  "demonstration": {
+    "entree": [
+      "Lundi 1er mars 2027 : quatre marchés de nettoyage suivis.",
+      "École Clair : compte rendu attendu le 26 février, aucun envoi noté.",
+      "Mairie : rapport mensuel à envoyer le 5 mars.",
+      "Bureaux Orion : préparation du renouvellement prévue le 1er mars.",
+      "Résidence Lys : planning attendu le 15 mars, déjà envoyé."
+    ],
+    "traitement": [
+      "Jours = date prévue − 1er mars.",
+      "Date passée sans envoi : « En retard » ; sous sept jours : « À préparer ».",
+      "Renouvellement du jour : « À lancer » ; envoi noté : « Envoyé »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : échéances de quatre marchés au 1er mars 2027",
+      "colonnes": ["Marché", "Objet et date", "Jours", "État"],
+      "lignes": [
+        ["École Clair", "Compte rendu, 26 février", "−3", "En retard"],
+        ["Bureaux Orion", "Renouvellement, 1er mars", "0", "À lancer"],
+        ["Mairie", "Rapport, 5 mars", "4", "À préparer"],
+        ["Résidence Lys", "Planning, 15 mars", "14", "Envoyé"]
+      ]
+    },
+    "lecture": "Le compte rendu de l'école passe en premier : sa date est dépassée de trois jours. Le renouvellement d'Orion est à lancer le jour même, puis vient le rapport de la mairie."
+  },
+  "prerequis": [
+    "Les documents de chaque marché en cours, avenants compris.",
+    "Un responsable désigné pour chaque marché suivi.",
+    "Une habitude simple : noter chaque envoi le jour même."
+  ],
+  "limites": [
+    "Une date changée par téléphone et jamais saisie laisse le suivi afficher l'ancienne échéance.",
+    "Une date écrite de façon vague dans un document doit être précisée par le responsable du marché.",
+    "Un envoi noté trop vite peut masquer un document incomplet que le client refusera."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment l'IA trouve-t-elle les dates dans un marché ?",
+      "reponse": "L'IA lit les documents que vous lui confiez et propose chaque date avec le passage d'où elle vient. Le responsable du marché relit la liste, corrige les erreurs et ajoute les dates convenues ailleurs. Une date sans passage clair reste marquée à préciser."
+    },
+    {
+      "question": "Quand faut-il recevoir le rappel avant une échéance ?",
+      "reponse": "Le rappel avant une échéance se règle selon le travail à fournir. Quelques jours suffisent pour un rapport courant, alors qu'un renouvellement demande de s'y prendre bien plus tôt. Vous choisissez un délai par type d'échéance, puis vous l'ajustez après les premiers mois."
+    },
+    {
+      "question": "Que faire quand un livrable apparaît en retard ?",
+      "reponse": "Un livrable en retard se vérifie d'abord : il est peut-être parti sans avoir été noté. S'il manque vraiment, désignez qui le prépare, prévenez le client d'une date réaliste et notez l'envoi. Pour toute question sur vos engagements, adressez-vous à votre conseil habituel."
+    },
+    {
+      "question": "Le suivi convient-il aussi aux contrats d'entretien privés ?",
+      "reponse": "Oui, le suivi convient aussi aux contrats d'entretien avec des clients privés : visites prévues, comptes rendus, dates de fin à préparer. Les mêmes états s'appliquent à toutes les lignes. Vous pouvez filtrer par client ou par responsable pour préparer un point d'équipe."
+    },
+    {
+      "question": "Qui est prévenu quand le responsable du marché est absent ?",
+      "reponse": "Quand le responsable du marché est absent, le rappel peut aller à la personne suppléante que vous avez désignée. Elle voit l'objet, la date et l'état de la ligne, avec les documents utiles. Notez les absences à l'avance, pour que le relais soit prêt."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois des quatre échéances fictives ; le compte rendu en retard est mis en couleur.",
+    "legende": "Données fictives : un retard ressort le 1er mars.",
+    "lignes": [
+      ["École", "En retard"],
+      ["Orion", "À lancer"],
+      ["Mairie", "À préparer"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos marchés en cours suivis, date par date",
+    "resume_court": "Chaque marché a ses livrables, ses dates de renouvellement à préparer, un responsable et des rappels.",
+    "ce_que_ca_change": "Vous ouvrez une seule liste pour savoir ce qui est en retard, ce qui arrive et ce qui est déjà envoyé. Les renouvellements peuvent être préparés avec davantage de temps devant vous.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un marché de nettoyage de trois ans approche de sa fin prévue, et la date dort dans un dossier. Le même mois, un client réclame un compte rendu. Chacun pensait qu'un collègue l'avait envoyé, et personne n'en retrouve la trace.",
+    "moyen": "Les dates sont relevées dans les documents de chaque marché, relues par son responsable, puis réunies dans une liste. Chaque ligne porte un objet, une échéance et un état, avec un rappel réglé à l'avance.",
+    "etapes": [
+      "Votre équipe rassemble les marchés en cours",
+      "Le suivi et les rappels sont mis en place",
+      "Chaque responsable relit ses dates et livrables",
+      "Vous préparez les renouvellements signalés"
+    ],
+    "validation_humaine": "Le responsable du marché relit les dates, note les envois et choisit les suites à donner.",
+    "formation_associee": "Votre équipe apprend à tenir le suivi d'un marché."
+  },
+  "a_verifier_droit": null
+}

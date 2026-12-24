@@ -20,6 +20,7 @@ import { CLE_CONFIG_PORTE } from "../porte-qualite/observation";
 import { chargeUtilePlan365 } from "../plan-365/plan-365";
 import { lireAutresPages } from "../plan-365/controle-doublon-io";
 import { selectHeroImage } from "../images/select-hero-image";
+import { altHeroFrancais } from "../images/alt-hero-francais";
 import { altImageDescriptif } from "../chaine/branchement/alt-image-io";
 import { decisionFactCheckClaude } from "../fact-check/fact-check-claude";
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drapeau";
@@ -116,7 +117,10 @@ export function creerPortsDepot(): PortsDepot {
         if (!hero) return null;
         // Lot 10D : alt descriptif en français ; repli sur l'alt du fournisseur, jamais bloquant.
         const altHero = await altImageDescriptif({
-          altActuel: hero.alt,
+          altActuel: altHeroFrancais(hero.alt, {
+            primaryKeyword: motCle,
+            ...(titre ? { titre } : {}),
+          }),
           ...(titre ? { titre } : {}),
           jobId: job.id,
           contentType,

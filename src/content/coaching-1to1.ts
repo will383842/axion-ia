@@ -85,7 +85,7 @@ export const COACHING_1TO1_FORMULES: ReadonlyArray<Coaching1to1Formule> = [
     deliverable:
       "Cahier de prompts personnel et plan d'action, construits sur les dossiers réellement travaillés pendant la journée.",
     takeaways: [
-      "3 à 5 méthodes pratiquées sur vos vrais dossiers, utilisables dès le lendemain",
+      "3 à 5 méthodes pratiquées sur vos propres dossiers, utilisables dès le lendemain",
       "La cartographie de vos tâches répétitives, reprises une à une",
       "Vos prompts, testés sur vos cas et rangés pour être réutilisés",
     ],
@@ -162,7 +162,7 @@ export const COACHING_1TO1_DEROULE: ReadonlyArray<Coaching1to1Etape> = [
   },
   {
     id: "echange-prealable",
-    title: "Diagnostic IA de 45 minutes",
+    title: "Un échange préalable",
     detail:
       "Un point court pour caler ce qu'on vise et les dossiers réels sur lesquels on travaillera le jour J.",
   },
@@ -170,7 +170,7 @@ export const COACHING_1TO1_DEROULE: ReadonlyArray<Coaching1to1Etape> = [
     id: "journee",
     title: "Journée en tête-à-tête, 7 à 8 h",
     detail:
-      "Une personne, un expert Axion-IA.com, sur site, à distance ou en hybride selon votre préférence. On travaille sur vos vrais dossiers ; rien n'est conservé.",
+      "Une personne, un expert Axion-IA.com, sur site, à distance ou en hybride selon votre préférence. On travaille sur vos propres dossiers ; rien n'est conservé.",
   },
   {
     id: "livrable",

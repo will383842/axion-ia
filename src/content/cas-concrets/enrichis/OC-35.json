@@ -1,0 +1,109 @@
+{
+  "id": "OC-35",
+  "requete_principale": "modèle d'offre commerciale",
+  "titre_question": "Relier un modèle d'offre commerciale aux tarifs avec l'IA ?",
+  "meta_description": "Relier un modèle d'offre commerciale à vos tarifs avec l'IA : même présentation, prix à jour, manques signalés. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut remplir votre modèle d'offre commerciale avec les quantités notées et les prix de votre liste à jour, en signalant les manques. Axion-IA.com met en place ce modèle avec les TPE et les PME ; le commercial relit puis envoie.",
+  "definition": "Un modèle d'offre commerciale est un document type aux couleurs de l'entreprise, avec des rubriques fixes et un tableau de prix, que chaque commercial complète pour son client.",
+  "intertitres": {
+    "gain": "Une seule présentation, des tarifs à jour",
+    "demonstration": "Un tarif périmé écarté, trois lignes calculées",
+    "situation": "L'ancienne offre recopiée avec ses erreurs",
+    "moyen": "Du modèle au document à relire",
+    "conditions": "Quand le modèle ne suffit pas",
+    "validation": "Qui relit avant l'envoi ?",
+    "questions": "Vos questions sur le modèle d'offre"
+  },
+  "forme": "document",
+  "role_ia": "L'IA place les quantités notées et les tarifs à jour dans votre modèle, calcule les totaux, puis signale ce qui manque.",
+  "demonstration": {
+    "entree": [
+      "Notes : « hôtel des Tilleuls, vingt chaises, cinq tables, livraison », sans date.",
+      "Ancienne offre réutilisée : chaise à 39 € HT, tarif périmé.",
+      "Liste à jour, hors taxes : chaise 45 €, table 120 €, livraison 80 €.",
+      "Modèle choisi : logo, présentation, tableau des prix, contact."
+    ],
+    "traitement": [
+      "Prendre les prix dans la seule liste à jour.",
+      "Calculer chaque total : quantité × prix.",
+      "Signaler toute information manquante."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : tableau des prix d'une offre de mobilier",
+      "colonnes": ["Ligne", "Quantité", "Prix HT", "Total HT"],
+      "lignes": [
+        ["Chaises", "20", "45 €", "900 €"],
+        ["Tables", "5", "120 €", "600 €"],
+        ["Livraison (date à compléter)", "1", "80 €", "80 €"]
+      ]
+    },
+    "lecture": "L'offre totalise 1 580 € hors taxes, avec la chaise à 45 € et non à 39 €. Le commercial relit, complète la date de livraison manquante, puis envoie."
+  },
+  "prerequis": [
+    "Un modèle d'offre validé, avec votre logo et vos polices.",
+    "Une seule liste de tarifs, tenue à jour par quelqu'un.",
+    "Des notes de rendez-vous avec les quantités et le besoin."
+  ],
+  "limites": [
+    "Une liste de tarifs fausse ou incomplète donne une offre bien présentée, mais avec de mauvais prix.",
+    "Une offre sur mesure, avec plans ou études, demande un travail que le modèle ne fait pas.",
+    "Des notes trop courtes laissent des rubriques vides ou un texte trop général pour convaincre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un modèle commun convient-il à chaque client ?",
+      "reponse": "Un modèle commun convient à des clients différents, car seule la présentation est partagée. Le besoin, les quantités et les choix viennent des notes de votre rendez-vous. Le commercial ajoute une phrase personnelle et retire les rubriques inutiles avant d'envoyer le document."
+    },
+    {
+      "question": "D'où viennent les prix inscrits dans l'offre ?",
+      "reponse": "Les prix de l'offre viennent de la liste de référence que vous tenez à jour, jamais d'un ancien document. Désignez une personne pour modifier cette liste. Quand un article n'y figure pas, la ligne reste à compléter et le commercial fixe le montant."
+    },
+    {
+      "question": "Peut-on garder notre logiciel de devis actuel ?",
+      "reponse": "Votre logiciel de devis peut souvent être conservé, si ses tarifs et ses données peuvent être repris dans le modèle. Cette liaison se vérifie avant de commencer. À défaut, une liste exportée à intervalle régulier sert de référence, avec sa date de mise à jour affichée."
+    },
+    {
+      "question": "Un simple modèle de document ne suffit-il pas ?",
+      "reponse": "Un simple modèle de document suffit quand les offres se ressemblent et que la saisie reste courte. L'IA devient utile pour reprendre les prix de la liste sans recopie, calculer les totaux et signaler une rubrique vide. Essayez d'abord sur quelques offres passées pour juger la différence."
+    },
+    {
+      "question": "Que faire si le client demande une modification après envoi ?",
+      "reponse": "Une modification d'offre demandée après envoi donne lieu à une nouvelle version, préparée à partir de la précédente et de la liste à jour. Numérotez les versions et datez chacune. Le commercial relit les lignes changées et le total avant de renvoyer l'offre au client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur le temps passé à mettre en page des offres.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Offre fictive de mobilier en trois lignes ; les chaises, au tarif à jour, sont en couleur.",
+    "legende": "Données fictives : les chaises sont au tarif à jour.",
+    "lignes": [
+      ["20 chaises", "900 € HT"],
+      ["5 tables", "600 € HT"],
+      ["Livraison", "80 € HT"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "a_verifier_droit": null,
+  "textes_reecrits": {
+    "titre": "Vos offres prennent forme avec le modèle et les tarifs à jour",
+    "resume_court": "Un modèle à votre image et des tarifs à jour donnent une offre prête à relire.",
+    "ce_que_ca_change": "Votre offre peut partir peu après le rendez-vous, soignée et aux tarifs de votre liste. Le commercial peut se concentrer sur le besoin du client plutôt que sur la place d'un logo.",
+    "situation_depart": "Chaque offre est un montage de vieux documents : logo décalé, anciens tarifs, polices différentes. Le commercial passe une heure sur la mise en page au lieu de préparer son rendez-vous, et le résultat ne fait pas sérieux au client.",
+    "moyen": "Vous choisissez un modèle à l'image de l'entreprise, relié à votre liste de tarifs. Après le rendez-vous, le commercial note le besoin et les quantités ; l'offre est préparée dans ce modèle, avec les rubriques manquantes signalées pour être complétées.",
+    "etapes": [
+      "Vous choisissez la présentation à garder",
+      "Les modèles sont reliés aux tarifs",
+      "Le commercial ajoute ses notes",
+      "Il relit puis envoie"
+    ],
+    "validation_humaine": "Le commercial relit les prix, les quantités et le texte avant l'envoi.",
+    "formation_associee": "La formation apprend à sortir une offre soignée et vérifiée."
+  }
+}

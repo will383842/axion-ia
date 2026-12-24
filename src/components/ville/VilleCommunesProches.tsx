@@ -13,7 +13,7 @@
  * dans une future évolution).
  */
 
-import { Link } from "@/i18n/navigation";
+import { LienSimple } from "@/components/nav/LienSimple";
 import type { Ville } from "@/content/villes";
 import type { VerticaleSlug } from "@/components/services/types";
 import { getNearbyVilles } from "@/lib/geo";
@@ -127,7 +127,6 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
           <h2
             id={headingId}
             className="text-fg text-xl leading-tight font-semibold tracking-tight sm:text-2xl"
-            style={{ fontFamily: "var(--font-serif)" }}
           >
             {isFr ? `Communes proches de ${ville.nameFr}` : `Cities near ${ville.nameFr}`}
           </h2>
@@ -140,29 +139,28 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
                 ? `Cities eligible for the same services within close range of ${ville.nameFr}, sorted by distance.`
                 : `Surrounding cities covered by Axion-IA.com, sorted by distance from ${ville.nameFr}.`}
           </p>
-          <ul role="list" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {/* H7b : le style est porté une fois par la liste, pas répété sur chaque commune. */}
+          <ul
+            role="list"
+            className="[&_a]:hover:bg-sand [&_a]:focus-visible:ring-terracotta [&_span:first-child]:text-fg [&_a:hover>span:first-child]:text-terracotta [&_span:last-child]:text-fg-muted mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 [&_a]:block [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-2.5 [&_a]:transition [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-offset-2 [&_a]:focus-visible:outline-none [&_span:first-child]:block [&_span:first-child]:text-sm [&_span:first-child]:font-semibold [&_span:first-child]:tracking-tight [&_span:first-child]:transition [&_span:last-child]:mt-0.5 [&_span:last-child]:block [&_span:last-child]:text-[11px] [&_span:last-child]:tabular-nums"
+          >
             {nearby.map(({ ville: v, distanceKm }) => (
               <li key={v.slug}>
-                <Link
+                <LienSimple
+                  locale={isFr ? "fr" : "en"}
                   href={`/implantations/${v.region}/${v.slug}${suffix}` as never}
                   data-source-region={v.region}
                   data-source-ville={v.slug}
                   data-cta-tracking={verticale ? `ville_${verticale}_nearby` : `ville_hub_nearby`}
-                  className="group hover:bg-sand focus-visible:ring-terracotta block rounded-lg px-3 py-2.5 transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
-                  <span
-                    className="text-fg group-hover:text-terracotta block text-sm font-semibold tracking-tight transition"
-                    style={{ fontFamily: "var(--font-serif)" }}
-                  >
-                    {v.nameFr}
-                  </span>
-                  <span className="text-fg-muted mt-0.5 block text-[11px] tabular-nums">
+                  <span>{v.nameFr}</span>
+                  <span>
                     {Math.round(distanceKm)} km
                     {v.population > 0
                       ? ` · ${fmtPopulation(v.population, isFr ? "fr" : "en")} ${isFr ? "hab." : "inhab."}`
                       : ""}
                   </span>
-                </Link>
+                </LienSimple>
               </li>
             ))}
           </ul>

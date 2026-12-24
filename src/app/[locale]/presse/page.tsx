@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Download, Mail } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
-import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl, NOM_ENTITE_JSONLD } from "@/lib/brand";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,7 @@ import {
   buildFaqSpeakableJsonLd,
   buildPageImageGraphJsonLd,
   SITE_URL,
+  urlCarteParDefaut,
 } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { Link } from "@/i18n/navigation";
@@ -286,7 +287,7 @@ export default async function PressePage({ params, searchParams }: Props) {
               inLanguage: loc,
               author: {
                 "@type": "Organization",
-                name: "Axion-IA",
+                name: NOM_ENTITE_JSONLD,
                 "@id": `${SITE_URL}/#organization`,
               },
               // publisher.logo (ImageObject) requis par les guidelines Google
@@ -295,12 +296,12 @@ export default async function PressePage({ params, searchParams }: Props) {
               publisher: {
                 "@type": "Organization",
                 "@id": `${SITE_URL}/#organization`,
-                name: BRAND.name,
+                name: NOM_ENTITE_JSONLD,
                 legalName: BRAND.legalName,
                 url: SITE_URL,
                 logo: { "@type": "ImageObject", url: `${SITE_URL}/opengraph-image` },
               },
-              image: `${SITE_URL}/api/og?title=${encodeURIComponent(r.title)}`,
+              image: urlCarteParDefaut(`/presse/${r.slug}`),
             },
           })),
         }
@@ -329,7 +330,7 @@ export default async function PressePage({ params, searchParams }: Props) {
     worksFor: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
     },
   };
 
@@ -480,8 +481,8 @@ export default async function PressePage({ params, searchParams }: Props) {
             linkedin: "LinkedIn",
             downloadPhoto: isFr ? "Télécharger le portrait" : "Download portrait",
             interviewReady: isFr
-              ? "Portrait haute résolution — libre pour usage éditorial presse."
-              : "High-resolution portrait — free for editorial press use.",
+              ? "Portrait haute résolution. Tous droits réservés : reproduction sur accord écrit préalable."
+              : "High-resolution portrait. All rights reserved: reproduction requires prior written consent.",
           }}
         />
         <ul

@@ -8,6 +8,7 @@
 import { useState, useTransition } from "react";
 
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import type { ApercuAvenant } from "@/features/apporteurs-reseau/avenant/console";
 import {
   apercuAvenantAction,
@@ -25,7 +26,7 @@ export interface LigneAvenantAffichee {
   enregistreLe: string | null;
   aPreuve: boolean;
   pdfHref: string | null;
-  /** Contrat 2.11 allumé : la version que la ligne met en place (« 2.8 » n° 1, « 2.11 » n° 2). */
+  /** Contrat 2.11 allumé : la version que la ligne met en place (« 2.8 » n° 1, « 2.11 » n° 2, « 2.12 » n° 3). */
   versionCible?: string;
 }
 
@@ -64,13 +65,13 @@ export function BlocAvenant({
    * Contrat 2.11 allumé SEULEMENT (absent : bloc d'avant, inchangé) : l'avenant que « Proposer » mettrait en place,
    * lu côté serveur sur la version EN VIGUEUR ; `null` : rien à proposer (ou une ligne est déjà en cours).
    */
-  aProposer?: { numero: 1 | 2; versionCible: string } | null;
+  aProposer?: { numero: 1 | 2 | 3; versionCible: string } | null;
 }) {
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
 
   const agir = (fn: () => Promise<{ ok: boolean; message: string }>) =>
-    demarrer(async () => setRetour(await fn()));
+    demarrer(async () => setRetour(await appelSur(fn)));
 
   // Les trois gestes qui touchent l'apporteur (e-mail, ou retrait de l'offre) passent par un
   // aperçu : le premier clic montre ce qui va se passer, « Confirmer » seulement agit.
@@ -78,7 +79,7 @@ export function BlocAvenant({
   const demanderApercu = (geste: Geste) =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuAvenantAction({ apporteurId, geste });
+      const r = await appelSur(() => apercuAvenantAction({ apporteurId, geste }));
       if (r.ok) setApercu(r);
       else setRetour({ ok: false, message: r.message });
     });
@@ -173,7 +174,8 @@ export function BlocAvenant({
       {ligne ? (
         <>
           <p>
-            {(allume || ligne.versionCible === "2.11") && ligne.versionCible
+            {(allume || ligne.versionCible === "2.11" || ligne.versionCible === "2.12") &&
+            ligne.versionCible
               ? `Dernier avenant (version ${ligne.versionCible}) — état : `
               : "État : "}
             <strong>{LIBELLE_STATUT[ligne.statut]}</strong>
@@ -274,7 +276,11 @@ export function BlocAvenant({
             target="_blank"
             rel="noreferrer"
           >
-            {ligne.versionCible === "2.11" ? "Avenant n° 2 (PDF)" : "Avenant 2.8 (PDF)"}
+            {ligne.versionCible === "2.12"
+              ? "Avenant n° 3 (PDF)"
+              : ligne.versionCible === "2.11"
+                ? "Avenant n° 2 (PDF)"
+                : "Avenant 2.8 (PDF)"}
           </a>
         ) : (
           <p className="text-[color:var(--color-admin-fg-muted)]">

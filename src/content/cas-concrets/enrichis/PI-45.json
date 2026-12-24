@@ -1,0 +1,107 @@
+{
+  "id": "PI-45",
+  "requete_principale": "noter ses fournisseurs",
+  "titre_question": "Noter ses fournisseurs sur des faits datés avec l'IA ?",
+  "meta_description": "Noter ses fournisseurs avec l'IA : retards, quantités, factures et prix réunis avant de négocier. Exemple sur données fictives et ses limites.",
+  "reponse_directe": "L'IA peut aider une TPE ou une PME à noter ses fournisseurs sur des faits : dates de livraison, quantités reçues, factures et évolution des prix. Axion-IA.com met en place ce relevé avec vous ; ensuite, l'acheteur décide de garder le fournisseur, de renégocier ou d'en changer.",
+  "definition": "Noter ses fournisseurs consiste à relever, pour chacun, des faits comparables et datés sur les livraisons, les quantités, les factures et les prix, avant de juger.",
+  "intertitres": {
+    "gain": "Négocier avec des dates sous les yeux",
+    "demonstration": "Trois fournisseurs, un mois de faits",
+    "situation": "Une habitude jamais vérifiée",
+    "moyen": "Des réceptions à la fiche",
+    "conditions": "Les comparaisons trompeuses",
+    "validation": "Qui décide de changer ?",
+    "questions": "Vos questions sur le suivi fournisseurs"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA rapproche commandes, réceptions et factures, compte les écarts par fournisseur et prépare une page datée avant la négociation.",
+  "demonstration": {
+    "entree": [
+      "Septembre. Morin : 5 livraisons complètes, retards les 7 et 21, facture fausse le 14, prix 8 € HT l'unité.",
+      "Métal Sud : 4 livraisons à la date, complètes, factures justes, prix passé de 12 à 13 € HT le 24.",
+      "Roux : 3 livraisons à la date, 180 pièces sur 200 le 16, factures justes, prix 2 € HT."
+    ],
+    "traitement": [
+      "Comparer dates, quantités et factures à la commande.",
+      "Toute hausse du prix unitaire est signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois fournisseurs comparés sur les faits de septembre",
+      "colonnes": ["Fournisseur", "En retard", "Incomplètes", "Factures fausses", "Prix HT"],
+      "lignes": [
+        ["Morin", "2 sur 5", "0 sur 5", "1 sur 5", "8 €"],
+        ["Métal Sud", "0 sur 4", "0 sur 4", "0 sur 4", "12 € puis 13 €"],
+        ["Roux", "0 sur 3", "1 sur 3", "0 sur 3", "2 €"]
+      ]
+    },
+    "lecture": "Morin cumule deux retards et une facture fausse ; Roux a livré 20 pièces de moins. La hausse de Métal Sud mérite une discussion malgré des livraisons conformes."
+  },
+  "prerequis": [
+    "Des commandes écrites avec date promise, quantité et prix.",
+    "Une réception notée à l'arrivée par l'équipe concernée.",
+    "Les factures disponibles en fichier ou en photo lisible."
+  ],
+  "limites": [
+    "Un mois avec peu de livraisons donne une image fragile : regardez plusieurs mois avant de trancher.",
+    "Un retard causé par une commande passée trop tard ne doit pas être imputé au fournisseur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment noter une livraison sans ralentir la réception ?",
+      "reponse": "La réception d'une livraison peut se noter en quelques gestes : date, quantité comptée et remarque éventuelle, ou photo du bon. La personne qui décharge le fait sur place. Les factures et les commandes complètent ensuite la ligne, sans demander à l'équipe de tout ressaisir."
+    },
+    {
+      "question": "Faut-il montrer la page de faits au fournisseur ?",
+      "reponse": "Montrer la page de faits au fournisseur est un choix de l'acheteur, utile quand la discussion porte sur des dates précises. Vérifiez d'abord chaque écart avec les documents. Présentez les faits sans commentaire, laissez le fournisseur expliquer, puis notez sa réponse et ce qui a été convenu."
+    },
+    {
+      "question": "Comment comparer deux fournisseurs de volumes différents ?",
+      "reponse": "Deux fournisseurs de volumes différents se comparent en affichant toujours le nombre d'écarts avec le nombre de livraisons. Un retard sur trois ne pèse pas comme un retard sur trente. Gardez aussi l'importance de la pièce concernée, car un seul manque peut arrêter un chantier."
+    },
+    {
+      "question": "Les explications du fournisseur ont-elles leur place ?",
+      "reponse": "Les explications du fournisseur peuvent figurer à côté de chaque écart, avec leur date et leur auteur. Une panne du transporteur, une erreur de commande ou un accord verbal changent la lecture du fait. Le fait reste inscrit ; l'acheteur juge ensuite s'il doit peser dans sa décision."
+    },
+    {
+      "question": "Par quels fournisseurs commencer le relevé ?",
+      "reponse": "Commencez le relevé par les fournisseurs qui pèsent le plus dans vos achats ou dont un retard vous bloque. Quelques fiches bien tenues valent mieux qu'une liste entière mal remplie. Ajoutez les autres quand la saisie des réceptions est devenue une habitude dans l'équipe."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Retards de livraison fictifs de trois fournisseurs ; la ligne de Morin est mise en couleur.",
+    "legende": "Données fictives : un fournisseur concentre les retards du mois.",
+    "lignes": [
+      ["Retards Morin", "2 sur 5"],
+      ["Retards Métal Sud", "0 sur 4"],
+      ["Retards Roux", "0 sur 3"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos fournisseurs jugés sur des faits datés",
+    "resume_court": "Livraisons, quantités, factures et prix sont relevés par fournisseur et réunis sur une page avant de négocier.",
+    "ce_que_ca_change": "Vous pouvez arriver en discussion avec des dates et des écarts précis. Le prix affiché se lit à côté des retards et des factures à corriger, avant de choisir un fournisseur.",
+    "ligne_des_comptes": "Achats",
+    "situation_depart": "On garde un fournisseur par habitude, alors que ses palettes arrivent souvent tard et qu'une facture ne correspond pas à la commande. Au moment de négocier, personne ne retrouve les dates, et la conversation tourne vite aux impressions de chacun.",
+    "moyen": "Les commandes donnent ce qui était prévu, les réceptions ce qui est arrivé et les factures ce qui est demandé. Les écarts sont datés et rangés par fournisseur, avec un lien vers la pièce à vérifier.",
+    "etapes": [
+      "Vous désignez les fournisseurs principaux",
+      "Le relevé des faits est réglé avec vous",
+      "L'équipe note chaque réception à l'arrivée",
+      "L'acheteur garde, renégocie ou change de fournisseur"
+    ],
+    "validation_humaine": "L'acheteur vérifie chaque écart avec les documents reçus, puis décide de garder ce fournisseur, de renégocier ou d'en changer pour la suite.",
+    "formation_associee": "Votre équipe apprend à noter un incident et à préparer une négociation."
+  },
+  "a_verifier_droit": null
+}

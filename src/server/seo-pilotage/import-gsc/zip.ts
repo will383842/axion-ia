@@ -11,13 +11,24 @@ export const ENTREES_MAX = 10;
 
 export type ResultatZip = { readonly fichiers: FichierCsv[] } | { readonly refus: string };
 
+/** UTF-8 strict : un octet invalide refuse le fichier au lieu de le déformer en silence. */
+const decoder = (o: Uint8Array): string | null => {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(o);
+  } catch {
+    return null;
+  }
+};
+
 const estZip = (o: Uint8Array): boolean => o.length > 3 && o[0] === 0x50 && o[1] === 0x4b;
 
 export async function lireDepot(nom: string, octets: Uint8Array): Promise<ResultatZip> {
   if (octets.length > OCTETS_MAX) return { refus: "Fichier trop gros (2 Mo au plus)." };
   if (!estZip(octets)) {
     if (!/\.csv$/i.test(nom)) return { refus: "Dépose un fichier .zip ou .csv." };
-    return { fichiers: [{ nom, texte: new TextDecoder("utf-8").decode(octets) }] };
+    const texte = decoder(octets);
+    if (texte === null) return { refus: "Encodage illisible : enregistre le CSV en UTF-8." };
+    return { fichiers: [{ nom, texte }] };
   }
   let zip: JSZip;
   try {
@@ -105,7 +116,9 @@ function lireEnFlux(
           tout.set(m, pos);
           pos += m.length;
         }
-        resolve({ texte: new TextDecoder("utf-8").decode(tout), octets });
+        const texte = decoder(tout);
+        if (texte === null) reject(new Error("encodage"));
+        else resolve({ texte, octets });
       })
       .resume();
   });

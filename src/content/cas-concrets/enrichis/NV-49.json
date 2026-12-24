@@ -1,0 +1,112 @@
+{
+  "id": "NV-49",
+  "requete_principale": "tickets d'achat par chantier",
+  "titre_question": "Classer les tickets d'achat par chantier avec l'IA ?",
+  "meta_description": "Classer les tickets d'achat par chantier avec l'IA : photo à la caisse, mot dicté et liste du vendredi. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider une agence d'architecture intérieure à classer ses tickets d'achat par chantier, à partir d'une photo et d'un mot dicté. Axion-IA.com met en place ce classement avec les TPE et les PME ; l'architecte valide chaque ligne avant tout envoi.",
+  "definition": "Classer les tickets d'achat par chantier consiste à rattacher chaque dépense faite pour un client au bon projet, avec son justificatif, dès le paiement.",
+  "intertitres": {
+    "gain": "Des achats visibles chantier par chantier",
+    "demonstration": "Une semaine d'achats sur trois projets",
+    "situation": "Le relevé de carte reconstitué trop tard",
+    "moyen": "De la caisse à la liste du vendredi",
+    "conditions": "Ce qu'un ticket ne dit pas",
+    "validation": "L'architecte garde la main sur l'envoi",
+    "questions": "Vos questions sur les achats pour clients"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit chaque photo de ticket, retient l'achat et le montant, rattache la dépense au chantier dicté et prépare la liste du vendredi.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 12 mars 2027.",
+      "Photo 1 : luminaires, 480 €, mot dicté « Martin ».",
+      "Photo 2 : tissus, 260 €, mot dicté « Leroy ».",
+      "Photo 3 : fauteuil, 390 €, mot dicté « Martin ».",
+      "Photo 4 : lampe, 120 €, aucun chantier dicté."
+    ],
+    "traitement": [
+      "Chaque ticket est rattaché au chantier nommé à voix haute.",
+      "Un ticket sans chantier est mis à part, à compléter."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : achats de la semaine au 12 mars 2027",
+      "colonnes": ["Chantier", "Achat", "Montant", "État"],
+      "lignes": [
+        ["Martin", "Luminaires", "480 €", "À valider"],
+        ["Martin", "Fauteuil", "390 €", "À valider"],
+        ["Leroy", "Tissus", "260 €", "À valider"],
+        ["Non indiqué", "Lampe", "120 €", "Chantier à préciser"]
+      ]
+    },
+    "lecture": "Le chantier Martin réunit 870 € d'achats et le chantier Leroy 260 €. La lampe de 120 € attend un nom : sans lui, elle n'entre dans aucune liste client."
+  },
+  "prerequis": [
+    "Un téléphone qui photographie les tickets au moment du paiement.",
+    "La liste des chantiers en cours avec un nom court.",
+    "Une personne qui relit la liste chaque vendredi."
+  ],
+  "limites": [
+    "Un ticket froissé ou effacé peut être mal lu : vérifiez le montant sur l'original.",
+    "Un achat payé sans photo n'apparaît nulle part avant le relevé de carte.",
+    "La liste rassemble les achats ; c'est vous qui décidez du montant présenté au client."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire d'un achat qui sert à deux chantiers ?",
+      "reponse": "Un achat partagé entre deux chantiers est signalé dans la liste, pour que vous le répartissiez vous-même. Vous indiquez la part de chaque projet, puis la ligne est séparée en deux. Le ticket reste joint aux deux, ce qui permet de revoir la répartition si le client pose une question."
+    },
+    {
+      "question": "Faut-il taper quelque chose après chaque achat ?",
+      "reponse": "Aucune saisie au clavier n'est demandée : une photo du ticket et le nom du chantier dit à voix haute suffisent. La collaboratrice le fait devant la caisse ou dans la voiture à l'arrêt. Le reste est préparé ensuite, et les lignes douteuses sont signalées le vendredi."
+    },
+    {
+      "question": "Comment repérer un ticket oublié ?",
+      "reponse": "Un ticket oublié se repère en comparant la liste du vendredi au relevé de la carte de l'agence. Un paiement sans photo ressort alors comme ligne à compléter. Il reste à retrouver le justificatif et à préciser le chantier tant que la mémoire de l'équipe est fraîche."
+    },
+    {
+      "question": "La liste montre-t-elle l'argent avancé par l'agence ?",
+      "reponse": "Oui, la liste des achats peut montrer l'argent avancé par l'agence : le total des achats pas encore présentés au client, chantier par chantier. Vous voyez ainsi quel projet immobilise le plus d'argent de l'agence. C'est un repère pour choisir quand lui envoyer la liste, une fois chaque ligne relue."
+    },
+    {
+      "question": "Les collaboratrices doivent-elles changer d'habitudes ?",
+      "reponse": "Les collaboratrices gardent leur façon d'acheter et ajoutent un seul réflexe : photographier le ticket et dire le chantier. Prévoyez quelques jours d'essai sur un projet. Si un nom de chantier est mal compris, la liste courte des projets en cours aide à corriger."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre achats fictifs de la semaine ; la lampe sans chantier est mise en couleur.",
+    "legende": "Données fictives : un achat attend encore son chantier.",
+    "lignes": [
+      ["Luminaires", "480 €"],
+      ["Fauteuil", "390 €"],
+      ["Tissus", "260 €"],
+      ["Lampe", "Sans chantier"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos achats clients rattachés au bon chantier chaque semaine",
+    "resume_court": "Chaque ticket photographié est rattaché au chantier, et la liste du vendredi est préparée avec les justificatifs.",
+    "ce_que_ca_change": "Vous voyez chaque vendredi ce qui a été acheté pour quel client, et les tickets à compléter avant que les souvenirs s'effacent.",
+    "ligne_des_comptes": "Achats",
+    "situation_depart": "Pour aller vite, l'agence achète luminaires, tissus et petits meubles pour ses clients. En fin de chantier, l'équipe reprend les relevés de carte pour reconstituer la liste, et un achat reste souvent introuvable. L'agence a pourtant déjà avancé tout l'argent.",
+    "moyen": "Chaque ticket est photographié au paiement et le chantier dit à voix haute. Le vendredi, une liste par client est préparée, avec les tickets joints et les lignes à compléter. La liste reste à relire avant envoi.",
+    "etapes": [
+      "Vous listez les chantiers en cours",
+      "La liste du vendredi est réglée avec vous",
+      "L'équipe photographie chaque ticket au paiement",
+      "L'architecte valide chaque ligne avant envoi"
+    ],
+    "validation_humaine": "L'architecte valide chaque ligne avant tout envoi au client.",
+    "formation_associee": "Votre équipe apprend à photographier et rattacher chaque achat."
+  },
+  "a_verifier_droit": null
+}

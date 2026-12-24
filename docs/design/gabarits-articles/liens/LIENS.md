@@ -173,12 +173,12 @@ Placement en marge : `.corps` devient une grille à deux colonnes (42 rem + 15 r
 
 ### 3.7 Liens vers les pages de service
 
-Libellés repris du site : « Diagnostic IA, 45 min » (`src/messages/fr.json`, `method1Title`), « Diagnostic IA gratuit pour qualifier votre besoin et choisir le bon module » (`method1Description`), « Gratuit · 45 minutes · Sans engagement » (page `/appel`, **propre au Diagnostic IA**), « audit IA le matin, équipes formées l'après-midi » et « dans vos locaux » (`/journee-ia`), « Parlons de vous » (`/contact`). Aucun prix, aucun frais de déplacement, aucune ville, aucun chiffre de gain, aucune promesse de résultat.
+Libellés des gabarits (clés propres, à ne pas lire dans `method1Title` ni `method1Description` de `src/messages/fr.json`, qui portent encore l'ancien libellé) : « Premier échange gratuit », « Un premier échange gratuit pour qualifier votre besoin et choisir le bon module », « Gratuit · En visio ou au téléphone ». Libellés repris du site : « audit IA le matin, équipes formées l'après-midi » et « dans vos locaux » (`/journee-ia`), « Parlons de vous » (`/contact`). Aucun prix, aucun frais de déplacement, aucune ville, aucun chiffre de gain, aucune promesse de résultat.
 
 - **Dans le texte (1 fois)** : `data-lien="service"`, même forme que le lien interne mais en **terracotta** (`--color-terracotta-deep`, soulignement terracotta, surligneur `--color-terracotta-soft`) : « passer à l'action » se distingue de « lire la suite ».
 - ⚠️ **Révision v3 (2026-11-27)** : les maquettes v3 validées (`../maquettes-v2/`, PLAN §15.3 et §15.9) remplacent les deux points suivants pour le style et le choix du bouton. Encart du milieu (`CtaMilieu`) : fond papier, bordure mocha, filet terracotta, un bouton + un lien, titre en `<p>` (inchangé) ; le bouton principal dépend du gabarit (Journée IA pour Guide, Sélection, Étude de cas, Chiffres ; « Écrire un message » pour la FAQ, qui peut donc mener à `/contact` ; Diagnostic pour les autres). Bloc de fin (`CtaFin`) : fond mocha, trois actions (Diagnostic, Journée IA en terracotta, « Écrire un message » en contour clair). La couleur du bouton Diagnostic (bleu dans les maquettes) attend la décision de Will : la marque est terracotta.
 - **Carte du milieu (1 fois)** : son titre est un `<p class="cs-titre">`, pas un `<h2>`, pour ne pas entrer dans le sommaire ni casser la hiérarchie des H2 ; le bloc de fin garde son `<h2>` (c'est une vraie section). S2 ne doit pas « harmoniser ». Fond mocha en dégradé radial, sur-titre `--color-terracotta-on-mocha` avec picto calendrier, titre Fraunces, une ligne de bénéfice, réassurance en Inconsolata, **un** bouton terracotta. Focus `--color-terracotta-on-mocha` (le bleu échoue sur mocha : 2,25:1).
-- **Réassurance** : toujours écrite « Diagnostic IA : gratuit · 45 minutes · sans engagement » et placée sous le bouton du Diagnostic, dans le même conteneur (`div.fin-primaire`) : ordre du DOM bouton primaire → réassurance → bouton secondaire. Jamais sous un bouton `/journee-ia` ni sous deux boutons à la fois : le lecteur croirait la Journée IA gratuite.
+- **Réassurance** : toujours écrite « Premier échange : gratuit » et placée sous le bouton du Diagnostic, dans le même conteneur (`div.fin-primaire`) : ordre du DOM bouton primaire → réassurance → bouton secondaire. Jamais sous un bouton `/journee-ia` ni sous deux boutons à la fois : le lecteur croirait la Journée IA gratuite.
 - **Bloc de fin** : titre en question (« Par où commencer chez vous ? »), bouton primaire terracotta + bouton secondaire à contour bleu, réassurance, `/contact` en lien de repli (« Une autre question ? Parlons de vous »). `/contact` n'est **jamais** un bouton primaire.
 - Boutons : de vrais `<a>` (ils mènent à une page), hauteur ≥ 48 px, rayon 10 px, flèche qui avance au survol ; pleine largeur sur téléphone.
 - Cible selon le sujet :
@@ -190,17 +190,17 @@ Libellés repris du site : « Diagnostic IA, 45 min » (`src/messages/fr.json`, 
 | actualité, réglementation                                       | `/appel`      | `/contact` en lien texte |
 
 - Microcopie validée (aucun prix) :
-  - stratégie : carte « Vos priorités IA, en 45 minutes » → « Réserver mon Diagnostic IA » ; fin : « Réserver mon Diagnostic IA » / « Découvrir la Journée IA » ;
+  - stratégie : carte « Vos priorités IA, à votre rythme » → « Réserver mon premier échange » ; fin : « Réserver mon premier échange » / « Découvrir la Journée IA » ;
   - guide pratique : carte « Vos équipes, formées sur vos cas réels » / « Audit IA le matin, formation l'après-midi, dans vos locaux. » → « Découvrir la Journée IA » ; fin : « Découvrir la Journée IA » / « Pas sûr ? Réserver un appel » ;
-  - actualité : carte « Et pour votre PME, ça change quoi ? » / « On en parle en 45 minutes, en visio ou par téléphone. » → « Réserver un appel ».
+  - actualité : carte « Et pour votre PME, ça change quoi ? » / « On en parle, en visio ou par téléphone. » → « Réserver un appel ».
 - Textes visibles des composants : via `next-intl` (`src/messages/gabarits/commun.{fr,en}.json`, prévu par S2), jamais en dur.
 
 ```html
 <!-- dans le texte, généré -->
-<a href="/fr/appel" data-lien="service">faire le point en 45 minutes avec un Diagnostic IA</a>
+<a href="/fr/appel" data-lien="service">faire le point lors d'un premier échange gratuit</a>
 <!-- bouton, composant -->
 <a class="btn btn-primaire" href="/fr/appel" data-lien="service"
-  >Réserver mon Diagnostic IA<span class="fl" aria-hidden="true"></span
+  >Réserver mon premier échange<span class="fl" aria-hidden="true"></span
 ></a>
 ```
 
@@ -274,7 +274,7 @@ Liens déjà en base (articles publiés avant ce lot) : ils n'ont pas de `data-l
 
 - **Design éditorial** : une couleur par intention (bleu lire, sauge vérifier, pointillé terracotta comprendre, terracotta agir) rend chaque lien lisible d'un coup d'œil. Les cartes à vignette, le bloc sable numéroté et la carte mocha cassent l'effet « bloc de texte ».
 - **SEO** : 6 liens internes descriptifs valent mieux que 8 posés mécaniquement ; le risque principal est le double classement des sources, qui retire le suivi à des sources fiables. Pour les moteurs d'IA, compte surtout une source nommée dans le texte et reprise en `citation`.
-- **Conversion** : le Diagnostic IA (45 min, sans engagement) est la porte la plus basse et doit être le primaire par défaut ; la Journée IA ne l'est que si l'article a déjà convaincu de former les équipes. Mesurer chaque emplacement séparément (événement ou UTM) avant d'en ajouter.
+- **Conversion** : le premier échange gratuit est la porte la plus basse et doit être le primaire par défaut ; la Journée IA ne l'est que si l'article a déjà convaincu de former les équipes. Mesurer chaque emplacement séparément (événement ou UTM) avant d'en ajouter.
 - **Accessibilité** : la palette tient sur fond clair ; sur mocha, seuls l'ivoire et `terracotta-on-mocha` sont utilisables, y compris pour le focus. Les points critiques sont le soulignement obligatoire, un seul lien par carte et l'abandon de `_blank`.
 - **Performance** : aucun JavaScript et aucun décalage si les vignettes sont réservées et si le survol ne touche jamais la géométrie. Le vrai risque est la CSS inlinée sur toutes les pages : mesurer, ne pas supposer.
 

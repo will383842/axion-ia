@@ -130,7 +130,7 @@ const EQUIPE_FR = {
   /** [DEM-1g] Phrase F2 de l'e-mail : Axion-IA.com seule, toujours une date. */
   rappelLe: (jour: string) => `Vous êtes rappelé le ${jour}.`,
   question: "Une simple question ? Répondez à cet e-mail.",
-  cta: "Réserver un appel (45 min, gratuit)",
+  cta: "Réserver un appel (gratuit)",
   /** [L5] Textes validés du régime garde (axion-plans-prive, demandes-garde/emails.md, n° 9). */
   garde: {
     recu: "Votre message à Axion-IA.com est bien arrivé.",

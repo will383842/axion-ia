@@ -1,0 +1,110 @@
+{
+  "id": "AO-28",
+  "requete_principale": "inventaire des outils de l'équipe",
+  "titre_question": "Tenir l'inventaire des outils de l'équipe avec l'IA ?",
+  "meta_description": "Tenir l'inventaire des outils de l'équipe avec l'IA : logiciels, assistants, formations et rappels réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut tenir l'inventaire des outils de l'équipe, logiciels et assistants, avec usages, formations suivies et rappels à prévoir. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous relisez la liste avant de la montrer à un client.",
+  "definition": "L'inventaire des outils de l'équipe est la liste des logiciels et assistants utilisés au travail, avec leurs usages, les personnes concernées et les formations suivies.",
+  "intertitres": {
+    "gain": "Répondre au client avec une page claire",
+    "demonstration": "Trois personnes, deux formations à organiser",
+    "situation": "Chacun a appris dans son coin",
+    "moyen": "De la déclaration à la page client",
+    "conditions": "Ce que la page ne montre pas",
+    "validation": "Qui relit la page avant le client ?",
+    "questions": "Vos questions sur le suivi des outils"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA rassemble les réponses de l'équipe, regroupe les outils cités, rapproche les formations notées et signale les rappels dépassés.",
+  "demonstration": {
+    "entree": [
+      "Lundi 14 septembre 2026. Rappel choisi par l'entreprise : douze mois après la formation.",
+      "Léa : assistant de rédaction pour les courriers ; formée le 3 mars 2026.",
+      "Marc : assistant de rédaction pour les devis, transcription de réunions ; aucune formation notée.",
+      "Sara : assistant de rédaction pour les annonces ; formée le 12 mai 2025."
+    ],
+    "traitement": [
+      "Sans formation notée : « À former ».",
+      "Formation de plus de douze mois : « Rappel dépassé ».",
+      "Sinon : « Formation notée »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi des outils et formations au 14 septembre",
+      "colonnes": ["Personne", "Outils et usages", "Formation", "État"],
+      "lignes": [
+        ["Léa", "Assistant de rédaction : courriers", "3 mars 2026", "Formation notée"],
+        ["Marc", "Assistant de rédaction : devis ; transcription : réunions", "Aucune", "À former"],
+        ["Sara", "Assistant de rédaction : annonces", "12 mai 2025", "Rappel dépassé"]
+      ]
+    },
+    "lecture": "Marc utilise deux outils sans formation notée et Sara a dépassé son rappel depuis mai. Programmez ces deux séances avant de présenter la page au client."
+  },
+  "prerequis": [
+    "Chaque personne accepte de dire quels outils elle utilise vraiment.",
+    "Les dates de formation déjà suivies retrouvées et notées quelque part.",
+    "Une personne désignée pour tenir la liste et les rappels."
+  ],
+  "limites": [
+    "Un outil utilisé sur un appareil personnel et jamais déclaré n'apparaît pas dans la liste, même utilisé chaque jour.",
+    "Une formation notée dit qu'une séance a eu lieu, pas que les règles sont appliquées au quotidien.",
+    "La page destinée aux clients décrit vos pratiques à une date donnée, sans être un label ni un avis extérieur."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment savoir quels outils l'équipe utilise réellement ?",
+      "reponse": "Les outils réellement utilisés se découvrent en le demandant simplement à chacun, sans reproche, avec un exemple de tâche par outil. Complétez avec la liste des licences payées par l'entreprise. Revenez sur la question après quelques mois, car des usages apparaissent sans que personne ne pense à les signaler."
+    },
+    {
+      "question": "Que mettre sur la page remise à un client ?",
+      "reponse": "La page remise à un client peut présenter les outils utilisés, les tâches confiées, vos règles d'usage et les formations suivies, avec la date de mise à jour. Laissez de côté les détails internes inutiles. N'écrivez que ce que vous pratiquez, pas ce que vous comptez faire."
+    },
+    {
+      "question": "Que faire quand un nouvel outil apparaît ?",
+      "reponse": "Un nouvel outil s'ajoute à la liste avec son usage, les personnes concernées et la règle que vous lui fixez. Prévoyez une courte prise en main avant que son usage se répande. Tant que la règle n'est pas décidée, notez l'outil comme à examiner plutôt que de l'oublier."
+    },
+    {
+      "question": "Comment rédiger des règles d'usage que l'équipe suive ?",
+      "reponse": "Des règles d'usage sont plus faciles à suivre quand elles tiennent sur une page et parlent de tâches précises : rédiger un courrier, résumer une réunion, préparer un devis. Pour chacune, dites ce qui est permis, ce qui ne l'est pas, et qui consulter en cas de doute."
+    },
+    {
+      "question": "Faut-il refaire la formation à intervalle fixe ?",
+      "reponse": "Un intervalle fixe n'est qu'un repère pour la formation, et vous choisissez le rythme des rappels selon vos usages. Un outil qui change beaucoup ou une nouvelle tâche peut justifier une séance plus tôt. Un rappel fixé à douze mois ne sert que d'exemple."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif des formations de trois personnes ; la ligne de Marc est mise en couleur.",
+    "legende": "Données fictives : une personne reste à former.",
+    "lignes": [
+      ["Léa", "Formation notée"],
+      ["Marc", "À former"],
+      ["Sara", "Rappel dépassé"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les logiciels et assistants de votre équipe, avec ses formations, sur une page",
+    "resume_court": "Logiciels et assistants utilisés, règles d'usage, personnes concernées et dates de formation sont réunis pour répondre aux questions d'un client.",
+    "ce_que_ca_change": "Quand un client demande comment vous travaillez avec l'intelligence artificielle, vous partez d'une page relue : quels outils, quelles règles, qui a suivi quelle formation, et ce qui reste à prévoir.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Un client vous écrit : quels outils d'intelligence artificielle utilisent vos équipes sur son dossier ? Chacun a appris de son côté, avec son propre outil. Vous n'avez aucune liste claire à lui montrer, et vos consignes ne sont écrites nulle part.",
+    "moyen": "Chaque personne déclare ses outils et ses usages. Ces réponses sont réunies avec les dates de formation dans un suivi unique. Les rappels choisis sont signalés, et une page de présentation est préparée pour vos clients.",
+    "etapes": [
+      "L'équipe liste les outils qu'elle utilise",
+      "Les règles sont fixées avec vous",
+      "Le responsable tient les dates de formation",
+      "Vous relisez la page destinée aux clients"
+    ],
+    "validation_humaine": "Vous relisez l'inventaire, choisissez les formations à programmer et décidez de ce que le client reçoit.",
+    "formation_associee": "Votre équipe apprend à utiliser l'intelligence artificielle avec des règles claires."
+  },
+  "a_verifier_droit": null
+}

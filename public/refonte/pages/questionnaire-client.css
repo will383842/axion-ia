@@ -1,0 +1,468 @@
+/*
+ * Questionnaire client v2027 (liens à jeton `/questionnaire/…`) : feuille PROPRE à la page, servie en fichier statique,
+ * chargée après espaces-connectes.css seulement quand la version 2027 est rendue. Idée visuelle : « la fiche de
+ * préparation » posée de travers sur la table de réunion, à côté des chiffres de l'entreprise.
+ * Composée d'abord à 390 px (fiche en bandeau, une action par écran, cibles de 44 px), puis en deux zones dès 900 px.
+ * Aucun hex, aucun rgba : jetons de globals.css. Texte courant ≥ 16 px. Mouvement coupé si prefers-reduced-motion.
+ */
+
+/* ── Châssis : la page tient l'écran entier, halo pêche en haut à droite (même registre que la page des apporteurs). */
+.p27[data-page="questionnaire-client"] .sh {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(
+      circle at 92% 8%,
+      color-mix(in srgb, var(--color-pep-peche) 62%, transparent),
+      transparent 44%
+    ),
+    var(--color-bg);
+}
+.p27[data-page="questionnaire-client"] .mn {
+  max-width: 1120px;
+  padding-top: 16px;
+  padding-bottom: 32px;
+}
+/* La coupe se fait au bord de l'écran, pas au bord de la colonne : elle rognait les ombres et la barre du bas. */
+.p27[data-page="questionnaire-client"] .sh {
+  overflow-x: clip;
+}
+.p27[data-page="questionnaire-client"] .mn > main {
+  overflow-x: visible;
+}
+.p27[data-page="questionnaire-client"] .ft {
+  background: var(--color-sand);
+}
+
+/* ── Scène : la fiche, puis le contenu. */
+.esp .qc {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.esp .qc-fig {
+  margin: 0 2px;
+  height: 176px;
+  border-radius: 24px;
+  overflow: hidden;
+  transform: rotate(-1.4deg);
+  box-shadow: 0 14px 30px -22px var(--color-mocha);
+}
+.qc-ill {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.esp .qc-corps {
+  min-width: 0;
+}
+/* Pendant les questions et la relecture, le téléphone ne garde que la tâche. */
+@media (max-width: 899px) {
+  .esp .qc-ouvert:has(.q-etape) .qc-fig {
+    display: none;
+  }
+}
+
+/* Couleurs du dessin : une classe = un jeton. */
+.qc-ill .qc-s-peche {
+  fill: var(--color-pep-peche);
+}
+.qc-ill .qc-s-safran {
+  fill: var(--color-pep-safran);
+}
+.qc-ill .qc-s-mandarine {
+  fill: var(--color-pep-mandarine);
+}
+.qc-ill .qc-s-sable {
+  fill: var(--color-sand);
+}
+.qc-ill .qc-s-sable-fonce {
+  fill: var(--color-sand-deep);
+}
+.qc-ill .qc-s-mocha {
+  fill: var(--color-mocha);
+}
+.qc-ill .qc-s-blanc {
+  fill: var(--color-paper);
+}
+.qc-ill .qc-s-brique {
+  fill: var(--color-terracotta);
+}
+.qc-ill .qc-s-vert {
+  fill: var(--color-pep-vert);
+}
+.qc-ill .qc-s-ombre {
+  fill: var(--color-terracotta-deep);
+  opacity: 0.22;
+}
+.qc-ill .qc-s-fantome {
+  fill: var(--color-pep-creme-abricot);
+  stroke: var(--color-terracotta);
+  stroke-width: 3;
+  stroke-dasharray: 10 9;
+}
+.qc-ill .qc-s-anneau {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 3;
+  stroke-dasharray: 5 6;
+}
+.qc-ill .qc-s-trait-clair,
+.qc-ill .qc-s-trait-epais,
+.qc-ill .qc-s-trait-brique {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.qc-ill .qc-s-trait-epais {
+  stroke-width: 9;
+}
+.qc-ill .qc-s-trait-brique {
+  stroke: var(--color-terracotta);
+  stroke-width: 9;
+}
+.qc-ill .qc-s-chiffre {
+  fill: var(--color-terracotta);
+  font: 800 92px/1 var(--font-sans);
+  letter-spacing: -0.05em;
+}
+
+/* Le châssis des espaces connectés remet à zéro les marges des titres, paragraphes et listes : le questionnaire
+   (composant existant, espacé par ses classes utilitaires) retrouve ici les siennes. Placé AVANT les règles d'accueil. */
+.esp .qc-ouvert .qc-corps :is(h1, h2, p, ul, ol) {
+  margin: revert-layer;
+  padding: revert-layer;
+}
+
+/* ── Accueil du questionnaire (composant existant, habillé par ses classes d'accroche). */
+.esp .qc .q-accueil-carte {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.esp .qc .q-accueil h1 {
+  margin-top: 0;
+  font: 800 clamp(2.25rem, 1.35rem + 4vw, 3.75rem) / 1.02 var(--font-sans);
+  letter-spacing: -0.03em;
+  color: var(--color-mocha);
+  text-wrap: balance;
+}
+/* Le titre reçoit le focus par programme à chaque changement d'écran (tabindex -1) : pas d'anneau autour d'un titre. */
+.esp .qc h1:focus,
+.esp .qc h1:focus-visible {
+  outline: none;
+}
+/* Relecture, et formulaire sans JavaScript : même titre que le reste du site (Manrope 800). */
+.esp .qc :is(.q-relecture, noscript) h1 {
+  font: 800 clamp(2rem, 1.3rem + 3vw, 3rem) / 1.05 var(--font-sans);
+  letter-spacing: -0.03em;
+  color: var(--color-mocha);
+}
+.esp .qc .q-accueil-carte > span + h1 {
+  margin-top: 10px;
+}
+.esp .qc .q-accueil h1 span {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--color-terracotta);
+}
+.esp .qc .q-accueil-carte > p {
+  margin-top: 10px;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+.esp .qc ul.q-tuiles {
+  gap: 8px;
+  margin-top: 16px;
+}
+.esp .qc .q-tuiles li {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--color-sand-deep);
+  border-radius: 18px;
+  box-shadow: none;
+}
+.esp .qc .q-tuiles li:nth-child(odd) {
+  transform: rotate(-0.8deg);
+}
+.esp .qc .q-tuiles li:nth-child(even) {
+  transform: rotate(0.7deg);
+}
+.esp .qc .q-tuiles li > span:first-child {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+.esp .qc .q-tuiles li > span:last-child {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.esp .qc .q-commencer {
+  width: 100%;
+  margin-top: 20px;
+}
+.esp .qc p.q-garde {
+  margin-top: 10px;
+  font-size: 1rem;
+}
+
+/* ── Écrans de fin : merci, déjà envoyé, lien invalide. */
+.esp .qf {
+  min-width: 0;
+}
+.esp .qf-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px 4px 10px;
+  border-radius: 999px;
+  background: var(--color-pep-or-soft);
+  color: var(--color-ochre-deep);
+  font-size: 1rem;
+  font-weight: 800;
+  transform: rotate(-2deg);
+}
+.esp .qf-tag.ok {
+  background: var(--color-pep-vert-soft);
+  color: var(--color-pep-vert);
+}
+.esp .qf-tag .i {
+  width: 20px;
+  height: 20px;
+}
+.esp .qf-h {
+  margin-top: 12px;
+  font: 800 clamp(1.9rem, 0.9rem + 5vw, 3.25rem) / 1.04 var(--font-sans);
+  letter-spacing: -0.03em;
+  color: var(--color-mocha);
+  text-wrap: balance;
+}
+.esp .qf-tag + .qf-h {
+  margin-top: 14px;
+}
+.esp .qf-h:first-child {
+  margin-top: 0;
+}
+.esp .qf-h em {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--color-terracotta);
+}
+/* Souligné tracé à la main sous le mot d'accent (masque : la couleur reste un jeton). */
+.esp .qf-h em::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1em;
+  height: 0.2em;
+  background: var(--color-pep-mandarine);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C30 3 60 12 100 6S170 4 197 8' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C30 3 60 12 100 6S170 4 197 8' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+.esp .qf-l {
+  margin-top: 16px;
+  max-width: 36ch;
+  text-wrap: balance;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-fg-soft);
+}
+.esp .qf-a {
+  margin-top: 22px;
+}
+.esp .qc .btn {
+  width: 100%;
+  max-width: none;
+  border-radius: 999px;
+}
+.esp .qf-micro {
+  margin-top: 12px;
+  font-size: 1rem;
+  color: var(--color-fg-muted);
+}
+
+/* La suite, en trois points reliés (reçues, puis notre e-mail, puis notre échange). */
+.esp .qf-frise {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 24px;
+}
+.esp .qf-frise li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--color-mocha);
+}
+.esp .qf-frise li + li::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  right: calc(50% + 30px);
+  width: calc(100% - 52px);
+  border-top: 3px dotted var(--color-border-strong);
+}
+.esp .qf-pt {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border: 2px solid var(--color-sand-deep);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-fg-soft);
+}
+.esp .qf-pt .i {
+  width: 24px;
+  height: 24px;
+}
+.esp .qf-frise .fait .qf-pt {
+  border-color: var(--color-pep-vert);
+  background: var(--color-pep-vert);
+  color: var(--color-paper);
+}
+.esp .qf-frise li:nth-child(2) .qf-pt {
+  transform: rotate(-6deg);
+}
+.esp .qf-frise li:nth-child(3) .qf-pt {
+  transform: rotate(5deg);
+}
+.esp .qf-et {
+  color: var(--color-fg-muted);
+}
+.esp .qf-frise .fait .qf-et {
+  font-weight: 800;
+  color: var(--color-pep-vert);
+}
+
+/* ── Envoi qui n'a pas abouti (`error.tsx`, composant client hors du châssis) : mêmes fiche et titre. L'écran
+   demande lui-même cette feuille quand la page est en version 2027. Ici, la fiche, cachée par défaut (`hidden`),
+   devient visible, et le bloc de texte perd sa carte (marge, fond, ombre). Sans la feuille : l'écran d'origine. */
+.qe-fig {
+  display: block;
+  height: 176px;
+  margin: 0 2px 18px;
+  border-radius: 24px;
+  overflow: hidden;
+  transform: rotate(-1.4deg);
+  box-shadow: 0 14px 30px -22px var(--color-mocha);
+}
+section.qe {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+section.qe h1 {
+  font: inherit;
+  font-size: clamp(1.9rem, 0.9rem + 5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--color-mocha);
+  text-wrap: balance;
+}
+section.qe p {
+  font-size: 1.125rem;
+}
+section.qe button {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .qe-fig {
+    height: 240px;
+    border-radius: 32px;
+  }
+  section.qe button {
+    width: auto;
+    min-width: 300px;
+  }
+}
+
+/* ── Entrée sobre : la fiche se pose, le texte suit. */
+@media (prefers-reduced-motion: no-preference) {
+  .esp .qc-fig {
+    animation: qc-pose 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .esp .qc-fin .qf {
+    animation: qc-monte 0.5s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes qc-pose {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(1deg);
+  }
+}
+@keyframes qc-monte {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ── Dès 900 px : deux zones, la fiche à gauche, grande et de travers. */
+@media (min-width: 900px) {
+  .p27[data-page="questionnaire-client"] .mn {
+    display: grid;
+    align-items: center;
+    padding: 40px 32px 56px;
+  }
+  .p27[data-page="questionnaire-client"] .mn > main {
+    min-width: 0;
+  }
+  .esp .qc {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(40px, 5vw, 80px);
+    max-width: none;
+  }
+  .esp .qc-fig {
+    height: auto;
+    aspect-ratio: 6 / 5;
+    margin: 0;
+    border-radius: 32px;
+    transform: rotate(-2.2deg);
+    box-shadow: 0 30px 50px -36px var(--color-mocha);
+  }
+  .esp .qc-ouvert:has(.q-etape) {
+    align-items: start;
+  }
+  .esp .qc-ouvert:has(.q-etape) .qc-fig {
+    position: sticky;
+    top: 32px;
+  }
+  .esp .qc .q-commencer,
+  .esp .qc .btn {
+    width: auto;
+    min-width: 300px;
+  }
+  .esp .qf-frise {
+    max-width: 460px;
+  }
+}

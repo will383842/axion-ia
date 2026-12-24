@@ -93,6 +93,7 @@ describe("worker seo-pilotage", () => {
       "robots-ia",
       "panel-geo",
       "bing-releve",
+      "bing-releve-jour",
       "opportunites",
       "propositions",
       "mesure-effets",
@@ -108,6 +109,10 @@ describe("worker seo-pilotage", () => {
       "sondeur-robots",
       "alertes",
       "etalonnage-marque",
+      "gsc-horaire",
+      "echantillon-familles",
+      "sources-trafic",
+      "gsc-ia-generative",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",

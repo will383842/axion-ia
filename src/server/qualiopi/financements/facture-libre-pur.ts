@@ -151,6 +151,26 @@ export function calculerStatutEncaissement(
   return "partiellement_payee";
 }
 
+/**
+ * Date à laquelle une facture a été SOLDÉE : paiements triés par date, première date où le
+ * cumul atteint le dû. `null` si les paiements DATÉS n'y suffisent pas. L'ordre de saisie ne
+ * compte pas ; un paiement sans date ne peut rien dater.
+ */
+export function dateDeSolde(
+  paiements: ReadonlyArray<{ paidAt: Date | null; amountCents: number }>,
+  duCents: number,
+): Date | null {
+  const dates = paiements
+    .filter((p): p is { paidAt: Date; amountCents: number } => p.paidAt !== null)
+    .sort((a, b) => a.paidAt.getTime() - b.paidAt.getTime());
+  let cumul = 0;
+  for (const p of dates) {
+    cumul += p.amountCents;
+    if (cumul >= duCents) return p.paidAt;
+  }
+  return null;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Facturation d'un devis : acompte / solde / totalité (planificateur PUR)
 // ─────────────────────────────────────────────────────────────────────────────

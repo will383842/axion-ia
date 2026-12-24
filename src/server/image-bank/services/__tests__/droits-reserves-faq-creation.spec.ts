@@ -24,6 +24,7 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: { $transaction: async (cb: (t: typeof tx) => unknown) => cb(tx) } };
 });
 
+import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
 import { DEFAULT_LICENSE_URL } from "../../constants";
 import { buildImageFaqItems, buildImageFaqJsonLd } from "../image-faq.service";
 import { imageBankService } from "../image-bank.service";
@@ -45,8 +46,14 @@ describe("FAQ d'une image à droits réservés", () => {
   it("répond par un refus, sur « image » et non « logo », en FR et en EN", () => {
     const fr = buildImageFaqItems({ ...args, locale: "fr" });
     const en = buildImageFaqItems({ ...args, locale: "en" });
-    expect(fr.at(-1)).toEqual({ question: "Puis-je réutiliser cette image ?", answer: MENTION });
-    expect(en.at(-1)).toEqual({ question: "Can I reuse this image?", answer: MENTION });
+    expect(fr.at(-1)).toEqual({
+      question: "Puis-je réutiliser cette image ?",
+      answer: `Non, pas sans autorisation écrite. ${MENTION}`,
+    });
+    expect(en.at(-1)).toEqual({
+      question: "Can I reuse this image?",
+      answer: `No, not without written permission. ${MENTION}`,
+    });
     expect(JSON.stringify([fr, en])).not.toMatch(/logo|Oui|Yes/);
   });
 
@@ -65,12 +72,48 @@ describe("FAQ d'une image à droits réservés", () => {
     expect(items.map((i) => i.question)).toContain("Où a-t-elle été prise ?");
   });
 
-  it("le logo garde sa question « logo »", () => {
-    const items = buildImageFaqItems({ ...args, objetReserve: "logo", locale: "fr" });
-    expect(items.at(-1)?.question).toBe("Puis-je réutiliser ce logo ?");
+  const logo = {
+    attribution: MENTION_LOGO_DROITS_RESERVES,
+    licenseLabel: "Tous droits réservés",
+    droitsReserves: MENTION_LOGO_DROITS_RESERVES,
+    objetReserve: "logo" as const,
+  };
+
+  it("le logo répond par sa mention seule, sans « Non » qui la contredirait, en FR et en EN", () => {
+    for (const [locale, question] of [
+      ["fr", "Puis-je réutiliser ce logo ?"],
+      ["en", "Can I reuse this logo?"],
+    ] as const) {
+      const items = buildImageFaqItems({ ...logo, locale });
+      expect(items.at(-1)).toEqual({ question, answer: MENTION_LOGO_DROITS_RESERVES });
+      const json = buildImageFaqJsonLd({
+        pageUrl: "https://axion-ia.com/fr/galerie/x",
+        locale,
+        items,
+      });
+      expect(JSON.stringify(json)).not.toMatch(/pas sans autorisation|not without written/);
+    }
+    const fiche = buildImageFaqItems({
+      ...logo,
+      locale: "fr",
+      faqFiche: FICHE_CC_BY,
+    });
+    expect(JSON.stringify(fiche)).not.toMatch(/CC BY/);
   });
 
-  it("une image sous CC BY garde « Oui, réutilisable »", () => {
+  it("la même question posée par la fiche ne remplace jamais le refus", () => {
+    const items = buildImageFaqItems({
+      ...logo,
+      locale: "fr",
+      faqFiche: [
+        { question: "Puis-je  réutiliser ce logo ?", reponse: "Demandez-nous." },
+        { question: "Quelles sont ses couleurs ?", reponse: "Brique et ivoire." },
+      ],
+    });
+    expect(items.map((i) => i.answer)).toEqual(["Brique et ivoire.", MENTION_LOGO_DROITS_RESERVES]);
+  });
+
+  it("une image sous CC BY garde « Oui, réutilisable », jamais « Non »", () => {
     const items = buildImageFaqItems({
       attribution: "© 2026 Axion IA SAS — Licence CC BY 4.0",
       licenseLabel: "CC BY 4.0",
@@ -94,6 +137,17 @@ describe("création d'une image : URL de licence", () => {
     );
     expect(bd.creees[0]).toHaveProperty("licenseUrl", null);
     expect(JSON.stringify(bd.creees[0])).not.toContain("creativecommons");
+  });
+
+  it("un logo n'entre jamais en CC BY, même demandé", async () => {
+    await imageBankService.create(
+      { ...(base as object), module: "logo", licenseType: "cc-by-4.0" } as never,
+      traduction,
+    );
+    expect(bd.creees[0]).toMatchObject({
+      licenseType: "all-rights-reserved-press",
+      licenseUrl: null,
+    });
   });
 
   it("sans choix : licence CC BY 4.0 par défaut, inchangée", async () => {

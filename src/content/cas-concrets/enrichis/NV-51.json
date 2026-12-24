@@ -1,0 +1,110 @@
+{
+  "id": "NV-51",
+  "requete_principale": "commandes de colis de viande",
+  "titre_question": "Prendre des commandes de colis de viande avec l'IA ?",
+  "meta_description": "Prendre des commandes de colis de viande avec l'IA : formulaire simple et tableau des colis restants. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un couple d'éleveurs à prendre ses commandes de colis de viande, avec un formulaire et un tableau des colis restant à vendre. Axion-IA.com met en place cet outil avec les TPE et les PME ; vous fixez les prix et relisez l'annonce.",
+  "definition": "Les commandes de colis de viande sont les réservations passées par des clients pour une vente à la ferme, chaque colis regroupant des morceaux choisis à l'avance.",
+  "intertitres": {
+    "gain": "Voir ce qui reste à vendre",
+    "demonstration": "Une vente fictive suivie colis par colis",
+    "situation": "Des commandes sur des bouts de papier",
+    "moyen": "De l'annonce au tableau des restes",
+    "conditions": "Ce que le tableau ne devine pas",
+    "validation": "Vous fixez les colis et les prix",
+    "questions": "Vos questions sur la vente en colis"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA rédige le brouillon d'annonce, range les réponses du formulaire et met à jour le nombre de colis restant à vendre.",
+  "demonstration": {
+    "entree": [
+      "18 mars 2027 : point sur la vente du 26 mars.",
+      "Colis fixés : 12 « famille », 8 « grillade », 6 « mijoté ».",
+      "Prix TTC fictifs : famille 90 €, grillade 70 €, mijoté 60 €.",
+      "Commandes reçues : 9 famille, 8 grillade, 2 mijoté."
+    ],
+    "traitement": [
+      "Restants = colis fixés − colis commandés.",
+      "L'annonce part aux seuls clients ayant demandé à être prévenus."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : colis de la vente du 26 mars",
+      "colonnes": ["Colis", "Fixés", "Commandés", "Restants", "Total TTC commandé"],
+      "lignes": [
+        ["Famille", "12", "9", "3", "810 €"],
+        ["Grillade", "8", "8", "0", "560 €"],
+        ["Mijoté", "6", "2", "4", "120 €"]
+      ]
+    },
+    "lecture": "Les commandes totalisent 1 490 € TTC et sept colis restent à vendre, surtout en mijoté. Vous pouvez alors revoir la composition ou prévenir à nouveau les clients volontaires."
+  },
+  "prerequis": [
+    "La liste des clients qui ont demandé à être prévenus.",
+    "La composition et le prix de chaque colis avant l'annonce.",
+    "Une adresse ou un numéro où recevoir les commandes."
+  ],
+  "limites": [
+    "Une commande prise au marché doit être saisie, sinon le tableau annonce trop de restes.",
+    "Le tableau compte des colis : il ne connaît pas le poids réel de la découpe.",
+    "L'annonce n'attire pas seule de nouveaux acheteurs si votre liste de clients reste petite."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire s'il reste des colis peu demandés ?",
+      "reponse": "Les colis peu demandés se voient dans le tableau avant la date de la vente. Vous pouvez changer leur composition, proposer un autre assortiment ou faire un rappel aux clients qui ont demandé à être prévenus. Le choix vous revient, avec vos quantités réelles sous les yeux."
+    },
+    {
+      "question": "Les clients sans internet peuvent-ils encore commander ?",
+      "reponse": "Les clients sans internet commandent comme avant, par téléphone ou au marché, et vous saisissez leur commande à leur place. Elle entre dans le même tableau que les autres. Le nombre de colis restants baisse dès la saisie, ce qui évite de promettre deux fois le même."
+    },
+    {
+      "question": "Qui reçoit l'annonce de la vente ?",
+      "reponse": "L'annonce part seulement aux clients qui vous ont demandé à être prévenus des ventes. La liste est celle que vous tenez, et vous retirez une adresse quand quelqu'un le souhaite. Vous relisez le message, la date et les prix avant le départ."
+    },
+    {
+      "question": "Faut-il un site de vente en ligne ?",
+      "reponse": "Un site de vente en ligne n'est pas nécessaire : un formulaire simple, envoyé avec l'annonce, suffit pour recevoir les choix. Chaque réponse alimente le tableau. Si vous avez déjà un site, le formulaire peut y être placé sans changer le reste."
+    },
+    {
+      "question": "Comment ajouter une commande arrivée par message ?",
+      "reponse": "Une commande arrivée par message peut être collée dans l'outil, qui en propose la lecture : client, type de colis et quantité. Vous vérifiez avant de l'ajouter au tableau. Un message imprécis, comme « la même chose », reste à confirmer auprès du client."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois colis fictifs ; le mijoté, avec quatre restants, est mis en couleur.",
+    "legende": "Données fictives : quatre colis mijotés restent à vendre.",
+    "lignes": [
+      ["Famille", "Reste 3"],
+      ["Grillade", "Reste 0"],
+      ["Mijoté", "Reste 4"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voyez avant la vente quels colis restent disponibles",
+    "resume_court": "Une annonce part aux clients volontaires, un formulaire reçoit les commandes et un tableau montre les morceaux restants, colis par colis.",
+    "ce_que_ca_change": "Les commandes arrivent au même endroit et vous voyez avant la vente quels colis restent, pour ajuster votre offre.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Dans un couple d'éleveurs, l'un s'occupe du troupeau, l'autre des clients. Les commandes arrivent par téléphone, par message ou sur un papier au marché. Au moment de la vente, personne ne sait clairement ce qui reste.",
+    "moyen": "L'annonce est préparée pour les clients volontaires, avec un formulaire de commande. Chaque réponse met à jour le tableau, colis par colis. Vous relisez avant que l'annonce parte.",
+    "etapes": [
+      "Vous réunissez les clients qui veulent être prévenus",
+      "Le formulaire et le tableau sont réglés avec vous",
+      "Vous fixez les colis et les prix",
+      "Vous suivez les colis restant à vendre"
+    ],
+    "validation_humaine": "Le couple fixe les prix et les colis, puis relit l'annonce avant son envoi.",
+    "formation_associee": "Votre équipe apprend à ouvrir une vente et à suivre les restes.",
+    "secteurs": ["éleveur en vente directe"]
+  },
+  "a_verifier_droit": null
+}

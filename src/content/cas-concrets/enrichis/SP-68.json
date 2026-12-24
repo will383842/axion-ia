@@ -1,0 +1,124 @@
+{
+  "id": "SP-68",
+  "requete_principale": "fiche de suivi par spectacle",
+  "titre_question": "Tenir une fiche de suivi par spectacle avec l'IA ?",
+  "meta_description": "Tenir une fiche de suivi par spectacle avec l'IA : contrat, technique, billets et communication réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à tenir une fiche de suivi par spectacle qui réunit contrat, technique, billetterie et communication, et signale les ventes lentes. Axion-IA.com met en place cette fiche avec les TPE et les PME ; la direction décide des actions.",
+  "definition": "Une fiche de suivi par spectacle rassemble, pour chaque date programmée, l'état du contrat, les besoins techniques, les billets vendus et les actions de communication prévues.",
+  "intertitres": {
+    "gain": "Agir tant que la salle peut se remplir",
+    "demonstration": "Trois dates en salle, deux à traiter",
+    "situation": "La date qui se vend mal en silence",
+    "moyen": "De la billetterie à la fiche commune",
+    "conditions": "Ce que les ventes seules ne disent pas",
+    "validation": "Qui lance une action sur une date ?",
+    "questions": "Vos questions sur la saison de la salle"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA réunit les informations de chaque spectacle, compare les ventes à votre seuil et signale les dates ou pièces à traiter.",
+  "demonstration": {
+    "entree": [
+      "Lundi 12 octobre 2026. Seuil choisi : la moitié des places vendues.",
+      "Nocturne, 24 octobre : 60 billets sur 180 ; contrat reçu, technique transmise, affiche posée.",
+      "Les Marées, 30 octobre : 150 sur 200 ; contrat reçu, technique à envoyer, affiche posée.",
+      "Pollen, 21 novembre : 40 sur 200 ; contrat reçu, technique transmise, affiche prévue."
+    ],
+    "traitement": [
+      "Vente lente : à 21 jours ou moins, sous le seuil.",
+      "Fiche technique non envoyée : signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois spectacles d'une salle au 12 octobre",
+      "colonnes": ["Spectacle", "Billets vendus", "Dossier", "Signal"],
+      "lignes": [
+        [
+          "Nocturne, 24 octobre",
+          "60 sur 180",
+          "Contrat reçu, technique transmise, affiche posée",
+          "Vente lente"
+        ],
+        [
+          "Les Marées, 30 octobre",
+          "150 sur 200",
+          "Contrat reçu, technique à envoyer, affiche posée",
+          "Fiche technique à envoyer"
+        ],
+        [
+          "Pollen, 21 novembre",
+          "40 sur 200",
+          "Contrat reçu, technique transmise, affiche prévue",
+          "Aucun"
+        ]
+      ]
+    },
+    "lecture": "Nocturne est à douze jours avec un tiers des places vendues. Pour Les Marées, la technique reste à envoyer ; Pollen est hors du délai d'alerte."
+  },
+  "prerequis": [
+    "Des ventes consultables dans votre billetterie ou par export.",
+    "La liste des spectacles de la saison, avec leurs dates.",
+    "Un seuil d'alerte choisi par la direction avant le démarrage."
+  ],
+  "limites": [
+    "Un spectacle qui se vend surtout au guichet le soir même peut paraître lent à tort.",
+    "Des invitations ou des réservations de groupe non saisies faussent le nombre de places disponibles.",
+    "La fiche signale une date, mais ne dit pas pourquoi le public hésite."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il le même seuil d'alerte pour tous les spectacles ?",
+      "reponse": "Un seuil d'alerte identique convient mal à des spectacles très différents. Un concert connu et une création peuvent se vendre à des rythmes éloignés. Vous pouvez fixer un seuil par famille de spectacles, puis le corriger en fin de saison d'après ce que vous avez observé."
+    },
+    {
+      "question": "Que faire quand une date se vend lentement ?",
+      "reponse": "Une date qui se vend lentement appelle d'abord une vérification : affiche posée, page de réservation ouverte, horaire correct. Ensuite, la direction choisit une relance du public fidèle, une annonce locale ou un partenariat. La fiche garde l'action et sa date pour comparer les ventes."
+    },
+    {
+      "question": "La technique peut-elle consulter la fiche sans voir les ventes ?",
+      "reponse": "La technique peut recevoir une vue limitée à ses besoins, si l'outil choisi permet de régler les accès. Le régisseur voit alors les horaires, le plateau et le matériel demandé. Vous décidez avec nous des rubriques visibles par chaque équipe avant la mise en route."
+    },
+    {
+      "question": "Comment noter un changement d'horaire de l'artiste ?",
+      "reponse": "Un changement d'horaire annoncé par l'artiste se saisit sur la fiche du spectacle, avec la source et la date du message. La billetterie, la technique et la communication sont alors signalées comme à revoir. Chaque équipe confirme sa correction, car rien n'est modifié à sa place."
+    },
+    {
+      "question": "La fiche de suivi sert-elle aussi à préparer l'accueil ?",
+      "reponse": "La fiche peut aider à préparer l'accueil en montrant les billets vendus à l'approche de la date. Une personne ajuste alors les horaires d'ouverture, le vestiaire ou le bar. Les arrivées sans réservation restent à estimer d'après votre habitude de la salle."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois spectacles fictifs et leurs signaux ; la vente lente de Nocturne est mise en couleur.",
+    "legende": "Données fictives : une date se vend lentement, à douze jours.",
+    "lignes": [
+      ["Nocturne", "Vente lente"],
+      ["Les Marées", "Fiche à envoyer"],
+      ["Pollen", "Aucun"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Contrat, technique, billets et communication sur une même fiche",
+    "resume_court": "Chaque spectacle a sa fiche, et les ventes lentes comme les pièces manquantes sont signalées.",
+    "ligne_des_comptes": "Chiffre d'affaires, charges de personnel",
+    "ce_que_ca_change": "La direction repère une date peu vendue tant qu'une action reste possible. La technique et la communication lisent le même état du spectacle, sans le demander de bureau en bureau.",
+    "situation_depart": "La billetterie est dans un logiciel, la fiche technique dans un e-mail, l'affiche ailleurs. À dix jours d'une date, l'administratrice découvre que la moitié de la salle reste à vendre et que le régisseur attend toujours la fiche technique.",
+    "moyen": "Chaque spectacle reçoit une fiche alimentée par vos documents, vos saisies et la billetterie quand elle le permet. Les ventes sont comparées au seuil que vous avez choisi, et les points à traiter sont signalés.",
+    "etapes": [
+      "La direction choisit les seuils d'alerte",
+      "Les fiches et la billetterie sont reliées",
+      "L'équipe tient technique et communication à jour",
+      "La direction décide des actions à mener"
+    ],
+    "validation_humaine": "La direction artistique et l'administration décident des actions à mener sur chaque spectacle.",
+    "formation_associee": "Votre équipe apprend à tenir la fiche à jour et à lire ses signaux."
+  },
+  "a_verifier_droit": null
+}

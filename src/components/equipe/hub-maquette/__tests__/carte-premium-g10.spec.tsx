@@ -220,7 +220,9 @@ describe("CarteHub G10 : carte premium et outre-mer", () => {
     const { container } = render(
       <CarteHub fiches={[fiche("alice", "38"), fiche("bruno", "974")]} jsonLd={false} />,
     );
-    expect(container.querySelector(".carte > svg.fr")?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector(".carte [data-calque] > svg")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
     for (const a of container.querySelectorAll("a.dot.souris")) {
       expect(a.getAttribute("aria-label") ?? "").not.toBe("");
     }
@@ -295,7 +297,8 @@ describe("CarteHub G10 : carte premium et outre-mer", () => {
     expect(classes("974")).toEqual(["reu", "avec"]);
     expect(classes("971")).toEqual(["reu"]);
     // Un seul dessin de fond (celui de la carte unique : contour + trame de la même silhouette).
-    expect(container.querySelectorAll(".carte > svg.fr")).toHaveLength(1);
-    expect(container.querySelectorAll(".carte > svg.fr path")).toHaveLength(2);
+    // (le contour et sa découpe pour la trame : deux tracés de la même silhouette, dans le calque de la scène).
+    expect(container.querySelectorAll(".carte [data-calque] > svg")).toHaveLength(1);
+    expect(container.querySelectorAll(".carte [data-calque] > svg path")).toHaveLength(2);
   });
 });

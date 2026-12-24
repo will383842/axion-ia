@@ -26,11 +26,14 @@ import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales"
 import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
 import {
+  HOTES_DEFAUT,
   completerLiensInternes,
+  hotesDepuisUrl,
   normaliserLienInterne,
   retirerLiensHorsListe,
 } from "./pages-reelles";
 import { estAnnulationJob } from "../est-annulation-job";
+import { DOMAINES_TEXTE_REFERENCE } from "./domaines-reference";
 import {
   CONSIGNE_DONNEES,
   PlafondAtteintError,
@@ -72,6 +75,11 @@ export const NOTE_TERRAIN_MIN_CARACTERES = 40;
 /** Préfixe de la référence d'un besoin né du plan 365 (clé d'idempotence `plan365:v1:<id>`). */
 export const PREFIXE_REFERENCE_PLAN365 = "plan365:v1:";
 export const QUESTIONS_FAQ_MIN = 6;
+/** Pages concurrentes que le stratège doit avoir lues (en dessous : avertissement, jamais un refus). */
+const PAGES_CONCURRENTES_ATTENDUES = 5;
+/** Refus « apport insuffisant » sans relance : pages lues et longueur de raison minimales. */
+const APPORT_PAGES_LUES_MIN = 3;
+const APPORT_RAISON_MIN_CARACTERES = 40;
 /** Liens internes attendus par la porte qualité (critère B13). */
 const LIENS_INTERNES_ATTENDUS = 3;
 
@@ -151,6 +159,8 @@ const sortieObjet = z
      * Sur un titre du plan, c'est la seule justification admise d'un `pas_d_angle`.
      */
     aucuneSourcePublique: z.boolean().nullish().transform(versUndefined),
+    /** `true` seulement avec `pas_d_angle`, quand le sujet n'a aucun apport possible après lecture. */
+    apportInsuffisant: z.boolean().nullish().transform(versUndefined),
     intention: intentionSchema.nullish().transform(versUndefined),
     sousIntention: sousIntentionSchema.nullish().transform(versUndefined),
     /** Toléré mais IGNORÉ : la page propriétaire est lue par le code, jamais saisie par le modèle. */
@@ -534,23 +544,23 @@ export type ResultatStrateg =
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
 /** Ajout au prompt SEULEMENT pour un besoin du plan 365 sans note de terrain. */
-const CONSIGNE_SANS_NOTE = [
+export const CONSIGNE_SANS_NOTE = [
   "AUCUNE note de terrain n'existe pour ce sujet, et personne n'en fournira. Ta matière est UNIQUEMENT ce que tu lis dans des pages publiques et officielles (textes de loi, administrations, statistiques publiques, éditeurs).",
   "N'invente JAMAIS une expérience vécue, un client, un témoignage, un cas réel, ni un chiffre : un apport de type A est un exemple type étiqueté comme tel, un apport de type B cite une page que tu as lue.",
   "Avant d'écrire le brief, LIS avec l'outil web_fetch au moins 2 des pages trouvées par web_search (les plus officielles) : un résultat de recherche seul ne suffit pas. pagesLues ne cite que des pages réellement ouvertes avec web_fetch.",
-  "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues n'étayent pas cette hypothèse, construis l'angle avec ce que tu as lu (voir la consigne du sujet du plan) ; ne réponds « pas_d_angle » (avec aucuneSourcePublique à true) que si tu ne trouves AUCUNE source publique exploitable.",
+  "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues n'étayent pas cette hypothèse, construis l'angle avec ce que tu as lu (voir la consigne du sujet du plan) ; ne réponds « pas_d_angle » (avec aucuneSourcePublique à true) que si tu ne trouves AUCUNE source publique exploitable. Second motif admis (avec apportInsuffisant à true) : au moins 3 pages lues disent déjà tout, aucun bloc plan-situations n'est fourni et tu n'as aucun apport à ajouter ; explique-le précisément dans raison.",
   "Remplis faitsACollecter (OBLIGATOIRE, jamais vide) avec les questions factuelles dont la réponse figure dans des sources officielles.",
 ].join("\n");
 
 /** Ajout au prompt pour tout besoin du plan 365 (titre déjà validé par le propriétaire). */
 export const CONSIGNE_ANGLE_PLAN = [
-  "SUJET DU PLAN ÉDITORIAL : le titre est déjà validé, ce n'est pas à toi d'en juger l'intérêt. Le verdict « pas_d_angle » est RÉSERVÉ au seul cas où tu ne trouves aucune source publique exploitable : mets alors aucuneSourcePublique à true et explique-le dans raison.",
+  "SUJET DU PLAN ÉDITORIAL : le titre est déjà validé, ce n'est pas à toi d'en juger l'intérêt. Le verdict « pas_d_angle » est RÉSERVÉ au seul cas où tu ne trouves aucune source publique exploitable : mets alors aucuneSourcePublique à true et explique-le dans raison. Second motif admis : au moins 3 pages lues disent déjà tout, aucun bloc plan-situations n'est fourni et tu n'as aucun apport à ajouter ; mets alors apportInsuffisant à true et explique précisément dans raison (au moins 40 caractères).",
   "Dans tous les autres cas, CONSTRUIS l'angle avec ce que tu as lu, même si les concurrents couvrent déjà le sujet : un calcul détaillé sur un exemple type CLAIREMENT étiqueté comme exemple (jamais présenté comme un cas client réel ; les paramètres sont posés comme hypothèses ou tirés d'une page lue, aucun chiffre inventé), l'erreur courante, l'étape souvent sautée, les obligations et le calendrier français.",
 ].join("\n");
 
 /** Ajout au prompt de l'UNE relance ciblée après un `pas_d_angle` non justifié sur un titre du plan. */
 export const CONSIGNE_RELANCE_ANGLE =
-  "RELANCE : ta réponse précédente concluait « pas_d_angle » alors que des pages publiques ont été lues (voir les blocs). Pour un titre du plan, ce verdict n'est admis que sans aucune source publique exploitable. Construis maintenant le brief complet (verdict « brief ») avec ces pages : exemple type étiqueté, erreur courante, étape sautée, obligations et calendrier français. Tu n'as plus d'outil web : appuie-toi uniquement sur les pages fournies. Si, vraiment, aucune de ces pages n'est exploitable, réponds « pas_d_angle » avec aucuneSourcePublique à true et la raison.";
+  "RELANCE : ta réponse précédente concluait « pas_d_angle » alors que des pages publiques ont été lues (voir les blocs). Pour un titre du plan, ce verdict n'est admis que sans aucune source publique exploitable (aucuneSourcePublique à true) ou, sans bloc plan-situations, si au moins 3 pages lues disent déjà tout (apportInsuffisant à true). Construis maintenant le brief complet (verdict « brief ») avec ces pages : exemple type étiqueté, erreur courante, étape sautée, obligations et calendrier français. Tu n'as plus d'outil web : appuie-toi uniquement sur les pages fournies. Si, vraiment, aucune de ces pages n'est exploitable, réponds « pas_d_angle » avec aucuneSourcePublique à true et la raison.";
 
 /** Ajout au prompt SEULEMENT quand des pages réelles sont fournies (lot 6). */
 const CONSIGNE_PAGES_REELLES =
@@ -574,6 +584,7 @@ export const EXEMPLE_JSON_STRATEG = {
   verdict: "brief",
   raison: null,
   aucuneSourcePublique: null,
+  apportInsuffisant: null,
   intention: "informational",
   sousIntention: null,
   gabaritCible: "guide",
@@ -643,12 +654,12 @@ export const CONSIGNE_FORMES_STRATEG = [
 ].join("\n");
 
 export const SYSTEM_STRATEG = [
-  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
+  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs des TPE et PME de tous les métiers, associations, fédérations, groupements, collectivités et administrations, sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",
-  "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
-  "Plan adapté au sujet (pas de plan fixe) : H2 surtout en vraies questions, 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true).",
+  "Cherche l'ANGLE UNIQUE : ce que cette page dira que les concurrentes ne disent pas (chiffre absent, étape sautée, erreur courante). Écris une lacune par page concurrente lue (ce qu'elle ne dit pas) dans lacunesConcurrents. Sans angle, réponds verdict « pas_d_angle » avec une raison. Si l'intention est transactionnelle (demande de prix incluse), locale ou de navigation, réponds « intention_hors_article » : une page existante la sert.",
+  "Plan adapté au sujet (pas de plan fixe) : H2 formulés comme les vraies questions des dirigeants, terminés par « ? », 3 à 14 mots, jamais « Introduction », « Conclusion », « En résumé ». Chaque question du plan renvoie à l'index d'une question du brief. N'invente AUCUNE question : n'utilise que celles fournies ou lues dans une page (origine autre-source, référence = URL lue). La question principale est celle du H1 (principale: true). faqPrevue : 5 à 8 questions réelles que le plan ne traite pas déjà ; moins si tu n'en as pas assez.",
   "Réserve dès le brief au moins 2 apports originaux distincts parmi : A exemple type étiqueté (jamais un client réel), B chiffre sourcé, C angle PME française (droit, obligations, calendrier), D donnée propre Axion-IA.com (seulement si fournie).",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
@@ -656,7 +667,7 @@ export const SYSTEM_STRATEG = [
   "Mot-clé SEO : quand le bloc plan-mot-cle est fourni, il est IMPOSÉ (recopie-le tel quel dans motCle). Le plan doit le faire apparaître dans au moins un H2, et le H1 le porte ; la réponse directe qui ouvre l'article le contiendra, ce que le rédacteur recevra comme consigne. Fournis 3 à 7 requetesSecondaires (jamais plus de 7), distinctes du mot-clé, proches de l'intention.",
   CONSIGNE_VALEURS_ADMISES,
   CONSIGNE_FORMES_STRATEG,
-  'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; raison : OBLIGATOIRE pour pas_d_angle et intention_hors_article, une phrase de 500 caractères au plus ; aucuneSourcePublique : booléen, true seulement pour pas_d_angle faute de toute source publique exploitable ; champs intention, sousIntention, gabaritCible, motCle, h1, metaTitre, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
+  'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; raison : OBLIGATOIRE pour pas_d_angle et intention_hors_article, une phrase de 500 caractères au plus ; aucuneSourcePublique : booléen, true seulement pour pas_d_angle faute de toute source publique exploitable ; apportInsuffisant : booléen, true seulement pour pas_d_angle quand les pages lues disent déjà tout et qu’aucun apport n’est possible ; champs intention, sousIntention, gabaritCible, motCle, h1, metaTitre, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
 ].join("\n\n");
 
 const norme = (s: string) =>
@@ -869,8 +880,15 @@ export async function strategeBrief(
   let relanceFaite = false;
   if (s.verdict === "pas_d_angle" && planBesoin && s.aucuneSourcePublique !== true) {
     const lues = (reponse.sources ?? []).filter((p) => (p.texte ?? "").trim().length > 0);
+    // Vrai refus d'un sujet sans apport : les QUATRE conditions, sinon la relance ci-dessous.
+    const sansApport =
+      s.apportInsuffisant === true &&
+      new Set(lues.map((p) => cleUrl(p.url))).size >= APPORT_PAGES_LUES_MIN &&
+      (s.raison ?? "").trim().length >= APPORT_RAISON_MIN_CARACTERES &&
+      !avecSituations;
+    if (sansApport) diagnostic += "\napport insuffisant établi : refus sans relance";
     // Aucune page lue : « aucune source » est établi par le code lui-même, pas de relance payée.
-    if (lues.length > 0) {
+    else if (lues.length > 0) {
       relanceFaite = true;
       const relance = await relancerAngle(e, systemComplet, sansNotePlan, s, lues, appel, compteur);
       if (relance !== null) {
@@ -1114,6 +1132,31 @@ async function relancerAngle(
   return lireJson(reponse.texte, sortieSchema, { preparer: normaliserFormeSortie });
 }
 
+/** Clé d'une URL distincte : sans ancre ni barre oblique finale. */
+function cleUrl(url: string): string {
+  return url.replace(/#.*$/, "").replace(/\/+$/, "");
+}
+
+/** URL distinctes de pages concurrentes : ni .gouv.fr, ni texte de référence, ni notre site. */
+function compterConcurrents(urls: ReadonlyArray<string>, e: EntreeStrateg): number {
+  const notreSite = new Set([
+    ...HOTES_DEFAUT,
+    ...hotesDepuisUrl(e.urlSite),
+    ...(e.hotesSite ?? []),
+  ]);
+  const exclus = ["gouv.fr", ...DOMAINES_TEXTE_REFERENCE];
+  const gardees = urls.filter((url) => {
+    let hote: string;
+    try {
+      hote = new URL(url).hostname.toLowerCase();
+    } catch {
+      return false;
+    }
+    return !notreSite.has(hote) && !exclus.some((d) => hote === d || hote.endsWith(`.${d}`));
+  });
+  return new Set(gardees.map(cleUrl)).size;
+}
+
 function valider(
   e: EntreeStrateg,
   sortieBrute: Sortie,
@@ -1227,6 +1270,21 @@ function valider(
   pagesLues.sort((a, b) => Number(b.mots > 0) - Number(a.mots > 0));
   if (pagesLues.length > 5) pagesLues.length = 5;
   const dominant = formatDominant(pagesLues);
+
+  // Pages concurrentes : moins de 5 lues = AVERTISSEMENT seulement, jamais un refus.
+  const concurrentsLus = compterConcurrents(
+    sourcesLues.filter((p) => (p.texte ?? "").trim().length > 0).map((p) => p.url),
+    e,
+  );
+  if (concurrentsLus < PAGES_CONCURRENTES_ATTENDUES) {
+    const vues = compterConcurrents(
+      sourcesLues.map((p) => p.url),
+      e,
+    );
+    avertissements.push(
+      `concurrents_insuffisants (lues : ${concurrentsLus} ; vues : ${vues} ; attendu : ${PAGES_CONCURRENTES_ATTENDUES})`,
+    );
+  }
 
   // Questions : jamais sans origine réelle.
   const questionsEcartees: Array<{ question: string; motif: string }> = [];

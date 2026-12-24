@@ -1,0 +1,111 @@
+{
+  "id": "NV-22",
+  "requete_principale": "ventes à atteindre chaque mois",
+  "titre_question": "Calculer les ventes à atteindre chaque mois avec l'IA ?",
+  "meta_description": "Calculer les ventes à atteindre chaque mois avec l'IA : charges fixes et apport de chaque circuit de vente. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à calculer les ventes à atteindre chaque mois pour couvrir vos charges, et ce que rapporte chaque circuit de vente. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le dirigeant décide des prix et des clients.",
+  "definition": "Les ventes à atteindre chaque mois sont le montant à partir duquel l'entreprise couvre ses charges et ses coûts, sans perdre ni gagner d'argent.",
+  "intertitres": {
+    "gain": "Savoir si le mois couvre vos charges",
+    "demonstration": "Quatre circuits, un montant à atteindre",
+    "situation": "Des ventes correctes, un compte qui baisse",
+    "moyen": "Des comptes au tableau de la semaine",
+    "conditions": "Quand ce calcul devient trompeur",
+    "validation": "Qui décide de refuser une commande ?",
+    "questions": "Vos questions sur le seuil mensuel"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA reprend les ventes par circuit, retranche les coûts directs, additionne les charges fixes et calcule le montant à atteindre.",
+  "demonstration": {
+    "entree": [
+      "Charges fixes du mois : loyer 4 000 €, salaires 38 000 €, emprunt 3 000 €, énergie 5 000 €.",
+      "Ventes à ce jour : boutique 30 000 €, épiceries 36 000 €, en ligne 14 000 €, grande surface 40 000 €.",
+      "Coûts directs (matières, transport), dans le même ordre : 12 000, 18 000, 7 000 et 35 000 €."
+    ],
+    "traitement": [
+      "Reste = ventes − coûts directs.",
+      "Ventes à atteindre = charges fixes × ventes totales ÷ reste total.",
+      "Les circuits sont supposés garder les mêmes parts."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : ce que chaque circuit de vente laisse ce mois-ci",
+      "colonnes": ["Circuit", "Ventes", "Coûts directs", "Reste"],
+      "lignes": [
+        ["Boutique", "30 000 €", "12 000 €", "18 000 €"],
+        ["Épiceries fines", "36 000 €", "18 000 €", "18 000 €"],
+        ["Vente en ligne", "14 000 €", "7 000 €", "7 000 €"],
+        ["Grande surface", "40 000 €", "35 000 €", "5 000 €"],
+        ["Total", "120 000 €", "72 000 €", "48 000 €"]
+      ]
+    },
+    "lecture": "Avec 50 000 € de charges fixes, il faut 125 000 € de ventes : il en manque 5 000 € à ce jour. La grande surface représente les plus grosses ventes, mais c'est elle qui laisse le moins."
+  },
+  "prerequis": [
+    "Des comptes récents et le détail des charges fixes.",
+    "Les ventes séparées par circuit, même dans un simple export.",
+    "Un coût direct connu pour chaque grande famille de produits."
+  ],
+  "limites": [
+    "Des coûts anciens, pour les matières ou le transport, donnent un montant à atteindre trop rassurant.",
+    "Si la part de chaque circuit change beaucoup, le montant à atteindre doit être recalculé.",
+    "Couvrir ses charges ne veut pas dire avoir l'argent en banque : les règlements arrivent parfois plus tard."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il arrêter un circuit qui rapporte peu ?",
+      "reponse": "Pas forcément : un circuit qui laisse un reste positif aide encore à payer les charges fixes. L'arrêter retire ce reste, sauf si une meilleure vente prend sa place. Regardez aussi la place qu'il prend dans l'atelier, puis renégociez le prix avant de décider."
+    },
+    {
+      "question": "Pourquoi le montant à atteindre change-t-il d'un mois à l'autre ?",
+      "reponse": "Le montant des ventes à atteindre change parce que les charges bougent et que la part de chaque circuit n'est jamais tout à fait la même. Un mois où les circuits qui laissent peu pèsent davantage demande plus de ventes au total. Le tableau refait le calcul avec les données du mois."
+    },
+    {
+      "question": "L'IA sait-elle séparer les charges fixes des autres dépenses ?",
+      "reponse": "L'IA propose un premier classement à partir de vos comptes, mais elle peut se tromper sur une dépense mêlée, comme l'énergie d'un four. Cette répartition se relit ligne par ligne avec votre expert-comptable, qui la valide avant que vous vous appuyiez dessus."
+    },
+    {
+      "question": "Comment décider d'une grosse commande à prix bas ?",
+      "reponse": "Pour une grosse commande à prix bas, regardez d'abord ce qu'elle laisse une fois ses coûts directs payés, transport et emballage compris. Vérifiez ensuite qu'elle ne chasse pas une commande plus intéressante. Si le reste est très faible ou négatif, proposez un autre prix, une autre quantité, ou déclinez."
+    },
+    {
+      "question": "Quelles charges fixes regarder en premier pour les réduire ?",
+      "reponse": "Commencez par les charges fixes les plus lourdes, surtout celles dont le contrat arrive bientôt à son terme. Notez cette date à côté de chacune, pour garder le temps de comparer. Vous choisissez celles à remettre en discussion, sans toucher à ce qui fait tourner l'atelier."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel retenu : rien ne porte sur le suivi mensuel du seuil de rentabilité (recherches du 22/12/2026 : « part des TPE déficitaires seuil de rentabilité Insee Banque de France » et « pilotage TPE tableau de bord » sur Insee, Banque de France, Bpifrance ; chiffres de contexte seulement).",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Tableau fictif de quatre circuits de vente ; la grande surface ne laisse que 5 000 €.",
+    "legende": "Données fictives : ce que laisse chaque circuit après ses coûts.",
+    "lignes": [
+      ["Boutique", "18 000 €"],
+      ["Épiceries fines", "18 000 €"],
+      ["En ligne", "7 000 €"],
+      ["Grande surface", "5 000 €"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Voyez chaque semaine où en sont vos ventes face au montant à atteindre",
+    "resume_court": "Chaque semaine, vous voyez le montant de ventes à atteindre et ce que laisse chacun de vos circuits de vente.",
+    "situation_depart": "Dans une biscuiterie de trente personnes, les ventes sont correctes et le compte baisse. La dirigeante ignore à partir de quel montant le loyer, les salaires et l'emprunt sont couverts. Elle accepte donc toutes les commandes.",
+    "ce_que_ca_change": "Vous savez chaque semaine si vos ventes sont au-dessus ou au-dessous du montant à atteindre. Vous pouvez renégocier une vente qui couvre mal ses coûts, sur des chiffres plutôt que sur une impression.",
+    "moyen": "À partir des comptes, on sépare les charges qui tombent quoi qu'il arrive de ce que laisse chaque vente : boutique, épiceries, vente en ligne, grande surface. Un tableau montre le montant à atteindre ce mois-ci.",
+    "etapes": [
+      "Vous transmettez vos comptes",
+      "Les charges fixes et les circuits sont séparés avec vous",
+      "L'expert-comptable valide la répartition",
+      "Vous suivez le tableau et décidez des commandes"
+    ],
+    "validation_humaine": "L'expert-comptable valide les charges ; vous décidez des prix et des clients.",
+    "formation_associee": "Votre équipe apprend à lire le seuil avant une commande."
+  },
+  "a_verifier_droit": null
+}

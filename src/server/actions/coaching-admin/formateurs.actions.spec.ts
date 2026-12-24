@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   trainerUpdateMany: vi.fn(),
   trainerFindUnique: vi.fn(),
   missionUpdateMany: vi.fn(),
+  enqueueEmail: vi.fn(),
   session: { userId: "admin-uuid", role: "super_admin" } as { userId: string; role: string },
 }));
 
@@ -31,10 +32,12 @@ vi.mock("@/server/actions/intervention-documents/_guards", () => ({
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   logQualiopiActivity: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn() }));
+vi.mock("@/server/queue/queues", () => ({
+  enqueueEmail: (...a: unknown[]) => m.enqueueEmail(...a),
+}));
 vi.mock("@/server/formateur/magic-link", () => ({ createFormateurMagicLink: vi.fn() }));
 
-import { setFormateurActifAction } from "./formateurs.actions";
+import { sendFormateurLinkAction, setFormateurActifAction } from "./formateurs.actions";
 
 const TRAINER_ID = "22222222-2222-2222-2222-222222222222";
 
@@ -90,5 +93,23 @@ describe("setFormateurActifAction", () => {
       where: { trainerId: TRAINER_ID, statut: "en_attente" },
       data: { statut: "retiree" },
     });
+  });
+});
+
+describe("sendFormateurLinkAction", () => {
+  it("dit au gabarit que c'est l'équipe qui a ouvert le lien, pas le formateur", async () => {
+    m.trainerFindUnique.mockResolvedValue({
+      id: TRAINER_ID,
+      email: "camille@exemple.test",
+      prenom: "Camille",
+      actif: true,
+    });
+    await sendFormateurLinkAction({ trainerId: TRAINER_ID });
+    expect(m.enqueueEmail).toHaveBeenCalledWith(
+      "formateur-magic-link",
+      "camille@exemple.test",
+      "fr",
+      expect.objectContaining({ ouvertParOrganisme: true }),
+    );
   });
 });

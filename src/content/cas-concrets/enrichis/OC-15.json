@@ -1,0 +1,109 @@
+{
+  "id": "OC-15",
+  "requete_principale": "regrouper ses rendez-vous clients",
+  "titre_question": "Regrouper ses rendez-vous clients avec l'IA ?",
+  "meta_description": "Comment regrouper ses rendez-vous clients avec l'IA : créneaux par zone, temps de route et plages protégées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un dirigeant à regrouper ses rendez-vous clients par zone, avec des créneaux qui tiennent compte des trajets et protègent ses plages de travail. Axion-IA.com met en place ces propositions avec les TPE et les PME ; vous validez chaque rendez-vous.",
+  "definition": "Regrouper ses rendez-vous clients consiste à placer sur une même demi-journée les visites proches les unes des autres, pour limiter les allers-retours dans la semaine.",
+  "intertitres": {
+    "gain": "Une tournée plutôt que des allers-retours",
+    "demonstration": "Une semaine, trois créneaux à valider",
+    "situation": "Traverser la ville pour un seul rendez-vous",
+    "moyen": "De la demande au créneau proposé",
+    "conditions": "Quand le regroupement ne tient pas",
+    "validation": "Qui accepte chaque rendez-vous ?",
+    "questions": "Vos questions sur les créneaux par zone"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit les demandes et votre agenda, repère les visites d'une même zone et propose des créneaux à valider.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027. Déjà fixés : Durand mardi 9 à 10 h à Villeneuve ; Petit jeudi 11 à 14 h à Saint-Martin.",
+      "Demandes : Caron, Villeneuve, mardi matin ; Henry, Saint-Martin, jeudi après-midi ; Roy, Saint-Martin, jeudi dès 16 h 30.",
+      "Protégés : mercredi après-midi et vendredi matin."
+    ],
+    "traitement": [
+      "Une visite dure une heure, suivie de trente minutes de route.",
+      "Priorité aux demi-journées où la zone est déjà visitée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : créneaux proposés pour la semaine du 8 mars",
+      "colonnes": ["Jour et heure", "Client", "Zone", "État"],
+      "lignes": [
+        ["Mardi 9, 10 h", "Durand", "Villeneuve", "Confirmé"],
+        ["Mardi 9, 11 h 30", "Caron", "Villeneuve", "À valider"],
+        ["Jeudi 11, 14 h", "Petit", "Saint-Martin", "Confirmé"],
+        ["Jeudi 11, 15 h 30", "Henry", "Saint-Martin", "À valider"],
+        ["Jeudi 11, 17 h", "Roy", "Saint-Martin", "À valider"]
+      ]
+    },
+    "lecture": "Les trois demandes se rattachent à deux déplacements déjà prévus. Les plages protégées restent libres. Vous acceptez ou changez chaque proposition avant que le client soit prévenu."
+  },
+  "prerequis": [
+    "Un agenda unique, où tous les rendez-vous sont réellement notés.",
+    "Une adresse ou une commune pour chaque demande de visite.",
+    "Vos zones et vos plages réservées aux dossiers, écrites clairement."
+  ],
+  "limites": [
+    "Le temps de route estimé peut être faux un jour de travaux, de marché ou de forte circulation.",
+    "Une urgence ou un client disponible à une seule heure peut obliger à un déplacement isolé.",
+    "Des rendez-vous notés sur un carnet et absents de l'agenda provoquent des propositions qui se chevauchent."
+  ],
+  "questions_longues": [
+    {
+      "question": "Un rendez-vous peut-il être fixé sans mon accord ?",
+      "reponse": "Non, aucun rendez-vous n'est fixé sans votre accord. Chaque créneau reste marqué à valider jusqu'à votre réponse, et le client n'est prévenu qu'ensuite, par vous ou votre équipe. Vous pouvez refuser une proposition, choisir une autre heure ou garder la plage libre."
+    },
+    {
+      "question": "Comment les temps de trajet sont-ils estimés ?",
+      "reponse": "Les temps de trajet sont estimés à partir des adresses notées, ou d'une durée forfaitaire que vous fixez entre deux communes. La seconde solution est simple pour commencer. Corrigez l'estimation quand vous connaissez un passage difficile, un stationnement compliqué ou une heure à éviter."
+    },
+    {
+      "question": "Que se passe-t-il si un client n'a qu'un seul horaire possible ?",
+      "reponse": "Un client disponible à un seul horaire garde ce créneau dans les propositions, même si le trajet est isolé. Vous voyez alors le déplacement avant d'accepter. Selon l'importance de la visite, vous la maintenez, proposez un appel ou demandez au client une autre disponibilité."
+    },
+    {
+      "question": "Peut-on protéger du temps pour les devis et les dossiers ?",
+      "reponse": "Oui, du temps pour les devis et les dossiers peut être bloqué comme un rendez-vous. Aucune proposition ne doit alors y être placée. Commencez par une ou deux plages réalistes dans la semaine, puis ajustez-les si vous finissez encore par traiter ces dossiers le soir."
+    },
+    {
+      "question": "Le réglage des créneaux par zone sert-il pour plusieurs personnes ?",
+      "reponse": "Oui, le même réglage des créneaux par zone peut servir à plusieurs agendas, avec les zones et les plages propres à chacun. Définissez qui peut recevoir quel type de visite, et qui valide les créneaux. Commencez par un seul agenda, puis élargissez quand les propositions vous semblent justes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du jeudi dans le tableau fictif ; Henry, à valider, est mis en couleur.",
+    "legende": "Données fictives : deux visites s'ajoutent au jeudi après-midi, à valider.",
+    "lignes": [
+      ["Petit", "Confirmé"],
+      ["Henry", "À valider"],
+      ["Roy", "À valider"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des créneaux clients regroupés par zone, à valider",
+    "resume_court": "Les créneaux proposés rapprochent les visites d'une même zone et laissent libres les plages que vous réservez à vos dossiers.",
+    "ce_que_ca_change": "Vous voyez les visites qui peuvent se suivre dans un même secteur avant d'accepter. Les plages réservées à vos dossiers restent visibles dans l'agenda.",
+    "situation_depart": "Les rendez-vous se chevauchent, les trajets ne sont pas prévus. Le dirigeant arrive en retard chez un client après avoir traversé la ville pour un autre, puis traite le soir les dossiers prévus l'après-midi. Le travail de fond disparaît.",
+    "moyen": "Chaque demande arrive avec une commune et des disponibilités. Elle est rapprochée de l'agenda, des zones et des plages protégées, puis un créneau libre est proposé avec le temps de route estimé.",
+    "etapes": [
+      "Vous indiquez vos zones et vos plages protégées",
+      "L'agenda et les demandes sont reliés avec vous",
+      "Vous validez chaque rendez-vous proposé",
+      "Votre équipe confirme ensuite au client"
+    ],
+    "validation_humaine": "Vous validez chaque rendez-vous proposé avant que le client soit prévenu.",
+    "formation_associee": "Votre équipe apprend à tenir l'agenda et à regrouper les trajets."
+  },
+  "a_verifier_droit": null
+}

@@ -1,0 +1,19 @@
+/*
+ * Feuille des pages sous `[locale]` (H7 L2) : la feuille du site SANS les classes des écrans
+ * authentifiés. Elle est recopiée dans le HTML de chaque page (`inlineCss`).
+ *
+ * La console (`(admin)`, `(console-contenus)`) importe en plus `globals.css`, complète. Les espaces
+ * apporteur, formateur et questionnaire importent `globals.css` seule : rien ne change pour eux.
+ *
+ * ⛔ Ne pas exclure `components/espace-formateur` : `[locale]/espace-formateur` s'en sert.
+ * Avant d'ajouter une exclusion : vérifier qu'aucune route qui charge cette feuille n'importe le dossier
+ * (`tests/unit/ci/feuille-publique-sans-espaces.spec.ts`).
+ */
+@import "./globals.css";
+
+@source not "./*/(admin)/**";
+@source not "./apporteur/**";
+@source not "./formateur/**";
+@source not "./questionnaire/**";
+@source not "../features/admin-*/**";
+@source not "../components/admin/**";

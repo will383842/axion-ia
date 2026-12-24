@@ -1,0 +1,109 @@
+{
+  "id": "OC-52",
+  "requete_principale": "fiches de formation au poste",
+  "titre_question": "Créer des fiches de formation au poste avec l'IA ?",
+  "meta_description": "Créer des fiches de formation au poste avec l'IA : vos procédures écrites deviennent fiches et questions. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer des fiches de formation au poste à partir de vos procédures écrites, avec de courtes questions pour le nouvel arrivant. Axion-IA.com met en place cette préparation avec les TPE et les PME ; un expert du sujet relit avant diffusion.",
+  "definition": "Les fiches de formation au poste sont des supports courts qui présentent, étape par étape, les gestes attendus d'une personne qui découvre une tâche.",
+  "intertitres": {
+    "gain": "Un même point de départ pour tous",
+    "demonstration": "De la fermeture de caisse à la fiche",
+    "situation": "Chaque ancien explique à sa façon",
+    "moyen": "De la procédure au parcours à suivre",
+    "conditions": "Ce qu'une fiche n'apprend pas",
+    "validation": "Qui relit les fiches ?",
+    "questions": "Vos questions sur l'apprentissage au poste"
+  },
+  "forme": "document",
+  "role_ia": "L'IA découpe la procédure en étapes, rédige une fiche et une question pour chacune, puis signale les points que le texte ne précise pas.",
+  "demonstration": {
+    "entree": [
+      "Procédure écrite de fermeture de caisse :",
+      "Clôturer le terminal de paiement. Compter les espèces, magasin fermé.",
+      "Noter tout écart sur la feuille de caisse.",
+      "Points attendus sur la fiche : terminal, espèces, écart, personne à prévenir."
+    ],
+    "traitement": [
+      "Chaque étape écrite donne une consigne et une question.",
+      "Un point absent du texte est marqué « À compléter »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : fiche de fermeture de caisse à relire",
+      "colonnes": ["Étape", "Consigne", "Question", "État"],
+      "lignes": [
+        ["Terminal", "Le clôturer", "Que clôturez-vous ?", "À relire"],
+        ["Espèces", "Compter, magasin fermé", "Quand compter ?", "À relire"],
+        ["Écart", "Le noter sur la feuille", "Où noter l'écart ?", "À relire"],
+        ["Alerte", "Non précisée", "Aucune pour l'instant", "À compléter"]
+      ]
+    },
+    "lecture": "Trois lignes reprennent la procédure et attendent la relecture. La quatrième montre un manque : le texte ne dit pas qui prévenir, et la fiche ne l'invente pas."
+  },
+  "prerequis": [
+    "Des procédures écrites et proches de ce qui se fait vraiment.",
+    "Une personne qui connaît le geste et peut relire les fiches.",
+    "Un référent disponible pour montrer le geste au nouvel arrivant."
+  ],
+  "limites": [
+    "Une procédure dépassée produit une fiche dépassée, présentée avec la même clarté qu'une bonne.",
+    "Un geste technique s'apprend au poste : la fiche prépare ou rappelle, elle ne le remplace pas."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire si nos procédures ne sont plus à jour ?",
+      "reponse": "Des procédures anciennes doivent être revues avant d'en tirer des fiches, sinon les erreurs se transmettent. Demandez à la personne qui fait le travail de signaler ce qui a changé. La préparation peut faire ressortir des étapes floues ou contradictoires à corriger."
+    },
+    {
+      "question": "Comment ajouter des images aux fiches ?",
+      "reponse": "Des photos ou des captures d'écran prises chez vous illustrent les étapes d'une fiche de poste où un geste se voit mieux qu'il ne se lit. Évitez d'y montrer des personnes ou des informations de clients. Chaque image se place à côté de sa consigne, et se remplace quand le matériel change."
+    },
+    {
+      "question": "Comment savoir que le nouvel arrivant a compris ?",
+      "reponse": "De courtes questions montrent si le nouvel arrivant a retenu l'essentiel, mais pas s'il sait faire. Le référent observe ensuite le geste au poste et reprend ce qui bloque. Une question souvent ratée signale parfois une consigne mal écrite plutôt qu'une personne distraite."
+    },
+    {
+      "question": "Peut-on partir d'un document long ou désordonné ?",
+      "reponse": "Oui, un document long peut servir de point de départ à des fiches de poste s'il décrit réellement le travail. Le découpage propose un plan par étapes et met de côté les passages hors sujet. Vous vérifiez qu'aucune consigne utile n'a disparu en comparant la fiche au texte d'origine."
+    },
+    {
+      "question": "Qui met à jour la fiche quand le logiciel change ?",
+      "reponse": "La mise à jour de la fiche revient à la personne que vous désignez pour le sujet, dès que l'écran ou le geste change. Elle corrige d'abord la procédure, puis relit la fiche préparée à nouveau. La date de version, écrite sur la fiche, aide à retirer les anciennes feuilles."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes du tableau fictif : terminal et espèces à relire, alerte à compléter en couleur.",
+    "legende": "Données fictives : le point absent de la procédure reste à compléter.",
+    "lignes": [
+      ["Terminal", "À relire"],
+      ["Espèces", "À relire"],
+      ["Alerte", "À compléter"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Des fiches et des questions tirées de vos procédures internes",
+    "resume_court": "Vos procédures écrites deviennent des fiches étape par étape et de courtes questions, relues avant d'être proposées à l'équipe.",
+    "ce_que_ca_change": "Le nouvel arrivant dispose d'un support qu'il peut relire à son rythme. L'ancien part de ce support pour montrer le geste et répondre aux questions.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "Pour former une personne à la caisse, à l'atelier ou au logiciel de gestion, un ancien explique de mémoire, un peu différemment selon les jours. Les procédures existent, mais personne ne les transforme en support que l'on peut vraiment suivre.",
+    "moyen": "À partir d'une procédure choisie, les étapes sont isolées et mises en fiche. Une question accompagne chaque geste décrit. Les points absents sont signalés, puis la fiche est corrigée avant que le nouvel arrivant la suive avec un référent.",
+    "etapes": [
+      "L'équipe choisit les procédures à enseigner",
+      "Les fiches et questions sont préparées",
+      "L'expert du sujet les relit",
+      "Le nouveau les suit avec un référent"
+    ],
+    "validation_humaine": "L'expert du sujet relit les supports avant leur diffusion aux équipes.",
+    "formation_associee": "Votre équipe apprend à former un nouveau avec ses propres procédures."
+  },
+  "a_verifier_droit": null
+}

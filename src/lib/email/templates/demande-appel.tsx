@@ -1,12 +1,15 @@
-// Les onze e-mails de la règle « appel réel » (lot S3, chantier e-mails). DORMANTS : aucun émetteur, rien ne part.
+// Les onze e-mails de la règle « appel réel » (lot S3, chantier e-mails). Émis par
+// `server/equipe/demandes/emetteurs-appel.ts` ; A2, A10a et A10b sont derrière `equipe.e_mails_demande_appel` (éteint par
+// défaut), et aucun écran n'appelle encore A10a.
 //
 //   À l'apporteur (10) : A1 offre ouverte, A2 fin d'offre, A3 coordonnées, A5 rappeler, A6 délai fini,
 //                        A7 réservée, A8 réponse du client, A9 attribuée, A10a question, A10b décision.
 //   Au client (1)      : C2 « nous avons essayé de vous joindre ».
 //
 // Règles tenues ici, verrouillées par `__tests__/demande-appel.spec.tsx` :
-//   · textes EXACTS de la fiche ; « Axion-IA.com » toujours en entier ; vouvoiement ;
+//   · textes de la fiche, corrigés le 24/12/2026 ; « Axion-IA.com » toujours en entier ; vouvoiement ;
 //   · AUCUNE coordonnée du client dans A1 à A9 (la charge n'en porte aucune et le gabarit n'en lit aucune) ;
+//   · l'apporteur : « Bonjour Prénom, » (habillage commun, `famille-apporteur.ts`) ; chez le client, son prénom seul ;
 //   · champs facultatifs absents : omis proprement (jamais « undefined », parenthèses vides ni double espace) ;
 //   · valeurs saisies : bornées, sans saut de ligne ; l'échappement HTML est celui de React ;
 //   · charge inconnue ou ancienne (pas de `v: 1`, entreprise ou heure limite absente) : le rendu ÉCHOUE franchement.
@@ -14,10 +17,11 @@
 //     doit être en ligne AVANT le premier émetteur ; un worker antérieur reporte le job 9 fois puis échoue.
 //
 // Les heures arrivent DÉJÀ en heure de Paris, écrites en clair par l'émetteur (« jeudi 17 décembre à 18 h 00 ») ;
-// le gabarit ne calcule rien, sauf « il vous reste environ N h » (A1), tiré de `limiteAt` à l'instant du rendu.
+// le gabarit ne calcule rien.
 
 import { Text } from "@react-email/components";
 
+import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
 import {
   NOM_APPEL_CLIENT_ESSAI,
@@ -50,6 +54,19 @@ export function de(nom: string): string {
 /** Ajoute le point final d'une phrase, sans doubler une ponctuation déjà là. */
 function finPhrase(s: string): string {
   return /[.!?…]$/.test(s) ? s : `${s}.`;
+}
+
+/** Ce que l'émetteur écrit quand la demande ne porte aucun nom d'entreprise (`emetteurs-appel.ts`). */
+const SANS_NOM = "Une entreprise";
+
+/** Au milieu d'une phrase : jamais « L'offre pour Une entreprise ». */
+function nommee(e: string): string {
+  return e === SANS_NOM ? "cette entreprise" : e;
+}
+
+/** En tête de phrase ou d'objet. */
+function sujet(e: string): string {
+  return e === SANS_NOM ? "Cette entreprise" : e;
 }
 
 function echec(gabarit: string, motif: string): never {
@@ -94,57 +111,58 @@ export const COPY_APPEL = {
     sansAccord: (e: string, lieu: string) =>
       `${e}${lieu ? ` (${lieu})` : ""} n'a pas demandé à être rappelée par téléphone.`,
     jusqua: (l: string) => `Vous pouvez prendre cette demande d'ici ${l}.`,
-    reste: (n: number) => `Il vous reste environ ${n} h.`,
     sinon: "Si vous ne la prenez pas, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
     bouton: "Ouvrir la demande",
   },
   rappelOffre: {
-    objet: (e: string, l: string) => `L'offre pour ${e} se termine ${l}`,
+    objet: (e: string, l: string) => `L'offre pour ${nommee(e)} se termine ${l}`,
     titre: "Une offre se termine",
     preview: "Vous pouvez la prendre ou la laisser passer.",
     corps: (e: string, l: string) =>
-      `Vous avez choisi de recevoir un rappel. L'offre pour ${e} se termine ${l}. Vous pouvez la prendre ou la laisser passer.`,
+      `Vous avez choisi de recevoir un rappel. L'offre pour ${nommee(e)} se termine ${l}. Vous pouvez la prendre ou la laisser passer.`,
   },
   coordonnees: {
-    objet: (e: string) => `Coordonnées ${de(e)}`,
+    objet: (e: string) => `Coordonnées ${de(nommee(e))}`,
     titre: "Coordonnées de l'entreprise",
     preview: "Ses coordonnées vous attendent dans votre espace.",
     corps: (e: string, l: string) =>
-      `Vous avez pris la demande de ${e}. Ses coordonnées sont dans votre espace. Vous pouvez l'appeler d'ici ${l}, puis noter ce qui s'est dit. L'entreprise vous est réservée quand vous déclarez lui avoir parlé.`,
+      `Vous avez pris la demande ${de(nommee(e))}. Ses coordonnées sont dans votre espace. Vous pouvez l'appeler d'ici ${l}, puis noter ce qui s'est dit. L'entreprise vous est réservée quand vous déclarez lui avoir parlé.`,
     bouton: "Voir les coordonnées",
   },
   rappeler: {
-    objet: (e: string, l: string) => `${e} : vous pouvez rappeler d'ici ${l}`,
+    objet: (e: string, l: string) => `${sujet(e)} : vous pouvez rappeler d'ici ${l}`,
     titre: "Vous pouvez rappeler",
     preview: "Ensuite, Axion-IA.com s'en occupe ; ce n'est pas une sanction.",
     corps: (e: string, l: string) =>
-      `Vous avez noté un essai sans réponse. Vous pouvez rappeler ${e} d'ici ${l}. Ensuite, Axion-IA.com s'en occupe ; ce n'est pas une sanction.`,
+      `Vous avez noté un essai sans réponse. Vous pouvez rappeler ${nommee(e)} d'ici ${l}. Ensuite, Axion-IA.com s'en occupe ; ce n'est pas une sanction.`,
   },
   delaiFini: {
-    objet: (e: string) => `Axion-IA.com s'occupe ${de(e)}`,
+    objet: (e: string) => `Axion-IA.com s'occupe ${de(nommee(e))}`,
     titre: "Axion-IA.com s'occupe de la demande",
     preview: "Ce n'est pas une sanction ; vos autres entreprises ne sont pas touchées.",
     corps: (e: string) =>
-      `Le délai pour ${e} est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client à temps ? Répondez à cet e-mail.`,
+      `Le délai pour ${nommee(e)} est terminé. Axion-IA.com s'occupe de la demande. Ce n'est pas une sanction, et vos autres entreprises ne sont pas touchées. Vous aviez parlé au client à temps ? Répondez à cet e-mail.`,
   },
   reservee: {
-    objet: (e: string, d: string) => `${e} vous est réservée jusqu'au ${d}`,
+    objet: (e: string, d: string) => `${sujet(e)} vous est réservée jusqu'au ${d}`,
     titre: "Entreprise réservée",
     preview: "Votre appel est noté ; l'entreprise vous est réservée.",
     appel: (quand: string) => `Votre appel du ${quand} est noté.`,
-    corps: (e: string, d: string) => `${e} vous est réservée jusqu'au ${d}.`,
+    corps: (e: string, d: string) => `${sujet(e)} vous est réservée jusqu'au ${d}.`,
   },
   reponse: {
-    objet: (e: string) => `${e} vous a répondu`,
+    objet: (e: string) => `${sujet(e)} vous a répondu`,
     titre: "L'entreprise a répondu",
     preview: "Sa réponse vous attend dans votre espace.",
-    corps: (e: string) => `${e} a répondu à notre message. Lisez la réponse dans votre espace.`,
+    corps: (e: string) =>
+      `${sujet(e)} a répondu à notre message. Lisez la réponse dans votre espace.`,
   },
   attribuee: {
-    objet: (e: string) => `${e} vous est attribuée`,
+    objet: (e: string) => `${sujet(e)} vous est attribuée`,
     titre: "Entreprise attribuée",
     preview: "Axion-IA.com vous a confié cette demande : elle est dans votre espace.",
-    corps: (e: string) => `Axion-IA.com vous a attribué ${e}. Retrouvez-la dans votre espace.`,
+    corps: (e: string) =>
+      `Axion-IA.com vous a attribué ${nommee(e)}. Retrouvez-la dans votre espace.`,
   },
   question: {
     objet: "Une question sur l'appel que vous avez noté",
@@ -164,20 +182,24 @@ export const COPY_APPEL = {
     objet: "Nous avons essayé de vous joindre",
     titre: "Nous avons essayé de vous joindre",
     preview: "Répondez à cet e-mail avec le moment qui vous convient.",
-    bonjour: "Bonjour.",
+    bonjour: "Bonjour,",
     essai: (prenom: string) =>
-      `${prenom ? `${prenom}, collaborateur indépendant d'Axion-IA.com,` : "Un collaborateur indépendant d'Axion-IA.com"} a essayé de vous joindre au sujet de votre demande.`,
+      `au sujet de votre demande, ${prenom ? `${prenom}, de l'équipe Axion-IA.com,` : "un membre de l'équipe Axion-IA.com"} a essayé de vous joindre.`,
     reponse: "Répondez à cet e-mail avec le moment qui vous convient.",
   },
 } as const;
 
-/** Le cadre commun des e-mails de l'apporteur : un seul bouton facultatif, le pied commun. */
+/** Le cadre commun des e-mails de l'apporteur : salutation, un seul bouton facultatif, le pied commun. */
 function CadreApporteur(props: {
   locale: Locale;
   preview: string;
   titre: string;
+  /** La charge : seul `prenom` (facultatif) est lu ici. */
+  payload: Record<string, unknown>;
+  /** La première phrase : la salutation y est collée, l'habillage apporteur la sépare. */
+  premier: string;
   bouton?: { label: string; href: string } | null;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   const { bouton } = props;
   return (
@@ -190,20 +212,13 @@ function CadreApporteur(props: {
       signature="fondateur-court"
       {...(bouton ? { cta: { label: bouton.label, href: bouton.href }, ctaSecret: true } : {})}
     >
+      <Text style={para}>
+        {`${salutation({ prenom: borne(props.payload["prenom"], 80) }, props.locale)} ${props.premier}`}
+      </Text>
       {props.children}
       <Text style={para}>{PIED_APPORTEUR}</Text>
     </EmailLayout>
   );
-}
-
-/** « il vous reste environ N h » : seulement sous 3 h, à l'instant du rendu, jamais 0. */
-export function heuresRestantes(limiteAt: unknown, maintenant: number = Date.now()): number | null {
-  if (typeof limiteAt !== "string") return null;
-  const t = Date.parse(limiteAt);
-  if (Number.isNaN(t)) return null;
-  const ms = t - maintenant;
-  if (ms <= 0 || ms >= 3 * 3_600_000) return null;
-  return Math.max(1, Math.round(ms / 3_600_000));
 }
 
 // ── A1 — l'offre s'ouvre ──────────────────────────────────────────────────────────────────────────────────────
@@ -225,22 +240,17 @@ export function DemandeAppelOffreEmail({ locale, payload }: Props) {
     .join(", ");
   // Le besoin libre du client n'est JAMAIS repris ici : il part avant la prise de la demande et peut porter un
   // numéro ou une adresse. Un éventuel champ `besoin` dans une charge est ignoré.
-  const reste = heuresRestantes(payload["limiteAt"]);
   const href = lienDemande(payload);
   return (
     <CadreApporteur
       locale={locale}
+      payload={payload}
       preview={c.preview}
       titre={c.titre}
+      premier={payload["rappelSouhaite"] === true ? c.accepte(e, lieu) : c.sansAccord(e, lieu)}
       bouton={href ? { label: c.bouton, href } : null}
     >
-      <Text style={para}>
-        {payload["rappelSouhaite"] === true ? c.accepte(e, lieu) : c.sansAccord(e, lieu)}
-      </Text>
-      <Text style={para}>
-        {c.jusqua(limite)}
-        {reste !== null ? ` ${c.reste(reste)}` : ""}
-      </Text>
+      <Text style={para}>{c.jusqua(limite)}</Text>
       <Text style={para}>{c.sinon}</Text>
     </CadreApporteur>
   );
@@ -259,11 +269,13 @@ export function DemandeAppelRappelOffreEmail({ locale, payload }: Props) {
   verifierVersion(g, payload);
   const c = COPY_APPEL.rappelOffre;
   return (
-    <CadreApporteur locale={locale} preview={c.preview} titre={c.titre}>
-      <Text style={para}>
-        {c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
-      </Text>
-    </CadreApporteur>
+    <CadreApporteur
+      locale={locale}
+      payload={payload}
+      preview={c.preview}
+      titre={c.titre}
+      premier={c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
+    />
   );
 }
 
@@ -283,14 +295,12 @@ export function DemandeAppelCoordonneesEmail({ locale, payload }: Props) {
   return (
     <CadreApporteur
       locale={locale}
+      payload={payload}
       preview={c.preview}
       titre={c.titre}
+      premier={c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
       bouton={href ? { label: c.bouton, href } : null}
-    >
-      <Text style={para}>
-        {c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
-      </Text>
-    </CadreApporteur>
+    />
   );
 }
 
@@ -307,11 +317,13 @@ export function DemandeAppelRappelerEmail({ locale, payload }: Props) {
   verifierVersion(g, payload);
   const c = COPY_APPEL.rappeler;
   return (
-    <CadreApporteur locale={locale} preview={c.preview} titre={c.titre}>
-      <Text style={para}>
-        {c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
-      </Text>
-    </CadreApporteur>
+    <CadreApporteur
+      locale={locale}
+      payload={payload}
+      preview={c.preview}
+      titre={c.titre}
+      premier={c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "limite", 60))}
+    />
   );
 }
 
@@ -328,9 +340,13 @@ export function DemandeAppelDelaiFiniEmail({ locale, payload }: Props) {
   verifierVersion(g, payload);
   const c = COPY_APPEL.delaiFini;
   return (
-    <CadreApporteur locale={locale} preview={c.preview} titre={c.titre}>
-      <Text style={para}>{c.corps(requis(g, payload, "entreprise", 120))}</Text>
-    </CadreApporteur>
+    <CadreApporteur
+      locale={locale}
+      payload={payload}
+      preview={c.preview}
+      titre={c.titre}
+      premier={c.corps(requis(g, payload, "entreprise", 120))}
+    />
   );
 }
 
@@ -348,12 +364,13 @@ export function DemandeAppelReserveeEmail({ locale, payload }: Props) {
   const c = COPY_APPEL.reservee;
   const appelLe = borne(payload["appelLe"], 80);
   return (
-    <CadreApporteur locale={locale} preview={c.preview} titre={c.titre}>
-      <Text style={para}>
-        {appelLe ? `${c.appel(appelLe)} ` : ""}
-        {c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "dateFin", 60))}
-      </Text>
-    </CadreApporteur>
+    <CadreApporteur
+      locale={locale}
+      payload={payload}
+      preview={c.preview}
+      titre={c.titre}
+      premier={`${appelLe ? `${c.appel(appelLe)} ` : ""}${c.corps(requis(g, payload, "entreprise", 120), requis(g, payload, "dateFin", 60))}`}
+    />
   );
 }
 
@@ -370,9 +387,13 @@ export function DemandeAppelReponseEmail({ locale, payload }: Props) {
   verifierVersion(g, payload);
   const c = COPY_APPEL.reponse;
   return (
-    <CadreApporteur locale={locale} preview={c.preview} titre={c.titre}>
-      <Text style={para}>{c.corps(requis(g, payload, "entreprise", 120))}</Text>
-    </CadreApporteur>
+    <CadreApporteur
+      locale={locale}
+      payload={payload}
+      preview={c.preview}
+      titre={c.titre}
+      premier={c.corps(requis(g, payload, "entreprise", 120))}
+    />
   );
 }
 
@@ -389,9 +410,13 @@ export function DemandeAppelAttribueeEmail({ locale, payload }: Props) {
   verifierVersion(g, payload);
   const c = COPY_APPEL.attribuee;
   return (
-    <CadreApporteur locale={locale} preview={c.preview} titre={c.titre}>
-      <Text style={para}>{c.corps(requis(g, payload, "entreprise", 120))}</Text>
-    </CadreApporteur>
+    <CadreApporteur
+      locale={locale}
+      payload={payload}
+      preview={c.preview}
+      titre={c.titre}
+      premier={c.corps(requis(g, payload, "entreprise", 120))}
+    />
   );
 }
 
@@ -404,11 +429,13 @@ export function DemandeAppelQuestionDeclarationEmail({ locale, payload }: Props)
   verifierVersion(g, payload);
   const c = COPY_APPEL.question;
   return (
-    <CadreApporteur locale={locale} preview={c.preview} titre={c.titre}>
-      <Text style={para}>
-        {c.corps(borne(payload["dateDeclaration"], 60), requis(g, payload, "question", 500))}
-      </Text>
-    </CadreApporteur>
+    <CadreApporteur
+      locale={locale}
+      payload={payload}
+      preview={c.preview}
+      titre={c.titre}
+      premier={c.corps(borne(payload["dateDeclaration"], 60), requis(g, payload, "question", 500))}
+    />
   );
 }
 
@@ -421,11 +448,13 @@ export function DemandeAppelDecisionDeclarationEmail({ locale, payload }: Props)
   verifierVersion(g, payload);
   const c = COPY_APPEL.decision;
   return (
-    <CadreApporteur locale={locale} preview={c.preview} titre={c.titre}>
-      <Text style={para}>
-        {c.corps(requis(g, payload, "decision", 300), requis(g, payload, "motif", 500))}
-      </Text>
-    </CadreApporteur>
+    <CadreApporteur
+      locale={locale}
+      payload={payload}
+      preview={c.preview}
+      titre={c.titre}
+      premier={c.corps(requis(g, payload, "decision", 300), requis(g, payload, "motif", 500))}
+    />
   );
 }
 

@@ -118,15 +118,13 @@ describe("🔑 le clic sur chaque carte est mesuré dans Plausible, sans JS", ()
   });
 });
 
-describe("🔑 la consigne du compte rendu visio dit UN seul rendez-vous gratuit, le Diagnostic IA de 45 minutes", () => {
+describe("🔑 la consigne du compte rendu visio dit UN seul rendez-vous, le premier échange gratuit", () => {
   const consigne = lire("src/server/visio/consignes/commun.md");
 
-  it("45 minutes, un seul : ni « Échange projet » proposé, ni deux rendez-vous", () => {
-    expect(consigne).toContain(
-      "le plus souvent le Diagnostic IA de 45 minutes réservé sur le site",
-    );
-    expect(consigne).not.toMatch(/\b(15|20|30) minutes/);
+  it("un seul, sans durée : ni « Échange projet » proposé, ni deux rendez-vous", () => {
+    expect(consigne).toContain("le plus souvent le premier échange gratuit réservé sur le site");
+    expect(consigne).not.toMatch(/\b\d+ ?min(utes)?\b/);
     expect(consigne).not.toMatch(/l'un des deux rendez-vous/);
-    expect(consigne).not.toMatch(/Diagnostic IA[^.]*30 minutes/);
+    expect(consigne).not.toContain("Diagnostic IA");
   });
 });

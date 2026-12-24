@@ -43,6 +43,14 @@ const texteDe = (html: string) =>
     .replace(/<[^>]+>/g, " ")
     .replace(/&#x27;|&#39;/g, "’")
     .replace(/&amp;/g, "&");
+/**
+ * L'étiquette du siège, posée par la carte partagée : même exception que l'accueil, écrite en entier et DANS la figure
+ * de la carte seulement (charte, B11 bis : « le siège (Grenoble) reste visible et nommé »). Ailleurs, « Grenoble »
+ * reste interdit.
+ */
+const FIGURE_CARTE = /<figure[^>]*data-carte-france-unique[\s\S]*?<\/figure>/g;
+const sansLibelleSiege = (html: string) =>
+  html.replace(FIGURE_CARTE, (carte) => carte.split("Siège · Grenoble").join(" "));
 /** Le prix écrit EST lu dans pricing.ts : l'interdit « 1 490 en dur » ne vise que les sources. */
 const sansPrixEnDur = (liste: string[]) => liste.filter((n) => !n.includes("1 490"));
 
@@ -89,7 +97,9 @@ describe("rendu du corps", () => {
   });
 
   it("le texte rendu ne porte aucune valeur interdite du registre", async () => {
-    const t = texteDe(await rendu()).replace(/\s+/g, " ");
+    const html = await rendu();
+    expect(html.replace(FIGURE_CARTE, " ")).not.toContain("Grenoble");
+    const t = texteDe(sansLibelleSiege(html)).replace(/\s+/g, " ");
     expect(sansPrixEnDur(trouverInterdits(t))).toEqual([]);
     expect(t).not.toMatch(/williams/i);
     expect(t).toContain("Un spécialiste de l’équipe Axion-IA.com vient chez vous.");
@@ -130,7 +140,7 @@ describe("rendu du corps", () => {
   it("le Bras droit IA : la phrase validée, aucune fonction, aucun prix ni durée", async () => {
     const t = texteDe(await rendu()).replace(/\s+/g, " ");
     expect(t).toContain(
-      "mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine",
+      "mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine",
     );
     expect(t).toContain("de nouveaux outils s’y ajoutent au fil du temps");
     for (const m of t.matchAll(/bras droit/gi)) {
@@ -151,11 +161,16 @@ describe("rendu du corps", () => {
     expect(bras / html.length).toBeLessThan(0.5);
   });
 
-  it("deux boutons d'appel dans le corps + un dans le héros, tous vers /fr/appel avec depuis", async () => {
+  it("deux boutons d'appel dans le corps + un dans le héros, tous vers /fr/appel nu ; l'emplacement part dans l'événement (H10)", async () => {
     const html = await rendu();
     const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
     expect(appels).toHaveLength(3);
-    for (const a of appels) expect(a).toMatch(/^\/fr\/appel\?depuis=journee-ia-/);
+    for (const a of appels) expect(a).toBe("/fr/appel");
+    for (const depuis of ["journee-ia-heros", "journee-ia-recevez", "journee-ia-fin"]) {
+      expect(html, depuis).toContain(
+        `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}"`,
+      );
+    }
   });
 
   it("chaque lien interne est une page sur disque ou une redirection de next.config.ts", async () => {
@@ -168,22 +183,29 @@ describe("rendu du corps", () => {
       expect(lienResolu(sansLocale), h).toBe(true);
     }
     const externes = hrefs.filter((h) => /^https?:/.test(h));
-    expect(externes).toEqual(["https://eur-lex.europa.eu/eli/reg/2024/1689/oj"]);
+    expect(externes).toEqual([]);
   });
 
-  it("la FAQ visible est exactement le FAQPage (8 questions, même texte)", async () => {
+  it("la FAQ visible est exactement le FAQPage (8 questions en haut, 6 remises en bas, même texte)", async () => {
     const html = await rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(
       (m) => texteDe(m[1]!).replace(/\s+/g, " ").trim(),
     );
-    expect(visibles).toHaveLength(8);
+    expect(visibles).toHaveLength(14);
+    // Les 8 questions du haut restent dans leur section ; les 6 remises sont en bas de page (refonte GEO lot 3).
+    expect(html.match(/"@type":"FAQPage"/g)).toHaveLength(1);
+    const bas = html.slice(html.indexOf("data-faq-retrouvee"));
+    expect(html.indexOf("data-faq-retrouvee")).toBeGreaterThan(html.indexOf('id="faq"'));
+    expect(bas.match(/<summary data-faq-q="">/g)).toHaveLength(6);
+    const haut = html.slice(0, html.indexOf("data-faq-retrouvee"));
+    expect(haut.match(/<summary data-faq-q="[^"]*">/g)).toHaveLength(8);
     const faq = jsonLdJourneeIa2027()[2] as {
       mainEntity: { name: string; acceptedAnswer: { text: string } }[];
     };
     const sansEspaces = (x: string) => x.replace(/\s+/g, "");
     expect(faq.mainEntity.map((q) => sansEspaces(q.name))).toEqual(visibles.map(sansEspaces));
     const reponses = [
-      ...html.matchAll(/<div class="reponse" data-faq-a="[^"]*">([\s\S]*?)<\/div>/g),
+      ...html.matchAll(/<(?:div class="reponse"|p) data-faq-a="[^"]*">([\s\S]*?)<\/(?:div|p)>/g),
     ].map((m) => texteDe(m[1]!));
     expect(reponses.map(sansEspaces)).toEqual(
       faq.mainEntity.map((q) => sansEspaces(q.acceptedAnswer.text)),
@@ -237,6 +259,16 @@ describe("classes et carte", () => {
     const src = lire("Corps.tsx");
     expect(src).toContain('<CarteFranceUnique usage="collaborateurs"');
     expect(src).not.toContain("<CarteHub");
+  });
+
+  it("sans fiche (base absente ou vide) : la carte de référence, comme à l'accueil, jamais un bloc vide", async () => {
+    const html = await rendu();
+    const bloc = html.match(/<section class="band vient"[\s\S]*?<\/section>/)![0];
+    expect(bloc).toContain('<div class="carte-j">');
+    expect(bloc).toContain("data-carte-france-unique");
+    expect(bloc).toContain("data-carte-reference");
+    expect(bloc).toContain('class="vient-c"');
+    expect(html).not.toContain("vient-c--seul");
   });
 });
 

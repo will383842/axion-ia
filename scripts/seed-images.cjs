@@ -1,8 +1,17 @@
 /**
- * Seed image bank — 133 ImageAssets (CommonJS, node pur, zéro tsx).
- * Usage dans le container prod :
- *   node /tmp/seed-images.cjs
- * Idempotent (upsert par slug).
+ * Semis de la banque d'images (CommonJS, node pur, zéro tsx).
+ *
+ *   node /tmp/seed-images.cjs --a-blanc                 # essai : rien n'est écrit
+ *   node /tmp/seed-images.cjs                           # portée « nouvelles-seulement »
+ *   node /tmp/seed-images.cjs --portee=toutes           # + les 133 anciennes images absentes
+ *   node /tmp/seed-images.cjs --portee=maj-textes-lots  # textes seuls des fiches des lots
+ *   node /tmp/seed-images.cjs --portee=nouvelles-seulement --plafond=40 [--a-blanc]
+ *                                                       # import automatique, voir semerNouvellesControle
+ *
+ * Création SEULE (« nouvelles-seulement » et « toutes ») : une image déjà en base n'est
+ * JAMAIS réécrite, donc un 2e passage n'écrit rien. Dimensions, taille et `fileHash` sont
+ * lus dans le fichier. Une image déjà en base se corrige avec
+ * `scripts/image-bank/corriger-dimensions.cjs`.
  */
 "use strict";
 
@@ -11,7 +20,7 @@
 
 // ─── GEO-093 — ne jamais déclarer une miniature qui n'existe pas ─────────────
 //
-// Mesuré le 2026-08-16 : sur les 133 images seedées, **72 n'ont pas de fichier
+// Mesuré le 2026-08-16 : sur les 133 images seedées, **72 n'avaient pas de fichier
 // `-thumb.webp`**. Le seed écrivait pourtant `thumbnailPath` pour toutes → 72
 // URLs de miniature en 404, servies aux visiteurs et aux crawlers.
 //
@@ -20,12 +29,17 @@
 // lui, existe pour les 133 (vérifié). Un `null` honnête affiche l'image ; un
 // chemin qui ment affiche un trou.
 //
-// Les AVIF, elles, sont présentes pour les 133 : pas de garde nécessaire.
+// Les 72 vignettes ont été produites depuis (400 px de large, WebP qualité 75) :
+// `tests/unit/seo/seed-images-fichiers.spec.ts` exige les 3 fichiers de chaque image.
 const fs = require("node:fs");
 const path = require("node:path");
+const { createHash } = require("node:crypto");
 
-/** Racine des fichiers publics dans le conteneur (Next standalone). */
-const RACINE_PUBLIC = process.env.SEED_PUBLIC_DIR || "/app/public";
+/** Racine des fichiers publics : le conteneur (Next standalone), sinon le dépôt. */
+const RACINE_PUBLIC =
+  process.env.SEED_PUBLIC_DIR ||
+  ["/app/public", path.join(__dirname, "..", "public")].find((d) => fs.existsSync(d)) ||
+  "/app/public";
 
 /**
  * Rend le chemin relatif si le fichier existe, `null` sinon.
@@ -43,16 +57,50 @@ function cheminSiPresent(relatif) {
   }
 }
 
-const DIMENSIONS = {
-  banniere: { width: 1920, height: 1080, orientation: "landscape", aspectRatio: "16:9" },
-  carre: { width: 1200, height: 1200, orientation: "square", aspectRatio: "1:1" },
-  affiche: { width: 1080, height: 1920, orientation: "portrait", aspectRatio: "9:16" },
-  infographie: { width: 1200, height: 1600, orientation: "portrait", aspectRatio: "3:4" },
-  editorial: { width: 1200, height: 800, orientation: "landscape", aspectRatio: "3:2" },
-  photo: { width: 1920, height: 1080, orientation: "landscape", aspectRatio: "16:9" },
-  dataviz: { width: 1200, height: 900, orientation: "landscape", aspectRatio: "4:3" },
-  logo: { width: 500, height: 200, orientation: "landscape", aspectRatio: "5:2" },
-};
+/** Largeur et hauteur écrites dans l'en-tête d'un WebP (VP8, VP8L ou VP8X). Lève sinon. */
+function lireDimensionsWebp(octets) {
+  const mot = (debut) => octets.toString("latin1", debut, debut + 4);
+  if (octets.length < 30 || mot(0) !== "RIFF" || mot(8) !== "WEBP") {
+    throw new Error("fichier WebP illisible");
+  }
+  const type = mot(12);
+  if (type === "VP8X") {
+    return { width: 1 + octets.readUIntLE(24, 3), height: 1 + octets.readUIntLE(27, 3) };
+  }
+  if (type === "VP8L" && octets[20] === 0x2f) {
+    const bits = octets.readUInt32LE(21);
+    return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >>> 14) & 0x3fff) };
+  }
+  if (type === "VP8 " && octets.readUIntBE(23, 3) === 0x9d012a) {
+    return { width: octets.readUInt16LE(26) & 0x3fff, height: octets.readUInt16LE(28) & 0x3fff };
+  }
+  throw new Error("fichier WebP illisible");
+}
+
+/**
+ * Ce que le fichier dit de lui-même : dimensions, orientation, ratio, taille, SHA-256.
+ * `null` si le fichier est absent ; lève s'il est illisible.
+ */
+function faitsDuFichier(relatif, racine = RACINE_PUBLIC) {
+  const chemin = path.join(racine, relatif);
+  if (!fs.existsSync(chemin)) return null;
+  const octets = fs.readFileSync(chemin);
+  const { width, height } = lireDimensionsWebp(octets);
+  return {
+    width,
+    height,
+    ...geometrie(width, height),
+    fileSize: octets.length,
+    fileHash: createHash("sha256").update(octets).digest("hex"),
+  };
+}
+
+/** Les 3 fichiers d'une image. */
+const fichiersDe = (slug) => [
+  `images/${slug}.webp`,
+  `images/${slug}.avif`,
+  `images/${slug}-thumb.webp`,
+];
 
 const MODULE_LABELS = {
   audit: "Audit IA",
@@ -64,19 +112,6 @@ const MODULE_LABELS = {
   proposition: "Proposition de valeur",
   ville: "Présence locale",
 };
-
-function detectType(slug) {
-  if (slug.endsWith("-banniere") || slug.includes("-banniere-")) return "banniere";
-  if (slug.endsWith("-carre") || slug.includes("-carre-")) return "carre";
-  if (slug.endsWith("-affiche")) return "affiche";
-  if (slug.endsWith("-infographie")) return "infographie";
-  if (slug.endsWith("-editorial")) return "editorial";
-  if (slug.endsWith("-dataviz")) return "dataviz";
-  if (slug.includes("-logo-") || slug.includes("-icone-")) return "logo";
-  if (slug.endsWith("-photo-carre")) return "carre";
-  if (slug.endsWith("-photo-banniere") || slug.includes("-photo")) return "photo";
-  return "banniere";
-}
 
 function slugToTitle(slug) {
   return slug
@@ -122,7 +157,7 @@ const IMAGE_ENTRIES = [
   {
     slug: "axion-ia-audit-ia-solutions-artisans-commercants-tpe-pme-eti-banniere",
     module: "audits",
-    keywordsPrimary: "audit IA TPE PME ETI",
+    keywordsPrimary: "audit IA TPE PME",
   },
   {
     slug: "axion-ia-audit-processus-automatiser-temps-couts-productivite-infographie",
@@ -204,7 +239,7 @@ const IMAGE_ENTRIES = [
   {
     slug: "axion-ia-formation-acculturation-ia-tpe-pme-eti-2026-photo-banniere",
     module: "interventions",
-    keywordsPrimary: "formation acculturation IA TPE PME ETI 2026",
+    keywordsPrimary: "formation acculturation IA TPE PME 2026",
   },
   {
     slug: "axion-ia-citation-intelligence-artificielle-valeur-impact-editorial",
@@ -895,7 +930,7 @@ const IMAGE_ENTRIES = [
 // est copié seul dans /tmp du conteneur : le workflow `image-bank-seed.yml` copie
 // donc aussi le fichier à côté du script, sous le nom ci-dessous.
 //
-// Contrat de ce lot (différent des 133 images ci-dessus) :
+// Contrat de ce lot (création seule, comme les 133 images ci-dessus depuis le 2026-12-22) :
 //  - création SEULE : un slug déjà en base n'est jamais touché (ni texte, ni
 //    `isPublished`, ni `isActive`) — une image dépubliée le reste ;
 //  - tous les textes de la fiche, dont `metaTitle`, sont posés dès la création,
@@ -928,12 +963,42 @@ function lireFiches() {
 // à côté du script sous `nom` (docs/ n'est pas dans l'image). Un lot absent est
 // ignoré : un semis lancé avant la copie ne doit pas échouer. Un slug déjà présent
 // dans un lot précédent est ignoré (le premier gagne).
+// `facultatif` : lot déclaré avant la fusion de ses fiches (PR #4506). Son absence n'est une
+// erreur pour aucune portée ; présent, il suit les mêmes règles que les autres. À retirer
+// une fois #4506 fusionnée.
 const LOTS_SUPPLEMENTAIRES = [
   { dossier: "banque-2026-12", nom: "fiches-banque-2026-12.json" },
   { dossier: "banque-transfo-2026-12", nom: "fiches-transfo-2026-12.json" },
   { dossier: "banque-archi-2026-12", nom: "fiches-archi-2026-12.json" },
   { dossier: "banque-services-2026-12", nom: "fiches-services-2026-12.json" },
+  {
+    dossier: "banque-cas-logos-2026-12",
+    nom: "fiches-cas-logos-2026-12.json",
+    facultatif: true,
+  },
 ];
+
+/**
+ * Les ANCIENNES fiches (textes repris fiche par fiche le 2026-12-22) : lues par la seule portée
+ * « maj-textes-lots », JAMAIS par la création (elles ne sont donc pas dans LOTS_SUPPLEMENTAIRES).
+ * Le fichier est dans `private/`, la partie du dépôt que l'image Docker embarque : aucune copie à
+ * ajouter au workflow, mais il faut une mise en ligne avant le passage (absent = refus de tout).
+ * Il est produit par `scripts/image-bank/anciennes-fiches.cjs`. Les 14 fiches du fondateur y sont
+ * (textes seuls) ; les images cachées en sont exclues. Garde : `src/server/image-bank/__tests__/seed-images-anciennes-fiches.spec.ts`.
+ */
+const LOT_ANCIENNES = "anciennes-fiches";
+const FICHIER_ANCIENNES = path.join("image-bank", "anciennes-fiches.json");
+
+function lireLotAnciennes() {
+  const chemin = [
+    path.join("/app/private", FICHIER_ANCIENNES), // conteneur
+    path.join(__dirname, "..", "private", FICHIER_ANCIENNES), // dépôt
+  ].find((c) => fs.existsSync(c));
+  return {
+    nom: LOT_ANCIENNES,
+    fiches: chemin ? JSON.parse(fs.readFileSync(chemin, "utf8")) : null,
+  };
+}
 
 /** Toutes les fiches à semer : lot Williams + lots supplémentaires. SEED_FICHES_FILE = un seul fichier (tests). */
 function lireToutesLesFiches() {
@@ -963,7 +1028,7 @@ function lireToutesLesFiches() {
 }
 
 /**
- * Les fiches des 4 lots supplémentaires SEULEMENT (pas Williams), pour la portée
+ * Les fiches des lots supplémentaires SEULEMENT (pas Williams), pour la portée
  * « maj-textes-lots ». SEED_FICHES_FILE = un seul fichier (tests).
  */
 function lireFichesDesLots() {
@@ -988,25 +1053,27 @@ function lireFichesDesLots() {
 }
 
 /**
- * Les 4 lots, un par un, pour valider chacun AVANT toute écriture : `fiches` vaut `null`
- * si le lot est absent. Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
+ * Les lots puis les anciennes fiches, un par un, pour valider chacun AVANT toute écriture :
+ * `fiches` vaut `null` si le lot est absent (un lot `facultatif` absent n'est pas rendu).
+ * Un JSON illisible lève (rien n'est écrit). SEED_FICHES_FILE = un
  * seul lot (tests).
  */
 function lireLotsDesLots() {
   if (process.env.SEED_FICHES_FILE) {
     return [{ nom: "SEED_FICHES_FILE", fiches: lireFiches() }];
   }
-  return LOTS_SUPPLEMENTAIRES.map((lot) => {
+  const lots = LOTS_SUPPLEMENTAIRES.flatMap((lot) => {
     for (const chemin of [
       path.join(__dirname, lot.nom), // conteneur : à côté du script (/tmp)
       path.join(__dirname, "..", "docs", "image-bank", lot.dossier, "fiches.json"), // dépôt
     ]) {
       if (fs.existsSync(chemin)) {
-        return { nom: lot.dossier, fiches: JSON.parse(fs.readFileSync(chemin, "utf8")) };
+        return [{ nom: lot.dossier, fiches: JSON.parse(fs.readFileSync(chemin, "utf8")) }];
       }
     }
-    return { nom: lot.dossier, fiches: null };
+    return lot.facultatif ? [] : [{ nom: lot.dossier, fiches: null }];
   });
+  return [...lots, lireLotAnciennes()];
 }
 
 // ─── Portée « maj-textes-lots » : mise à jour CIBLÉE des textes des fiches des lots ───
@@ -1014,7 +1081,8 @@ function lireLotsDesLots() {
 // Les 68 fiches des 4 lots sont créées en base par `semerFiches` (création seule : une
 // fiche existante n'est jamais modifiée). Quand les textes du dépôt sont corrigés, cette
 // portée les reporte en base, et RIEN D'AUTRE :
-//  - seulement les slugs des 4 lots (jamais Williams, jamais une ancienne image) ;
+//  - seulement les slugs des lots et des anciennes fiches reprises (`LOT_ANCIENNES`), dont
+//    celles du fondateur ;
 //  - seulement les champs de texte : titre, titre et description méta, titre et description
 //    OpenGraph, titre d'intégration, alt, légende, résumé, description, FAQ (traduction fr),
 //    mots-clés (image) ; `updatedAt` de l'image est touché si seule la traduction change ;
@@ -1031,7 +1099,16 @@ function lireLotsDesLots() {
 //  - les valeurs d'AVANT sont écrites dans un fichier JSON (SEED_SAUVEGARDE, défaut
 //    /tmp/sauvegarde-maj-textes-lots.json) avant toute écriture ; `--sauvegarde-seule`
 //    n'écrit que ce fichier (le workflow le publie en artefact, puis lance l'écriture) ;
-//  - toutes les écritures tiennent dans UNE transaction, relue avant validation.
+//  - toutes les écritures tiennent dans UNE transaction, relue avant validation ;
+//  - un texte RETOUCHÉ À LA MAIN n'est jamais écrasé : si un champ à changer porte en base
+//    une valeur que le dépôt n'a jamais écrite (`anciens-textes.json`), la fiche entière est
+//    sautée et comptée à part ;
+//  - verrou sur `updatedAt` de l'image et de la traduction : une ligne modifiée entre la
+//    lecture et l'écriture annule tout ;
+//  - retour arrière : `--portee=maj-textes-lots --retablir=<sauvegarde.json>` (essai avec
+//    `--a-blanc`), voir `retablirTextesLots` ; dans le workflow : champ `retablir_run` ;
+//  - les lignes ✋ ∅ … du journal sont lues par `scripts/image-bank/resumer-sautees.mjs`
+//    (avertissements et résumé du run).
 // Garde : `tests/unit/seo/seed-images-maj-textes-lots.spec.ts`.
 const CHAMPS_TEXTE_TRADUCTION = [
   "title",
@@ -1168,6 +1245,41 @@ function canonique(valeur) {
   return JSON.stringify(valeur);
 }
 
+/** Empreinte courte d'une valeur de champ (`undefined` et `null` : même empreinte). */
+const empreinteTexte = (valeur) =>
+  createHash("sha256").update(canonique(valeur)).digest("hex").slice(0, 16);
+
+/**
+ * Empreintes de tous les textes que le dépôt a portés, par slug puis par champ. Fichier tenu
+ * par `scripts/image-bank/anciens-textes.cjs`. Absent ou illisible : refus (on ne saurait pas
+ * reconnaître une retouche). SEED_ANCIENS_TEXTES = un autre fichier (tests).
+ */
+function lireAnciensTextes() {
+  const chemin = [
+    process.env.SEED_ANCIENS_TEXTES,
+    path.join(__dirname, "anciens-textes.json"), // conteneur : à côté du script (/tmp)
+    path.join(__dirname, "..", "docs", "image-bank", "anciens-textes.json"), // dépôt
+  ].find((c) => c && fs.existsSync(c));
+  if (!chemin) throw new RefusLots(["liste des anciens textes introuvable (anciens-textes.json)"]);
+  let anciens;
+  try {
+    anciens = JSON.parse(fs.readFileSync(chemin, "utf8"));
+  } catch (err) {
+    throw new RefusLots([`liste des anciens textes illisible : ${err.message}`]);
+  }
+  if (!anciens || typeof anciens !== "object" || Object.keys(anciens).length === 0) {
+    throw new RefusLots(["liste des anciens textes vide"]);
+  }
+  return anciens;
+}
+
+/** Champs à changer dont la valeur en base n'est pas un ancien texte du dépôt. */
+function champsRetouches(anciens, slug, avant) {
+  return Object.entries({ ...avant.image, ...avant.traduction })
+    .filter(([champ, v]) => !(anciens[slug]?.[champ] ?? []).includes(empreinteTexte(v)))
+    .map(([champ]) => champ);
+}
+
 /**
  * Ce que la fiche du dépôt change dans la ligne lue en base : { image, traduction }.
  * La fiche est supposée validée (`defautsDesLots`) : jamais de `null` ni de vide écrit.
@@ -1192,6 +1304,7 @@ async function lireLignes(db, slug) {
     where: { slug },
     select: {
       id: true,
+      updatedAt: true,
       keywordsPrimary: true,
       keywordsSecondary: true,
       isActive: true,
@@ -1203,7 +1316,9 @@ async function lireLignes(db, slug) {
     where: { imageId_languageCode: { imageId: image.id, languageCode: "fr" } },
     select: {
       id: true,
+      updatedAt: true,
       isPublished: true,
+      slug: true,
       title: true,
       alt: true,
       caption: true,
@@ -1224,6 +1339,7 @@ async function lireLignes(db, slug) {
 function estCachee(slug, lignes, masquees) {
   return (
     masquees.has(slug) ||
+    masquees.has(lignes.traduction.slug) || // slug public renommé (G9-3), slug d'image inchangé
     lignes.image.isActive !== true ||
     (lignes.image.deletedAt !== null && lignes.image.deletedAt !== undefined) ||
     lignes.traduction.isPublished !== true
@@ -1236,11 +1352,18 @@ const montrer = (v) => JSON.stringify(v ?? null);
 const valeursAvant = (ligne, diff) =>
   Object.fromEntries(Object.keys(diff).map((c) => [c, ligne[c] ?? null]));
 
+/** Une écriture qui ne trouve plus sa ligne telle que lue lève : la transaction est annulée. */
+async function ecrireVerrouillee(table, slug, quoi, requete) {
+  const { count } = await table.updateMany(requete);
+  if (count !== 1) throw new Error(`${quoi} modifiée entre-temps : ${slug}`);
+}
+
 /**
  * Reporte en base les textes des fiches des lots. `aBlanc` : aucune écriture.
  * `lots` : lots lus un à un (contrôle absent / vide). `sauvegardeSeule` : écrit le fichier
  * des valeurs d'avant puis s'arrête. Lève `RefusLots` au moindre défaut des lots.
- * Rend { total, lues, absentes, cachees, aModifier, modifiees, inchangees, restantes, erreurs }.
+ * `anciens` : empreintes des anciens textes du dépôt (défaut : `lireAnciensTextes`).
+ * Rend { total, lues, absentes, cachees, retouchees, aModifier, modifiees, inchangees, restantes, erreurs }.
  */
 async function majTextesLots(
   db,
@@ -1250,6 +1373,7 @@ async function majTextesLots(
     journal = console,
     lots,
     masquees,
+    anciens,
     sauvegarde = SAUVEGARDE_DEFAUT,
     sauvegardeSeule = false,
     maintenant = () => new Date(),
@@ -1263,12 +1387,14 @@ async function majTextesLots(
     throw new RefusLots(["client sans $transaction : écriture refusée"]);
   }
   const caches = masquees ?? lireSlugsMasques();
+  const connus = anciens ?? lireAnciensTextes();
 
   const bilan = {
     total: fiches.length,
     lues: 0,
     absentes: 0,
     cachees: 0,
+    retouchees: 0,
     aModifier: 0,
     modifiees: 0,
     inchangees: 0,
@@ -1297,16 +1423,26 @@ async function majTextesLots(
         bilan.inchangees++;
         continue;
       }
+      const avant = {
+        image: valeursAvant(lignes.image, ecarts.image),
+        traduction: valeursAvant(lignes.traduction, ecarts.traduction),
+      };
+      const retouches = champsRetouches(connus, entree.slug, avant);
+      if (retouches.length > 0) {
+        bilan.retouchees++;
+        journal.log(
+          `  ✋ [${entree.module}] ${entree.slug} (retouchée à la main, sautée : ${retouches.join(", ")})`,
+        );
+        continue;
+      }
       bilan.aModifier++;
       plan.push({
         entree,
         imageId: lignes.image.id,
         traductionId: lignes.traduction.id,
+        lueLe: { image: lignes.image.updatedAt, traduction: lignes.traduction.updatedAt },
         ecarts,
-        avant: {
-          image: valeursAvant(lignes.image, ecarts.image),
-          traduction: valeursAvant(lignes.traduction, ecarts.traduction),
-        },
+        avant,
       });
     } catch (err) {
       journal.error(`  ✗ [${entree.module}] ${entree.slug}: ${err.message}`);
@@ -1325,17 +1461,23 @@ async function majTextesLots(
   }
   if (aBlanc || bilan.erreurs > 0) return bilan; // une lecture en erreur interdit d'écrire
 
-  // 4. Sauvegarde des valeurs d'avant, relue, AVANT toute écriture.
+  // 4. Sauvegarde des valeurs d'avant, relue, AVANT toute écriture. `ecritLe` : la date que
+  // l'écriture posera ; `null` si on ne fait que sauvegarder (le retour arrière garde alors
+  // la date de la ligne, faute de savoir si elle a bougé depuis).
+  const ecritLe = maintenant();
   if (plan.length > 0 || sauvegardeSeule) {
     const contenu = {
       version: 1,
-      date: maintenant().toISOString(),
+      date: ecritLe.toISOString(),
       portee: "maj-textes-lots",
+      ecritLe: aEcrire ? ecritLe.toISOString() : null,
       fiches: plan.map((p) => ({
         slug: p.entree.slug,
         imageId: p.imageId,
         traductionId: p.traductionId,
+        updatedAt: p.lueLe,
         avant: p.avant,
+        apres: p.ecarts,
       })),
     };
     fs.writeFileSync(sauvegarde, JSON.stringify(contenu, null, 2));
@@ -1353,14 +1495,15 @@ async function majTextesLots(
       async (tx) => {
         for (const p of plan) {
           // La date de la page, du JSON-LD et du plan d'images lit `ImageAsset.updatedAt`.
-          await tx.imageAsset.update({
-            where: { id: p.imageId },
-            data: { ...p.ecarts.image, updatedAt: maintenant() },
+          // Verrou : ni l'image ni la traduction n'ont bougé depuis la lecture.
+          await ecrireVerrouillee(tx.imageAsset, p.entree.slug, "image", {
+            where: { id: p.imageId, updatedAt: p.lueLe.image },
+            data: { ...p.ecarts.image, updatedAt: ecritLe },
           });
           if (Object.keys(p.ecarts.traduction).length > 0) {
-            await tx.imageAssetTranslation.update({
-              where: { id: p.traductionId },
-              data: p.ecarts.traduction,
+            await ecrireVerrouillee(tx.imageAssetTranslation, p.entree.slug, "traduction", {
+              where: { id: p.traductionId, updatedAt: p.lueLe.traduction },
+              data: { ...p.ecarts.traduction, updatedAt: ecritLe },
             });
           }
           const apres = await lireLignes(tx, p.entree.slug);
@@ -1378,6 +1521,125 @@ async function majTextesLots(
     );
     bilan.modifiees = plan.length;
     journal.log(`  ✓ ${plan.length} fiche(s) mises à jour dans une transaction`);
+  } catch (err) {
+    journal.error(`  ✗ transaction annulée, rien n'est écrit : ${err.message}`);
+    bilan.erreurs++;
+  }
+  return bilan;
+}
+
+/** Lit et contrôle une sauvegarde de `majTextesLots` : seuls les champs de texte sont permis. */
+function lireSauvegardeTextes(fichier) {
+  const s = JSON.parse(fs.readFileSync(fichier, "utf8"));
+  if (s?.portee !== "maj-textes-lots" || !Array.isArray(s.fiches) || s.fiches.length === 0) {
+    throw new RefusLots([`sauvegarde invalide ou vide : ${fichier}`]);
+  }
+  const permis = { image: CHAMPS_TEXTE_IMAGE, traduction: CHAMPS_TEXTE_TRADUCTION };
+  const defauts = [];
+  for (const f of s.fiches) {
+    const ok = Object.entries(permis).every(([t, champs]) => {
+      const avant = Object.keys(f?.avant?.[t] ?? { "?": 1 });
+      const apres = f?.apres?.[t] ?? {};
+      return (
+        f?.updatedAt?.[t] &&
+        avant.length === Object.keys(apres).length &&
+        avant.every((c) => champs.includes(c) && c in apres)
+      );
+    });
+    if (!ok || !f.slug || !f.imageId || !f.traductionId) {
+      defauts.push(`sauvegarde invalide : ${f?.slug ?? "fiche sans slug"}`);
+    }
+  }
+  if (defauts.length > 0) throw new RefusLots(defauts);
+  return s;
+}
+
+/**
+ * Retour arrière de « maj-textes-lots » : remet les textes d'avant de la sauvegarde.
+ *  - une fiche dont un seul de ces textes n'est plus celui que la portée a écrit est sautée
+ *    en entier et comptée « retouchée à la main » ;
+ *  - l'ancienne date n'est remise que si la ligne n'a pas bougé depuis l'écriture ; sinon la
+ *    date actuelle est gardée ;
+ *  - même verrou et même transaction unique que l'aller ; un 2e passage n'écrit rien.
+ * `nullJson` : valeur Prisma d'un JSON vide (`Prisma.DbNull`), un `null` nu étant refusé.
+ * Rend { total, aRetablir, retablies, dejaRetablies, retouchees, absentes, erreurs }.
+ */
+async function retablirTextesLots(
+  db,
+  fichier,
+  { aBlanc = false, journal = console, nullJson = null } = {},
+) {
+  const { fiches, ecritLe } = lireSauvegardeTextes(fichier);
+  if (!aBlanc && typeof db.$transaction !== "function") {
+    throw new RefusLots(["client sans $transaction : écriture refusée"]);
+  }
+  const bilan = {
+    total: fiches.length,
+    aRetablir: 0,
+    retablies: 0,
+    dejaRetablies: 0,
+    retouchees: 0,
+    absentes: 0,
+    erreurs: 0,
+  };
+  const TABLES = ["image", "traduction"];
+  const porte = (ligne, valeurs) =>
+    Object.entries(valeurs).every(([c, v]) => canonique(ligne[c]) === canonique(v));
+  const plan = [];
+  for (const f of fiches) {
+    const lignes = await lireLignes(db, f.slug);
+    if (!lignes || lignes.image.id !== f.imageId || lignes.traduction.id !== f.traductionId) {
+      bilan.absentes++;
+      journal.log(`  … ${f.slug} (absente en base : rien créé)`);
+    } else if (TABLES.every((t) => porte(lignes[t], f.avant[t]))) {
+      bilan.dejaRetablies++;
+    } else if (!TABLES.every((t) => porte(lignes[t], f.apres[t]))) {
+      bilan.retouchees++;
+      journal.log(`  ✋ ${f.slug} (retouchée à la main depuis, sautée)`);
+    } else {
+      bilan.aRetablir++;
+      plan.push({ f, lignes });
+      const champs = TABLES.flatMap((t) => Object.keys(f.avant[t]));
+      journal.log(`  ↩ ${f.slug} : ${champs.join(", ")}`);
+    }
+  }
+  if (aBlanc || plan.length === 0) return bilan;
+
+  const donnees = (f, t, ligne) => ({
+    ...Object.fromEntries(
+      Object.entries(f.avant[t]).map(([c, v]) => [
+        c,
+        v === null && (c === "faq" || c === "keywordsSecondary") ? nullJson : v,
+      ]),
+    ),
+    updatedAt:
+      ecritLe && ligne.updatedAt.getTime() === new Date(ecritLe).getTime()
+        ? new Date(f.updatedAt[t])
+        : ligne.updatedAt,
+  });
+  try {
+    await db.$transaction(
+      async (tx) => {
+        for (const { f, lignes } of plan) {
+          await ecrireVerrouillee(tx.imageAsset, f.slug, "image", {
+            where: { id: f.imageId, updatedAt: lignes.image.updatedAt },
+            data: donnees(f, "image", lignes.image),
+          });
+          if (Object.keys(f.avant.traduction).length > 0) {
+            await ecrireVerrouillee(tx.imageAssetTranslation, f.slug, "traduction", {
+              where: { id: f.traductionId, updatedAt: lignes.traduction.updatedAt },
+              data: donnees(f, "traduction", lignes.traduction),
+            });
+          }
+          const relues = await lireLignes(tx, f.slug);
+          if (!relues || !TABLES.every((t) => porte(relues[t], f.avant[t]))) {
+            throw new Error(`écart restant après retour arrière : ${f.slug}`);
+          }
+        }
+      },
+      { timeout: 120000, maxWait: 30000 },
+    );
+    bilan.retablies = plan.length;
   } catch (err) {
     journal.error(`  ✗ transaction annulée, rien n'est écrit : ${err.message}`);
     bilan.erreurs++;
@@ -1409,125 +1671,330 @@ function geometrie(width, height) {
   return { orientation, aspectRatio: ratio };
 }
 
+// ─── Licence d'une fiche ─────────────────────────────────────────────────────
+//
+// Champ `licence` d'une entrée de `fiches.json` (à côté de `module`), écrit tel quel dans les
+// colonnes de texte `licenseType` et `licenseUrl` : aucune migration. Absent : CC BY 4.0, sauf
+// un logo (module « logo »), réservé avec usage de presse et de citation autorisé, ou une photo du
+// fondateur (slug à son nom), réservée sans autorisation. Une valeur inconnue, ou une autre licence pour eux, est
+// refusée. Le site lit les mêmes valeurs dans `src/server/image-bank/droits-reserves.ts`. Mode d'emploi : docs/image-bank/LICENCES.md.
+// Garde : `tests/unit/seo/seed-images-licence.spec.ts`.
+const LICENCES = {
+  "cc-by-4.0": "https://creativecommons.org/licenses/by/4.0/",
+  "all-rights-reserved": null,
+  "all-rights-reserved-press": null,
+};
+
 /**
- * Crée (jamais ne modifie) les entrées du lot. Un slug déjà présent est ignoré.
- * `db` = client Prisma. Rend { crees, ignores, erreurs }.
+ * Seule licence permise pour une photo du fondateur ou un logo : le site l'affiche ainsi quoi que dise
+ * la base. `null` : la licence de la fiche est libre de choix.
  */
-async function semerFiches(db, fiches, journal = console) {
+function toujoursReservee(entree) {
+  // Même liste que `src/content/galerie/photos-fondateur.ts` (test croisé), sans pouvoir la lire :
+  // ce script est copié seul dans le conteneur.
+  if (/(^|-)williams-jullin-/.test(entree.slug)) {
+    return { objet: "une photo du fondateur", licence: "all-rights-reserved" };
+  }
+  return entree.module === "logo"
+    ? { objet: "un logo", licence: "all-rights-reserved-press" }
+    : null;
+}
+
+/** Défaut du champ `licence`, ou `null` s'il est correct. */
+function defautDeLicence(entree) {
+  const { licence } = entree;
+  if (licence === undefined) return null;
+  if (typeof licence !== "string" || !Object.hasOwn(LICENCES, licence)) {
+    return `« licence » inconnue : ${JSON.stringify(licence)} (${Object.keys(LICENCES).join(" | ")})`;
+  }
+  const regle = toujoursReservee(entree);
+  if (regle && licence !== regle.licence) {
+    return `${regle.objet} : licence « ${regle.licence} » obligatoire, jamais « ${licence} »`;
+  }
+  return null;
+}
+
+/** Colonnes de licence d'une fiche. Lève si le champ est faux : jamais de licence devinée. */
+function licenceDe(entree) {
+  const defaut = defautDeLicence(entree);
+  if (defaut) throw new Error(defaut);
+  const licenseType = entree.licence ?? toujoursReservee(entree)?.licence ?? "cc-by-4.0";
+  return { licenseType, licenseUrl: LICENCES[licenseType] };
+}
+
+/** Ligne d'image et traduction FR d'une fiche des lots (textes de `fiches.json`). */
+function depuisFiche(entree) {
+  const f = entree.fiche;
+  return {
+    image: {
+      keywordsPrimary: f.keywordsPrimary || null,
+      keywordsSecondary: f.keywordsSecondary || null,
+      copyrightHolder: entree.copyright,
+      ...licenceDe(entree),
+      // Image générée : pas de photographe. Le crédit passe par copyrightHolder.
+      photographerName: null,
+      sourceType: "imported",
+      isAiGenerated: true,
+      targetCity: entree.villeSlug || null,
+    },
+    traduction: {
+      title: f.title,
+      alt: f.alt,
+      caption: f.caption,
+      description: f.description,
+      aiSummary: f.aiSummary,
+      metaTitle: f.metaTitle,
+      metaDescription: f.metaDescription,
+      ogTitle: f.ogTitle,
+      ogDescription: f.ogDescription,
+      embedTitle: f.embedTitle,
+      faq: f.faq ?? null, // colonnes déclarées (G9-14b) : posées à la création seulement
+      liens: f.liens ?? null,
+    },
+  };
+}
+
+/** Idem pour une des 133 anciennes images : textes provisoires tirés du slug. */
+function depuisAncienne(entree) {
+  const titre = `Axion-IA — ${slugToTitle(entree.slug)}`;
+  return {
+    image: {
+      keywordsPrimary: entree.keywordsPrimary || null,
+      copyrightHolder: "Axion-IA",
+      ...licenceDe(entree),
+      sourceType: entree.sourceType || (entree.module === "logo" ? "original" : "imported"),
+      isAiGenerated: entree.isAiGenerated === true, // images importées par Will, pas générées
+      targetCity: entree.targetCity || null,
+      geoPosition: entree.geoPosition || null,
+      geoPlacename: entree.geoPlacename || null,
+      targetFormat: entree.targetFormat || null,
+    },
+    traduction: {
+      title: titre,
+      alt: titre,
+      caption: `${MODULE_LABELS[entree.module] || "Axion-IA"} — ${slugToTitle(entree.slug)}`,
+    },
+  };
+}
+
+/**
+ * Crée (jamais ne modifie) les entrées. Un slug déjà présent est ignoré.
+ *
+ * 🔴 GEO-089 — ce script ne doit JAMAIS réécrire une ligne existante ici. Un `upsert`
+ * écrasait à chaque passage les textes enrichis (`title`, `alt`, `caption`) par une
+ * dérivation du slug, remettait `isPublished` à vrai et faisait bouger `publishedAt` et
+ * `updatedAt`, donc les `lastmod` : un signal de fraîcheur mensonger. Le semis garantit
+ * qu'une image EXISTE ; il n'est pas propriétaire de son contenu.
+ * Garde : `tests/unit/seo/seed-images-nepas-ecraser.spec.ts`.
+ *
+ * `db` = client Prisma. `aBlanc` : tout est lu, rien n'est écrit, et `crees` compte ce qui
+ * serait créé. Rend { crees, ignores, erreurs, attente }.
+ */
+async function semer(db, entrees, enLigne, { journal = console, aBlanc = false } = {}) {
   const bilan = { crees: 0, ignores: 0, erreurs: 0, attente: 0 };
-  for (const entree of fiches) {
-    const f = entree.fiche;
+  const verbe = aBlanc ? "à créer" : "créée";
+  for (const entree of entrees) {
+    const nom = `[${entree.module}] ${entree.slug}`;
     try {
+      const { image, traduction: textes } = enLigne(entree);
       const existant = await db.imageAsset.findUnique({
         where: { slug: entree.slug },
-        select: { id: true },
+        select: { id: true, isActive: true, deletedAt: true },
       });
       const traduction = {
         languageCode: "fr",
         slug: entree.slug,
-        title: f.title,
-        alt: f.alt,
-        caption: f.caption,
-        description: f.description,
-        aiSummary: f.aiSummary,
-        metaTitle: f.metaTitle,
-        metaDescription: f.metaDescription,
-        ogTitle: f.ogTitle,
-        ogDescription: f.ogDescription,
-        embedTitle: f.embedTitle,
-        faq: f.faq ?? null, // colonnes déclarées (G9-14b) : posées à la création seulement
-        liens: f.liens ?? null,
+        ...textes,
         isPublished: true,
         publishedAt: new Date(),
       };
       if (existant) {
         // Image connue : on ne republie rien. Seul cas comblé : traduction FR
-        // totalement absente (création interrompue) — jamais une ligne existante.
-        const fr = await db.imageAssetTranslation.findUnique({
-          where: { imageId_languageCode: { imageId: existant.id, languageCode: "fr" } },
-          select: { id: true },
-        });
-        if (fr) {
+        // totalement absente (création interrompue) — jamais une ligne existante,
+        // jamais une image désactivée ou supprimée.
+        const cachee = existant.isActive === false || Boolean(existant.deletedAt);
+        const fr = cachee
+          ? null
+          : await db.imageAssetTranslation.findUnique({
+              where: { imageId_languageCode: { imageId: existant.id, languageCode: "fr" } },
+              select: { id: true },
+            });
+        if (cachee || fr) {
           bilan.ignores++;
           continue;
         }
-        await db.imageAssetTranslation.create({ data: { imageId: existant.id, ...traduction } });
+        if (!aBlanc) {
+          await db.imageAssetTranslation.create({ data: { imageId: existant.id, ...traduction } });
+        }
         bilan.crees++;
-        journal.log(`  ✓ [${entree.module}] ${entree.slug} (traduction FR créée)`);
+        journal.log(`  ✓ ${nom} (traduction FR ${verbe})`);
         continue;
       }
-      // Conteneur sans le fichier (semis lancé avant la mise en ligne de l'image) :
-      // ne rien créer — une fiche publiée sans fichier serait en 404, et
-      // thumbnailPath/fileSize resteraient figés (création seule). Au passage suivant.
-      if (
-        fs.existsSync(RACINE_PUBLIC) &&
-        !fs.existsSync(path.join(RACINE_PUBLIC, `images/${entree.slug}.webp`))
-      ) {
+      // Conteneur sans les 3 fichiers (semis lancé avant leur mise en ligne) : ne rien
+      // créer. Une fiche publiée sans fichier serait en 404, et ses dimensions seraient
+      // inventées. Elle passera au semis suivant.
+      const manquants = fichiersDe(entree.slug).filter(
+        (f) => !fs.existsSync(path.join(RACINE_PUBLIC, f)),
+      );
+      if (manquants.length > 0) {
         bilan.attente++;
-        journal.log(`  … [${entree.module}] ${entree.slug} (en attente : fichier absent)`);
+        journal.log(`  … ${nom} (en attente : ${manquants.join(", ")} absent)`);
         continue;
       }
-      const geo = geometrie(entree.width, entree.height);
-      let fileSize = 0;
-      try {
-        fileSize = fs.statSync(path.join(RACINE_PUBLIC, `images/${entree.slug}.webp`)).size;
-      } catch {
-        /* hors conteneur : taille inconnue */
-      }
-      await db.imageAsset.create({
-        data: {
-          slug: entree.slug,
-          filePath: `images/${entree.slug}.webp`,
-          thumbnailPath: cheminSiPresent(`images/${entree.slug}-thumb.webp`),
-          avifPath: `images/${entree.slug}.avif`,
-          fileFormat: "webp",
-          fileSize,
-          width: entree.width,
-          height: entree.height,
-          orientation: geo.orientation,
-          aspectRatio: geo.aspectRatio,
-          keywordsPrimary: f.keywordsPrimary || null,
-          keywordsSecondary: f.keywordsSecondary || null,
-          licenseType: "cc-by-4.0",
-          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-          copyrightHolder: entree.copyright,
-          // Image générée : pas de photographe. Le crédit passe par copyrightHolder.
-          photographerName: null,
-          sourceType: "imported",
-          aiModel: null,
-          isAiGenerated: true,
-          isActive: true,
-          publishedAt: new Date(),
-          isFeatured: false,
-          module: entree.module,
-          subModule: entree.subModule || null,
-          targetCity: entree.villeSlug || null,
-          requiresHumanReview: false,
-          watermarkEnabled: false,
-          seoScore: 0,
-          targetCountries: ["FR", "BE", "CH", "LU"],
-          targetLanguages: ["fr"],
-          // Image et fiche dans UNE transaction : jamais d'image sans metaTitle.
-          translations: { create: traduction },
-        },
-      });
+      const donnees = {
+        slug: entree.slug,
+        filePath: `images/${entree.slug}.webp`,
+        thumbnailPath: cheminSiPresent(`images/${entree.slug}-thumb.webp`),
+        avifPath: `images/${entree.slug}.avif`,
+        fileFormat: "webp",
+        // Dimensions, orientation, ratio, taille et empreinte : lus dans le fichier.
+        ...faitsDuFichier(`images/${entree.slug}.webp`),
+        aiModel: null,
+        isActive: true,
+        publishedAt: new Date(),
+        isFeatured: false,
+        module: entree.module,
+        subModule: entree.subModule || null,
+        requiresHumanReview: false,
+        watermarkEnabled: false,
+        seoScore: 0,
+        targetCountries: ["FR", "BE", "CH", "LU"],
+        targetLanguages: ["fr"],
+        ...image,
+        // Image et fiche dans UNE transaction : jamais d'image sans sa fiche.
+        translations: { create: traduction },
+      };
+      if (!aBlanc) await db.imageAsset.create({ data: donnees });
       bilan.crees++;
-      journal.log(`  ✓ [${entree.module}] ${entree.slug} (créée)`);
+      journal.log(`  ✓ ${nom} (${verbe}, ${donnees.width} × ${donnees.height})`);
     } catch (err) {
-      journal.error(`  ✗ [${entree.module}] ${entree.slug}: ${err.message}`);
+      journal.error(`  ✗ ${nom}: ${err.message}`);
       bilan.erreurs++;
     }
   }
   return bilan;
 }
 
+/** Fiches des lots, en création seule. */
+async function semerFiches(db, fiches, journal = console, aBlanc = false) {
+  return semer(db, fiches, depuisFiche, { journal, aBlanc });
+}
+
+/**
+ * Plan de l'import automatique : LECTURE SEULE. Ne retient que les slugs totalement absents
+ * de la base, absents de `images-masquees.ts`, et dont les 3 fichiers sont servis et lisibles.
+ */
+async function planifierCreations(db, fiches, masquees, journal = console) {
+  const plan = { aCreer: [], presentes: 0, cachees: 0, attente: 0, erreurs: 0 };
+  for (const entree of fiches) {
+    try {
+      const existant = await db.imageAsset.findUnique({
+        where: { slug: entree.slug },
+        select: { id: true },
+      });
+      if (existant) {
+        plan.presentes++;
+        continue;
+      }
+      if (masquees.has(entree.slug)) {
+        plan.cachees++;
+        continue;
+      }
+      const manquants = fichiersDe(entree.slug).filter(
+        (f) => !fs.existsSync(path.join(RACINE_PUBLIC, f)),
+      );
+      if (manquants.length > 0) {
+        plan.attente++;
+        journal.log(`  … ${entree.slug} (en attente : ${manquants.join(", ")} absent)`);
+        continue;
+      }
+      faitsDuFichier(`images/${entree.slug}.webp`); // lève si le fichier est illisible
+      plan.aCreer.push(entree);
+      journal.log(`  + ${entree.slug} (à créer)`);
+    } catch (err) {
+      plan.erreurs++;
+      journal.error(`  ✗ ${entree.slug}: ${err.message}`);
+    }
+  }
+  return plan;
+}
+
+/** Champs courts d'une fiche hors textes → longueur de la colonne. `copyright` et `module` sont exigés. */
+const COLONNES_FICHE = { slug: 255, module: 20, copyright: 255, subModule: 60, villeSlug: 80 };
+
+/**
+ * Champs que la base refuserait à la création et que `defautsDesLots` (textes seuls) ne
+ * regarde pas : l'essai à blanc les annonce, au lieu d'une création partielle.
+ */
+function defautsDesChampsCourts(fiches) {
+  const defauts = [];
+  for (const e of fiches) {
+    const licence = defautDeLicence(e);
+    if (licence) defauts.push(`${e.slug} : ${licence}`);
+    for (const [champ, max] of Object.entries(COLONNES_FICHE)) {
+      const v = e[champ];
+      // Même règle que `semer` et `depuisFiche` : vide = `null` en base.
+      if (!v && (champ === "subModule" || champ === "villeSlug")) continue;
+      if (!estTexteNonVide(v))
+        defauts.push(`${e.slug} : « ${champ} » vide, absent ou pas un texte`);
+      else if ([...v].length > max) {
+        defauts.push(`${e.slug} : « ${champ} » trop long (${[...v].length} > ${max})`);
+      }
+    }
+  }
+  return defauts;
+}
+
+/**
+ * Import automatique (« nouvelles-seulement » avec `--plafond`) : plan, refus éventuel, puis
+ * création des seuls slugs du plan. Plus strict que `semer` : une image connue n'est JAMAIS
+ * touchée, même sans traduction FR. Refuse tout, sans rien écrire, si une fiche est mal
+ * formée, si une lecture échoue, si la base ne connaît aucune fiche ou si le plafond est
+ * dépassé. Les lignes « PLAN » et « IMPORT » sont lues par image-bank-import-auto.yml.
+ * Garde : `tests/unit/ci/import-images-automatique.spec.ts`.
+ */
+async function semerNouvellesControle(db, fiches, options) {
+  const { plafond, aBlanc = false, masquees = lireSlugsMasques(), journal = console } = options;
+  const plan = await planifierCreations(db, fiches, masquees, journal);
+  const n = plan.aCreer.length;
+  journal.log(
+    `PLAN creations=${n} presentes=${plan.presentes} cachees=${plan.cachees} attente=${plan.attente} erreurs=${plan.erreurs}`,
+  );
+  const defauts =
+    n > 0 ? [...defautsDesLots(plan.aCreer), ...defautsDesChampsCourts(plan.aCreer)] : [];
+  if (plan.erreurs > 0) defauts.push(`${plan.erreurs} fiche(s) en erreur`);
+  if (plan.presentes === 0) {
+    defauts.push("aucune fiche connue en base : base vide ou mauvaise base");
+  }
+  if (n > plafond) defauts.push(`${n} créations, plafond ${plafond}`);
+  if (defauts.length > 0) throw new RefusLots(defauts);
+  if (aBlanc || n === 0) return { ...plan, crees: 0 };
+  const bilan = await semerFiches(db, plan.aCreer, journal);
+  if (bilan.erreurs > 0 || bilan.crees !== n) {
+    throw new Error(
+      `import incomplet : ${bilan.crees} créée(s) sur ${n}, ${bilan.erreurs} erreur(s)`,
+    );
+  }
+  journal.log(`IMPORT creations=${bilan.crees}`);
+  return { ...plan, crees: bilan.crees };
+}
+
+/** Les 133 anciennes images, en création seule. */
+async function semerAnciennes(db, journal = console, aBlanc = false) {
+  return semer(db, IMAGE_ENTRIES, depuisAncienne, { journal, aBlanc });
+}
+
 async function main() {
-  const { PrismaClient } = require("/app/prisma/generated/client");
+  verifierArguments();
+  const { Prisma, PrismaClient } = require("/app/prisma/generated/client");
   const prisma = new PrismaClient();
   try {
     await seed(prisma, lirePortee(), {
       aBlanc: lireABlanc(),
+      plafond: lirePlafond(),
       sauvegardeSeule: lireSauvegardeSeule(),
+      retablir: lireRetablir(),
+      nullJson: Prisma.DbNull,
     });
   } finally {
     await prisma.$disconnect();
@@ -1535,16 +2002,20 @@ async function main() {
 }
 
 /**
- * Portée du semis : « toutes » (défaut, comportement historique) ou
- * « nouvelles-seulement » ou « maj-textes-lots » (voir plus haut : textes seuls des 68 fiches des lots). « nouvelles-seulement » (les fiches des lots — Williams et les 4 lots supplémentaires —, en création seule : les 133 anciennes
- * images ne sont ni lues en écriture, ni upsertées — leur bloc update remettrait
- * isPublished à true et réécrirait des chemins). Toute autre valeur est refusée.
+ * Portée du semis :
+ *  - « nouvelles-seulement » (DÉFAUT, la plus sûre) : fiches des lots absentes de la base,
+ *    en création seule (Williams et les lots supplémentaires) ; les anciennes images ne
+ *    sont même pas lues ;
+ *  - « toutes » : en plus, les 133 anciennes images absentes, elles aussi en création seule ;
+ *  - « maj-textes-lots » : textes seuls des fiches des lots déjà en base (voir plus haut).
+ * Toute autre valeur est refusée.
  */
+const PORTEE_DEFAUT = "nouvelles-seulement";
 const PORTEES = ["toutes", "nouvelles-seulement", "maj-textes-lots"];
 
 function lirePortee(env = process.env, argv = process.argv) {
   const arg = argv.find((a) => a.startsWith("--portee="));
-  const valeur = (arg ? arg.slice("--portee=".length) : env.SEED_PORTEE) || "toutes";
+  const valeur = (arg ? arg.slice("--portee=".length) : env.SEED_PORTEE) || PORTEE_DEFAUT;
   if (!PORTEES.includes(valeur)) {
     throw new Error(`portée inconnue : « ${valeur} » (${PORTEES.join(" | ")})`);
   }
@@ -1562,147 +2033,116 @@ function lireSauvegardeSeule(argv = process.argv) {
   return argv.includes("--sauvegarde-seule");
 }
 
-/** Mode à blanc : `--a-blanc` ou SEED_A_BLANC=true. Ne sert qu'à la portée « maj-textes-lots ». */
+/** `--retablir=<sauvegarde.json>` : retour arrière de « maj-textes-lots » ; `null` si absent. */
+function lireRetablir(argv = process.argv) {
+  const arg = argv.find((a) => a.startsWith("--retablir="));
+  if (!arg) return null;
+  const fichier = arg.slice("--retablir=".length);
+  if (!fichier) throw new Error("--retablir= exige un fichier");
+  return fichier;
+}
+
+/** `--plafond=N` : nombre maximal de créations ; `null` si absent, refus si illisible. */
+function lirePlafond(argv = process.argv) {
+  const arg = argv.find((a) => a.startsWith("--plafond="));
+  if (!arg) return null;
+  const valeur = arg.slice("--plafond=".length);
+  if (!/^[1-9][0-9]{0,3}$/.test(valeur)) throw new Error(`plafond illisible : « ${valeur} »`);
+  return Number(valeur);
+}
+
+/** Refuse un argument inconnu : un `--a-blanc` mal écrit lancerait sinon une vraie écriture. */
+function verifierArguments(argv = process.argv.slice(2)) {
+  const inconnus = argv.filter(
+    (a) =>
+      !/^--(portee|sauvegarde|retablir|plafond)=/.test(a) &&
+      a !== "--a-blanc" &&
+      a !== "--sauvegarde-seule",
+  );
+  if (inconnus.length > 0) throw new Error(`argument inconnu : ${inconnus.join(", ")}`);
+}
+
+/** Mode à blanc, pour toutes les portées : `--a-blanc` ou SEED_A_BLANC=true. */
 function lireABlanc(env = process.env, argv = process.argv) {
   return argv.includes("--a-blanc") || env.SEED_A_BLANC === "true";
 }
 
-async function seed(prisma, portee = "toutes", { aBlanc = false, sauvegardeSeule = false } = {}) {
-  if (portee === "maj-textes-lots") return seedMajTextesLots(prisma, aBlanc, sauvegardeSeule);
-  console.log("🌱 Axion-IA Image Bank — Seeder CJS 133 images\n");
-  let upserted = 0,
-    errors = 0;
-  const entrees = portee === "nouvelles-seulement" ? [] : IMAGE_ENTRIES;
-  if (portee === "nouvelles-seulement") {
-    console.log("↪ Portée « nouvelles-seulement » : les anciennes images ne sont pas touchées.");
-  }
-
-  for (const entry of entrees) {
-    const imageType = detectType(entry.slug);
-    const dims = DIMENSIONS[imageType];
-    const isLogo = entry.module === "logo";
-    const isAiGenerated = entry.isAiGenerated === true; // false par défaut — images importées par Will, pas IA-générées
-    const sourceType = entry.sourceType || (isLogo ? "original" : "imported");
-
-    try {
-      const asset = await prisma.imageAsset.upsert({
-        where: { slug: entry.slug },
-        create: {
-          slug: entry.slug,
-          filePath: `images/${entry.slug}.webp`,
-          thumbnailPath: cheminSiPresent(`images/${entry.slug}-thumb.webp`),
-          avifPath: `images/${entry.slug}.avif`,
-          fileFormat: "webp",
-          fileSize: 0,
-          width: dims.width,
-          height: dims.height,
-          orientation: dims.orientation,
-          aspectRatio: dims.aspectRatio,
-          keywordsPrimary: entry.keywordsPrimary || null,
-          licenseType: "cc-by-4.0",
-          licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-          copyrightHolder: "Axion-IA",
-          sourceType,
-          aiModel: null,
-          isAiGenerated,
-          isActive: true,
-          publishedAt: new Date(),
-          isFeatured: false,
-          module: entry.module,
-          subModule: entry.subModule || null,
-          targetCity: entry.targetCity || null,
-          geoPosition: entry.geoPosition || null,
-          geoPlacename: entry.geoPlacename || null,
-          targetFormat: entry.targetFormat || null,
-          requiresHumanReview: false,
-          watermarkEnabled: false,
-          seoScore: 0,
-          targetCountries: ["FR", "BE", "CH", "LU"],
-          targetLanguages: ["fr"],
-        },
-        update: {
-          filePath: `images/${entry.slug}.webp`,
-          thumbnailPath: cheminSiPresent(`images/${entry.slug}-thumb.webp`),
-          avifPath: `images/${entry.slug}.avif`,
-          keywordsPrimary: entry.keywordsPrimary || null,
-          module: entry.module,
-          subModule: entry.subModule || null,
-          targetCity: entry.targetCity || null,
-          geoPosition: entry.geoPosition || null,
-          geoPlacename: entry.geoPlacename || null,
-        },
-      });
-
-      const titleFr = `Axion-IA — ${slugToTitle(entry.slug)}`;
-      const labelFr = MODULE_LABELS[entry.module] || "Axion-IA";
-
-      await prisma.imageAssetTranslation.upsert({
-        where: { imageId_languageCode: { imageId: asset.id, languageCode: "fr" } },
-        create: {
-          imageId: asset.id,
-          languageCode: "fr",
-          slug: entry.slug,
-          title: titleFr,
-          alt: titleFr,
-          caption: `${labelFr} — ${slugToTitle(entry.slug)}`,
-          isPublished: true,
-          publishedAt: new Date(),
-        },
-        // 🔴 GEO-089 — NE JAMAIS remettre ici `title`, `alt`, `caption` ni
-        // `publishedAt`. Ils sont dans `create` uniquement, et c'est délibéré.
-        //
-        // Ce bloc les contenait. Comme le seed se déclenche sur le
-        // `workflow_run` du déploiement, **chaque mise en production écrasait
-        // les textes enrichis** — ceux qui décrivent réellement l'image — par la
-        // dérivation mécanique du slug ci-dessus, identique pour toutes. C'est
-        // pourquoi il ne faut pas relancer l'enrichissement avant ce correctif :
-        // le travail serait reperdu au déploiement suivant.
-        //
-        // `publishedAt` avait un effet distinct : le remettre à `new Date()` à
-        // chaque passage faisait bouger la date de publication de TOUTES les
-        // images, donc les `lastmod` des sitemaps images — un signal de
-        // fraîcheur mensonger envoyé aux moteurs.
-        //
-        // ⚠️ Ne les réintroduisez pas « pour que le seed soit vraiment
-        // idempotent » : c'est exactement le raisonnement qui a produit le
-        // défaut. Le seed garantit qu'une entrée EXISTE ; il n'est pas
-        // propriétaire de son contenu éditorial.
-        // Garde : `tests/unit/seo/seed-images-nepas-ecraser.spec.ts`.
-        update: {
-          slug: entry.slug,
-          isPublished: true,
-        },
-      });
-
-      process.stdout.write(`  ✓ [${entry.module}] ${entry.slug}\n`);
-      upserted++;
-    } catch (err) {
-      process.stderr.write(`  ✗ [${entry.module}] ${entry.slug}: ${err.message}\n`);
-      errors++;
+async function seed(
+  prisma,
+  portee = PORTEE_DEFAUT,
+  {
+    aBlanc = false,
+    sauvegardeSeule = false,
+    retablir = null,
+    nullJson = null,
+    plafond = null,
+  } = {},
+) {
+  if (plafond !== null) {
+    if (portee !== "nouvelles-seulement" || sauvegardeSeule || retablir) {
+      throw new Error("--plafond ne vaut que pour la portée « nouvelles-seulement »");
     }
+    return semerNouvellesControle(prisma, lireToutesLesFiches(), { aBlanc, plafond });
   }
-
-  console.log(`\n── Récap : ${upserted} upserted, ${errors} erreurs ──`);
-
-  console.log("\n🌱 Lots de fiches : Williams + 4 lots supplémentaires (création seule)");
-  const bilan = await semerFiches(prisma, lireToutesLesFiches());
+  if (retablir) {
+    if (portee !== "maj-textes-lots" || sauvegardeSeule) {
+      throw new Error("--retablir ne vaut que seul, avec la portée « maj-textes-lots »");
+    }
+    return seedRetablirTextes(prisma, retablir, { aBlanc, nullJson });
+  }
+  if (portee === "maj-textes-lots") return seedMajTextesLots(prisma, aBlanc, sauvegardeSeule);
+  if (sauvegardeSeule) {
+    throw new Error("--sauvegarde-seule ne vaut que pour la portée « maj-textes-lots »");
+  }
   console.log(
-    `── Lot : ${bilan.crees} créées, ${bilan.ignores} déjà présentes, ${bilan.attente} en attente, ${bilan.erreurs} erreurs ──`,
+    `🌱 Banque d'images — portée « ${portee} », création seule${aBlanc ? " (À BLANC : aucune écriture)" : ""}\n`,
   );
-  errors += bilan.erreurs;
-  if (errors > 0) process.exit(1);
+  const bilans = [];
+  if (portee === "toutes") {
+    bilans.push([
+      `${IMAGE_ENTRIES.length} anciennes images`,
+      await semerAnciennes(prisma, console, aBlanc),
+    ]);
+  }
+  bilans.push([
+    "fiches des lots",
+    await semerFiches(prisma, lireToutesLesFiches(), console, aBlanc),
+  ]);
+  let erreurs = 0;
+  for (const [nom, b] of bilans) {
+    console.log(
+      `── ${nom} : ${b.crees} ${aBlanc ? "à créer (0 écriture)" : "créées"}, ${b.ignores} déjà présentes, ${b.attente} en attente, ${b.erreurs} erreurs ──`,
+    );
+    erreurs += b.erreurs;
+  }
+  if (erreurs > 0) process.exit(1);
+}
+
+/**
+ * `--retablir=` : retour arrière de « maj-textes-lots ». Une fiche sautée est comptée, pas une
+ * panne ; sortie 1 sur une erreur, ou si aucune fiche de la sauvegarde n'est en base.
+ */
+async function seedRetablirTextes(prisma, fichier, options) {
+  console.log(
+    `🌱 Retour arrière de « maj-textes-lots » depuis ${fichier}${options.aBlanc ? " (À BLANC : aucune écriture)" : ""}`,
+  );
+  const b = await retablirTextesLots(prisma, fichier, options);
+  console.log(
+    `── ${b.retablies} fiche(s) rétablie(s) sur ${b.total}${options.aBlanc ? ` (à blanc : ${b.aRetablir} à rétablir, 0 écriture)` : ""}, ${b.dejaRetablies} déjà rétablies, ${b.retouchees} retouchées à la main (sautées), ${b.absentes} absentes en base, ${b.erreurs} erreur(s) ──`,
+  );
+  if (b.erreurs > 0 || b.absentes === b.total) process.exit(1);
 }
 
 /** Portée « maj-textes-lots » : aucune ancienne image, aucune création, textes seuls. */
 async function seedMajTextesLots(prisma, aBlanc, sauvegardeSeule = false) {
   console.log(
-    `🌱 Axion-IA Image Bank — portée « maj-textes-lots »${aBlanc ? " (À BLANC : aucune écriture)" : ""}${sauvegardeSeule ? " (SAUVEGARDE SEULE : aucune écriture en base)" : ""} : textes des fiches des lots seulement ; anciennes images et autres champs intacts.`,
+    `🌱 Axion-IA Image Bank — portée « maj-textes-lots »${aBlanc ? " (À BLANC : aucune écriture)" : ""}${sauvegardeSeule ? " (SAUVEGARDE SEULE : aucune écriture en base)" : ""} : textes seuls des fiches des lots et des anciennes fiches reprises ; tous les autres champs intacts.`,
   );
   let bilan;
   try {
     const lots = lireLotsDesLots();
     const fiches = lots.flatMap((l) => (Array.isArray(l.fiches) ? l.fiches : []));
-    console.log(`Avant : ${fiches.length} fiche(s) des lots lues dans le dépôt.`);
+    console.log(`Avant : ${fiches.length} fiche(s) lues dans le dépôt.`);
     bilan = await majTextesLots(prisma, fiches, {
       aBlanc,
       lots,
@@ -1715,7 +2155,7 @@ async function seedMajTextesLots(prisma, aBlanc, sauvegardeSeule = false) {
     return;
   }
   console.log(
-    `── Avant : ${bilan.aModifier} fiche(s) à mettre à jour sur ${bilan.total} (${bilan.inchangees} déjà à jour, ${bilan.cachees} cachées ignorées, ${bilan.absentes} absentes en base) ──`,
+    `── Avant : ${bilan.aModifier} fiche(s) à mettre à jour sur ${bilan.total} (${bilan.inchangees} déjà à jour, ${bilan.cachees} cachées ignorées, ${bilan.retouchees} retouchées à la main (sautées), ${bilan.absentes} absentes en base) ──`,
   );
   console.log(
     `── Après : ${bilan.modifiees} fiche(s) modifiée(s)${aBlanc ? " (à blanc : 0 écriture)" : ""}, ${bilan.restantes} écart(s) restant(s), ${bilan.erreurs} erreur(s) ──`,
@@ -1729,12 +2169,27 @@ async function seedMajTextesLots(prisma, aBlanc, sauvegardeSeule = false) {
 }
 
 module.exports = {
+  RACINE_PUBLIC,
+  IMAGE_ENTRIES,
   geometrie,
+  lireDimensionsWebp,
+  faitsDuFichier,
+  fichiersDe,
+  verifierArguments,
+  lirePlafond,
+  semerNouvellesControle,
+  main,
   majTextesLots,
+  retablirTextesLots,
+  lireRetablir,
+  lireAnciensTextes,
+  empreinteTexte,
+  CHAMPS_TEXTE: [...CHAMPS_TEXTE_IMAGE, ...CHAMPS_TEXTE_TRADUCTION],
   ecartsDeTextes,
   defautsDesLots,
   lireSlugsMasques,
   lireLotsDesLots,
+  lireLotAnciennes,
   lireFichesDesLots,
   lireABlanc,
   lireSauvegarde,
@@ -1742,6 +2197,9 @@ module.exports = {
   RefusLots,
   PORTEES,
   semerFiches,
+  semerAnciennes,
+  LICENCES,
+  licenceDe,
   lireFiches,
   lireToutesLesFiches,
   LOTS_SUPPLEMENTAIRES,

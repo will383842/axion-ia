@@ -51,9 +51,9 @@ describe("interrupteur : la famille est allumée", () => {
   });
 });
 
-describe("hub /fr/formations v2027", () => {
-  const html = renderToStaticMarkup(<CorpsFormations2027 />);
+const html = renderToStaticMarkup(await CorpsFormations2027());
 
+describe("hub /fr/formations v2027", () => {
   it("un seul H1, marqueur de bascule, feuille de la famille", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     // H1 de la maquette du 19/12 (la balise <title> garde « sur vos dossiers » : FICHE-SEO).
@@ -64,7 +64,9 @@ describe("hub /fr/formations v2027", () => {
   });
 
   it("une seule adresse d'appel préchargée, jamais de durée", () => {
-    expect(html).toContain('href="/fr/appel?depuis=formations"');
+    expect(html).toContain('href="/fr/appel"');
+    expect(html).not.toMatch(/\/appel\?depuis=/);
+    expect(html).toContain('plausible-event-name=Appel+clic plausible-event-depuis=formations"');
     expect(sansPrixCalcule(trouverInterdits(texte(html)))).toEqual([]);
   });
 

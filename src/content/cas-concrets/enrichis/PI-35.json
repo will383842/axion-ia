@@ -1,0 +1,111 @@
+{
+  "id": "PI-35",
+  "requete_principale": "alerte quand un chiffre dérape",
+  "titre_question": "Alerte quand un chiffre dérape : la régler avec l'IA ?",
+  "meta_description": "Recevoir avec l'IA une alerte quand un chiffre dérape : solde, impayés, marge et dépenses face à vos seuils. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous envoyer une alerte quand un chiffre dérape : solde en banque trop bas, impayés trop élevés, marge en retrait ou dépense inhabituelle. Axion-IA.com met en place ces seuils avec les TPE et les PME ; la personne alertée vérifie la cause et décide.",
+  "definition": "Une alerte quand un chiffre dérape est un message envoyé à la bonne personne dès qu'un montant suivi passe la limite que l'entreprise a elle-même fixée.",
+  "intertitres": {
+    "gain": "Le problème signalé à la bonne personne",
+    "demonstration": "Un jeudi, quatre chiffres face à leurs seuils",
+    "situation": "Quand personne ne regarde le bon chiffre",
+    "moyen": "Des seuils choisis avec la direction",
+    "conditions": "Ce qui rend une alerte peu fiable",
+    "validation": "Qui réagit à l'alerte ?",
+    "questions": "Vos questions sur les alertes chiffrées"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque chiffre suivi au seuil fixé, repère ceux qui le franchissent et rédige un message disant où regarder.",
+  "demonstration": {
+    "entree": [
+      "Ce jeudi : solde en banque 3 200 €, seuil minimal 5 000 €.",
+      "Impayés : facture A 7 500 € (10 jours de retard), facture B 3 900 € (3 jours) ; maximum accepté 8 000 €.",
+      "Marge du mois : 13 500 € ; minimum fixé 12 000 €.",
+      "Plus grosse dépense : 2 800 € ; alerte au-delà de 4 000 €."
+    ],
+    "traitement": [
+      "Les factures échues et non payées sont additionnées.",
+      "Solde et marge : alerte sous le minimum.",
+      "Impayés et dépense : alerte au-dessus du maximum."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : quatre chiffres comparés à leurs seuils un jeudi",
+      "colonnes": ["Chiffre suivi", "Seuil fixé", "Ce jeudi", "Message"],
+      "lignes": [
+        ["Solde en banque", "minimum 5 000 €", "3 200 €", "Alerte : 1 800 € sous le seuil"],
+        ["Impayés", "maximum 8 000 €", "11 400 €", "Alerte : 3 400 € au-dessus"],
+        ["Marge du mois", "minimum 12 000 €", "13 500 €", "Aucun"],
+        ["Plus grosse dépense", "maximum 4 000 €", "2 800 €", "Aucun"]
+      ]
+    },
+    "lecture": "Deux chiffres sur quatre déclenchent un message. La facture A, en retard depuis dix jours, explique l'essentiel : la personne alertée peut appeler ce client sans attendre le rejet d'un paiement."
+  },
+  "prerequis": [
+    "Des ventes, des factures et un solde saisis sans trop de retard.",
+    "Des seuils discutés et choisis avec la direction.",
+    "Une personne désignée pour chaque alerte, avec un remplaçant."
+  ],
+  "limites": [
+    "Une alerte suit la saisie : des factures enregistrées en retard donnent un message qui arrive trop tard.",
+    "Des seuils trop serrés produisent des messages à répétition, que plus personne ne finit par lire.",
+    "Un chiffre resté dans sa fourchette peut cacher un problème que personne n'a pensé à suivre."
+  ],
+  "questions_longues": [
+    {
+      "question": "Combien de chiffres faut-il surveiller au début ?",
+      "reponse": "Quelques chiffres suffisent au début : ceux qui vous feraient agir le jour même, comme le solde et les impayés. Ajoutez-en ensuite si une question revient souvent. Une liste trop longue produit trop de messages et noie celui qui compte vraiment pour votre entreprise."
+    },
+    {
+      "question": "Comment choisir un seuil qui ne sonne pas sans cesse ?",
+      "reponse": "Partez de vos mois ordinaires, puis réglez le seuil après quelques semaines d'essai. Un seuil utile sonne rarement et appelle une action claire. S'il se déclenche souvent sans que vous fassiez rien, déplacez-le ou retirez-le, et notez la raison de ce changement."
+    },
+    {
+      "question": "L'IA peut-elle expliquer pourquoi un chiffre a bougé ?",
+      "reponse": "L'IA peut montrer ce qui a changé, par exemple la facture qui fait monter les impayés, mais elle ne connaît pas toujours la raison. Un litige, un accord oral ou un congé du client lui échappent. La personne alertée vérifie avant de conclure."
+    },
+    {
+      "question": "Qui reçoit les alertes d'argent quand le dirigeant est absent ?",
+      "reponse": "La personne que la direction a désignée comme remplaçante reçoit les alertes d'argent. Fixez à l'avance ce qu'elle peut faire seule, comme appeler un client, et ce qui attend votre retour. Sinon le message arrive bien, mais personne n'ose agir à temps."
+    },
+    {
+      "question": "Faut-il changer de logiciel pour recevoir des alertes d'argent ?",
+      "reponse": "Non, recevoir des alertes d'argent ne demande pas forcément de changer de logiciel : on regarde d'abord ce que vos outils actuels permettent d'exporter ou de relier. Un fichier déposé régulièrement peut suffire pour démarrer. Si une information n'existe nulle part, il faudra d'abord décider qui la saisit, et à quel moment."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre officiel retenu : rien ne porte sur le repérage tardif d'un chiffre qui dérape (recherches du 22/12/2026 : baromètres de trésorerie Bpifrance Le Lab 2026 et « pilotage TPE tableau de bord indicateurs » ; chiffres de conjoncture seulement, hors sujet).",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre chiffres fictifs un jeudi ; les impayés, à 11 400 €, dépassent le maximum fixé.",
+    "legende": "Données fictives : les impayés dépassent le maximum.",
+    "lignes": [
+      ["Solde", "3 200 €"],
+      ["Impayés", "11 400 €"],
+      ["Marge du mois", "13 500 €"],
+      ["Dépense", "2 800 €"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Soyez prévenu dès qu'un chiffre sort de sa fourchette",
+    "resume_court": "Ventes, solde, impayés et dépenses ont des seuils, et la bonne personne reçoit un message clair quand l'un d'eux est franchi.",
+    "situation_depart": "Jeudi soir, le découvert autorisé est dépassé. Vendredi, un paiement fournisseur est rejeté. Lundi, la livraison est bloquée. Une grosse facture client traînait depuis dix jours, mais personne ne l'avait signalée.",
+    "ce_que_ca_change": "Une baisse de ventes, un impayé ou un solde trop bas peuvent être vus dès qu'ils apparaissent, pendant qu'il reste encore des choses à faire.",
+    "moyen": "Vous fixez des seuils sur les ventes et sur l'argent : solde minimal, impayés maximum, marge du mois, dépense inhabituelle. Quand un chiffre en sort, la bonne personne reçoit un message qui dit ce qui a changé.",
+    "etapes": [
+      "La direction définit les seuils",
+      "Vos chiffres sont reliés et les messages réglés avec vous",
+      "La personne alertée regarde la cause",
+      "Elle décide de la suite"
+    ],
+    "validation_humaine": "La personne alertée vérifie la cause et décide de la suite.",
+    "formation_associee": "Votre équipe apprend à fixer un seuil et à réagir."
+  },
+  "a_verifier_droit": null
+}

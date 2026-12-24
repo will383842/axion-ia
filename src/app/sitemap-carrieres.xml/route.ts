@@ -1,6 +1,6 @@
 // Sitemap dédié aux offres d'emploi (/carrieres). DB-driven : n'émet que les
 // offres publiées, non pourvues, tier_1 et non expirées. lastmod = updatedAt de
-// l'offre. Inclut les images (Google Images — sitemap-image 1.1). Référencé dans
+// l'offre. Une image n'est déclarée que si notre site la sert (sitemap-image 1.1). Référencé dans
 // sitemap-index.xml (CUSTOM_SITEMAPS). FR canonique (EN désactivé).
 //
 // `force-dynamic` (2026-07-03) : ce sitemap est DB-driven ET rarement visité.
@@ -9,6 +9,7 @@
 // (bug d'indexation). En dynamique, il lit toujours la vraie DB au runtime, donc
 // jamais figé sur le build stub.
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
@@ -23,7 +24,7 @@ import { careerImage } from "@/content/careers/careers-images";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Échappe les entités XML — les URLs Unsplash contiennent des `&` (query string). */
+/** Échappe les entités XML (une adresse d'image peut contenir `&`). */
 function xmlEscape(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -33,7 +34,7 @@ function xmlEscape(s: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   let rows: Array<
     Pick<JobOffer, "slug" | "updatedAt" | "validThrough" | "status" | "filledAt" | "indexationTier">
   > = [];
@@ -82,18 +83,21 @@ export async function GET(): Promise<Response> {
     `  <url>\n    <loc>${SITE_URL}/fr/carrieres</loc>\n    <lastmod>${hubLastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
   );
   for (const o of offers) {
-    const imgLoc = xmlEscape(careerImage(o.slug).url);
+    // P-sitemap-7 (D-Q2) : seule une image servie par notre site est déclarée ; l'image d'un tiers reste
+    // affichée sur la page, sans entrer au plan.
+    const src = careerImage(o.slug).url;
+    const image = src.startsWith(`${SITE_URL}/`)
+      ? `\n    <image:image>\n      <image:loc>${xmlEscape(src)}</image:loc>\n    </image:image>`
+      : "";
     urls.push(
-      `  <url>\n    <loc>${SITE_URL}/fr/carrieres/${o.slug}</loc>\n    <lastmod>${o.updatedAt.toISOString()}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n    <image:image>\n      <image:loc>${imgLoc}</image:loc>\n    </image:image>\n  </url>`,
+      `  <url>\n    <loc>${SITE_URL}/fr/carrieres/${o.slug}</loc>\n    <lastmod>${o.updatedAt.toISOString()}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>${image}\n  </url>`,
     );
   }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>`;
 
-  return new Response(xml, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-    },
+  return reponseSitemapConditionnelle(req, xml, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
   });
 }

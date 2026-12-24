@@ -1,0 +1,111 @@
+{
+  "id": "OR-15",
+  "requete_principale": "remplacer un bénévole désisté",
+  "titre_question": "Remplacer un bénévole désisté la veille avec l'IA ?",
+  "meta_description": "Remplacer un bénévole désisté avec l'IA : disponibilités, postes déjà pris et message préparé. Exemple d'association sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à remplacer un bénévole désisté en repérant qui est libre au même horaire et en préparant le message. Axion-IA.com met en place ce planning avec les associations de petite ou moyenne taille ; le responsable choisit, envoie et confirme.",
+  "definition": "Remplacer un bénévole désisté consiste à trouver, pour le même poste et le même créneau, une personne libre, prête à venir et capable de tenir la mission.",
+  "intertitres": {
+    "gain": "Chercher parmi les bonnes personnes",
+    "demonstration": "Un désistement au tri, quatre profils",
+    "situation": "La veille de la collecte, le téléphone",
+    "moyen": "Des disponibilités au message",
+    "conditions": "Quand la proposition tombe à côté",
+    "validation": "Qui choisit le remplaçant ?",
+    "questions": "Vos questions sur les désistements"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA lit les disponibilités et les affectations, propose les remplaçants possibles dans un ordre expliqué et rédige le message.",
+  "demonstration": {
+    "entree": [
+      "Vendredi 16 avril 2027 : Karim se désiste du tri, samedi de 9 h à 12 h.",
+      "Léa et Sofia sont libres samedi matin ; Léa a déjà tenu le tri.",
+      "Marc tient la caisse de 9 h à 12 h.",
+      "Paul n'est disponible que samedi après-midi."
+    ],
+    "traitement": [
+      "Seules les personnes libres de 9 h à 12 h sont proposées.",
+      "Une personne ayant déjà tenu le poste passe en premier."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : qui peut reprendre le tri de samedi matin",
+      "colonnes": ["Bénévole", "Samedi", "Repère", "Proposition"],
+      "lignes": [
+        ["Léa", "Matin libre", "Connaît le tri", "Message prêt"],
+        ["Sofia", "Matin libre", "Nouvelle au tri", "En second"],
+        ["Marc", "Matin", "À la caisse", "Non proposé"],
+        ["Paul", "Après-midi", "Autre horaire", "Non proposé"]
+      ]
+    },
+    "lecture": "Léa arrive en tête parce qu'elle est libre et connaît le tri. Le message attend votre envoi, et le poste reste à pourvoir tant que personne n'a répondu."
+  },
+  "prerequis": [
+    "Des disponibilités recueillies avant chaque collecte ou événement.",
+    "Une liste des postes avec leurs horaires et conditions.",
+    "Un responsable joignable la veille pour envoyer le message."
+  ],
+  "limites": [
+    "Une disponibilité donnée il y a longtemps peut ne plus être vraie le jour venu.",
+    "Le planning ignore les affinités et les tensions entre personnes que seul le responsable connaît.",
+    "Quand aucun bénévole n'est libre, le planning ne peut que montrer le poste vide."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment recueillir les disponibilités sans application ?",
+      "reponse": "Les disponibilités peuvent se recueillir par téléphone, sur une feuille à la permanence ou par un court message, puis être reportées dans le planning. Ce report demande une personne désignée. Indiquez la date de la réponse, pour savoir quelles informations méritent d'être confirmées avant l'événement."
+    },
+    {
+      "question": "Peut-on réserver un poste aux bénévoles formés ?",
+      "reponse": "Un poste peut être réservé aux bénévoles formés en ajoutant une condition à la mission, comme la conduite du camion ou l'accueil d'un public fragile. Seules les personnes qui la remplissent sont alors proposées. Le responsable garde le choix final, selon les règles de l'association."
+    },
+    {
+      "question": "Que faire si le remplaçant contacté ne répond pas ?",
+      "reponse": "Un remplaçant sans réponse laisse le poste ouvert, et le planning le montre comme tel. Le responsable peut alors écrire à la personne suivante ou l'appeler. Fixez à l'avance le moment où l'on passe au suivant, pour éviter d'attendre jusqu'au matin de la collecte."
+    },
+    {
+      "question": "Le planning envoie-t-il aussi des rappels de mission ?",
+      "reponse": "Le planning peut préparer un rappel pour chaque mission, avec le poste, l'horaire et le lieu de rendez-vous. Vous choisissez le délai, relisez le texte et l'envoyez. Le rappel permet à un bénévole empêché de prévenir plus tôt, mais il ne prouve pas que la personne viendra."
+    },
+    {
+      "question": "Le remplacement fonctionne-t-il aussi pour la buvette ?",
+      "reponse": "Le remplacement d'un bénévole fonctionne pour la buvette comme pour la collecte, dès que les postes et les créneaux sont décrits. Ajoutez les conditions propres au stand, par exemple savoir tenir la caisse. Les bénévoles déjà placés ailleurs au même horaire sont écartés de la proposition."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre bénévoles fictifs face à un désistement au tri ; Léa est mise en couleur.",
+    "legende": "Données fictives : une remplaçante libre arrive en tête.",
+    "lignes": [
+      ["Léa", "Message prêt"],
+      ["Sofia", "En second"],
+      ["Marc", "Caisse"],
+      ["Paul", "Après-midi"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Le planning des bénévoles et les désistements de dernière minute",
+    "resume_court": "Au moindre désistement, les bénévoles libres au même horaire ressortent avec un message prêt à relire.",
+    "ce_que_ca_change": "Vous n'appelez plus toute la liste pour un seul poste : la recherche commence par les bénévoles libres à ce créneau, et vous voyez les postes encore vides.",
+    "ligne_des_comptes": "Dépenses d'événement",
+    "situation_depart": "Samedi, c'est la collecte. La veille, trois désistements arrivent alors que le tableau est déjà rempli. La responsable rappelle les bénévoles un par un, sans savoir qui est libre le matin, ni qui a déjà tenu le tri.",
+    "moyen": "Chaque bénévole indique ses créneaux et chaque poste ses conditions. Quand un désistement est saisi, les personnes déjà placées ou absentes sont écartées, puis les autres sont classées avec la raison affichée.",
+    "etapes": [
+      "Vous listez les postes et les créneaux",
+      "Le planning et le message type sont réglés",
+      "Les bénévoles indiquent leurs disponibilités",
+      "Vous choisissez et prévenez le remplaçant"
+    ],
+    "validation_humaine": "Le responsable choisit le remplaçant, envoie le message et confirme le poste après la réponse.",
+    "formation_associee": "Votre équipe apprend à tenir les disponibilités et à traiter un désistement."
+  },
+  "a_verifier_droit": null
+}

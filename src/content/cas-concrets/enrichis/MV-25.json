@@ -1,0 +1,112 @@
+{
+  "id": "MV-25",
+  "requete_principale": "passation de président d'association",
+  "titre_question": "Préparer la passation de président d'association avec l'IA ?",
+  "meta_description": "Préparer la passation de président d'association avec l'IA : contacts, dossiers en cours, dates et responsables. Exemple sur données fictives.",
+  "reponse_directe": "L'IA peut préparer la passation de président d'association en réunissant contacts, dossiers en cours, dates et personnes responsables. Axion-IA.com met en place ce dossier avec les associations, sportives ou culturelles par exemple ; le bureau de l'association effectue les démarches officielles.",
+  "definition": "La passation de président d'association est le transfert organisé des contacts, des dossiers en cours et des dates à tenir entre la personne sortante et la suivante.",
+  "intertitres": {
+    "gain": "Arriver avec la liste des dossiers",
+    "demonstration": "Quatre dossiers d'un club de basket",
+    "situation": "Le relais se joue après l'assemblée",
+    "moyen": "Des souvenirs du sortant au dossier",
+    "conditions": "Ce que la mémoire emporte avec elle",
+    "validation": "Qui mène les démarches officielles ?",
+    "questions": "Vos questions sur le relais de présidence"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA rassemble contacts, dossiers et dates dans une liste, rattache chaque ligne à un responsable et signale celles restées sans nom.",
+  "demonstration": {
+    "entree": [
+      "Au 3 septembre 2027, Paul prend la suite de Marie au club de basket.",
+      "Subvention de la ville : dépôt prévu le 30 septembre ; responsable, Paul.",
+      "Partenaire maillots : appel le 15 septembre ; responsable, Karim.",
+      "Créneaux du gymnase : réunion le 10 septembre ; responsable, Léa.",
+      "Tournoi d'hiver : point prévu le 8 octobre ; aucun nom."
+    ],
+    "traitement": [
+      "Les lignes sont classées par date.",
+      "Une ligne sans nom est marquée « À attribuer »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : passation de dossiers dans un club de basket",
+      "colonnes": ["Date", "Dossier", "Responsable", "État"],
+      "lignes": [
+        ["10 sept.", "Gymnase", "Léa", "Attribué"],
+        ["15 sept.", "Partenaire maillots", "Karim", "Attribué"],
+        ["30 sept.", "Subvention ville", "Paul", "Attribué"],
+        ["8 oct.", "Tournoi d'hiver", "Aucun", "À attribuer"]
+      ]
+    },
+    "lecture": "Trois dossiers sont attribués, avec leur date. Le tournoi d'hiver n'a personne : Paul le voit dès son arrivée et peut le proposer à la prochaine réunion."
+  },
+  "prerequis": [
+    "Un président sortant disponible pour deux ou trois échanges.",
+    "La liste des partenaires, des financeurs et des interlocuteurs habituels.",
+    "Un espace partagé avec des accès choisis par le bureau."
+  ],
+  "limites": [
+    "Une entente passée oralement avec un partenaire disparaît si personne ne pense à la raconter.",
+    "Un dossier rempli à la hâte la veille de l'assemblée reste incomplet et fragile.",
+    "La liste suit des dossiers ; elle ne remplace pas la présentation aux personnes."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment transmettre les accès aux comptes et aux outils ?",
+      "reponse": "Les accès aux comptes et aux outils sont changés pour les nouvelles personnes, jamais recopiés dans un message. Le dossier indique seulement quels accès existent et qui s'en occupe. La liste permet de suivre ceux qui restent à changer, sans contenir aucun code ni mot de passe."
+    },
+    {
+      "question": "Les démarches officielles sont-elles faites par l'IA ?",
+      "reponse": "Non, l'IA ne fait aucune démarche officielle. Le bureau les effectue avec le professionnel de son choix. Le dossier de passation peut simplement porter une ligne par démarche signalée par ce professionnel, avec la personne qui la suit et la date que le bureau s'est fixée."
+    },
+    {
+      "question": "Que faire d'une demande de subvention en cours ?",
+      "reponse": "Une demande de subvention en cours figure dans le dossier avec son état, sa date de dépôt prévue, le contact chez le financeur et les pièces déjà réunies. La nouvelle présidence relit la ligne avec le sortant, puis confirme qui rassemble ce qui manque encore."
+    },
+    {
+      "question": "Le dossier alourdit-il la tâche des bénévoles ?",
+      "reponse": "Le dossier de passation reste léger si chaque bénévole complète seulement ce qu'il connaît : un contact, une date, une habitude. Une réunion courte suffit souvent à repérer les trous. Le même fichier sert ensuite de base à la passation suivante, au lieu de repartir d'une page blanche."
+    },
+    {
+      "question": "Et si l'ancien président n'est plus disponible ?",
+      "reponse": "Quand l'ancien président n'est plus disponible, l'équipe reconstitue le dossier à partir des courriels, des comptes rendus et des agendas accessibles au bureau. Les points douteux restent marqués « À confirmer ». Les partenaires principaux peuvent être appelés pour faire le point directement."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois lignes fictives de passation ; le tournoi d'hiver, sans responsable, est mis en couleur.",
+    "legende": "Données fictives : un dossier attend encore un responsable.",
+    "lignes": [
+      ["Gymnase", "Léa"],
+      ["Subvention", "Paul"],
+      ["Tournoi d'hiver", "À attribuer"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les dossiers de l'association transmis au nouveau président",
+    "resume_court": "Contacts, dossiers en cours, dates et responsables sont réunis dans une liste que la nouvelle présidence reprend.",
+    "ce_que_ca_change": "La nouvelle présidence voit ce qui presse, qui contacter chez les financeurs et quels dossiers attendent encore quelqu'un.",
+    "ligne_des_comptes": "Subventions",
+    "situation_depart": "Au club de basket, la présidente sortante connaît par cœur le contact à la mairie, la date de la subvention et l'accord avec le vendeur de maillots. Son successeur découvre la première échéance par un appel, trois semaines après l'assemblée.",
+    "moyen": "Les contacts, les dossiers et les dates sont tirés des notes et agendas que vous ouvrez, puis complétés par le sortant. Chaque ligne reçoit un responsable. Les accès sont changés, jamais recopiés dans un message.",
+    "etapes": [
+      "Le sortant liste les dossiers en cours",
+      "La liste de passation est préparée avec vous",
+      "Les bénévoles complètent contacts et dates",
+      "Le bureau effectue les démarches officielles"
+    ],
+    "validation_humaine": "Le bureau effectue les démarches officielles avec le professionnel de son choix et attribue les dossiers.",
+    "formation_associee": "La formation apprend à préparer un relais et à tenir le dossier d'une année à l'autre.",
+    "secteurs": ["associations", "fédérations", "fondations", "clubs sportifs"]
+  },
+  "a_verifier_droit": null
+}

@@ -30,6 +30,9 @@ import { SITE_URL } from "@/lib/site-url";
 export type GabaritApporteur =
   | "demande-appel-offre"
   | "demande-appel-coordonnees"
+  | "demande-appel-rappel-offre"
+  | "demande-appel-question-declaration"
+  | "demande-appel-decision-declaration"
   | "demande-appel-rappeler"
   | "demande-appel-delai-fini"
   | "demande-appel-reservee"
@@ -291,6 +294,9 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   // Règle « appel réel » : information à l'apporteur sous contrat, jamais à une fiche retirée.
   "demande-appel-offre",
   "demande-appel-coordonnees",
+  "demande-appel-rappel-offre",
+  "demande-appel-question-declaration",
+  "demande-appel-decision-declaration",
   "demande-appel-rappeler",
   "demande-appel-delai-fini",
   "demande-appel-reservee",

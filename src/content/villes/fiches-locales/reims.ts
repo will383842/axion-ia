@@ -257,7 +257,7 @@ export const FICHE_REIMS: FicheLocale = {
     },
     {
       q: "Se déroule-t-elle dans les villages du Grand Reims ?",
-      a: "Oui, dans chacune des 143 communes, d’Anthenay à Aubilly. Aucune antenne marnaise n’existe, donc personne ne vous demande de venir à nous : nous arrivons chez vous. Le premier échange gratuit, de 45 minutes, sert à choisir la date et l’adresse. Le plan de la journée ne varie pas selon la taille du village.",
+      a: "Oui, dans chacune des 143 communes, d’Anthenay à Aubilly. Aucune antenne marnaise n’existe, donc personne ne vous demande de venir à nous : nous arrivons chez vous. Le premier échange gratuit sert à choisir la date et l’adresse. Le plan de la journée ne varie pas selon la taille du village.",
     },
     {
       q: "Que trouve-t-on comme établissements à Reims ?",

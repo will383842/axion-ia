@@ -9,9 +9,9 @@ export const ERMONT_COPY: VilleCopy = {
   pitchEn:
     "À Ermont, dans le Val-d'Oise, Axion-IA.com accompagne les TPE et PME du commerce, des services de proximité, de l'artisanat et du BTP. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Ermont pour accompagner les TPE et PME locales. Dans cette commune résidentielle bien connectée du nord-ouest francilien, nous travaillons surtout avec les commerces, les artisans, les professions libérales et les sociétés de services qui irriguent le quotidien des habitants. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Ermont pour accompagner les TPE et PME locales. Dans cette commune résidentielle bien connectée du nord-ouest francilien, nous travaillons surtout avec les commerces, les artisans, les professions libérales et les sociétés de services qui irriguent le quotidien des habitants. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME. Chaque mission part d'un diagnostic terrain.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Ermont pour accompagner les TPE et PME locales. Dans cette commune résidentielle bien connectée du nord-ouest francilien, nous travaillons surtout avec les commerces, les artisans, les professions libérales et les sociétés de services qui irriguent le quotidien des habitants. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Ermont pour accompagner les TPE et PME locales. Dans cette commune résidentielle bien connectée du nord-ouest francilien, nous travaillons surtout avec les commerces, les artisans, les professions libérales et les sociétés de services qui irriguent le quotidien des habitants. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME. Chaque mission part d'un diagnostic terrain.",
   seoHook: "commerce, services & artisanat",
   ecosystemFr:
     "Ermont est une commune résidentielle du Val-d'Oise, bien reliée à Paris par un nœud ferroviaire important qui en fait un pôle de vie quotidienne pour le nord-ouest francilien. Son économie repose surtout sur le commerce de proximité, les services aux particuliers et aux entreprises, l'artisanat et le BTP, ainsi que sur les professions libérales et de santé. Ce tissu dense de TPE et de petites PME, ancré dans le quotidien des habitants, dispose rarement de ressources internes dédiées au numérique : Axion-IA.com leur apporte une expertise IA pragmatique pour gagner du temps et fidéliser leur clientèle.",
@@ -234,7 +234,7 @@ export const ERMONT_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Ermont ?",
-      a: "Nous accompagnons en priorité les TPE et PME : commerces de proximité, artisans, professions libérales, sociétés de services et BTP. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées.",
+      a: "Nous accompagnons en priorité les TPE et PME : commerces de proximité, artisans, professions libérales, sociétés de services et BTP. Notre approche est calibrée pour des structures aux ressources limitées.",
     },
     {
       q: "Par quoi commence une mission IA à Ermont ?",

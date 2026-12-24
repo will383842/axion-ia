@@ -3,12 +3,15 @@
  * Deux actions de formulaire : Valider et Écarter. Réservées à `super_admin` et `admin` (jamais `editor`),
  * revérifiées AVANT toute lecture. Elles ne changent QUE `etat` (`traitee` / `ecartee`) d'une ligne `m` encore
  * ouverte : aucune redirection, aucune 410, aucun envoi. Valider ouvre un chantier pour l'équipe, rien de plus.
+ * Troisième action : « Remettre au plan » une adresse retirée par K10-auto.
  */
 "use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
+import { remettreAuPlan } from "@/server/seo-pilotage/corrections-auto/tache";
 import { requireAdminWriteRateLimited } from "./_auth";
 
 const ID_MAX = 60;
@@ -17,13 +20,17 @@ function base(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/pilotage`;
 }
 
+async function exigerDecideur(): Promise<void> {
+  const session = await requireAdminWriteRateLimited("seo-corrections-indexation", { limit: 60 });
+  if (session.role !== "super_admin" && session.role !== "admin") throw new Error("forbidden");
+}
+
 async function decider(
   formData: FormData,
   etat: "traitee" | "ecartee",
   resultat: string,
 ): Promise<void> {
-  const session = await requireAdminWriteRateLimited("seo-corrections-indexation", { limit: 60 });
-  if (session.role !== "super_admin" && session.role !== "admin") throw new Error("forbidden");
+  await exigerDecideur();
   const v = formData.get("correctionId");
   const id = typeof v === "string" && v.length > 0 && v.length <= ID_MAX ? v : null;
   let sortie = "correction_introuvable";
@@ -48,4 +55,25 @@ export async function validerCorrectionIndexation(formData: FormData): Promise<v
 
 export async function ecarterCorrectionIndexation(formData: FormData): Promise<void> {
   return decider(formData, "ecartee", "correction_ecartee");
+}
+
+/** K10-auto : remet au plan du site une adresse retirée, quel que soit l'état de sa proposition. */
+export async function remettreAuPlanIndexation(formData: FormData): Promise<void> {
+  await exigerDecideur();
+  const v = formData.get("chemin");
+  const chemin = typeof v === "string" && v.startsWith("/") && v.length <= 1000 ? v : null;
+  let sortie = "correction_introuvable";
+  if (chemin) {
+    try {
+      const plan = await remettreAuPlan(prisma, chemin);
+      if (plan) {
+        await revalidateAndPurge([plan], revalidatePath);
+        sortie = "correction_remise";
+      }
+    } catch {
+      sortie = "correction_indisponible";
+    }
+  }
+  revalidatePath(base());
+  return redirect(`${base()}?onglet=equipe&resultat=${encodeURIComponent(sortie)}`);
 }

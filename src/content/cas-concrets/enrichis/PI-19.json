@@ -1,0 +1,109 @@
+{
+  "id": "PI-19",
+  "requete_principale": "retard sur l'objectif de devis",
+  "titre_question": "Voir un retard sur l'objectif de devis avec l'IA ?",
+  "meta_description": "Voir un retard sur l'objectif de devis avec l'IA : visites, devis et signatures comparés au plan de l'année. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à voir tôt un retard sur l'objectif de devis, en comparant chaque mois visites, devis et signatures au plan. Axion-IA.com met en place ce suivi avec les TPE et les PME ; vous fixez objectifs et alertes, puis décidez du rattrapage.",
+  "definition": "Un retard sur l'objectif de devis est l'écart entre les devis prévus à une date donnée et ceux réellement envoyés, à corriger avant la fin d'année.",
+  "intertitres": {
+    "gain": "Réagir tant que l'année reste ouverte",
+    "demonstration": "Point de fin mars chez un peintre",
+    "situation": "Découvrir en octobre qu'il manque la moitié",
+    "moyen": "De l'objectif annuel à l'alerte",
+    "conditions": "Un suivi dépend des saisies",
+    "validation": "Qui choisit la manière de rattraper ?",
+    "questions": "Vos questions sur l'objectif annuel"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA additionne les visites, devis et signatures saisis, les compare au plan, puis prévient le responsable du retard et lui indique le rythme nécessaire.",
+  "demonstration": {
+    "entree": [
+      "31 mars 2027, peinture en copropriété.",
+      "Plan par mois : 12 visites, 8 devis, 2 signatures.",
+      "Saisi depuis janvier : 37 visites, 18 devis envoyés, 5 signatures.",
+      "Rattrapage choisi par vous : d'avril à juin."
+    ],
+    "traitement": [
+      "Prévu fin mars = plan mensuel × 3.",
+      "Manque de 2 ou plus : « Alerte » ; de 1 : « À surveiller » ; sinon « Dans le plan »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : point du premier trimestre 2027 en copropriété",
+      "colonnes": ["Étape", "Prévu", "Fait", "État"],
+      "lignes": [
+        ["Visites", "36", "37", "Dans le plan"],
+        ["Devis", "24", "18", "Alerte"],
+        ["Signatures", "6", "5", "À surveiller"]
+      ]
+    },
+    "lecture": "Il manque 6 devis alors que les visites suivent le plan. Pour rattraper d'avril à juin, il en faudrait 30 (24 prévus et 6 manquants), soit 10 par mois au lieu de 8."
+  },
+  "prerequis": [
+    "Un objectif annuel chiffré, fixé par la direction de l'entreprise.",
+    "Les visites, devis et signatures notés avec leur date.",
+    "Un responsable désigné pour recevoir l'alerte et réagir."
+  ],
+  "limites": [
+    "Si les devis sont saisis en retard, l'alerte signale un manque qui n'existe peut-être pas.",
+    "Une activité très saisonnière demande un plan inégal selon les mois, sinon les écarts trompent.",
+    "Le suivi compte les devis, mais ne juge ni leur montant ni la qualité de la demande."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment découper un objectif annuel quand les mois se ressemblent peu ?",
+      "reponse": "Un objectif annuel peut être réparti mois par mois selon votre activité habituelle, au lieu d'être divisé en parts égales. Reprenez vos périodes fortes et creuses, puis ajustez avec ceux qui vendent. Le suivi compare alors chaque mois à sa propre cible, ce qui évite de fausses alertes."
+    },
+    {
+      "question": "Que regarder quand les visites suivent mais pas les devis ?",
+      "reponse": "Quand les visites suivent mais pas les devis, regardez d'abord les visites restées sans chiffrage. Il peut s'agir de devis en préparation, de demandes abandonnées ou d'envois non saisis. Demandez à chacun la liste de ses dossiers ouverts, puis choisissez lesquels terminer en premier."
+    },
+    {
+      "question": "Peut-on changer l'objectif en cours d'année ?",
+      "reponse": "Oui, la direction peut changer l'objectif en cours d'année, par exemple après un départ ou un nouveau marché. Notez la date et la raison du changement. L'ancien plan reste lisible à côté du nouveau, pour ne pas confondre un retard rattrapé avec une cible abaissée."
+    },
+    {
+      "question": "Un tableur suffit-il pour suivre visites, devis et signatures ?",
+      "reponse": "Un tableur suffit pour suivre les visites, les devis et les signatures si quelqu'un le remplit et le relit chaque mois. L'intérêt de l'outil est de reprendre les chiffres de votre suivi habituel et de prévenir sans attendre qu'on ouvre le fichier. Commencez simplement si vos saisies sont encore irrégulières."
+    },
+    {
+      "question": "Comment compter un devis refait pour le même client ?",
+      "reponse": "Un devis refait pour le même client se compte selon une règle choisie avant de commencer. Le plus simple est de compter une demande une seule fois, même après plusieurs versions. Sinon, les retouches gonflent le total et masquent un manque de nouvelles demandes."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois étapes fictives, fait sur prévu ; les devis, en retard, sont mis en couleur.",
+    "legende": "Données fictives : les devis sont en retard fin mars.",
+    "lignes": [
+      ["Visites", "37 sur 36"],
+      ["Devis", "18 sur 24"],
+      ["Signatures", "5 sur 6"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "L'objectif de l'année, suivi de la visite à la signature",
+    "resume_court": "L'objectif est découpé en visites, devis et signatures par mois, et le responsable est prévenu quand une étape prend du retard.",
+    "ce_que_ca_change": "Vous voyez un manque de devis pendant l'année, avec l'étape concernée et le rythme à tenir, et choisissez l'action avant le bilan.",
+    "ligne_des_comptes": "Chiffre d'affaires",
+    "situation_depart": "Dans une entreprise de peinture, on a décidé en janvier de signer davantage de devis en copropriété. Chacun a repris sa routine. En octobre, le carnet de commandes montre enfin l'objectif à moitié atteint, et personne n'avait suivi l'avancement entre-temps.",
+    "moyen": "Le total annuel est traduit en repères mensuels que vous fixez vous-même. Les saisies de votre suivi commercial sont relues à date fixe, et un message au responsable indique l'étape en retard avec le volume à rattraper.",
+    "etapes": [
+      "La direction fixe objectif et règles d'alerte",
+      "Le découpage est relié à votre suivi",
+      "Chaque responsable consulte ses étapes",
+      "L'équipe ajuste les semaines qui suivent"
+    ],
+    "validation_humaine": "La direction fixe les objectifs, les règles d'alerte et la manière de rattraper.",
+    "formation_associee": "Votre équipe apprend à réagir quand une étape prend du retard."
+  },
+  "a_verifier_droit": null
+}

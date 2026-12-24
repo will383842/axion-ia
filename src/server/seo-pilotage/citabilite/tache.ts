@@ -17,6 +17,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { enJour } from "../ingestion/dates";
+import { etalonner, FENETRE_JOURS, historiser, type Etalonnage } from "./etalonnage";
 import { calculerCitabilite, HOTE_SITE, TAILLE_HTML_MAX } from "./score";
 
 export const CLE_CONFIG_CITABILITE = "seo_citabilite";
@@ -31,6 +32,8 @@ export interface NoteCitabilite {
   readonly chemin: string;
   readonly score: number;
   readonly penalites: readonly string[];
+  /** Critères remplis (absent sur les notes anciennes). */
+  readonly criteres?: readonly string[];
 }
 
 export interface NotesCitabilite {
@@ -40,6 +43,8 @@ export interface NotesCitabilite {
   readonly pages: readonly NoteCitabilite[];
   /** Moyenne arrondie des notes ; `null` s'il n'y a aucune note. */
   readonly moyenne: number | null;
+  /** Critères comparés aux citations du panel ; absent si le panel n'a pas pu être lu. */
+  readonly etalonnage?: Etalonnage;
 }
 
 export type IssueCitabilite =
@@ -52,7 +57,7 @@ export type IssueCitabilite =
     };
 
 export interface DepsCitabilite {
-  readonly prisma: Pick<PrismaClient, "siteRoute" | "contentGenConfig">;
+  readonly prisma: Pick<PrismaClient, "siteRoute" | "contentGenConfig" | "geoPanelReponse">;
   /** HTML public d'une URL, ou `null` si illisible. Défaut : lecture réelle du site. */
   readonly lireHtml?: (url: string) => Promise<string | null>;
   readonly maintenant?: () => Date;
@@ -170,18 +175,31 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
         pagesFortes: PAGES_FORTES,
         maintenant,
       });
-      notes.push({ chemin, score: r.score, penalites: r.penalites.map((p) => p.code) });
+      notes.push({
+        chemin,
+        score: r.score,
+        penalites: r.penalites.map((p) => p.code),
+        criteres: r.criteres.filter((c) => c.ok).map((c) => c.id),
+      });
     }
     await attendre(PAUSE_MS);
   }
   if (notes.length === 0) return { issue: "saute", motif: "aucune_page_lue" };
 
   const moyenne = Math.round(notes.reduce((s, n) => s + n.score, 0) / notes.length);
+  // Le bloc précédent porte l'historique : un panel illisible ou trop maigre ne l'efface pas.
+  // Base illisible : on lève (rien n'est écrit) plutôt que d'écraser l'historique.
+  const precedent = (await lireNotesCitabilite(prisma))?.etalonnage;
+  const courant = await lireEtalonnageCitations(prisma, notes, maintenant);
+  const etalonnage = courant
+    ? historiser(courant, precedent, enJour(maintenant).slice(0, 7))
+    : precedent;
   const valeur: NotesCitabilite = {
     semaine: lundiDe(enJour(maintenant)),
     calculeLe: maintenant.toISOString(),
     pages: notes,
     moyenne,
+    ...(etalonnage ? { etalonnage } : {}),
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await prisma.contentGenConfig.upsert({
@@ -194,6 +212,28 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
     },
   });
   return { issue: "fait", pages: chemins.length, notees: notes.length, echecs };
+}
+
+/** Panel illisible : pas de bloc d'étalonnage, les notes sont enregistrées quand même. */
+async function lireEtalonnageCitations(
+  prisma: DepsCitabilite["prisma"],
+  notes: readonly NoteCitabilite[],
+  maintenant: Date,
+): Promise<Etalonnage | null> {
+  try {
+    const reponses = await prisma.geoPanelReponse.findMany({
+      where: { date: { gte: new Date(maintenant.getTime() - FENETRE_JOURS * 86_400_000) } },
+      select: { urlsCitees: true },
+    });
+    const urls = reponses.flatMap((r) =>
+      Array.isArray(r.urlsCitees)
+        ? r.urlsCitees.filter((u): u is string => typeof u === "string")
+        : [],
+    );
+    return etalonner(notes, urls);
+  } catch {
+    return null;
+  }
 }
 
 /** Lecture tolérante pour l'écran : toute valeur illisible rend `null` (jamais un zéro). */
@@ -217,6 +257,9 @@ export async function lireNotesCitabilite(
       penalites: Array.isArray(q["penalites"])
         ? q["penalites"].filter((x): x is string => typeof x === "string")
         : [],
+      ...(Array.isArray(q["criteres"])
+        ? { criteres: q["criteres"].filter((x): x is string => typeof x === "string") }
+        : {}),
     });
   }
   const moyenne = pages.length
@@ -227,5 +270,17 @@ export async function lireNotesCitabilite(
     calculeLe: typeof o["calculeLe"] === "string" ? o["calculeLe"] : "",
     pages,
     moyenne,
+    ...(estEtalonnage(o["etalonnage"]) ? { etalonnage: o["etalonnage"] } : {}),
   };
+}
+
+function estEtalonnage(v: unknown): v is Etalonnage {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record<string, unknown>;
+  return (
+    (o["etat"] === "insuffisant" || o["etat"] === "calcule") &&
+    typeof o["pages"] === "number" &&
+    typeof o["pagesCitees"] === "number" &&
+    Array.isArray(o["criteres"])
+  );
 }

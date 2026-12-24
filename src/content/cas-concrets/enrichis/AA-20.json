@@ -1,0 +1,111 @@
+{
+  "id": "AA-20",
+  "requete_principale": "payer ses fournisseurs à échéance",
+  "titre_question": "Payer ses fournisseurs à échéance avec l'IA ?",
+  "meta_description": "Payer ses fournisseurs à échéance avec l'IA : un lot des factures approuvées, à contrôler avant la banque. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à payer ses fournisseurs à échéance : elle prépare un lot avec les factures approuvées, non payées et arrivées à leur date. Axion-IA.com met en place cette méthode avec les TPE et les PME ; vous contrôlez le lot et signez à la banque.",
+  "definition": "Payer un fournisseur à échéance consiste à régler sa facture à la date convenue, ni en retard ni longtemps avant, après avoir vérifié qu'elle est bien due.",
+  "intertitres": {
+    "gain": "Un lot à relire, pas des virements isolés",
+    "demonstration": "Cinq factures, deux dans le lot",
+    "situation": "Quand les virements se font un à un",
+    "moyen": "Comment le lot se prépare",
+    "conditions": "Ce que le lot exige de vous",
+    "validation": "Qui signe à la banque ?",
+    "questions": "Vos questions sur le lot de paiements"
+  },
+  "forme": "document",
+  "role_ia": "L'IA sélectionne les factures approuvées qui arrivent à leur date, écarte celles déjà réglées et présente le lot pour accord.",
+  "demonstration": {
+    "entree": [
+      "Paiements prévus le 10 avril, puis le 25 avril.",
+      "Emballages : 1 240 €, échéance 10 avril, approuvée ; transport : 680 €, 12 avril, approuvée.",
+      "Fournitures : 315 €, 11 avril, approuvée, mais réglée le 8 mars.",
+      "Maintenance : 2 100 €, 10 avril, pas encore approuvée.",
+      "Matières : 4 300 €, 30 avril, approuvée."
+    ],
+    "traitement": [
+      "Entrent au lot : factures approuvées, non payées, dues avant le 25 avril.",
+      "Toute autre facture reste dehors, avec son motif."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : lot de paiements préparé pour le 10 avril",
+      "colonnes": ["Facture", "Montant", "Échéance", "Décision", "Motif"],
+      "lignes": [
+        ["Emballages", "1 240 €", "10 avril", "Dans le lot", "Approuvée"],
+        ["Transport", "680 €", "12 avril", "Dans le lot", "Approuvée"],
+        ["Fournitures", "315 €", "11 avril", "Écartée", "Déjà payée"],
+        ["Maintenance", "2 100 €", "10 avril", "À traiter", "Accord manquant"],
+        ["Matières", "4 300 €", "30 avril", "Plus tard", "Lot du 25 avril"]
+      ]
+    },
+    "lecture": "Le lot du 10 avril compte deux factures, soit 1 920 €. La maintenance est due ce jour-là : il faut l'approuver ou la contester avant de signer."
+  },
+  "prerequis": [
+    "Des factures enregistrées avec leur montant et leur date d'échéance.",
+    "Une personne désignée pour approuver chaque facture reçue.",
+    "Des paiements passés notés comme réglés, au même endroit."
+  ],
+  "limites": [
+    "Une facture saisie avec une mauvaise échéance sera payée trop tôt ou trop tard.",
+    "Si les règlements passés ne sont pas notés, une facture déjà payée peut réapparaître.",
+    "Le lot ne vérifie pas que la marchandise est conforme : l'approbation reste une décision humaine."
+  ],
+  "questions_longues": [
+    {
+      "question": "Peut-on retirer une facture du lot avant de signer ?",
+      "reponse": "Oui, vous pouvez retirer toute ligne du lot de paiements avant de signer, par exemple en cas de litige ou de trésorerie tendue. La facture reste en attente avec sa date et son motif. Elle vous est présentée de nouveau au lot suivant, pour que vous décidiez."
+    },
+    {
+      "question": "Que faire d'une facture urgente en dehors des dates prévues ?",
+      "reponse": "Payez la facture urgente à part, après la même vérification que pour les autres : montant, accord et absence de règlement antérieur. Notez-la aussitôt comme payée, pour qu'elle ne revienne pas dans le prochain lot. Vous pouvez aussi ajouter une date de paiement exceptionnelle à votre calendrier."
+    },
+    {
+      "question": "Ma banque accepte-t-elle un lot de virements ?",
+      "reponse": "Un lot de virements est accepté ou non selon votre banque et votre contrat : c'est le premier point à vérifier. Demandez si votre espace en ligne permet d'importer un fichier de virements. S'il ne le permet pas, la liste préparée sert de feuille de contrôle pour la saisie."
+    },
+    {
+      "question": "Comment éviter de payer une facture déjà réglée ?",
+      "reponse": "Chaque facture du lot est comparée aux règlements déjà enregistrés : fournisseur, numéro et montant. Une correspondance écarte la ligne et affiche la date du paiement passé. Vérifiez-la, surtout quand le fournisseur renvoie un document avec un numéro différent ou mal lu."
+    },
+    {
+      "question": "Qu'arrive-t-il à une facture encore en attente d'accord ?",
+      "reponse": "Une facture en attente d'accord reste hors du lot et apparaît dans la liste à traiter, avec sa date. La personne chargée de l'accord est prévenue avant le jour du paiement. Vous choisissez alors d'approuver, de contester auprès du fournisseur ou d'attendre en le prévenant."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre public vérifié ne porte sur la préparation des lots de paiements.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Extrait fictif d'un lot de paiements ; la facture de fournitures déjà payée est mise en évidence.",
+    "legende": "Données fictives : une facture déjà payée reste hors du lot.",
+    "lignes": [
+      ["Emballages", "1 240 €"],
+      ["Transport", "680 €"],
+      ["Maintenance", "sans accord"],
+      ["Fournitures", "déjà payée"]
+    ],
+    "decisive": 3
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos paiements fournisseurs réunis en un lot à contrôler",
+    "resume_court": "Aux dates prévues, un lot réunit les factures approuvées à payer, que vous contrôlez avant de l'envoyer à la banque.",
+    "ce_que_ca_change": "Vous relisez une liste au lieu de saisir les virements un à un. Une facture déjà réglée ou un montant étrange a plus de chances d'être vu avant la signature.",
+    "situation_depart": "Jeudi soir, vous faites vos virements un à un. À la dix-huitième facture, vous tapez un zéro de trop. À la vingtième, vous payez une facture déjà réglée le mois dernier.",
+    "moyen": "Aux dates de paiement habituelles de votre entreprise, un lot est préparé à partir des factures approuvées et de leurs échéances, puis présenté pour accord.",
+    "etapes": [
+      "Vous fixez les dates de paiement",
+      "La préparation du lot est réglée avec vous",
+      "Le responsable contrôle ou retire une ligne",
+      "Le dirigeant valide à la banque"
+    ],
+    "validation_humaine": "Le dirigeant ou le responsable approuve le lot, ou le modifie, avant tout envoi à la banque.",
+    "formation_associee": "Votre équipe apprend à contrôler le lot avant sa signature."
+  }
+}

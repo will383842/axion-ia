@@ -1,0 +1,108 @@
+{
+  "id": "SP-07",
+  "requete_principale": "suivre les réclamations qualité",
+  "titre_question": "Suivre les réclamations qualité avec l'IA ?",
+  "meta_description": "Suivre les réclamations qualité avec l'IA : une fiche par plainte, la cause recherchée et les défauts répétés signalés. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut vous aider à suivre les réclamations qualité : une fiche par plainte, l'étape en cours et les défauts répétés signalés. Axion-IA.com met en place ce suivi avec les TPE et les PME ; le responsable qualité retient les causes, les actions et les réponses.",
+  "definition": "Suivre les réclamations qualité consiste à noter chaque plainte sur un produit, à en chercher la cause, à décider une action et à tenir le client informé.",
+  "intertitres": {
+    "gain": "Voir le défaut qui revient",
+    "demonstration": "Trois plaintes, deux sur le même lot",
+    "situation": "Une plainte qui passe de main en main",
+    "moyen": "De l'appel du client à l'action",
+    "conditions": "Ce qui brouille le repérage",
+    "validation": "Qui retient la cause et l'action ?",
+    "questions": "Vos questions sur le suivi des plaintes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA ouvre une fiche à partir du message reçu, rapproche les défauts semblables, signale les répétitions et prépare un brouillon de réponse au client.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 septembre. Vasseur, 2 septembre : chaise fissurée, lot L-214, cause en recherche.",
+      "Noyer, 10 septembre : chaise fissurée, lot L-214, fiche ouverte.",
+      "Aubry, 14 septembre : teinte différente, lot L-198, fiche ouverte."
+    ],
+    "traitement": [
+      "Même défaut et même lot : « Défaut répété ».",
+      "Chaque réponse au client reste un brouillon à valider."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : suivi de trois réclamations au 15 septembre",
+      "colonnes": ["Client", "Défaut", "Lot", "Étape", "Signal"],
+      "lignes": [
+        ["Vasseur", "Chaise fissurée", "L-214", "Cause en recherche", "Défaut répété"],
+        ["Noyer", "Chaise fissurée", "L-214", "Fiche ouverte", "Défaut répété"],
+        ["Aubry", "Teinte différente", "L-198", "Fiche ouverte", "Aucun"]
+      ]
+    },
+    "lecture": "Les plaintes de Vasseur et Noyer désignent le même lot. Le responsable qualité peut faire contrôler le stock L-214 et l'assemblage, puis relire les réponses avant leur envoi."
+  },
+  "prerequis": [
+    "Un numéro de lot ou de commande retrouvable pour chaque produit.",
+    "Une liste courte de types de défauts, choisie avec l'atelier.",
+    "Un responsable qualité désigné pour décider des causes et actions."
+  ],
+  "limites": [
+    "Sans numéro de lot, deux plaintes liées peuvent rester séparées et le défaut passer inaperçu.",
+    "Des descriptions vagues, comme « produit abîmé », empêchent de rapprocher les cas : demandez une photo.",
+    "Le signal montre un défaut répété, mais la cause reste à vérifier à l'atelier."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment décrire un défaut pour pouvoir le comparer ?",
+      "reponse": "Un défaut se décrit avec le produit, le lot, ce que le client observe et une photo quand c'est possible. Choisissez avec l'atelier quelques libellés communs, comme fissure, teinte ou pièce manquante. La personne qui ouvre la fiche garde aussi les mots du client, utiles pour l'enquête."
+    },
+    {
+      "question": "Une action décidée suffit-elle à clore la réclamation ?",
+      "reponse": "Non, une action décidée ne suffit pas à clore la réclamation tant que son résultat n'a pas été regardé. Notez qui la mène et la date prévue pour la vérifier. La fiche reste ouverte jusqu'à ce que le responsable qualité juge la cause traitée et le client informé."
+    },
+    {
+      "question": "Comment informer le client pendant la recherche de la cause ?",
+      "reponse": "Le client peut recevoir un point d'étape préparé par l'IA, puis relu et envoyé par la personne désignée. Dites ce qui est reçu, ce qui est examiné et quand vous reviendrez vers lui. N'annoncez pas de cause tant que l'atelier ne l'a pas vérifiée."
+    },
+    {
+      "question": "Que faire des réclamations reçues avant la mise en place ?",
+      "reponse": "Les réclamations anciennes peuvent rester dans vos dossiers, ou être reprises en partie pour repérer des défauts déjà vus. Commencez par les produits qui posent le plus de questions à l'atelier. Une reprise incomplète doit être signalée, sinon une répétition absente du suivi laisse croire à un premier incident."
+    },
+    {
+      "question": "Le suivi sert-il à désigner un responsable de l'erreur ?",
+      "reponse": "Non, le suivi des réclamations sert à trouver ce qui a produit le défaut et à le corriger. Décrivez les étapes, les matières et les réglages plutôt que les personnes. Une équipe qui craint d'être mise en cause signale moins, et la fiche devient alors moins utile."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de trois réclamations ; celle de Noyer, deuxième du lot L-214, est mise en couleur.",
+    "legende": "Données fictives : le même lot revient deux fois.",
+    "lignes": [
+      ["Vasseur", "L-214"],
+      ["Noyer", "L-214"],
+      ["Aubry", "L-198"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque réclamation suivie de la plainte à l'action sur le défaut",
+    "resume_court": "Chaque réclamation a sa fiche, son étape et son action, et les défauts qui reviennent sur un même lot sont signalés.",
+    "ce_que_ca_change": "Un défaut qui revient se voit sur la liste au lieu de rester dispersé dans les e-mails. Le client reçoit des nouvelles précises, et l'atelier sait quel lot ou quelle étape examiner.",
+    "situation_depart": "Un client se plaint d'une chaise fissurée. Le message passe du commercial à la qualité, puis à l'atelier. Le client reçoit une réponse vague, une plainte semblable arrive sans que personne fasse le lien. La cause n'a jamais été cherchée.",
+    "moyen": "Chaque plainte reçue par e-mail ou saisie après un appel ouvre une fiche : produit, lot, description, cause recherchée, action. Les fiches sont rapprochées par défaut et par lot, et chaque étape reste visible.",
+    "etapes": [
+      "Vous choisissez les rubriques et responsables",
+      "La fiche est réglée avec vous",
+      "Le commercial saisit plaintes et photos",
+      "Le responsable qualité décide des actions",
+      "Les réponses relues partent au client"
+    ],
+    "validation_humaine": "Le responsable qualité retient les causes, décide des actions et valide les réponses au client.",
+    "formation_associee": "Votre équipe apprend à remonter d'un défaut jusqu'à sa cause."
+  },
+  "a_verifier_droit": null
+}

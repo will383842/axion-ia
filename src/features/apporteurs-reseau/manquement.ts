@@ -95,8 +95,9 @@ async function tracer(
         changes: changes as object,
       },
     });
-  } catch {
+  } catch (err) {
     // La trace ne fait jamais échouer le geste.
+    signalerErreurReseau("manquement : trace non écrite", err);
   }
 }
 

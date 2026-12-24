@@ -1,0 +1,108 @@
+{
+  "id": "SP-23",
+  "requete_principale": "marge réelle d'un article",
+  "titre_question": "Calculer la marge réelle d'un article en ligne avec l'IA ?",
+  "meta_description": "Calculer la marge réelle d'un article en ligne avec l'IA : prix de vente, achat, port et commission réunis. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA aide à calculer la marge réelle d'un article en retirant du prix de vente l'achat, le port et la commission, puis signale ce qu'il faut regarder. Axion-IA.com met en place ce calcul avec les TPE et les PME ; vous fixez chaque prix.",
+  "definition": "La marge réelle d'un article est ce qui reste du prix de vente hors taxes après l'achat, le port et la commission de la vente.",
+  "intertitres": {
+    "gain": "Voir ce que laisse chaque vente",
+    "demonstration": "Trois articles, un reste trop mince",
+    "situation": "Le port a changé, le prix non",
+    "moyen": "Des factures au reste par article",
+    "conditions": "Les frais absents faussent le reste",
+    "validation": "Vous fixez seul le prix",
+    "questions": "Vos questions sur le calcul de marge"
+  },
+  "forme": "chiffres",
+  "role_ia": "L'IA réunit achat, port et commission de chaque article, calcule le reste et signale les articles sous votre repère.",
+  "demonstration": {
+    "entree": [
+      "Sac : vente 40 € HT, achat 22 €, port 6 €, commission 5 €.",
+      "Gourde : vente 18 € HT, achat 9 €, port 6 €, commission 2 €.",
+      "Lampe : vente 55 € HT, achat 28 €, port 7 €, commission 6 €.",
+      "Montants hors taxes. Repère choisi : au moins 5 € de reste."
+    ],
+    "traitement": [
+      "Reste = vente − achat − port − commission.",
+      "Reste inférieur à 5 € : « À regarder »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : reste par article vendu, montants hors taxes",
+      "colonnes": ["Article", "Vente HT", "Achat, port et commission HT", "Reste HT", "État"],
+      "lignes": [
+        ["Sac", "40 €", "33 €", "7 €", "Au repère"],
+        ["Gourde", "18 €", "17 €", "1 €", "À regarder"],
+        ["Lampe", "55 €", "41 €", "14 €", "Au repère"]
+      ]
+    },
+    "lecture": "La gourde ne laisse qu'un euro hors taxes, le port pesant lourd face à son prix. Vous pouvez revoir son prix, son emballage, sa vente par deux ou la retirer."
+  },
+  "prerequis": [
+    "Le prix d'achat hors taxes à jour de chaque article suivi.",
+    "Le coût d'envoi réel relevé sur les factures du transporteur.",
+    "La commission lue sur le relevé de votre plateforme de vente."
+  ],
+  "limites": [
+    "Les retours, les gestes commerciaux et la publicité ne sont pas déduits sans que vous les ajoutiez.",
+    "Un port calculé en moyenne peut cacher des envois lourds ou lointains qui laissent bien moins."
+  ],
+  "questions_longues": [
+    {
+      "question": "Quels frais retirer pour connaître sa marge sur une vente ?",
+      "reponse": "Les frais à retirer d'une vente sont au minimum l'achat, l'envoi et la commission. Vous pouvez ajouter l'emballage, le paiement ou la publicité si vous savez les rattacher à l'article. Gardez la même liste pour tous les produits, afin de les comparer sur une base identique."
+    },
+    {
+      "question": "Peut-on tenir compte des prix vus ailleurs ?",
+      "reponse": "Oui, vous pouvez noter à la main quelques prix publics vus ailleurs, comme simple repère à côté de votre marge calculée. Indiquez la date de chaque note et vérifiez que l'article est vraiment comparable. Le prix que vous affichez reste votre seule décision."
+    },
+    {
+      "question": "Le prix change-t-il tout seul sur la boutique ?",
+      "reponse": "Non, le prix ne change pas tout seul sur la boutique. L'outil signale les articles à regarder, avec le détail du calcul. Vous décidez de garder le prix, de le modifier ou d'agir sur les frais, puis vous faites le changement vous-même."
+    },
+    {
+      "question": "Comment suivre un port qui augmente ?",
+      "reponse": "Un port qui augmente se suit en reportant les nouvelles factures du transporteur. Le calcul est repris et les articles passés sous votre repère apparaissent. Comparez avec le mois précédent pour savoir si la hausse touche tout le catalogue ou les seuls colis encombrants."
+    },
+    {
+      "question": "Le calcul de l'IA vaut-il une comptabilité ?",
+      "reponse": "Non, le calcul de marge de l'IA ne vaut pas une comptabilité. Il donne un reste par vente, sans loyer, salaires ni charges générales. Votre expert-comptable regarde le résultat d'ensemble. Ce tableau sert à décider quels articles examiner, à partir de montants que vous vérifiez."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Reste fictif sur trois articles ; la gourde, à un euro hors taxes, est mise en couleur.",
+    "legende": "Données fictives : un article est à regarder.",
+    "lignes": [
+      ["Sac", "7 € HT"],
+      ["Gourde", "1 € HT"],
+      ["Lampe", "14 € HT"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La marge réelle de chaque article suivie pour fixer vos prix",
+    "resume_court": "Achat, port et commission sont retirés du prix de vente, et les articles à la marge trop faible ressortent.",
+    "ce_que_ca_change": "Vous voyez ce que laisse chaque article vendu, frais d'envoi et commission compris. Les marges trop faibles sortent du lot avant la prochaine décision de prix.",
+    "ligne_des_comptes": "Achats, port et commissions",
+    "situation_depart": "Une gourde part très bien depuis un mois. Bonne nouvelle, jusqu'au jour où vous faites le compte : le port a augmenté et la marge est devenue trop faible sans que personne le remarque.",
+    "moyen": "Le prix de vente vient de votre boutique, l'achat de vos factures, le port et la commission de vos relevés. Le reste de chaque article est calculé puis classé.",
+    "etapes": [
+      "Vous choisissez les articles suivis",
+      "Le calcul est mis en place",
+      "Vous vérifiez les frais relevés",
+      "Vous fixez chaque prix"
+    ],
+    "validation_humaine": "Le dirigeant fixe seul chaque prix.",
+    "formation_associee": "Votre équipe apprend à décider d'un prix en lisant sa marge."
+  },
+  "a_verifier_droit": null
+}

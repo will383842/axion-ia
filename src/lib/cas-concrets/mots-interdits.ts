@@ -28,6 +28,9 @@ export const TOURNURES_INTERDITES: ReadonlyArray<{ nom: string; motif: RegExp }>
   { nom: "l'IA vous sauve", motif: /vous sauve|[ée]viter la faillite/i },
   { nom: "AI Act", motif: /\bAI Act\b|\bIA Act\b/i },
   { nom: "Tour France IA", motif: /Tour (de )?France IA/i },
+  { nom: "Grenoble", motif: /grenoble/i },
+  // « assuré(e)(s) » seulement : « assureur », « assurance » et « assurer » restent permis.
+  { nom: "assuré", motif: /(?<!\p{L})assurée?s?(?!\p{L})/iu },
 ];
 
 /** Noms des tournures interdites trouvées dans un texte. */

@@ -9,9 +9,9 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
   pitchEn:
     "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Pontault-Combault : commerces et négoces des zones d'activités, prestataires logistiques de l'est francilien, artisans du bâtiment. On livre des automatisations concrètes, pas des promesses de plateforme.",
   directAnswerFr:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Pontault-Combault, en Seine-et-Marne, pour les TPE et PME de la banlieue est de Paris : enseignes et négoces des zones commerciales locales, prestataires logistiques et de transport profitant de l'axe A4, artisans du bâtiment et PME de services. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, planning, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Pontault-Combault, en Seine-et-Marne, pour les TPE et PME de la banlieue est de Paris : enseignes et négoces des zones commerciales locales, prestataires logistiques et de transport profitant de l'axe A4, artisans du bâtiment et PME de services. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, planning, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE.",
   directAnswerEn:
-    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Pontault-Combault, en Seine-et-Marne, pour les TPE et PME de la banlieue est de Paris : enseignes et négoces des zones commerciales locales, prestataires logistiques et de transport profitant de l'axe A4, artisans du bâtiment et PME de services. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, planning, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Pontault-Combault, en Seine-et-Marne, pour les TPE et PME de la banlieue est de Paris : enseignes et négoces des zones commerciales locales, prestataires logistiques et de transport profitant de l'axe A4, artisans du bâtiment et PME de services. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, planning, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE.",
   seoHook: "commerce & logistique de l'est francilien",
   ecosystemFr:
     "Pontault-Combault, l'une des communes les plus peuplées de Seine-et-Marne, ancre son économie dans le commerce et la logistique de l'est francilien. Ses zones d'activités concentrent enseignes de la grande distribution, négoces, plateformes logistiques et entrepôts qui profitent de la proximité de l'A4 et de Paris. Autour gravite un tissu dense de TPE artisanales, de garages et de PME de services. Ce profil de petites structures à forte composante administrative et logistique offre un terrain idéal pour des automatisations IA à effet rapide et mesurable.",
@@ -124,7 +124,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les TPE et artisans, ou seulement les grandes enseignes ?",
-            a: "En priorité les TPE puis les PME. Le secteur commerce-transport-restauration représente 27,5 % de l'emploi à Pontault-Combault et 513 créations d'entreprises en 2024 : nous livrons à ces structures un site vitrine ou e-commerce rapide, mobile et visible en recherche locale, sans surcouche inutile. Les ETI et grands distributeurs sont accompagnés en complément.",
+            a: "En priorité les TPE puis les PME. Le secteur commerce-transport-restauration représente 27,5 % de l'emploi à Pontault-Combault et 513 créations d'entreprises en 2024 : nous livrons à ces structures un site vitrine ou e-commerce rapide, mobile et visible en recherche locale, sans surcouche inutile.",
           },
           {
             q: "L'IA sert-elle vraiment sur un site de commerce, ou c'est un argument marketing ?",
@@ -210,7 +210,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
           },
           {
             q: "Do you work with micro-businesses and craftspeople, or only large chains?",
-            a: "Primarily micro-businesses then SMEs. Retail-transport-hospitality represents 27.5% of jobs in Pontault-Combault and 513 new businesses in 2024: we deliver these a fast, mobile, locally visible showcase or e-commerce site, without needless overhead. Mid-caps and large retailers are supported as a complement.",
+            a: "Primarily micro-businesses then SMEs. Retail-transport-hospitality represents 27.5% of jobs in Pontault-Combault and 513 new businesses in 2024: we deliver these a fast, mobile, locally visible showcase or e-commerce site, without needless overhead.",
           },
           {
             q: "Does AI genuinely help on a commerce site, or is it a marketing argument?",
@@ -234,7 +234,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
     },
     {
       q: "Quelles entreprises accompagnez-vous à Pontault-Combault ?",
-      a: "En priorité les TPE puis les PME de Seine-et-Marne : commerces, négoces, prestataires logistiques, artisans du bâtiment et PME de services. Les ETI sont accompagnées en complément, avec une mission toujours adaptée à la taille de la structure.",
+      a: "En priorité les TPE puis les PME de Seine-et-Marne : commerces, négoces, prestataires logistiques, artisans du bâtiment et PME de services.",
     },
     {
       q: "Aidez-vous les acteurs de la logistique à Pontault-Combault ?",

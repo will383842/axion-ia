@@ -15,9 +15,9 @@ import type { CalendlyAvailabilityDay } from "@/server/calendly/availability";
 
 import {
   Aiguillage,
+  CarteCreneaux,
   CarteEquipe,
   CeQuiVaSePasser,
-  Creneaux,
   FilEtapes,
   Ico,
   Mention,
@@ -26,13 +26,13 @@ import {
   TitreRdv,
 } from "./composants";
 import {
+  DATE_MAJ_ISO,
   DATE_MAJ_LISIBLE,
   EN_BREF,
   FAQ,
-  INDISPONIBLE,
+  NOM_FIL,
   PIED_FAQ,
   PORTES,
-  TITRE_META,
   type Porte,
 } from "./contenu-2027";
 import { jsonLdAppel2027 } from "./jsonld-2027";
@@ -60,11 +60,12 @@ export function CorpsAppel2027({
   const p = PORTES[porte];
   const fil = [
     { nom: "Accueil", href: "/" },
-    { nom: TITRE_META, href: "/appel" },
+    { nom: NOM_FIL, href: "/appel" },
   ];
   return (
     <CadrePage2027 cle="appel">
       <FeuillePage2027 cle={FEUILLE_APPEL} />
+      <FeuillePage2027 cle="appel-premier-ecran" />
       <div className="rdm">
         <Sprite />
         <section className="hero" aria-labelledby="hero-heading">
@@ -87,37 +88,12 @@ export function CorpsAppel2027({
 
         <div className="in corps">
           <Portes courante={porte} suite={suiteDesPortes} />
-          <section className="carte" aria-labelledby="t-creneaux" id="creneaux">
-            <div className="cbande">
-              <Ico nom="i-agenda" />
-              {p.surtitreCoordonnees}
-            </div>
-            <h2 className="h2" id="t-creneaux">
-              Choisissez un créneau
-            </h2>
-            {jours && jours.length > 0 ? (
-              <>
-                <p className="tz">Heure de Paris</p>
-                <Creneaux jours={jours} parametres={parametresCreneau} locale={locale} />
-              </>
-            ) : (
-              <>
-                <div className="vide" role="status">
-                  <Ico nom="i-agenda" />
-                  <div>
-                    <b>{INDISPONIBLE.titre}</b>
-                    <br />
-                    {INDISPONIBLE.texte}
-                  </div>
-                </div>
-                <p className="vide-lien">
-                  <Link className="btn-p" href={INDISPONIBLE.href} prefetch={false}>
-                    {INDISPONIBLE.lien} <Ico nom="i-fl" />
-                  </Link>
-                </p>
-              </>
-            )}
-          </section>
+          <CarteCreneaux
+            surtitre={p.surtitreCoordonnees}
+            jours={jours}
+            parametres={parametresCreneau}
+            locale={locale}
+          />
           <aside className="cote" aria-label="Ce qu’il faut savoir">
             <div>
               <h2 className="how-t" id="t-passe">
@@ -154,7 +130,9 @@ export function CorpsAppel2027({
               ))}
               <span className="sep">.</span>
             </p>
-            <p className="maj">Page mise à jour le {DATE_MAJ_LISIBLE}.</p>
+            <p className="maj">
+              Page mise à jour le <time dateTime={DATE_MAJ_ISO}>{DATE_MAJ_LISIBLE}</time>.
+            </p>
           </div>
         </section>
       </div>

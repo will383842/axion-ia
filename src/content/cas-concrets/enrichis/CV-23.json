@@ -1,0 +1,109 @@
+{
+  "id": "CV-23",
+  "requete_principale": "signatures attendues du mois",
+  "titre_question": "Peut-on voir les signatures attendues du mois avec l'IA ?",
+  "meta_description": "Voir les signatures attendues du mois avec l'IA : montants, étapes et affaires à l'arrêt, chaque lundi. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut réunir chaque lundi les signatures attendues du mois, additionner leurs montants et signaler les affaires restées sans action depuis le délai choisi. Axion-IA.com met en place ce point avec les TPE et les PME ; le dirigeant décide où agir.",
+  "definition": "Les signatures attendues du mois sont les affaires en cours dont l'équipe pense obtenir l'accord écrit du client avant la fin du mois, sans que ce soit acquis.",
+  "intertitres": {
+    "gain": "Repérer tôt un mois qui s'annonce court",
+    "demonstration": "Quatre affaires, dont une à l'arrêt",
+    "situation": "Quand chacun dit « ça sent bon »",
+    "moyen": "Ce que contient le message du lundi",
+    "conditions": "Une estimation, pas une promesse de vente",
+    "validation": "Qui commente les affaires signalées ?",
+    "questions": "Vos questions sur le point du lundi"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA additionne les montants attendus dans le mois, repère les affaires sans action et rédige le message du lundi.",
+  "demonstration": {
+    "entree": [
+      "Lundi 3 mars ; alerte après trois semaines sans action.",
+      "Atelier Nord : 12 000 € HT, négociation, mars, appel le 27 février.",
+      "Cabinet Riva : 8 500 € HT, devis envoyé, mars, visite le 24 février.",
+      "Négoce Sol : 15 000 € HT, devis envoyé, mars, rien depuis le 27 janvier.",
+      "Agence Lune : 4 000 € HT, découverte, avril, appel le 28 février."
+    ],
+    "traitement": [
+      "Total du mois : affaires attendues en mars.",
+      "Au-delà du délai choisi, l'affaire est signalée."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : point du lundi sur les affaires en cours",
+      "colonnes": ["Affaire", "Montant HT", "Étape", "Mois attendu", "Signalement"],
+      "lignes": [
+        ["Atelier Nord", "12 000 €", "Négociation", "Mars", "—"],
+        ["Cabinet Riva", "8 500 €", "Devis envoyé", "Mars", "—"],
+        ["Négoce Sol", "15 000 €", "Devis envoyé", "Mars", "Cinq semaines sans action"],
+        ["Agence Lune", "4 000 €", "Découverte", "Avril", "—"]
+      ]
+    },
+    "lecture": "Mars compte 35 500 € HT attendus, dont 15 000 € sans action depuis cinq semaines. Sans Négoce Sol, il resterait 20 500 € HT. C'est donc la première affaire à reprendre avec la personne qui la suit."
+  },
+  "prerequis": [
+    "Une liste d'étapes de vente comprise par toute l'équipe.",
+    "Un montant et un mois attendu pour chaque affaire.",
+    "Une prochaine action datée, mise à jour après chaque contact."
+  ],
+  "limites": [
+    "Si les étapes ne sont pas tenues à jour, le total du mois trompe.",
+    "Une affaire notée trop optimiste gonfle le mois jusqu'à ce qu'on la corrige.",
+    "Le point ne remplace pas la conversation avec le client dont l'affaire s'enlise."
+  ],
+  "questions_longues": [
+    {
+      "question": "L'équipe commerciale va-t-elle vraiment remplir le suivi ?",
+      "reponse": "Rien ne dit d'avance que l'équipe commerciale remplira le suivi, mais un suivi court se remplit plus facilement : étape, montant, prochaine action et date. Son utilité apparaît quand le dirigeant s'en sert au point de la semaine. Un champ que personne ne lit finit vide : retirez-le plutôt que d'insister."
+    },
+    {
+      "question": "Le total du lundi prévoit-il le chiffre d'affaires du mois ?",
+      "reponse": "Le total du lundi est une estimation des signatures possibles, pas une prévision du chiffre d'affaires. Il dépend des étapes et des mois notés par l'équipe. Une signature de mars peut aussi être facturée plus tard, selon la date des travaux ou de la livraison."
+    },
+    {
+      "question": "Un tableau partagé suffit-il pour suivre les affaires en cours ?",
+      "reponse": "Un tableau partagé peut suffire à une petite équipe pour démarrer, sans gros logiciel commercial. Le choix dépend des outils que vous avez déjà et de leur capacité à fournir montants, étapes et dates sans devoir tout ressaisir chaque semaine."
+    },
+    {
+      "question": "Que faire d'une affaire signalée sans action ?",
+      "reponse": "Une affaire signalée sans action reçoit un commentaire de la personne qui la suit, puis une prochaine action datée. Si le client ne répond plus, décidez de relancer, de repousser le mois attendu ou de la clore, pour ne pas fausser le total suivant."
+    },
+    {
+      "question": "Comment choisir le délai avant de signaler une affaire ?",
+      "reponse": "Le délai avant signalement se choisit selon le rythme habituel de vos ventes. Une affaire courte peut être signalée après une semaine, un projet long après un mois. Commencez avec un seul délai, puis ajustez-le si le message signale trop ou trop peu d'affaires."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune donnée vérifiée ne porte sur le suivi des signatures à venir.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Montants fictifs de trois affaires attendues en mars ; Négoce Sol, 15 000 €, en couleur.",
+    "legende": "Données fictives : une grosse affaire est à l'arrêt.",
+    "lignes": [
+      ["Atelier Nord", "12 000 €"],
+      ["Cabinet Riva", "8 500 €"],
+      ["Négoce Sol", "15 000 €"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Chaque lundi, voyez les signatures espérées dans le mois",
+    "resume_court": "Chaque affaire porte un montant, une étape et une prochaine action, et le point du lundi montre celles qui n'avancent plus.",
+    "ce_que_ca_change": "Vous n'attendez plus la fin du mois pour découvrir qu'une grosse affaire dormait. Vous la voyez au point du lundi et décidez où porter l'effort.",
+    "situation_depart": "Le 20 du mois, vous demandez : « On va signer combien ? » L'un dit « ça sent bon », l'autre « j'attends un retour ». Deux grosses affaires stagnent depuis cinq semaines, et personne ne l'a signalé à la réunion du lundi.",
+    "moyen": "Chaque affaire porte une étape, un montant, un mois attendu et une prochaine action datée. Le lundi, ces champs sont relus : les montants du mois sont additionnés, et toute affaire restée trop longtemps sans action est listée.",
+    "etapes": [
+      "Vous définissez vos étapes de vente",
+      "Le suivi et le message du lundi sont installés",
+      "L'équipe note étape et prochaine action",
+      "Le dirigeant traite les affaires bloquées"
+    ],
+    "validation_humaine": "L'équipe commente les affaires signalées ; le dirigeant décide où porter l'effort.",
+    "formation_associee": "Votre équipe apprend à faire avancer ses affaires et à noter l'étape."
+  }
+}

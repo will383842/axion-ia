@@ -1,0 +1,112 @@
+{
+  "id": "PI-49",
+  "requete_principale": "lister les risques d'un chantier",
+  "titre_question": "Lister les risques d'un chantier avec l'IA ?",
+  "meta_description": "Lister les risques d'un chantier avec l'IA avant de démarrer : accès, gravats, livraisons, responsables et dates. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à lister les risques d'un chantier à partir du devis, des photos, des échanges et de vos chantiers passés. Axion-IA.com met en place cette préparation avec les TPE et les PME ; votre chef de chantier corrige la liste et répartit les points.",
+  "definition": "Lister les risques d'un chantier consiste à noter, avant de démarrer, les points qui peuvent arrêter une équipe ou coûter cher, puis à les confier à quelqu'un.",
+  "intertitres": {
+    "gain": "Régler au téléphone avant d'envoyer l'équipe",
+    "demonstration": "Quatre points à régler avant le 19 octobre",
+    "situation": "La grue repart, l'équipe attend",
+    "moyen": "Du devis à la liste relue",
+    "conditions": "Les remarques qui manquent à la liste",
+    "validation": "Qui écarte ou ajoute un point ?",
+    "questions": "Vos questions sur la préparation du chantier"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA relit le devis, les photos, les notes d'échanges et les incidents passés, puis propose une liste de points à traiter.",
+  "demonstration": {
+    "entree": [
+      "Lundi 5 octobre : extension en maçonnerie, démarrage le 19 octobre.",
+      "Devis : dalle et murs ; évacuation des gravats non chiffrée. Photos : portail étroit.",
+      "Notes : Marc doute de l'accès de la grue ; date des fenêtres non confirmée.",
+      "Chantier passé : parpaings livrés trop loin. Le chef répartit : Marc, grue et parpaings, 7 octobre ; Léa, gravats, 9 ; Paul, fenêtres, 12."
+    ],
+    "traitement": [
+      "Chaque point cite sa source.",
+      "Un rappel part le jour ouvré avant chaque date."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : points à régler avant un chantier d'extension",
+      "colonnes": ["Point", "Responsable", "Avant le", "Rappel"],
+      "lignes": [
+        ["Accès de la grue (notes, photo)", "Marc", "7 octobre", "6 octobre"],
+        ["Gravats hors devis (devis)", "Léa", "9 octobre", "8 octobre"],
+        ["Date des fenêtres (notes)", "Paul", "12 octobre", "9 octobre"],
+        ["Livraison des parpaings (chantier passé)", "Marc", "7 octobre", "6 octobre"]
+      ]
+    },
+    "lecture": "Chaque point ouvert cite sa source. Marc appelle le loueur de grue avant le 7 octobre, et Léa chiffre les gravats pour en parler au client."
+  },
+  "prerequis": [
+    "Le devis du chantier et quelques photos de l'accès.",
+    "Les remarques de l'équipe écrites ou dictées, même en vrac.",
+    "Une courte trace des problèmes rencontrés sur vos chantiers passés.",
+    "Un chef de chantier disponible pour relire avant le démarrage."
+  ],
+  "limites": [
+    "Une remarque faite à la pause et jamais notée ne peut pas apparaître dans la liste proposée.",
+    "Une photo cadrée trop près ne montre ni la largeur de la rue ni les obstacles voisins.",
+    "La liste porte sur les arrêts et les coûts du chantier ; elle ne traite pas la sécurité de vos équipes."
+  ],
+  "questions_longues": [
+    {
+      "question": "Faut-il visiter le terrain si la liste est prête ?",
+      "reponse": "La visite du terrain reste nécessaire même quand la liste est prête. Des photos ne montrent ni la pente réelle, ni un sol mou, ni la circulation du matin. Emportez la liste sur place, rayez ce qui ne se pose pas et ajoutez ce que vous découvrez."
+    },
+    {
+      "question": "Comment utiliser les incidents des anciens chantiers ?",
+      "reponse": "Les incidents des anciens chantiers servent de rappels quand ils sont notés simplement : ce qui est arrivé, où et pourquoi. Commencez par les quelques cas dont l'équipe se souvient. Après chaque chantier, ajoutez une ligne, pour que la préparation suivante parte d'exemples réels."
+    },
+    {
+      "question": "Que faire quand la liste devient trop longue ?",
+      "reponse": "Une liste de risques trop longue se réduit en gardant les points qui peuvent arrêter l'équipe ou coûter une journée. Le chef de chantier écarte les détails qu'il réglera sur place. Les points écartés restent visibles à part, au cas où la situation change."
+    },
+    {
+      "question": "La liste peut-elle chiffrer le coût de chaque point ?",
+      "reponse": "La liste peut rapprocher un point d'une dépense déjà rencontrée, mais elle ne connaît pas vos coûts sans vos données. Un montant proposé sans base serait trompeur. Indiquez plutôt ce que vous savez : location à reprendre, journée d'équipe ou matériau à commander de nouveau."
+    },
+    {
+      "question": "Que faire si la date de démarrage est avancée ?",
+      "reponse": "Un démarrage avancé oblige à revoir les dates de chaque point ouvert. La liste montre ceux qui arrivent après le nouveau début des travaux. Le chef de chantier les rapproche, change de responsable ou demande au client de garder la date prévue si un point bloquant reste ouvert."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Quatre points fictifs d'un chantier à traiter ; la ligne de l'accès de la grue est mise en couleur.",
+    "legende": "Données fictives : l'accès de la grue est à traiter avant le 7 octobre.",
+    "lignes": [
+      ["Grue", "7 octobre"],
+      ["Gravats", "9 octobre"],
+      ["Fenêtres", "12 octobre"],
+      ["Parpaings", "7 octobre"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les points qui peuvent coûter cher, listés avant le chantier",
+    "resume_court": "Avant de démarrer, les points délicats sont rassemblés avec un responsable, une date et un rappel.",
+    "ligne_des_comptes": "Achats, sous-traitance",
+    "ce_que_ca_change": "Un accès, une évacuation ou une livraison se discute au téléphone avant le premier jour. Un travail absent du devis peut être annoncé au client avant d'être réalisé.",
+    "situation_depart": "Le maçon avait dit à la pause que la grue passerait mal. Personne ne l'a écrit. Le jour venu, la grue repart, trois personnes attendent devant le portail et la journée entière doit être reprogrammée avec le loueur de grue.",
+    "moyen": "Devis, photos, notes et incidents passés sont relus ensemble. Chaque point proposé indique sa source. Le chef de chantier corrige la liste, puis chaque point retenu reçoit un responsable, une date et un rappel avant cette date.",
+    "etapes": [
+      "Vous rassemblez devis, photos et remarques",
+      "La liste proposée cite ses sources",
+      "Le chef de chantier la corrige",
+      "Chaque responsable traite son point"
+    ],
+    "validation_humaine": "Le chef de chantier corrige la liste, choisit les points à traiter et fixe les responsables et les dates.",
+    "formation_associee": "Votre équipe apprend à noter un risque dès qu'il est repéré."
+  },
+  "a_verifier_droit": null
+}

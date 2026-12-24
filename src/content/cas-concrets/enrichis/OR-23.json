@@ -1,0 +1,112 @@
+{
+  "id": "OR-23",
+  "requete_principale": "retrouver un acte communal",
+  "titre_question": "Retrouver un acte communal en mairie avec l'IA ?",
+  "meta_description": "Retrouver un acte communal en mairie avec l'IA : classement par numéro, date ou sujet, et étapes non cochées. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut vous aider à retrouver un acte communal par son numéro, sa date ou son sujet, et à lister les étapes non cochées. Axion-IA.com met en place ce classement avec les petites structures ; le secrétariat général vérifie chaque fiche proposée.",
+  "definition": "Retrouver un acte communal, c'est remettre la main sur le bon document et sa fiche à partir d'un numéro, d'une date, d'un sujet ou d'un lieu.",
+  "intertitres": {
+    "gain": "Chercher une fois, au bon endroit",
+    "demonstration": "Quatre actes, dont trois encore à compléter",
+    "situation": "Le document existe, mais où ?",
+    "moyen": "Comment un acte rejoint son classement",
+    "conditions": "Ce qui rend une recherche décevante",
+    "validation": "Qui relit les fiches proposées ?",
+    "questions": "Vos questions sur le classement des actes"
+  },
+  "forme": "suivi",
+  "role_ia": "L'IA lit chaque document, propose son sujet et ses mots de recherche, puis liste les étapes qui ne sont pas encore cochées.",
+  "demonstration": {
+    "entree": [
+      "Lundi 8 mars 2027. Recherche : « marché ».",
+      "012 : horaires de la bibliothèque, 1er mars. 013 : stationnement au marché, 2 mars.",
+      "014 : salle des fêtes, 3 mars. 015 : cimetière, 5 mars.",
+      "Étapes et délai choisis par le secrétariat général : fiche, fichier, services informés.",
+      "Cochées : 012 toutes ; 013 fiche et fichier ; 014 fiche ; 015 aucune."
+    ],
+    "traitement": [
+      "Date visée = date de l'acte + 3 jours.",
+      "Case vide après cette date : « En retard » ; le jour même : « À faire ce jour »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : étapes des actes communaux au 8 mars",
+      "colonnes": ["Acte", "Sujet", "Date visée", "Étapes à faire", "État"],
+      "lignes": [
+        ["012", "Bibliothèque", "4 mars", "Aucune", "Complet"],
+        ["013", "Marché", "5 mars", "Services", "En retard"],
+        ["014", "Salle des fêtes", "6 mars", "Fichier, services", "En retard"],
+        ["015", "Cimetière", "8 mars", "Fiche, fichier, services", "À faire ce jour"]
+      ]
+    },
+    "lecture": "La recherche retrouve l'acte 013, du 2 mars. Deux actes sont en retard : commencez par la salle des fêtes, dont le fichier manque au classement."
+  },
+  "prerequis": [
+    "Un numéro unique inscrit sur chaque acte de la commune.",
+    "Des documents lisibles, en fichier ou numérisés page par page.",
+    "Une liste d'étapes et de dates choisies par le secrétariat général."
+  ],
+  "limites": [
+    "Un document mal numérisé peut être mal lu : relisez le sujet proposé avant de classer.",
+    "Une case cochée trop vite fait disparaître de la liste un acte qui reste inachevé.",
+    "Les anciens classeurs non repris restent à consulter sur place, comme avant."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment retrouver un acte dont on ignore le numéro ?",
+      "reponse": "Un acte sans numéro connu se retrouve par son sujet, son lieu, une date approximative ou un mot présent dans le texte. La recherche affiche les documents proches, et vous ouvrez celui qui convient. Plus la fiche est précise, plus la liste proposée est courte et facile à parcourir."
+    },
+    {
+      "question": "Faut-il reprendre tous les anciens classeurs dès le départ ?",
+      "reponse": "Non, les anciens classeurs n'ont pas besoin d'être repris d'un coup. Vous pouvez commencer par l'année en cours, puis ajouter les dossiers les plus demandés quand le temps le permet. Notez clairement à partir de quelle date la recherche couvre les actes, pour éviter de chercher en vain."
+    },
+    {
+      "question": "Que montre la liste des étapes non cochées ?",
+      "reponse": "La liste des étapes non cochées montre chaque acte concerné, l'étape qui manque et la date visée. Elle ne dit pas que le travail n'a pas été fait : une case a pu être oubliée. Vérifiez auprès de la personne chargée, puis cochez ou complétez la fiche."
+    },
+    {
+      "question": "L'IA peut-elle se tromper de sujet ?",
+      "reponse": "L'IA peut se tromper de sujet, surtout avec un document court, mal numérisé ou qui traite de deux choses. Elle propose donc une fiche à relire, et la personne du secrétariat corrige avant de classer. Gardez une liste de sujets simple et stable, pour que les corrections restent rares et cohérentes."
+    },
+    {
+      "question": "Les élus et les services peuvent-ils chercher eux-mêmes ?",
+      "reponse": "Les élus et les services peuvent chercher eux-mêmes si vous leur ouvrez un accès en lecture. Le secrétariat général choisit qui voit quoi et qui peut modifier une fiche. Commencez avec peu de personnes, recueillez les recherches qui échouent, puis complétez les fiches ou les mots proposés."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Suivi fictif de quatre actes communaux au 8 mars ; l'acte de la salle des fêtes est mis en couleur.",
+    "legende": "Données fictives : deux actes restent en retard au classement.",
+    "lignes": [
+      ["012", "Complet"],
+      ["013", "En retard"],
+      ["014", "En retard"],
+      ["015", "À faire ce jour"]
+    ],
+    "decisive": 2
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos actes communaux classés, retrouvés et leurs étapes visibles",
+    "resume_court": "Les actes de la commune sont classés avec leur fiche, se recherchent par numéro, date ou sujet, et les étapes non cochées apparaissent sur une liste.",
+    "ce_que_ca_change": "Vous cherchez un document à partir de ce dont vous vous souvenez. Les étapes restées ouvertes se lisent sur une seule liste, au lieu d'être cherchées classeur par classeur.",
+    "ligne_des_comptes": "Charges de personnel",
+    "situation_depart": "La secrétaire de mairie cherche l'acte sur le stationnement du marché. Il est peut-être dans un classeur, un dossier partagé ou une messagerie. Personne ne sait quels documents attendent encore d'être rangés.",
+    "moyen": "Chaque document reçoit une fiche : numéro, date, sujet et lieu. L'IA propose ces informations à partir du texte, vous les corrigez, puis la liste des cases vides se met à jour.",
+    "etapes": [
+      "Le secrétariat général définit les étapes et dates",
+      "Le classement est réglé avec vous",
+      "Les agents complètent et cochent chaque fiche",
+      "Le secrétariat relit la liste des manques"
+    ],
+    "validation_humaine": "Le secrétariat général relit les fiches proposées et décide quoi compléter en premier.",
+    "formation_associee": "Vos agents apprennent à classer un document et à le retrouver."
+  },
+  "a_verifier_droit": null
+}

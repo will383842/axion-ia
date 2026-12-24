@@ -1,0 +1,112 @@
+{
+  "id": "OC-50",
+  "requete_principale": "surveiller ses dépenses publicitaires",
+  "titre_question": "Surveiller ses dépenses publicitaires avec l'IA ?",
+  "meta_description": "Surveiller ses dépenses publicitaires avec l'IA : chaque jour, le prévu, le dépensé et les annonces à revoir. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider un dirigeant à surveiller ses dépenses publicitaires chaque jour, avec une alerte quand une annonce s'écarte du prévu. Axion-IA.com met en place ce suivi avec les TPE et les PME ; aucune campagne n'est modifiée sans votre accord.",
+  "definition": "Surveiller ses dépenses publicitaires, c'est comparer régulièrement ce que chaque annonce consomme avec le budget prévu et les demandes qu'elle apporte, pour réagir à temps.",
+  "intertitres": {
+    "gain": "Réagir en cours de mois, pas après",
+    "demonstration": "Quatre annonces, deux à regarder ce matin",
+    "situation": "Quinze jours sans ouvrir le compte",
+    "moyen": "Ce qui est relevé chaque matin",
+    "conditions": "Ce que le relevé du matin ignore",
+    "validation": "Qui coupe une annonce ?",
+    "questions": "Vos questions sur le suivi des annonces"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA relève chaque jour les dépenses et les demandes, compare au prévu et envoie une alerte à la personne responsable.",
+  "demonstration": {
+    "entree": [
+      "Mardi 15 septembre 2026, chiffres de la veille, montants hors taxes.",
+      "Annonce Vitrine : 20 € prévus, 19 € dépensés, 2 demandes.",
+      "Annonce Promotion : 15 € prévus, 34 € dépensés, 1 demande.",
+      "Annonce Nouveauté : 10 € prévus, 11 € dépensés, 1 demande.",
+      "Annonce Rappel : 12 € prévus, 12 € dépensés, aucune demande."
+    ],
+    "traitement": [
+      "Plus de 5 € au-dessus du prévu : « À vérifier ».",
+      "Argent dépensé sans demande : « Sans demande ».",
+      "Écart de 5 € au plus, avec demande : « Proche du prévu »."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : dépenses du lundi pour quatre annonces",
+      "colonnes": ["Annonce", "Prévu HT", "Dépensé HT", "Demandes", "État"],
+      "lignes": [
+        ["Vitrine", "20 €", "19 €", "2", "Proche du prévu"],
+        ["Promotion", "15 €", "34 €", "1", "À vérifier"],
+        ["Nouveauté", "10 €", "11 €", "1", "Proche du prévu"],
+        ["Rappel", "12 €", "12 €", "0", "Sans demande"]
+      ]
+    },
+    "lecture": "Promotion dépasse de 19 € HT son budget du jour : l'alerte part ce matin. Rappel a dépensé sans apporter de demande : à observer sur plusieurs jours avant de décider."
+  },
+  "prerequis": [
+    "Un accès aux comptes publicitaires, au moins en lecture.",
+    "Un budget prévu et un écart toléré pour chaque campagne.",
+    "Une personne qui lit les alertes les jours de diffusion."
+  ],
+  "limites": [
+    "Une seule journée sans demande ne prouve pas qu'une annonce est mauvaise : attendez plusieurs jours.",
+    "Les demandes reçues par téléphone n'apparaissent pas dans la régie tant que vous ne les notez pas.",
+    "Les régies publicitaires peuvent corriger leurs chiffres après coup, donc un relevé du matin reste provisoire."
+  ],
+  "questions_longues": [
+    {
+      "question": "Que faire quand une alerte arrive un samedi ?",
+      "reponse": "Une alerte publicitaire reçue le samedi demande une règle décidée à l'avance : qui la lit, et ce qu'il est permis de faire. Vous pouvez aussi fixer dans la régie un plafond de dépense par jour. Sans personne désignée, l'alerte attendra simplement le lundi."
+    },
+    {
+      "question": "Comment éviter de recevoir trop d'alertes ?",
+      "reponse": "Des alertes publicitaires moins nombreuses s'obtiennent en élargissant l'écart toléré et en ignorant les très petites sommes. Commencez avec deux règles seulement, puis ajustez après quelques semaines. Un message que vous ouvrez vaut mieux qu'une série de signaux que personne ne lit."
+    },
+    {
+      "question": "Peut-on réunir plusieurs régies dans un même relevé ?",
+      "reponse": "Oui, les dépenses de plusieurs régies peuvent être réunies dans un même relevé quand chacune permet un export ou une connexion. Les mots employés diffèrent d'une régie à l'autre. Fixez avec soin ce que vous comptez comme demande, pour comparer des choses semblables."
+    },
+    {
+      "question": "Mon prestataire gère les annonces : le suivi des annonces sert-il encore ?",
+      "reponse": "Oui, le suivi des annonces reste utile quand un prestataire les gère, car vous voyez la dépense entre deux comptes rendus. Prévenez-le de ce que vous surveillez. Les réglages restent son travail, et vos questions partent de lignes précises plutôt que d'une impression."
+    },
+    {
+      "question": "L'IA peut-elle proposer quoi changer dans une annonce ?",
+      "reponse": "L'IA peut proposer des pistes pour une annonce faible, comme un autre titre ou un autre visuel à essayer. Ces pistes restent des idées à juger par vous, qui connaissez vos clients. Aucune n'est mise en ligne sans que vous l'ayez choisie."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois annonces fictives sur quatre ; Promotion, à vérifier, est mise en couleur.",
+    "legende": "Données fictives : une annonce dépense bien plus que prévu.",
+    "lignes": [
+      ["Vitrine", "Proche du prévu"],
+      ["Promotion", "À vérifier"],
+      ["Rappel", "Sans demande"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Vos campagnes publicitaires regardées chaque jour",
+    "resume_court": "Chaque jour, les campagnes sont examinées et une alerte signale toute dépense qui s'écarte du prévu.",
+    "ce_que_ca_change": "Une dépense qui s'emballe peut être repérée en cours de campagne plutôt qu'à la facture. Vous choisissez alors de la corriger, de l'arrêter ou de la laisser courir.",
+    "ligne_des_comptes": "Budget publicitaire et chiffre d'affaires",
+    "situation_depart": "Votre campagne tourne depuis quinze jours. Personne n'a ouvert le compte publicitaire, pris par les clients et les livraisons. À la fin du mois, la facture montre qu'une annonce peu utile a consommé la plus grosse part du budget.",
+    "moyen": "Les comptes publicitaires sont reliés à un relevé quotidien. Dépenses, résultats et annonces faibles sont comparés à vos repères, et un message prévient la personne choisie dès qu'un écart à examiner apparaît dans les chiffres.",
+    "etapes": [
+      "Vous fixez le budget et les écarts tolérés",
+      "Les comptes publicitaires sont reliés avec vous",
+      "La personne responsable lit les alertes",
+      "Elle décide d'arrêter ou de modifier"
+    ],
+    "validation_humaine": "Aucune campagne n'est arrêtée ni modifiée sans l'accord de la personne responsable.",
+    "formation_associee": "Votre équipe apprend à repérer et revoir une publicité qui ne vend pas."
+  },
+  "a_verifier_droit": null
+}

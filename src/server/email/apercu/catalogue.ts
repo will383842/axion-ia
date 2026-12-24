@@ -38,6 +38,8 @@ import {
   TEXTES_FORMATEUR,
   type GabaritFormateurIndependant,
 } from "@/lib/email/templates/formateur-independant-textes";
+import { gabaritEnSommeil } from "@/server/qualiopi/financements/sommeil";
+import { NOMS_GABARITS_DORMANTS } from "@/lib/email/gabarits-dormants";
 
 export type CategorieEmail =
   "rendez-vous" | "formation" | "commerce" | "recrutement" | "rgpd" | "divers";
@@ -769,9 +771,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-rappel-offre": {
     categorie: "recrutement",
     quand:
-      "Rappel avant la fin de l'offre (A2) — règle « appel réel », aucun émetteur : rien ne part",
+      "Rappel avant la fin de l'offre, si le collaborateur l'a demandé (A2) — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-coordonnees": {
     categorie: "recrutement",
@@ -818,16 +820,16 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "demande-appel-question-declaration": {
     categorie: "recrutement",
     quand:
-      "Une question de l'équipe sur une déclaration d'appel (A10a) — règle « appel réel », aucun émetteur : rien ne part",
+      "Une question de l'équipe sur une déclaration d'appel (A10a), posée depuis la fiche de la demande — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-decision-declaration": {
     categorie: "recrutement",
     quand:
-      "La décision de l'équipe sur une déclaration d'appel (A10b) — règle « appel réel », aucun émetteur : rien ne part",
+      "La décision de l'équipe sur une déclaration d'appel (A10b) — émis seulement si l'interrupteur « E-mails de suivi des demandes d'appel » est allumé : éteint, rien ne part",
     destinataire: "le collaborateur concerné",
-    source: null,
+    source: "server/equipe/demandes/emetteurs-appel.ts",
   },
   "demande-appel-client-essai": {
     categorie: "recrutement",
@@ -1333,7 +1335,24 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   },
 };
 
-/** Les gabarits que rien n'envoie. Dérivé, jamais recopié. */
-export const DORMANTS: ReadonlyArray<EmailJobName> = (
+/** Tous les gabarits déclarés, triés. La seule source des décomptes de la console. */
+export const NOMS_GABARITS: readonly EmailJobName[] = (
   Object.keys(CATALOGUE) as EmailJobName[]
-).filter((n) => CATALOGUE[n].source === null);
+).sort();
+
+export type EtatGabarit = "actif" | "en-sommeil" | "en-attente-de-validation";
+
+/**
+ * Ce gabarit part-il ? `texteValide` vaut `null` quand le gabarit n'a pas de texte à valider.
+ * « En sommeil » l'emporte : un gabarit que rien n'émet ne part pas, validé ou non.
+ */
+export function etatGabarit(nom: EmailJobName, texteValide: boolean | null): EtatGabarit {
+  const dormant = CATALOGUE[nom].source === null || NOMS_GABARITS_DORMANTS.includes(nom);
+  if (dormant || gabaritEnSommeil(nom)) return "en-sommeil";
+  return texteValide === false ? "en-attente-de-validation" : "actif";
+}
+
+/** Les gabarits que rien n'envoie. Dérivé, jamais recopié. */
+export const DORMANTS: ReadonlyArray<EmailJobName> = NOMS_GABARITS.filter(
+  (n) => etatGabarit(n, null) === "en-sommeil",
+);

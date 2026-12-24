@@ -1,0 +1,195 @@
+{
+  "slug": "appels-et-demandes-manques",
+  "requete_principale": "répondre vite aux demandes de devis",
+  "titre_question": "Répondre vite aux demandes de devis : que faire ?",
+  "meta_description": "Comment répondre vite aux demandes de devis : une seule liste, un premier message à chacun, des créneaux ouverts et un formulaire vérifié.",
+  "reponse_directe": "Pour répondre vite aux demandes de devis, réunissez d'abord toutes les demandes dans une seule liste, puis envoyez à chacune un premier message avec une date de suite. Axion-IA.com aide les TPE et les PME à organiser cet accueil avec l'IA ; vous gardez les prix et les décisions.",
+  "definition": "Une demande de devis est le message ou l'appel par lequel une personne décrit un besoin et attend un prix, une visite ou un rendez-vous.",
+  "intro": "Vous êtes chez un client, les mains prises, et le téléphone sonne. Le soir, vous trouvez un message vocal, deux courriels et un formulaire. Certaines demandes attendront demain. D'autres seront oubliées au fond d'une boîte.\n\nLa personne qui vous écrit ignore tout de votre journée. Un premier signe de vie, même court, lui dit que sa demande est arrivée et quand vous reviendrez vers elle. Le prix détaillé peut suivre, une fois le besoin clair.\n\nLa difficulté n'est pas seulement d'écrire vite. Il faut savoir qui attend quoi, et ne laisser personne sortir de la liste par oubli.",
+  "signaux": [
+    "Vous rappelez le soir des personnes qui ne décrochent plus.",
+    "Vos demandes arrivent par le téléphone, le site, la messagerie et le bouche-à-oreille, sans liste commune.",
+    "Vous découvrez un message resté sans réponse en cherchant autre chose.",
+    "Vous interrompez un travail pour noter une date sur un bout de papier.",
+    "Vous vous déplacez pour des projets qui ne correspondent pas à ce que vous faites."
+  ],
+  "parties": [
+    {
+      "intertitre": "Vérifier que les demandes vous parviennent",
+      "texte": "Avant d'aller plus vite, contrôlez les portes d'entrée. Envoyez-vous un message par votre propre formulaire, appelez votre numéro et regardez les courriels indésirables. Notez ce qui arrive, où, et qui le lit.\n\nUn canal en panne ne prévient pas : seul un essai régulier le montre.",
+      "cas": [
+        {
+          "id": "IS-15",
+          "slug": "demandes-clients-qui-n-arrivaient-plus",
+          "phrase": "Vos pages qui amènent des clients sont essayées chaque jour, formulaire compris, et vous recevez une alerte dès qu'une anomalie apparaît."
+        }
+      ]
+    },
+    {
+      "intertitre": "Donner un premier signe en votre absence",
+      "texte": "Préparez les réponses aux questions qui reviennent : secteur couvert, travaux acceptés, façon de prendre rendez-vous. Indiquez clairement ce qui demande une personne, comme un prix sur mesure ou un cas délicat.\n\nLe visiteur sait alors à quoi s'attendre, et vous retrouvez sa demande avec les détails utiles.",
+      "cas": [
+        {
+          "id": "CV-01",
+          "slug": "assistant-qui-repond-sur-votre-site",
+          "phrase": "Vos visiteurs obtiennent le soir des réponses tirées de vos informations sur le site, et votre équipe reprend leurs demandes le lendemain matin."
+        }
+      ]
+    },
+    {
+      "intertitre": "Proposer un créneau sans échanges interminables",
+      "texte": "Trouver une date prend souvent plusieurs appels. Choisissez les plages que vous acceptez d'ouvrir, leur durée et les exceptions. La personne réserve celle qui lui convient et reçoit une confirmation.\n\nCommencez par une ou deux plages par semaine. Vous en ouvrirez d'autres si elles se remplissent et si vous pouvez les tenir.\n\nGardez pour vous les visites qui exigent de regarder le projet avant de fixer quoi que ce soit.",
+      "cas": [
+        {
+          "id": "CV-17",
+          "slug": "rendez-vous-fixe-avec-le-prospect",
+          "phrase": "Chaque nouveau prospect reçoit un message avec un lien pour réserver dans votre agenda, parmi les seuls créneaux que vous avez choisis d'ouvrir."
+        },
+        {
+          "id": "CV-25",
+          "slug": "rendez-vous-en-ligne-meme-ferme",
+          "phrase": "Dans un salon de coiffure ou un autre métier à rendez-vous, vos clients réservent une heure libre même porte fermée et reçoivent leur confirmation."
+        },
+        {
+          "id": "CV-28",
+          "slug": "reservations-sans-telephone-ni-doublon",
+          "phrase": "Pour une table, une chambre ou une salle, vous retrouvez les réservations confirmées dans un planning unique, sans ticket volant près du téléphone."
+        }
+      ]
+    },
+    {
+      "intertitre": "Trier avant de vous déplacer",
+      "texte": "Toutes les demandes n'ont pas la même urgence. Écrivez trois ou quatre critères simples : la zone, le type de travail, la période souhaitée, le budget annoncé. Posez les questions manquantes dès le premier échange.\n\nUne demande écartée reste visible, pour que vous puissiez revenir sur le tri.",
+      "cas": [
+        {
+          "id": "CV-16",
+          "slug": "traitez-d-abord-les-demandes-serieuses",
+          "phrase": "Vos demandes sont lues et notées selon vos critères, pour rappeler d'abord les plus sérieuses sans perdre les autres de vue."
+        },
+        {
+          "id": "MC-43",
+          "slug": "devis-chauffage-solaire-qualifies-plus-vite",
+          "phrase": "En chauffage solaire, le prospect précise toit et consommation, et vous obtenez un premier devis préparé avant que le technicien ne vérifie sur place."
+        }
+      ]
+    },
+    {
+      "intertitre": "Garder le fil jusqu'à la réponse du client",
+      "texte": "Répondre une fois ne suffit pas. Inscrivez pour chaque demande la prochaine action, sa date et la personne qui s'en charge. Relisez la liste en début de journée.\n\nSi le client ne répond pas, un rappel poli vaut mieux qu'une supposition. Arrêtez dès qu'il dit non.\n\nNotez aussi l'issue de chaque demande : devis envoyé, visite prévue, refus ou hors de votre métier. Ces notes montrent ce qui mérite votre temps.",
+      "cas": [
+        {
+          "id": "SP-41",
+          "slug": "candidats-suivis-jusqu-a-l-inscription",
+          "phrase": "Dans un organisme de formation, chaque candidat reçoit une réponse adaptée et vous voyez quelle suite reste à donner jusqu'à l'inscription."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Reprendre les demandes restées en attente",
+    "entree": "Une entreprise fictive d'électricité ouvre sa liste un lundi 10. Elle y a réuni cinq demandes et classe les plus anciennes en premier.",
+    "tableau": {
+      "titre": "Exemple fictif : cinq demandes de devis classées selon leur attente",
+      "colonnes": ["Demande", "Reçue le", "Jours d'attente", "Premier message"],
+      "lignes": [
+        ["Tableau à remplacer", "lundi 3", "7", "Proposer une visite"],
+        ["Éclairage d'atelier", "mercredi 5", "5", "Demander les dimensions"],
+        ["Borne de recharge", "vendredi 7", "3", "Demander des photos"],
+        ["Prises à ajouter", "samedi 8", "2", "Proposer un appel"],
+        ["Interphone en panne", "lundi 10", "0", "Proposer un passage"]
+      ]
+    },
+    "lecture": "Deux demandes attendent depuis cinq jours ou davantage : le tableau à remplacer et l'éclairage d'atelier passent d'abord. L'interphone, arrivé ce matin, est en panne : vous pouvez décider de le faire remonter."
+  },
+  "premier_pas": "Lundi, prenez une feuille. Relevez les demandes de devis des deux dernières semaines, reçues par appel, message, courriel ou formulaire. Écrivez une ligne par demande : nom, besoin, date de réception, réponse déjà faite.\n\nEntourez les lignes sans réponse. Rappelez ou écrivez à chacune, de la plus ancienne à la plus récente. Annoncez une date de suite que vous pouvez tenir, puis inscrivez-la dans votre agenda.\n\nLe vendredi, relisez la feuille. Choisissez qui tiendra la liste la semaine suivante et à quelle heure, même si vous travaillez seul.",
+  "limites": [
+    "L'IA ne remplace pas la visite : un prix juste demande souvent de voir le lieu, l'objet ou les contraintes.",
+    "L'IA ne choisit pas vos clients : vous fixez les critères, relisez les demandes écartées et décidez de la suite.",
+    "L'IA répond avec les informations que vous lui donnez ; un tarif ou un secteur périmé produira une réponse fausse.",
+    "Répondre tôt ne suffit pas à obtenir le chantier : le prix, le besoin et la confiance comptent aussi."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Que répondre quand on ne peut pas encore chiffrer ?",
+      "reponse": "Si vous ne pouvez pas encore chiffrer, envoyez un accusé de réception qui dit ce que vous avez compris, ce qu'il vous manque et la date à laquelle vous reviendrez. Demandez des photos, des mesures ou un créneau d'appel. La personne sait que sa demande avance, et vous chiffrez ensuite sur des éléments solides."
+    },
+    {
+      "question": "Comment noter une demande de devis reçue pendant un chantier ?",
+      "reponse": "Une demande de devis reçue pendant un chantier se note le jour même, avec le nom, le besoin et la commune. Si vous ne pouvez pas décrocher, votre message d'accueil annonce quand vous rappelez et propose d'écrire. Tenez ensuite cette plage chaque jour, pour ne pas compter sur votre mémoire."
+    },
+    {
+      "question": "L'IA peut-elle répondre à une demande de devis à ma place ?",
+      "reponse": "L'IA peut répondre aux questions simples d'une demande de devis, à partir de vos informations, et transmettre le besoin à une personne. Les prix sur mesure et les cas sensibles restent à vous. Écrivez cette frontière avant de démarrer, puis relisez les premiers échanges pour corriger les réponses."
+    },
+    {
+      "question": "Faut-il un nouveau logiciel pour suivre les demandes de devis ?",
+      "reponse": "Un tableur partagé suffit souvent pour commencer à suivre les demandes de devis. Cinq colonnes font l'affaire : nom, besoin, date reçue, prochaine action et responsable. L'essentiel est que chacun écrive au même endroit. Si la saisie devient lourde après quelques semaines, regardez alors ce que vos outils actuels savent déjà faire."
+    },
+    {
+      "question": "Comment savoir si mon formulaire de site fonctionne ?",
+      "reponse": "Testez votre formulaire vous-même avec un message reconnaissable, puis vérifiez que ce message arrive dans la bonne boîte. Regardez aussi le dossier des indésirables. Recommencez après chaque changement du site ou de la messagerie. Une personne précise doit être chargée de cet essai, à un jour fixe."
+    },
+    {
+      "question": "Faut-il donner un prix dès le premier message ?",
+      "reponse": "Un prix n'est pas nécessaire dès le premier message : séparez cette réponse du chiffrage. Elle confirme la réception, pose les questions utiles et donne une date. Le devis se prépare ensuite au calme, avec vos prix à jour. Relisez toujours les quantités et les montants avant de l'envoyer au client."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif des trois demandes de devis les plus anciennes ; le tableau à remplacer, en attente depuis sept jours, vient en premier.",
+    "legende": "Exemple type : répondre d'abord à la demande la plus ancienne.",
+    "lignes": [
+      ["Tableau", "7 jours"],
+      ["Atelier", "5 jours"],
+      ["Borne", "3 jours"]
+    ],
+    "decisive": 0
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "CV-01",
+      "slug": "assistant-qui-repond-sur-votre-site"
+    },
+    {
+      "code": "CV-17",
+      "slug": "rendez-vous-fixe-avec-le-prospect"
+    },
+    {
+      "code": "CV-16",
+      "slug": "traitez-d-abord-les-demandes-serieuses"
+    },
+    {
+      "code": "CV-25",
+      "slug": "rendez-vous-en-ligne-meme-ferme"
+    },
+    {
+      "code": "CV-28",
+      "slug": "reservations-sans-telephone-ni-doublon"
+    },
+    {
+      "code": "IS-15",
+      "slug": "demandes-clients-qui-n-arrivaient-plus"
+    },
+    {
+      "code": "MC-43",
+      "slug": "devis-chauffage-solaire-qualifies-plus-vite"
+    },
+    {
+      "code": "SP-41",
+      "slug": "candidats-suivis-jusqu-a-l-inscription"
+    },
+    {
+      "code": "AO-59",
+      "slug": "formulaire-du-site-controle-regulierement"
+    },
+    {
+      "code": "NV-52",
+      "slug": "signez-plus-chantiers-apres-tempete-urgences-servies"
+    },
+    {
+      "code": "OR-36",
+      "slug": "demandes-reparties-entre-les-agences"
+    }
+  ]
+}

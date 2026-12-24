@@ -9,9 +9,9 @@ export const MENTON_COPY: VilleCopy = {
   pitchEn:
     "Axion-IA.com accompagne les TPE et PME de Menton, Perle de la France à la frontière italienne. Nos experts IA seniors se déplacent sur la Côte d'Azur pour outiller hôtellerie de prestige, commerce du centre historique, restauration méditerranéenne et professionnels frontaliers Monaco.",
   directAnswerFr:
-    "À Menton (06, 30 000 habitants), Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle. Nous accompagnons en priorité les TPE et PME locales — hôtellerie 4/5 étoiles, commerces du Vieux Menton, restaurants gastronomiques, artisans BTP rénovation Belle Époque, services aux frontaliers Monaco — sur audits, interventions sur site et implémentations IA. ETI servies en complément. Cadre RGPD strict, déplacement Côte d'Azur sous 5 jours ouvrés.",
+    "À Menton (06, 30 000 habitants), Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle. Nous accompagnons en priorité les TPE et PME locales — hôtellerie 4/5 étoiles, commerces du Vieux Menton, restaurants gastronomiques, artisans BTP rénovation Belle Époque, services aux frontaliers Monaco — sur audits, interventions sur site et implémentations IA. Cadre RGPD strict, déplacement Côte d'Azur sous 5 jours ouvrés.",
   directAnswerEn:
-    "À Menton (06, 30 000 habitants), Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle. Nous accompagnons en priorité les TPE et PME locales — hôtellerie 4/5 étoiles, commerces du Vieux Menton, restaurants gastronomiques, artisans BTP rénovation Belle Époque, services aux frontaliers Monaco — sur audits, interventions sur site et implémentations IA. ETI servies en complément. Cadre RGPD strict, déplacement Côte d'Azur sous 5 jours ouvrés.",
+    "À Menton (06, 30 000 habitants), Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle. Nous accompagnons en priorité les TPE et PME locales — hôtellerie 4/5 étoiles, commerces du Vieux Menton, restaurants gastronomiques, artisans BTP rénovation Belle Époque, services aux frontaliers Monaco — sur audits, interventions sur site et implémentations IA. Cadre RGPD strict, déplacement Côte d'Azur sous 5 jours ouvrés.",
   seoHook: "hôtellerie prestige & frontaliers Monaco",
   ecosystemFr:
     "Menton conjugue tourisme de prestige (Royal Riviera, palaces 4/5 étoiles), commerce du centre historique baroque et marchés bi-nationaux, restauration gastronomique méditerranéenne, et un tissu unique de travailleurs frontaliers Monaco (près de 40 % de la population active). Le Citron de Menton IGP et la Fête du Citron (200 000 visiteurs depuis 1934) structurent l'économie saisonnière. Microclimat sub-tropical, jardins botaniques (Val Rahmeh, Serre de la Madone) et résidentiel Belle Époque haut de gamme complètent l'écosystème TPE/PME.",
@@ -38,8 +38,8 @@ export const MENTON_COPY: VilleCopy = {
       en: "Interventions sur site à Menton pour TPE/PME : assistants multilingues hôtellerie (FR/IT/EN/RU), automatisation devis BTP rénovation Belle Époque, outils paie frontaliers Monaco, déplacement Côte d'Azur sous 5 jours.",
     },
     implementation: {
-      fr: "Implémentation IA à Menton pour PME (et ETI en complément) : connecter PMS hôteliers, ERP restauration, outils CRM commerces, modules conformité bi-nationale France-Monaco-Italie, dans un cadre RGPD strict.",
-      en: "Implémentation IA à Menton pour PME (et ETI en complément) : connecter PMS hôteliers, ERP restauration, outils CRM commerces, modules conformité bi-nationale France-Monaco-Italie, dans un cadre RGPD strict.",
+      fr: "Implémentation IA à Menton pour PME : connecter PMS hôteliers, ERP restauration, outils CRM commerces, modules conformité bi-nationale France-Monaco-Italie, dans un cadre RGPD strict.",
+      en: "Implémentation IA à Menton pour PME : connecter PMS hôteliers, ERP restauration, outils CRM commerces, modules conformité bi-nationale France-Monaco-Italie, dans un cadre RGPD strict.",
     },
     unAUn: {
       fr: "Coaching un-à-un des dirigeants TPE/PME mentonnais : hôteliers, restaurateurs, gestionnaires d'agences immobilières prestige, experts-comptables spécialisés frontaliers — adoption IA mesurée, sans jargon, en français.",
@@ -245,8 +245,8 @@ export const MENTON_COPY: VilleCopy = {
       a: "Oui, les commerces du Vieux Menton, marchés bi-nationaux et restaurants gastronomiques méditerranéens sont un de nos secteurs prioritaires. Nous accompagnons les TPE/PME sur la digitalisation des commandes, la gestion multilingue (clientèle italienne et internationale) et la valorisation du Citron de Menton IGP en ligne.",
     },
     {
-      q: "Les ETI sont-elles aussi accompagnées par Axion-IA.com à Menton ?",
-      a: "Oui, en complément. Notre cœur d'activité reste les TPE et PME locales — hôtellerie, commerce, restauration, BTP, services frontaliers. Nous travaillons aussi avec des ETI installées dans les Alpes-Maritimes lorsque le besoin IA correspond à notre savoir-faire d'experts seniors et à un cadre RGPD strict.",
+      q: "Les PME sont-elles accompagnées par Axion-IA.com à Menton ?",
+      a: "Oui. Notre cœur d'activité, ce sont les TPE et PME locales — hôtellerie, commerce, restauration, BTP, services frontaliers.",
     },
     {
       q: "Vos prestations à Menton respectent-elles le RGPD et la spécificité bi-nationale ?",

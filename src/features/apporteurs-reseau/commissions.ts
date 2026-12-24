@@ -273,7 +273,11 @@ export async function libererSiPiecesValides(
   return r.count;
 }
 
-export async function cumulVigilanceCents(apporteurId: string, saufId?: string): Promise<number> {
+export async function cumulVigilanceCents(
+  apporteurId: string,
+  saufId?: string,
+  maintenant: Date = new Date(),
+): Promise<number> {
   const where = {
     apporteurId,
     statut: { in: [...STATUTS_CUMUL] },
@@ -284,9 +288,9 @@ export async function cumulVigilanceCents(apporteurId: string, saufId?: string):
   // Art. 6.2 (analyse du 09/10) : la Société apprécie le cumul TOUTES TAXES COMPRISES, par
   // prudence. Un apporteur en franchise : TTC = HT. Régime illisible : le HT (comportement d'avant).
   try {
-    // Une commission pas encore facturée prend le régime applicable AUJOURD'HUI ; une commission
+    // Une commission pas encore facturée prend le régime applicable à `maintenant` ; une commission
     // facturée garde celui de SON autofacture (décision de Will : le régime est figé par pièce).
-    const auj = await regimeApplicableAu(apporteurId, jourParis(new Date()));
+    const auj = await regimeApplicableAu(apporteurId, jourParis(maintenant));
     const base = totalTtcPieceCents(auj.regimeTva, [ht]);
     if (!(await piecesFigeesDisponible())) return base;
     const groupes = await prisma.commissionApporteur.groupBy({
@@ -373,11 +377,11 @@ export async function statutApresVigilance(
   saufId?: string,
 ): Promise<{ statut: "due" | "en_attente_vigilance"; demander: boolean }> {
   const [cumul, valides] = await Promise.all([
-    cumulVigilanceCents(apporteurId, saufId),
+    cumulVigilanceCents(apporteurId, saufId, maintenant),
     piecesVigilanceValides(apporteurId, maintenant),
   ]);
   // Le cumul est en TTC (art. 6.2) : la nouvelle commission s'y ajoute en TTC aussi, au régime
-  // applicable aujourd'hui, comme `cumulVigilanceCents` et la facturation.
+  // applicable à `maintenant`, comme `cumulVigilanceCents` et la facturation.
   const regime = (await regimeApplicableAu(apporteurId, jourParis(maintenant))).regimeTva;
   const v = etatVigilance({
     cumulCents: cumul,

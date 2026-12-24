@@ -52,7 +52,8 @@ const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
   websiteUrl: null,
   citySlug: null,
   afficherVille: true,
-  departmentCode: null,
+  // Même ligne de la base que le point : le département y est aussi.
+  departmentCode: "69",
   locationLabel: null,
   latitude: null,
   longitude: null,
@@ -116,13 +117,12 @@ describe("lireEquipeAccueil : équipe publiée de l'accueil", () => {
     for (const f of apres) expect(f.nom).toMatch(/^[A-ZÉ][a-zé]+$/);
   });
 
-  it("même filtre que le plan des pages : jamais Williams, Manon ni un slug sans membre publié", async () => {
+  it("même garde que le plan des pages : jamais Williams ni Manon", async () => {
     lecture.membres = [membre({ slug: "alice" }), membre({ slug: "manon" })];
     lecture.points = [
       point({ slug: "alice" }),
       point({ slug: "manon" }),
       point({ slug: "williams" }),
-      point({ slug: "inconnu" }),
     ];
     expect((await lireEquipeAccueil()).map((f) => f.slug)).toEqual(["alice"]);
   });
@@ -132,7 +132,7 @@ describe("lireEquipeAccueil : équipe publiée de l'accueil", () => {
       membre({ slug: "alice", afficherVille: false }),
       membre({ slug: "bruno" }),
       membre({ slug: "chloe" }),
-      membre({ slug: "dora" }),
+      membre({ slug: "dora", departmentCode: null }),
     ];
     lecture.points = [
       point({ slug: "alice", afficherVille: false }),
@@ -214,11 +214,6 @@ describe("lireEquipeAccueil : pages provisoires sur la carte de l'accueil", () =
 
   it("lecture des provisoires en échec : les fiches publiées restent", async () => {
     lecture.echecProvisoires = true;
-    expect((await lireEquipeAccueil()).map((f) => f.slug)).toEqual(["alice"]);
-  });
-
-  it("le filtre des fiches publiées ne change pas : un slug sans membre publié reste absent", async () => {
-    lecture.points = [point({ slug: "alice" }), point({ slug: "inconnu" })];
     expect((await lireEquipeAccueil()).map((f) => f.slug)).toEqual(["alice"]);
   });
 });

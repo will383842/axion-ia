@@ -178,3 +178,21 @@ export function controlerLisibiliteV2(
 export function scoreFleschDuCorps(html: string): number {
   return computeReadabilityFr(enTexte(html)).score;
 }
+
+/** Un paragraphe de plus de 90 mots est un signal (consigne : 70 mots au plus). */
+export const PARAGRAPHE_SIGNAL_MOTS = 90;
+
+/**
+ * Signal « paragraphes courts » (GEO-B) : INDÉPENDANT de `CONTENU_LISIBILITE_V2`. Un signal,
+ * jamais un refus : à l'appelant de le rendre au modèle ou de le journaliser.
+ */
+export function controlerParagraphesCourts(html: string): ProblemeLisibiliteV2[] {
+  const longs = contenuDesBalises(html, "p").filter((p) => compterMots(p) > PARAGRAPHE_SIGNAL_MOTS);
+  if (longs.length === 0) return [];
+  return [
+    {
+      code: "lisibilite-paragraphes-longs",
+      message: `${longs.length} paragraphe(s) de plus de ${PARAGRAPHE_SIGNAL_MOTS} mots (consigne : 70 mots au plus, 2 à 4 phrases) — couper, une idée par paragraphe`,
+    },
+  ];
+}

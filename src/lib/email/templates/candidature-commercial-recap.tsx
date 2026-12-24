@@ -95,6 +95,7 @@ export function CandidatureCommercialRecapEmail({
   return (
     <EmailLayout
       famille="C"
+      interne
       /* Interne. L'objet porte déjà le nom et la ville ; l'aperçu porte ce qui
          décide d'ouvrir maintenant : le volume d'expériences déclarées. */
       preview={

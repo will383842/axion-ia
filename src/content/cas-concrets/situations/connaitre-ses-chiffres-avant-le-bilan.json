@@ -1,0 +1,251 @@
+{
+  "slug": "connaitre-ses-chiffres-avant-le-bilan",
+  "requete_principale": "connaître son résultat avant le bilan",
+  "titre_question": "Connaître son résultat avant le bilan : que faire ?",
+  "meta_description": "Connaître son résultat avant le bilan : réunissez chaque mois ventes et dépenses, estimez les pièces manquantes et décidez tant qu'il reste du temps.",
+  "reponse_directe": "Pour connaître son résultat avant le bilan, on réunit chaque mois les ventes et les dépenses, puis on estime les montants manquants en les signalant comme tels. Axion-IA.com aide les TPE et les PME à préparer ce point avec l'IA ; le dirigeant décide.",
+  "definition": "Un résultat provisoire est une estimation de ce qu'un mois a rapporté ou coûté, calculée avec les pièces connues et les montants encore attendus, avant les comptes officiels.",
+  "intro": "Vous avez beaucoup travaillé, le compte bouge dans tous les sens et personne ne peut dire si le mois dernier a été bon. La réponse arrivera avec le bilan, quand les prix et les achats auront déjà continué comme avant.\n\nUn point mensuel simple change l'ordre des choses. Il ne remplace pas le travail du comptable. Il vous donne un repère assez tôt pour corriger un prix, retenir une dépense ou relancer les ventes.",
+  "signaux": [
+    "Vous jugez un mois à la fatigue de l'équipe ou au nombre d'appels reçus.",
+    "Vous apprenez par votre comptable qu'une période que vous croyiez bonne a perdu de l'argent.",
+    "Vous décidez d'une remise ou d'un achat en regardant seulement le solde bancaire.",
+    "Vos chiffres sont répartis entre la caisse, la facturation, la banque et une pile de papiers.",
+    "Vous ne savez pas dire si vous êtes en avance ou en retard sur l'année passée."
+  ],
+  "parties": [
+    {
+      "intertitre": "Faire le point du mois sans attendre",
+      "texte": "Un résultat provisoire se prépare avec une liste courte : ventes facturées, achats reçus, factures de sous-traitants attendues, salaires, loyer. Fixez une date chaque mois et désignez qui fournit chaque pièce.\n\nUne charge annuelle payée en une fois brouille la lecture du mois où elle tombe. Demandez à votre expert-comptable comment en tenir compte.",
+      "cas": [
+        {
+          "id": "AA-07",
+          "slug": "resultat-du-mois-connu-tot",
+          "phrase": "Vous obtenez une page qui présente le résultat provisoire du mois, avec les montants estimés signalés et les pièces manquantes réclamées à date fixe."
+        },
+        {
+          "id": "AA-06",
+          "slug": "ecritures-repetitives-preparees-chaque-mois",
+          "phrase": "Les écritures qui reviennent chaque mois sont préparées puis soumises à votre accord, pour qu'une grosse facture annuelle ne brouille plus la lecture."
+        },
+        {
+          "id": "AA-08",
+          "slug": "dossier-de-bilan-pret-avant-le-comptable",
+          "phrase": "Les pièces manquantes et les montants étranges sont traités au fil des mois, et votre comptable reçoit en fin d'année un dossier déjà classé."
+        }
+      ]
+    },
+    {
+      "intertitre": "Garder un œil sur la semaine en cours",
+      "texte": "Attendre la fin du mois reste long quand une vente chute ou qu'un client ne paie pas. Choisissez quelques repères qui existent déjà dans vos outils : ventes, encaissements, commandes signées, solde.\n\nRegardez-les à heure fixe. Décidez à l'avance quel écart mérite une action, et qui doit la mener.",
+      "cas": [
+        {
+          "id": "PI-11",
+          "slug": "chiffre-de-la-veille-sur-votre-telephone",
+          "phrase": "Vous recevez le matin les ventes de la veille, le total du mois et l'argent encaissé, directement sur votre téléphone."
+        },
+        {
+          "id": "OC-17",
+          "slug": "point-du-matin-du-dirigeant",
+          "phrase": "Vous lisez en une page les urgences, les retards, les chiffres de la veille et les rendez-vous, sans ouvrir plusieurs logiciels."
+        },
+        {
+          "id": "PI-35",
+          "slug": "alerte-quand-un-chiffre-deraille",
+          "phrase": "Vous fixez des seuils sur les ventes et sur l'argent ; la bonne personne reçoit un message dès qu'un chiffre sort de sa fourchette."
+        },
+        {
+          "id": "AA-02",
+          "slug": "interrogez-vos-chiffres-en-une-question",
+          "phrase": "Vous posez une question à l'écrit ou à la voix sur votre comptabilité et obtenez une réponse chiffrée, avec la source à vérifier."
+        }
+      ]
+    },
+    {
+      "intertitre": "Mettre le réel en face du prévu",
+      "texte": "Un chiffre seul ne dit pas s'il est bon. Il lui faut un point de comparaison : le budget, l'objectif ou la même période de l'an dernier.\n\nÉcrivez la définition de chaque chiffre avant de comparer. Sinon, un changement de calcul passe pour une hausse ou une baisse d'activité.",
+      "cas": [
+        {
+          "id": "G-05",
+          "slug": "deux-adresses-budget-suivi-chaque-mois",
+          "phrase": "Avec deux adresses, vous comparez chaque mois le budget et le réel de chacune, avec le plus gros écart expliqué en une phrase."
+        },
+        {
+          "id": "AA-53",
+          "slug": "budget-en-trois-scenarios-mis-a-jour",
+          "phrase": "Vous disposez d'un budget prudent, attendu et favorable, et la ligne qui s'écarte du prévu vous est signalée chaque mois."
+        },
+        {
+          "id": "PI-19",
+          "slug": "objectif-annuel-suivi-etape-par-etape",
+          "phrase": "Vous savez en cours d'année si les visites, les devis et les signatures suivent votre objectif, et le responsable est prévenu en cas de retard."
+        },
+        {
+          "id": "PI-18",
+          "slug": "chiffres-comparables-d-annee-en-annee",
+          "phrase": "Vos anciens chiffres sont repris au format d'aujourd'hui, pour comparer un mois ou une saison sur des bases identiques."
+        }
+      ]
+    },
+    {
+      "intertitre": "Partager le constat avec ceux qui agissent",
+      "texte": "Le résultat ne change pas tant que vous êtes seul à le lire. Montrez à chaque responsable les chiffres sur lesquels il peut agir, et notez les décisions prises.\n\nÀ la réunion suivante, commencez par ces décisions. Sont-elles faites, en cours ou abandonnées ?",
+      "cas": [
+        {
+          "id": "PI-10",
+          "slug": "reunion-du-lundi-en-cinq-chiffres",
+          "phrase": "La veille de la réunion, chacun reçoit cinq chiffres calculés de la même façon, ce qui a changé et le suivi des décisions."
+        },
+        {
+          "id": "PI-17",
+          "slug": "rapport-mensuel-pret-a-relire",
+          "phrase": "Un rapport mensuel en langage clair est préparé pour vos associés ou votre banque ; vous le relisez et le complétez avant l'envoi."
+        }
+      ]
+    },
+    {
+      "intertitre": "Tester une décision avant de vous engager",
+      "texte": "Connaître le mois passé sert à choisir la suite. Avant d'embaucher, de changer un prix ou d'accepter une grosse commande peu payée, posez vos hypothèses par écrit.\n\nRegardez ensuite leur effet sur la marge et sur l'argent disponible. Faites relire les calculs qui engagent l'entreprise.",
+      "cas": [
+        {
+          "id": "NV-22",
+          "slug": "sachez-chaque-semaine-partir-quelles-ventes-gagnez",
+          "phrase": "Vous savez quel montant de ventes couvre vos charges du mois, où vous en êtes et ce que rapporte chaque circuit de vente."
+        },
+        {
+          "id": "PI-38",
+          "slug": "simulations-avant-une-grande-decision",
+          "phrase": "Avant d'embaucher ou de changer un prix, vous modifiez une hypothèse et comparez l'effet sur la marge, la trésorerie et le résultat."
+        }
+      ]
+    }
+  ],
+  "exemple": {
+    "intertitre": "Lire un mois avec une facture encore absente",
+    "entree": "Une entreprise de menuiserie fictive fait le point sur novembre début décembre. Un sous-traitant n'a pas encore envoyé sa facture : la gérante retient le montant convenu, soit 4 000 €.",
+    "tableau": {
+      "titre": "Exemple fictif : résultat provisoire de novembre d'une menuiserie",
+      "colonnes": ["Ligne du mois", "Montant", "État"],
+      "lignes": [
+        ["Ventes facturées", "42 000 €", "Connu"],
+        ["Achats reçus", "17 000 €", "Connu"],
+        ["Sous-traitance attendue", "4 000 €", "Estimé"],
+        ["Salaires et charges", "14 000 €", "Connu"],
+        ["Loyer, énergie, autres frais", "5 000 €", "Connu"],
+        ["Résultat provisoire", "2 000 €", "À confirmer"]
+      ]
+    },
+    "lecture": "Les ventes, moins 36 000 € de dépenses connues et 4 000 € estimés, laissent 2 000 €. Sans la facture attendue, le mois aurait semblé laisser 6 000 €. La gérante peut revoir ses prochains devis avec le bon ordre de grandeur. Montants hors taxes ; l'expert-comptable ajoutera ce qui manque, comme les amortissements et l'impôt."
+  },
+  "premier_pas": "Lundi, prenez le dernier mois terminé. Sur une feuille, notez vos ventes facturées, puis vos achats, vos salaires et vos frais fixes. Ajoutez une ligne pour chaque facture que vous attendez, avec un montant estimé et marqué comme tel.\n\nSoustrayez les dépenses des ventes. Entourez la ligne dont vous êtes le moins sûr et demandez la pièce. Montrez ensuite la feuille à votre expert-comptable pour savoir ce qu'il manque.",
+  "limites": [
+    "L'IA ne produit pas vos comptes officiels : le résultat provisoire sert à piloter, et l'expert-comptable garde la main sur le bilan.",
+    "L'IA ne devine pas une facture dont personne ne lui a parlé ; une pièce oubliée rend le mois plus beau qu'il n'est.",
+    "L'IA ne décide ni d'un prix, ni d'une embauche, ni d'un achat : vous validez chaque estimation et chaque choix."
+  ],
+  "chiffres_publics": [],
+  "questions": [
+    {
+      "question": "Comment savoir si le mois dernier a été rentable ?",
+      "reponse": "Comparez les ventes facturées du mois à toutes les dépenses qui lui reviennent, y compris les factures pas encore reçues. Ajoutez les salaires et une part des frais annuels. Ce calcul donne une estimation utile. Elle reste à confirmer par votre expert-comptable, surtout si le stock a beaucoup bougé."
+    },
+    {
+      "question": "Le solde bancaire suffit-il pour suivre son résultat ?",
+      "reponse": "Le solde bancaire ne suffit pas, car il montre l'argent présent et non ce que le mois a rapporté. Un gros règlement ancien peut gonfler le compte, et une facture à payer n'y apparaît pas encore. Suivez les deux séparément : le résultat d'un côté, l'argent disponible de l'autre."
+    },
+    {
+      "question": "Que faire quand des factures manquent au moment du point ?",
+      "reponse": "Quand une facture manque, inscrivez un montant estimé sur une ligne à part et marquez-le clairement. Basez-vous sur le bon de commande, le devis accepté ou le montant habituel. Réclamez la pièce à une date fixe. Quand elle arrive, remplacez l'estimation et notez l'écart, pour estimer mieux le mois suivant."
+    },
+    {
+      "question": "Quels chiffres regarder chaque semaine ?",
+      "reponse": "Regardez les ventes, l'argent encaissé, les commandes signées et le solde disponible. Ces repères existent souvent déjà dans votre caisse, votre facturation et votre banque. Gardez une liste courte, lue le même jour à la même heure. Ajoutez un chiffre seulement s'il peut vous faire changer une décision."
+    },
+    {
+      "question": "Faut-il un logiciel de gestion pour connaître ses chiffres ?",
+      "reponse": "Un logiciel de gestion n'est pas indispensable pour commencer à suivre ses chiffres. Une feuille de calcul, vos relevés et vos factures permettent un premier résultat provisoire. Observez pendant quelques mois ce qui manque ou prend le plus d'effort. Vous saurez alors quelles sources méritent d'être reliées entre elles."
+    },
+    {
+      "question": "Que peut faire l'IA dans le suivi des chiffres ?",
+      "reponse": "L'IA peut rassembler les montants venus de vos outils, lister les pièces absentes, rédiger les rappels et expliquer les écarts en langage clair. Elle prépare aussi des comparaisons à relire. Vérifiez les sources avant de décider : une saisie fausse produit une explication fausse, même bien rédigée."
+    }
+  ],
+  "image": {
+    "alt": "Tableau fictif d'un résultat provisoire de novembre ; la dernière ligne montre 2 000 € à confirmer.",
+    "legende": "Exemple type : un mois estimé avant le bilan.",
+    "lignes": [
+      ["Ventes facturées", "42 000 €"],
+      ["Dépenses connues", "36 000 €"],
+      ["Facture attendue", "4 000 €"],
+      ["Résultat estimé", "2 000 €"]
+    ],
+    "decisive": 3
+  },
+  "mention": "Exemples types, non tirés de clients réels.",
+  "cas_lies": [
+    {
+      "code": "AA-07",
+      "slug": "resultat-du-mois-connu-tot"
+    },
+    {
+      "code": "AA-02",
+      "slug": "interrogez-vos-chiffres-en-une-question"
+    },
+    {
+      "code": "PI-10",
+      "slug": "reunion-du-lundi-en-cinq-chiffres"
+    },
+    {
+      "code": "PI-11",
+      "slug": "chiffre-de-la-veille-sur-votre-telephone"
+    },
+    {
+      "code": "PI-35",
+      "slug": "alerte-quand-un-chiffre-deraille"
+    },
+    {
+      "code": "OC-17",
+      "slug": "point-du-matin-du-dirigeant"
+    },
+    {
+      "code": "NV-22",
+      "slug": "sachez-chaque-semaine-partir-quelles-ventes-gagnez"
+    },
+    {
+      "code": "AA-06",
+      "slug": "ecritures-repetitives-preparees-chaque-mois"
+    },
+    {
+      "code": "AA-08",
+      "slug": "dossier-de-bilan-pret-avant-le-comptable"
+    },
+    {
+      "code": "PI-19",
+      "slug": "objectif-annuel-suivi-etape-par-etape"
+    },
+    {
+      "code": "AA-53",
+      "slug": "budget-en-trois-scenarios-mis-a-jour"
+    },
+    {
+      "code": "PI-18",
+      "slug": "chiffres-comparables-d-annee-en-annee"
+    },
+    {
+      "code": "PI-17",
+      "slug": "rapport-mensuel-pret-a-relire"
+    },
+    {
+      "code": "G-05",
+      "slug": "deux-adresses-budget-suivi-chaque-mois"
+    },
+    {
+      "code": "PI-38",
+      "slug": "simulations-avant-une-grande-decision"
+    },
+    {
+      "code": "AA-55",
+      "slug": "ecarts-de-caisse-vus-des-le-lendemain"
+    }
+  ]
+}

@@ -633,6 +633,7 @@ export async function notifierContratTravailAction(input: {
     "fr",
     {
       formateurPrenomNom: `${trainer.prenom} ${trainer.nom}`.trim(),
+      prenom: trainer.prenom,
       natureContrat: trainer.contratType === "cdd" ? "CDD" : "CDI",
       /*
         🔴 MON PROPRE DÉFAUT, TROUVÉ PAR LA RELECTURE DU 13/09. C'était

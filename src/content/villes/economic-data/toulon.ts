@@ -1,4 +1,4 @@
-// Toulon (83137) — data économique enrichie sourcée V3 multi-taille.
+// Toulon (83137) — data économique enrichie sourcée V3.
 //
 // Sprint City Quality V3 — ville #12 (recadrage Will : "fond" avant "forme").
 // Contrat zéro invention : chaque champ a un `source` vérifiable.
@@ -295,7 +295,7 @@ export const TOULON_ECONOMIC_DATA: VilleEconomicData = {
     },
   ],
 
-  // ─── Couche 3 — Multi-taille TPE/PME/ETI/GE ─────────────────────────
+  // ─── Couche 3 — Tissu économique local ──────────────────────────────
 
   // Label EPV : annuaire officiel ne fournit pas d'extraction par commune
   // confirmée pour Toulon en mai 2026. Champ vide pour respecter zéro

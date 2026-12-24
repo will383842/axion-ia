@@ -1,0 +1,109 @@
+{
+  "id": "SP-50",
+  "requete_principale": "plan de charge en agence",
+  "titre_question": "Tenir le plan de charge en agence avec l'IA ?",
+  "meta_description": "Tenir le plan de charge en agence avec l'IA : jours disponibles, tâches prévues, surcharges et creux par personne. Exemple fictif et limites.",
+  "reponse_directe": "L'IA peut aider à tenir le plan de charge en agence en additionnant, par personne, les tâches de tous les projets. Axion-IA.com met en place ce plan avec les TPE et les PME ; le directeur de production arbitre les affectations avec les chefs de projet.",
+  "definition": "Un plan de charge en agence montre, pour chaque personne et chaque semaine, le temps disponible face au temps demandé par les tâches de tous les projets.",
+  "intertitres": {
+    "gain": "Repérer qui déborde et qui attend",
+    "demonstration": "La semaine du 5 octobre, trois personnes",
+    "situation": "Une designer débordée, un collègue en attente",
+    "moyen": "Des tâches datées au tableau hebdomadaire",
+    "conditions": "Des estimations qui trompent le calcul",
+    "validation": "Qui déplace une tâche ?",
+    "questions": "Vos questions sur la répartition des projets"
+  },
+  "forme": "organisation",
+  "role_ia": "L'IA additionne les durées estimées de chaque personne, les compare à son temps disponible et signale les surcharges et les creux.",
+  "demonstration": {
+    "entree": [
+      "Semaine du 5 octobre. Jours disponibles : Nora 5, Hugo 5, Sam 3 (indépendant).",
+      "Nora : site Alba, 4 jours ; bannières Brio, 3 jours.",
+      "Hugo : montage vidéo Cime, 2 jours.",
+      "Sam : maquettes Delta, 3 jours."
+    ],
+    "traitement": [
+      "Prévu = somme des durées estimées par personne.",
+      "Écart = jours prévus moins jours disponibles."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : charge de trois personnes sur la semaine du 5 octobre",
+      "colonnes": ["Personne", "Disponible", "Prévu", "Écart", "État"],
+      "lignes": [
+        ["Nora", "5 jours", "7 jours", "+2 jours", "Surcharge"],
+        ["Hugo", "5 jours", "2 jours", "−3 jours", "Creux"],
+        ["Sam", "3 jours", "3 jours", "0 jour", "Complet"]
+      ]
+    },
+    "lecture": "Nora dépasse son temps de deux jours alors qu'Hugo en a trois de libres. Confier les bannières Brio à Hugo ramènerait Nora à quatre jours et porterait Hugo à cinq : un choix à discuter."
+  },
+  "prerequis": [
+    "Chaque projet avec ses tâches, ses échéances et une durée estimée.",
+    "Le temps disponible de chacun, absences et réunions déduites.",
+    "Un moment fixe chaque semaine pour actualiser les durées restantes."
+  ],
+  "limites": [
+    "Une durée estimée trop courte donne une semaine qui paraît tenable sans l'être vraiment.",
+    "Deux personnes au même métier ne sont pas toujours interchangeables : vérifiez avant de déplacer une tâche.",
+    "Les urgences acceptées au téléphone et non saisies restent invisibles dans le plan de charge."
+  ],
+  "questions_longues": [
+    {
+      "question": "Comment compter le temps des réunions et des imprévus ?",
+      "reponse": "Les réunions et les imprévus se comptent en retirant une part fixe du temps disponible de chacun, avant d'y placer les projets. Partez de vos propres habitudes, observées sur quelques semaines, puis ajustez. Un plan rempli jusqu'au dernier jour ne laisse aucune marge."
+    },
+    {
+      "question": "Les indépendants peuvent-ils figurer dans le plan de charge ?",
+      "reponse": "Les indépendants peuvent figurer dans le plan de charge, avec seulement les jours qu'ils vous ont annoncés comme disponibles. Vous pouvez leur montrer leurs propres affectations et garder le reste pour l'équipe. Confirmez avec eux tout ajout de jours avant de compter dessus."
+    },
+    {
+      "question": "Que faire des estimations souvent fausses ?",
+      "reponse": "Les estimations souvent fausses se corrigent en comparant, projet terminé, la durée prévue au temps réellement passé. Vous voyez quels types de tâches débordent d'habitude et ajustez les suivantes. Le plan reste une prévision, à relire avec les personnes qui font le travail."
+    },
+    {
+      "question": "Faut-il abandonner notre logiciel de gestion de projet ?",
+      "reponse": "Non, votre logiciel de gestion de projet peut rester en place s'il permet d'exporter les tâches, leurs dates et les personnes affectées. On examine d'abord ce qu'il fournit réellement. Quand les durées estimées n'y figurent pas, il faudra les saisir quelque part."
+    },
+    {
+      "question": "Et si une livraison est avancée en cours de semaine ?",
+      "reponse": "Une livraison avancée se saisit avec sa nouvelle date, puis le plan se recalcule pour les personnes concernées. La surcharge éventuelle apparaît sur la semaine touchée. Vous pouvez alors décaler une autre tâche, demander de l'aide ou prévenir le client d'un retard possible."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Charge fictive de trois personnes ; Nora, avec deux jours de trop, est mise en couleur.",
+    "legende": "Données fictives : une personne déborde pendant qu'une autre a du temps.",
+    "lignes": [
+      ["Nora", "+2 jours"],
+      ["Hugo", "−3 jours"],
+      ["Sam", "0 jour"]
+    ],
+    "decisive": 0
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "La charge de chaque personne, tous projets réunis",
+    "resume_court": "Les tâches datées de tous les projets sont additionnées par personne, et les semaines trop pleines ou trop creuses sont signalées.",
+    "ce_que_ca_change": "Un déséquilibre entre deux personnes peut se voir avant la semaine concernée. Vous déplacez une tâche, appelez un indépendant ou revoyez une date avec le client.",
+    "ligne_des_comptes": "Charges de personnel, sous-traitance",
+    "situation_depart": "Des dizaines de projets se croisent. Chaque chef de projet tient sa propre liste. Une designer finit très tard un soir pendant qu'un collègue attend des fichiers, et le décalage apparaît seulement quand la livraison au client prend du retard.",
+    "moyen": "Les échéances et les durées estimées des projets alimentent un tableau commun. Pour chaque personne, les jours demandés sont comparés aux jours disponibles. Les écarts sont mis en évidence, puis vous choisissez quoi déplacer.",
+    "etapes": [
+      "Vous choisissez les projets et l'unité de temps",
+      "Le plan et les alertes sont réglés avec vous",
+      "Les chefs de projet actualisent les durées",
+      "Le directeur de production arbitre les affectations"
+    ],
+    "validation_humaine": "Le directeur de production arbitre les affectations avec les chefs de projet.",
+    "formation_associee": "Votre équipe apprend à lire le plan de charge et à arbitrer."
+  },
+  "a_verifier_droit": null
+}

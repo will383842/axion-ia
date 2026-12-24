@@ -1,0 +1,108 @@
+{
+  "id": "G-06",
+  "requete_principale": "harmoniser les remises entre agences",
+  "titre_question": "Harmoniser les remises entre agences avec l'IA ?",
+  "meta_description": "Harmoniser les remises entre agences avec l'IA : même règle au moment du devis, exceptions soumises à accord. Exemple sur données fictives et limites.",
+  "reponse_directe": "L'IA peut aider à harmoniser les remises entre agences en rappelant la même règle au moment du devis. Axion-IA.com met en place ce rappel avec les TPE et les PME ; une remise hors règle ou une caution non demandée attend votre accord avant l'envoi.",
+  "definition": "Harmoniser les remises entre agences consiste à appliquer les mêmes conditions de prix à un même client, quelle que soit l'agence, et à confier les exceptions à une personne désignée.",
+  "intertitres": {
+    "gain": "Faire de chaque remise un choix",
+    "demonstration": "Trois devis fictifs, deux accords à demander",
+    "situation": "Le client appelle la plus généreuse",
+    "moyen": "De la règle écrite au devis",
+    "conditions": "Quand la règle ne suffit pas",
+    "validation": "Qui accorde une exception ?",
+    "questions": "Vos questions sur les remises d'agence"
+  },
+  "forme": "controle",
+  "role_ia": "L'IA compare chaque devis préparé à la règle commune, signale les écarts et transmet la demande d'accord à la personne désignée.",
+  "demonstration": {
+    "entree": [
+      "Client régulier fictif : mini-pelle pour trois jours à 120 € HT par jour.",
+      "Règle : 36 € HT de remise au total, caution demandée.",
+      "Nord propose 36 € HT ; Centre, 54 € HT.",
+      "Sud propose 36 € HT sans demander la caution."
+    ],
+    "traitement": [
+      "Total HT = trois jours × 120 € − remise.",
+      "Remise supérieure à la règle ou caution non demandée : accord à demander."
+    ],
+    "sortie": {
+      "titre": "Exemple fictif : trois devis d'agence pour le même client",
+      "colonnes": ["Agence", "Remise HT", "Caution", "Total HT", "État"],
+      "lignes": [
+        ["Nord", "36 €", "Demandée", "324 €", "Conforme"],
+        ["Centre", "54 €", "Demandée", "306 €", "Accord à demander"],
+        ["Sud", "36 €", "Non demandée", "324 €", "Accord à demander"]
+      ]
+    },
+    "lecture": "Le devis de Nord respecte la règle. Centre et Sud attendent votre réponse avant l'envoi : vous acceptez l'exception avec son motif, ou le devis revient à la règle."
+  },
+  "prerequis": [
+    "Des tarifs de base identiques et tenus à jour pour les agences.",
+    "Des règles de remise et de gestes commerciaux écrites noir sur blanc.",
+    "Une personne désignée pour répondre aux demandes d'accord, avec un remplaçant."
+  ],
+  "limites": [
+    "Un geste promis au comptoir et absent du devis échappe à la comparaison avec la règle commune.",
+    "La règle ne dit pas seule si une exception est bonne : le contexte du client reste à juger.",
+    "Des tarifs de base différents d'une agence à l'autre faussent la comparaison des remises accordées."
+  ],
+  "questions_longues": [
+    {
+      "question": "Les responsables d'agence gardent-ils une marge de décision ?",
+      "reponse": "Les responsables d'agence gardent la marge de décision que vous leur fixez dans la règle. En dessous, ils chiffrent seuls. Au-delà, ils demandent un accord et indiquent le motif. Vous pouvez prévoir une marge différente selon le type de client, à condition de l'écrire pour toutes les agences."
+    },
+    {
+      "question": "Que faire d'un client habitué à la plus forte remise ?",
+      "reponse": "Pour un client habitué à la plus forte remise, choisissez d'abord la condition que vous voulez lui appliquer. Écrivez-la comme une exception datée, visible par les trois agences. Annoncez-la de la même façon partout, pour qu'un appel à une autre agence ne rouvre pas la discussion."
+    },
+    {
+      "question": "L'accord préalable va-t-il retarder les devis ?",
+      "reponse": "L'accord préalable retarde seulement les devis qui sortent de la règle, le temps d'une réponse. Désignez qui répond et qui remplace cette personne en son absence. Sans réponse, le devis attend ou repart à la règle : convenez de ce choix à l'avance avec les agences."
+    },
+    {
+      "question": "Comment suivre les remises accordées par chaque agence ?",
+      "reponse": "Les remises accordées par chaque agence sont réunies chaque mois dans une même liste : client, montant hors taxes, motif et personne qui a accepté. Vous repérez les exceptions qui reviennent, puis vous décidez si la règle doit changer ou si la pratique d'une agence est à revoir."
+    },
+    {
+      "question": "Comment faire évoluer une règle de prix ?",
+      "reponse": "Une règle de prix évolue dans un seul document, modifié par la personne que vous désignez. Notez la date d'application et prévenez les agences ensemble. Les devis déjà envoyés restent à examiner au cas par cas, selon vos règles internes et l'avis de votre conseil habituel."
+    }
+  ],
+  "chiffre_public": null,
+  "motif": "Aucun chiffre retenu : aucune source officielle n'a été ouverte pour cette page, et aucun chiffre n'est avancé sans lecture de sa source.",
+  "liens": {
+    "situation": null,
+    "article": null
+  },
+  "image": {
+    "alt": "Trois devis fictifs d'agence : remises de Nord et Centre, caution de Sud ; Centre en couleur.",
+    "legende": "Données fictives : une remise hors règle attend un accord.",
+    "lignes": [
+      ["Agence Nord", "36 € HT"],
+      ["Agence Centre", "54 € HT"],
+      ["Agence Sud", "Sans caution"]
+    ],
+    "decisive": 1
+  },
+  "relecteur": null,
+  "publie_le": null,
+  "modifie_le": null,
+  "textes_reecrits": {
+    "titre": "Les mêmes règles de remise dans chaque agence",
+    "resume_court": "La règle de prix est rappelée au moment du devis, et toute exception attend un accord avant l'envoi.",
+    "ce_que_ca_change": "Vous voyez quelles remises sortent de la règle avant qu'elles partent, et vous choisissez de les accorder ou non, au lieu de les découvrir après coup en relisant les factures du mois.",
+    "situation_depart": "Une société de location de matériel a trois agences. Un client régulier obtient une remise à la première, davantage à la deuxième, aucune caution à la troisième. Il appelle désormais la plus généreuse, sans que le dirigeant s'en aperçoive.",
+    "moyen": "Vos règles de prix, de remise et de gestes sont écrites une seule fois et rappelées pendant la préparation du devis. Les remises sont ensuite comparées chaque mois, agence par agence.",
+    "etapes": [
+      "Vous écrivez les règles avec les responsables d'agence",
+      "Nous relions la règle à la préparation du devis",
+      "Les équipes consultent la règle avant de chiffrer",
+      "Vous comparez les remises chaque mois"
+    ],
+    "validation_humaine": "Vous fixez les règles ; les responsables d'agence demandent et expliquent les exceptions.",
+    "formation_associee": "L'équipe apprend à appliquer les mêmes remises partout."
+  },
+  "a_verifier_droit": null
+}
