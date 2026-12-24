@@ -85,7 +85,7 @@ function TableauDonnees({ t }: { t: Tableau }) {
       <table className="border-border w-full border-collapse border text-left text-sm">
         <caption className="text-fg mb-2 text-left font-semibold">{t.titre}</caption>
         <thead>
-          <tr className="bg-surface">
+          <tr className="bg-paper">
             {t.entetes.map((h) => (
               <th key={h} scope="col" className="border-border border p-2 font-semibold">
                 {h}
@@ -256,7 +256,7 @@ export default async function BarometrePage({ params }: Props) {
                 <table className="border-border w-full border-collapse border text-left text-sm">
                   <caption className="sr-only">Sources du baromètre</caption>
                   <thead>
-                    <tr className="bg-surface">
+                    <tr className="bg-paper">
                       <th scope="col" className="border-border border p-2">
                         Source
                       </th>

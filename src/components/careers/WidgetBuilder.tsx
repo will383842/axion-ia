@@ -298,7 +298,7 @@ function FormatCard({ label, help, code, copied, onCopy, previewSrc, isFr }: For
           <p className="text-fg-muted mb-2 text-xs font-semibold tracking-wide uppercase">
             {isFr ? "Aperçu en direct" : "Live preview"}
           </p>
-          <div className="border-border bg-canvas overflow-hidden rounded-xl border">
+          <div className="border-border bg-paper overflow-hidden rounded-xl border">
             <iframe
               src={previewSrc}
               title={isFr ? "Aperçu du widget offres" : "Offers widget preview"}
