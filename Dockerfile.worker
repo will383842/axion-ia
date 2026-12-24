@@ -62,6 +62,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # User non-root
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 worker
 
+# P-images-5 : le rapport des doublons et orphelines (tâche `controle-images`) lit ces fichiers.
+# AVANT `node_modules` et `src` : cette couche (32 Mo) reste en cache tant que les images ne changent pas.
+COPY --from=builder --chown=worker:nodejs /app/public/illustrations ./public/illustrations
+
 # Copy node_modules + src + prisma generated client + tsx (worker run via tsx)
 COPY --from=builder --chown=worker:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=worker:nodejs /app/src ./src
@@ -85,9 +89,6 @@ COPY --from=builder --chown=worker:nodejs /app/tsconfig.json ./
 # ⚠️ `public/fonts` et non `public` entier : le worker ne sert aucun asset HTTP,
 # et copier tout `public` alourdirait l'image de tous les visuels du site.
 COPY --from=builder --chown=worker:nodejs /app/public/fonts ./public/fonts
-
-# P-images-5 : le rapport des doublons et orphelines (tâche `controle-images`) lit ces fichiers.
-COPY --from=builder --chown=worker:nodejs /app/public/illustrations ./public/illustrations
 
 # Banque d'images : même racine que l'app (getStorageBasePath), sur le volume nommé commun.
 # Les deux conteneurs tournent en uid 1001 ; le worker y écrit les variants et lit/supprime
