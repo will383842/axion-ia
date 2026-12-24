@@ -2,7 +2,7 @@
  * Landing « Devenir collaborateur : apporteur d'affaires » v2027, corps SERVEUR : aucun JavaScript client (aucun
  * « use client » ici ni en dessous). Rendu seulement si `pageNouvelle("landing-apporteurs", locale)` (aperçu admin, ou
  * clé à « nouvelle »), après le choix `PageRejoindre` de `page.tsx` (zone équipe, lecture seule).
- * Aucun prix tapé : commission lue de `pricing.ts`, primes de `primes-2027.ts`.
+ * Aucun prix tapé : commission lue de `pricing.ts` ; aucun montant de prime (ils changent chaque mois).
  * Captures : seulement les vraies (`captures-2027.ts`), jamais d'image provisoire.
  * CSS : `public/refonte/pages/landing-apporteurs.css` (fichier statique, sous `.p27`).
  *
@@ -235,7 +235,6 @@ export function CorpsCommunApporteurs2027({
             </li>
           ))}
         </ul>
-        <p className="lap-detail">{PRIMES.prudence}</p>
         <p className="lap-regle">
           <svg className="lap-coche" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="9" />
