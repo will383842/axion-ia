@@ -24,7 +24,7 @@ import { adresseEnOpposition } from "@/features/apporteurs-reseau/opposition-adr
 import { idsApporteursHorsEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
 import {
   adresseEnRebondDur,
-  adressesEnRebondDur,
+  lireAdressesEnRebondDur,
   idsPriseDeContactPartie,
   idsPriseDeContactRebondie,
 } from "@/features/apporteurs-reseau/rebonds";
@@ -332,7 +332,7 @@ async function compterEnAttente(lignes: Ligne[]): Promise<number> {
     adresses.push(email?.trim().toLowerCase() || null);
   }
   const lisibles = adresses.filter((a): a is string => a !== null);
-  const mortes = await lireRebonds(() => adressesEnRebondDur(lisibles));
+  const mortes = await lireRebonds(() => lireAdressesEnRebondDur(lisibles));
   return adresses.filter((a) => a === null || !mortes.has(a)).length;
 }
 

@@ -16,7 +16,7 @@ export async function adresseEnRebondDur(email: string): Promise<boolean> {
  * Le même contrôle pour un LOT d'adresses, en une seule requête. Rend les adresses en rebond dur,
  * en minuscules. Peut lever.
  */
-export async function adressesEnRebondDur(emails: readonly string[]): Promise<Set<string>> {
+export async function lireAdressesEnRebondDur(emails: readonly string[]): Promise<Set<string>> {
   const adresses = emails.filter((e) => !estAdresseDuDomaineDEnvoi(e));
   if (adresses.length === 0) return new Set();
   // `recipient` est en citext : l'égalité est insensible à la casse.

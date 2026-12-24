@@ -140,7 +140,7 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
   });
 
   it("rebonds lus par lot : la casse de l'adresse est ignorée (citext)", async () => {
-    const { adressesEnRebondDur } = await import("@/features/apporteurs-reseau/rebonds");
+    const { lireAdressesEnRebondDur } = await import("@/features/apporteurs-reseau/rebonds");
     const locale = randomUUID();
     await prisma.emailLog.create({
       data: {
@@ -150,7 +150,7 @@ describe.skipIf(!jetable)("déclarations vers le CRM sur Postgres réel", () => 
         bounceType: "hard",
       },
     });
-    const lues = await adressesEnRebondDur([
+    const lues = await lireAdressesEnRebondDur([
       `${locale}@exemple.invalid`,
       `autre-${locale}@exemple.invalid`,
     ]);
