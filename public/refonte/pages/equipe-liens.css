@@ -310,8 +310,9 @@
 }
 .p27 .eql .eql-schema {
   display: grid;
-  /* La dernière colonne prend la place restante : un long prénom ne se coupe pas au milieu. */
-  grid-template-columns: auto auto auto auto minmax(0, 1fr);
+  /* Le trajet est réparti sur toute la largeur ; sur un petit écran, seul le prénom se resserre. */
+  grid-template-columns: auto auto auto auto minmax(0, auto);
+  justify-content: space-evenly;
   align-items: center;
   gap: 8px;
   margin: 0 0 var(--s-2);
@@ -343,6 +344,7 @@
 }
 .p27 .eql .eql-ecrire form > p:last-child a {
   min-height: 44px;
+  margin: 8px 4px 0;
 }
 .p27 .eql .eql-ecrire div[role="status"] > span:first-child {
   width: 60px;

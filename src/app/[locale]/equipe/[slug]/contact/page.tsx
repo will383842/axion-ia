@@ -254,7 +254,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             </span>
             <span>{c.prenom}</span>
             {c.fiche.ville ? (
-              <span className="text-fg-muted text-xs font-normal">{c.fiche.ville}</span>
+              <span className="text-fg-muted text-sm font-normal">{c.fiche.ville}</span>
             ) : null}
           </li>
         </ol>

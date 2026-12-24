@@ -94,6 +94,12 @@ function pageAJeton(c: HTMLElement) {
   expect(c.querySelectorAll('input[type="checkbox"]:checked')).toHaveLength(0);
 }
 
+/** L'habillage lui-même : cadre 2027 et feuille propre à ces pages. */
+function habillage(c: ParentNode) {
+  expect(c.querySelector('.p27[data-refonte="2027"]')).not.toBeNull();
+  expect(c.querySelector('style[data-feuille="/refonte/pages/equipe-liens.css"]')).not.toBeNull();
+}
+
 const PRIVEE = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 describe("questionnaire, habillage 2027", () => {
@@ -101,6 +107,7 @@ describe("questionnaire, habillage 2027", () => {
     expect(metaQuestionnaire).toMatchObject(PRIVEE);
     const c = await rendre(QuestionnairePage(jeton));
     pageAJeton(c);
+    habillage(c);
     for (const phrase of [
       "Une dizaine de minutes. Seul votre prénom sera affiché. Cette page remplace votre page générique : elle est relue avant sa mise en ligne, et votre photo et vos réponses ne sont publiées qu'avec votre accord.",
       "Vos accords, un par un",
@@ -118,6 +125,7 @@ describe("retrait, habillage 2027", () => {
     expect(metaRetrait).toMatchObject(PRIVEE);
     const c = await rendre(RetraitPage(jeton));
     pageAJeton(c);
+    habillage(c);
     for (const phrase of [
       "Le retrait est immédiat. Vous pouvez retirer toute la page, ou seulement votre photo ou votre lien LinkedIn.",
       "Que voulez-vous retirer ?",
@@ -138,6 +146,7 @@ describe("« Écrire à », habillage 2027", () => {
     const html = renderToStaticMarkup(await ContactPage({ params }));
     const c = document.createElement("div");
     c.innerHTML = html;
+    habillage(c);
     expect(c.querySelectorAll("h1")).toHaveLength(1);
     expect(c.querySelectorAll("main")).toHaveLength(0);
     expect(c.querySelectorAll('input[type="checkbox"]:checked')).toHaveLength(0);
