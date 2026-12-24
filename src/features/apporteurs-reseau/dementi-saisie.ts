@@ -46,8 +46,8 @@ export async function saisirDementi(
 }
 
 /**
- * Après un démenti réussi. `dementiPar` au filtre : si une saisie concurrente a changé la valeur
- * entre-temps, la ligne reste non confirmée plutôt que confirmée avec la réponse d'un autre.
+ * Après un démenti réussi : un seul peut l'être par présentation, donc sa réponse fait foi. Elle est
+ * réécrite ici, au cas où une saisie concurrente, refusée, l'aurait remplacée entre-temps.
  */
 export async function confirmerDementi(
   presentationId: string,
@@ -55,8 +55,8 @@ export async function confirmerDementi(
 ): Promise<void> {
   try {
     await prisma.crmReseauDementi.updateMany({
-      where: { presentationId, dementiPar, confirmeLe: null, emisLe: null },
-      data: { confirmeLe: new Date() },
+      where: { presentationId, confirmeLe: null, emisLe: null },
+      data: { dementiPar, confirmeLe: new Date() },
     });
   } catch (err) {
     alerter(err, "confirmation");

@@ -138,6 +138,7 @@ describe("RGPD — export du démenti d'une présentation", () => {
     recueAt: new Date("2026-12-20T10:00:00Z"),
   });
   const noteLe = new Date("2026-12-22T09:00:00Z");
+  const confirmeLe = new Date("2026-12-22T09:00:01Z");
   const exporter = () => exporterReseauApporteurPour("personne@exemple.invalid");
 
   beforeEach(() => {
@@ -148,15 +149,16 @@ describe("RGPD — export du démenti d'une présentation", () => {
     presFindMany.mockResolvedValue([presentation("p1"), presentation("p2")]);
   });
 
-  it("rend le démenti sur la seule présentation qui en a un", async () => {
+  it("rend le démenti confirmé, sur la seule présentation qui en a un", async () => {
     dementiFindMany.mockResolvedValue([
-      { presentationId: "p1", dementiPar: "personne", saisiLe: noteLe, confirmeLe: null },
+      { presentationId: "p1", dementiPar: "personne", saisiLe: noteLe, confirmeLe },
     ]);
     const r = await exporter();
-    expect(r.presenteePar[0]!.dementi).toEqual({ par: "personne", noteLe, confirmeLe: null });
+    expect(r.presenteePar[0]!.dementi).toEqual({ par: "personne", noteLe, confirmeLe });
     expect(r.presenteePar[1]).not.toHaveProperty("dementi");
     expect(dementiFindMany).toHaveBeenCalledWith({
-      where: { presentationId: { in: ["p1", "p2"] } },
+      // Une saisie dont le démenti a été refusé reste non confirmée : elle n'est jamais rendue.
+      where: { presentationId: { in: ["p1", "p2"] }, confirmeLe: { not: null } },
       select: { presentationId: true, dementiPar: true, saisiLe: true, confirmeLe: true },
     });
   });

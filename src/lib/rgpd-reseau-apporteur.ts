@@ -213,7 +213,7 @@ export interface ExportReseauApporteur {
     readonly presenteeLe: Date;
     /** Date du contact déclarée par l'apporteur (formulaire de déclaration). */
     readonly contactLe: Date | null;
-    /** Démenti noté par la Société sur cette présentation : qui le dit, noté le, confirmé le. */
+    /** Démenti CONFIRMÉ de cette présentation : qui le dit, noté le, confirmé le. */
     readonly dementi?: {
       readonly par: string;
       readonly noteLe: Date;
@@ -338,12 +338,13 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
     if (!estTableAbsente(err)) throw err;
   }
   // Démentis : lus pour la seule personne présentée, jamais pour l'apporteur (savoir qui l'a démenti est la donnée
-  // d'un tiers). Table ou colonne pas encore migrée : aucun champ.
+  // d'un tiers). Confirmés seulement : une saisie dont le démenti a été refusé n'en est pas un, et le statut
+  // `dementie` ne suffit pas (un manquement le pose aussi). Table ou colonne pas encore migrée : aucun champ.
   const dementis = new Map<string, ExportReseauApporteur["presenteePar"][number]["dementi"]>();
   if (presentee.length > 0) {
     try {
       const lignes = await prisma.crmReseauDementi.findMany({
-        where: { presentationId: { in: presentee.map((p) => p.id) } },
+        where: { presentationId: { in: presentee.map((p) => p.id) }, confirmeLe: { not: null } },
         select: { presentationId: true, dementiPar: true, saisiLe: true, confirmeLe: true },
       });
       for (const l of lignes)

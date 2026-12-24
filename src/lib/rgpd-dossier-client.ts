@@ -301,7 +301,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "CrmReseauDementi",
     motif:
-      "démenti d'une présentation : pas dans la partie « dossier client » ; si vous êtes la personne présentée, il est rendu à part, dans la partie « reseauApporteurs » de cet export (`presenteePar`, champ `dementi`), retrouvé par l'empreinte de votre adresse.",
+      "démenti d'une présentation : pas dans la partie « dossier client » ; si vous êtes la personne présentée, il est rendu à part une fois confirmé, dans la partie « reseauApporteurs » de cet export (`presenteePar`, champ `dementi`), retrouvé par l'empreinte de votre adresse.",
   },
 ];
 

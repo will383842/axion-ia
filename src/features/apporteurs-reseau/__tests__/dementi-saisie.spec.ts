@@ -70,8 +70,8 @@ describe("dementirPresentationAction : qui le dit", () => {
       expect(h.dementir).toHaveBeenCalledWith(ID);
       expect(h.updateMany).toHaveBeenCalledTimes(1);
       expect(h.updateMany).toHaveBeenCalledWith({
-        where: { presentationId: ID, dementiPar: par, confirmeLe: null, emisLe: null },
-        data: { confirmeLe: expect.any(Date) },
+        where: { presentationId: ID, confirmeLe: null, emisLe: null },
+        data: { dementiPar: par, confirmeLe: expect.any(Date) },
       });
       expect(ordre(h.create)).toBeLessThan(ordre(h.dementir));
       expect(ordre(h.dementir)).toBeLessThan(ordre(h.updateMany));
@@ -109,8 +109,8 @@ describe("dementirPresentationAction : qui le dit", () => {
         data: { dementiPar: "personne", saisiLe: expect.any(Date) },
       },
       {
-        where: { presentationId: ID, dementiPar: "personne", confirmeLe: null, emisLe: null },
-        data: { confirmeLe: expect.any(Date) },
+        where: { presentationId: ID, confirmeLe: null, emisLe: null },
+        data: { dementiPar: "personne", confirmeLe: expect.any(Date) },
       },
     ]);
     expect(ordre(h.updateMany, 0)).toBeLessThan(ordre(h.dementir));
