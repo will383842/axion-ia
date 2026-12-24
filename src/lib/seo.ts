@@ -24,8 +24,13 @@ import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { EDITORIAL_BASELINE_ISO, dateModifiedDeChemin } from "@/lib/seo/fraicheur";
 import { getPageImages, getRepresentativePageImage } from "@/lib/seo/page-images";
+import { noeudImageDePartage, type ImageDePartage } from "@/lib/seo/image-de-partage";
+// Titre de la page `/faq/par-thematique` : le même que celui de ses métadonnées (fichier lu seulement).
+// eslint-disable-next-line no-restricted-imports -- une seule source pour ce titre ; dossier non modifiable ici.
+import { THEMATIQUES } from "@/app/[locale]/faq/_v2027/contenu-2027";
 import { creditImageUnsplash, estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
+import { estFichierFaitParIa } from "@/content/galerie/images-ia";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 
@@ -2642,9 +2647,11 @@ export function buildImageGraphJsonLd({
     "@graph": images.map((img) => {
       // Trois cas de droits. 1. Photo Unsplash (IMAGES-125) : licence et crédit
       // d'origine, jamais nos droits. 2. Portrait du fondateur : tous droits
-      // réservés, jamais CC BY (mentions légales). 3. Autre image : CC BY 4.0.
+      // réservés, jamais CC BY (mentions légales). 3. Autre image : CC BY 4.0, sauf
+      // image faite par IA : ni licence, ni titulaire, ni « © ».
       const unsplash = estImageUnsplash(img.src);
       const reservee = !unsplash && estFichierPhotoDuFondateur(img.src);
+      const faiteParIa = !unsplash && estFichierFaitParIa(img.src);
       // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
       // l'Organization globale (`/#organization`) pour fusionner l'entité dans
       // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
@@ -2673,7 +2680,7 @@ export function buildImageGraphJsonLd({
         // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
         // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
         // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
-        ...(unsplash || reservee
+        ...(unsplash || reservee || faiteParIa
           ? {}
           : {
               license,
@@ -2683,14 +2690,18 @@ export function buildImageGraphJsonLd({
           ? {}
           : {
               creator: organisation,
-              copyrightHolder: organisation,
-              copyrightNotice: `© ${organizationName} 2026 — ${
-                !reservee
-                  ? "CC BY 4.0"
-                  : locale === "fr"
-                    ? "Tous droits réservés"
-                    : "All rights reserved"
-              }`,
+              ...(faiteParIa
+                ? {}
+                : {
+                    copyrightHolder: organisation,
+                    copyrightNotice: `© ${organizationName} 2026 — ${
+                      !reservee
+                        ? "CC BY 4.0"
+                        : locale === "fr"
+                          ? "Tous droits réservés"
+                          : "All rights reserved"
+                    }`,
+                  }),
               // creditText : exigé par Google dès qu'on déclare `license` +
               // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
               // warning « Champ creditText manquant ». Texte d'attribution lisible.
@@ -2734,7 +2745,16 @@ function encodingFormatFromSrc(src: string): string {
  */
 export function buildPageImageGraphJsonLd({ locale, path }: { locale: Locale; path: string }) {
   const images = getPageImages(path);
-  if (images.length === 0) return null;
+  if (images.length === 0) {
+    const partage = locale === "fr" ? imageDePartageParDefaut(path) : null;
+    // Même forme (et même type) qu'avec des images au manifeste, sans les champs de licence.
+    return partage
+      ? ({
+          "@context": "https://schema.org",
+          "@graph": [noeudImageDePartage(partage)],
+        } as unknown as ReturnType<typeof buildImageGraphJsonLd>)
+      : null;
+  }
   return buildImageGraphJsonLd({
     locale,
     images: images.map((im) => ({
@@ -2750,13 +2770,39 @@ export function buildPageImageGraphJsonLd({ locale, path }: { locale: Locale; pa
 }
 
 /**
+ * Pages sans photo au manifeste dont le JSON-LD est construit sans leurs métadonnées : chemin →
+ * titre passé à `buildProductMetadata`. Les autres pages sans photo partent de leurs métadonnées
+ * (`jsonLdImagePrincipaleDePartage`).
+ */
+const TITRES_DE_PARTAGE: Readonly<Record<string, string>> = {
+  "/faq/par-thematique": THEMATIQUES.titreMeta,
+};
+
+/**
+ * L'image `og:image` par défaut d'une de ces pages : même calcul que `buildProductMetadata`.
+ * Limite : une surcharge d'aperçu posée depuis la console (lecture en base) n'est pas suivie ici.
+ */
+function imageDePartageParDefaut(path: string): ImageDePartage | null {
+  const titre = TITRES_DE_PARTAGE[path];
+  if (!titre) return null;
+  return {
+    url: urlOgParDefaut({ title: titre, path }),
+    alt: titre,
+    width: OG_IMAGE_LARGEUR,
+    height: OG_IMAGE_HAUTEUR,
+  };
+}
+
+/**
  * Nœud `primaryImageOfPage` pour un WebPage/CollectionPage : référence l'`@id`
  * de l'ImageObject représentatif de la page (déjà émis par
  * `buildPageImageGraphJsonLd`). Retourne `undefined` si la page n'a pas d'image.
  */
 export function buildPrimaryImageOfPage(path: string): { "@id": string } | undefined {
   const rep = getRepresentativePageImage(path);
-  return rep ? { "@id": `${SITE_URL}${rep.src}#image` } : undefined;
+  if (rep) return { "@id": `${SITE_URL}${rep.src}#image` };
+  const partage = imageDePartageParDefaut(path);
+  return partage ? { "@id": `${partage.url}#image` } : undefined;
 }
 
 interface QAPageJsonLdInput {

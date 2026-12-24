@@ -23,7 +23,9 @@ describe("buildWhere du hub /galerie", () => {
 
   it("liste, total (count) et métadonnées passent par ce même where", () => {
     // Les vues (thème, région comprises) passent par `whereDeVue`, qui appelle `buildWhere`.
-    expect(page.match(/buildWhere\(filters, locale(, ids)?\)/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(
+      page.match(/buildWhere\(filters, locale, idsNoindex(, ids)?\)/g)?.length,
+    ).toBeGreaterThanOrEqual(2);
     expect(page).toContain("prisma.imageAsset.count({ where })");
     expect(page).toMatch(/findMany\(\{\s*where,/);
   });

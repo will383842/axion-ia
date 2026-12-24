@@ -1182,6 +1182,14 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     source: "app/questionnaire/[id]/[jeton]/actions.ts",
   },
 
+  "questionnaire-cadrage-recu": {
+    categorie: "rendez-vous",
+    quand:
+      "Accusé au client de ses réponses au questionnaire de cadrage en ligne — pas encore branché",
+    destinataire: "le client",
+    source: null,
+  },
+
   // ── RGPD ──────────────────────────────────────────────────────────────────
   "preavis-sous-traitants": {
     categorie: "rgpd",

@@ -185,7 +185,11 @@ const SORTIE = {
   faq: [],
   totalCostUsd: 0.2,
 };
-const NOTE = { statut: "complete", verdicts: [], sources: [] };
+const NOTE = {
+  statut: "complete",
+  verdicts: [{ affirmation: "a", statut: "verifiee", note: "", sources: [] }],
+  sources: [],
+};
 
 function lancer(outputJsonRaw: Record<string, unknown> | null = null) {
   const inputPayload = { primaryKeyword: "sujet neuf" };
@@ -356,10 +360,22 @@ describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
     h.verifier.mockImplementation(reel.verifierSortie);
     h.generate.mockResolvedValue(AVEC_FAITS);
     h.appeler.mockResolvedValue(reponse);
-    h.assertPlafonds.mockResolvedValue({
-      model: "claude-sonnet-5-5",
-      reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
-      coutReserveUsd: 0.5,
+    // Petit registre en mémoire : un lot déjà réservé n'est pas repayé (AUD-L5b-6).
+    const registre: number[] = [];
+    h.assertPlafonds.mockImplementation(async (...args: unknown[]) => {
+      const { lot } = args[6] as { lot: number };
+      if (registre.length > lot) {
+        throw Object.assign(new Error("Vérification web déjà payée pour ce contenu"), {
+          code: "verification_deja_payee",
+          chiffres: { cumulUsd: registre.length * 0.5 },
+        });
+      }
+      registre.push(lot);
+      return {
+        model: "claude-sonnet-5-5",
+        reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+        coutReserveUsd: 0.5,
+      };
     });
   });
 
@@ -367,8 +383,8 @@ describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
     await lancer();
     expect(h.assertPlafonds).toHaveBeenCalledTimes(2);
     expect(h.appeler).toHaveBeenCalledTimes(2);
-    for (const appel of h.assertPlafonds.mock.calls) {
-      expect(appel[6]).toEqual({ plafondJobUsd: 3 });
+    for (const [lot, appel] of h.assertPlafonds.mock.calls.entries()) {
+      expect(appel[6]).toEqual({ plafondJobUsd: 3, lot });
     }
     const reserves = h.assertPlafonds.mock.invocationCallOrder;
     const appels = h.appeler.mock.invocationCallOrder;
@@ -389,14 +405,119 @@ describe("worker — plafond par contenu et reprise (AUD-L5b-5)", () => {
     });
   });
 
-  it("arrêt entre le paiement d'un lot et la sauvegarde : la reprise repaie", async () => {
-    const { MARQUEUR_GENERATION_TERMINEE } =
-      await import("@/server/content-gen/queue/reprise-et-budget");
+  const marqueur = async () =>
+    (await import("@/server/content-gen/queue/reprise-et-budget")).MARQUEUR_GENERATION_TERMINEE;
+  const derniereSortie = () => h.etat.brouillons.at(-1);
+  /** En réécriture rien n'est sauvé en route : un arrêt sur le plafond du jour écrit la sortie. */
+  const arreterSurPlafondJour = () =>
+    h.photo.mockImplementationOnce(async () => {
+      throw Object.assign(new Error("Plafond du jour"), {
+        name: "BlogClaudeRefusError",
+        code: "plafond_jour",
+      });
+    });
+
+  it("arrêt entre le paiement et la sauvegarde : la reprise ne repaie pas", async () => {
     // État laissé par le processus arrêté : brouillon sauvé avant la vérification, sans note.
-    await lancer({ ...AVEC_FAITS, [MARQUEUR_GENERATION_TERMINEE]: true });
-    expect(h.generate).not.toHaveBeenCalled();
-    // Aucune trace du premier paiement dans le brouillon : les lots sont réservés à nouveau.
-    expect(h.assertPlafonds).toHaveBeenCalledTimes(2);
+    const brouillon = { ...AVEC_FAITS, [await marqueur()]: true };
+    await lancer(brouillon);
     expect(h.appeler).toHaveBeenCalledTimes(2);
+    h.appeler.mockClear();
+    h.photo.mockClear();
+    await lancer(brouillon);
+    expect(h.generate).not.toHaveBeenCalled();
+    expect(h.appeler).not.toHaveBeenCalled();
+    expect(derniereSortie()).toMatchObject({ verificationWeb: { statut: "impossible" } });
+    // Le coût payé puis perdu (registre : 2 lots à 0,50 $) reste compté dans le contenu.
+    expect(derniereSortie()?.["totalCostUsd"]).toBeCloseTo(0.2 + 1);
+    expect(h.photo).toHaveBeenCalled();
+  });
+
+  it("sauvegarde de la note en échec : le rejeu ne repaie pas", async () => {
+    const normal = h.prisma["contentGenJob"] as { updateMany: ReturnType<typeof vi.fn> };
+    const ecrire = normal.updateMany.getMockImplementation()!;
+    normal.updateMany.mockImplementation(async (a: { data: Record<string, unknown> }) => {
+      const brut = a.data["outputJsonRaw"] as Record<string, unknown> | undefined;
+      if (brut?.["verificationWeb"]) throw new Error("base indisponible");
+      return ecrire(a);
+    });
+    try {
+      await lancer();
+      expect(h.appeler).toHaveBeenCalledTimes(2);
+      expect(h.etat.brouillons.some((b) => "verificationWeb" in b)).toBe(false);
+    } finally {
+      normal.updateMany.mockImplementation(ecrire);
+    }
+    h.appeler.mockClear();
+    await lancer({ ...AVEC_FAITS, [await marqueur()]: true });
+    expect(h.appeler).not.toHaveBeenCalled();
+  });
+
+  it("réécriture d'un article déjà noté : aucun appel, note gardée avec `texteReecrit`", async () => {
+    arreterSurPlafondJour();
+    await lancer({ ...SORTIE, judgeIssues: "à reprendre", verificationWeb: NOTE });
+    expect(h.generate).toHaveBeenCalled();
+    expect(h.assertPlafonds).not.toHaveBeenCalled();
+    expect(h.appeler).not.toHaveBeenCalled();
+    expect(derniereSortie()).toMatchObject({ verificationWeb: { ...NOTE, texteReecrit: true } });
+  });
+
+  it("note impossible jamais payée puis réécriture : la vérification a lieu", async () => {
+    const impossible = {
+      statut: "impossible",
+      raison: "Plafond du jour",
+      verdicts: [],
+      sources: [],
+    };
+    await lancer({ ...SORTIE, judgeIssues: "à reprendre", verificationWeb: impossible });
+    expect(h.appeler).toHaveBeenCalledTimes(2);
+  });
+
+  it("relance qui régénère, refusée par le registre : l'ancienne note est gardée", async () => {
+    await lancer();
+    h.appeler.mockClear();
+    await lancer({ ...SORTIE, verificationWeb: NOTE });
+    expect(h.appeler).not.toHaveBeenCalled();
+    expect(derniereSortie()).toMatchObject({ verificationWeb: { ...NOTE, texteReecrit: true } });
+  });
+
+  it("lot 0 déjà payé, lot 1 jamais tenté : seul le lot 1 est vérifié", async () => {
+    h.assertPlafonds.mockImplementationOnce(async () => {
+      throw Object.assign(new Error("Vérification web déjà payée pour ce contenu"), {
+        code: "verification_deja_payee",
+        chiffres: { cumulUsd: 0.5 },
+      });
+    });
+    await lancer();
+    expect(h.appeler).toHaveBeenCalledTimes(1);
+    const note = derniereSortie()?.["verificationWeb"] as {
+      statut: string;
+      raison: string;
+      verdicts: unknown[];
+    };
+    expect(note.statut).toBe("partielle");
+    expect(note.raison).toContain("déjà payée");
+    expect(note.verdicts.length).toBeGreaterThan(0);
+  });
+
+  it("réécriture rejouée après paiement : aucun second appel", async () => {
+    await lancer({ ...SORTIE, judgeIssues: "à reprendre" });
+    expect(h.appeler).toHaveBeenCalledTimes(2);
+    h.appeler.mockClear();
+    await lancer({ ...SORTIE, judgeIssues: "à reprendre" });
+    expect(h.appeler).not.toHaveBeenCalled();
+  });
+
+  it("éteint : ni appel, ni note reportée, même si l'ancien texte en porte une", async () => {
+    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", "");
+    vi.stubEnv("CONTENU_CHIFFRE_DANS_EXTRAIT", "");
+    arreterSurPlafondJour();
+    await lancer({ ...SORTIE, judgeIssues: "à reprendre", verificationWeb: NOTE });
+    expect(h.generate).toHaveBeenCalled();
+    expect(h.assertPlafonds).not.toHaveBeenCalled();
+    expect(h.appeler).not.toHaveBeenCalled();
+    expect(derniereSortie()).toBeDefined();
+    expect(derniereSortie()).not.toHaveProperty("verificationWeb");
+    expect(h.cumulHorsVerification).not.toHaveBeenCalled();
   });
 });

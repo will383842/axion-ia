@@ -1692,7 +1692,7 @@ const LICENCES = {
 function toujoursReservee(entree) {
   // Même liste que `src/content/galerie/photos-fondateur.ts` (test croisé), sans pouvoir la lire :
   // ce script est copié seul dans le conteneur.
-  if (/(^|-)williams-jullin-/.test(entree.slug)) {
+  if (/(^|-)williams-jullin(-|$)/.test(entree.slug)) {
     return { objet: "une photo du fondateur", licence: "all-rights-reserved" };
   }
   return entree.module === "logo"

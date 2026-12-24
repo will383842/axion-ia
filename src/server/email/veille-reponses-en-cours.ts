@@ -26,6 +26,7 @@ import { redis } from "@/lib/redis";
 import { emailsQueue } from "@/server/queue/queues";
 import {
   CIBLE_LOT_REPONSES,
+  LOT_PAR_PASSAGE,
   MOTIF_ISSUE_INCONNUE,
   PREFIXE_ISSUE_INCONNUE,
   type GabaritReponse,
@@ -44,11 +45,8 @@ export const DELAI_LECTURE_VEILLE_MS = 10_000;
 export const BORNE_PARCOURS = 1000;
 /** Lignes lues au plus, par table et par passage (les plus récentes d'abord). */
 export const BORNE_LECTURE = 500;
-/**
- * Réponses signalées au plus par liste et par passage ; la suite attend le passage suivant.
- * Chaque table a la moitié du lot, et la part qu'elle n'utilise pas profite à l'autre.
- */
-export const LOT_PAR_PASSAGE = 50;
+/** Chaque table a la moitié du lot, et la part qu'elle n'utilise pas profite à l'autre. */
+export { LOT_PAR_PASSAGE };
 /** Rattrapage des alertes manquées : âge maximal de la ligne (vie du marqueur d'envoi). */
 export const FENETRE_RATTRAPAGE_JOURS = 30;
 

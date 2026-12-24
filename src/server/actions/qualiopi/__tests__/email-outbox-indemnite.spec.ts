@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   enqueue: vi.fn(),
   refus: vi.fn(),
 }));
+vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "u-1", role: "super_admin" } }) }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireAdminWrite: async () => ({ userId: "u-1", role: "super_admin" }),

@@ -138,7 +138,7 @@ export const FORMATION_CARD_PHOTOS: Readonly<Record<string, FormationCardPhoto>>
     src: "/illustrations/formations/fiches/ia-pour-l-industrie/card.avif",
     alt: "grayscale photo of man doing mechanical work",
     altFr:
-      "Image ancienne en noir et blanc : un ouvrier en casquette règle une machine-outil dans un atelier d'usine",
+      "Image ancienne en noir et blanc : deux ouvriers autour d'une machine-outil dans un atelier d'usine",
     credit: { name: "Museums Victoria", url: "https://unsplash.com/@museumsvictoria" },
   },
   "ia-pour-le-transport-logistique": {

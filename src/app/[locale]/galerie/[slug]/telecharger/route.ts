@@ -27,6 +27,7 @@ import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import {
+  estSansLicenceAnnoncee,
   estSousDroitsReserves,
   libelleDroitsReserves,
   licenceAffichee,
@@ -37,8 +38,8 @@ import {
   resolveCreditHolder,
   resolveCreditLine,
 } from "@/server/image-bank/services/image-seo.service";
-import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
-import { ajouterXmpWebp } from "@/server/image-bank/xmp-webp";
+import { copyrightNoticeBanque, xmpBanque, xmpSansLicence } from "@/server/image-bank/xmp-banque";
+import { ajouterXmpWebp, retirerExifWebp } from "@/server/image-bank/xmp-webp";
 import {
   DEFAULT_CREDIT_TEXT,
   DEFAULT_LICENSE_TYPE,
@@ -178,6 +179,8 @@ async function repondre(request: NextRequest, { params }: Contexte, compter: boo
     licenseType: image.licenseType,
   });
   const reservee = estSousDroitsReserves({ licenseType: licence });
+  // Image faite par IA : le fichier remis ne porte ni licence ni « © », seulement crédit et source.
+  const sansLicence = estSansLicenceAnnoncee({ licenseType: licence });
 
   // ── Watermark (WebP uniquement, avant conversion éventuelle) ──────────────────
   let outputBuffer: Buffer = buffer;
@@ -191,6 +194,7 @@ async function repondre(request: NextRequest, { params }: Contexte, compter: boo
         ...(reservee
           ? { text: `© ${new Date().getFullYear()} Axion IA SAS — tous droits réservés` }
           : {}),
+        ...(sansLicence ? { text: DEFAULT_CREDIT_TEXT } : {}),
       })
       .catch(() => buffer);
   }
@@ -254,6 +258,14 @@ async function repondre(request: NextRequest, { params }: Contexte, compter: boo
   // `xmpDroits` fait foi, jamais la licence lue en base ni celle du fichier. Sinon : le XMP du
   // fichier, crédit « Axion-IA.com », ou à défaut un XMP CC BY 4.0.
   let xmp = xmpDroits;
+  if (sansLicence) {
+    // Jamais le XMP du fichier : il peut encore annoncer une licence (dépôt ancien par la console).
+    xmp = xmpSansLicence({
+      creditText: resolveCreditLine(image.copyrightHolder),
+      createur: resolveCreditHolder(image.copyrightHolder),
+      ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+    });
+  }
   if (!xmp) {
     const titulaire = resolveCreditHolder(image.copyrightHolder);
     const date = image.publishedAt ?? image.updatedAt ?? image.createdAt;
@@ -295,6 +307,8 @@ async function repondre(request: NextRequest, { params }: Contexte, compter: boo
         const sharp = (await import("sharp")).default;
         outputBuffer = await sharp(buffer).rotate().webp({ quality: 92 }).toBuffer();
       }
+      // L'EXIF d'un fichier ancien peut porter « © » : retiré quand aucune licence n'est annoncée.
+      if (sansLicence) outputBuffer = retirerExifWebp(outputBuffer);
       outputBuffer = ajouterXmpWebp(outputBuffer, xmp); // conteneur seul : pixels inchangés
     } catch {
       // Conteneur illisible : fichier servi tel quel.
@@ -305,7 +319,11 @@ async function repondre(request: NextRequest, { params }: Contexte, compter: boo
   }
 
   // Jamais un fichier à l'ancienne licence pour une image réservée, même en repli.
-  if (repli && reservee && /creativecommons|CC[ -]BY/i.test(outputBuffer.toString("latin1"))) {
+  if (
+    repli &&
+    (reservee || sansLicence) &&
+    /creativecommons|CC[ -]BY/i.test(outputBuffer.toString("latin1"))
+  ) {
     return NextResponse.json({ error: "Image file unreadable" }, { status: 422 });
   }
 

@@ -53,7 +53,30 @@ export type CodeRefusBlogClaude =
   | "plafond_job"
   | "plafond_appel"
   | "plafond_pilotage_jour"
-  | "plafond_pilotage_mois";
+  | "plafond_pilotage_mois"
+  /** Sans préfixe `plafond_` : la vérification n'est pas refusée faute d'argent. */
+  | "verification_deja_payee";
+
+/** Rôle écrit dans `CostLedger.role` par la vérification web élargie. */
+export const ROLE_VERIFICATION_WEB = "verification-web";
+
+/** Rôles jugés sur l'engagé AVANT réservation. Même texte que `ROLE_LEDGER_VERIFICATION` (import circulaire sinon). */
+export const ROLES_PLAFOND_AVANT_RESERVATION: ReadonlySet<string> = new Set([
+  "verification_finale",
+]);
+
+/** Éteint par défaut : seule la valeur exacte « true » l'allume. Relu à chaque réservation. */
+export function plafondVerificationActif(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["CONTENU_PLAFOND_VERIFICATION_V1"] === "true";
+}
+
+export interface OptionVerificationWeb {
+  readonly plafondJobUsd: number;
+  /** Rang du lot (0, 1…) : un lot déjà réservé pour ce job n'est jamais repayé. */
+  readonly lot: number;
+}
 
 /** Origine (`inputPayload.origine` du job porteur) soumise aux sous-plafonds du pilotage SEO. */
 export const ORIGINE_PILOTAGE = "pilotage";
@@ -149,7 +172,7 @@ export interface ParamsReservation {
   /** Rôle de la chaîne éditoriale, écrit dans `CostLedger.role` (colonne nullable existante). */
   readonly role?: string;
   /** AUD-L5b-2 — vérification web élargie : types en plus et plafond par contenu. */
-  readonly verificationWeb?: { readonly plafondJobUsd: number };
+  readonly verificationWeb?: OptionVerificationWeb;
 }
 
 export interface Reservation {
@@ -263,6 +286,31 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           );
         }
 
+        // AUD-L5b-6 — paiement unique : le registre dit ce qui est déjà payé. Lu sous le verrou,
+        // donc deux exécutions simultanées ne paient pas le même lot. Une réservation soldée à
+        // zéro (rien de facturé) ne bloque pas.
+        if (p.verificationWeb) {
+          const { lot } = p.verificationWeb;
+          if (!Number.isInteger(lot) || lot < 0) {
+            throw new BlogClaudeRefusError("Rang du lot illisible", "config_invalide");
+          }
+          const deja = await tx.costLedger.aggregate({
+            where: { jobId: p.jobId, role: ROLE_VERIFICATION_WEB, costUsd: { gt: 0 } },
+            _count: { _all: true },
+            _sum: { costUsd: true },
+          });
+          if (deja._count._all > lot) {
+            throw new BlogClaudeRefusError(
+              "Vérification web déjà payée pour ce contenu",
+              "verification_deja_payee",
+              {
+                cumulUsd: enNombre(deja._sum.costUsd ?? 0),
+                plafondUsd: p.verificationWeb.plafondJobUsd,
+              },
+            );
+          }
+        }
+
         const ligne = await tx.costLedger.create({
           data: {
             jobId: p.jobId,
@@ -291,7 +339,16 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
           const lignes = await tx.$queryRaw<Array<{ total: number | string | null }>>(
             Prisma.sql`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total FROM cost_ledger WHERE "jobId" = ${p.jobId}`,
           );
-          if (Number(lignes[0]?.total ?? 0) > Math.min(...bornes)) {
+          const total = Number(lignes[0]?.total ?? 0);
+          const plafond = Math.min(...bornes);
+          const surEngageAvant =
+            p.verificationWeb === undefined &&
+            p.role !== undefined &&
+            ROLES_PLAFOND_AVANT_RESERVATION.has(p.role) &&
+            plafondVerificationActif();
+          // `total` inclut la ligne posée plus haut : on la retire (4 décimales, comme la colonne).
+          const engageAvant = Math.round((total - coutMaxUsd) * 1e4) / 1e4;
+          if (surEngageAvant ? !(engageAvant < plafond) : total > plafond) {
             throw new BlogClaudeRefusError("Plafond du job atteint", "plafond_job");
           }
         }
@@ -456,7 +513,7 @@ export async function coutCumuleJobUsd(jobId: string): Promise<number> {
  */
 export async function coutHorsVerificationWebJobUsd(jobId: string): Promise<number> {
   const agg = await prisma.costLedger.aggregate({
-    where: { jobId, OR: [{ role: null }, { role: { not: "verification-web" } }] },
+    where: { jobId, OR: [{ role: null }, { role: { not: ROLE_VERIFICATION_WEB } }] },
     _sum: { costUsd: true },
   });
   const total = enNombre(agg._sum.costUsd ?? 0);

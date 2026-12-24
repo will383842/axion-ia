@@ -38,6 +38,7 @@ import { createHash } from "node:crypto";
 
 import { capturerException } from "@/lib/observability/sentry-capture";
 
+import { PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 import { prisma } from "@/lib/prisma";
 import { enqueueEmail } from "@/server/queue/queues";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
@@ -111,11 +112,20 @@ export const FENETRE_DOUBLON_REPONSE_MS = 60_000;
 export interface OptionsEcriture {
   /**
    * Refuse d'écrire si une réponse identique (même auteur, même objet, même
-   * corps, `pending` à tout âge ou `sent` depuis moins de 60 s) existe déjà. La recherche
+   * corps, `pending` à tout âge ou `sent` dans la fenêtre) existe déjà. La recherche
    * se fait DANS la transaction, sous verrou consultatif : deux requêtes
    * simultanées se sérialisent, la seconde voit la première.
    */
   garderContreDoublon?: boolean;
+  /** Fenêtre d'une réponse `sent` identique. Défaut : `FENETRE_DOUBLON_REPONSE_MS`. */
+  fenetreEnvoyeMs?: number;
+  /** Retient aussi une réponse `failed` en « issue inconnue » : elle a pu partir. */
+  retenirIssueInconnue?: boolean;
+  /**
+   * Retient aussi une réponse `sent` partie (`sentAt`) dans la fenêtre, même écrite avant :
+   * rejouée par « Réessayer », elle part bien après son écriture.
+   */
+  retenirDepartRecent?: boolean;
 }
 
 type ClientTx = Pick<typeof prisma, "$executeRaw" | "jobApplicationReply" | "jobApplicationEvent">;
@@ -131,7 +141,10 @@ async function trouverDoublon(
   candidatureId: string,
   userId: string | null,
   contenu: ContenuDeLaReponse,
+  options: OptionsEcriture,
 ): Promise<string | null> {
+  const fenetreMs = options.fenetreEnvoyeMs ?? FENETRE_DOUBLON_REPONSE_MS;
+  const depuis = new Date(Date.now() - fenetreMs);
   const recentes = await tx.jobApplicationReply.findMany({
     where: {
       applicationId: candidatureId,
@@ -144,13 +157,25 @@ async function trouverDoublon(
         { deliveryStatus: "pending" },
         {
           deliveryStatus: "sent",
-          repliedAt: { gte: new Date(Date.now() - FENETRE_DOUBLON_REPONSE_MS) },
+          repliedAt: { gte: depuis },
         },
+        ...(options.retenirDepartRecent
+          ? [{ deliveryStatus: "sent" as const, sentAt: { gte: depuis } }]
+          : []),
+        ...(options.retenirIssueInconnue
+          ? [
+              {
+                deliveryStatus: "failed" as const,
+                errorMsg: { startsWith: PREFIXE_ISSUE_INCONNUE },
+              },
+            ]
+          : []),
       ],
     },
     select: { id: true },
     orderBy: { repliedAt: "desc" },
-    take: 5,
+    // La coupe précède la comparaison du texte : une fenêtre longue retient plus de lignes.
+    take: fenetreMs > FENETRE_DOUBLON_REPONSE_MS ? 50 : 5,
   });
   if (recentes.length === 0) return null;
   // Le corps stocké sur la réponse est le HTML rendu ; le texte écrit par
@@ -219,7 +244,7 @@ export async function ecrireEtEnfilerReponse(
       // écrivaient toutes les deux. Le verrou se libère au commit.
       if (options.garderContreDoublon) {
         await verrouillerCandidature(tx, candidature.id);
-        const doublon = await trouverDoublon(tx, candidature.id, acteur.userId, contenu);
+        const doublon = await trouverDoublon(tx, candidature.id, acteur.userId, contenu, options);
         if (doublon) return { doublon };
       }
 

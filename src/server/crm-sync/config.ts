@@ -172,6 +172,31 @@ export function configReseauDementi(): ConfigReseau | null {
   return config && { ...config, url: config.url.replace(/[^/]+$/, SEGMENT_DEMENTI) };
 }
 
+/**
+ * Dixième verrou : la liste « ne pas démarcher » (`reseau-abstention.ts`). FERMÉ par défaut.
+ * Soumis au drapeau MAÎTRE et à celui du réseau apporteurs.
+ */
+export function isCrmSyncReseauAbstentionEnabled(): boolean {
+  return isCrmSyncReseauEnabled() && process.env.CRM_SYNC_RESEAU_ABSTENTION_ENABLED === "true";
+}
+
+/** Type d'événement de l'historique d'attribution (file d'envoi `site-sync`). */
+export const EVENEMENT_HISTORIQUE = "reseau_attribution_historique";
+
+/** `lastError` d'une ligne d'historique retenue pour dossier illisible : hors de l'attente. */
+export const MOTIF_HISTORIQUE_DOSSIER_ILLISIBLE = "dossier illisible";
+
+/**
+ * Onzième verrou : l'HISTORIQUE d'attribution (`reseau-historique.ts`). FERMÉ par défaut. Soumis à
+ * la même chaîne de drapeaux que les déclarations.
+ */
+export function isCrmSyncReseauHistoriqueEnabled(): boolean {
+  return (
+    isCrmSyncReseauDeclarationsEnabled() &&
+    process.env.CRM_SYNC_RESEAU_HISTORIQUE_ENABLED === "true"
+  );
+}
+
 /** Aucun contact antérieur ne part, quelle que soit la date réglée. */
 export const PLANCHER_DECLARATIONS = new Date("2026-12-23T00:00:00+01:00");
 
@@ -183,15 +208,27 @@ const DATE_AVEC_FUSEAU =
  * `null` si elle est absente, illisible, sans fuseau ou antérieure au plancher.
  */
 export function dateDeclarationsDepuis(): Date | null {
-  const brut = process.env.CRM_RESEAU_DECLARATIONS_DEPUIS?.trim() ?? "";
+  const date = lireDateAvecFuseau(process.env.CRM_RESEAU_DECLARATIONS_DEPUIS);
+  return date && date >= PLANCHER_DECLARATIONS ? date : null;
+}
+
+/**
+ * `CRM_RESEAU_HISTORIQUE_DEPUIS` : seules les déclarations reçues à partir de cette date entrent
+ * dans l'historique. `null` si elle est absente, illisible ou sans fuseau.
+ */
+export function dateHistoriqueDepuis(): Date | null {
+  return lireDateAvecFuseau(process.env.CRM_RESEAU_HISTORIQUE_DEPUIS);
+}
+
+function lireDateAvecFuseau(valeur: string | undefined): Date | null {
+  const brut = valeur?.trim() ?? "";
   const m = DATE_AVEC_FUSEAU.exec(brut);
   if (!m) return null;
   // `Date` reporte le 30 février sur mars : le jour du calendrier est vérifié à part.
   const jour = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   if (jour.toISOString().slice(0, 10) !== brut.slice(0, 10)) return null;
   const date = new Date(brut);
-  if (Number.isNaN(date.getTime()) || date < PLANCHER_DECLARATIONS) return null;
-  return date;
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 /** URL de l'endpoint d'ingestion du CRM (`…/api/internal/site-sync`). */

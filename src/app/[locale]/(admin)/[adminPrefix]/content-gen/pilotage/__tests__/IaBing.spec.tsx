@@ -3,9 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   construireBingSemaines,
   construireIndexNowJours,
+  construirePanelIa,
   construireRobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
-import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "../_v2/IaBing";
+import { BingBloc, IndexNowJoursBloc, PanelIaBloc, RobotsIaBloc } from "../_v2/IaBing";
 
 const MAINTENANT = new Date("2026-12-07T10:00:00.000Z");
 const d = (iso: string): Date => new Date(`${iso}T00:00:00.000Z`);
@@ -96,5 +97,33 @@ describe("IaBing (rendu)", () => {
     );
     expect(h).toContain("1 envoi non parti");
     expect(h).toContain("▲");
+  });
+});
+
+describe("PanelIaBloc (P-ia-5)", () => {
+  const ligne = {
+    date: d("2026-12-04"),
+    version: "v1",
+    moteur: "claude-web-search",
+    presente: true,
+    marqueCitee: true,
+    faitsExacts: "vrai",
+  };
+  it("taux avec intervalle, moteur sans réponse « indisponible », « indicateur approché »", () => {
+    const h = renderToStaticMarkup(
+      <PanelIaBloc
+        donnees={construirePanelIa([ligne, { ...ligne, presente: false }], MAINTENANT)}
+      />,
+    );
+    expect(h).toContain("Indicateur approché");
+    expect(h).toMatch(/50\s%\s\(entre \d+\s% et \d+\s%, 2 réponses\)/u);
+    expect(h).toContain("indisponible");
+    expect(h).not.toMatch(/(?<!\d)0\s%/u);
+  });
+  it("illisible ou vide : jamais un taux", () => {
+    expect(renderToStaticMarkup(<PanelIaBloc donnees={null} />)).toContain("Indisponible");
+    const vide = renderToStaticMarkup(<PanelIaBloc donnees={construirePanelIa([], MAINTENANT)} />);
+    expect(vide).toContain("Pas encore de relevé");
+    expect(vide).not.toContain("%");
   });
 });
