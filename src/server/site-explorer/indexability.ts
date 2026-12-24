@@ -44,9 +44,10 @@ export interface IndexabilityResult {
 }
 
 // Pages statiques présentes physiquement mais volontairement hors index
-// (miroir de `EXCLUDED_FROM_INDEX` dans src/app/sitemap.ts). Comparé au
-// pathPattern privé de la locale.
-const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
+// (miroir de `EXCLUDED_FROM_INDEX` dans src/app/sitemap.ts, plus les pages `noindex`
+// que le plan ne déclare pas). Comparé au pathPattern privé de la locale.
+// Tenue à jour par `src/app/__tests__/site-explorer-liste-noindex.spec.ts`.
+export const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
   "/design",
   "/components",
   "/desabonnement",
@@ -58,6 +59,44 @@ const NOINDEX_STATIC_PATHS: ReadonlySet<string> = new Set([
   "/reserver",
   // Pages de tunnel / self-service gated (noindex by design).
   "/booking",
+  "/appel/annuler",
+  "/appel/confirme",
+  "/appel/reporter",
+  "/appel/reserver",
+  "/confirmation/newsletter",
+  "/demande-devis/confirmation",
+  "/simulateur",
+  "/questionnaire-barometre-ia-2027",
+  // Formulaires et espaces privés, `noindex`.
+  "/candidature/supprimer",
+  "/carrieres/candidature-spontanee",
+  "/completer-ma-candidature",
+  "/espace-formateur/dossier",
+  "/espace-formateur/remuneration",
+  "/mes-ressources",
+  "/portail/acces-invalide",
+  "/portail/demander-acces",
+  "/reclamations/deposer",
+  "/vivier-opposition",
+  // Outils et pages de campagne, `noindex`.
+  "/apporteur-affaires/commissions",
+  "/apporteur-affaires/video",
+  "/apporteur-affaires/video/merci",
+  "/apporteur-affaires-independant-formation-ia-entreprise",
+  "/carrieres/widget",
+  "/carrieres/widget-builder",
+  "/design/carte",
+  // Redirigées.
+  "/audit/tpe-1-jour",
+  "/cas-concrets/situations",
+  "/formations/entreprise",
+  "/formations/tarifs",
+  "/interventions",
+  "/observatoire-ia/participer",
+  // Canonique vers `/un-a-un` (`coaching-reference.ts`).
+  "/interventions/individuel",
+  "/interventions/dirigeants",
+  "/interventions/dirigeant-vision-strategique",
 ]);
 
 const REGION_INDEXABLE_SLUGS = new Set(getIndexableRegions().map((r) => r.slug));
