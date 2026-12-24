@@ -6,6 +6,7 @@ import { PagesTemoins } from "../_v2/PagesTemoins";
 import { libelleErreurImport } from "../_v2/libelles-erreurs";
 import { AlertesSeoEtats } from "../_v2/AlertesSeoEtats";
 import { PlansDuSite } from "../_v2/PlansDuSite";
+import { ControlesCi } from "../_v2/ControlesCi";
 
 describe("Heure par heure : la valeur et sa référence ne se collent pas", () => {
   it("« 7 j avant » passe à la ligne (sinon 3 puis 7 se lisent « 37 »)", () => {
@@ -116,5 +117,32 @@ describe("Plans du site : dates au format français", () => {
     expect(html).toContain("10/03/2026");
     expect(html).toContain("01/09/2026");
     expect(html).not.toMatch(/2026-\d\d-\d\d/);
+  });
+});
+
+describe("Contrôles automatiques : sans jargon", () => {
+  it("éteint : ni drapeau, ni variable, ni « CI »", () => {
+    const html = renderToStaticMarkup(<ControlesCi lignes={[]} />);
+    expect(html).toContain("Contrôles automatiques et accessibilité");
+    expect(html).toContain("la lecture de ces contrôles est éteinte");
+    expect(html).not.toMatch(/drapeau|SEO_CONTROLES_CI|\bCI\b/);
+  });
+  it("passage lu : « version », pas « commit » ni « release »", () => {
+    const html = renderToStaticMarkup(
+      <ControlesCi
+        lignes={[
+          {
+            cle: "axe",
+            titre: "Accessibilité",
+            etat: "ok",
+            date: "2026-03-10T10:00:00Z",
+            sha: "abcdef1",
+            constat: "Réussi.",
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain("version abcdef1");
+    expect(html).not.toContain("commit");
   });
 });

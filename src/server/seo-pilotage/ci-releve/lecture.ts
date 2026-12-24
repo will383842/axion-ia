@@ -82,7 +82,7 @@ export const CONTROLES_GITHUB: ReadonlyArray<ControleGitHub> = [
   },
 ];
 
-export const TITRE_SENTRY = "Erreurs nouvelles sur la release en service (Sentry)";
+export const TITRE_SENTRY = "Erreurs nouvelles sur la version en ligne (Sentry)";
 
 const chaine = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
 const court = (sha: string | null): string | null => (sha === null ? null : sha.slice(0, 7));
@@ -258,7 +258,7 @@ export async function releverSentryRelease(deps: Dependances): Promise<LigneCont
   if (!org)
     return indisponible(c, "Non branché : organisation Sentry (SENTRY_ORG_SLUG) non configurée.");
   if (!release || release === "dev") {
-    return indisponible(c, "Non branché : release en service inconnue (SENTRY_RELEASE absent).");
+    return indisponible(c, "Non branché : version en ligne inconnue (SENTRY_RELEASE absent).");
   }
   const hote = (deps.env["SENTRY_API_URL"]?.trim() || "https://sentry.io").replace(/\/+$/, "");
   const requete = encodeURIComponent(`firstRelease:${release}`);
@@ -276,14 +276,14 @@ export async function releverSentryRelease(deps: Dependances): Promise<LigneCont
     date: deps.maintenant.toISOString(),
     sha: court(release),
   };
-  if (n === 0) return { ...base, etat: "ok", constat: "Aucune erreur nouvelle sur cette release." };
+  if (n === 0) return { ...base, etat: "ok", constat: "Aucune erreur nouvelle sur cette version." };
   return {
     ...base,
     etat: "echec",
     constat:
       n >= SENTRY_PAR_PAGE
-        ? `${String(SENTRY_PAR_PAGE)} erreurs nouvelles ou plus sur cette release.`
-        : `${String(n)} ${n > 1 ? "erreurs nouvelles" : "erreur nouvelle"} sur cette release.`,
+        ? `${String(SENTRY_PAR_PAGE)} erreurs nouvelles ou plus sur cette version.`
+        : `${String(n)} ${n > 1 ? "erreurs nouvelles" : "erreur nouvelle"} sur cette version.`,
   };
 }
 

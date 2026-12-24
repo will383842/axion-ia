@@ -220,7 +220,7 @@ describe("R12 : Sentry, erreurs nouvelles sur la release", () => {
       ),
     );
     expect(r.etat).toBe("echec");
-    expect(r.constat).toBe("2 erreurs nouvelles sur cette release.");
+    expect(r.constat).toBe("2 erreurs nouvelles sur cette version.");
     expect(r.sha).toBe("1234567");
     expect(r.date).toBe(MAINTENANT.toISOString());
     expect(decodeURIComponent(vues[0]!)).toContain("firstRelease:1234567890abcdef");
