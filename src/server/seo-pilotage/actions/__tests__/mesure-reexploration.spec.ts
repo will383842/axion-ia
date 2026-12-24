@@ -95,6 +95,7 @@ describe("types mesurés", () => {
       "glossaire",
       "ville",
       "offre_emploi",
+      "redirection_301",
     ]);
     expect([...TYPES_ANNULABLES]).toEqual(["article"]);
     expect(estAnnulable("article")).toBe(true);

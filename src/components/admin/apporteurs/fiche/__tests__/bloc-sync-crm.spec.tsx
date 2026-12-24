@@ -232,6 +232,7 @@ vi.mock("@/features/apporteurs-reseau/requetes-console", () => ({
 }));
 
 import { BlocSyncCrm } from "@/components/admin/apporteurs/fiche/BlocSyncCrm";
+import { LienCrm } from "@/components/admin/apporteurs/fiche/LienCrm";
 import SynchroCrmPage from "@/app/[locale]/(admin)/[adminPrefix]/synchro-crm/page";
 import Page from "@/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/page";
 
@@ -335,6 +336,7 @@ beforeEach(() => {
   vi.stubEnv("CRM_SYNC_ENABLED", "true");
   vi.stubEnv("CRM_SYNC_RESEAU_ENABLED", "true");
   vi.stubEnv(CLE_V10, "");
+  vi.stubEnv("CRM_RESEAU_LIEN_BASE_URL", "");
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -411,6 +413,58 @@ describe.each(EMPLACEMENTS)("fiche apporteur, %s", (_nom, onglet, v10) => {
     const html = await fiche(onglet);
     expect(html).toContain("[[ParrainEtNote]]");
     expect(html).not.toContain("CRM Pro");
+    expect(d.findUnique).not.toHaveBeenCalled();
+  });
+});
+
+const BASE_CRM = "https://crm.exemple.test";
+const HREF_CRM = `${BASE_CRM}/reseau/lien/${ID}`;
+
+describe("LienCrm", () => {
+  it("avec une adresse : nouvel onglet, sans référent, et le nom le dit", () => {
+    const html = renderToStaticMarkup(<LienCrm href={HREF_CRM} />);
+    expect(html).toContain(`href="${HREF_CRM}"`);
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain("Voir dans le CRM Pro (nouvel onglet)</a>");
+  });
+
+  it("sans adresse : rien", () => {
+    expect(renderToStaticMarkup(<LienCrm href={null} />)).toBe("");
+  });
+});
+
+describe.each(EMPLACEMENTS)("lien vers le CRM, %s", (_nom, onglet, v10) => {
+  beforeEach(() => {
+    vi.stubEnv(CLE_V10, v10);
+    vi.stubEnv("CRM_RESEAU_LIEN_BASE_URL", BASE_CRM);
+  });
+
+  it("arrivé : le lien est posé une fois", async () => {
+    expect((await fiche(onglet)).split(`href="${HREF_CRM}"`)).toHaveLength(2);
+  });
+
+  it("jamais arrivé : pas de lien", async () => {
+    d.findUnique.mockResolvedValue(null);
+    expect(await fiche(onglet)).not.toContain(BASE_CRM);
+  });
+
+  it("panne : la page s'affiche sans lien", async () => {
+    d.findUnique.mockRejectedValue(panne("P1001"));
+    const html = await fiche(onglet);
+    expect(html).toContain("[[ParrainEtNote]]");
+    expect(html).not.toContain(BASE_CRM);
+  });
+
+  it("variable vide : pas de lien, une seule lecture (celle du suivi)", async () => {
+    vi.stubEnv("CRM_RESEAU_LIEN_BASE_URL", "");
+    expect(await fiche(onglet)).not.toContain(BASE_CRM);
+    expect(d.findUnique).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["dossier_en_cours", "a_verifier"])("%s : ni lien ni lecture", async (statut) => {
+    d.statut = statut;
+    expect(await fiche(onglet)).not.toContain(BASE_CRM);
     expect(d.findUnique).not.toHaveBeenCalled();
   });
 });
