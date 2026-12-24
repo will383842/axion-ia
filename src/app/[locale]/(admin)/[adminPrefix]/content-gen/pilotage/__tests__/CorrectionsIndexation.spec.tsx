@@ -105,6 +105,11 @@ describe("CorrectionsIndexationVue", () => {
         "sans effet (J+28)",
       );
     });
+    it("les dates s'écrivent jj/mm/aaaa, comme partout sur l'écran", () => {
+      const h = rendre(avec(enPlace));
+      expect(h).toContain("depuis le 24/12/2026");
+      expect(h).toContain("retirée le 01/12/2026");
+    });
     it("une fusion dit que l'annuler remet l'article en ligne", () => {
       const h = rendre(avec([{ ...enPlace[0]!, fusion: true }]));
       expect(h).toContain("article fusionné");

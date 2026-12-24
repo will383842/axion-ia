@@ -30,6 +30,8 @@ export type ArticleEssai = Omit<ArticleExplore, "themeId"> & {
   /** `hors_essai` : proposition « laisser ». */
   readonly groupe: GroupeEssai;
   readonly geste?: GesteEssai;
+  /** Lu dans les redirections, jamais écrit : l'adresse ne pourra plus être redirigée d'ici. */
+  readonly fusionAnnulee?: boolean;
 };
 /** Résultat définitif, figé à la première lecture après J+35. Dates en ISO. */
 export interface ResultatFige {
@@ -156,6 +158,7 @@ export function avecRedirections(
   const actives = new Map(
     redirections.filter((r) => r.etat === "active").map((r) => [r.source, r]),
   );
+  const annulees = new Set(redirections.filter((r) => r.etat !== "active").map((r) => r.source));
   return {
     ...e,
     articles: e.articles.map((a) => {
@@ -166,8 +169,9 @@ export function avecRedirections(
           ? a
           : { ...a, geste: { etat: "fusionne", le: r.creeLe.toISOString(), par: r.auteur } };
       }
-      if (a.geste?.etat !== "fusionne") return a;
-      const { geste: _g, ...sans } = a;
+      const marque = annulees.has(a.chemin) ? { ...a, fusionAnnulee: true } : a;
+      if (marque.geste?.etat !== "fusionne") return marque;
+      const { geste: _g, ...sans } = marque;
       return sans;
     }),
   };

@@ -149,3 +149,14 @@ describe("ArticlesExplores", () => {
     expect(fini).toContain("ils peuvent être modifiés");
   });
 });
+
+describe("ArticlesExplores : fusion déjà annulée", () => {
+  const annulee = () => article("f", { action: "fusionner", cible, fusionAnnulee: true });
+  it("aucun bouton « Fusionner » qui serait refusé à coup sûr, et l'écran dit pourquoi", () => {
+    const h = rendre({ essai: vu([annulee(), article("t", { groupe: "temoin" })]) });
+    expect(h).not.toContain("Oui, fusionner");
+    expect(h).toContain("Fusion déjà annulée pour cette adresse");
+    // « Écarter » reste le moyen de décider l'article.
+    expect(h).toContain("Écarter");
+  });
+});
