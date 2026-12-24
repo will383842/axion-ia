@@ -465,13 +465,39 @@ describe("adresses que Google refuse toujours (répétition du 24/12)", () => {
     expect(jour2).toMatchObject({ inspectees: 44 });
   });
 
-  it("une adresse refusée est retentée après 30 jours, à son rang", () => {
+  it("une adresse refusée est retentée après 30 jours, en fin de lot, même si le lot est plein", () => {
     const refus = (jours: number) =>
       new Map([[cand(1).adresse, MAINTENANT.getTime() - jours * JOUR]]);
     const ordre = (jours: number) =>
-      choisirHorsListe([cand(1), cand(2)], MAINTENANT, 10, refus(jours)).map((c) => c.chemin);
-    expect(ordre(1)).toEqual(["/fr/p0002", "/fr/p0001"]);
-    expect(ordre(31)).toEqual(["/fr/p0001", "/fr/p0002"]);
+      choisirHorsListe(
+        [1, 2, 3, 4].map((i) => cand(i)),
+        MAINTENANT,
+        3,
+        refus(jours),
+      ).map((c) => c.chemin);
+    expect(ordre(1)).toEqual(["/fr/p0002", "/fr/p0003", "/fr/p0004"]);
+    expect(ordre(31)).toEqual(["/fr/p0002", "/fr/p0003", "/fr/p0001"]);
+  });
+
+  it("une adresse inspectée depuis son refus reprend son rang", () => {
+    const guerie = cand(1, { inspecteLe: new Date(MAINTENANT.getTime() - 5 * JOUR) });
+    const autre = cand(2, { inspecteLe: new Date(MAINTENANT.getTime() - 2 * JOUR) });
+    const refus = new Map([[guerie.adresse, MAINTENANT.getTime() - 10 * JOUR]]);
+    expect(choisirHorsListe([autre, guerie], MAINTENANT, 10, refus)[0]).toBe(guerie);
+  });
+
+  it("trente refus anciens ne bloquent pas de nouveau la tâche un mois plus tard", async () => {
+    const vieux = new Set(Array.from({ length: 30 }, (_, i) => cand(i + 1).adresse));
+    const echecs = memoire();
+    for (const a of vieux) echecs.m.set(a, MAINTENANT.getTime() - 31 * JOUR);
+    const p = prismaFactice(Array.from({ length: 500 }, (_, i) => cand(i + 1)));
+    const r = await tacheInspectionHorsListe(
+      deps(p, {
+        echecs,
+        inspecter: async (url) => (vieux.has(url) ? { etat: "erreur" } : PASS),
+      }),
+    );
+    expect(r).toMatchObject({ inspectees: 296, echecs: 4, arret: "fini" });
   });
 
   it("mémoire en panne : le passage continue comme avant", async () => {

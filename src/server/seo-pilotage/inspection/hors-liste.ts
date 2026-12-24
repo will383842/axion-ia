@@ -53,8 +53,13 @@ export const CONFORME_RECENT_JOURS = 60;
 export const PART_MAX_CONFORME = 0.1;
 /** « Vue récemment » dans Search Analytics. */
 export const VU_RECENT_JOURS = 28;
-/** Une adresse en échec passe en fin de liste pendant ce nombre de jours, puis reprend son rang. */
+/** Une adresse en échec passe en fin de liste pendant ce nombre de jours, puis elle est réessayée. */
 export const ECHEC_RECENT_JOURS = 30;
+/**
+ * Réessais garantis par lot, en FIN de lot : sous le seuil des échecs de suite, un paquet d'adresses
+ * toujours refusées ne peut donc pas arrêter la tâche de nouveau chaque mois.
+ */
+export const REESSAIS_PAR_LOT = ERREURS_DE_SUITE_MAX - 1;
 /** Redis : adresse → date (ms) de son dernier échec d'inspection. */
 export const CLE_ECHECS_HORS_LISTE = "gsc:inspection:hors-liste:echecs";
 
@@ -113,39 +118,45 @@ export function choisirHorsListe(
   const palier2: CandidatHorsListe[] = [];
   const palier3: CandidatHorsListe[] = [];
   // Sans ce palier, cinq adresses toujours refusées reviendraient en tête chaque jour et arrêteraient
-  // la tâche (« erreurs_de_suite ») pour toujours. Même règle que la rotation (`marquerVue`).
+  // la tâche (« erreurs_de_suite ») pour toujours. Une inspection réussie depuis efface le refus.
   const enEchec: CandidatHorsListe[] = [];
+  const aReessayer: CandidatHorsListe[] = [];
   const depuisEchec = maintenant.getTime() - ECHEC_RECENT_JOURS * JOUR_MS;
   for (const c of nonSuivies) {
-    if ((echecs.get(c.adresse) ?? -Infinity) >= depuisEchec) enEchec.push(c);
-    else if (c.etatAttendu === "a_classer" && c.inspecteLe === null) palier1.push(c);
+    const echec = echecs.get(c.adresse);
+    if (echec !== undefined && !(c.inspecteLe !== null && c.inspecteLe.getTime() >= echec)) {
+      (echec >= depuisEchec ? enEchec : aReessayer).push(c);
+    } else if (c.etatAttendu === "a_classer" && c.inspecteLe === null) palier1.push(c);
     else if (c.vuGscPerfLe !== null && c.vuGscPerfLe.getTime() >= depuisVu) palier2.push(c);
     else palier3.push(c);
   }
-  const ordre = [palier1, palier2, palier3, enEchec].flatMap((p) =>
+  const ordre = [palier1, palier2, palier3].flatMap((p) =>
     tourniquet([...p].sort(plusAncienneDabord)),
   );
+  aReessayer.sort((a, b) => (echecs.get(a.adresse) ?? 0) - (echecs.get(b.adresse) ?? 0));
+  const reserves = Math.min(REESSAIS_PAR_LOT, aReessayer.length, limite - 1);
   const plafondConforme = Math.max(1, Math.floor(limite * PART_MAX_CONFORME));
   const depuisConforme = maintenant.getTime() - CONFORME_RECENT_JOURS * JOUR_MS;
   const conformesParFamille = new Map<string, number>();
   const sortie: CandidatHorsListe[] = [];
   // GscInspection est indexée par chemin : une seule adresse par chemin et par lot.
   const cheminsPris = new Set<string>();
-  for (const c of ordre) {
-    if (sortie.length >= limite) break;
-    if (cheminsPris.has(c.chemin)) continue;
+  const prendre = (c: CandidatHorsListe, max: number): void => {
+    if (sortie.length >= max || cheminsPris.has(c.chemin)) return;
     const dejaBonne =
       c.inspecteLe !== null &&
       c.inspecteLe.getTime() >= depuisConforme &&
       estConforme(c.etatAttendu, c.dernierCode);
     if (dejaBonne) {
       const n = conformesParFamille.get(c.famille) ?? 0;
-      if (n >= plafondConforme) continue;
+      if (n >= plafondConforme) return;
       conformesParFamille.set(c.famille, n + 1);
     }
     cheminsPris.add(c.chemin);
     sortie.push(c);
-  }
+  };
+  for (const c of ordre) prendre(c, limite - reserves);
+  for (const c of [...aReessayer, ...enEchec]) prendre(c, limite);
   return sortie;
 }
 

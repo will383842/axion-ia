@@ -239,6 +239,27 @@ describe("tâche", () => {
     expect(upsert).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["en panne", "ECONNREFUSED", false],
+    ["qui répond « nom inconnu »", "ENOTFOUND", true],
+  ])("DNS %s : vrai zéro écrit, panne jamais prise pour un zéro", async (_nom, code, ecrit) => {
+    const { upsert, prisma } = prismaMock();
+    const r = await tacheExplorationDossiers({
+      prisma,
+      env: { ...ENV_OK, EXPLORATION_DOSSIERS_ENABLED: "true" },
+      fetchFn: (async () => rep([groupe("66.249.66.1", "/fr/blog/a", 200, 10)])) as never,
+      maintenant: NOW,
+      dns: {
+        reverse: async () => {
+          throw Object.assign(new Error(code), { code });
+        },
+        resolve: async () => [],
+      },
+    });
+    expect(r).toMatchObject(ecrit ? { issue: "fait" } : { issue: "saute", anormal: true });
+    expect(upsert).toHaveBeenCalledTimes(ecrit ? 2 : 0);
+  });
+
   it("n'écrit jamais dans robots.ts", () => {
     const dir = join(process.cwd(), "src/server/seo-pilotage/exploration");
     for (const f of [
