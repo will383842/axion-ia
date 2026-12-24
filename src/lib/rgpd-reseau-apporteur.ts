@@ -82,6 +82,8 @@ export interface ExportReseauApporteur {
       readonly nbJournees: number;
       readonly creeLe: Date;
     }>;
+    /** Son opposition à l'animation du réseau, reçue du CRM. Gardée comme preuve à l'effacement. */
+    readonly oppositionReseau?: { readonly opposeeLe: Date; readonly source: string } | null;
     /** Annonces de challenge qui le concernent (une ligne = il a été traité pour ce challenge : issue et date). */
     readonly annoncesChallenge?: ReadonlyArray<{
       readonly issue: string;
@@ -502,6 +504,18 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Opposition « réseau » (art. 15). Table pas encore migrée (fenêtre app/worker) : `null`.
+  const opposition = a
+    ? await Promise.resolve(
+        prisma.apporteurReseauOpposition.findUnique({
+          where: { apporteurId: a.id },
+          select: { opposeeLe: true, source: true },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
   return {
     pageBrouillon: brouillon
       ? {
@@ -535,6 +549,9 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             declareeLe: x.creeAt,
             annuleeLe: x.annuleeAt,
           })),
+          oppositionReseau: opposition
+            ? { opposeeLe: opposition.opposeeLe, source: opposition.source }
+            : null,
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),
           primesChallenge: primes.map((p) => ({
             statut: p.statut,

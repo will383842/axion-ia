@@ -91,6 +91,14 @@ function horsExceptionReseau(texte: string): string[] {
   return fautes;
 }
 
+/**
+ * TROISIÈME EXCEPTION (CRM12) : le retour « opposition réseau » du CRM vérifie que l'apporteur
+ * désigné existe. Sens ENTRANT : rien ne part. Une seule forme admise, l'identifiant seul, une fois.
+ */
+const FICHIER_DU_RETOUR_RESEAU = "src/server/crm-sync/retour-reseau.ts";
+const LECTURE_DU_RETOUR_RESEAU =
+  /\.apporteurReseau\.findUnique\(\{\s*where: \{ id: m\.apporteurId \},\s*select: \{ id: true \},\s*\}\)/;
+
 const IMPORT_CRM =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'`][^"'`]*server\/crm-sync(?:\/[^"'`]*)?["'`]/;
 
@@ -124,7 +132,12 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(fichiers).toContain("src/server/crm-sync/enqueue.ts");
     const motif = lectureDuDossier();
     const fautifs = fichiers
-      .filter((f) => f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER && f !== FICHIER_DU_RESEAU_APPORTEURS)
+      .filter(
+        (f) =>
+          f !== FICHIER_DE_LA_SYNCHRO_DU_DOSSIER &&
+          f !== FICHIER_DU_RESEAU_APPORTEURS &&
+          f !== FICHIER_DU_RETOUR_RESEAU,
+      )
       .filter((f) => motif.test(sansCommentaires(lire(f))));
     expect(fautifs, "la synchro CRM lit le dossier client (PA-12) :").toEqual([]);
   });
@@ -171,6 +184,18 @@ describe("le dossier client ne part pas au CRM", () => {
       changement.replace(', statut: "confirmee"', ""),
     ])
       expect(horsExceptionReseau(faute), faute).not.toEqual([]);
+  });
+
+  it("l'exception du retour réseau : l'identifiant seul, sous une forme exacte", () => {
+    const source = sansCommentaires(lire(FICHIER_DU_RETOUR_RESEAU));
+    expect(LECTURE_DU_RETOUR_RESEAU.test(source)).toBe(true);
+    expect(lectureDuDossier().test(source.replace(LECTURE_DU_RETOUR_RESEAU, ";"))).toBe(false);
+    const bon =
+      "prisma.apporteurReseau.findUnique({ where: { id: m.apporteurId }, select: { id: true }, })";
+    expect(LECTURE_DU_RETOUR_RESEAU.test(bon)).toBe(true);
+    expect(LECTURE_DU_RETOUR_RESEAU.test(bon.replace("id: true }", "id: true, iban: true }"))).toBe(
+      false,
+    );
   });
 
   it("l'exception : un seul fichier, des tables nommées, aucune colonne de contenu", () => {

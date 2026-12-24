@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   alertes: [] as Ligne[],
   lectures: 0,
   resultat: new Map<string, string>(),
+  opposes: [] as string[],
   erreur: null as null | { code: string },
 }));
 
@@ -40,6 +41,9 @@ vi.mock("@/lib/prisma", () => ({
       },
     },
     apporteurReseau: { findMany: async () => h.apporteurs.filter((a) => a["effaceLe"] === null) },
+    apporteurReseauOpposition: {
+      findMany: async () => h.opposes.map((apporteurId) => ({ apporteurId })),
+    },
     apporteurControleRegistre: { findMany: async () => h.registre },
     challengeAnnonce: {
       findMany: async (a: { where: { challengeId: string } }) =>
@@ -122,10 +126,22 @@ beforeEach(() => {
   h.lectures = 0;
   h.resultat = new Map();
   h.erreur = null;
+  h.opposes = [];
   process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED = "true";
 });
 afterEach(() => {
   delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
+});
+
+describe("opposition « réseau »", () => {
+  it("un apporteur opposé n'est ni compté ni destinataire", async () => {
+    challenge();
+    h.apporteurs.push(apporteur(1), apporteur(2));
+    h.opposes = [id(1)];
+    expect(await compterDestinataires(BASE, JOUR_J)).toBe(1);
+    await etapeAnnonceChallenge(JOUR_J);
+    expect(h.envois.map((e) => e["entityId"])).toEqual([id(2)]);
+  });
 });
 
 describe("l'interrupteur", () => {
