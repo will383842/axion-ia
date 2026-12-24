@@ -277,8 +277,8 @@ export default async function BlogCategoryPage({ params }: Props) {
                   : `These articles extend the ${label} service`}
               </strong>
               {isFr
-                ? " : des cas d'usage concrets, testés en mission. Vous validez chaque étape."
-                : ": concrete use cases, tested in the field. You validate every step."}
+                ? " : des cas d'usage concrets, testés en mission."
+                : ": concrete use cases, tested in the field."}
             </p>
             <Link
               href={activityCta.href as never}

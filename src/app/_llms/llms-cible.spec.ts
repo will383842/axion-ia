@@ -9,7 +9,9 @@
  * seules les deux lectures de base (vidéos, avis) sont simulées.
  */
 import { NOM_COMPLET_BRAS_DROIT_IA } from "@/content/bras-droit-ia";
-import { existsSync } from "node:fs";
+import { SLOGAN_AXION_LONG } from "@/lib/marque/slogan";
+import { offresLlms } from "@/app/_llms/reference";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -55,6 +57,7 @@ vi.mock("@/app/_llms/rubriques-galerie", async (importOriginal) => {
   return { ...actual, rubriquesGaleriePourLlms: async () => actual.rubriquesAnnoncees() };
 });
 
+import { EXCLUDED_FROM_INDEX, estIndexableAuPlan } from "../sitemap";
 import { GET as getLlms } from "../llms.txt/route";
 import { GET as getLlmsFull } from "../llms-full.txt/route";
 import { GET as getAiTxt } from "../ai.txt/route";
@@ -72,7 +75,6 @@ import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 import { QUESTIONS_REFERENCE } from "@/content/questions-reference";
 import { GLOSSAIRE_DATE_MISE_A_JOUR } from "@/content/glossaire-reference";
 import { FAQ_GLOBAL } from "@/content/transversal";
-import { CONTENU as ACCUEIL } from "@/app/[locale]/_accueil/contenu";
 import {
   DATE_MISE_A_JOUR_LLMS,
   enteteLlms,
@@ -154,7 +156,7 @@ const phrases = (t: string) =>
 const SECTIONS_LLMS = [
   "Par où commencer",
   "La Journée IA, offre phare",
-  "Mise en place, intégration, formation (sur devis)",
+  "Audit, formations, automatisations et mise en place (sur devis)",
   "Questions de dirigeants : réponses courtes",
   "Ressources de référence",
   "Qui sommes-nous, contact",
@@ -165,15 +167,26 @@ const SECTIONS_LLMS = [
 
 const LIEN_NORME = /^- \[[^\]]+\]\(https:\/\/axion-ia\.com[^)\s]*\): \S/;
 
+/** Clé de `routing.pathnames` qui sert ce chemin français, si son fichier de page existe. */
+function cleDeRoute(chemin: string): string | undefined {
+  const paire = Object.entries(routing.pathnames).find(([, v]) => {
+    const fr = typeof v === "string" ? v : v.fr;
+    return new RegExp(`^${fr.replace(/\[[^\]]+\]/g, "[^/]+")}$`).test(chemin);
+  });
+  const cle = paire?.[0];
+  const dossier = cle === "/" ? "" : (cle ?? chemin);
+  return existsSync(path.join(process.cwd(), "src/app/[locale]", dossier, "page.tsx"))
+    ? (cle ?? chemin)
+    : undefined;
+}
+
 describe("1. Structure : présentation officielle en tête, sections dans l'ordre", () => {
-  it("titre, citation = présentation officielle, slogan exact de l'accueil", async () => {
+  it("titre, citation = présentation officielle, slogan officiel", async () => {
     const lignes = (await lireLlms()).split("\n");
     expect(lignes[0]).toBe("# Axion-IA.com");
     expect(lignes[1]).toBe("");
     expect(lignes[2]).toBe(`> ${DESCRIPTION_ENTITE_FR}`);
-    expect(lignes[4]).toBe(
-      "Plus de rentabilité, moins de charges. Mettez l’IA au travail chez vous.",
-    );
+    expect(lignes[4]).toBe(SLOGAN_AXION_LONG);
   }, 30_000);
 
   it("la présentation officielle est celle décidée le 20/11/2026", () => {
@@ -601,7 +614,7 @@ describe("8. Chaque lien mène à une page qui existe", () => {
     /^\/sitemap-blog\.xml$/,
     /^\/sitemaps\/images-(?:fr|en)\.xml$/,
     /^\/tour-france-ia(?:\/conditions-generales)?$/,
-    /^\/api\/markdown\/(?:glossaire|actualites)\/\{slug\}$/,
+    /^\/api\/markdown\/(?:blog|actualites|guides|centre-aide|faq|glossaire|connaissances)\/\{slug\}$/,
     /^\/api\/observatoire\/export-(?:csv|json)$/,
   ];
 
@@ -648,10 +661,6 @@ describe("9. Les outils de la refonte", () => {
     expect(Number.isNaN(Date.parse(DATE_MISE_A_JOUR_LLMS))).toBe(false);
     expect(Date.parse(DATE_MISE_A_JOUR_LLMS)).toBeLessThanOrEqual(Date.now());
     expect(DATE_MISE_A_JOUR_LLMS >= GLOSSAIRE_DATE_MISE_A_JOUR).toBe(true);
-  });
-
-  it("le slogan est lu dans le contenu de l'accueil", () => {
-    expect(SLOGAN_LLMS).toBe(`${ACCUEIL.heros.titrePartie1} ${ACCUEIL.heros.titreEm}`);
   });
 
   it("deuxPremieresPhrases coupe aux fins de phrase, pas aux abréviations ni aux parenthèses", () => {
@@ -708,7 +717,8 @@ describe("9. Les outils de la refonte", () => {
   it("llms-full.txt : toutes les questions de référence servies ont leur réponse et leur page", async () => {
     const bloc = section(await lireFull(), "Questions de dirigeants : réponses complètes");
     const titres = [...bloc.matchAll(/^### (.+)$/gm)].map((m) => m[1]);
-    expect(titres.length).toBeGreaterThanOrEqual(14);
+    // 17 questions de référence, moins deux (règlement IA) et deux (coaching, hors des cinq offres).
+    expect(titres.length).toBeGreaterThanOrEqual(13);
     expect(titres).toEqual([...new Set(titres)]);
     expect(bloc.match(/^Page : https:\/\/axion-ia\.com\/fr/gm)?.length).toBe(titres.length);
   }, 30_000);
@@ -771,5 +781,191 @@ describe("10. Nom écrit « Axion-IA.com » dans tout ce que lisent les IA (P-IA
     for (const texte of [await lireLlms(), await lireFull()]) {
       expect(texte).not.toContain("Diagnostic IA");
     }
+  }, 30_000);
+});
+
+describe("P-ia-faits-dates : ni « start-up » ni date de création (interrupteur)", () => {
+  it("allumé : llms.txt sans « start-up », les deux fichiers sans année de fondation", async () => {
+    vi.stubEnv("IDENTITE_SANS_DATE_CREATION_ENABLED", "true");
+    try {
+      const court = await lireLlms();
+      const complet = await lireFull();
+      expect(court).not.toMatch(/start-?up/i);
+      expect(court).toContain("une société par actions simplifiée dirigée par");
+      for (const corps of [court, complet]) expect(corps).not.toMatch(/fondée en 2026/);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  }, 30_000);
+
+  it("éteint : « start-up » reste, sans année (lot L14)", async () => {
+    const court = await lireLlms();
+    expect(court).toContain("une start-up française, société par actions simplifiée fondée par");
+    expect(court).not.toMatch(/fondée en 2026/);
+  }, 30_000);
+});
+
+describe("11. Lot L14 (audit GEO V2) : année, gain, slogan, cinq offres", () => {
+  const LES_DEUX = [
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ] as const;
+
+  it.each(LES_DEUX)(
+    "%s : aucune année de création",
+    async (_n, lire) => {
+      // Le glossaire cite l'année de sociétés tierces : seules les lignes qui parlent de nous comptent.
+      const nous = (await lire()).split("\n").filter((l) => /start-up|Williams|simplifiée/.test(l));
+      expect(nous.length).toBeGreaterThan(0);
+      for (const l of nous)
+        expect(l).not.toMatch(/(?:fondée?|créée?|immatriculée?)[^.]{0,40}20\d\d/i);
+    },
+    30_000,
+  );
+
+  it.each(LES_DEUX)(
+    "%s : le Bras droit IA dit un but, pas un résultat acquis",
+    async (_n, lire) => {
+      const corps = await lire();
+      expect(corps).not.toMatch(/il vous fait gagner/i);
+      expect(corps).toContain("pour vous faire gagner des heures chaque semaine");
+    },
+    30_000,
+  );
+
+  it("l'accroche est le slogan officiel, importé", () => {
+    expect(SLOGAN_LLMS).toBe(SLOGAN_AXION_LONG);
+  });
+
+  it.each(LES_DEUX)(
+    "%s : seulement les cinq offres du guide",
+    async (_n, lire) => {
+      const corps = sansTour(await lire());
+      const offres = offresLlms(SITE).map((o) => o.nom);
+      expect(offres).toEqual([
+        "La Journée IA",
+        "Audit IA approfondi",
+        "Formations IA",
+        "Automatisations",
+        "Mise en place",
+      ]);
+      expect(corps).not.toMatch(/sites-web-augmentes|\/un-a-un/);
+      // Hors glossaire (un terme peut dire « sur un site web ») : aucun coaching ni site présenté.
+      const horsGlossaire = corps.replace(
+        /\n## Glossaire de l’IA en entreprise[\s\S]*?(?=\n## )/,
+        "",
+      );
+      expect(horsGlossaire).not.toMatch(/coaching|sites? (?:web|internet) (?:IA|augment)/i);
+      expect(corps).toContain(
+        "Journée IA, audit IA approfondi, formations IA, automatisations, mise en place.",
+      );
+    },
+    30_000,
+  );
+});
+
+/**
+ * R20 : format llmstxt.org des deux fichiers, liens contre les fichiers de routes et les règles du
+ * plan du site (sans réseau), versions Markdown annoncées.
+ */
+describe("11. R20 : format, liens et versions Markdown", () => {
+  const racine = (chemin: string) => path.join(process.cwd(), "src/app", chemin);
+  const sources = [
+    ["llms.txt", lireLlms],
+    ["llms-full.txt", lireFull],
+  ] as const;
+
+  it.each(sources)(
+    "%s : un seul titre, un résumé en citation, des sections non vides",
+    async (_n, lire) => {
+      const corps = await lire();
+      const lignes = corps.split("\n");
+      expect(lignes[0]).toMatch(/^# \S/);
+      expect(lignes.filter((l) => /^# /.test(l))).toHaveLength(1);
+      expect(lignes.slice(1).find((l) => l.trim() !== "")).toMatch(/^> \S/);
+      const sections = corps.split(/^## /m).slice(1);
+      expect(sections.length).toBeGreaterThan(3);
+      for (const s of sections) {
+        const [titre, ...reste] = s.split("\n");
+        expect(reste.join("").trim(), `section vide : ${titre}`).not.toBe("");
+      }
+    },
+    30_000,
+  );
+
+  it.each(sources)(
+    "%s : tout lien Markdown a un titre et une adresse absolue",
+    async (_n, lire) => {
+      const corps = await lire();
+      const cibles = [...corps.matchAll(/\[([^\]\n]*)\]\(([^)\n]*)\)/g)];
+      expect(cibles.length).toBeGreaterThan(20);
+      for (const [tout, titre, url] of cibles) {
+        expect(titre?.trim(), tout).not.toBe("");
+        expect(url, tout).toMatch(/^https:\/\/\S+$/);
+      }
+    },
+    30_000,
+  );
+
+  it.each(sources)(
+    "%s : chaque adresse mène à une page ou un fichier qui existe, et que le plan du site peut lister",
+    async (_n, lire) => {
+      const corps = await lire();
+      const adresses = [...corps.matchAll(/https:\/\/axion-ia\.com[^\s)<>]*/g)].map((m) =>
+        m[0].replace(/[.,;:]+$/, ""),
+      );
+      for (const a of new Set(adresses)) {
+        const chemin = a.slice(SITE.length).replace(/[?#].*$/, "");
+        if (chemin === "" || chemin === "/") continue;
+        if (chemin === "/fr" || chemin.startsWith("/fr/")) {
+          const fr = chemin.slice(3) || "/";
+          if (fr.endsWith("/feed.xml")) {
+            expect(existsSync(racine(`[locale]${fr}/route.ts`)), `flux absent : ${a}`).toBe(true);
+            continue;
+          }
+          const cle = cleDeRoute(fr);
+          expect(cle, `aucune route française pour ${a}`).toBeDefined();
+          // Hors `pages.xml` mais listées par un plan dédié (`glossaire.xml`, `sitemap-videos.xml`).
+          if (cle !== "/glossaire" && cle !== "/videos") {
+            expect(EXCLUDED_FROM_INDEX as readonly string[], `page hors plan : ${a}`).not.toContain(
+              cle,
+            );
+          }
+          expect(estIndexableAuPlan(a), `refusée par le plan du site : ${a}`).toBe(true);
+        } else if (!chemin.includes("{")) {
+          const candidats = [
+            `${chemin}/route.ts`,
+            `[locale]${chemin}/page.tsx`,
+            `${chemin}/page.tsx`,
+          ];
+          expect(
+            candidats.some((c) => existsSync(racine(c))),
+            `rien ne sert ${a}`,
+          ).toBe(true);
+        }
+      }
+    },
+    30_000,
+  );
+
+  it("chaque type Markdown servi et indexable est annoncé dans llms-full.txt, et sa page porte l'alternate", async () => {
+    const route = readFileSync(racine("api/markdown/[type]/[slug]/route.ts"), "utf8");
+    const bloc = /ALLOWED_TYPES = new Set\(\[([^\]]*)\]/.exec(route)?.[1] ?? "";
+    const types = [...bloc.matchAll(/"([^"]+)"/g)].map((m) => m[1] as string);
+    expect(types.length).toBeGreaterThanOrEqual(8);
+    const complet = await lireFull();
+    for (const type of types) {
+      // Les cas concrets sont éteints (cas inventés retirés) : leur Markdown répond 404.
+      if (type === "cas-concrets") {
+        expect(complet).not.toContain("/api/markdown/cas-concrets/");
+        continue;
+      }
+      expect(complet, type).toContain(`${SITE}/api/markdown/${type}/{slug}`);
+      expect(
+        readFileSync(racine(`[locale]/${type}/[slug]/page.tsx`), "utf8"),
+        `alternate absent : ${type}`,
+      ).toMatch(new RegExp(`/api/markdown/${type}/`));
+    }
+    expect(await lireLlms()).toContain("versions texte (Markdown)");
   }, 30_000);
 });

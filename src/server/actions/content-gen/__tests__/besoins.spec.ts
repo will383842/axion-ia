@@ -93,7 +93,7 @@ describe("ajouterQuestionDirigeant", () => {
   it("refuse une question qui viole les règles de marque sans écrire", async () => {
     expect(
       await ajouterQuestionDirigeant({
-        question: `Comment se former à l'IA à ${VILLE} ?`,
+        question: `Comment se former à l'IA uniquement à ${VILLE} ?`,
       }),
     ).toEqual({ ok: false, raison: "regle_de_marque" });
     expect(createMock).not.toHaveBeenCalled();

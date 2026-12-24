@@ -306,6 +306,7 @@ describe("envoyerConvocation", () => {
     expect(call[1]).toBe("jean@example.com");
     expect(call[2]).toBe("fr");
     expect((call[3] as Record<string, unknown>)["stagiairePrenomNom"]).toBe("Jean Dupont");
+    expect((call[3] as Record<string, unknown>)["prenom"]).toBe("Jean");
     // 🔴 CLÉ DE DATE OBLIGATOIRE (J4, 2026-08-15). L'assertion précédente exigeait
     // un jobId SANS clé de date — elle verrouillait le défaut au lieu de le
     // dénoncer. La convocation était le seul envoi à ne pas en porter, alors
@@ -1130,6 +1131,8 @@ describe("envoyerEnqueteEntreprise", () => {
         contactNom: "Simone Blanc",
         contactEmail: "simone@investsun.example",
         raisonSociale: "SCI INVEST SUN",
+        contactCivilite: "madame",
+        contactNomFamille: "Blanc",
       },
       enrollments: [{ id: ENROLLMENT_ID }],
     });
@@ -1152,6 +1155,7 @@ describe("envoyerEnqueteEntreprise", () => {
     // frappe un jeton neuf et n'en garde que l'empreinte.
     expect(String(payload["lienEnquete"])).toContain(`/fr/portail/enquete/${"d".repeat(48)}`);
     expect(mockEmettreLien).toHaveBeenCalled();
+    expect(payload).toMatchObject({ civilite: "madame", nomFamille: "Blanc" });
   });
 
   it("sans inscription active → THROW (le cron doit journaliser, pas croire l'envoi fait)", async () => {

@@ -115,13 +115,12 @@ for (const l of LARGEURS) {
       }
     });
 
-    test("4 · apporteur inconnu : 307 vers Axion-IA.com, jamais 404", async ({ request }) => {
+    test("4 · apporteur inconnu (adresse jamais en ligne) : 404, sans redirection", async ({
+      request,
+    }) => {
       const r = await request.get(`${BASE}/fr/equipe/n-existe-pas-recette`, { maxRedirects: 0 });
-      expect(r.status()).toBe(307);
-      const dest = new URL(r.headers()["location"] ?? "", BASE);
-      expect(dest.hostname.replace(/^www\./, "")).toBe(
-        new URL(BASE).hostname.replace(/^www\./, ""),
-      );
+      expect(r.status()).toBe(404);
+      expect(r.headers()["location"] ?? "").toBe("");
     });
 
     test("5 et 6 · plan des images : chaque image 200 sans redirection, webp/avif", async ({

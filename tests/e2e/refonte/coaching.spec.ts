@@ -119,13 +119,15 @@ test.describe("Coaching IA v2027, aperçu allumé", () => {
     });
   }
 
-  test("« Réserver un appel » mène à /fr/appel avec l'origine, sans rien réserver", async ({
+  test("« Réserver un appel » mène à /fr/appel (lien nu, origine dans l'événement), sans rien réserver", async ({
     page,
   }) => {
     await activerApercu(page);
     await page.goto("/fr/un-a-un");
-    const href = await page.locator("a.p27-btn").first().getAttribute("href");
-    expect(href).toBe("/fr/appel?depuis=coaching-heros");
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    const bouton = page.locator("a.p27-btn").first();
+    await expect(bouton).toHaveAttribute("href", "/fr/appel");
+    await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=coaching-heros(\\s|$)`));
     await eteindreApercu(page);
   });
 });

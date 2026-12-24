@@ -13,6 +13,7 @@ export type NomIcone =
   | "mail"
   | "audit"
   | "form"
+  | "auto"
   | "cog"
   | "talk"
   | "web"
@@ -113,6 +114,16 @@ export function SpriteEntete() {
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </symbol>
+      <symbol id="nv-auto" viewBox="0 0 24 24">
+        <path
+          d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
           strokeLinejoin="round"
         />
       </symbol>

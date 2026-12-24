@@ -28,7 +28,7 @@ import { CorpsHubVide2027 } from "../CorpsHubVide";
 import { CorpsJeton2027 } from "../CorpsJeton";
 import { REGLES } from "../contenu-2027";
 import { RUBRIQUES } from "@/lib/reviews/charte-rubriques";
-import { META_PAGE_A_JETON } from "../meta-2027";
+import { couper, META_PAGE_A_JETON } from "../meta-2027";
 
 const DOSSIER = resolve(__dirname, "..");
 const PAGES = resolve(DOSSIER, "..");
@@ -65,6 +65,7 @@ const hub = (agg: unknown = null, liste = trois) =>
     <CorpsHub2027
       avis={liste}
       total={liste.length}
+      totalPublies={liste.length}
       page={1}
       pages={1}
       agg={agg as never}
@@ -125,6 +126,12 @@ describe("textes lisibles au téléphone (23/12)", () => {
     for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)])
       for (const r of REGLES) expect(html).toContain(`<b>${r.t}</b><span>${r.d}</span>`);
   });
+  it("la règle d'ordre dit « mis en avant pour sa note », jamais « aucun avis mis en avant » tout court", () => {
+    for (const html of [hub(), renderToStaticMarkup(<CorpsHubVide2027 />)]) {
+      expect(html).toContain("aucun avis mis en avant pour sa note.");
+      expect(html).not.toMatch(/aucun avis (?:n’est )?mis en avant(?! pour sa note)/i);
+    }
+  });
   it("texte long et texte court d'une facette sont séparés par une espace", () => {
     // Le hub n'a plus de version courte : la phrase sous le H1 est la même partout (norme N12).
     expect(hub()).not.toMatch(/class="[^"]*av-tel-seul/);
@@ -165,7 +172,7 @@ describe("facette et fiche", () => {
     expect(html).toContain('data-page="avis-facette"');
     for (const lien of ["/fr/avis", "/fr/avis/charte", "/fr/avis/deposer"])
       expect(html).toContain(`href="${lien}"`);
-    expect(html.match(/class="p27-btn"/g)).toHaveLength(1);
+    expect(html.match(/class="p27-btn(?: plausible-event-[^"]*)?"/g)).toHaveLength(1);
     expect(html.match(/<article class="avm-carte/g)).toHaveLength(3);
   });
   it("facette : une scène par genre, jamais la scène de nuit du socle (une maison)", () => {
@@ -351,4 +358,46 @@ describe("garde-fous", () => {
       expect(html.match(/<h1/g)).toHaveLength(1);
     }
   });
+});
+
+describe("couper : titres et descriptions trop longs", () => {
+  it.each(["l’IA", "l'IA", "BTP", "PME"])("garde un sigle final (%s)", (sigle) => {
+    const debut = `Un retour utile sur ${sigle}`;
+    expect(couper(`${debut} supplémentaire`, debut.length + 3)).toBe(`${debut}…`);
+  });
+  it.each(["de", "à", "et", "la", "une", "de la", ", et"])(
+    "retire un mot-outil final (%s)",
+    (fin) => {
+      const debut = `Un retour utile ${fin}`;
+      expect(couper(`${debut} supplémentaire`, debut.length + 3)).toBe("Un retour utile…");
+    },
+  );
+  it("retire la ponctuation finale, même longue", () => {
+    const debut = `Un avis${".".repeat(60)}`;
+    expect(couper(`Un long retour utile, supplémentaire`, 24)).toBe("Un long retour utile…");
+    expect(couper(`${debut}x supplémentaire`, debut.length + 4)).toBe(`${debut}x…`);
+  });
+});
+
+it("hub : une ville absente des avis affichés garde ses accents", () => {
+  const html = renderToStaticMarkup(
+    <CorpsHub2027
+      avis={trois}
+      total={3}
+      totalPublies={3}
+      page={1}
+      pages={1}
+      agg={null}
+      services={[]}
+      secteurs={[]}
+      villes={[
+        { key: "saint-etienne", count: 3 },
+        { key: "commune-inconnue", count: 3 },
+      ]}
+      departements={[]}
+      filtres={{}}
+    />,
+  );
+  expect(html).toContain("Saint-Étienne <span>3</span>");
+  expect(html).toContain("Commune Inconnue <span>3</span>");
 });

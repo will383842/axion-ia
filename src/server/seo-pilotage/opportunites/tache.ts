@@ -20,6 +20,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { normaliserChemin, positionMoyenne, typePageDepuisChemin } from "../donnees";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
+import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { fenetreHistorique } from "../recalcul";
 import { analyser } from "./analyser";
 import type { HistoriqueRequete, PageDeclin, PageVue } from "./detecteurs";
@@ -62,8 +63,6 @@ const ROUTES_MAX = 10_000;
 const TEXTES_PAR_LOT = 2_000;
 const ECRITURES_MAX = 1_000;
 const HISTORIQUE_JAMAIS_JOURS = 90;
-/** Le texte d'une requête ne doit jamais produire une ligne citant ce mot (consigne de rédaction). */
-const MOT_INTERDIT = /grenoble/i;
 /**
  * Le moteur P7 compare des URL ABSOLUES (`normaliserUrl` rend « » pour un chemin nu, et les
  * garde-fous traitent alors toute page comme illisible). Hôte fixe, jamais lu de l'environnement :
@@ -213,24 +212,20 @@ async function lirePages(
   debut: string,
   fin: string,
 ): Promise<Map<string, Cumul>> {
-  const lignes = await prisma.gscPageJour.groupBy({
-    by: ["chemin"],
-    where: {
-      typeRecherche: TYPE_RECHERCHE,
-      date: { gte: enDate(debut), lte: enDate(fin) },
-    },
-    _sum: { clics: true, impressions: true, positionSum: true },
-    orderBy: { _sum: { impressions: "desc" } },
-    take: PAGES_MAX,
+  const lignes = await lireClicsGoogleParChemin(prisma, {
+    debut: enDate(debut),
+    fin: enDate(fin),
+    typeRecherche: TYPE_RECHERCHE,
+    limite: PAGES_MAX,
   });
   const m = new Map<string, Cumul>();
   for (const l of lignes) {
     const chemin = normaliserChemin(l.chemin);
     if (chemin === null) continue;
     cumulerDans(m, chemin, {
-      clics: l._sum.clics ?? 0,
-      impressions: l._sum.impressions ?? 0,
-      positionSum: l._sum.positionSum ?? 0,
+      clics: l.clics,
+      impressions: l.impressions,
+      positionSum: l.positionSum,
     });
   }
   return m;
@@ -341,7 +336,6 @@ function versLignes(
     const id = p.requete ? (idParTexte.get(p.requete) ?? null) : null;
     const chemin = normaliserChemin(p.url);
     if (chemin === null || (p.requete && id === null)) continue;
-    if (MOT_INTERDIT.test(chemin) || MOT_INTERDIT.test(p.motif)) continue;
     poser({
       detecteur: p.detecteur,
       cible: cibleDe(chemin, id),
@@ -362,7 +356,6 @@ function versLignes(
     const id = s.requete ? (idParTexte.get(s.requete) ?? null) : null;
     const chemin = normaliserChemin(s.url);
     if (chemin === null || (s.requete && id === null)) continue;
-    if (MOT_INTERDIT.test(chemin) || MOT_INTERDIT.test(s.motif)) continue;
     poser({
       detecteur: `${s.detecteur}-${s.kind}`,
       cible: cibleDe(chemin, id),

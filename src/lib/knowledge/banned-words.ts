@@ -3,7 +3,7 @@
  *
  * Audit knowledge du 08/11/2026 : la liste de motifs de ce fichier était vide, donc
  * aucune fiche n'était contrôlée (import API, publication en console, seed). Une
- * fiche qui dit « Qualiopi », « Grenoble » ou vise une autre cible partait au chatbot et sur
+ * fiche qui dit « Qualiopi » ou vise une autre cible partait au chatbot et sur
  * `/connaissances`.
  *
  * Ce module ne définit AUCUN motif de la doctrine : il appelle
@@ -67,7 +67,7 @@ export function verifierDoctrineFiche(
  * La porte de doctrine ne vaut que pour les fiches destinées au public : même critère
  * que `search-vector.ts` (confidentialité « public » ET audience public / client).
  * Une fiche interne (team / will_only, interne ou plus) peut énoncer une règle
- * (« jamais Grenoble ») sans être refusée.
+ * (« jamais Qualiopi ») sans être refusée.
  */
 export function ficheDestineeAuPublic(meta: {
   readonly audience?: string | null | undefined;

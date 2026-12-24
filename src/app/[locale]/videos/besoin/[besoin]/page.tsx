@@ -3,6 +3,7 @@
  * 3 vidéos publiées (jamais de page vide ni mince, donc jamais indexable) ou pour un besoin
  * hors de la liste fermée. Fil d'Ariane, pages proches. Zéro JS client.
  */
+import { filVideos } from "@/lib/videos/fil-ariane";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -71,15 +72,12 @@ export default async function PageBesoin({ params }: Props) {
           titre,
           description: b.def.description,
           videos: b.videos,
-          fil: [
-            { name: "Vidéos", href: "/fr/videos" },
-            { name: b.def.libelle, href: `/fr/videos/besoin/${b.def.slug}` },
-          ],
+          fil: filVideos({ niveau: "besoin", slug: b.def.slug, libelle: b.def.libelle }),
         })}
       />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 md:py-12">
         <FilAriane
-          etapes={[{ libelle: "Vidéos", href: "/fr/videos" }, { libelle: b.def.libelle }]}
+          fil={filVideos({ niveau: "besoin", slug: b.def.slug, libelle: b.def.libelle })}
         />
         <EnteteListe titre={titre} intro={b.def.intro} />
         <GrilleVideos videos={b.videos} />

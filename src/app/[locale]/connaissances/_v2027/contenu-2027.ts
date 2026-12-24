@@ -1,3 +1,5 @@
+import { familleVisuelle, prefixeFait } from "@/lib/knowledge/visuel-fiche";
+
 /**
  * Textes de la base de connaissances v2027 (maquettes `maquette-connaissances.html` et `maquette-connaissances-fiche.html`).
  * Les fiches viennent de la base ; ici : le cadre éditorial. Aucun prix, aucune durée.
@@ -30,15 +32,21 @@ export const FAQ_CONNAISSANCES_2027 = [
   },
 ] as const;
 
-/** Libellés français du type de fiche (repris de l'ancienne page de fiche, sans changement). */
+/** Libellé d'une fiche dont ni le type ni la famille ne disent rien de plus précis. */
+export const LIBELLE_PAR_DEFAUT_2027 = "Repère";
+
+/** Libellés français du type de fiche (types publics de `KbType`). Type absent d'ici : « Repère ». */
 export const TYPE_FICHE_2027: Readonly<Record<string, string>> = {
+  article: "Article",
   industry_use_case: "Exemple concret",
   case_study: "Cas concret",
   guide: "Guide",
+  methodology: "Méthode",
   comparison: "Comparatif",
   faq: "Question fréquente",
   glossary_term: "Définition",
   tool_review: "Outils",
+  tool_card: "Outils",
   automation_recipe: "Automatisation",
   roi_calculator_template: "ROI",
   implementation_playbook: "Méthode",
@@ -48,10 +56,46 @@ export const TYPE_FICHE_2027: Readonly<Record<string, string>> = {
   competence_boost: "Compétence",
   fact: "Fiche chiffre",
 };
-export const libelleType2027 = (type: string): string => TYPE_FICHE_2027[type] ?? "Ressource";
+
+/**
+ * Nature d'une fiche importée (`prisma/seeds/content-gen/seed-kb-facts.ts`). L'import enregistre TOUTES ses fiches sous
+ * le même type, `industry_use_case` : le type seul étiquetait « Exemple concret » un article de l'AI Act. La vraie nature
+ * est dans l'identifiant du fait, repris par l'adresse (`kb-fact-ai-act-001-fr`). `null` : fiche non importée, son type
+ * est juste. Les familles mêlées (audit, formation, coaching, mise en place, sites) restent des repères.
+ */
+export function familleFiche2027(
+  type: string,
+  slug: string,
+): "reglement" | "chiffre" | "territoire" | "repere" | null {
+  if (type !== "industry_use_case") return null;
+  // Une seule lecture de l'identifiant d'un fait dans tout le site : `prefixeFait`.
+  const famille = prefixeFait(slug);
+  if (!famille) return null;
+  if (famille === "ai-act") return "reglement";
+  if (famille === "roi-ia") return "chiffre";
+  if (famille === "ville") return "territoire";
+  return "repere";
+}
+
+/**
+ * Libellé d'une fiche. Fiche importée : sa famille visuelle (`familleVisuelle`, le même libellé que sa rubrique), sauf
+ * la famille des chiffres qui garde « Fiche chiffre ». Autre fiche : son type.
+ */
+/** `defaut` : libellé d'un type absent de `TYPE_FICHE_2027` (la page de recherche écrit « Fiche »). */
+export function libelleType2027(
+  type: string,
+  slug: string,
+  defaut: string = LIBELLE_PAR_DEFAUT_2027,
+): string {
+  if (familleFiche2027(type, slug)) {
+    const famille = familleVisuelle(slug, type);
+    return famille.cle === "chiffre" ? "Fiche chiffre" : famille.libelle;
+  }
+  return TYPE_FICHE_2027[type] ?? defaut;
+}
 
 /** Nombre de fiches mises en avant en haut de la première page. */
-export const NB_A_LIRE_EN_PREMIER = 6;
+export const NB_A_LIRE_EN_PREMIER = 5;
 
 export const MENTION_IA_FICHE_2027 =
-  "Fiche rédigée avec l’aide d’une IA générative, puis relue avant publication.";
+  "Fiche rédigée avec l’aide d’une IA générative, puis contrôlée avant publication.";

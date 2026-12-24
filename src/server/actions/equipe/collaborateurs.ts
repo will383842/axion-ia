@@ -16,7 +16,7 @@ import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { racineSlugPage } from "@/lib/equipe/regles";
-import { estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
+import { aEteEnLigne, estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
 import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
 import { categorieEquipeValide } from "@/server/equipe/types/categories-ouvertes";
 import {
@@ -29,9 +29,14 @@ import {
 } from "@/lib/equipe/console/schemas";
 import { cheminsFichesDeCategorie, cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
+import {
+  publierFicheEquipe,
+  signalerFicheAuxMoteurs,
+  type StatutMoteurs,
+} from "@/server/equipe/publier";
 import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
+import { preparerRefusNouveau } from "@/server/equipe/examen/refus";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
 import { informationDemandesDe } from "@/features/apporteurs-reseau/avenant-page/information";
@@ -447,11 +452,14 @@ export async function creerCollaborateur(
   }
 }
 
+/** Levée dans la transaction d'enregistrement pour l'annuler. */
+class EnregistrementRefuse extends Error {}
+
 export async function modifierCollaborateur(
   id: unknown,
   entree: unknown,
   version: unknown,
-): Promise<ResultatAction<{ slug: string }>> {
+): Promise<ResultatAction<{ slug: string; version?: string | undefined }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
@@ -597,6 +605,9 @@ export async function modifierCollaborateur(
       ];
       for (const [nom, avant, apres] of compare) if (avant !== apres) touches.push(nom);
 
+      // Page en ligne : l'état des protections AVANT l'écriture, pour ne refuser que ce qu'elle ajoute.
+      const refusNouveau =
+        actuel.status === "publie" ? await preparerRefusNouveau(actuel.id, tx) : null;
       const ecrit = await tx.teamMember.updateMany({
         where: { id: actuel.id, status: actuel.status, updatedAt: actuel.updatedAt },
         data: {
@@ -620,6 +631,17 @@ export async function modifierCollaborateur(
       });
       if (ecrit.count !== 1) {
         return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
+      }
+      // Page en ligne : mêmes protections qu'à la mise en ligne, jugées sur la fiche telle qu'elle serait
+      // enregistrée. Un refus annule la transaction entière.
+      if (refusNouveau) {
+        const refus = await refusNouveau();
+        if (refus) throw new EnregistrementRefuse(refus);
+      }
+      // Adresse d'une page provisoire changée à la main : si l'ancienne a été en ligne, elle garde son renvoi 307
+      // vers le contact (jamais une redirection permanente vers la nouvelle adresse, jamais de 404).
+      if (!changementAdresse && slug !== actuel.slug && aEteEnLigne(actuel)) {
+        await noterRedirection(tx, actuel.slug, "retrait");
       }
       if (changementAdresse) {
         await tx.teamMemberEvent.create({
@@ -659,7 +681,12 @@ export async function modifierCollaborateur(
           ]),
         ];
       }
-      return { ok: true as const, slug };
+      // La version écrite par CE geste : la mise en ligne qui suit refuse toute autre.
+      const ecrite = await tx.teamMember.findUnique({
+        where: { id: actuel.id },
+        select: { updatedAt: true },
+      });
+      return { ok: true as const, slug, version: ecrite?.updatedAt?.toISOString() };
     });
     if (res.ok) {
       // Ancienne adresse d'abord (elle redirige désormais), puis la nouvelle.
@@ -688,6 +715,12 @@ export async function modifierCollaborateur(
     }
     return res;
   } catch (e) {
+    if (e instanceof EnregistrementRefuse) {
+      return {
+        ok: false,
+        erreur: `Rien n'a été enregistré. ${e.message.replace("puis validez", "puis enregistrez")}`,
+      };
+    }
     if (estConflitUnique(e))
       return { ok: false, erreur: "Ce slug est déjà pris.", champs: { slug: "Déjà pris" } };
     throw e;
@@ -705,6 +738,17 @@ export type LienRetraitStatut =
   | "email_page_en_ligne"
   | "email_page_en_ligne_echec";
 
+/** Ce que l'écran dit d'une mise en ligne réussie. */
+export type BilanMiseEnLigne = {
+  slug: string;
+  lienRetrait: LienRetraitStatut;
+  moteurs: StatutMoteurs;
+  annonceEteinte: boolean;
+  avis: string[];
+  adresseCorrigee: boolean;
+  planDuSite: boolean;
+};
+
 function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): LienRetraitStatut {
   if (r.ok) return "ok";
   return r.raison === "envoi" ? "echec_envoi" : r.raison;
@@ -714,7 +758,11 @@ export async function publierCollaborateur(
   id: unknown,
   /** « Publier quand même » (RED-4i) : revérifié dans `publierFicheEquipe`, jamais cru sur parole. */
   force?: unknown,
-): Promise<ResultatAction<{ slug: string; lienRetrait: LienRetraitStatut }>> {
+  /** Adresse de la photo affichée à l'administrateur : la validation de la page vaut alors pour elle. */
+  photoVue?: unknown,
+  /** Version de la fiche affichée à l'administrateur (`updatedAt`). */
+  version?: unknown,
+): Promise<ResultatAction<BilanMiseEnLigne>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
@@ -727,12 +775,23 @@ export async function publierCollaborateur(
   const res = await publierFicheEquipe(idOk.data, {
     type: "admin",
     userId: admin.userId,
+    photoVue: typeof photoVue === "string" ? photoVue : undefined,
+    versionAttendue:
+      typeof version === "string" && !Number.isNaN(Date.parse(version)) ? version : undefined,
     force:
       forceLu && typeof forceLu.examenId === "string" && typeof forceLu.motif === "string"
         ? { examenId: forceLu.examenId, motif: forceLu.motif }
         : undefined,
   });
   if (!res.ok) return res;
+  const bilan = {
+    slug: res.slug,
+    moteurs: res.moteurs,
+    annonceEteinte: res.annonceEteinte,
+    avis: res.avis,
+    adresseCorrigee: res.adresseCorrigee,
+    planDuSite: res.planDuSite,
+  };
   // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
   // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
   // Fiche d'apporteur et « Ma page » v2 allumée : l'e-mail « Votre page est en ligne » (PUB-1b), un seul par mise en
@@ -740,7 +799,7 @@ export async function publierCollaborateur(
   if (res.apporteurReseauId !== null && (await maPageV2Active())) {
     return {
       ok: true as const,
-      slug: res.slug,
+      ...bilan,
       lienRetrait: await mettrePageEnLigneEnFile({
         apporteurId: res.apporteurReseauId,
         memberId: res.memberId,
@@ -750,7 +809,7 @@ export async function publierCollaborateur(
     };
   }
   const lien = await remettreLienRetrait(idOk.data);
-  return { ok: true as const, slug: res.slug, lienRetrait: statutLienRetrait(lien) };
+  return { ok: true as const, ...bilan, lienRetrait: statutLienRetrait(lien) };
 }
 
 /** Jamais d'exception : la page est déjà en ligne. */
@@ -802,6 +861,8 @@ export async function depublierCollaborateur(
         slug: true,
         status: true,
         publishedAt: true,
+        provisoireEnLigneAt: true,
+        provisoireGabarit: true,
         citySlug: true,
         departmentCode: true,
         afficherVille: true,
@@ -818,7 +879,7 @@ export async function depublierCollaborateur(
     await tx.teamMemberEvent.create({
       data: { memberId: m.id, action: "depublication", actor: admin.userId },
     });
-    if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "retrait");
+    if (aEteEnLigne(m)) await noterRedirection(tx, m.slug, "retrait");
     aRevalider = m.slug;
     extras = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug };

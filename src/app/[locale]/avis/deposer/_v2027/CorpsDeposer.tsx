@@ -23,7 +23,8 @@ export function CorpsDeposer2027({ hubOuvert }: { hubOuvert: boolean }) {
             path: "/avis/deposer",
             name: TITRE_DEPOSER,
             description: DESCRIPTION_DEPOSER,
-            speakable: true,
+            // Le H1 des pages d'avis porte `id="av-h1"` (`HeroAvis`) : sélecteurs passés explicitement (audit S9).
+            speakable: { selectors: ["#av-h1", "[data-en-bref]"] },
           }),
         ]}
       />
@@ -35,6 +36,7 @@ export function CorpsDeposer2027({ hubOuvert }: { hubOuvert: boolean }) {
         ]}
         titre={{ avant: "Déposer un ", accent: "avis" }}
         intro="Votre retour compte. Partagez votre expérience avec Axion-IA.com : chaque avis est relu avant publication, positif ou critique."
+        visuel="deposer"
         introTel="Relu avant publication, positif ou critique."
       />
       <Section etiquette="av-form">
@@ -69,7 +71,10 @@ export function CorpsDeposer2027({ hubOuvert }: { hubOuvert: boolean }) {
                 </>
               ) : null}
             </p>
-            <ReviewQrCta context="form" />
+            {/* Le code sert à passer de l'ordinateur au téléphone : inutile quand on y est déjà. */}
+            <div className="av-tel-non">
+              <ReviewQrCta context="form" />
+            </div>
           </aside>
           <div className="av-formulaire">
             <ReviewSubmissionForm replie />

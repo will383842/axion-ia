@@ -53,7 +53,7 @@ export function VilleFaqGeolocalisee({ villeContext, faqs, isFr }: VilleFaqGeolo
 
   const description = isFr
     ? "Votre question n’y est pas ? Posez-la pendant le premier échange gratuit."
-    : "Your question isn't listed? Ask it during the free 45-minute call.";
+    : "Your question isn't listed? Ask it during the free call.";
 
   // JSON-LD FAQPage + SpeakableSpecification (cible data-faq-q / data-faq-a).
   // Factory centralisée seo.ts — Speakable auto-injecté par défaut.
@@ -71,11 +71,7 @@ export function VilleFaqGeolocalisee({ villeContext, faqs, isFr }: VilleFaqGeolo
           <span className="bg-terracotta mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle" />
           {isFr ? "Questions fréquentes" : "Frequently asked"}
         </p>
-        <h2
-          id={headingId}
-          className="text-fg text-3xl font-semibold tracking-tight sm:text-4xl"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
+        <h2 id={headingId} className="text-fg text-3xl font-semibold tracking-tight sm:text-4xl">
           {heading}
         </h2>
         <p className="text-fg-soft mt-3 max-w-2xl text-base leading-relaxed">{description}</p>

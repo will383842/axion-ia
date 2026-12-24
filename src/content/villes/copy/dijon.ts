@@ -82,11 +82,11 @@ export const DIJON_COPY: VilleCopy = {
       fr: {
         hero: "L'audit IA Axion-IA.com à Dijon cartographie ce qui peut être automatisé dans votre organisation et chiffre le retour sur investissement à 12-24 mois. Le devis est préparé selon votre profil, TPE artisanale dijonnaise, PME de l'agroalimentaire, de la viticulture ou de la santé en Côte-d'Or, association ou collectivité. Intervention sur site dans la métropole dijonnaise et dans tout le bassin bourguignon.",
         whyHere: [
-          "Dijon est une capitale French Tech labellisée 2023 (~450 organisations membres) avec un tissu PME/ETI dense sur des secteurs où l'IA génère un ROI démontrable : agroalimentaire, viticulture, santé, logistique.",
+          "Dijon est une capitale French Tech labellisée 2023 (~450 organisations membres) avec un tissu de PME dense sur des secteurs où l'IA génère un ROI démontrable : agroalimentaire, viticulture, santé, logistique.",
           "Le pôle agroalimentaire bourguignon — Vitagora, ToasterLab, Institut Agro Dijon, INRAE BFC — constitue un terrain d'audit IA particulièrement fertile : traçabilité, contrôle qualité, optimisation formulations, qualification leads B2B.",
           "Nos consultants interviennent en présentiel dans la métropole dijonnaise (Dijon, Chenôve, Talant, Quetigny, Longvic, Fontaine-lès-Dijon, Saint-Apollinaire) et dans le bassin bourguignon au-delà.",
           "Restitutions toujours en présentiel dans vos locaux dijonnais : atelier de lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Tarifs publics affichés, aucun devis opaque : vous savez exactement ce que vous payez avant de signer.",
+          "Votre devis est écrit noir sur blanc après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après l'audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -161,7 +161,7 @@ export const DIJON_COPY: VilleCopy = {
           },
           {
             q: "En quoi Axion-IA.com diffère d'un cabinet de conseil traditionnel ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Tarifs publics affichés, pas de devis à six chiffres à négocier. Méthode condensée avec démos sur vos données réelles. Et aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des MBA. Devis clair, établi après un premier échange gratuit. Méthode condensée avec démos sur vos données réelles. Et aucun lock-in : vous repartez avec votre plan, libre de l'exécuter avec qui vous voulez.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour demander un audit ?",
@@ -992,7 +992,7 @@ export const DIJON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Dijon ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis clair, établi après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Axion-IA.com intervient-il dans toute la métropole dijonnaise ?",

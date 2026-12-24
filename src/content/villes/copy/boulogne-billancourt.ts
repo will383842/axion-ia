@@ -84,7 +84,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           "Tissu B2B très sectorisé dans les missions boulonnaises : entreprises du Trapèze et du Quai du Point-du-Jour, PME conseil et services informatiques, startups et scale-ups numériques, cabinets de conseil proches Paris 15e/16e.",
           "Nos consultants se déplacent sur l'ensemble de la commune et les communes du bassin : Issy-les-Moulineaux, Meudon, Saint-Cloud, Sèvres, Vanves.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux boulonnais, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer.",
           "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
@@ -715,7 +715,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sessions au rythme qui vous convient, sans engagement de volume minimum. Confidentialité totale : Confidentialité stricte, format 1-to-1, aucun partage. Outils opérationnels dès la première session : vous pratiquez sur vos vrais cas, pas des exercices fictifs.",
+          "Sessions au rythme qui vous convient, sans engagement de volume minimum. Confidentialité totale : Confidentialité stricte, format 1-to-1, aucun partage. Outils opérationnels dès la première session : vous pratiquez sur vos propres cas, pas des exercices fictifs.",
       },
       en: {
         hero: "Axion-IA.com's individual coaching in Boulogne-Billancourt targets executives, managers and consultants who want to embed AI into their daily professional practice — no group session, no standard programme. Each journey is built around YOUR real use cases, in person at your Boulogne offices or over video, at the pace that suits you.",
@@ -989,7 +989,7 @@ export const BOULOGNE_BILLANCOURT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Boulogne-Billancourt ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre périmètre.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre périmètre.",
     },
     {
       q: "Avez-vous des cas clients à Boulogne-Billancourt ou dans le bassin ouest parisien ?",

@@ -25,6 +25,7 @@ import {
   lireContenusEnFile,
 } from "@/server/content-gen/plan-365/controle-doublon-io";
 import type { ContenuExistant } from "@/server/content-gen/quality/garde-doublon-sujet";
+import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import { requireAdmin } from "./_auth";
 
 async function gardeAdmin() {
@@ -110,6 +111,7 @@ export async function appliquerRetouches(json: string): Promise<ResultatChargeme
     const session = await gardeAdmin();
     const bilan = await appliquer(portReel(), json, {
       acteur: session.userId,
+      libererSujets: libererIntentionsDeJobsEcartes,
       journal: async (id, action) => {
         try {
           await logActivity({

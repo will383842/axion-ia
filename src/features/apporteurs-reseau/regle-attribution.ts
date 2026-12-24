@@ -131,6 +131,17 @@ export function avenantEnVigueur(avenants: unknown, a: Date): unknown {
 }
 
 /**
+ * Les avenants qui changent les RÈGLES d'attribution : tout sauf l'avenant n° 3 (2.12), qui ne remplace que le
+ * paragraphe « Garantie ». Sans ce filtre, le n° 3 d'un signataire direct de la 2.11 deviendrait son « premier
+ * avenant » et la bascule des présentations en attente changerait (date de référence, clause transitoire).
+ */
+export function sansAvenantGarantie(avenants: unknown): unknown[] {
+  return avenantsEnregistres(avenants)
+    .map((x) => x.avenant)
+    .filter((a) => versionCibleUnAvenant(a) !== "2.12");
+}
+
+/**
  * Date d'effet d'un avenant ENREGISTRÉ : 00:00, heure de Paris, du jour de `enregistreAt` (article 6
  * de l'avenant : le JOUR de la notification, heure d'été/hiver comprise). Pour une LISTE d'avenants,
  * la date du PREMIER à avoir pris effet (c'est elle qui date la bascule de grille, art. 13.5 ; un

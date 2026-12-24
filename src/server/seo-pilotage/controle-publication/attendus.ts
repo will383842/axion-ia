@@ -9,7 +9,7 @@
  *   le chemin seul ne dit pas si elle en doit un (tier et expiration sont en base), donc AUCUN attendu
  *   (`null`) : jamais de fausse alerte `annonce_balisee_a_tort` sur un vivier.
  */
-import { SLUGS_OFFRES_OUVERTES } from "@/lib/careers/offre-ouverte";
+import { SLUGS_OFFRES_OUVERTES } from "../adaptateur/axion-lib-careers-offre-ouverte";
 
 import type { TypePublication } from "./types";
 

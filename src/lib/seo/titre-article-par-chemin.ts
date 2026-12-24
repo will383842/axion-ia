@@ -22,6 +22,7 @@ export const RUBRIQUES_ARTICLES = [
   "centre-aide",
   "guides",
   "blog",
+  "actualites",
 ] as const;
 
 type RubriqueArticle = (typeof RUBRIQUES_ARTICLES)[number];
@@ -33,6 +34,8 @@ const LECTEURS: Record<RubriqueArticle, (slug: string) => Promise<string | undef
   "centre-aide": async (s) => (await getHelpArticleBySlug(s, "fr"))?.fr.title,
   guides: async (s) => (await loadGuideForView(s, "fr"))?.title,
   blog: async (s) => (await loadBlogArticleForView(s, "fr"))?.title,
+  // Les actualités sont des articles de la même table : même lecteur.
+  actualites: async (s) => (await loadBlogArticleForView(s, "fr"))?.title,
 };
 
 const MOTS_LIAISON = new Set([
@@ -96,6 +99,10 @@ export async function titreArticleDuChemin(segments: readonly string[]): Promise
   if (segments.length !== 2 || !rubrique || !slug) return { article: false };
   const lecteur = LECTEURS[rubrique as RubriqueArticle];
   if (!lecteur || !(RUBRIQUES_ARTICLES as readonly string[]).includes(rubrique)) {
+    return { article: false };
+  }
+  // R5 : éteint (défaut), la carte d'une actualité reste celle de sa rubrique, sans lecture en base.
+  if (rubrique === "actualites" && process.env.OG_ARTICLE_CARTE_ENABLED !== "true") {
     return { article: false };
   }
   try {

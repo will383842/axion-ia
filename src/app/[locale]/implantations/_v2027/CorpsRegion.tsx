@@ -5,7 +5,6 @@
  * présentés comme tels. Région d'outre-mer : aucun prix. Aucune ville non citable (Grenoble) dans les listes
  * principales ; la liste complète des communes de la région reste entière (maillage).
  */
-import Link from "next/link";
 
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -28,6 +27,10 @@ import {
   paragrapheRegion,
 } from "@/content/villes/journee-ia-locale";
 import { fmtPopulation } from "@/lib/intl";
+import { DonneesRegionOutreMer } from "@/components/local/DonneesRegionOutreMer";
+import { SignaturePageLocale } from "@/components/local/SignaturePageLocale";
+import { SourceChiffre } from "@/components/local/SourceChiffre";
+import { sourcePopulationRegion } from "@/content/sources-locales";
 
 import { AppelFinal, BandeauPrix, Feuille, Fil, LienFleche, adresse } from "./commun";
 import { NB_VILLES_REGION, TACHES_EXEMPLES } from "./contenu-2027";
@@ -101,9 +104,16 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
               </li>
             ) : null}
           </ul>
-          <p className="p27-micro">Source : INSEE (population 2024).</p>
+          <SourceChiffre source={sourcePopulationRegion(region.slug)} className="p27-micro" />
           <LienFleche href="/journee-ia">Voir le déroulé complet de la Journée IA</LienFleche>
         </Section>
+
+        {outreMer ? (
+          <Section fond="sable" etiquette="local-titre">
+            <h2 id="local-titre" className="im-h2">{`Les entreprises ${en}, en chiffres`}</h2>
+            <DonneesRegionOutreMer slug={region.slug} classeTexte="im-appui" />
+          </Section>
+        ) : null}
 
         {principales.length > 0 ? (
           <Section fond="sable" etiquette="villes-titre">
@@ -111,14 +121,13 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
             <ul className="im-villes">
               {principales.map((v) => (
                 <li key={v.slug}>
-                  <Link
+                  <a
                     href={adresse(`/implantations/${region.slug}/${v.slug}`)}
-                    prefetch={false}
                     aria-label={`La Journée IA ${aVille(v.nameFr)}`}
                   >
                     {v.nameFr}
                     <span>{libelleDepartement(v)}</span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -138,12 +147,7 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
                 <ul className="im-communes">
                   {liste.map((v) => (
                     <li key={v.slug}>
-                      <Link
-                        href={adresse(`/implantations/${region.slug}/${v.slug}`)}
-                        prefetch={false}
-                      >
-                        {v.nameFr}
-                      </Link>
+                      <a href={adresse(`/implantations/${region.slug}/${v.slug}`)}>{v.nameFr}</a>
                     </li>
                   ))}
                 </ul>
@@ -190,6 +194,7 @@ export function CorpsRegion2027({ slug }: { slug: string }) {
             titreId="appel-titre"
           />
         </Section>
+        <SignaturePageLocale className="p27-micro" />
       </div>
     </CadrePage2027>
   );

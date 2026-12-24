@@ -34,6 +34,7 @@ vi.mock("../../recovery/backlog-recovery", () => ({ requeueContentGenJob: m.requ
 vi.mock("../../shared/content-gen-alerts", () => ({ alertPlan365Reportes: m.alerte }));
 
 import { creerPortsPlan365, lireBudgetPlan365, rendreVerrouJourPlan365 } from "../plan-365-io";
+import { ErreurSujetIsole } from "../erreur-sujet";
 import { remettreJobEnJeu, remettrePerimeEnJeu } from "../vue-console-io";
 
 const ENV = process.env["CONTENT_GEN_BLOG_CLAUDE"];
@@ -192,6 +193,38 @@ describe("ports de reprise", () => {
         retryCount: 0,
       }),
     ).rejects.toThrow();
+  });
+
+  it.each([
+    ["ligne inchangée, file qui répond", "failed", true, true],
+    ["ligne déjà remise `queued`", "queued", true, false],
+    ["file en panne", "failed", false, false],
+  ])("C20, remise en file en échec (%s)", async (_cas, statutRelu, fileRepond, isole) => {
+    const ligne = {
+      id: "j1",
+      contentType: "blog_from_title",
+      targetSearchIntent: "informational",
+      inputPayload: {},
+      retryCount: 1,
+    };
+    m.jobFindUnique
+      .mockResolvedValueOnce({ ...ligne, status: "failed" })
+      .mockResolvedValueOnce({ status: statutRelu });
+    m.requeue.mockRejectedValue(new Error("remise refusée"));
+    const getJob = fileRepond
+      ? vi.fn().mockResolvedValue(null)
+      : vi.fn().mockRejectedValue(new Error("redis"));
+    const err = await creerPortsPlan365({ getJob } as never)
+      .reprendreJob({
+        id: "j1",
+        idSujet: "C002",
+        status: "failed",
+        errorMessage: null,
+        retryCount: 1,
+      })
+      .catch((e: unknown) => e);
+    expect((err as Error).message).toContain("remise refusée");
+    expect(err instanceof ErreurSujetIsole).toBe(isole);
   });
 
   it("alerter envoie l'alerte puis mémorise la signature", async () => {

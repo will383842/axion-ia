@@ -3,7 +3,7 @@
  * interdites, un seul h1, vocabulaire (« Axion-IA.com » jamais seul, rémunération « sur chaque Journée IA payée »),
  * aucun JavaScript client ajouté, interrupteurs éteints = ancienne page (mock de `@/lib/refonte/choix`).
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -22,7 +22,12 @@ vi.mock("@/components/espace-formateur/FormateurLoginForm", () => ({
   FormateurLoginForm: () => <form data-test="formateur" />,
 }));
 vi.mock("@/app/apporteur/dossier/retrouver/FormulaireRetrouver", () => ({
-  FormulaireRetrouver: () => <form data-test="apporteur" />,
+  FormulaireRetrouver: ({ apresEnvoi }: { apresEnvoi?: React.ReactNode }) => (
+    <>
+      <form data-test="apporteur" />
+      <div data-test="apres-envoi">{apresEnvoi}</div>
+    </>
+  ),
 }));
 
 import * as annonce from "@/app/[locale]/indeed/_v2027/contenu-2027";
@@ -96,11 +101,24 @@ function pages(): Array<[string, string]> {
 }
 
 describe("interrupteurs", () => {
-  it("les annonces (lot 5) et la porte formateur (lot 10) sont allumées, les trois autres clés restent éteintes", () => {
+  it("les annonces (lot 5), les portes formateur (lot 10) et apporteur (lot 11) et le QR inactif (lot 12) sont allumés, le Tour reste éteint", () => {
     expect(REFONTE.pages["landing-annonce"]).toBe("nouvelle");
     expect(REFONTE.pages["porte-formateur"]).toBe("nouvelle");
-    for (const k of ["landing-tour", "landing-qr", "porte-apporteur"] as const)
-      expect(REFONTE.pages[k]).toBe("ancienne");
+    expect(REFONTE.pages["porte-apporteur"]).toBe("nouvelle");
+    expect(REFONTE.pages["landing-qr"]).toBe("nouvelle");
+    expect(REFONTE.pages["landing-tour"]).toBe("ancienne");
+  });
+
+  it("la clé « landing » n'est lue par aucune route : elle reste éteinte tant qu'aucune page ne la porte", () => {
+    expect(REFONTE.pages.landing).toBe("ancienne");
+    const lecteurs = readdirSync(resolve(RACINE, "src"), { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.tsx?$/.test(f) && !/__tests__|\.(?:spec|test)\./.test(f))
+      .filter((f) =>
+        /(?:pageNouvelle|avecApercu)\(\s*["']landing["']|REFONTE\.pages(?:\.landing\b|\[["']landing["']\])|\bcle=["']landing["']/.test(
+          lire(`src/${f}`),
+        ),
+      );
+    expect(lecteurs).toEqual([]);
   });
 
   it("chaque route branche le nouveau corps APRÈS pageNouvelle (ancien code gardé)", () => {
@@ -177,7 +195,9 @@ describe("textes", () => {
 
   it("page QR : l'adresse demandée ne peut rien injecter dans le document", () => {
     const html = htmlQrInactif(`"></script><img src=x onerror=alert(1)>`);
-    expect(html).not.toContain("<img");
+    // Une seule image : le logo. Celle de l'adresse piégée n'entre jamais.
+    expect(html.match(/<img\b/g)).toHaveLength(1);
+    expect(html).not.toContain("<img src=x");
     expect(html.match(/<\/script>/g)).toHaveLength(1);
   });
 
@@ -201,6 +221,41 @@ describe("textes", () => {
     const a = renderToStaticMarkup(PorteApporteur2027({ deconnecte: false }));
     expect(a).toContain('data-test="apporteur"');
     expect(a.replace(/<style[\s\S]*?<\/style>/g, "")).not.toContain("lp-alerte");
+  });
+});
+
+describe("porte apporteur : rien de l'ancienne page n'est perdu", () => {
+  const rendre = (deconnecte: boolean) => renderToStaticMarkup(PorteApporteur2027({ deconnecte }));
+
+  it("la marque en tête mène à l'accueil, à qui s'adresse la page, adresse d'aide cliquable", () => {
+    const html = rendre(false);
+    expect(html).toMatch(
+      /<header[^>]*>[\s\S]*?<a [^>]*href="\/fr"[\s\S]*?alt="Axion-IA\.com, accueil"/,
+    );
+    expect(html.match(/<main[\s>]/g)).toHaveLength(1);
+    const t = texteDe(html);
+    expect(t).toContain("Vous êtes apporteur d’affaires du réseau Axion-IA.com");
+    expect(t).toContain("vous ne retrouvez plus le lien de votre espace");
+    expect(html).toContain('href="mailto:contact@axion-ia.com"');
+  });
+
+  it("après l'envoi : « Pas de message ? », indésirables, renvoyer le lien, nous écrire", () => {
+    const apres = rendre(false).split('data-test="apres-envoi"')[1] ?? "";
+    for (const m of ["Pas de message ?", "indésirables", "Renvoyer le lien", "Nous écrire"])
+      expect(apres).toContain(m);
+    expect(apres).toContain('href="/apporteur/dossier/retrouver"');
+  });
+
+  it("après une déconnexion : message d'état et titre de reconnexion ; sinon ni l'un ni l'autre", () => {
+    const oui = rendre(true);
+    expect(oui).toMatch(
+      /role="status"[^>]*>Vous êtes déconnecté\. Le lien que vous utilisiez ne fonctionne plus\./,
+    );
+    expect(texteDe(oui)).toContain("Recevoir mon lien de connexion");
+    const non = texteDe(rendre(false));
+    expect(non).toContain("Retrouver mon espace");
+    expect(non).not.toContain("Vous êtes déconnecté");
+    expect(non).not.toContain("Recevoir mon lien de connexion");
   });
 });
 

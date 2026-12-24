@@ -1,0 +1,363 @@
+/**
+ * AUD-L5b-2 : vérification web des faits élargie (guides, FAQ, définitions, comparatifs, cas),
+ * livrée ÉTEINTE. Tous les appels au modèle sont simulés : aucun essai payant.
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  MAX_LOTS,
+  PLAFOND_CONTENU_USD,
+  TYPES_VERIFICATION_WEB,
+  verificationWebActive,
+  verifierSortie,
+} from "../verification-web-elargie";
+import { getGenerator } from "../../generators";
+import { guidePilierGenerator } from "../../generators/guide-pilier";
+import type { GeneratorOutput } from "../../generators/types";
+import { reparerFormeSansRisque } from "../../quality/reparer-forme";
+import { verifierAffirmationsAvecClaude, type ReponseMessages } from "../../clients/claude-search";
+import { ContentType } from "../../../../../prisma/generated/client";
+
+const ALLUME = { CONTENU_VERIFICATION_WEB_ELARGIE: "true", CONTENT_GEN_BLOG_CLAUDE: "true" };
+const URL_A = "https://www.insee.fr/fr/statistiques/1";
+const CTX = { jobId: "job1", contentType: "guide_pilier" };
+
+function sortie(nbFaits = 2): GeneratorOutput {
+  const phrases = Array.from(
+    { length: nbFaits },
+    (_, i) => `Le secteur ${i + 1} compte ${i + 11} % d'entreprises équipées.`,
+  );
+  return {
+    title: "Titre",
+    directAnswer: "Réponse directe.",
+    bodyHtml: `<p>${phrases.join(" ")}</p>`,
+    faq: [{ question: "Combien ?", answer: "Environ 40 % des dirigeants." }],
+    totalCostUsd: 0.2,
+  } as unknown as GeneratorOutput;
+}
+
+/** Réponse Messages simulée : tout « vérifié », ou la première affirmation contredite. */
+function reponse(refute = false): ReponseMessages {
+  const verdicts = Array.from({ length: 12 }, (_, i) => ({
+    id: i + 1,
+    statut: refute && i === 0 ? "refutee" : "verifiee",
+    sources: [URL_A],
+    note: "note",
+  }));
+  return {
+    content: [
+      { type: "web_search_tool_result", content: [{ url: URL_A, title: "Insee" }] },
+      { type: "text", text: JSON.stringify(verdicts) },
+    ],
+    stop_reason: "end_turn",
+    usage: {
+      input_tokens: 1000,
+      output_tokens: 200,
+      server_tool_use: { web_search_requests: 1 },
+    },
+  };
+}
+
+function deps(refute = false) {
+  return {
+    appeler: vi.fn(async () => reponse(refute)),
+    reserver: vi.fn(async () => ({
+      model: "claude-sonnet-5-5",
+      reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+    })),
+    solder: vi.fn(async () => undefined),
+    journaliser: vi.fn(async () => undefined),
+  };
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("réglage et types", () => {
+  it("constantes et noms de types réels", () => {
+    expect(PLAFOND_CONTENU_USD).toBe(3);
+    expect(MAX_LOTS).toBe(2);
+    expect(TYPES_VERIFICATION_WEB.size).toBe(10);
+    const reels = new Set<string>(Object.values(ContentType));
+    for (const t of TYPES_VERIFICATION_WEB) expect(reels.has(t)).toBe(true);
+  });
+
+  it("actif seulement avec les DEUX réglages à « true » exactement", () => {
+    expect(verificationWebActive("guide_pilier", ALLUME)).toBe(true);
+    expect(verificationWebActive("guide_pilier", {})).toBe(false);
+    expect(verificationWebActive("guide_pilier", { CONTENT_GEN_BLOG_CLAUDE: "true" })).toBe(false);
+    expect(
+      verificationWebActive("guide_pilier", { CONTENU_VERIFICATION_WEB_ELARGIE: "true" }),
+    ).toBe(false);
+    expect(
+      verificationWebActive("guide_pilier", { ...ALLUME, CONTENU_VERIFICATION_WEB_ELARGIE: "1" }),
+    ).toBe(false);
+  });
+
+  it("type hors liste : faux", () => {
+    expect(verificationWebActive("blog_article", ALLUME)).toBe(false);
+    expect(verificationWebActive("calculator_roi", ALLUME)).toBe(false);
+  });
+
+  it("jamais de double paiement quand le fact-check Claude est déjà actif pour le type", () => {
+    const env = {
+      ...ALLUME,
+      CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+      CONTENT_GEN_CLAUDE_TYPES: "guide_pilier",
+    };
+    expect(verificationWebActive("guide_pilier", env)).toBe(false);
+    expect(verificationWebActive("comparison", env)).toBe(true);
+  });
+});
+
+describe("getGenerator", () => {
+  it.each([
+    ["éteint", ""],
+    ["allumé", "true"],
+  ])("%s : toujours l'objet du registre", (_nom, valeur) => {
+    vi.stubEnv("CONTENU_VERIFICATION_WEB_ELARGIE", valeur);
+    vi.stubEnv("CONTENT_GEN_BLOG_CLAUDE", "true");
+    expect(getGenerator("guide_pilier")).toBe(guidePilierGenerator);
+  });
+});
+
+describe("temps restant du job (AUD-L5b-4)", () => {
+  it("insuffisant : aucune réservation, impossible « délai insuffisant »", async () => {
+    const d = deps();
+    const out = await verifierSortie(sortie(), CTX, { ...d, tempsRestantMs: () => 419_999 });
+    expect(d.reserver).not.toHaveBeenCalled();
+    expect(d.appeler).not.toHaveBeenCalled();
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.verificationWeb?.raison).toContain("délai insuffisant");
+    expect(out.totalCostUsd).toBe(0.2);
+  });
+
+  it("insuffisant avant le lot 2 : partielle, une seule réservation", async () => {
+    const d = deps();
+    const tempsRestantMs = vi.fn().mockReturnValueOnce(420_000).mockReturnValue(100_000);
+    const out = await verifierSortie(sortie(20), CTX, { ...d, tempsRestantMs });
+    expect(d.reserver).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.raison).toContain("délai insuffisant");
+    expect(out.verificationWeb?.verdicts).toHaveLength(12);
+  });
+});
+
+describe("verifierSortie", () => {
+  it("vérifie le corps et la FAQ, note les verdicts et les sources, ajoute le coût réel", async () => {
+    const d = deps();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(d.appeler).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("complete");
+    expect(out.verificationWeb?.verdicts).toHaveLength(3);
+    expect(out.verificationWeb?.sources).toEqual([{ url: URL_A, title: "Insee" }]);
+    expect(out.totalCostUsd).toBeGreaterThan(0.2 + 0.01);
+    expect(d.journaliser).toHaveBeenCalledTimes(1);
+  });
+
+  it("un fait contredit est noté, jamais bloquant", async () => {
+    const out = await verifierSortie(sortie(), CTX, deps(true));
+    expect(out.verificationWeb?.statut).toBe("complete");
+    expect(out.verificationWeb?.verdicts[0]?.statut).toBe("refutee");
+    expect(out.bodyHtml).toBe(sortie().bodyHtml);
+  });
+
+  it("aucune affirmation : aucun appel", async () => {
+    const d = deps();
+    const out = await verifierSortie({ ...sortie(0), faq: [] }, CTX, d);
+    expect(d.reserver).not.toHaveBeenCalled();
+    expect(d.appeler).not.toHaveBeenCalled();
+    expect(out.verificationWeb?.statut).toBe("complete");
+    expect(out.totalCostUsd).toBe(0.2);
+  });
+
+  it("au plus 2 lots de 12, en série ; le reste rend « partielle »", async () => {
+    const d = deps();
+    let enCours = 0;
+    let maxEnCours = 0;
+    d.appeler.mockImplementation(async () => {
+      maxEnCours = Math.max(maxEnCours, ++enCours);
+      await new Promise((r) => setTimeout(r, 1));
+      enCours--;
+      return reponse();
+    });
+    const out = await verifierSortie(sortie(28), CTX, d);
+    expect(d.appeler).toHaveBeenCalledTimes(2);
+    expect(maxEnCours).toBe(1);
+    expect(out.verificationWeb?.verdicts).toHaveLength(24);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+  });
+
+  it("panne au premier lot : sortie rendue, statut impossible, coût inchangé", async () => {
+    const d = deps();
+    d.appeler.mockRejectedValue(new Error("réseau"));
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.verificationWeb?.raison).toContain("réseau");
+    expect(out.totalCostUsd).toBe(0.2);
+  });
+
+  it("plafond atteint avant le lot 2 : résultats partiels gardés", async () => {
+    const d = deps();
+    d.reserver.mockImplementationOnce(d.reserver.getMockImplementation()!);
+    d.reserver.mockRejectedValueOnce(new Error("Plafond du job atteint"));
+    const out = await verifierSortie(sortie(20), CTX, d);
+    expect(d.appeler).toHaveBeenCalledTimes(1);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.verdicts).toHaveLength(12);
+    expect(out.totalCostUsd).toBeGreaterThan(0.2);
+  });
+
+  it("réponse coupée (payée) : le coût réel est compté", async () => {
+    const d = deps();
+    d.appeler.mockResolvedValue({ ...reponse(), stop_reason: "max_tokens" });
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.totalCostUsd).toBeGreaterThan(0.2);
+  });
+
+  it("ne lève jamais, même si le journal ou la sortie sont défaillants", async () => {
+    const d = deps();
+    d.journaliser.mockRejectedValue(new Error("journal"));
+    await expect(verifierSortie(sortie(), CTX, d)).resolves.toBeDefined();
+    const cassee = { totalCostUsd: 0 } as unknown as GeneratorOutput;
+    const out = await verifierSortie(cassee, CTX, deps());
+    expect(out.verificationWeb?.statut).toBe("impossible");
+  });
+});
+
+describe("survie jusqu'à la sortie enregistrée par le worker", () => {
+  it("la réparation de forme (seule reconstruction avant écriture) garde le champ", async () => {
+    const out = await verifierSortie(sortie(), CTX, deps());
+    const forme = reparerFormeSansRisque(out as unknown as Record<string, unknown>, {
+      contentType: "guide_pilier",
+    });
+    expect(forme.sortie["verificationWeb"]).toEqual(out.verificationWeb);
+  });
+});
+
+/** Réponse Messages dont le texte est fourni tel quel. */
+function reponseTexte(texte: string): ReponseMessages {
+  return { ...reponse(), content: [reponse().content[0]!, { type: "text", text: texte }] };
+}
+
+const verdict = (id: number, statut = "verifiee") => ({
+  id,
+  statut,
+  sources: [URL_A],
+  note: "note",
+});
+
+describe("réponses du modèle sans verdict (AUD-L5b-4)", () => {
+  it("JSON illisible : impossible, raison donnée, coût compté", async () => {
+    const d = deps();
+    d.appeler.mockResolvedValue(reponseTexte("[{ illisible"));
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.verificationWeb?.raison).toContain("sans verdict");
+    expect(out.verificationWeb?.verdicts).toHaveLength(0);
+    expect(out.totalCostUsd).toBeGreaterThan(0.2);
+  });
+
+  it("lot 2 sans aucun verdict : partielle, le lot 1 est gardé, les deux coûts comptés", async () => {
+    const d = deps();
+    d.appeler.mockResolvedValueOnce(reponse()).mockResolvedValueOnce(reponseTexte("aucun"));
+    const out = await verifierSortie(sortie(20), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.verdicts).toHaveLength(12);
+    expect(d.solder).toHaveBeenCalledTimes(2);
+  });
+
+  it("id manquant ou statut inconnu : partielle avec une raison", async () => {
+    const d = deps();
+    d.appeler.mockResolvedValue(
+      reponseTexte(JSON.stringify([verdict(1), verdict(2, "peut-etre")])),
+    );
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.raison).toContain("2 affirmation(s) sans verdict");
+    expect(out.verificationWeb?.verdicts).toHaveLength(3);
+  });
+
+  it("client : `sansVerdict` absent quand la réponse est complète", async () => {
+    const d = deps();
+    const complet = await verifierAffirmationsAvecClaude({ ...CTX, affirmations: ["a", "b"] }, d);
+    expect(complet).not.toHaveProperty("sansVerdict");
+    d.appeler.mockResolvedValue(reponseTexte(JSON.stringify([verdict(1, "non-verifiee")])));
+    const trou = await verifierAffirmationsAvecClaude({ ...CTX, affirmations: ["a", "b"] }, d);
+    expect(trou.sansVerdict).toBe(1);
+  });
+});
+
+/** Phrases réellement envoyées au modèle, tous lots confondus. */
+async function envoyees(output: GeneratorOutput): Promise<string[]> {
+  const d = deps();
+  await verifierSortie(output, CTX, d);
+  return d.appeler.mock.calls.flatMap((c) => {
+    const corps = (c as unknown[])[0] as { messages: Array<{ content: string }> };
+    return [...corps.messages[0]!.content.matchAll(/^Affirmation \d+ : « (.*) »$/gm)].map(
+      (m) => m[1]!,
+    );
+  });
+}
+
+const vide = (extra: Partial<GeneratorOutput> = {}): GeneratorOutput => ({
+  ...sortie(0),
+  faq: [],
+  ...extra,
+});
+
+const long = (fin: string) => `${"Les entreprises du secteur avancent, ".repeat(9)}${fin}`;
+
+describe("liste des affirmations à vérifier (AUD-L5b-4)", () => {
+  it("tableau : chaque ligne devient « en-tête : valeur », même après 280 caractères", async () => {
+    const lignes = Array.from(
+      { length: 12 },
+      (_, i) => `<tr><td>Activité de service numéro ${i}</td><td>à préciser</td></tr>`,
+    ).join("");
+    const bodyHtml = `<table><thead><tr><th>Secteur</th><th>Part équipée</th></tr></thead><tbody>${lignes}<tr><td>Commerce</td><td>42 %</td></tr></tbody></table>`;
+    expect(await envoyees(vide({ bodyHtml }))).toEqual([
+      "Secteur : Commerce ; Part équipée : 42 %",
+    ]);
+  });
+
+  it("phrase longue : le dernier chiffre est envoyé", async () => {
+    const liste = await envoyees(vide({ bodyHtml: `<p>${long("dont 73 % équipées.")}</p>` }));
+    expect(liste.join(" ")).toContain("73 %");
+    for (const phrase of liste) expect(phrase.length).toBeLessThanOrEqual(280);
+  });
+
+  it("phrase longue sans ponctuation : « 1 200 EUR » n'est pas coupé", async () => {
+    for (let n = 255; n <= 285; n++) {
+      const debut = "mot ".repeat(80).slice(0, n - 1);
+      const liste = await envoyees(
+        vide({ bodyHtml: `<p>${debut} 1 200 EUR par poste ${"et ".repeat(20)}fin.</p>` }),
+      );
+      expect(liste.some((p) => p.includes("1 200 EUR"))).toBe(true);
+    }
+  });
+
+  it.each([
+    ["titre", { title: "Titre : 11 % d'entreprises" }],
+    ["metaTitle", { metaTitle: "Méta : 12 % d'entreprises" }],
+    ["metaDescription", { metaDescription: "Description : 13 % d'entreprises." }],
+    ["directAnswer", { directAnswer: "Réponse : 14 % d'entreprises." }],
+    ["keyTakeaway", { keyTakeaway: "Point clé : 15 % d'entreprises." }],
+    ["expertQuote", { expertQuote: { name: "N", title: "T", text: "Avis : 16 % d'entreprises." } }],
+  ])("champ lu : %s", async (_nom, extra) => {
+    expect(await envoyees(vide(extra))).toHaveLength(1);
+  });
+
+  it("la section des sources de la plateforme n'est pas envoyée", async () => {
+    const bodyHtml =
+      '<p>Texte.</p><section id="sources-axion"><h2>Sources</h2><ul><li><a href="https://a.fr" target="_blank" rel="noopener noreferrer">Insee (consulté le 01/02/2026)</a></li></ul></section>';
+    expect(await envoyees(vide({ bodyHtml }))).toEqual([]);
+  });
+
+  it("25 affirmations : partielle", async () => {
+    const out = await verifierSortie(sortie(24), CTX, deps());
+    expect(out.verificationWeb?.verdicts).toHaveLength(24);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.raison).toContain("1 affirmation(s) au-delà");
+  });
+});

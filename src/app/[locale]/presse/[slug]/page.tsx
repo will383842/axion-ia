@@ -24,6 +24,7 @@
  *   - Pas d'AiContentDisclaimer (les communiqués sont éditoriaux humains, pas IA)
  */
 
+import { NOM_ENTITE_JSONLD } from "@/lib/brand";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -225,13 +226,13 @@ export default async function PressReleaseDetailPage({ params }: Props) {
     author: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: NOM_ENTITE_JSONLD,
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
@@ -380,16 +381,16 @@ export default async function PressReleaseDetailPage({ params }: Props) {
         titleTail="."
         description={
           isFr
-            ? "Visuels libres de droits pour illustrer cet article (attribution Axion-IA.com appréciée)."
-            : "Royalty-free visuals to illustrate this article (Axion-IA.com attribution appreciated)."
+            ? "Visuels pour illustrer cet article, réutilisables sous licence CC BY 4.0, hors logos et images réservées."
+            : "Visuals to illustrate this article, reusable under the CC BY 4.0 license, excluding logos and reserved-rights images."
         }
       >
         <PressImageBank
           labels={{
             primaryCta: isFr ? "Voir la banque d'images" : "View the image bank",
             licenseNote: isFr
-              ? "Licence CC BY 4.0 — usage libre avec attribution. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
-              : "CC BY 4.0 licence — free use with attribution. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
+              ? "Licence CC BY 4.0, hors logos et images réservées. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
+              : "CC BY 4.0 license, excluding logos and reserved-rights images. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
             categories: [
               {
                 id: "ia-operationnelle",

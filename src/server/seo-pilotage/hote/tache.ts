@@ -9,6 +9,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { verifierConnexion, type EtatConnexion } from "./connexion";
 import { verifierDns, type EtatDns } from "./dns";
+import { releverDomaine, type DepsDomaine, type EtatDomaine } from "./domaine";
 import { lirePropriete, type EtatPropriete } from "./propriete";
 import { verifierRedirections, type ResultatRedirections } from "./redirections";
 import {
@@ -18,6 +19,7 @@ import {
   serialiserRobots,
   TAILLE_MAX_ROBOTS_OCTETS,
 } from "./robots-txt";
+import { etapeSousDomaines, type DepsSousDomaines } from "./sous-domaines";
 
 export const CLE_CONFIG_HOTE = "seo:hote";
 export const HOTE_PAR_DEFAUT = "axion-ia.com";
@@ -50,6 +52,8 @@ export interface InstantaneHote {
   readonly connexion: EtatConnexion;
   readonly redirections: ResultatRedirections;
   readonly propriete: EtatPropriete;
+  /** R7 ; absent d'un instantané ancien. */
+  readonly domaine?: EtatDomaine;
 }
 
 export interface DepsHote {
@@ -62,6 +66,8 @@ export interface DepsHote {
   readonly dns?: Parameters<typeof verifierDns>[1];
   readonly connexion?: Parameters<typeof verifierConnexion>[1];
   readonly redirection?: Parameters<typeof verifierRedirections>[1];
+  readonly domaine?: DepsDomaine;
+  readonly sousDomaines?: Pick<DepsSousDomaines, "resoudre">;
 }
 
 export type IssueHote =
@@ -75,7 +81,7 @@ export function hoteActif(
 }
 
 async function attenduReel(): Promise<string> {
-  const { default: robots } = await import("@/app/robots");
+  const { default: robots } = await import("../adaptateur/axion-app-robots");
   return serialiserRobots(robots() as Parameters<typeof serialiserRobots>[0]);
 }
 
@@ -132,7 +138,9 @@ export function etatGlobal(i: Omit<InstantaneHote, "leJour" | "etat">): EtatGlob
     i.connexion.etat,
     i.redirections.httpVersHttps.etat,
     i.redirections.wwwVersApex.etat,
+    i.redirections.httpWwwVersApex?.etat ?? "ok",
     i.propriete.etat,
+    i.domaine?.etat ?? "ok",
   ];
   if (etats.includes("ecart")) return "ecart";
   if (etats.includes("indisponible")) return "indisponible";
@@ -144,13 +152,22 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
   if (!hoteActif(env)) return { issue: "saute", motif: "eteint" };
   const hote = env["HOTE_SEO_HOTE"] || HOTE_PAR_DEFAUT;
   const f = deps.fetchImpl ?? fetch;
+  const maintenant = deps.maintenant?.() ?? new Date();
+  // Relevé précédent du domaine (relu chaque semaine) ; illisible = on relit.
+  let precedent: EtatDomaine | null = null;
+  try {
+    const l = await deps.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_HOTE } });
+    precedent = (l?.value as unknown as Partial<InstantaneHote> | null)?.domaine ?? null;
+  } catch {
+    precedent = null;
+  }
   let attendu: string | null = null;
   try {
     attendu = await (deps.attendu ?? attenduReel)();
   } catch {
     attendu = null;
   }
-  const [robots, dns, connexion, redirections, propriete] = await Promise.all([
+  const [robots, dns, connexion, redirections, propriete, domaine] = await Promise.all([
     attendu === null
       ? Promise.resolve<EtatRobots>({ etat: "indisponible" })
       : verifierRobots(hote, attendu, f),
@@ -158,11 +175,15 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
     verifierConnexion(hote, deps.connexion),
     verifierRedirections(hote, deps.redirection),
     lirePropriete({ env, ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}) }),
+    releverDomaine(hote, precedent, maintenant, {
+      ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
+      ...deps.domaine,
+    }),
   ]);
-  const corps = { robots, dns, connexion, redirections, propriete };
+  const corps = { robots, dns, connexion, redirections, propriete, domaine };
   const etat = etatGlobal(corps);
   const instantane: InstantaneHote = {
-    leJour: (deps.maintenant?.() ?? new Date()).toISOString().slice(0, 10),
+    leJour: maintenant.toISOString().slice(0, 10),
     etat,
     ...corps,
   };
@@ -176,5 +197,15 @@ export async function tacheHote(deps: DepsHote): Promise<IssueHote> {
       description: "Instantané de l'hôte : robots.txt, DNS, TLS, redirections, propriété (lot 25)",
     },
   });
+  // R17 : relevé mensuel, gardé à part ; sa panne ne change pas l'état de l'hôte et ne se dit pas.
+  // Interrupteur propre, ÉTEINT par défaut : `HOTE_ENABLED` déjà allumé ne doit pas le déclencher.
+  if (env["HOTE_SOUS_DOMAINES_ENABLED"] !== "true") return { issue: "fait", etat };
+  await etapeSousDomaines(hote, {
+    prisma: deps.prisma,
+    env,
+    maintenant,
+    ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
+    ...deps.sousDomaines,
+  }).catch(() => undefined);
   return { issue: "fait", etat };
 }

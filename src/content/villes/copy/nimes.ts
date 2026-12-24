@@ -47,7 +47,7 @@ export const NIMES_COPY: VilleCopy = {
   },
 
   directAnswerFr:
-    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nîmes (30) dans vos locaux. Nous accompagnons les entreprises du Gard — commerce, services, BTP, agroalimentaire, ingénierie — sur leurs cas IA concrets : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Le Parc Georges Besse, la zone Grézan et les entreprises implantées autour du CHU Carémeau font partie de notre terrain d'intervention régulier. Tarifs publics, aucun lock-in.",
+    "Axion-IA.com est une entreprise d'intelligence artificielle qui intervient à Nîmes (30) dans vos locaux. Nous accompagnons les entreprises du Gard — commerce, services, BTP, agroalimentaire, ingénierie — sur leurs cas IA concrets : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Le Parc Georges Besse, la zone Grézan et les entreprises implantées autour du CHU Carémeau font partie de notre terrain d'intervention régulier. Devis écrit noir sur blanc après un premier échange gratuit, aucun lock-in.",
   directAnswerEn:
     "Axion-IA.com is an AI company that intervenes in Nîmes (30) at your premises. We support micro-businesses and SMEs in the Gard — trade, services, construction, agri-food, engineering — on their concrete AI use cases: costed diagnosis, demos on your real data, actionable plan. Parc Georges Besse, the Grézan zone and companies around CHU Carémeau are part of our regular intervention area. Public pricing, no lock-in.",
 
@@ -81,7 +81,7 @@ export const NIMES_COPY: VilleCopy = {
           "La présence de BRL Groupe (siège social) et des filières agroalimentaires (Royal Canin Aimargues, Perrier Vergèze) crée des besoins réels en automatisation documentaire et en pilotage de données opérationnelles.",
           "Le CHU Carémeau et les structures médico-sociales du Gard représentent un terrain fertile pour l'IA appliquée à la gestion administrative et à la coordination de soins.",
           "Le Parc Georges Besse concentre des structures tertiaires et numériques où les cas IA (qualification de leads, génération de contenus, analyse contractuelle) sont immédiatement activables.",
-          "Tarifs publics affichés : vous savez ce que vous payez avant de signer.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez ce que vous payez avant de signer.",
           "Restitution toujours en présentiel à Nîmes dans vos locaux : atelier livrable en main propre avec votre direction ou comité de pilotage.",
         ],
         methodology: [
@@ -156,7 +156,7 @@ export const NIMES_COPY: VilleCopy = {
           },
           {
             q: "Quelle différence avec un cabinet de conseil généraliste ou un prestataire IT local ?",
-            a: "Nos consultants sont d'anciens praticiens IA, pas des théoriciens. Tarifs publics affichés sans devis opaque à négocier. Méthode condensée ancrée dans vos données réelles. Et surtout : aucun lock-in — votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
+            a: "Nos consultants sont d'anciens praticiens IA, pas des théoriciens. Devis clair, établi après un premier échange gratuit. Méthode condensée ancrée dans vos données réelles. Et surtout : aucun lock-in — votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
           },
           {
             q: "Faut-il être mûr sur l'IA pour commander un audit ?",
@@ -452,7 +452,7 @@ export const NIMES_COPY: VilleCopy = {
         hero: "L'implémentation IA Axion-IA.com à Nîmes met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux nîmois. Adaptée aux réalités gardoises : BTP, ingénierie, commerce, agroalimentaire, santé.",
         whyHere: [
           "Nîmes concentre des cas d'usage IA à fort ROI immédiat : automatisation de devis BTP, lecture de bons de commande et factures, génération de comptes-rendus, qualification de leads commerciaux.",
-          "BRL Groupe, Royal Canin (Aimargues) et les sous-traitants de Perrier (Vergèze) représentent un tissu de PME et ETI avec des besoins réels en intégration IA dans leurs ERP et CRM.",
+          "BRL Groupe, Royal Canin (Aimargues) et les sous-traitants de Perrier (Vergèze) représentent un tissu d'entreprises avec des besoins réels en intégration IA dans leurs ERP et CRM.",
           "Le CHU Carémeau et les structures médico-sociales du Gard ont des besoins spécifiques en automatisation documentaire administrative (comptes-rendus, dossiers patients, courriers).",
           "Le kick-off se passe systématiquement en présentiel à Nîmes : validation des intégrations, alignement des équipes, accès aux données. Itérations à distance ensuite.",
           "Recette finale toujours en présentiel à Nîmes : passation de pouvoir, formation des équipes ambassadrices, remise du runbook.",
@@ -647,7 +647,7 @@ export const NIMES_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4), vos livrables réels et les réalités du tissu économique gardois.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents, vos prompts, votre workflow : devis BTP, bons de commande, comptes-rendus, qualification de leads commerciaux.",
           },
@@ -988,7 +988,7 @@ export const NIMES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Nîmes ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, calibrés selon votre taille (TPE, PME).",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis détaillé, préparé après un premier échange gratuit, calibré selon votre taille (TPE, PME).",
     },
     {
       q: "Quels secteurs nîmois sont les plus concernés par l'IA ?",

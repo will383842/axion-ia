@@ -226,7 +226,9 @@
 .p27 .pr-preuves .pv-com { background: var(--color-mocha); color: var(--color-mocha-fg); border-color: var(--color-mocha); }
 .p27 .pv-k { font-weight: 800; line-height: 1.2; color: var(--color-pep-safran); }
 .p27 .pv-parus .pv-k { color: var(--color-terracotta-deep); }
-.p27 .pv-com b, .p27 .pv-parus b { font-size: clamp(1.25rem, 1.05rem + 1vw, 1.625rem); line-height: 1.15; font-weight: 800; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.p27 .pv-com b, .p27 .pv-parus b { font-size: clamp(1.25rem, 1.05rem + 1vw, 1.625rem); line-height: 1.15; font-weight: 800; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+/* À 320 px la tuile est plus étroite que « Lancement » : marges de côté réduites pour que le mot tienne entier. */
+@media (max-width: 359px) { .p27 .pr-preuves .pv-com { padding-inline: 10px; } }
 /* Dès 600 px (tablette) : portrait en colonne et trois tuiles à côté, comme à l'ordinateur ; sinon le portrait occupait un écran entier. */
 @media (max-width: 599px) { .p27 .pv-parus { grid-column: 1 / -1; } }
 @media (min-width: 600px) {

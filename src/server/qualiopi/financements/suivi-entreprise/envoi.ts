@@ -23,6 +23,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { cleSalutation } from "@/server/qualiopi/crm/salutation-payload";
 import { isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
 import { produireKitOpco } from "@/server/qualiopi/documents/production/producteurs";
@@ -126,6 +127,10 @@ function payloadDe(
   return {
     variante,
     contactNom: c.entreprise?.contactNom ?? null,
+    // Le gabarit salue d'après cette clé, jamais d'après `contactNom`.
+    ...(c.entreprise
+      ? cleSalutation({ ...c.entreprise, clientNom: c.entreprise.raisonSociale })
+      : {}),
     raisonSociale: c.entreprise?.raisonSociale ?? "",
     intituleFormation: c.intituleFormation,
     numeroSession: c.numeroSession,

@@ -15,7 +15,7 @@ import {
   FILTER_KEYS,
   hasUnknownFilter,
   parsePageNumber,
-} from "@/app/[locale]/galerie/filtres";
+} from "../adaptateur/axion-app-galerie-filtres";
 
 export interface Entree404Voulue {
   /** Identifiant stable. */

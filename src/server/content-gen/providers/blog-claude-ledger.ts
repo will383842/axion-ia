@@ -13,7 +13,13 @@
 import { UnrecoverableError } from "bullmq";
 import { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
-import { BLOG_TYPES, tousLesTypes, typesClaudeAutorises } from "./types-claude";
+import {
+  BLOG_TYPES,
+  PLAFOND_CONTENU_USD,
+  TYPES_VERIFICATION_WEB,
+  tousLesTypes,
+  typesClaudeAutorises,
+} from "./types-claude";
 import {
   BORNE_JOUR_USD,
   BORNE_MOIS_USD,
@@ -45,6 +51,7 @@ export type CodeRefusBlogClaude =
   | "base_indisponible"
   | "credit_refuse"
   | "plafond_job"
+  | "plafond_appel"
   | "plafond_pilotage_jour"
   | "plafond_pilotage_mois";
 
@@ -141,6 +148,8 @@ export interface ParamsReservation {
   readonly maintenant?: Date;
   /** Rôle de la chaîne éditoriale, écrit dans `CostLedger.role` (colonne nullable existante). */
   readonly role?: string;
+  /** AUD-L5b-2 — vérification web élargie : types en plus et plafond par contenu. */
+  readonly verificationWeb?: { readonly plafondJobUsd: number };
 }
 
 export interface Reservation {
@@ -229,6 +238,9 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
         // Le job doit exister ET être d'un type AUTORISÉ (`CONTENT_GEN_CLAUDE_TYPES`) :
         // sinon la ligne échapperait au cumul ou l'appel dépasserait la liste voulue.
         const autorises = [...typesClaudeAutorises()];
+        if (p.verificationWeb) {
+          autorises.push(...[...TYPES_VERIFICATION_WEB].filter((t) => !autorises.includes(t)));
+        }
         if (autorises.length === 0) {
           throw new BlogClaudeRefusError("Aucun type de contenu autorisé", "config_invalide");
         }
@@ -265,16 +277,21 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
         });
 
         // Plafond PAR JOB (optionnel, posé par le script d'essai : `inputPayload.plafondJobUsd`).
+        // Vérification web élargie : en plus, au plus `PLAFOND_CONTENU_USD` par contenu.
         const brut = (job[0] as { plafondJobUsd?: unknown } | undefined)?.plafondJobUsd;
-        if (brut !== undefined && brut !== null) {
-          const plafondJob = Number(brut);
-          if (!(Number.isFinite(plafondJob) && plafondJob > 0)) {
+        const bornes: number[] = [];
+        if (brut !== undefined && brut !== null) bornes.push(Number(brut));
+        if (p.verificationWeb) {
+          bornes.push(p.verificationWeb.plafondJobUsd, PLAFOND_CONTENU_USD);
+        }
+        if (bornes.length > 0) {
+          if (!bornes.every((b) => Number.isFinite(b) && b > 0)) {
             throw new BlogClaudeRefusError("Plafond du job illisible", "config_invalide");
           }
           const lignes = await tx.$queryRaw<Array<{ total: number | string | null }>>(
             Prisma.sql`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total FROM cost_ledger WHERE "jobId" = ${p.jobId}`,
           );
-          if (Number(lignes[0]?.total ?? 0) > plafondJob) {
+          if (Number(lignes[0]?.total ?? 0) > Math.min(...bornes)) {
             throw new BlogClaudeRefusError("Plafond du job atteint", "plafond_job");
           }
         }
@@ -423,6 +440,23 @@ export async function solderReservation(
 export async function coutCumuleJobUsd(jobId: string): Promise<number> {
   const agg = await prisma.costLedger.aggregate({
     where: { jobId },
+    _sum: { costUsd: true },
+  });
+  const total = enNombre(agg._sum.costUsd ?? 0);
+  if (!Number.isFinite(total) || total < 0) {
+    throw new BlogClaudeRefusError("Coût cumulé du job illisible", "base_indisponible");
+  }
+  return total;
+}
+
+/**
+ * AUD-L5b-4 : coût d'un job HORS réservations de la vérification web élargie, pour le budget de
+ * rédaction. Le `OR` est nécessaire : un simple `not` écarterait aussi les rôles NULL. Ces
+ * réservations restent comptées par les plafonds par contenu, du jour et du mois.
+ */
+export async function coutHorsVerificationWebJobUsd(jobId: string): Promise<number> {
+  const agg = await prisma.costLedger.aggregate({
+    where: { jobId, OR: [{ role: null }, { role: { not: "verification-web" } }] },
     _sum: { costUsd: true },
   });
   const total = enNombre(agg._sum.costUsd ?? 0);

@@ -9,6 +9,8 @@
  * balayage) visent donc LA MÊME tâche, et BullMQ ignore la seconde.
  */
 
+import { estMotifIssueDouteuse } from "./motif-issue-inconnue";
+
 /** Une ligne « approuvé » plus vieille que ce délai (minutes) est examinée par le balayage. */
 export const AGE_APPROUVE_ABANDONNE_MIN = 15;
 
@@ -21,6 +23,13 @@ export const DELAI_CONNEXION_FILE_MS = 5_000;
 /** Identifiant de tâche BullMQ d'un envoi approuvé depuis la corbeille. */
 export function cleTacheOutbox(id: string): string {
   return `outbox-${id}`;
+}
+
+/** Réciproque de `cleTacheOutbox` : l'id de la ligne de corbeille, ou `null` (envoi direct). */
+export function idLigneDepuisCleTache(cle: string | undefined): string | null {
+  if (typeof cle !== "string" || !cle.startsWith("outbox-")) return null;
+  const id = cle.slice("outbox-".length);
+  return id === "" ? null : id;
 }
 
 /** La file n'a pas répondu à temps : AUCUNE commande n'a été émise, rien n'est en vol. */
@@ -62,7 +71,8 @@ export const MOTIF_ORPHELIN_CLOS =
 /** État d'une tâche `outbox-<id>` : présente (attente, différée, active, terminée…), échouée ou absente. */
 export type EtatTacheOutbox = "absente" | "echouee" | "presente";
 
-export type DecisionApprouveAncien = "parti" | "rien_parti" | "constat_1" | "orphelin" | "attendre";
+export type DecisionApprouveAncien =
+  "parti" | "rien_parti" | "issue_inconnue" | "constat_1" | "orphelin" | "attendre";
 
 /** Dernière ligne du journal d'une tâche (statut et repère d'erreur seulement). */
 export interface JournalResume {
@@ -81,8 +91,16 @@ export function trancherApprouveAncien(a: {
   maintenant: Date;
 }): DecisionApprouveAncien {
   if (a.tache === "presente") return "parti";
-  if (a.tache === "echouee") return "rien_parti";
   const statut = a.journal?.status;
+  // W1-S6 — envoi abandonné ou coupé après une possible transmission : ni « à valider » (doublon),
+  // ni « envoyé ». La ligne reste « approuvé » et l'alerte « issue inconnue » le dit.
+  if (
+    (statut === "pending" || statut === "failed") &&
+    estMotifIssueDouteuse(a.journal?.error ?? null)
+  ) {
+    return "issue_inconnue";
+  }
+  if (a.tache === "echouee") return "rien_parti";
   if (statut === "sent" || statut === "bounced") return "parti";
   if (statut !== "pending") return "rien_parti";
   const ageMin = (a.maintenant.getTime() - a.approuveAt.getTime()) / 60_000;

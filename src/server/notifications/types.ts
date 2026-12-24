@@ -709,7 +709,7 @@ export type NotificationEvent =
     }
   // === Ops / infra ===
   | {
-      category: "DEPLOY_SUCCESS" | "DEPLOY_FAILED";
+      category: "DEPLOY_SUCCESS" | "DEPLOY_FAILED" | "CONTROLE_MISE_EN_LIGNE";
       /**
        * Contexte ajouté le 2026-07-29 avec le premier émetteur réel de ces
        * catégories (`api/internal/deploy-notify`, appelé par GitHub Actions).
@@ -858,7 +858,7 @@ export type NatureReponseNonRemise =
 export type PalierAlerteIncident = "declare" | "48h" | "24h" | "6h" | "depasse";
 
 /**
- * Les quatre anomalies que la synchro sait signaler.
+ * Les anomalies que la synchro sait signaler.
  *
  *  · `gave_up`          — une ligne d'outbox est DÉFINITIVEMENT abandonnée
  *                         (refus 422 du CRM ou plafond de tentatives). C'est un
@@ -876,7 +876,11 @@ export type CrmSyncAlertKind =
   | "reconcile_failed"
   // Le balayage d'abonnés a atteint son plafond : la correspondance par
   // empreinte n'est plus exhaustive — un optout CRM peut être raté.
-  | "scan_capped";
+  | "scan_capped"
+  // Réseau apporteurs (V2-24), dédoublonnées PAR JOUR : panne du canal (arrêt du passage),
+  // ou envoi propre à un apporteur à vérifier (refus, anomalie, retrait).
+  | "reseau_canal"
+  | "reseau_refus";
 
 export type NotificationCategory = NotificationEvent["category"];
 

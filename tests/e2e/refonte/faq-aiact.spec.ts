@@ -154,14 +154,16 @@ test.describe("FAQ et AI Act v2027, aperçu allumé", () => {
       });
     }
 
-  test("hub : « Réserver un appel » mène à /fr/appel avec l'origine, sans rien réserver", async ({
+  test("hub : « Réserver un appel » mène à /fr/appel (lien nu, origine dans l'événement), sans rien réserver", async ({
     page,
   }) => {
     await activerApercu(page);
     await page.goto("/fr/faq");
     // Le bouton du bloc final de la FAQ porte la classe `fq-btn` (BoutonAppel classe="fq-btn"), plus `p27-btn`.
-    const href = await page.locator("#appel-final a.fq-btn").first().getAttribute("href");
-    expect(href).toBe("/fr/appel?depuis=faq-fin");
+    // H10 : lien nu ; l'emplacement part dans l'événement Plausible « Appel clic » (classe du lien).
+    const bouton = page.locator("#appel-final a.fq-btn").first();
+    await expect(bouton).toHaveAttribute("href", "/fr/appel");
+    await expect(bouton).toHaveClass(new RegExp(`plausible-event-depuis=faq-fin(\\s|$)`));
     await eteindreApercu(page);
   });
 });

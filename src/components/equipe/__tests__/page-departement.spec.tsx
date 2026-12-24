@@ -8,6 +8,10 @@ const lecture = vi.hoisted(() => ({
   erreur: null as Error | null,
   provisoires: [] as Array<{ slug: string; prenom: string; ville: string | null }>,
   generiques: [] as Array<{ slug: string; prenom: string }>,
+  horsIndex: new Set<string>(),
+}));
+vi.mock("@/lib/equipe/departements-sans-contenu", () => ({
+  departementsHorsIndex: async () => lecture.horsIndex,
 }));
 
 vi.mock("@/lib/equipe/collaborateurs", () => ({
@@ -118,6 +122,7 @@ afterEach(() => {
   lecture.erreur = null;
   lecture.provisoires = [];
   lecture.generiques = [];
+  lecture.horsIndex = new Set();
 });
 
 describe("page département", () => {
@@ -259,5 +264,24 @@ describe("page département", () => {
     const p = generateStaticParams();
     expect(p).toHaveLength(101);
     expect(p).toContainEqual({ region: "corse", code: "2a" });
+  });
+});
+
+describe("L10 : département sans collaborateur ni contenu propre", () => {
+  const params = { params: Promise.resolve({ locale: "fr", region: "bretagne", code: "35" }) };
+
+  it("reste servie, en noindex,follow, canonique inchangée", async () => {
+    const avant = await generateMetadata(params);
+    expect(avant.robots).toEqual({ index: true, follow: true });
+    lecture.horsIndex = new Set(["35"]);
+    const apres = await generateMetadata(params);
+    expect(apres.robots).toEqual({ index: false, follow: true });
+    expect({ ...apres, robots: null }).toEqual({ ...avant, robots: null });
+    expect((await rendre("bretagne", "35")).c.querySelector("h1")).not.toBeNull();
+  });
+
+  it("un autre département vide ne change rien à cette page", async () => {
+    lecture.horsIndex = new Set(["23"]);
+    expect((await generateMetadata(params)).robots).toEqual({ index: true, follow: true });
   });
 });

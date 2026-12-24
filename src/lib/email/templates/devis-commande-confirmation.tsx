@@ -7,6 +7,7 @@
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { objetCompose } from "../objet-email";
+import { salutationDeCharge } from "../salutation-de-charge";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -40,7 +41,6 @@ function field(p: Partial<Payload>, key: keyof Payload, fallback: string): strin
 const COPY = {
   fr: {
     title: "Confirmation de votre commande",
-    intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     body: (num: string) =>
       `Axion-IA.com a contresigné votre devis ${num} : votre commande est confirmée et le contrat est formé.`,
     formule: (f: string) => `Formule retenue : ${f}.`,
@@ -58,7 +58,6 @@ const COPY = {
   },
   en: {
     title: "Your order confirmation",
-    intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     body: (num: string) =>
       `Axion-IA.com has countersigned your quote ${num}: your order is confirmed and the contract is formed.`,
     formule: (f: string) => `Selected option: ${f}.`,
@@ -108,7 +107,7 @@ export function DevisCommandeConfirmationEmail({
       title={t.title}
       preview={t.preview(field(p, "numero", ""))}
     >
-      <Text style={emailStyles.paragraphStyle}>{t.intro(field(p, "clientNom", ""))}</Text>
+      <Text style={emailStyles.paragraphStyle}>{salutationDeCharge(payload, locale)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.body(field(p, "numero", ""))}</Text>
       {formule !== "" && <Text style={emailStyles.paragraphStyle}>{t.formule(formule)}</Text>}
       {automatisations.length > 0 && (

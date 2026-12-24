@@ -60,6 +60,9 @@ import { startEmailWorker } from "../email-worker";
 
 type Processeur = (job: Record<string, unknown>) => Promise<void>;
 
+/** Corps portant le lien d'opposition : l'en-tête ne se pose que dans ce cas (S2-S1). */
+const HTML_AVEC_LIEN = '<a href="https://axion-ia.com/api/unsubscribe?token=op1.a.b">Stop</a>';
+
 function processeur(): Processeur {
   startEmailWorker();
   return d.ctor.mock.calls[0]?.[1] as Processeur;
@@ -79,7 +82,7 @@ function job(data: Record<string, unknown>): Record<string, unknown> {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  d.render.mockResolvedValue({ subject: "Objet", html: "<p>x</p>", text: "x", famille: "B" });
+  d.render.mockResolvedValue({ subject: "Objet", html: HTML_AVEC_LIEN, text: "x", famille: "B" });
   d.sendEmail.mockResolvedValue({ messageId: "<m1>" });
   d.cloturer.mockResolvedValue(undefined);
   d.marquer.mockResolvedValue(undefined);
@@ -121,7 +124,7 @@ describe("« Votre guide » : la demande est close APRÈS l'envoi réel", () => 
   });
 
   it("un envoi ÉCHOUÉ ne clôt rien : le rattrapage doit pouvoir reprendre", async () => {
-    d.sendEmail.mockRejectedValue(new Error("SMTP 421"));
+    d.sendEmail.mockRejectedValue(Object.assign(new Error("SMTP 421"), { responseCode: 421 }));
     await expect(
       processeur()(
         job({
@@ -158,7 +161,7 @@ describe("🔴 guide de la page « Recevoir le guide » : List-Unsubscribe par l
   const ADRESSE = "jeanne@example.test";
 
   async function envoyer(payload: Record<string, unknown>, famille: string | null = "B") {
-    d.render.mockResolvedValue({ subject: "Objet", html: "<p>x</p>", text: "x", famille });
+    d.render.mockResolvedValue({ subject: "Objet", html: HTML_AVEC_LIEN, text: "x", famille });
     await processeur()(
       job({
         template: "guide-ia-envoi",
@@ -194,12 +197,14 @@ describe("🔴 guide de la page « Recevoir le guide » : List-Unsubscribe par l
     const { jetonOpposition } = await import("@/server/email/opposition-jeton");
     const autre = jetonOpposition("autre@example.test");
     const envoi = await envoyer({ downloadToken: "a".repeat(64), oppositionToken: autre }, null);
-    expect(envoi.unsubscribeToken).toBeUndefined();
+    // Le corps porte un lien : l'en-tête existe, au jeton de CE destinataire, jamais à l'autre.
+    expect(envoi.unsubscribeToken).toBe(jetonOpposition(ADRESSE));
   });
 
   it("une valeur qui n'est pas un jeton d'opposition est ignorée", async () => {
+    const { jetonOpposition } = await import("@/server/email/opposition-jeton");
     const envoi = await envoyer({ downloadToken: "a".repeat(64), oppositionToken: ADRESSE }, null);
-    expect(envoi.unsubscribeToken).toBeUndefined();
+    expect(envoi.unsubscribeToken).toBe(jetonOpposition(ADRESSE));
   });
 
   it("le jeton de la lettre garde la priorité", async () => {

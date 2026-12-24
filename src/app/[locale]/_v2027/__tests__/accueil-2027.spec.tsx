@@ -155,9 +155,9 @@ describe("accueil v2027 : valeurs interdites", () => {
     const t = texteVisible(html.slice(bloc, suivante)).replace(/\s+/g, " ");
     expect(t).toContain("Le Bras droit IA, votre assistant intelligent");
     expect(t).toContain(
-      "Mis à votre disposition dès que vous êtes client, il vous fait gagner des heures chaque semaine",
+      "Mis à votre disposition dès que vous êtes client, pour vous faire gagner des heures chaque semaine",
     );
-    expect(t).toContain("Plus de productivité, plus de rentabilité");
+    expect(t).toContain("Objectif : plus de productivité, plus de rentabilité");
     const { INTERDITS_BRAS_DROIT_IA } = await import("@/content/bras-droit-ia");
     for (const re of INTERDITS_BRAS_DROIT_IA) expect(t, String(re)).not.toMatch(re);
   });
@@ -245,13 +245,73 @@ describe("accueil v2027 : structure et SEO", () => {
     expect(css).not.toMatch(/\.p27 \.hx \.chip/);
   });
 
-  it("les six prestations sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
+  it("les cinq offres sont dans la grille bento, la Journée IA en tête avec son prix", async () => {
     const html = await rendu();
     const bento = html.slice(html.indexOf('class="bento"'), html.indexOf('id="bras-droit"'));
-    expect(bento.match(/<li class="pc/g)).toHaveLength(6);
+    expect(bento.match(/<li class="pc/g)).toHaveLength(5);
     expect(bento.indexOf("pc ved")).toBeLessThan(bento.indexOf("pc pc-audit"));
     const { formatTierPrice, JOURNEE_IA_TIER } = await import("@/content/pricing");
     expect(bento).toContain(formatTierPrice(JOURNEE_IA_TIER, "fr").replace(" €", "\u00a0€"));
+  });
+
+  it("règle du dirigeant : cinq offres, dans l'ordre ; ni coaching ni sites web présentés comme une offre", async () => {
+    const html = await rendu();
+    const ecran = html.slice(html.indexOf('id="offre"'), html.indexOf('id="bras-droit"'));
+    const titres = [...ecran.matchAll(/<h3 class="pc-t">([\s\S]*?)<\/h3>/g)].map((m) =>
+      texteVisible(m[1] ?? "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+    expect(titres).toEqual([
+      "La Journée IA",
+      "Audit IA approfondi",
+      "Formations IA pour vos équipes",
+      "Automatisations",
+      "Mise en place de l’IA",
+    ]);
+    const liens = [...ecran.matchAll(/<h3 class="pc-t"><a href="([^"]+)"/g)].map((m) => m[1]);
+    expect(liens).toEqual([
+      "/fr/journee-ia",
+      "/fr/audit",
+      "/fr/formations",
+      "/fr/implementation/par-fonction",
+      "/fr/implementation",
+    ]);
+    // le bloc des offres : ni le mot, ni le lien, ni la carte
+    const t = texteVisible(ecran);
+    expect(t).not.toMatch(/coaching/i);
+    expect(t).not.toMatch(/sites? web/i);
+    expect(ecran).not.toMatch(/href="\/fr\/(?:un-a-un|sites-web-augmentes)/);
+    expect(ecran).not.toMatch(/pc-coaching-ia|pc-sites-web-ia/);
+    // deux cartes ne montrent jamais la même image
+    const images = [...ecran.matchAll(/<img class="pc-img" src="([^"]+)"/g)].map((m) => m[1]);
+    expect(images).toHaveLength(5);
+    expect(new Set(images).size).toBe(5);
+    // chaque carte a son propre visuel : aucune n'emprunte celui d'une autre offre
+    const DOSSIER_VISUELS = "/refonte/pages/accueil/visuels/dir-a";
+    expect(images).toEqual(
+      ["journee-ia", "audit", "formations", "automatisations", "mise-en-place-ia"].map(
+        (n) => `${DOSSIER_VISUELS}/carte-${n}.svg`,
+      ),
+    );
+    for (const i of images) {
+      expect(existsSync(resolve(RACINE, "public", (i ?? "").slice(1))), i).toBe(true);
+    }
+    // les deux autres endroits de la page qui nomment les offres : « Avec nous » et « En bref »
+    const pastilles = /<ul class="prest pastilles">([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? "";
+    expect([...pastilles.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1])).toEqual([
+      "Audit IA approfondi",
+      "Formations IA",
+      "Automatisations",
+      "Mise en place de l’IA",
+    ]);
+    const bref = texteVisible(/<p[^>]*data-en-bref[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0] ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+    expect(bref).toContain(
+      "Audit IA approfondi, formations, automatisations et mise en place de l’IA ; la Journée IA est le point de départ :",
+    );
+    expect(bref).not.toMatch(/coaching|sites? web/i);
   });
 
   it("l'audit IA approfondi est une offre à part : sa carte, son lien, le gain puis « sur devis, après un échange »", async () => {
@@ -331,7 +391,7 @@ describe("accueil v2027 : structure et SEO", () => {
     }
   });
 
-  it("JSON-LD : WebPage, Service, ItemList des six prestations, FAQPage ; jamais Organization ni WebSite", async () => {
+  it("JSON-LD : WebPage, Service, ItemList des cinq offres, FAQPage ; jamais Organization ni WebSite", async () => {
     const { jsonLdAccueil2027 } = await import("../jsonld-2027");
     const types = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).map(
       (n) => n["@type"],
@@ -342,7 +402,7 @@ describe("accueil v2027 : structure et SEO", () => {
     const liste = (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).find(
       (n) => n["@type"] === "ItemList",
     ) as { itemListElement: unknown[] };
-    expect(liste.itemListElement).toHaveLength(6);
+    expect(liste.itemListElement).toHaveLength(5);
     // chaque nœud a un @type (aucun graphe imbriqué, aucun nœud sans type)
     expect(
       (jsonLdAccueil2027() as unknown as Array<Record<string, unknown>>).every(
@@ -383,7 +443,21 @@ describe("accueil v2027 : liens finaux", () => {
   it("les liens vers les prestations de l'ItemList sont dans le corps", async () => {
     const html = await rendu();
     const { PRESTATIONS } = await import("../contenu-2027");
+    // Cinq offres, les mêmes que les cartes : le coaching et les sites web ne sont plus présentés comme une offre.
+    expect(PRESTATIONS.map((p) => p.href)).toEqual([
+      "/journee-ia",
+      "/audit",
+      "/formations",
+      "/implementation/par-fonction",
+      "/implementation",
+    ]);
     for (const p of PRESTATIONS) expect(html).toContain(`href="/fr${p.href}"`);
+    for (const h of ["/un-a-un", "/sites-web-augmentes"])
+      expect(html).not.toContain(`href="/fr${h}"`);
+    // ni la FAQ ni la description ne citent une offre que la page ne montre plus
+    const { FAQ, DESCRIPTION_META } = await import("../contenu-2027");
+    for (const texte of [DESCRIPTION_META, ...FAQ.map((x) => x.r)])
+      expect(texte).not.toMatch(/coaching|sites? web/i);
   });
 
   it("une seule adresse d'appel (/fr/appel), sans ?depuis= ; événement Plausible posé (H10)", async () => {

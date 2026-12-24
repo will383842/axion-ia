@@ -8,7 +8,6 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/actions/equipe/examen", () => ({
   relancerExamenAction: async () => {},
-  publierQuandMemeAction: async () => {},
   retenirEtPublierAction: async () => {},
 }));
 
@@ -61,7 +60,6 @@ const rendre = (
       etat={etat}
       examen={x}
       raisons={x ? raisonsAffichees(x, "Camille") : []}
-      peutForcer={false}
       {...p}
     />,
   );
@@ -147,15 +145,13 @@ describe("ExamenPage : phrases mot pour mot", () => {
       "La relecture automatique conseille de reprendre la page avant de la mettre en ligne.",
     );
     expect(t).toContain("Qui est Camille ? : un paragraphe dépasse 40 mots (charte).");
-    expect(t).toContain(
-      "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille.",
-    );
+    expect(t).toContain("Conseils de relecture : ils n'empêchent pas la mise en ligne.");
   });
   it("photo à valider : phrase exacte, pas « consentement à l'image »", () => {
     const x = examen({ verdict: "bloquee", codesGardes: ["photo_a_valider"] });
-    const t = texte(rendre("bloquee", x, { peutForcer: true }));
+    const t = texte(rendre("bloquee", x));
     expect(t).toContain(
-      "La photo n'est pas encore validée : validez-la (bouton « Photo validée »)",
+      "La photo n'est pas encore validée : « Valider et mettre en ligne » la valide en même temps.",
     );
     expect(t).not.toContain("consentement à l'image");
   });
@@ -170,16 +166,15 @@ describe("ExamenPage : phrases mot pour mot", () => {
     expect(p[0]).toMatch(/^Des exemples de secteurs que Camille connaît : /);
     expect(p[1]).toMatch(/^Une section : /);
   });
-  it("bloquée : raisons de l'étage 0, aucun forçage", () => {
+  it("bloquée : raisons de l'étage 0 dites comme des conseils, aucun forçage", () => {
     const x = examen({ verdict: "bloquee", codesGardes: ["siren", "consentement_image"] });
-    const h = rendre("bloquee", x, { peutForcer: true });
+    const h = rendre("bloquee", x);
     const t = texte(h);
-    expect(t).toContain("Bloquée");
-    expect(t).toContain("Mise en ligne impossible :");
+    expect(t).toContain("À vérifier");
+    expect(t).toContain("La relecture automatique signale :");
     expect(t).toContain("Un numéro SIREN ou SIRET apparaît dans la page.");
     expect(t).toContain("Le consentement à l'image n'est pas enregistré.");
     expect(h).not.toContain("Publier quand même");
-    expect(t).not.toContain("Seul le dirigeant");
   });
   it("non rendu, motifs en mots", () => {
     const cas: Array<[string, string]> = [
@@ -210,25 +205,14 @@ describe("ExamenPage : phrases mot pour mot", () => {
     expect(plafond).toContain(
       "Examen non rendu : plafond du mois atteint. Relancer maintenant ne changera rien : prévenez le dirigeant.",
     );
-    const reserve = texte(rendre("non_rendu", examen({ verdict: "non_rendu", motif: "delai" })));
-    expect(reserve).toContain(
-      "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille. Pour vous : demandez au dirigeant de la mettre en ligne.",
-    );
-    expect(reserve).not.toContain("reprenez la page");
   });
-  it("non rendu sous plafond, sans droit de forcer : une seule consigne, jamais deux contraires", () => {
+  it("non rendu sous plafond : une seule consigne, jamais deux contraires", () => {
     for (const motif of ["plafond_page", "plafond_mois"]) {
       const t = texte(rendre("non_rendu", examen({ verdict: "non_rendu", motif })));
       expect(t).toContain("Relancer maintenant ne changera rien : prévenez le dirigeant.");
-      expect(t).not.toContain("reprenez la page");
       expect(t).not.toContain("cliquez sur « Relancer l'examen »");
       expect(t).not.toContain("Cliquez sur « Relancer l'examen »");
     }
-  });
-  it("à refaire, sans droit de forcer : la reprise de la page reste dite", () => {
-    expect(texte(rendre("a_refaire", examen()))).toContain(
-      "Pour vous : reprenez la page, puis cliquez sur « Relancer l'examen », ou demandez au dirigeant de la mettre en ligne.",
-    );
   });
   it("périmé", () => {
     const t = texte(rendre("perime", examen({ termineLe: new Date("2026-12-07T09:54:00Z") })));
@@ -265,13 +249,9 @@ describe("ExamenPage : boutons", () => {
     expect(rendre("eteint", null)).not.toContain("Relancer");
     expect(rendre("en_cours", examen({ etat: "en_cours" }))).not.toContain("Relancer");
   });
-  it("forçage : jamais pour un admin non autorisé, seulement pour à refaire / non rendu / périmé", () => {
-    for (const e of ["a_refaire", "non_rendu", "perime"] as const) {
-      expect(rendre(e, examen(), { peutForcer: false })).not.toContain("Publier quand même");
-      expect(rendre(e, examen(), { peutForcer: true })).toContain("Publier quand même");
-    }
-    for (const e of ["prete", "bloquee", "eteint", "en_cours"] as const) {
-      expect(rendre(e, examen(), { peutForcer: true })).not.toContain("Publier quand même");
+  it("aucun formulaire de forçage à l'écran, quel que soit l'état", () => {
+    for (const e of ["a_refaire", "non_rendu", "perime", "prete", "bloquee"] as const) {
+      expect(rendre(e, examen())).not.toContain("Publier quand même");
     }
   });
   it("résultat d'une action (?examen=)", () => {
@@ -320,5 +300,54 @@ describe("ExamenPage : garde-fous", () => {
   });
   it("codes inconnus ignorés", () => {
     expect(raisonsAffichees(examen({ raisons: [{ code: "zzz" }] }), "Camille")).toEqual([]);
+  });
+});
+
+describe("phrase « ils n'empêchent pas la mise en ligne »", () => {
+  const PHRASE = "n'empêchent pas la mise en ligne";
+  it("absente quand une protection bloque, présente sinon", () => {
+    const bloquee = (codes: string[]) =>
+      texte(rendre("bloquee", examen({ verdict: "bloquee", codesGardes: codes })));
+    expect(bloquee(["coordonnee"])).not.toContain(PHRASE);
+    expect(bloquee(["prix", "retrait_effacement"])).not.toContain(PHRASE);
+    expect(bloquee(["prix"])).toContain(PHRASE);
+  });
+});
+
+describe("photo en attente", () => {
+  const x = () => examen({ verdict: "bloquee", codesGardes: ["photo_a_valider"] });
+  const CONSEILS = "n'empêchent pas la mise en ligne";
+  const ATTENTE =
+    "Vous avez demandé une autre photo : la mise en ligne attend la nouvelle, ou votre validation.";
+
+  it("autre photo demandée : pas de « rien n'empêche », la phrase exacte à la place", () => {
+    const h = rendre("bloquee", x(), { photo: { aRefaire: true, surAValider: true } });
+    const t = texte(h);
+    expect(t).toContain(ATTENTE);
+    expect(t).not.toContain(CONSEILS);
+    expect(t).not.toContain("la valide en même temps");
+  });
+  it("page d'une fiche : la photo se valide depuis « À valider », aucun bouton absent cité", () => {
+    for (const aRefaire of [false, true]) {
+      const t = texte(
+        rendre("bloquee", x(), {
+          photo: { aRefaire, surAValider: false },
+          resultat: "garde-photo_a_valider",
+        }),
+      );
+      expect(t).toContain("depuis l'écran « À valider », liste « Photos à examiner »");
+      expect(t).not.toContain("Valider et mettre en ligne");
+      expect(t).not.toContain("bouton photo");
+      expect(t).not.toContain(CONSEILS);
+    }
+  });
+  it("page d'une fiche : un lien mène à la file des photos", () => {
+    const h = rendre("bloquee", x(), { photo: { aRefaire: true, surAValider: false } });
+    expect(h).toContain('a-valider?file=photos-a-valider"');
+  });
+  it("sur « À valider », photo simplement en attente : le texte habituel reste", () => {
+    const t = texte(rendre("bloquee", x(), { photo: { aRefaire: false, surAValider: true } }));
+    expect(t).toContain("« Valider et mettre en ligne » la valide en même temps.");
+    expect(t).toContain(CONSEILS);
   });
 });

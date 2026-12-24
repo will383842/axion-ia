@@ -8,7 +8,7 @@
  * Aucun fichier n'est écrit (verrou de source) : les pages offre, légales, villes et
  * institutionnelles ne reçoivent que des recommandations (PLAN § 5.1).
  */
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
 import {
   cibleVerrouillee,
   hashTexte,
@@ -55,7 +55,7 @@ const nombres = (t: string): Set<string> =>
   new Set((t.match(CHIFFRES) ?? []).map((n) => n.replace(/[\s  ]/g, "")));
 
 /**
- * Contrôles d'un texte proposé : longueur, interdits (dont « Grenoble »), et REFUS de tout chiffre
+ * Contrôles d'un texte proposé : longueur, interdits, et REFUS de tout chiffre
  * absent du texte actuel (un prix ou un nombre inventé n'entre jamais).
  */
 export function verifierTexteMeta(

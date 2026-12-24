@@ -40,9 +40,9 @@ const KW_VITICULTURE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les domaines viticoles : traçabilité, export et marketing automatisés",
-      metaTitle: "IA pour domaine viticole France — Axion-IA",
+      metaTitle: "IA pour domaine viticole France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les domaines viticoles premium dans l'adoption de l'IA : notes de dégustation, export, CRM caves. ROI mesuré en 30 jours.",
+        "Axion-IA.com accompagne les domaines viticoles premium dans l'adoption de l'IA : notes de dégustation, export, CRM caves. ROI mesuré en 30 jours.",
       h2Variants: [
         "Quels processus automatiser dans un domaine viticole ?",
         "IA et traçabilité vitivinicole : conformité et storytelling",
@@ -72,9 +72,9 @@ const KW_VITICULTURE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Générer des notes de dégustation avec l'IA : cohérence et gain de temps pour vos œnologues",
-      metaTitle: "Automatiser notes dégustation IA vins — Axion-IA",
+      metaTitle: "Automatiser notes dégustation IA vins — Axion-IA.com",
       metaDescription:
-        "Pipeline IA pour rédiger des notes de dégustation précises, cohérentes et multilingues. Déployé par Axion-IA pour domaines et négociants.",
+        "Pipeline IA pour rédiger des notes de dégustation précises, cohérentes et multilingues. Déployé par Axion-IA.com pour domaines et négociants.",
       h2Variants: [
         "Comment l'IA rédige des notes de dégustation professionnelles",
         "Multilingue : traduire et adapter vos notes pour l'export",
@@ -103,7 +103,7 @@ const KW_VITICULTURE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour négociants en vins fins : CRM, prospection et storytelling augmentés",
-      metaTitle: "Formation IA négociant vins fins — Axion-IA",
+      metaTitle: "Formation IA négociant vins fins — Axion-IA.com",
       metaDescription:
         "Formation IA sur mesure pour les équipes de négoce viticole : CRM IA, génération d'offres, suivi acheteurs internationaux. 1 jour sur site.",
       h2Variants: [
@@ -134,7 +134,7 @@ const KW_VITICULTURE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Marketing vins premium à l'export avec l'IA : contenus, ciblage et conversion accélérés",
-      metaTitle: "IA marketing vins premium export — Axion-IA",
+      metaTitle: "IA marketing vins premium export — Axion-IA.com",
       metaDescription:
         "Fiches produits multilingues, campagnes email et ciblage marchés export : comment l'IA booste le marketing des vins haut de gamme.",
       h2Variants: [
@@ -157,12 +157,12 @@ const KW_VITICULTURE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA cave et domaine viticole : identifier 3 gains rapides en 48 h",
-      metaTitle: "Audit IA cave viticole — Axion-IA France",
+      h1: "Audit IA cave et domaine viticole : identifier 3 gains rapides",
+      metaTitle: "Audit IA cave viticole — Axion-IA.com France",
       metaDescription:
-        "Axion-IA audite les processus de votre cave ou domaine viticole et identifie les automatisations à ROI rapide. Rapport livré en 48 h.",
+        "Axion-IA.com audite les processus de votre cave ou domaine viticole et identifie les automatisations à ROI rapide. Rapport écrit.",
       h2Variants: [
-        "Déroulé d'un audit IA domaine viticole en 48 h",
+        "Déroulé d'un audit IA domaine viticole",
         "Processus viticoles les plus automatisables",
         "Ce que contient votre rapport d'audit IA cave",
       ],
@@ -172,7 +172,7 @@ const KW_VITICULTURE: KeywordSeed[] = [
       resultat: "3 quick wins identifiés",
       chiffre: "3",
       unite: "quick wins",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/viticulture",
     canonicalParent: "/fr/audit",
@@ -189,7 +189,7 @@ const KW_VITICULTURE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quelle IA adopter dans un domaine viticole haut de gamme ? Guide 2026",
-      metaTitle: "Quelle IA pour un domaine viticole ? — Axion-IA",
+      metaTitle: "Quelle IA pour un domaine viticole ? — Axion-IA.com",
       metaDescription:
         "LLM, automatisation CRM, notes de dégustation, marketing export : le guide complet de l'IA pour les domaines viticoles et caves premium.",
       h2Variants: [
@@ -213,12 +213,12 @@ const KW_VITICULTURE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA dédié au secteur vitivinicole français",
-      metaTitle: "Agence IA viticulture vins France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du secteur vitivinicole français",
+      metaTitle: "Agence IA viticulture vins France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne domaines, caves et négociants en vins dans leur transformation IA : audit, formation, implémentation sur mesure.",
+        "Axion-IA.com accompagne domaines, caves et négociants en vins dans leur transformation IA : audit, formation, implémentation sur mesure.",
       h2Variants: [
-        "Pourquoi choisir un cabinet IA spécialisé viticulture ?",
+        "Pourquoi choisir un spécialiste IA de la viticulture ?",
         "Nos déploiements IA dans le secteur des vins et spiritueux",
         "Services IA pour domaines de 2 à 50 salariés",
       ],
@@ -238,7 +238,7 @@ const KW_VITICULTURE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "ROI de l'IA dans un domaine viticole : chiffres réels 2026",
-      metaTitle: "ROI IA domaine viticole — Axion-IA France",
+      metaTitle: "ROI IA domaine viticole — Axion-IA.com France",
       metaDescription:
         "Calculez le retour sur investissement de l'IA pour votre domaine viticole : marketing, export, admin. Benchmarks issus de déploiements réels.",
       h2Variants: [
@@ -278,9 +278,9 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA chez les prestataires logistiques : optimisation entrepôts, transport et prévision",
-      metaTitle: "IA prestataire logistique France — Axion-IA",
+      metaTitle: "IA prestataire logistique France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les 3PL et transporteurs dans l'adoption de l'IA : prévision demande, routage, gestion entrepôt. ROI en 6 semaines.",
+        "Axion-IA.com accompagne les 3PL et transporteurs dans l'adoption de l'IA : prévision demande, routage, gestion entrepôt. ROI en 6 semaines.",
       h2Variants: [
         "Quels processus logistiques automatiser avec l'IA en priorité ?",
         "IA et gestion des flux entrepôt : WMS augmenté",
@@ -310,9 +310,9 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Prévision de la demande avec l'IA : ruptures évitées, stocks optimisés",
-      metaTitle: "Prévision demande IA logistique — Axion-IA France",
+      metaTitle: "Prévision demande IA logistique — Axion-IA.com France",
       metaDescription:
-        "Pipeline IA pour anticiper la demande et optimiser les stocks : -30 % de ruptures, -20 % de surstocks. Déployé par Axion-IA en 6 semaines.",
+        "Pipeline IA pour anticiper la demande et optimiser les stocks : -30 % de ruptures, -20 % de surstocks. Déployé par Axion-IA.com en 6 semaines.",
       h2Variants: [
         "Comment l'IA prédit la demande logistique",
         "Intégration avec votre ERP et WMS existants",
@@ -341,7 +341,7 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour supply chain managers : piloter la chaîne logistique intelligente",
-      metaTitle: "Formation IA supply chain managers — Axion-IA",
+      metaTitle: "Formation IA supply chain managers — Axion-IA.com",
       metaDescription:
         "Formation IA sur mesure pour responsables logistique et supply chain : prévision, optimisation routes, gestion fournisseurs. Cas concrets secteur.",
       h2Variants: [
@@ -372,9 +372,9 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Optimiser vos tournées transport avec l'IA : -15 % de kilomètres, mêmes délais",
-      metaTitle: "Optimiser tournées transport IA — Axion-IA France",
+      metaTitle: "Optimiser tournées transport IA — Axion-IA.com France",
       metaDescription:
-        "Routage IA dynamique pour transporteurs et 3PL : -15 % kilomètres, livraisons à l'heure, adaptation trafic en temps réel. Déployé par Axion-IA.",
+        "Routage IA dynamique pour transporteurs et 3PL : -15 % kilomètres, livraisons à l'heure, adaptation trafic en temps réel. Déployé par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA calcule les tournées de livraison optimales",
         "Adaptation dynamique aux aléas : trafic, annulations, météo",
@@ -402,12 +402,12 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA entrepôt et logistique 3PL : vos 5 gains prioritaires en 48 h",
-      metaTitle: "Audit IA entrepôt logistique 3PL — Axion-IA",
+      h1: "Audit IA entrepôt et logistique 3PL : vos 5 gains prioritaires",
+      metaTitle: "Audit IA entrepôt logistique 3PL — Axion-IA.com",
       metaDescription:
-        "Axion-IA audite vos flux logistiques et identifie les automatisations IA à ROI rapide : picking, prévision, transport. Rapport en 48 h.",
+        "Axion-IA.com audite vos flux logistiques et identifie les automatisations IA à ROI rapide : picking, prévision, transport. Rapport écrit.",
       h2Variants: [
-        "Déroulé de l'audit IA logistique en 48 h",
+        "Déroulé de l'audit IA logistique",
         "Processus entrepôt les plus automatisables avec l'IA",
         "Feuille de route post-audit : par où commencer ?",
       ],
@@ -417,7 +417,7 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
       resultat: "5 automations prioritaires identifiées",
       chiffre: "5",
       unite: "automations",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/logistique",
     canonicalParent: "/fr/audit",
@@ -434,7 +434,7 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA réduit les coûts logistiques ? Benchmarks réels 2026",
-      metaTitle: "Comment l'IA réduit les coûts logistiques ? — Axion-IA",
+      metaTitle: "Comment l'IA réduit les coûts logistiques ? — Axion-IA.com",
       metaDescription:
         "Prévision, routage, gestion entrepôt : les 5 leviers IA qui réduisent les coûts logistiques de 15 à 30 % selon notre benchmark.",
       h2Variants: [
@@ -458,12 +458,12 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert transport et logistique",
-      metaTitle: "Agence IA transport logistique France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du transport et logistique",
+      metaTitle: "Agence IA transport logistique France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les acteurs de la logistique et du transport dans leur transformation IA : audit, formation, implémentation sur mesure.",
+        "Axion-IA.com accompagne les acteurs de la logistique et du transport dans leur transformation IA : audit, formation, implémentation sur mesure.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé logistique ?",
+        "Pourquoi un spécialiste IA de la logistique ?",
         "Références secteur transport et supply chain",
         "Services IA pour 3PL, transporteurs et prestataires logistiques",
       ],
@@ -483,7 +483,7 @@ const KW_LOGISTIQUE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Supply chain résiliente grâce à l'IA : anticiper les chocs et adapter les flux en temps réel",
-      metaTitle: "IA supply chain résiliente France — Axion-IA",
+      metaTitle: "IA supply chain résiliente France — Axion-IA.com",
       metaDescription:
         "Comment les grands comptes français utilisent l'IA pour rendre leur supply chain résiliente : anticipation chocs, scénarios alternatifs, agilité.",
       h2Variants: [
@@ -516,9 +516,9 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans la grande distribution : assortiment, pricing et prévision automatisés",
-      metaTitle: "IA grande distribution France — Axion-IA",
+      metaTitle: "IA grande distribution France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les distributeurs et GMS dans l'adoption de l'IA : assortiment, prévision, pricing dynamique. ROI en 6 semaines.",
+        "Axion-IA.com accompagne les distributeurs et GMS dans l'adoption de l'IA : assortiment, prévision, pricing dynamique. ROI en 6 semaines.",
       h2Variants: [
         "Quels processus de distribution automatiser avec l'IA ?",
         "IA et pricing dynamique GMS : conformité DGCCRF",
@@ -547,7 +547,7 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Préparer et optimiser les négociations centrales d'achat avec l'IA",
-      metaTitle: "IA négociation centrales achat — Axion-IA France",
+      metaTitle: "IA négociation centrales achat — Axion-IA.com France",
       metaDescription:
         "Analyse concurrence, argumentation chiffrée, simulation scenarios : comment l'IA prépare vos négociations avec les centrales d'achat GMS.",
       h2Variants: [
@@ -571,7 +571,7 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour category managers et acheteurs GMS : analyser, décider plus vite",
-      metaTitle: "Formation IA category managers GMS — Axion-IA",
+      metaTitle: "Formation IA category managers GMS — Axion-IA.com",
       metaDescription:
         "Formation IA dédiée aux category managers et acheteurs de la grande distribution : analyse données, optimisation assortiment, pricing. 1 jour.",
       h2Variants: [
@@ -602,9 +602,9 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Prévision des ventes en grandes surfaces avec l'IA : -20 % de ruptures",
-      metaTitle: "IA prévision ventes grandes surfaces — Axion-IA",
+      metaTitle: "IA prévision ventes grandes surfaces — Axion-IA.com",
       metaDescription:
-        "Modèles IA de prévision des ventes GMS : données historiques, saisonnalité, promotions, météo intégrés. Déployé par Axion-IA pour distributeurs.",
+        "Modèles IA de prévision des ventes GMS : données historiques, saisonnalité, promotions, météo intégrés. Déployé par Axion-IA.com pour distributeurs.",
       h2Variants: [
         "Comment l'IA prédit les ventes en GMS avec précision",
         "Réduire les ruptures et surstocks avec la prévision IA",
@@ -632,12 +632,12 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA distribution et négoce : cartographier vos 4 gains en 48 h",
-      metaTitle: "Audit IA distribution grossiste — Axion-IA France",
+      h1: "Audit IA distribution et négoce : cartographier vos 4 gains",
+      metaTitle: "Audit IA distribution grossiste — Axion-IA.com France",
       metaDescription:
-        "Axion-IA audite vos processus de distribution et de négoce et identifie les automatisations à ROI rapide. Rapport livré en 48 h.",
+        "Axion-IA.com audite vos processus de distribution et de négoce et identifie les automatisations à ROI rapide. Rapport écrit.",
       h2Variants: [
-        "Déroulé de l'audit IA distribution en 48 h",
+        "Déroulé de l'audit IA distribution",
         "Processus de distribution les plus automatisables",
         "Feuille de route IA distribution post-audit",
       ],
@@ -647,7 +647,7 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
       resultat: "4 automations prioritaires",
       chiffre: "4",
       unite: "automations",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/distribution",
     canonicalParent: "/fr/audit",
@@ -664,7 +664,7 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quelle IA adopter dans la grande distribution et la grande conso ? Guide 2026",
-      metaTitle: "Quelle IA pour la grande consommation ? — Axion-IA",
+      metaTitle: "Quelle IA pour la grande consommation ? — Axion-IA.com",
       metaDescription:
         "Prévision ventes, pricing, catégories, supply chain : les 6 usages IA prioritaires pour les acteurs de la grande distribution.",
       h2Variants: [
@@ -688,12 +688,12 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert grande distribution et négoce",
-      metaTitle: "Agence IA grande distribution France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA de la grande distribution et négoce",
+      metaTitle: "Agence IA grande distribution France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne GMS, grossistes et centrales d'achat dans leur transformation IA : audit, formation, implémentation sur mesure.",
+        "Axion-IA.com accompagne GMS, grossistes et centrales d'achat dans leur transformation IA : audit, formation, implémentation sur mesure.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé grande distribution ?",
+        "Pourquoi un spécialiste IA de la grande distribution ?",
         "Nos déploiements IA dans le négoce et la distribution",
         "Services IA pour acteurs de la grande conso",
       ],
@@ -713,7 +713,7 @@ const KW_DISTRIBUTION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Merchandising intelligent avec l'IA en grande surface : optimiser linéaires et CA au m²",
-      metaTitle: "IA merchandising grande surface — Axion-IA",
+      metaTitle: "IA merchandising grande surface — Axion-IA.com",
       metaDescription:
         "Allocation de linéaires, planogrammes et rotations produits optimisés par IA : comment les grandes surfaces améliorent leur CA au m².",
       h2Variants: [
@@ -746,9 +746,9 @@ const KW_MODE_LUXE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les maisons de luxe françaises : création, service client et traçabilité augmentés",
-      metaTitle: "IA pour marque de luxe France — Axion-IA",
+      metaTitle: "IA pour marque de luxe France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les maisons de luxe et les marques premium dans l'adoption de l'IA : storytelling, personnalisation VIC, traçabilité artisanale.",
+        "Axion-IA.com accompagne les maisons de luxe et les marques premium dans l'adoption de l'IA : storytelling, personnalisation VIC, traçabilité artisanale.",
       h2Variants: [
         "IA et expérience client luxe : personnalisation sans compromis",
         "Traçabilité IA pour les pièces haut de gamme et maroquinerie",
@@ -778,9 +778,9 @@ const KW_MODE_LUXE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Générer des fiches produit luxe avec l'IA : précision artisanale, volume industriel",
-      metaTitle: "Fiches produit luxe IA maroquinerie — Axion-IA",
+      metaTitle: "Fiches produit luxe IA maroquinerie — Axion-IA.com",
       metaDescription:
-        "Descriptions produits premium multilingues générées par IA : ton luxe, spécifications matières, histoire artisanale. Déployé par Axion-IA.",
+        "Descriptions produits premium multilingues générées par IA : ton luxe, spécifications matières, histoire artisanale. Déployé par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA préserve le ton et l'ADN de la marque luxe",
         "Fiches produit multilingues : cohérence internationale garantie",
@@ -809,7 +809,7 @@ const KW_MODE_LUXE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour équipes retail luxe : personnalisation VIC et service d'exception",
-      metaTitle: "Formation IA équipe retail luxe — Axion-IA",
+      metaTitle: "Formation IA équipe retail luxe — Axion-IA.com",
       metaDescription:
         "Formation IA sur mesure pour conseillers de vente luxe : recommandation produit IA, gestion VIC, communication haut de gamme. Présentiel boutique.",
       h2Variants: [
@@ -840,7 +840,7 @@ const KW_MODE_LUXE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Traçabilité mode et luxe avec l'IA : passeport numérique produit et durabilité",
-      metaTitle: "IA traçabilité mode luxe durable — Axion-IA France",
+      metaTitle: "IA traçabilité mode luxe durable — Axion-IA.com France",
       metaDescription:
         "Passeport produit numérique, traçabilité matières, conformité textile durabilité : comment l'IA renforce l'authenticité et la conformité réglementaire.",
       h2Variants: [
@@ -863,12 +863,12 @@ const KW_MODE_LUXE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA maison de mode et luxe : vos 4 leviers prioritaires en 48 h",
-      metaTitle: "Audit IA maison mode luxe — Axion-IA France",
+      h1: "Audit IA maison de mode et luxe : vos 4 leviers prioritaires",
+      metaTitle: "Audit IA maison mode luxe — Axion-IA.com France",
       metaDescription:
-        "Axion-IA audite les processus des maisons de mode et de luxe et identifie les automatisations à ROI rapide. Rapport livré en 48 h.",
+        "Axion-IA.com audite les processus des maisons de mode et de luxe et identifie les automatisations à ROI rapide. Rapport écrit.",
       h2Variants: [
-        "Déroulé de l'audit IA maison de luxe en 48 h",
+        "Déroulé de l'audit IA maison de luxe",
         "Processus mode et luxe les plus automatisables",
         "Ce que contient votre rapport d'audit IA luxe",
       ],
@@ -878,7 +878,7 @@ const KW_MODE_LUXE: KeywordSeed[] = [
       resultat: "4 leviers IA prioritaires",
       chiffre: "4",
       unite: "leviers",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/luxe",
     canonicalParent: "/fr/audit",
@@ -895,7 +895,7 @@ const KW_MODE_LUXE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment utiliser l'IA dans le secteur du luxe sans perdre son âme ? Guide 2026",
-      metaTitle: "Comment utiliser l'IA dans le luxe ? — Axion-IA",
+      metaTitle: "Comment utiliser l'IA dans le luxe ? — Axion-IA.com",
       metaDescription:
         "Personnalisation, storytelling, traçabilité, service VIC : les 5 usages IA qui renforcent l'excellence des maisons de luxe sans la trahir.",
       h2Variants: [
@@ -919,12 +919,12 @@ const KW_MODE_LUXE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert mode, luxe et maroquinerie",
-      metaTitle: "Agence IA mode luxe maroquinerie — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA de la mode, luxe et maroquinerie",
+      metaTitle: "Agence IA mode luxe maroquinerie — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les maisons de luxe, marques de mode et ateliers maroquinerie dans leur transformation IA sur mesure.",
+        "Axion-IA.com accompagne les maisons de luxe, marques de mode et ateliers maroquinerie dans leur transformation IA sur mesure.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé luxe et mode ?",
+        "Pourquoi un spécialiste IA du luxe et de la mode ?",
         "Nos références secteur luxe et maroquinerie",
         "Services IA pour maisons de 10 à 500 collaborateurs",
       ],
@@ -944,7 +944,7 @@ const KW_MODE_LUXE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Personnalisation clienteling haute couture avec l'IA : connaître chaque VIC parfaitement",
-      metaTitle: "IA clienteling haute couture — Axion-IA France",
+      metaTitle: "IA clienteling haute couture — Axion-IA.com France",
       metaDescription:
         "Historique achat, préférences stylistiques, événements personnels : l'IA enrichit le profil VIC pour un service haute couture incomparable.",
       h2Variants: [
@@ -977,9 +977,9 @@ const KW_COSMETIQUE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les marques cosmétiques : formulation, marketing et réglementation accélérés",
-      metaTitle: "IA pour marque cosmétique France — Axion-IA",
+      metaTitle: "IA pour marque cosmétique France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les marques cosmétiques dans l'IA : claim generation, conformité INCI, marketing personnalisé beauté. ROI en 30 jours.",
+        "Axion-IA.com accompagne les marques cosmétiques dans l'IA : claim generation, conformité INCI, marketing personnalisé beauté. ROI en 30 jours.",
       h2Variants: [
         "Quels processus cosmétiques automatiser avec l'IA ?",
         "IA et conformité réglementaire cosmétique : INCI et allégations",
@@ -1009,9 +1009,9 @@ const KW_COSMETIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Générer et vérifier vos claims cosmétiques avec l'IA : conformité garantie en secondes",
-      metaTitle: "Automatiser claims cosmétiques IA — Axion-IA France",
+      metaTitle: "Automatiser claims cosmétiques IA — Axion-IA.com France",
       metaDescription:
-        "Pipeline IA pour générer, vérifier et adapter les allégations cosmétiques selon la réglementation UE. Déployé par Axion-IA pour marques beauté.",
+        "Pipeline IA pour générer, vérifier et adapter les allégations cosmétiques selon la réglementation UE. Déployé par Axion-IA.com pour marques beauté.",
       h2Variants: [
         "Comment l'IA génère des claims cosmétiques conformes au règlement EU",
         "Vérification automatique des allégations INCI avec l'IA",
@@ -1040,7 +1040,7 @@ const KW_COSMETIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour équipes marketing beauté : contenus, personnalisation et ROI augmentés",
-      metaTitle: "Formation IA marketing beauté cosmétique — Axion-IA",
+      metaTitle: "Formation IA marketing beauté cosmétique — Axion-IA.com",
       metaDescription:
         "Formation IA dédiée aux équipes marketing cosmétique et beauté : génération contenus, personnalisation, analyse data beauté. 1 jour sur site.",
       h2Variants: [
@@ -1071,9 +1071,9 @@ const KW_COSMETIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Personnalisation beauté avec l'IA : recommander le bon produit à chaque cliente",
-      metaTitle: "IA personnalisation beauté recommandation — Axion-IA",
+      metaTitle: "IA personnalisation beauté recommandation — Axion-IA.com",
       metaDescription:
-        "Moteur de recommandation beauté IA : type de peau, préférences, historique achat. +30 % conversion et panier moyen. Déployé par Axion-IA.",
+        "Moteur de recommandation beauté IA : type de peau, préférences, historique achat. +30 % conversion et panier moyen. Déployé par Axion-IA.com.",
       h2Variants: [
         "Comment le moteur de recommandation IA beauté fonctionne",
         "Intégration recommandation IA avec votre site e-commerce beauté",
@@ -1101,12 +1101,12 @@ const KW_COSMETIQUE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA marque cosmétique et réseau beauté : 4 leviers de croissance en 48 h",
-      metaTitle: "Audit IA marque cosmétique beauté — Axion-IA",
+      h1: "Audit IA marque cosmétique et réseau beauté : 4 leviers de croissance",
+      metaTitle: "Audit IA marque cosmétique beauté — Axion-IA.com",
       metaDescription:
-        "Axion-IA audite les processus de votre marque cosmétique et réseau de distribution beauté pour identifier les automations à ROI rapide.",
+        "Axion-IA.com audite les processus de votre marque cosmétique et réseau de distribution beauté pour identifier les automations à ROI rapide.",
       h2Variants: [
-        "Déroulé audit IA cosmétique en 48 h",
+        "Déroulé audit IA cosmétique",
         "Processus beauté les plus automatisables avec l'IA",
         "Rapport d'audit IA beauté : ce que vous recevez",
       ],
@@ -1116,7 +1116,7 @@ const KW_COSMETIQUE: KeywordSeed[] = [
       resultat: "4 leviers IA identifiés",
       chiffre: "4",
       unite: "leviers",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/cosmetique",
     canonicalParent: "/fr/audit",
@@ -1133,7 +1133,7 @@ const KW_COSMETIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA transforme le secteur cosmétique et beauté en France ? Guide 2026",
-      metaTitle: "Comment l'IA transforme le cosmétique ? — Axion-IA",
+      metaTitle: "Comment l'IA transforme le cosmétique ? — Axion-IA.com",
       metaDescription:
         "Claims, personnalisation, formulation, marketing : les 6 usages IA qui changent la donne dans le secteur cosmétique et beauté français.",
       h2Variants: [
@@ -1157,12 +1157,12 @@ const KW_COSMETIQUE: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert secteur cosmétique et beauté",
-      metaTitle: "Agence IA cosmétique beauté France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du secteur cosmétique et beauté",
+      metaTitle: "Agence IA cosmétique beauté France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les marques cosmétiques et réseaux de distribution beauté dans leur transformation IA. Audit, formation, implémentation.",
+        "Axion-IA.com accompagne les marques cosmétiques et réseaux de distribution beauté dans leur transformation IA. Audit, formation, implémentation.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé cosmétique ?",
+        "Pourquoi un spécialiste IA de la cosmétique ?",
         "Nos déploiements IA dans le secteur beauté",
         "Services IA pour marques cosmétiques et instituts",
       ],
@@ -1182,7 +1182,7 @@ const KW_COSMETIQUE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Générer vos contenus beauté pour les réseaux sociaux avec l'IA : ×5 en volume",
-      metaTitle: "IA contenus beauté réseaux sociaux — Axion-IA France",
+      metaTitle: "IA contenus beauté réseaux sociaux — Axion-IA.com France",
       metaDescription:
         "Captions Instagram, scripts TikTok, newsletters : pipeline IA pour produire vos contenus beauté en masse sans perdre l'authenticité de marque.",
       h2Variants: [
@@ -1222,9 +1222,9 @@ const KW_TOURISME: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les hôtels d'affaires : revenue management, service client et ops automatisés",
-      metaTitle: "IA pour hôtel affaires France — Axion-IA",
+      metaTitle: "IA pour hôtel affaires France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les hôtels d'affaires dans l'adoption de l'IA : revenue management, chatbot concierge, check-in automatique. ROI en 30 jours.",
+        "Axion-IA.com accompagne les hôtels d'affaires dans l'adoption de l'IA : revenue management, chatbot concierge, check-in automatique. ROI en 30 jours.",
       h2Variants: [
         "Quels processus hôteliers automatiser avec l'IA en priorité ?",
         "IA et revenue management hôtel affaires",
@@ -1254,9 +1254,9 @@ const KW_TOURISME: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Organiser vos événements MICE avec l'IA : de la conception à la logistique automatisée",
-      metaTitle: "Automatiser organisation événement MICE IA — Axion-IA",
+      metaTitle: "Automatiser organisation événement MICE IA — Axion-IA.com",
       metaDescription:
-        "Pipeline IA pour la gestion d'événements d'affaires : propositions commerciales, logistique, invitations, suivi participants. Déployé par Axion-IA.",
+        "Pipeline IA pour la gestion d'événements d'affaires : propositions commerciales, logistique, invitations, suivi participants. Déployé par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA génère des propositions commerciales MICE complètes",
         "Logistique événementielle automatisée avec l'IA",
@@ -1285,7 +1285,7 @@ const KW_TOURISME: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour travel managers : optimiser les déplacements pro et réduire les coûts",
-      metaTitle: "Formation IA travel manager entreprise — Axion-IA",
+      metaTitle: "Formation IA travel manager entreprise — Axion-IA.com",
       metaDescription:
         "Formation IA pour travel managers et responsables voyages d'affaires : négociation automatisée, suivi budget, reporting. 1 jour sur site.",
       h2Variants: [
@@ -1316,7 +1316,7 @@ const KW_TOURISME: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Chatbot concierge IA pour hôtels d'affaires : répondre 24h/24 sans personnel supplémentaire",
-      metaTitle: "Chatbot concierge hôtel IA — Axion-IA France",
+      metaTitle: "Chatbot concierge hôtel IA — Axion-IA.com France",
       metaDescription:
         "Chatbot IA concierge pour hôtels : réservations, recommandations, demandes spéciales, check-in. 80 % des demandes traitées en automatique.",
       h2Variants: [
@@ -1346,12 +1346,12 @@ const KW_TOURISME: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA agence événementielle et MICE : vos 4 leviers de productivité en 48 h",
-      metaTitle: "Audit IA agence événementielle MICE — Axion-IA",
+      h1: "Audit IA agence événementielle et MICE : vos 4 leviers de productivité",
+      metaTitle: "Audit IA agence événementielle MICE — Axion-IA.com",
       metaDescription:
-        "Axion-IA audite les processus de votre agence événementielle et identifie les automatisations à ROI rapide. Rapport livré en 48 h.",
+        "Axion-IA.com audite les processus de votre agence événementielle et identifie les automatisations à ROI rapide. Rapport écrit.",
       h2Variants: [
-        "Déroulé de l'audit IA agence événementielle en 48 h",
+        "Déroulé de l'audit IA agence événementielle",
         "Processus MICE les plus automatisables",
         "Feuille de route post-audit agence événementielle IA",
       ],
@@ -1361,7 +1361,7 @@ const KW_TOURISME: KeywordSeed[] = [
       resultat: "4 leviers IA identifiés",
       chiffre: "4",
       unite: "leviers",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/tourisme-affaires",
     canonicalParent: "/fr/audit",
@@ -1378,7 +1378,7 @@ const KW_TOURISME: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA optimise les voyages d'affaires et les événements MICE ? Guide 2026",
-      metaTitle: "Comment l'IA optimise les voyages d'affaires ? — Axion-IA",
+      metaTitle: "Comment l'IA optimise les voyages d'affaires ?",
       metaDescription:
         "Réservations, gestion budgets, organisation MICE, reporting : les 5 usages IA qui transforment le tourisme d'affaires en France.",
       h2Variants: [
@@ -1402,12 +1402,12 @@ const KW_TOURISME: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert tourisme d'affaires et hôtellerie",
-      metaTitle: "Agence IA tourisme affaires hôtellerie — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du tourisme d'affaires et hôtellerie",
+      metaTitle: "Agence IA tourisme affaires hôtellerie — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne hôtels d'affaires, agences événementielles et travel managers dans leur transformation IA. Audit, formation, implémentation.",
+        "Axion-IA.com accompagne hôtels d'affaires, agences événementielles et travel managers dans leur transformation IA. Audit, formation, implémentation.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé tourisme d'affaires ?",
+        "Pourquoi un spécialiste IA du tourisme d'affaires ?",
         "Références secteur hôtellerie affaires et MICE",
         "Services IA pour hôtels et agences événementielles",
       ],
@@ -1427,7 +1427,7 @@ const KW_TOURISME: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Revenue management hôtel avec l'IA : maximiser le RevPAR sans recrutement",
-      metaTitle: "IA revenue management hôtel PME — Axion-IA France",
+      metaTitle: "IA revenue management hôtel PME — Axion-IA.com France",
       metaDescription:
         "Tarification dynamique IA pour hôtels PME : prévision demande, pricing automatique, gestion disponibilités. +12 % RevPAR mesuré.",
       h2Variants: [
@@ -1467,9 +1467,9 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les agences créatives : briefs, idéation et production accélérés sans brader la créativité",
-      metaTitle: "IA pour agence créative France — Axion-IA",
+      metaTitle: "IA pour agence créative France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les agences créatives et studios graphiques dans l'adoption de l'IA : briefs automatisés, idéation, production contenus.",
+        "Axion-IA.com accompagne les agences créatives et studios graphiques dans l'adoption de l'IA : briefs automatisés, idéation, production contenus.",
       h2Variants: [
         "L'IA augmente-t-elle ou remplace-t-elle la créativité ?",
         "Quels processus d'agence créative automatiser avec l'IA ?",
@@ -1499,7 +1499,7 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Transformer vos briefs clients en livrables créatifs avec l'IA : de l'idée au concept",
-      metaTitle: "Automatiser briefs créatifs IA agence — Axion-IA",
+      metaTitle: "Automatiser briefs créatifs IA agence — Axion-IA.com",
       metaDescription:
         "Pipeline IA pour agences : analyse brief client, génération concepts, moodboard, copy de base. Créatifs libérés pour la valeur ajoutée.",
       h2Variants: [
@@ -1530,7 +1530,7 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour designers et studios graphiques : maîtriser l'IA créative en 1 jour",
-      metaTitle: "Formation IA designers studio graphique — Axion-IA",
+      metaTitle: "Formation IA designers studio graphique — Axion-IA.com",
       metaDescription:
         "Formation IA pour designers : prompting créatif, outils IA image et texte, workflow production. 1 jour pratique, cas réels de votre agence.",
       h2Variants: [
@@ -1561,9 +1561,9 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Rédiger vos copies publicitaires avec l'IA : 10 variantes en 5 minutes",
-      metaTitle: "IA copy créatif rédaction publicitaire — Axion-IA",
+      metaTitle: "IA copy créatif rédaction publicitaire — Axion-IA.com",
       metaDescription:
-        "Pipeline IA pour copywriters et créatifs : variantes de copy publicitaire, adaptation ton et cible, A/B test automatique. Par Axion-IA.",
+        "Pipeline IA pour copywriters et créatifs : variantes de copy publicitaire, adaptation ton et cible, A/B test automatique. Par Axion-IA.com.",
       h2Variants: [
         "Comment l'IA génère des variantes de copy publicitaire",
         "Ton de marque et IA : préserver la voix tout en accélérant",
@@ -1592,11 +1592,11 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA agence de communication : identifier vos 4 gains de productivité créative",
-      metaTitle: "Audit IA agence communication créative — Axion-IA",
+      metaTitle: "Audit IA agence communication créative — Axion-IA.com",
       metaDescription:
-        "Axion-IA audite les processus de votre agence créative et identifie les automations à ROI rapide. Rapport de recommandations en 48 h.",
+        "Axion-IA.com audite les processus de votre agence créative et identifie les automations à ROI rapide. Recommandations écrites.",
       h2Variants: [
-        "Déroulé audit IA agence créative en 48 h",
+        "Déroulé audit IA agence créative",
         "Processus créatifs les plus automatisables",
         "Ce que contient votre rapport d'audit IA agence",
       ],
@@ -1606,7 +1606,7 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
       resultat: "4 leviers IA identifiés",
       chiffre: "4",
       unite: "leviers",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/creatif-design",
     canonicalParent: "/fr/audit",
@@ -1623,7 +1623,7 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA augmente la productivité créative sans étouffer l'inspiration ? Guide 2026",
-      metaTitle: "Comment l'IA augmente la productivité créative ? — Axion-IA",
+      metaTitle: "Comment l'IA augmente la productivité créative ?",
       metaDescription:
         "Briefs, idéation, copy, production : les 5 usages IA qui multiplient la productivité des agences créatives et studios graphiques.",
       h2Variants: [
@@ -1647,12 +1647,12 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert secteur créatif et design",
-      metaTitle: "Agence IA créativité design France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du secteur créatif et design",
+      metaTitle: "Agence IA créativité design France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne agences créatives, studios graphiques et designers dans leur transformation IA. Audit, formation, implémentation.",
+        "Axion-IA.com accompagne agences créatives, studios graphiques et designers dans leur transformation IA. Audit, formation, implémentation.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé secteur créatif ?",
+        "Pourquoi un spécialiste IA du secteur créatif ?",
         "Nos déploiements IA dans les agences créatives",
         "Services IA pour agences de 3 à 50 personnes",
       ],
@@ -1672,9 +1672,9 @@ const KW_ARTS_CREATIF: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "ROI de l'IA dans une agence créative : chiffres réels et calculateur",
-      metaTitle: "ROI IA agence créative studio design — Axion-IA",
+      metaTitle: "ROI IA agence créative studio design — Axion-IA.com",
       metaDescription:
-        "De 15 000 € à 80 000 €/an libérés selon la taille de l'agence. Calculateur ROI IA et benchmarks pour studios créatifs par Axion-IA.",
+        "De 15 000 € à 80 000 €/an libérés selon la taille de l'agence. Calculateur ROI IA et benchmarks pour studios créatifs par Axion-IA.com.",
       h2Variants: [
         "Gains IA par poste en agence créative",
         "Calculateur ROI IA agence créative",
@@ -1712,9 +1712,9 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les grandes écoles de commerce : formation, recherche et administration augmentées",
-      metaTitle: "IA grande école de commerce France — Axion-IA",
+      metaTitle: "IA grande école de commerce France — Axion-IA.com",
       metaDescription:
-        "Axion-IA intervient dans les grandes écoles (HEC, ESSEC, ESCP…) : modules IA certifiants, conférences, workshops étudiants et formation corps professoral.",
+        "Axion-IA.com intervient en grandes écoles (HEC, ESSEC, ESCP…) : modules IA, conférences, ateliers étudiants et formation du corps professoral.",
       h2Variants: [
         "Quels modules IA intégrer dans un programme grande école ?",
         "IA et accréditation AACSB/EQUIS : conformité et valorisation",
@@ -1744,7 +1744,7 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Former votre équipe R&D à l'IA : accélérer la recherche et la valorisation",
-      metaTitle: "Former équipe R&D laboratoire IA France — Axion-IA",
+      metaTitle: "Former équipe R&D laboratoire IA France — Axion-IA.com",
       metaDescription:
         "Formation IA pour équipes R&D et laboratoires : veille automatisée, rédaction scientifique assistée, revue littérature IA. 1 à 2 jours sur site.",
       h2Variants: [
@@ -1775,7 +1775,7 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser l'administration universitaire avec l'IA : inscriptions, FAQ, planning simplifiés",
-      metaTitle: "IA administration université automatisation — Axion-IA",
+      metaTitle: "IA administration université automatisation — Axion-IA.com",
       metaDescription:
         "Chatbot FAQ étudiants, gestion inscriptions automatisée, reporting pédagogique IA : comment l'IA simplifie l'administration universitaire.",
       h2Variants: [
@@ -1805,12 +1805,12 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA institution d'enseignement supérieur : vos 4 leviers prioritaires en 48 h",
-      metaTitle: "Audit IA enseignement supérieur — Axion-IA France",
+      h1: "Audit IA institution d'enseignement supérieur : vos 4 leviers prioritaires",
+      metaTitle: "Audit IA enseignement supérieur — Axion-IA.com France",
       metaDescription:
-        "Axion-IA audite les processus de votre école ou université et identifie les automations à ROI rapide. Rapport livré en 48 h.",
+        "Axion-IA.com audite les processus de votre école ou université et identifie les automations à ROI rapide. Rapport écrit.",
       h2Variants: [
-        "Déroulé de l'audit IA enseignement supérieur en 48 h",
+        "Déroulé de l'audit IA enseignement supérieur",
         "Processus académiques les plus automatisables",
         "Feuille de route IA université post-audit",
       ],
@@ -1820,7 +1820,7 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
       resultat: "4 leviers IA prioritaires",
       chiffre: "4",
       unite: "leviers",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/enseignement-recherche",
     canonicalParent: "/fr/audit",
@@ -1837,7 +1837,7 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA transforme l'enseignement supérieur et la recherche en France ? Guide 2026",
-      metaTitle: "Comment l'IA transforme l'enseignement sup. ? — Axion-IA",
+      metaTitle: "Comment l'IA transforme l'enseignement sup. ? — Axion-IA.com",
       metaDescription:
         "Pédagogie, recherche, administration, orientation : les 6 usages IA qui transforment les universités et grandes écoles françaises.",
       h2Variants: [
@@ -1861,12 +1861,12 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert enseignement supérieur et recherche",
-      metaTitle: "Agence IA enseignement supérieur recherche — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA de l'enseignement supérieur et recherche",
+      metaTitle: "Agence IA enseignement supérieur recherche — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne grandes écoles, universités et laboratoires R&D dans leur transformation IA. Audit, formation, implémentation sur mesure.",
+        "Axion-IA.com accompagne grandes écoles, universités et laboratoires R&D dans leur transformation IA. Audit, formation, implémentation sur mesure.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé enseignement supérieur ?",
+        "Pourquoi un spécialiste IA de l'enseignement supérieur ?",
         "Nos interventions dans les grandes écoles et universités",
         "Services IA pour institutions académiques et centres R&D",
       ],
@@ -1886,9 +1886,9 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrer l'IA dans un programme ingénieur : modules, cas pratiques et certification",
-      metaTitle: "Intégrer l'IA programme ingénieur — Axion-IA France",
+      metaTitle: "Intégrer l'IA programme ingénieur — Axion-IA.com France",
       metaDescription:
-        "Playbook complet pour intégrer l'IA dans les formations ingénieur : contenu pédagogique, ateliers pratiques, évaluation, certification. Par Axion-IA.",
+        "Playbook complet pour intégrer l'IA dans les formations ingénieur : contenu pédagogique, ateliers pratiques, évaluation, certification. Par Axion-IA.com.",
       h2Variants: [
         "Structure d'un module IA pour élèves ingénieurs",
         "Cas pratiques IA adaptés aux spécialités ingénieur",
@@ -1910,9 +1910,9 @@ const KW_ENSEIGNEMENT: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Accélérer vos publications scientifiques avec l'IA : revue littérature et rédaction assistées",
-      metaTitle: "IA publications scientifiques accélérées — Axion-IA",
+      metaTitle: "IA publications scientifiques accélérées — Axion-IA.com",
       metaDescription:
-        "L'IA réduit de 40 % le temps de revue de littérature et accélère la rédaction d'articles. Guide Axion-IA pour laboratoires et chercheurs.",
+        "L'IA réduit de 40 % le temps de revue de littérature et accélère la rédaction d'articles. Guide Axion-IA.com pour laboratoires et chercheurs.",
       h2Variants: [
         "IA et revue systématique de littérature : méthode et outils",
         "Rédaction assistée IA pour articles scientifiques : éthique et limites",
@@ -1950,9 +1950,9 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA dans les collectivités territoriales : services aux citoyens et back-office modernisés",
-      metaTitle: "IA collectivité territoriale France — Axion-IA",
+      metaTitle: "IA collectivité territoriale France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne les collectivités territoriales dans l'adoption de l'IA : agents augmentés, services citoyens, conformité AI Act. ROI mesuré.",
+        "Axion-IA.com accompagne les collectivités territoriales dans l'adoption de l'IA : agents augmentés, services citoyens, conformité AI Act. ROI mesuré.",
       h2Variants: [
         "Quels processus administratifs automatiser avec l'IA en priorité ?",
         "IA et collectivités : conformité AI Act et RGPD obligatoire",
@@ -1982,7 +1982,7 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Former les agents publics à l'intelligence artificielle : montée en compétence rapide",
-      metaTitle: "Formation agents publics IA — Axion-IA France",
+      metaTitle: "Formation agents publics IA — Axion-IA.com France",
       metaDescription:
         "Formation IA sur mesure pour agents de la fonction publique : usages pratiques, conformité RGPD/AI Act, non-discrimination. 1 journée en présentiel.",
       h2Variants: [
@@ -1992,7 +1992,7 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     },
     variables: {
       process: "montée en compétence IA agents publics",
-      resultat: "agents opérationnels dès J+1",
+      resultat: "agents opérationnels",
       chiffre: "1",
       unite: "jour",
       delai: "dès la formation",
@@ -2012,7 +2012,7 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser le back-office de votre mairie avec l'IA : moins de saisie, plus de service",
-      metaTitle: "Automatiser back-office mairie IA — Axion-IA France",
+      metaTitle: "Automatiser back-office mairie IA — Axion-IA.com France",
       metaDescription:
         "Traitement demandes citoyen, rédaction courriers administratifs, gestion documents : l'IA simplifie le back-office des collectivités.",
       h2Variants: [
@@ -2042,12 +2042,12 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Audit IA service public et collectivité : 4 leviers d'efficacité en 48 h",
-      metaTitle: "Audit IA service public collectivité — Axion-IA",
+      h1: "Audit IA service public et collectivité : 4 leviers d'efficacité",
+      metaTitle: "Audit IA service public collectivité — Axion-IA.com",
       metaDescription:
-        "Axion-IA audite les processus de votre collectivité et identifie les automations conformes RGPD/AI Act à ROI rapide. Rapport en 48 h.",
+        "Axion-IA.com audite les processus de votre collectivité et identifie les automations conformes RGPD/AI Act à ROI rapide. Rapport écrit.",
       h2Variants: [
-        "Déroulé de l'audit IA collectivité en 48 h",
+        "Déroulé de l'audit IA collectivité",
         "Processus administratifs publics les plus automatisables",
         "Feuille de route IA collectivité post-audit",
       ],
@@ -2057,7 +2057,7 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
       resultat: "4 leviers IA conformes identifiés",
       chiffre: "4",
       unite: "leviers",
-      delai: "en 48 h",
+      delai: "sur devis",
     },
     urlCible: "/fr/audit/administration-publique",
     canonicalParent: "/fr/audit",
@@ -2074,9 +2074,9 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "AI Act et collectivités publiques : obligations de conformité et plan d'action 2026",
-      metaTitle: "Conformité AI Act collectivités 2026 — Axion-IA",
+      metaTitle: "Conformité AI Act collectivités 2026 — Axion-IA.com",
       metaDescription:
-        "Obligations AI Act pour les collectivités en 2026 : systèmes à haut risque, registre, évaluation impact, droits citoyens. Guide complet Axion-IA.",
+        "Obligations AI Act pour les collectivités en 2026 : systèmes à haut risque, registre, évaluation impact, droits citoyens. Guide complet Axion-IA.com.",
       h2Variants: [
         "Quels systèmes IA des collectivités sont soumis à l'AI Act ?",
         "Registre IA obligatoire pour les collectivités : comment le constituer",
@@ -2099,7 +2099,7 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Comment l'IA améliore le service public sans sacrifier l'humain ? Guide 2026",
-      metaTitle: "Comment l'IA améliore le service public ? — Axion-IA",
+      metaTitle: "Comment l'IA améliore le service public ? — Axion-IA.com",
       metaDescription:
         "Services citoyens, back-office, conformité : les 6 usages IA qui améliorent le service public en France, conformes RGPD et AI Act.",
       h2Variants: [
@@ -2123,12 +2123,12 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Axion-IA, le cabinet IA expert du secteur public et des collectivités",
-      metaTitle: "Agence IA administration publique France — Axion-IA",
+      h1: "Axion-IA.com, le spécialiste IA du secteur public et des collectivités",
+      metaTitle: "Agence IA administration publique France — Axion-IA.com",
       metaDescription:
-        "Axion-IA accompagne collectivités, EPCI et services d'État dans leur transformation IA conforme RGPD et AI Act. Audit, formation, implémentation.",
+        "Axion-IA.com accompagne collectivités, EPCI et services d'État dans leur transformation IA conforme RGPD et AI Act. Audit, formation, implémentation.",
       h2Variants: [
-        "Pourquoi un cabinet IA spécialisé secteur public ?",
+        "Pourquoi un spécialiste IA du secteur public ?",
         "Nos déploiements IA dans les collectivités françaises",
         "Services IA pour collectivités de 2 000 à 500 000 habitants",
       ],
@@ -2148,7 +2148,7 @@ const KW_ADMINISTRATION: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA et DSI de collectivité : déployer des solutions conformes et scalables",
-      metaTitle: "IA DSI collectivité territoire numérique — Axion-IA",
+      metaTitle: "IA DSI collectivité territoire numérique — Axion-IA.com",
       metaDescription:
         "Playbook IA pour les DSI de collectivités : architecture souveraine, intégration SI existant, conformité RGPD et AI Act, gouvernance données publiques.",
       h2Variants: [

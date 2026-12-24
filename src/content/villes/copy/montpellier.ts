@@ -88,7 +88,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
           "Pôle IT et jeux vidéo (Dell France siège, IBM Client Center, Ubisoft Montpellier, Cap Omega) : nos cas couvrent la qualification de leads B2B, le support client IA et la génération de contenus pour éditeurs.",
           "French Tech Méditerranée et BIC Montpellier : nos audits sont calibrés pour les startups et scale-ups du numérique qui veulent passer du POC IA à un déploiement opérationnel.",
           "Restitutions toujours en présentiel dans vos locaux montpelliérains : ateliers d'idéation, lecture du livrable avec votre comité de direction, plan d'action transmis en main propre.",
-          "Tarifs publics affichés, pas de devis opaque : vous savez exactement ce que vous payez avant de signer, et votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
+          "Un devis détaillé, préparé après un premier échange gratuit : vous savez exactement ce que vous payez avant de signer, et votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
         ],
         methodology: [
           {
@@ -653,7 +653,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
               "Construction d'un plan séance par séance calé sur vos outils (Claude, Mistral, GPT-4, outils métier), vos livrables réels et vos contraintes sectorielles montpelliéraines.",
           },
           {
-            step: "Séances pratiques sur vos vrais cas",
+            step: "Séances pratiques sur vos propres cas",
             detail:
               "Chaque séance travaille directement sur vos documents, vos prompts, votre workflow : rédaction médicale, documentation technique, génération de contenus jeux vidéo, analyse agronomique.",
           },
@@ -995,7 +995,7 @@ export const MONTPELLIER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Montpellier ?",
-      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME) et votre secteur.",
+      a: "Le tarif dépend du niveau retenu — audit ciblé (un service) ou audit stratégique (plusieurs services). Devis écrit noir sur blanc après un premier échange gratuit, calibré selon votre taille (TPE, PME) et votre secteur.",
     },
     {
       q: "Intervenez-vous dans les entreprises du parc Euromédecine ?",

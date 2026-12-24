@@ -15,6 +15,10 @@
  * ⚠️ Atteint par le WORKER : aucun import `server-only`, Next ni Server Action.
  */
 
+import {
+  identiteContact,
+  SELECT_CONTACT_CLIENT,
+} from "@/server/qualiopi/notifications/identite-contact";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "../../../../prisma/generated/client";
 import { inscriptionsActives } from "@/server/qualiopi/inscriptions/inscriptions-actives";
@@ -185,7 +189,7 @@ export async function passerDemandesListeStagiaires(
       nbParticipantsPrevus: true,
       clientId: true,
       estTestInterne: true,
-      client: { select: { raisonSociale: true, contactNom: true, contactEmail: true } },
+      client: { select: SELECT_CONTACT_CLIENT },
       documents: piecesContractuelles,
       _count: { select: { enrollments: { where: inscriptionsActives() } } },
       remisesRetours: {
@@ -233,6 +237,7 @@ export async function passerDemandesListeStagiaires(
         "fr",
         {
           contactNom: s.client.contactNom ?? "",
+          ...identiteContact(s.client),
           raisonSociale: s.client.raisonSociale,
           titreFormation: s.titreSession,
           dateDebutFormation: dateCourte.format(s.dateDebut),

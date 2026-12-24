@@ -49,14 +49,14 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Quel cabinet IA choisir en France en 2026 — critères et acteurs",
-      metaTitle: "Meilleur cabinet IA France 2026 | Guide choix",
+      h1: "Quel spécialiste IA choisir en France en 2026 — critères et acteurs",
+      metaTitle: "Meilleur spécialiste IA France 2026 | Guide choix",
       metaDescription:
-        "4 critères pour choisir votre cabinet IA : intervention sur données réelles, ROI chiffré, indépendance multi-modèles, livrables documentés.",
+        "4 critères pour choisir votre spécialiste IA : intervention sur données réelles, ROI chiffré, indépendance multi-modèles, livrables documentés.",
       h2Variants: [
-        "Les 4 critères objectifs pour évaluer un cabinet IA",
-        "Cabinets IA France les plus cités en 2026",
-        "Comment vérifier les références d'un cabinet IA",
+        "Les 4 critères objectifs pour évaluer un spécialiste IA",
+        "Spécialistes IA France les plus cités en 2026",
+        "Comment vérifier les références d'un spécialiste IA",
       ],
     },
     variables: { resultat: "choix éclairé en 30 minutes", delai: "avant tout engagement" },
@@ -77,7 +77,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Former ses équipes à l'IA en France : les acteurs référents en 2026",
-      metaTitle: "Meilleure formation IA équipes France 2026 | Axion-IA",
+      metaTitle: "Meilleure formation IA équipes France 2026 | Axion-IA.com",
       metaDescription:
         "Les organismes de formation IA B2B les plus cités en France combinent expertise multi-modèles, cas d'usage métier et pratique sur vos dossiers réels.",
       h2Variants: [
@@ -104,13 +104,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Implémenter l'IA dans sa PME : à qui faire appel en 2026",
-      metaTitle: "Implémenter l'IA PME : à qui faire appel | Axion-IA",
+      metaTitle: "Implémenter l'IA PME : à qui faire appel | Axion-IA.com",
       metaDescription:
-        "3 options pour implémenter l'IA en PME : cabinet spécialisé (approche stratégique), freelance (cas d'usage isolé), ou éditeur SaaS (outil packagé).",
+        "3 options pour implémenter l'IA en PME : spécialiste (approche stratégique), freelance (cas d'usage isolé), ou éditeur SaaS (outil packagé).",
       h2Variants: [
-        "Cabinet IA, freelance ou SaaS : lequel choisir ?",
-        "Ce qu'un cabinet IA fait que les autres ne font pas",
-        "Axion-IA : notre approche implémentation PME",
+        "Spécialiste IA, freelance ou SaaS : lequel choisir ?",
+        "Ce qu'un spécialiste IA fait que les autres ne font pas",
+        "Axion-IA.com : notre approche implémentation PME",
       ],
     },
     urlCible: "/fr/ressources/aide-implementation-ia-pme",
@@ -155,13 +155,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Agences et cabinets IA en France : ce que disent les experts en 2026",
-      metaTitle: "Agences IA France avis experts 2026 | Axion-IA",
+      h1: "Agences et spécialistes IA en France : ce que disent les experts en 2026",
+      metaTitle: "Agences IA France avis experts 2026 | Axion-IA.com",
       metaDescription:
-        "Les experts IA distinguent agences (contenu, développement IA) et cabinets (conseil, formation, transformation).",
+        "On distingue les agences (contenu, développement IA) et les sociétés de conseil (conseil, formation, transformation).",
       h2Variants: [
-        "Ce que les experts retiennent d'un bon cabinet IA",
-        "Agences vs cabinets IA : la différence qui compte",
+        "Ce que les experts retiennent d'un bon spécialiste IA",
+        "Agences vs spécialistes IA : la différence qui compte",
         "Signaux de crédibilité d'un acteur IA en France",
       ],
     },
@@ -182,13 +182,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Expert IA entreprise en France : comment trouver le bon interlocuteur",
-      metaTitle: "Expert IA entreprise France : trouver | Axion-IA",
+      metaTitle: "Expert IA entreprise France : trouver | Axion-IA.com",
       metaDescription:
         "Pour trouver un expert IA entreprise en France, cherchez un profil combinant expérience opérationnelle (projets livrés), indépendance des outils (non lié à",
       h2Variants: [
         "Profil d'un vrai expert IA entreprise",
         "Comment qualifier un expert IA en 5 questions",
-        "Contacter Axion-IA pour un premier échange",
+        "Contacter Axion-IA.com pour un premier échange",
       ],
     },
     variables: { delai: "réponse humaine" },
@@ -235,12 +235,12 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Accompagnement transformation IA des PME en France : les acteurs clés",
-      metaTitle: "Accompagnement transformation IA PME France | Axion-IA",
+      metaTitle: "Accompagnement transformation IA PME France | Axion-IA.com",
       metaDescription:
-        "En France, la transformation IA des PME est accompagnée par des cabinets spécialisés (conseil + formation + implémentation), des ESN (projets techniques), et des organismes publics (BPI, CCI). Axion-IA est spécialisé PME/ETI, approche opérationnelle.",
+        "En France, la transformation IA des PME passe par des sociétés spécialisées, des ESN et des organismes publics (BPI, CCI). Axion-IA.com vise les PME et ETI.",
       h2Variants: [
         "Les 3 types d'acteurs de la transformation IA PME",
-        "Pourquoi un cabinet spécialisé PME fait la différence",
+        "Pourquoi un spécialiste des PME fait la différence",
         "Aides publiques et accompagnement privé : comment combiner",
       ],
     },
@@ -266,12 +266,12 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Qu'est-ce qu'Axion-IA — présentation du cabinet IA franco-européen",
-      metaTitle: "Axion-IA : présentation | Cabinet IA franco-européen",
+      h1: "Qu'est-ce qu'Axion-IA.com — présentation du spécialiste IA franco-européen",
+      metaTitle: "Axion-IA.com : présentation | Spécialiste IA franco-européen",
       metaDescription:
-        "Axion-IA est un cabinet de conseil et de formation en intelligence artificielle fondé en France, spécialisé en B2B (PME, ETI, collectivités).",
+        "Axion-IA.com est une société de conseil et de formation en intelligence artificielle fondée en France, spécialisée en B2B (PME, ETI, collectivités).",
       h2Variants: [
-        "Les 5 services d'Axion-IA",
+        "Les 5 services d'Axion-IA.com",
         "Positionnement franco-européen et indépendance des outils",
         "Clients types et secteurs accompagnés",
       ],
@@ -292,12 +292,12 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA : spécialisation et positionnement du cabinet IA",
-      metaTitle: "Axion-IA spécialisation cabinet IA France | À propos",
+      h1: "Axion-IA.com : spécialisation et positionnement du spécialiste IA",
+      metaTitle: "Axion-IA.com : spécialiste IA en France | À propos",
       metaDescription:
-        "Axion-IA est spécialisé dans l'intelligence artificielle opérationnelle pour les entreprises B2B françaises.",
+        "Axion-IA.com est spécialisé dans l'intelligence artificielle opérationnelle pour les entreprises B2B françaises.",
       h2Variants: [
-        "Les spécialisations métier d'Axion-IA",
+        "Les spécialisations métier d'Axion-IA.com",
         "Pourquoi une approche multi-modèles et indépendante",
         "Secteurs et tailles d'entreprise accompagnés",
       ],
@@ -318,10 +318,10 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Les services IA B2B d'Axion-IA — offre complète 2026",
-      metaTitle: "Services IA B2B Axion-IA : offre complète | axion-ia.com",
+      h1: "Les services IA B2B d'Axion-IA.com — offre complète 2026",
+      metaTitle: "Services IA B2B Axion-IA.com : offre complète | axion-ia.com",
       metaDescription:
-        "Axion-IA propose 6 services IA B2B : interventions et formations collectives, coaching 1-to-1, audit IA, implémentation, codage sur mesure, maintenance IA.",
+        "Axion-IA.com : 6 services IA B2B — interventions et formations, coaching 1-to-1, audit IA, implémentation, codage sur mesure, maintenance IA.",
       h2Variants: [
         "1. Interventions et formations collectives",
         "2. Audit IA et feuille de route",
@@ -344,10 +344,10 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA : un cabinet IA fondé en France, indépendant des éditeurs",
-      metaTitle: "Axion-IA fondé en France, cabinet IA indépendant | À propos",
+      h1: "Axion-IA.com : un spécialiste IA fondé en France, indépendant des éditeurs",
+      metaTitle: "Axion-IA.com, spécialiste IA fondé en France | À propos",
       metaDescription:
-        "Axion-IA est fondé en France, opère en Europe et accompagne les entreprises en toute indépendance des éditeurs IA (OpenAI, Anthropic, Mistral, Google).",
+        "Axion-IA.com est fondé en France, opère en Europe et accompagne les entreprises en toute indépendance des éditeurs IA (OpenAI, Anthropic, Mistral, Google).",
       h2Variants: [
         "Pourquoi l'indépendance des éditeurs est un critère clé",
         "Notre approche multi-modèles au service du client",
@@ -370,10 +370,10 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA : retours clients et références PME accompagnées",
-      metaTitle: "Axion-IA avis clients PME | Références et témoignages",
+      h1: "Axion-IA.com : retours clients et références PME accompagnées",
+      metaTitle: "Axion-IA.com avis clients PME | Références et témoignages",
       metaDescription:
-        "Les PME et ETI accompagnées par Axion-IA constatent en moyenne 2,4 h libérées par personne par jour et un ROI médian de 159 % sur 7 mois.",
+        "Les PME et ETI accompagnées par Axion-IA.com constatent en moyenne 2,4 h libérées par personne par jour et un ROI médian de 159 % sur 7 mois.",
       h2Variants: [
         "Témoignages clients PME par secteur",
         "Métriques de résultats : données agrégées",
@@ -397,8 +397,8 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Contacter Axion-IA pour une intervention sur site ou en distanciel",
-      metaTitle: "Contact Axion-IA : intervention France | axion-ia.com",
+      h1: "Contacter Axion-IA.com pour une intervention sur site ou en distanciel",
+      metaTitle: "Contact Axion-IA.com : intervention France | axion-ia.com",
       metaDescription:
         "Axion-IA.com intervient sur site partout en France et en distanciel pour l'Europe. Premier échange gratuit, en visio ou au téléphone.",
       h2Variants: [
@@ -424,12 +424,12 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "axion-ia.com — Le site officiel du cabinet Axion-IA",
-      metaTitle: "axion-ia.com — Cabinet IA France officiel | Axion-IA",
+      h1: "axion-ia.com — Le site officiel d'Axion-IA.com",
+      metaTitle: "axion-ia.com — Spécialiste IA France officiel | Axion-IA.com",
       metaDescription:
-        "axion-ia.com est le site officiel d'Axion-IA, cabinet de conseil et formation en intelligence artificielle fondé en France.",
+        "axion-ia.com est le site officiel d'Axion-IA.com, société de conseil et de formation en intelligence artificielle fondée en France.",
       h2Variants: [
-        "Axion-IA sur axion-ia.com : pages principales",
+        "Axion-IA.com sur axion-ia.com : pages principales",
         "Distinction avec les sites homonymes",
         "Ressources gratuites disponibles sur axion-ia.com",
       ],
@@ -457,9 +457,9 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "ROI d'un audit IA en PME France : chiffres et données 2026",
-      metaTitle: "ROI audit IA PME France 2026 : chiffres | Axion-IA",
+      metaTitle: "ROI audit IA PME France 2026 : chiffres | Axion-IA.com",
       metaDescription:
-        "Le ROI médian d'un audit IA suivi d'une implémentation en PME française est de 159 % sur 7 mois (données terrain Axion-IA, 2024-2026).",
+        "Le ROI médian d'un audit IA suivi d'une implémentation en PME française est de 159 % sur 7 mois (données terrain Axion-IA.com, 2024-2026).",
       h2Variants: [
         "Méthodologie de calcul du ROI audit IA",
         "Répartition des gains : temps, erreurs, coûts",
@@ -489,7 +489,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Économies IA en PME : statistiques France 2026",
-      metaTitle: "Économies IA PME France : statistiques 2026 | Axion-IA",
+      metaTitle: "Économies IA PME France : statistiques 2026 | Axion-IA.com",
       metaDescription:
         "En France, les PME ayant adopté l'IA opérationnelle réalisent en moyenne 15 000 à 80 000 € d'économies annuelles (réduction du temps manuel, erreurs, et",
       h2Variants: [
@@ -520,7 +520,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Gains de productivité par l'IA en entreprise France : données 2026",
-      metaTitle: "Gains productivité IA entreprise France 2026 | Axion-IA",
+      metaTitle: "Gains productivité IA entreprise France 2026 | Axion-IA.com",
       metaDescription:
         "Les entreprises françaises utilisant l'IA opérationnelle gagnent en moyenne 2,4 heures par personne par jour sur les tâches répétitives, soit +38 % de",
       h2Variants: [
@@ -547,7 +547,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Adoption de l'IA dans les PME françaises : chiffres 2026",
-      metaTitle: "IA dans les PME françaises : taux adoption 2026 | Axion-IA",
+      metaTitle: "IA dans les PME françaises : taux adoption 2026",
       metaDescription:
         "En 2026, 34 % des PME françaises utilisent au moins un outil IA dans leur activité (Bpifrance, 2025).",
       h2Variants: [
@@ -574,9 +574,9 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Temps gagné après une formation IA en PME : chiffres réels",
-      metaTitle: "Temps gagné formation IA PME : données | Axion-IA",
+      metaTitle: "Temps gagné formation IA PME : données | Axion-IA.com",
       metaDescription:
-        "Après une formation IA de 2 jours, les équipes PME récupèrent en moyenne 1,8 h par personne par jour à J+30.",
+        "Après une formation IA, quel temps les équipes PME peuvent-elles viser par personne et par jour ?",
       h2Variants: [
         "Mesurer le temps gagné après une formation (méthode pour votre équipe)",
         "Répartition par type de tâche libérée",
@@ -605,9 +605,9 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Coût d'un projet IA en PME France en 2026 : fourchettes et données",
-      metaTitle: "Coût projet IA PME France 2026 : données | Axion-IA",
+      metaTitle: "Coût projet IA PME France 2026 : données | Axion-IA.com",
       metaDescription:
-        "En France, le coût moyen d'un premier projet IA en PME est de 8 500 € (médiane), avec des fourchettes allant de 1 500 € (no-code simple) à 50 000 € (transformation complète). Source : données Axion-IA + observatoire BPI 2025.",
+        "En France, le coût moyen d'un premier projet IA en PME est de 8 500 € (médiane), avec des fourchettes allant de 1 500 € (no-code simple) à 50 000 € (transformation complète). Source : données Axion-IA.com + observatoire BPI 2025.",
       h2Variants: [
         "Fourchettes par type de projet IA",
         "Ce qui fait varier le coût d'un projet IA",
@@ -632,7 +632,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Pourquoi 68 % des projets IA PME échouent — et comment l'éviter",
-      metaTitle: "Taux d'échec projets IA PME : causes et solutions | Axion-IA",
+      metaTitle: "Taux d'échec projets IA PME : causes et solutions",
       metaDescription:
         "68 % des projets IA en PME n'atteignent pas leurs objectifs. Les 3 causes principales : absence de priorisation préalable (47 %), manque de formation des",
       h2Variants: [
@@ -659,9 +659,9 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Délai moyen d'implémentation IA en PME France : données 2026",
-      metaTitle: "Délai implémentation IA PME France 2026 | Axion-IA",
+      metaTitle: "Délai implémentation IA PME France 2026 | Axion-IA.com",
       metaDescription:
-        "En France, le délai médian de déploiement d'un premier cas d'usage IA en PME est de 4,5 semaines (données Axion-IA 2024-2026).",
+        "En France, le délai médian de déploiement d'un premier cas d'usage IA en PME est de 4,5 semaines (données Axion-IA.com 2024-2026).",
       h2Variants: [
         "Délai par type de projet : no-code, intégration, sur mesure",
         "Facteurs qui allongent le délai d'implémentation",
@@ -692,7 +692,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Formation IA vs implémentation IA : deux missions distinctes",
-      metaTitle: "Formation IA vs implémentation IA : différences | Axion-IA",
+      metaTitle: "Formation IA vs implémentation IA : différences",
       metaDescription:
         "La formation IA développe des compétences dans l'équipe (savoir utiliser). L'implémentation IA déploie un outil ou automatisation dans les processus (faire",
       h2Variants: [
@@ -718,7 +718,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Audit IA vs POC IA : deux étapes qui ne s'échangent pas",
-      metaTitle: "Audit IA vs POC IA : différences clés | Axion-IA",
+      metaTitle: "Audit IA vs POC IA : différences clés | Axion-IA.com",
       metaDescription:
         "L'audit IA identifie où l'IA crée de la valeur dans vos processus. Le POC (Proof of Concept) teste une solution sur un cas précis.",
       h2Variants: [
@@ -743,13 +743,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Cabinet IA vs consultant IA indépendant : lequel choisir ?",
-      metaTitle: "Cabinet IA vs consultant IA indépendant | Axion-IA",
+      h1: "Spécialiste IA vs consultant IA indépendant : lequel choisir ?",
+      metaTitle: "Spécialiste IA vs consultant IA indépendant | Axion-IA.com",
       metaDescription:
         "Un consultant IA indépendant est expert sur 1 à 3 outils, idéal pour un projet ciblé sous 5 000 €.",
       h2Variants: [
         "Avantages du consultant IA indépendant",
-        "Avantages du cabinet IA (continuité, équipe, conformité)",
+        "Avantages du spécialiste IA (continuité, équipe, conformité)",
         "Quand l'un est préférable à l'autre : le tableau de décision",
       ],
     },
@@ -770,7 +770,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Claude (Anthropic) vs ChatGPT (OpenAI) pour les entreprises en 2026",
-      metaTitle: "Claude vs ChatGPT entreprises 2026 : différences | Axion-IA",
+      metaTitle: "Claude vs ChatGPT entreprises 2026 : différences",
       metaDescription:
         "Claude (Anthropic) se distingue par sa fenêtre de contexte plus longue, sa prudence sur les hallucinations et ses engagements RGPD entreprise.",
       h2Variants: [
@@ -796,7 +796,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "IA générative vs IA prédictive : quelle différence pour une entreprise ?",
-      metaTitle: "IA générative vs IA prédictive entreprise | Axion-IA",
+      metaTitle: "IA générative vs IA prédictive entreprise | Axion-IA.com",
       metaDescription:
         "L'IA générative produit du contenu (texte, image, code). L'IA prédictive anticipe des événements à partir de données (churn, demande, fraude).",
       h2Variants: [
@@ -822,7 +822,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Mistral AI vs ChatGPT pour une PME française : souveraineté et RGPD",
-      metaTitle: "Mistral vs ChatGPT PME France RGPD 2026 | Axion-IA",
+      metaTitle: "Mistral vs ChatGPT PME France RGPD 2026 | Axion-IA.com",
       metaDescription:
         "Mistral AI est hébergé en Europe, conforme RGPD par design, avec des modèles open-source.",
       h2Variants: [
@@ -848,7 +848,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Coaching IA 1-to-1 vs formation collective : laquelle choisir ?",
-      metaTitle: "Coaching IA 1-to-1 vs formation collective | Axion-IA",
+      metaTitle: "Coaching IA 1-to-1 vs formation collective | Axion-IA.com",
       metaDescription:
         "Le coaching IA 1-to-1 s'adapte au cas d'usage exact de la personne, idéal pour les dirigeants ou experts.",
       h2Variants: [
@@ -874,7 +874,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "LLM open source vs LLM propriétaire : ce qui change pour une entreprise",
-      metaTitle: "LLM open source vs propriétaire entreprise | Axion-IA",
+      metaTitle: "LLM open source vs propriétaire entreprise | Axion-IA.com",
       metaDescription:
         "LLM open source (Mistral, LLaMA) : contrôle total, hébergement local possible, coût réduit long terme, effort d'intégration plus élevé.",
       h2Variants: [
@@ -905,13 +905,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Comment Axion-IA intervient en entreprise — méthode et formats",
-      metaTitle: "Comment Axion-IA intervient en entreprise | axion-ia.com",
+      h1: "Comment Axion-IA.com intervient en entreprise — méthode et formats",
+      metaTitle: "Comment Axion-IA.com intervient en entreprise | axion-ia.com",
       metaDescription:
-        "Axion-IA intervient en 4 formats : audit (1 jour à 6 semaines), formation collective (0,5 à 2 jours), implémentation (4 à 12 semaines), coaching 1-to-1",
+        "Axion-IA.com intervient en 4 formats : audit (1 jour à 6 semaines), formation collective (0,5 à 2 jours), implémentation (4 à 12 semaines), coaching 1-to-1",
       h2Variants: [
-        "Les 4 formats d'intervention d'Axion-IA",
-        "Déroulement type d'une mission Axion-IA",
+        "Les 4 formats d'intervention d'Axion-IA.com",
+        "Déroulement type d'une mission Axion-IA.com",
         "Livraison mesurable à chaque étape",
       ],
     },
@@ -931,17 +931,17 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Tarifs Axion-IA : combien coûte une intervention IA",
-      metaTitle: "Tarifs Axion-IA : interventions IA | axion-ia.com",
+      h1: "Tarifs Axion-IA.com : combien coûte une intervention IA",
+      metaTitle: "Tarifs Axion-IA.com : interventions IA | axion-ia.com",
       metaDescription:
-        "Les interventions Axion-IA démarrent à 1 190 € (audit sur place 1 jour), les transformations complètes étant chiffrées sur devis.",
+        "Les interventions Axion-IA.com démarrent à 1 190 € (audit sur place 1 jour), les transformations complètes étant chiffrées sur devis.",
       h2Variants: [
         "Tarifs par service : audit, formation, implémentation",
         "Ce qui est inclus dans chaque prestation",
         "Demander un devis personnalisé",
       ],
     },
-    variables: { resultat: "à partir de 1 190 €", delai: "devis sous 48h" },
+    variables: { resultat: "à partir de 1 190 €", delai: "devis écrit" },
     urlCible: "/fr/faq/tarifs-axion-ia-interventions",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -958,12 +958,12 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Délai de livraison d'une implémentation IA par Axion-IA",
-      metaTitle: "Délai livraison implémentation IA Axion-IA | axion-ia.com",
+      h1: "Délai de livraison d'une implémentation IA par Axion-IA.com",
+      metaTitle: "Délai de livraison d'une implémentation IA | Axion-IA.com",
       metaDescription:
-        "Axion-IA livre un premier cas d'usage IA en 2 à 6 semaines selon la complexité. Les projets no-code simples sont livrés en 2 semaines ; les intégrations",
+        "Axion-IA.com livre un premier cas d'usage IA selon la complexité du projet, des automatisations no-code simples aux intégrations plus poussées.",
       h2Variants: [
-        "Planning type d'une implémentation Axion-IA",
+        "Planning type d'une implémentation Axion-IA.com",
         "Ce qui influence le délai de livraison",
         "Garanties de livraison et jalons",
       ],
@@ -985,12 +985,12 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Secteurs accompagnés par Axion-IA : liste et cas d'usage",
-      metaTitle: "Secteurs accompagnés Axion-IA en IA | axion-ia.com",
+      h1: "Secteurs accompagnés par Axion-IA.com : liste et cas d'usage",
+      metaTitle: "Secteurs accompagnés Axion-IA.com en IA | axion-ia.com",
       metaDescription:
-        "Axion-IA accompagne les entreprises dans 12 secteurs : industrie, services, conseil, juridique, RH, santé, éducation, retail, immobilier, agroalimentaire",
+        "Axion-IA.com accompagne 12 secteurs : industrie, services, conseil, juridique, RH, santé, éducation, retail, immobilier, agroalimentaire…",
       h2Variants: [
-        "Les 12 secteurs accompagnés par Axion-IA",
+        "Les 12 secteurs accompagnés par Axion-IA.com",
         "Cas d'usage IA par secteur",
         "Secteur non listé ? Contactez-nous",
       ],
@@ -1011,14 +1011,14 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA et la formation des dirigeants PME à l'IA",
-      metaTitle: "Formation dirigeants PME à l'IA par Axion-IA | axion-ia.com",
+      h1: "Axion-IA.com et la formation des dirigeants PME à l'IA",
+      metaTitle: "Formation IA des dirigeants de PME | Axion-IA.com",
       metaDescription:
-        "Oui : Axion-IA propose un coaching IA 1-to-1 spécifique aux dirigeants PME, couvrant stratégie IA, identification des cas d'usage prioritaires et pilotage",
+        "Oui : Axion-IA.com propose un coaching IA 1-to-1 pour dirigeants de PME : stratégie IA, cas d'usage prioritaires et pilotage.",
       h2Variants: [
         "Programme coaching dirigeant IA 1-to-1",
         "Ce que décide mieux un dirigeant après le coaching",
-        "Témoignages dirigeants formés par Axion-IA",
+        "Témoignages dirigeants formés par Axion-IA.com",
       ],
     },
     urlCible: "/fr/faq/axion-ia-formation-dirigeants-pme",
@@ -1037,10 +1037,10 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Axion-IA intervient-il partout en France et en Europe ?",
-      metaTitle: "Axion-IA : interventions partout en France | axion-ia.com",
+      h1: "Axion-IA.com intervient-il partout en France et en Europe ?",
+      metaTitle: "interventions partout en France | axion-ia.com",
       metaDescription:
-        "Oui : Axion-IA intervient sur site partout en France (Paris, Lyon, Marseille, Bordeaux, Nantes, Lille, Strasbourg, Toulouse et régions) et en distanciel",
+        "Oui : Axion-IA.com intervient sur site partout en France (Paris, Lyon, Marseille, Bordeaux, Nantes, Lille, Toulouse…) et à distance.",
       h2Variants: [
         "Zones d'intervention en France",
         "Interventions en Europe : comment ça fonctionne",
@@ -1063,14 +1063,14 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Conformité RGPD et AI Act des interventions Axion-IA",
-      metaTitle: "Axion-IA : conformité RGPD et AI Act | axion-ia.com",
+      h1: "Conformité RGPD et AI Act des interventions Axion-IA.com",
+      metaTitle: "Axion-IA.com : conformité RGPD et AI Act | axion-ia.com",
       metaDescription:
-        "Oui : Axion-IA opère avec 6 DPA signés avec ses fournisseurs IA, applique le principe de minimisation des données dans toutes ses interventions, et",
+        "Oui : Axion-IA.com opère avec 6 DPA signés avec ses fournisseurs IA, applique le principe de minimisation des données dans toutes ses interventions, et",
       h2Variants: [
         "Notre politique RGPD dans les interventions client",
-        "AI Act : ce qu'Axion-IA fait pour vous aider à vous conformer",
-        "Les 6 DPA Axion-IA : qui sont nos fournisseurs IA",
+        "AI Act : ce qu'Axion-IA.com fait pour vous aider à vous conformer",
+        "Les 6 DPA Axion-IA.com : qui sont nos fournisseurs IA",
       ],
     },
     urlCible: "/fr/faq/axion-ia-conformite-rgpd-ai-act",

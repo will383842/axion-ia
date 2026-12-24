@@ -149,3 +149,105 @@ describe("verifyTransport — le verdict rendu au démarrage du worker", () => {
     });
   });
 });
+
+// W1-S6 — un envoi ne peut plus durer sans fin, et son dépassement n'est jamais réessayé.
+describe("transport — durée maximale totale d'un envoi", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const message = { to: "a@exemple.fr", subject: "s", html: "<p>h</p>", text: "h" };
+
+  it("rejette à 600 s un envoi qui ne rend jamais, sans nouvel essai possible", async () => {
+    vi.resetModules();
+    createTransportMock.mockReturnValue({ sendMail: vi.fn(() => new Promise(() => {})) });
+    const { sendEmail, DUREE_MAX_ENVOI_MS } = await import("./client");
+    expect(DUREE_MAX_ENVOI_MS).toBe(600_000);
+    vi.useFakeTimers();
+    let erreur: unknown;
+    void sendEmail(message).catch((e: unknown) => {
+      erreur = e;
+    });
+    await vi.advanceTimersByTimeAsync(599_999);
+    expect(erreur).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    // `UnrecoverableError` : le nom que BullMQ lit pour ne jamais reprendre le job.
+    expect(erreur).toMatchObject({ code: "ETOTALTIMEOUT", name: "UnrecoverableError" });
+    const { classerEchecEnvoi } = await import("@/server/queue/workers/email-worker");
+    expect(classerEchecEnvoi(erreur)).toBe("ambigu");
+  });
+
+  it("ne laisse aucune minuterie après un envoi rapide ou refusé", async () => {
+    vi.resetModules();
+    const sendMail = vi
+      .fn()
+      .mockResolvedValueOnce({ messageId: "<m@x>" })
+      .mockRejectedValueOnce(new Error("refus"));
+    createTransportMock.mockReturnValue({ sendMail });
+    const { sendEmail } = await import("./client");
+    vi.useFakeTimers();
+    await expect(sendEmail(message)).resolves.toEqual({ messageId: "<m@x>" });
+    expect(vi.getTimerCount()).toBe(0);
+    await expect(sendEmail(message)).rejects.toThrow("refus");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+// W1-S6 (relecture) — un envoi abandonné ne doit pas garder sa connexion au détriment des suivants.
+describe("transport — après un dépassement de durée, le pool est renouvelé", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const message = { to: "a@exemple.fr", subject: "s", html: "<p>h</p>", text: "h" };
+  const figer = () => new Promise<never>(() => {});
+
+  /** Deux transports successifs : le premier ne rend jamais, le second accepte. */
+  async function preparer() {
+    vi.resetModules();
+    const ancien = { sendMail: vi.fn((_m: { signal?: AbortSignal }) => figer()), close: vi.fn() };
+    const neuf = { sendMail: vi.fn(async () => ({ messageId: "<m@x>" })), close: vi.fn() };
+    createTransportMock.mockReset();
+    createTransportMock.mockReturnValueOnce(ancien).mockReturnValueOnce(neuf);
+    const client = await import("./client");
+    vi.useFakeTimers();
+    const envoyer = () => client.sendEmail(message).catch((e: unknown) => e);
+    return { ancien, neuf, envoyer };
+  }
+
+  it("deux envois figés : le troisième part sur un pool neuf, l'ancien est fermé", async () => {
+    const { ancien, neuf, envoyer } = await preparer();
+    const figes = [envoyer(), envoyer()];
+    await vi.advanceTimersByTimeAsync(600_000);
+    await Promise.all(figes);
+    await expect(envoyer()).resolves.toEqual({ messageId: "<m@x>" });
+    expect(neuf.sendMail).toHaveBeenCalledTimes(1);
+    expect(ancien.close).toHaveBeenCalledTimes(1);
+    expect(neuf.close).not.toHaveBeenCalled();
+  });
+
+  it("chaque envoi abandonné libère sa connexion, et elle seule", async () => {
+    const { ancien, envoyer } = await preparer();
+    void envoyer();
+    await vi.advanceTimersByTimeAsync(300_000);
+    void envoyer();
+    await vi.advanceTimersByTimeAsync(300_000);
+    const signaux = ancien.sendMail.mock.calls.map((c) => c[0].signal);
+    expect(signaux.map((s) => s?.aborted)).toEqual([true, false]);
+  });
+
+  it("un autre envoi en cours sur l'ancien pool n'est pas coupé ; son dépassement tardif n'efface pas le nouveau", async () => {
+    const { ancien, neuf, envoyer } = await preparer();
+    void envoyer(); // t = 0
+    await vi.advanceTimersByTimeAsync(300_000);
+    void envoyer(); // t = 300 s, même pool
+    await vi.advanceTimersByTimeAsync(300_000); // le premier est abandonné
+    await envoyer(); // pool neuf
+    expect(ancien.close).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(300_000); // le second est abandonné à son tour
+    expect(ancien.close).toHaveBeenCalledTimes(1);
+    await envoyer();
+    expect(createTransportMock).toHaveBeenCalledTimes(2);
+    expect(neuf.sendMail).toHaveBeenCalledTimes(2);
+  });
+});

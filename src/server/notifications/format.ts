@@ -129,6 +129,7 @@ const TITLES: Record<NotificationCategory, string> = {
   CANDIDAT_SELF_ERASED: "Un candidat a supprimé sa candidature",
   DEPLOY_SUCCESS: "Déploiement réussi",
   DEPLOY_FAILED: "Échec déploiement",
+  CONTROLE_MISE_EN_LIGNE: "Site en ligne : écart au contrôle",
   BACKUP_SUCCESS: "Sauvegarde réussie",
   BACKUP_FAILED: "Échec sauvegarde",
   INCIDENT_DETECTED: "Incident détecté",
@@ -175,6 +176,8 @@ const CRM_SYNC_ALERT_LABELS: Record<CrmSyncAlertKind, string> = {
   reconcile_gap: "Enregistrements source sans ligne d'outbox",
   reconcile_failed: "Échec du batch de réconciliation",
   scan_capped: "Balayage d'abonnés plafonné — un optout CRM peut être raté",
+  reseau_canal: "Réseau apporteurs — envoi au CRM en panne",
+  reseau_refus: "Réseau apporteurs — envoi à vérifier (refus, anomalie ou retrait)",
 };
 
 const MD_V2_RESERVED = /[_*[\]()~`>#+\-=|{}.!\\]/g;
@@ -908,7 +911,8 @@ function formatBody(event: NotificationEvent): string {
         .join("\n");
     }
     case "DEPLOY_SUCCESS":
-    case "DEPLOY_FAILED": {
+    case "DEPLOY_FAILED":
+    case "CONTROLE_MISE_EN_LIGNE": {
       const p = event.payload;
       return [
         formatKV("Branche", p.branch),

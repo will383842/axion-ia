@@ -27,6 +27,8 @@ const h = vi.hoisted(() => ({
   dossierTx: vi.fn(),
   preavisTx: vi.fn(),
   dossiersListe: vi.fn(),
+  annoncer: vi.fn(),
+  indexables: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -76,6 +78,8 @@ vi.mock("@/lib/equipe/redirections", () => ({ estSlugRedirige: async () => false
 vi.mock("@/server/equipe/types/slugs-hubs", () => ({ slugEstUnHub: async () => false }));
 vi.mock("../page-equipe-eligibilite", () => ({ exclusionsCommunesPage: h.exclusion }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
+vi.mock("@/server/equipe/annonce-moteurs", () => ({ annoncerPages: h.annoncer }));
+vi.mock("@/lib/equipe/provisoire-lecture", () => ({ generiquesIndexables: h.indexables }));
 
 import { creerPageProvisoire } from "../page-provisoire";
 
@@ -123,6 +127,49 @@ beforeEach(() => {
   }));
   h.evenement.mockResolvedValue({});
   h.revalider.mockResolvedValue({});
+  h.annoncer.mockResolvedValue({ annoncees: 1 });
+  h.indexables.mockResolvedValue(true);
+});
+
+/** L'annonce n'est pas attendue : on laisse passer un tour de boucle. */
+const tour = () => new Promise((r) => setTimeout(r, 0));
+
+describe("annonce aux moteurs à la création", () => {
+  it("annoncée après la revalidation, avec la fiche et sa zone", async () => {
+    await creerPageProvisoire(ID, MAINTENANT);
+    await vi.waitFor(() => expect(h.annoncer).toHaveBeenCalledTimes(1));
+    expect(h.annoncer.mock.calls[0]![0]).toEqual([
+      { memberId: "m1", slug: "marie-isere", zone: expect.any(Array), page: "generique" },
+    ]);
+    expect(h.annoncer.mock.invocationCallOrder[0]!).toBeGreaterThan(
+      h.revalider.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("coupe-circuit des génériques : pas d'annonce", async () => {
+    h.indexables.mockResolvedValue(false);
+    const annoncer = vi.fn(async () => undefined);
+    await creerPageProvisoire(ID, MAINTENANT, undefined, annoncer);
+    await tour();
+    expect(annoncer).not.toHaveBeenCalled();
+  });
+
+  it("revalidation en échec : pas d'annonce", async () => {
+    const annoncer = vi.fn(async () => undefined);
+    await creerPageProvisoire(ID, MAINTENANT, async () => false, annoncer);
+    await tour();
+    expect(annoncer).not.toHaveBeenCalled();
+  });
+
+  it("une annonce qui lève ne casse rien", async () => {
+    const annoncer = vi.fn(async () => {
+      throw new Error("boum");
+    });
+    const r = await creerPageProvisoire(ID, MAINTENANT, undefined, annoncer);
+    await tour();
+    expect(r).toMatchObject({ cree: true });
+    expect(annoncer).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("creerPageProvisoire", () => {

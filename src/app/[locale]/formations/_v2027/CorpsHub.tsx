@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import {
   getFormationV2,
   getFormationsV2ByCategorie,
@@ -98,6 +99,7 @@ export async function CorpsFormations2027() {
               height={320}
               unoptimized
               priority
+              fetchPriority="high"
             />
             <nav className="fm-fan" aria-label="Les trois familles de formations">
               <a href="#generales">
@@ -266,7 +268,11 @@ export async function CorpsFormations2027() {
               Le <span className="fm-nw">rendez-vous</span> régulier
             </h3>
             <p className="fm-d">{REGULIER_APPUI}</p>
-            <Link className="fm-go-l" href="/fr/appel?depuis=formations-regulier" prefetch={false}>
+            <Link
+              className={`fm-go-l ${classeEvenementAppel("formations-regulier")}`}
+              href="/fr/appel"
+              prefetch={false}
+            >
               En parler lors d’un appel <Fleche />
             </Link>
           </div>

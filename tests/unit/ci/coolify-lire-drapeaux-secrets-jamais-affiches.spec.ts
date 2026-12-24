@@ -32,6 +32,9 @@ const NOUVEAUX = [
   "EMAIL_PROVIDER",
   "ZEPTOMAIL_WEBHOOK_KEY",
   "CALENDLY_APPORTEUR_URL",
+  "INDEXNOW_KEY",
+  "BING_WMT_API_KEY",
+  "REVALIDATE_SECRET",
 ];
 
 describe("coolify-lire-drapeaux : nouveaux drapeaux", () => {
@@ -48,6 +51,18 @@ describe("coolify-lire-drapeaux : nouveaux drapeaux", () => {
     expect(sortie).not.toContain("calendly.com");
     expect(sortie).toMatch(/ZEPTOMAIL_WEBHOOK_KEY = présent/);
     expect(sortie).toMatch(/CALENDLY_APPORTEUR_URL = présent/);
+  });
+
+  it("🔴 clés d'indexation et de revalidation : présent / absent seulement, même si la valeur est « true »", () => {
+    const noms = ["INDEXNOW_KEY", "BING_WMT_API_KEY", "REVALIDATE_SECRET"];
+    const sortie = afficher(noms.map((key) => ({ key, value: `SENTINELLE-${key}` })));
+    expect(sortie).not.toContain("SENTINELLE");
+    const vraies = afficher(noms.map((key) => ({ key, value: "true" })));
+    for (const k of noms) {
+      expect(sortie).toContain(`${k} = présent (valeur non lisible)`);
+      expect(vraies).toContain(`${k} = présent (valeur non lisible)`);
+      expect(afficher([])).toContain(`${k} = absent`);
+    }
   });
 
   it("absentes : « absent »", () => {

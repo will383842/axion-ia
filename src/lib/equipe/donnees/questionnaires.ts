@@ -318,6 +318,18 @@ export interface Questionnaire {
 
 // ─── Questionnaire v2 « Ma page » (apporteur) ───────────────────────────────────
 
+/**
+ * SOURCE UNIQUE des longueurs minimales de la saisie v2 : le schéma Zod (serveur), le compteur sous le champ et les
+ * messages d'erreur les lisent ici, jamais recopiées. Elles sont courtes exprès : la personne donne la matière.
+ * La complétude (`indexabilite.ts`) et l'examen avant mise en ligne (`examen/bornes.ts`) les lisent aussi.
+ */
+export const MINIMUMS_MA_PAGE_V2 = {
+  presentation: 40,
+  chemin_ia: 30,
+  pourquoi_axion: 20,
+  parcours: 10,
+} as const;
+
 type OptionsV2 = Partial<
   Pick<Question, "max" | "min" | "terrain" | "indexabilite" | "section" | "obligatoire">
 >;
@@ -357,7 +369,7 @@ function etapeV2(n: 1 | 2 | 3 | 4): Question[] {
       {
         max: 160,
         obligatoire: requise,
-        ...(requise ? { min: PARCOURS_MIN_V2 } : {}),
+        ...(requise ? { min: MINIMUMS_MA_PAGE_V2.parcours } : {}),
         indexabilite: "parcours",
         section: "parcours",
       },
@@ -467,9 +479,6 @@ function secteurV2(n: 1 | 2 | 3): Question[] {
   ];
 }
 
-/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon l'étape serait jugée incomplète). */
-export const PARCOURS_MIN_V2 = 20;
-
 /** Titres et aides des groupes d'écran de « Ma page » (lus par B2b). */
 export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: string }> = {
   photo: { titre: "Votre photo" },
@@ -539,7 +548,7 @@ export const QUESTIONS_COMMUNES_APPORTEUR_V2: readonly Question[] = [
   qv2(
     "presentation",
     "presentation",
-    "Présentez-vous en quelques lignes (300 à 800 caractères)",
+    "Présentez-vous en quelques lignes",
     {
       aide: "Écrivez comme vous parleriez à un dirigeant que vous rencontrez : qui vous êtes, ce que vous avez fait, ce qui vous plaît.",
       exemple:
@@ -547,7 +556,12 @@ export const QUESTIONS_COMMUNES_APPORTEUR_V2: readonly Question[] = [
       aEviter:
         "Experte en intelligence artificielle, je vous garantis 30 % de temps gagné dès le premier mois.",
     },
-    { max: 800, min: 300, obligatoire: true, section: "presentation" },
+    {
+      max: 800,
+      min: MINIMUMS_MA_PAGE_V2.presentation,
+      obligatoire: true,
+      section: "presentation",
+    },
   ),
   qv2(
     "langues",
@@ -591,12 +605,18 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
     "ia",
     "Ce qui vous a amené(e) à vous intéresser à l'IA",
     {
-      aide: "Un moment, une rencontre, un problème que vous avez vu : quelques phrases suffisent (120 caractères au moins).",
+      aide: "Un moment, une rencontre, un problème que vous avez vu : quelques phrases suffisent.",
       exemple:
         "En 2025, j'ai vu un client artisan préparer en dix minutes un devis qui lui prenait une soirée, avec un outil d'IA qu'il avait appris à utiliser. Je me suis dit que beaucoup d'entreprises autour de moi passaient à côté, simplement parce que personne ne leur avait montré par où commencer.",
       aEviter: "L'IA, c'est l'avenir, tout le monde va s'y mettre.",
     },
-    { max: 600, min: 120, obligatoire: true, indexabilite: "exemple", section: "chemin_ia" },
+    {
+      max: 600,
+      min: MINIMUMS_MA_PAGE_V2.chemin_ia,
+      obligatoire: true,
+      indexabilite: "exemple",
+      section: "chemin_ia",
+    },
   ),
   qv2(
     "pourquoi_axion",
@@ -609,7 +629,12 @@ export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
       aEviter:
         "Parce que c'est la meilleure entreprise d'IA de France et que ses prix sont imbattables.",
     },
-    { max: 600, min: 80, obligatoire: true, section: "pourquoi_axion" },
+    {
+      max: 600,
+      min: MINIMUMS_MA_PAGE_V2.pourquoi_axion,
+      obligatoire: true,
+      section: "pourquoi_axion",
+    },
   ),
   qv2(
     "region_aime",
@@ -827,7 +852,7 @@ export const schemaCommunApporteurV2 = z
     presenteeComme: z.enum(["collaboratrice", "collaborateur"]),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
     intitule: texte(1, 120).refine(intituleApporteurAdmis, MESSAGE_INTITULE_INTERDIT),
-    presentation: texte(300, 800),
+    presentation: texte(MINIMUMS_MA_PAGE_V2.presentation, 800),
     langues: z.array(texte(1, 40)).max(8).default([]),
   })
   .strict();

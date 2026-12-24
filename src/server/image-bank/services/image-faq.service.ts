@@ -81,7 +81,7 @@ export function buildImageFaqItems(args: {
   licenseLabel: string;
   locale: ImageFaqLocale;
   faqFiche?: FaqFiche[] | null;
-  /** Logo d'Axion IA : aucune question de réutilisation libre, une seule phrase de droits. */
+  /** Mention de droits d'un logo ou d'une image réservée : la question de réutilisation la cite (précédée d'un « Non » pour une image réservée). */
   droitsReserves?: string | null;
   /** Objet de la question de refus : « logo » (défaut) ou « image » (image réservée, hors logo). */
   objetReserve?: "logo" | "image";
@@ -90,19 +90,28 @@ export function buildImageFaqItems(args: {
 
   if (droitsReserves) {
     const image = args.objetReserve === "image";
-    // Image réservée : une réponse de fiche qui annonce une licence libre ou une réutilisation
+    // Image réservée ou logo : une réponse de fiche qui annonce une licence libre ou une réutilisation
     // serait fausse, on ne la reprend pas.
-    const base = (faqFiche ?? [])
-      .filter((q) => !image || !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
-      .map((q) => ({ question: q.question, answer: q.reponse }));
-    const objetFr = image ? "cette image" : "ce logo";
-    const objetEn = image ? "this image" : "this logo";
-    return sansDoublons([
-      ...base,
+    // Image réservée : le refus vient en premier, une réponse citée seule (moteur, IA, lecteur d'écran) reste juste.
+    // Logo : la mention seule. Elle autorise l'usage de presse et de citation : un « Non » devant la contredirait.
+    const refus =
       locale === "en"
-        ? { question: `Can I reuse ${objetEn}?`, answer: droitsReserves }
-        : { question: `Puis-je réutiliser ${objetFr} ?`, answer: droitsReserves },
-    ]);
+        ? {
+            question: `Can I reuse ${image ? "this image" : "this logo"}?`,
+            answer: image
+              ? `No, not without written permission. ${droitsReserves}`
+              : droitsReserves,
+          }
+        : {
+            question: `Puis-je réutiliser ${image ? "cette image" : "ce logo"} ?`,
+            answer: image ? `Non, pas sans autorisation écrite. ${droitsReserves}` : droitsReserves,
+          };
+    const base = (faqFiche ?? [])
+      .filter((q) => !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
+      // La même question posée par la fiche ne remplace jamais cette réponse.
+      .filter((q) => normaliser(q.question) !== normaliser(refus.question))
+      .map((q) => ({ question: q.question, answer: q.reponse }));
+    return sansDoublons([...base, refus]);
   }
 
   if (faqFiche && faqFiche.length > 0) {

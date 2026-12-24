@@ -5,6 +5,11 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ACTIONS, type ActionProposee } from "./consignes";
 import { DETECTEUR_MOTIFS } from "./tache";
+import {
+  CLE_PLAN_RETRAITS,
+  correctionsAutoActives,
+  lireRetraits,
+} from "../adaptateur/axion-lib-seo-plan-retraits";
 
 export interface CorrectionLue {
   readonly id: string;
@@ -22,6 +27,8 @@ export interface VueCorrections {
   readonly ouvertes: ReadonlyArray<CorrectionLue>;
   /** Adresses dont le motif a disparu depuis une proposition validée : à valider dans la Search Console (lecture seule). */
   readonly aRevalider: ReadonlyArray<string>;
+  /** Adresses retirées du plan par K10-auto, encore retirées. */
+  readonly retirees: ReadonlyArray<{ readonly chemin: string; readonly le: string }>;
 }
 
 const LIMITE = 100;
@@ -53,7 +60,9 @@ function lire(id: string, priorite: number, d: unknown): CorrectionLue | null {
 }
 
 export async function lireCorrections(
-  prisma: Pick<PrismaClient, "seoOpportunite" | "seoUrlConnue">,
+  prisma: Pick<PrismaClient, "seoOpportunite" | "seoUrlConnue"> &
+    Partial<Pick<PrismaClient, "contentGenConfig">>,
+  env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<VueCorrections | null> {
   try {
     const derniere = await prisma.seoOpportunite.findFirst({
@@ -73,6 +82,14 @@ export async function lireCorrections(
         const c = lire(x.id, x.priorite, x.details);
         if (c) ouvertes.push(c);
       }
+    }
+    // K10-auto : les retraits se lisent dans leur liste, quel que soit l'état de la proposition.
+    let retirees: VueCorrections["retirees"] = [];
+    if (correctionsAutoActives(env) && prisma.contentGenConfig) {
+      const config = await prisma.contentGenConfig.findUnique({
+        where: { key: CLE_PLAN_RETRAITS },
+      });
+      retirees = lireRetraits(config?.value).map((r) => ({ chemin: r.chemin, le: String(r.le) }));
     }
     const validees = await prisma.seoOpportunite.findMany({
       where: { detecteur: DETECTEUR_MOTIFS, etat: "traitee" },
@@ -97,7 +114,7 @@ export async function lireCorrections(
       });
       aRevalider = ok.map((x) => x.chemin);
     }
-    return { ouvertes, aRevalider };
+    return { ouvertes, aRevalider, retirees };
   } catch {
     return null;
   }

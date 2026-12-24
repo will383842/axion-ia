@@ -14,7 +14,7 @@
  * régénération ; la revalidation immédiate n'est faite que par les actions de l'écran admin.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
 import { CLE_CONFIG_PILOTAGE } from "../interrupteur";
 import { lireDisjoncteur } from "../equipe/disjoncteur";
 import {

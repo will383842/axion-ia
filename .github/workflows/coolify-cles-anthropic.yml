@@ -142,7 +142,7 @@ jobs:
             case "$CONTENEUR" in
               *[!A-Za-z0-9_.-]*) echo "::error::nom de conteneur inattendu."; exit 1 ;;
             esac
-            echo "Conteneur worker repéré (préfixe ${COOLIFY_WORKER_APP_UUID:0:4}…)."
+            echo "Conteneur worker repéré."
             lire_ssh() { # $1 = suffixe de clé (1, 2 ou 3) ; la valeur n'est JAMAIS affichée
               local v=""
               case "$1" in
@@ -245,7 +245,7 @@ jobs:
             envs=$(lire "$uuid")
             nom_present "$envs" "$nom" \
               || { echo "::error::$nom absent de l'application après écriture"; exit 1; }
-            echo "$nom (${uuid:0:4}…) : posée ($methode, HTTP $code), nom présent."
+            echo "$nom : posée ($methode, HTTP $code), nom présent."
           }
 
           for n in "${eligibles[@]}"; do

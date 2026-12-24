@@ -4,7 +4,7 @@
 // OpenAI ChatGPT, Google Gemini, Bing Copilot pour découvrir les permissions
 // d'usage en LLM/RAG/search/citation. Complète robots.txt + ai.txt.
 
-import { BOTS_BLOQUES } from "@/lib/seo/robots-agents";
+import { AGENTS_IA_AUTORISES, BOTS_BLOQUES } from "@/lib/seo/robots-agents";
 
 const AI_POLICY = {
   version: "1.0",
@@ -21,7 +21,8 @@ const AI_POLICY = {
     allowed: true,
     notes:
       "Training and citation allowed (decision of 2026-12-07), aligned with robots.txt and ai.txt.",
-    bots_allowed: ["GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended"],
+    // Même liste que ai.txt ; robots.txt les laisse lire par son groupe « * ».
+    bots_allowed: [...AGENTS_IA_AUTORISES],
   },
   search_indexing: {
     allowed: true,

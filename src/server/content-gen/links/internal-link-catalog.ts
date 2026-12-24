@@ -32,13 +32,7 @@ const STATIC_CATALOG: readonly InternalLinkEntry[] = [
   {
     topic: "audit IA",
     url: "/audit",
-    keywords: [
-      "audit",
-      "audits",
-      "diagnostic IA",
-      "évaluation IA",
-      "audit intelligence artificielle",
-    ],
+    keywords: ["audit", "audits", "évaluation IA", "audit intelligence artificielle"],
   },
   {
     topic: "formations IA",
@@ -77,7 +71,7 @@ const STATIC_CATALOG: readonly InternalLinkEntry[] = [
     keywords: ["contact", "devis", "rendez-vous", "prise de contact"],
   },
   {
-    topic: "diagnostic IA gratuit",
+    topic: "diagnostic de maturité IA",
     url: "/diagnostic",
     keywords: ["diagnostic gratuit", "diagnostic de maturité IA", "diagnostic de votre entreprise"],
   },

@@ -7,6 +7,24 @@ import { JOURS_RECENTS, JOURS_REFERENCE, type ApparenceJourLue } from "../alerte
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 
 export const JOURS_LUS_APPARENCES = 60;
+export const CLE_APPARENCES_COMPLET = "gsc:apparences:complet";
+/** Repère plus vieux que cela (relevé en panne) : ignoré. */
+const REPERE_MAX_MS = 48 * 3_600_000;
+
+/** Dernier jour récent complet noté par le relevé ; `null` = inconnu, périmé ou illisible. */
+export async function lireCompletJusquau(
+  prisma: Pick<PrismaClient, "contentGenConfig">,
+  maintenant: Date,
+): Promise<string | null> {
+  try {
+    const l = await prisma.contentGenConfig.findUnique({ where: { key: CLE_APPARENCES_COMPLET } });
+    const v = l?.value as { jusquau?: unknown; calculeLe?: unknown } | null | undefined;
+    if (typeof v?.jusquau !== "string" || typeof v.calculeLe !== "string") return null;
+    return maintenant.getTime() - Date.parse(v.calculeLe) <= REPERE_MAX_MS ? v.jusquau : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function lireApparencesBrutes(
   prisma: Partial<Pick<PrismaClient, "gscApparenceJour">>,
@@ -20,7 +38,11 @@ export async function lireApparencesBrutes(
       orderBy: { jour: "asc" },
     });
     return lignes.map((l) => ({ ...l, jour: enJour(l.jour) }));
-  } catch {
+  } catch (err) {
+    // Jamais un silence sans trace : l'alerte et l'écran s'en remettent à ce `null`.
+    console.warn(
+      `[apparences-gsc] archive illisible : ${err instanceof Error ? err.name : "erreur"}`,
+    );
     return null;
   }
 }

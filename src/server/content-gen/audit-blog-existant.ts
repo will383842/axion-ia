@@ -14,7 +14,7 @@
  *
  * Décisions de Will qui bornent ce module (CONTEXTE-DEJA-FAIT.md) :
  *   - « tout indexable » : aucun plancher de mots ne dé-indexe seul. Les
- *     articles courts et les pages Grenoble sont LISTÉS, sans bouton ;
+ *     articles courts sont LISTÉS, sans bouton ;
  *   - jamais de DELETE : seules des actions réversibles sont proposées.
  */
 
@@ -31,7 +31,6 @@ export type CategorieAudit =
   | "doctrine-grave"
   | "faux-cas-clients"
   | "avis-signes"
-  | "grenoble"
   | "promesses-etiquettes"
   | "tres-courts"
   | "doublons";
@@ -91,13 +90,6 @@ export const CATEGORIES_AUDIT: ReadonlyArray<DescriptionCategorie> = [
     geste: "liste-seule",
   },
   {
-    id: "grenoble",
-    titre: "Pages qui parlent de Grenoble",
-    explication:
-      "Jamais « Grenoble » dans la communication. Certaines pages se classent peut-être : LISTE SEULE avec le trafic Search Console, la décision est celle de Will.",
-    geste: "liste-seule",
-  },
-  {
     id: "tres-courts",
     titre: "Articles de moins de 500 mots",
     explication:
@@ -133,6 +125,8 @@ const CODES_FAUX_CAS: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>([
   "temoignage-axion",
   "citation-temoin",
   "preuve-sociale-vague",
+  "faux-client",
+  "fausse-equipe-locale",
 ]);
 
 const CODES_PROMESSES: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>([
@@ -144,6 +138,9 @@ const CODES_PROMESSES: ReadonlySet<CodeInterdit> = new Set<CodeInterdit>([
   "prix-barre",
   "multiple-garantie",
   "seuil-garantie-euros",
+  "promesse-conformite",
+  "superlatif-marche",
+  "suppression-postes",
 ]);
 
 /** Un article publié, tel que la page le charge. */
@@ -259,7 +256,6 @@ export function auditerArticles(
     "doctrine-grave": [],
     "faux-cas-clients": [],
     "avis-signes": [],
-    grenoble: [],
     "promesses-etiquettes": [],
     "tres-courts": [],
     doublons: [],
@@ -285,9 +281,6 @@ export function auditerArticles(
     if (e.expertNom && e.expertNom.trim() && e.expertTexte && e.expertTexte.trim()) {
       sortie["avis-signes"].push(ligne(e, [], { signataire: e.expertNom.trim() }));
     }
-
-    const grenoble = resumerConstats(constats, new Set<CodeInterdit>(["grenoble"]));
-    if (grenoble.length > 0) sortie.grenoble.push(ligne(e, grenoble));
 
     const promesses = resumerConstats(constats, CODES_PROMESSES);
     if (promesses.length > 0) sortie["promesses-etiquettes"].push(ligne(e, promesses));

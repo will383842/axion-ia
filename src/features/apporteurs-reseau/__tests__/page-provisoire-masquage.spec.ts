@@ -14,6 +14,10 @@ const h = vi.hoisted(() => ({
   refus: vi.fn(),
   evenementDernier: vi.fn(),
   evenementCree: vi.fn(),
+  signalerRetrait: vi.fn(),
+}));
+vi.mock("@/lib/equipe/signaler-retrait", () => ({
+  signalerRetraitAuxMoteurs: h.signalerRetrait,
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -213,5 +217,142 @@ describe("refus actif, dossier d'essai, réaffichage (CARTE-2B, 2, C, F)", () =>
     );
     expect(r).toMatchObject({ reaffichees: 0 });
     expect(h.maj).not.toHaveBeenCalled();
+  });
+});
+
+describe("retrait signalé aux moteurs (D1)", () => {
+  type Evt = { action: string; details: unknown };
+  let journal: Evt[];
+  let point: boolean;
+  const dossier = {
+    id: "a1",
+    statut: "signe",
+    resilieAt: null,
+    effaceLe: null,
+    contratSigneCle: "c",
+    siren: "000000000",
+  };
+
+  beforeEach(() => {
+    journal = [];
+    point = true;
+    h.membres.mockImplementation(async () => [
+      { ...fiche("f1", "a1", jours(5)), showOnMap: point },
+    ]);
+    h.maj.mockImplementation(async (a: { data: { showOnMap: boolean } }) => {
+      point = a.data.showOnMap;
+    });
+    h.evenementCree.mockImplementation(async (a: { data: Evt }) => {
+      journal.push({ action: a.data.action, details: a.data.details });
+    });
+    h.evenementDernier.mockImplementation(async () => journal[journal.length - 1] ?? null);
+    h.dossiers.mockResolvedValue([dossier]);
+    h.accords.mockResolvedValue([]);
+    h.signalerRetrait.mockResolvedValue(true);
+  });
+
+  const passage = () =>
+    masquerPagesProvisoiresInvisibles(
+      T,
+      vi.fn(async () => true),
+      "a1",
+    );
+  const refuser = () => h.refus.mockResolvedValue([{ apporteurId: "a1" }]);
+  const annuler = () => h.refus.mockResolvedValue([]);
+  const actions = () => journal.map((e) => e.action);
+
+  it("refus : le retrait est signalé une fois, après la revalidation ; un second passage ne signale rien", async () => {
+    refuser();
+    const ordre: string[] = [];
+    h.signalerRetrait.mockImplementation(async () => ordre.push("signalement"));
+    await masquerPagesProvisoiresInvisibles(T, async () => ordre.push("revalidation"), "a1");
+    expect(ordre).toEqual(["revalidation", "signalement"]);
+    expect(h.signalerRetrait).toHaveBeenCalledWith("marie-f1", expect.any(Array));
+    await passage();
+    expect(h.signalerRetrait).toHaveBeenCalledTimes(1);
+  });
+
+  it("revalidation en panne : le retrait est tout de même signalé", async () => {
+    refuser();
+    await masquerPagesProvisoiresInvisibles(
+      T,
+      async () => {
+        throw new Error("cache");
+      },
+      "a1",
+    );
+    expect(h.signalerRetrait).toHaveBeenCalledTimes(1);
+  });
+
+  it("point déjà retiré au moment du masquage : signalé une seule fois, et le point n'est pas remis ensuite", async () => {
+    point = false;
+    refuser();
+    await passage();
+    await passage();
+    expect(h.signalerRetrait).toHaveBeenCalledTimes(1);
+    expect(h.membres.mock.calls[0]![0].where.OR).toContainEqual({
+      events: { some: { action: "mise_en_ligne_signalee" } },
+    });
+    annuler();
+    await passage();
+    expect(point).toBe(false);
+    expect(h.maj).not.toHaveBeenCalled();
+    expect(actions()).toEqual(["provisoire.masquee", "provisoire.reaffichee"]);
+  });
+
+  it("refus annulé : la page revient (trace de réaffichage) ; un nouveau refus est signalé de nouveau", async () => {
+    refuser();
+    await passage();
+    annuler();
+    await passage();
+    expect(point).toBe(true);
+    refuser();
+    await passage();
+    expect(h.signalerRetrait).toHaveBeenCalledTimes(2);
+  });
+
+  it("panne du signalement : le geste aboutit quand même", async () => {
+    refuser();
+    h.signalerRetrait.mockRejectedValue(new Error("moteurs"));
+    await expect(passage()).resolves.toMatchObject({ masquees: 1 });
+    expect(h.signalerRetrait).toHaveBeenCalledTimes(1);
+    expect(point).toBe(false);
+  });
+});
+
+describe("AU25 B2 : revalidation non faite au masquage ou au réaffichage", () => {
+  const dossier = (resilieAt: Date | null) => [
+    { id: "a1", statut: "signe", resilieAt, effaceLe: null, contratSigneCle: "c", siren: "0" },
+  ];
+  const aRefaire = () =>
+    h.evenementCree.mock.calls.filter(
+      (c) => c[0].data.action === "provisoire.revalidation_a_faire",
+    );
+
+  it.each([
+    ["masquage", jours(1), null],
+    ["réaffichage", null, { action: "provisoire.masquee", details: {} }],
+  ])("%s : `false` note la revalidation à refaire", async (_cas, resilieAt, dernier) => {
+    h.membres.mockResolvedValue([{ ...fiche("p", "a1", jours(5)), showOnMap: dernier === null }]);
+    h.dossiers.mockResolvedValue(dossier(resilieAt));
+    h.accords.mockResolvedValue([]);
+    h.evenementDernier.mockResolvedValue(dernier);
+    await masquerPagesProvisoiresInvisibles(
+      T,
+      vi.fn(async () => false),
+    );
+    expect(aRefaire()).toHaveLength(1);
+    expect(aRefaire()[0]![0].data.memberId).toBe("p");
+  });
+
+  it("revalidation faite : rien n'est noté", async () => {
+    h.membres.mockResolvedValue([fiche("p", "a1", jours(5))]);
+    h.dossiers.mockResolvedValue(dossier(jours(1)));
+    h.accords.mockResolvedValue([]);
+    await masquerPagesProvisoiresInvisibles(
+      T,
+      vi.fn(async () => true),
+    );
+    expect(aRefaire()).toHaveLength(0);
   });
 });

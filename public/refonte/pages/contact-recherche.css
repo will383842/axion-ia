@@ -459,7 +459,6 @@
   font-size: 1rem;
   font-weight: 400;
   color: var(--color-fg-muted);
-  text-transform: capitalize;
 }
 .p27 .cr-pills {
   display: flex;
@@ -625,7 +624,6 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-right: 2px;
   color: inherit;
   text-underline-offset: 3px;
 }

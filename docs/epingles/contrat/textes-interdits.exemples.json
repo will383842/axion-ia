@@ -10,7 +10,7 @@
     { "texte": "Visuel généré avec une intelligence artificielle", "interdits": ["générée par IA"] },
     { "texte": "Aucun gain garanti pour vous", "interdits": ["Aucun gain garanti"] },
     { "texte": "Frais de déplacement en plus", "interdits": ["frais de déplacement"] },
-    { "texte": "Équipe locale à Grenoble", "interdits": ["Grenoble"] },
+    { "texte": "Équipe locale à Grenoble", "interdits": [] },
     { "texte": "Cabinet certifié Qualiopi", "interdits": ["certifié", "Qualiopi"] },
     { "texte": "Un agent conversationnel ou société de services : lequel choisir ?", "interdits": [] },
     { "texte": "Vous ou votre équipe, qui répond aux clients ?", "interdits": [] },
@@ -18,7 +18,7 @@
     { "texte": "Le texte est généré à la demande par un formulaire", "interdits": [] },
     { "texte": "Williams Jullin accompagne seul le chef d'entreprise", "interdits": [] },
     { "texte": "Un certificat de conformité et la voie de l'Estonienne", "interdits": [] },
-    { "texte": "Grenoble en quatre étapes", "chemin": "/fr/exemple-page", "interdits": ["Grenoble"] },
+    { "texte": "Grenoble en quatre étapes", "chemin": "/fr/exemple-page", "interdits": [] },
     { "texte": "Un grenoblois, une grenouille et le Grenoblois", "interdits": [] }
   ]
 }

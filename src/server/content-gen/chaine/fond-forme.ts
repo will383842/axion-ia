@@ -39,6 +39,7 @@
  * meta-titre-marque      : FOND  (b) marque dans le metaTitle, ajoutée par le gabarit
  * h1_marque_ou_separateur: FOND  (b) mélange marque ET séparateur « | » : classé FOND en bloc
  * conseil_faire_seul     : FOND  (d) promesse fausse (« faites-le vous-même »), contraire à la doctrine
+ * part-recopiee          : FOND  (d) actualité qui recopie sa source
  * ancien-slogan          : FOND  (b) ancien slogan de marque retiré, repris dans un contenu neuf
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
  *
@@ -106,6 +107,8 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   "plagiat",
   // Barrières de publication et faits avant publication
   "aucun-fait-de-base",
+  "chiffre-absent-extrait",
+  "part-recopiee",
   "fidelite-kb",
   "fidelite-llm",
   "fact-check-claude",
@@ -115,6 +118,7 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   "reprise-source-rss",
   "chiffre-sans-source-irreparable",
   "trop-de-phrases-retirees",
+  "autorite-sans-source",
   // Refus de forçage sous le seuil
   "interdit",
   "faits",

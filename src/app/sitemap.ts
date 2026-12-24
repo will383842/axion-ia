@@ -1,4 +1,5 @@
 import { VILLES_PUBLIABLES_CAP } from "@/generated/villes-publiables";
+import { cheminsRetiresDuPlan, filtrerEntreesRetirees } from "@/lib/seo/plan-retraits";
 import { porteQualiteVilleActive, villeIndexableParPorte } from "@/lib/villes-porte-qualite";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import type { MetadataRoute } from "next";
@@ -34,6 +35,7 @@ import { AUTOMATISATION_SLUGS_FR, AUTOMATISATION_SLUGS_EN } from "@/content/auto
 import { getIndexableRegions } from "@/content/regions";
 import { getRegionByDepartement } from "@/content/villes/core";
 import { tousLesCodesDepartement } from "@/lib/equipe/departements-limitrophes";
+import { departementsHorsIndex } from "@/lib/equipe/departements-sans-contenu";
 import { VILLES, getIndexableVilles, isVilleIndexable } from "@/content/villes";
 import {
   getIndexableBlogPosts,
@@ -88,6 +90,7 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { REFONTE } from "@/lib/refonte/pages";
+import { cheminsExclusDuPlan } from "@/lib/seo/plans-exclusions";
 import { clePourOuNull } from "@/app/[locale]/pour/[public]/cles";
 import {
   CAS_USAGE,
@@ -666,7 +669,16 @@ export default async function sitemap(props: {
   strict?: boolean;
 }): Promise<MetadataRoute.Sitemap> {
   const entrees = await construireSitemap(props);
-  return entrees.filter((e) => estIndexableAuPlan(e.url));
+  // Deux retraits, chacun éteint par défaut (ensemble vide) :
+  // K10-auto (adresses cassées) et P-sitemap-8 (retrait avec mesure).
+  const exclus = await cheminsExclusDuPlan();
+  return filtrerEntreesRetirees(
+    entrees.filter(
+      (e) =>
+        estIndexableAuPlan(e.url) && (exclus.size === 0 || !exclus.has(new URL(e.url).pathname)),
+    ),
+    await cheminsRetiresDuPlan(),
+  );
 }
 
 async function construireSitemap(props: {
@@ -723,7 +735,10 @@ async function construireSitemap(props: {
       return filterEnIfDisabled(buildImplementationSitemap(editorialFor("implementation")));
     case "implantations":
       return filterEnIfDisabled(
-        buildImplantationsHubSitemap(editorialFor("villes", VILLES_EDITORIAL)),
+        buildImplantationsHubSitemap(
+          editorialFor("villes", VILLES_EDITORIAL),
+          await departementsHorsIndex(),
+        ),
       );
     case "services-villes-audit":
       return filterEnIfDisabled(
@@ -938,6 +953,15 @@ export function casUsageEntries(): MetadataRoute.Sitemap {
   return [...hub, ...cas];
 }
 
+/** P-sitemap-7 : adresses portées par le plan de leur famille, donc absentes de `pages.xml` (pas de doublon). */
+const PORTEES_PAR_UN_AUTRE_PLAN: ReadonlySet<string> = new Set([
+  "/carrieres",
+  "/formations",
+  "/formations/secteurs",
+  "/formations/metiers",
+  "/implantations",
+]);
+
 function buildPagesSitemap(
   now: Date,
   hubGuidesIndexable = true,
@@ -957,6 +981,7 @@ function buildPagesSitemap(
     // (règle automatique de `avisPublies`) mais figurait dans pages.xml. Il revient seul au 1er avis.
     if (key === "/avis" && !avisAffiches) continue;
     if (isSlugTemplate(key)) continue;
+    if (PORTEES_PAR_UN_AUTRE_PLAN.has(key as string)) continue;
     // V1-17 : hub /guides vide = noindex, donc hors pages.xml (revient seul avec le 1er guide).
     if (key === "/guides" && !hubGuidesIndexable) continue;
     // Baromètre 2027 (horloge réelle, `now` ici est une date éditoriale) : noindex donc hors pages.xml avant BAROMETRE_DATE_OUVERTURE (1er décembre 2026).
@@ -1798,7 +1823,10 @@ function buildFormationsSitemap(now: Date): MetadataRoute.Sitemap {
 // Anti-doorway HCU 2024 : seules les régions `noindex: false` entrent ici.
 // Les villes sont émises dans des sub-sitemaps dédiés `villes-<region>(-<n>)`
 // pour rester sous SITEMAP_CHUNK_SIZE par fichier (best practice 2026).
-function buildImplantationsHubSitemap(now: Date): MetadataRoute.Sitemap {
+function buildImplantationsHubSitemap(
+  now: Date,
+  departementsSortis: ReadonlySet<string>,
+): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
 
   // Hub /implantations · /locations
@@ -1835,10 +1863,11 @@ function buildImplantationsHubSitemap(now: Date): MetadataRoute.Sitemap {
     });
   }
 
-  // G5 : une page par département (tous, même sans collaborateur), toujours indexable.
+  // G5 : une page par département. L10 : une page sans collaborateur ni contenu propre sort du plan
+  // (drapeau éteint : la liste est vide, les 101 restent).
   for (const code of tousLesCodesDepartement()) {
     const region = getRegionByDepartement(code);
-    if (!region) continue;
+    if (!region || departementsSortis.has(code)) continue;
     const frUrl = `${SITE_URL}/fr/implantations/${region.slug}/departement/${code.toLowerCase()}`;
     const enUrl = `${SITE_URL}/en/locations/${region.slug}/department/${code.toLowerCase()}`;
     // EN désactivé : /en/ redirige en 301, donc ni URL ni hreflang EN (cf. AGENTS.md).

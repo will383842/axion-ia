@@ -275,6 +275,17 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     return { deps, redis, envoyer, journaliser };
   }
 
+  it("les alertes Bing sont bien collectées (relevé élargi allumé)", async () => {
+    const f = fabrique({ env: { BING_RELEVE_ELARGI_ENABLED: "true" } });
+    Object.assign(f.deps.prisma, {
+      seoMotifJour: {
+        findMany: vi.fn(async () => [{ date: MAINTENANT, motif: "cle_refusee", nombre: 1 }]),
+      },
+    });
+    await tacheAlertes(f.deps);
+    expect(f.envoyer.mock.calls[0]?.[0].text).toContain("Clé Bing refusée");
+  });
+
   it("éteint par défaut : rien lu, rien envoyé", async () => {
     const { deps, envoyer, redis } = fabrique({ env: { CONTENT_PILOTAGE_ALERTES: "" } });
     expect(await tacheAlertes(deps)).toEqual({ issue: "saute", motif: "alertes_eteintes" });
@@ -284,6 +295,18 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     }
     expect(envoyer).not.toHaveBeenCalled();
     expect(redis.set).not.toHaveBeenCalled();
+  });
+  it("apparences : archive lue seulement avec GSC_APPARENCES_ALERTE_ENABLED", async () => {
+    for (const [env, fois] of [
+      [{}, 0],
+      [{ GSC_APPARENCES_ALERTE_ENABLED: "true" }, 1],
+    ] as const) {
+      const f = fabrique({ env });
+      const findMany = vi.fn(async () => []);
+      Object.assign(f.deps.prisma, { gscApparenceJour: { findMany } });
+      await tacheAlertes(f.deps);
+      expect(findMany).toHaveBeenCalledTimes(fois);
+    }
   });
   it("pilotage éteint ou build stub : saute", async () => {
     expect(await tacheAlertes(fabrique({ env: { CONTENT_PILOTAGE_SEO: "" } }).deps)).toEqual({
@@ -559,6 +582,25 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 1, envoyees: 1 });
     expect(f.envoyer.mock.calls[0]![0].text).toContain("21");
   });
+  it("départements passés en noindex exprès : aucune alerte de sorties du plan", async () => {
+    const disparues = Object.fromEntries(
+      Array.from({ length: 60 }, (_, i) => [
+        `https://axion-ia.com/fr/implantations/r/departement/${i}`,
+        { le: "2026-12-04", cause: "departement_sans_contenu" },
+      ]),
+    );
+    const f = fabrique({
+      registre: {
+        version: 1,
+        dernierTotal: 500,
+        dernierJour: "2026-12-04",
+        dernierPassage: { jour: "2026-12-04", issue: "fait" },
+        disparues,
+      },
+    });
+    expect(await tacheAlertes(f.deps)).toMatchObject({ detectees: 0 });
+    expect(f.envoyer).not.toHaveBeenCalled();
+  });
   it("Redis illisible : on se tait", async () => {
     const f = fabrique({
       depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
@@ -588,8 +630,8 @@ describe("sorties du plan du site (P-technique-2)", () => {
     expect(a.map((x) => x.cle)).toEqual(["plan-illisible"]);
   });
 
-  it("alerte « plan tronqué » et « plan vide », avec la procédure de réamorçage", () => {
-    for (const issue of ["plan_tronque", "plan_vide"]) {
+  it("alerte « plan tronqué », avec la procédure de réamorçage", () => {
+    for (const issue of ["plan_tronque"]) {
       const a = alertesSortiesPlan(
         { jour: "2026-12-01", sortiesDuJour: 0, passage: { jour, issue } },
         MAINTENANT,
@@ -598,6 +640,16 @@ describe("sorties du plan du site (P-technique-2)", () => {
       expect(a[0]?.action).toContain("reamorcerRegistreDisparues");
       expect(a[0]?.action).toContain("dernierTotal");
     }
+  });
+
+  it("alerte « plan vide » : sa propre action (réparer le plan), sans réamorçage", () => {
+    const a = alertesSortiesPlan(
+      { jour: "2026-12-01", sortiesDuJour: 0, passage: { jour, issue: "plan_vide" } },
+      MAINTENANT,
+    );
+    expect(a.map((x) => x.cle)).toEqual(["plan-vide"]);
+    expect(a[0]?.action).toContain("/sitemap-index.xml");
+    expect(a[0]?.action).not.toContain("reamorcer");
   });
 
   it("se tait : registre absent, passage trop ancien, passage sain", () => {

@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 import { altFrOuNull } from "@/lib/image-alt-fr";
 import { tierEffectifArticle } from "@/lib/seo/indexabilite-article";
 import { parseFaqItems, type FaqItem } from "@/server/content-gen/shared/faq-items";
+import { sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 export interface GuideStep {
   readonly position: number;
@@ -164,6 +165,9 @@ export async function loadGuideForView(
     })
     .catch(() => []);
 
+  // Une photo cachée de la banque n'est jamais rendue à la lecture.
+  const photo = sansPhotoCachee(translation.article);
+
   return {
     slug: translation.slug,
     title: translation.title,
@@ -188,10 +192,10 @@ export async function loadGuideForView(
       url: c.externalReference.url,
     })),
     // Chantier templates 2026-06-21 — héros Unsplash (avant : aucune image).
-    featuredImage: translation.article.featuredImage ?? null,
-    featuredImageAlt: altFrOuNull(translation.article.featuredImageAltFr, translation.title),
-    photographerName: translation.article.featuredImagePhotographerName ?? null,
-    photographerUrl: translation.article.featuredImagePhotographerUrl ?? null,
+    featuredImage: photo.featuredImage ?? null,
+    featuredImageAlt: altFrOuNull(photo.featuredImageAltFr, translation.title),
+    photographerName: photo.featuredImagePhotographerName ?? null,
+    photographerUrl: photo.featuredImagePhotographerUrl ?? null,
     // Chantier templates 2026-06-21 — point clé + citation expert (si remplis).
     keyTakeaway: translation.article.keyTakeaway
       ? sansDocumentsInternes(translation.article.keyTakeaway)
@@ -258,7 +262,7 @@ export async function loadGuidesIndexForView(
     });
 
     const views: GuideSummaryView[] = [];
-    for (const a of rows) {
+    for (const a of rows.map(sansPhotoCachee)) {
       const t = a.translations[0];
       if (!t) continue;
       if (!isGuideArticle(a.templateVariant, t.slug)) continue;

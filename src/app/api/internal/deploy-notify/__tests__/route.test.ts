@@ -239,3 +239,13 @@ describe("POST /api/internal/deploy-notify — journal (P-obs-3a)", () => {
     expect(journalMock).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/internal/deploy-notify — alerte du job warm", () => {
+  it("site en ligne mais écart de contrôle : pas « Échec déploiement »", async () => {
+    await POST(req({ ...OK_BODY, success: false, sha: "abc12345-gab-warm" }) as never);
+    expect((notifyMock.mock.calls[0]?.[0] as { category: string }).category).toBe(
+      "CONTROLE_MISE_EN_LIGNE",
+    );
+    expect(journalMock).not.toHaveBeenCalled();
+  });
+});
