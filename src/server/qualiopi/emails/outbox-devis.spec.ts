@@ -44,5 +44,7 @@ describe("classement des gabarits « devis »", () => {
     expect(echangesExigesPar("visio-email-suivi", {})).toBe("suivi-rendez-vous");
     expect(echangesExigesPar("piece-exemplaire-signe", {})).toBe("exemplaire-signe");
     expect(echangesExigesPar("contact-confirmed", {})).toBeNull();
+    // Un lien de signature posé à l'envoi suffit : le nom du gabarit ne compte plus.
+    expect(echangesExigesPar("contact-confirmed", { lienSignatureALEnvoi: {} })).toBe("devis");
   });
 });

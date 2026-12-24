@@ -26,8 +26,8 @@ const LECTURE_CONTRAT = ["super_admin", "admin", "responsable_qualite", "secreta
 export const PIECES: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
   ["documents/cgv/CGV-2026.pdf", TOUTE_LA_CONSOLE],
   ["supports-client/v1/abc/fiche.pdf", TOUTE_LA_CONSOLE],
-  ["documents-apporteurs/generes/a-0123.pdf", TOUTE_LA_CONSOLE],
-  ["documents-apporteurs/livret/0123.pdf", TOUTE_LA_CONSOLE],
+  ["documents-apporteurs/generes/a-0123.pdf", ADMINISTRATEURS],
+  ["documents-apporteurs/livret/0123.pdf", ADMINISTRATEURS],
   ["apporteurs/autofactures/a/AXI-APP-2026-0001.pdf", ADMINISTRATEURS],
   ["apporteurs/releves/a/R-2026-01-0123abcd.pdf", ADMINISTRATEURS],
   ["contrats-signes/apporteurs/a/contrat-v2-signe-0123.pdf", LECTURE_CONTRAT],

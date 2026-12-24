@@ -369,8 +369,6 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       //   de pièce. Rien n'est servi : le worker lit R2 par clé, la console n'expose aucune adresse d'objet.
       "src/features/commercial-application/apres-echange-pieces.ts",
       "src/features/commercial-application/apres-echange.ts",
-      // + la règle d'accès des pièces jointes d'e-mail : elle NOMME le préfixe, elle ne lit aucun fichier.
-      "src/server/qualiopi/documents/acces-piece.ts",
     ]);
   });
 

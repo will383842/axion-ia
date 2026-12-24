@@ -17,11 +17,7 @@ export function peutOuvrirPiecePdf(role: string | null | undefined): boolean {
 }
 
 /** Pièces génériques : tout rôle de la console les ouvre. */
-const PREFIXES_OUVERTS_A_LA_CONSOLE = [
-  "documents/cgv/",
-  "supports-client/",
-  "documents-apporteurs/",
-] as const;
+const PREFIXES_OUVERTS_A_LA_CONSOLE = ["documents/cgv/", "supports-client/"] as const;
 
 /** Le contrat signé par l'apporteur seul (`cleContratApporteur`). */
 const CONTRAT_APPORTEUR = /^apporteurs\/[^/]+\/contrat-v2-apporteur-/;
@@ -35,7 +31,8 @@ const CONTRAT_APPORTEUR = /^apporteurs\/[^/]+\/contrat-v2-apporteur-/;
  * - contrat contresigné et contrat signé par l'apporteur : lecture du contrat
  *   (`peutLireContratEtPiecesApporteur`) ;
  * - autres pièces sous `apporteurs/` (avenants, leur contrat et leur preuve) : `contresigner` ;
- * - tout le reste (PDF Qualiopi, OPCO, agenda, préfixe inconnu) : super_admin et admin.
+ * - tout le reste (PDF Qualiopi, OPCO, agenda, documents remis aux apporteurs, dont la fiche des
+ *   commissions porte des montants, préfixe inconnu) : super_admin et admin.
  */
 export function peutOuvrirPieceJointe(
   role: string | null | undefined,
