@@ -25,7 +25,7 @@ export function MethodeCollaborateur({
       entete={entete ?? { surTitre: "Méthode", question: donnees.titre }}
     >
       <div className="fil">
-        <ol className={`etapes${donnees.etapes.length > 3 ? " etapes-n" : ""}`}>
+        <ol className={donnees.etapes.length > 3 ? "etapes etapes-n" : "etapes"}>
           {donnees.etapes.map((e, i) => (
             <li key={e.numero + e.titre} className={`et e${(i % 3) + 1} rv`}>
               <span className="gnum" aria-hidden="true">
