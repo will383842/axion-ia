@@ -74,7 +74,8 @@ import { corpsPorteLienDeDesabonnement } from "@/lib/email/v2027/regles";
 import { traiterLienSignatureRefuse } from "@/server/email/lien-signature-refuse-au-rendu";
 import {
   MOTIF_LIEN_RETIRE_AU_DEPART,
-  porteUnLienRetire,
+  ecarterLiensRemplaces,
+  porteUnLienMort,
   revoquerLiensNonPartis,
 } from "@/server/email/lien-signature-echec";
 import {
@@ -487,31 +488,6 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       }
       if (retenu) return { retenu: motifRetenu };
 
-      // W1-S5 — lien de signature déjà retiré (échec précédent, puis « Renvoyer » ; ou lien
-      // remplacé) : rien ne part. Après les retenues ci-dessus, qui closent « annulé ».
-      let lienRetire = false;
-      try {
-        lienRetire = await porteUnLienRetire(payload);
-      } catch (err) {
-        return echecAuDepart(err);
-      }
-      if (lienRetire) {
-        await cloturerJournal({
-          template,
-          recipient: to,
-          locale,
-          marketing: marketing === true,
-          attempts,
-          status: EmailLogStatus.failed,
-          error: MOTIF_LIEN_RETIRE_AU_DEPART,
-          failedAt: new Date(),
-          ...(entityType ? { entityType } : {}),
-          ...(entityId ? { entityId } : {}),
-          ...(jobId ? { jobId } : {}),
-        });
-        throw new UnrecoverableError(MOTIF_LIEN_RETIRE_AU_DEPART);
-      }
-
       // Garde du lien de signature AU RENDU : un lien que ce serveur refuserait masquerait le
       // bouton, l'e-mail partirait sans lien alors que l'ancien est révoqué. Échec définitif visible.
       if (lienSignatureRefuseAuRendu(template, payload)) {
@@ -526,6 +502,33 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
           entityId,
           payload,
         });
+      }
+
+      // W1-S5 — lien de signature mort (retiré après un échec puis « Renvoyer », remplacé,
+      // périmé, inconnu) : rien ne part. Après les retenues (« annulé ») et le refus au rendu.
+      let lienRetire = false;
+      try {
+        lienRetire = await porteUnLienMort(payload);
+      } catch (err) {
+        return echecAuDepart(err);
+      }
+      if (lienRetire) {
+        // Au mieux : un lien remplacé et jamais parti ne doit pas pouvoir être rendu.
+        await ecarterLiensRemplaces(payload).catch(() => {});
+        await cloturerJournal({
+          template,
+          recipient: to,
+          locale,
+          marketing: marketing === true,
+          attempts,
+          status: EmailLogStatus.failed,
+          error: MOTIF_LIEN_RETIRE_AU_DEPART,
+          failedAt: new Date(),
+          ...(entityType ? { entityType } : {}),
+          ...(entityId ? { entityId } : {}),
+          ...(jobId ? { jobId } : {}),
+        });
+        throw new UnrecoverableError(MOTIF_LIEN_RETIRE_AU_DEPART);
       }
 
       // W1-S6 — vrai dès l'appel au relais : avant, rien n'a pu partir (rendu, pièces jointes).

@@ -34,6 +34,7 @@ vi.mock("@/server/queue/queues", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: (...a: unknown[]) => d.revalidatePath(...a) }));
 
 import { renvoyerEmailAction } from "../actions";
+import { MOTIF_LIEN_RETIRE_AU_DEPART } from "@/server/email/lien-signature-echec";
 import { MOTIF_LIEN_REFUSE_AU_RENDU } from "@/server/email/lien-signature-refuse-au-rendu";
 
 const ID = "6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
@@ -144,12 +145,13 @@ describe("renvoyerEmailAction", () => {
   it.each([
     MOTIF_LIEN_REFUSE_AU_RENDU,
     `${MOTIF_LIEN_REFUSE_AU_RENDU} | renvoi : Job purgé de la file.`,
+    MOTIF_LIEN_RETIRE_AU_DEPART,
   ])("lien de signature refusé : ni écriture ni reprise du job (%#)", async (error) => {
     for (const template of ["devis-client", "relance-devis-client"]) {
       d.findUnique.mockResolvedValue({ ...LIGNE, template, error });
       d.getJob.mockResolvedValue({ getState: async () => "failed", retry: vi.fn() });
       const r = await renvoyerEmailAction({ id: ID });
-      expect((r as { error: string }).error).toContain("Renvoyez le devis depuis sa fiche");
+      expect((r as { error: string }).error).toContain("Renvoyez le document depuis sa fiche");
     }
     expect(d.getJob).not.toHaveBeenCalled();
     expect(d.updateMany).not.toHaveBeenCalled();

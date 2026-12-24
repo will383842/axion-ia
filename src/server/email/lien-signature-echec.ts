@@ -6,19 +6,21 @@
  *   · à l'échec final « rien parti » : le lien est retiré, et le précédent redevient vivant
  *     s'il y en avait un. Au PREMIER envoi il n'y a pas de précédent (`rendreLienPrecedent`
  *     ne fait alors rien) : le lien neuf est quand même retiré ;
- *   · au départ : un e-mail dont le lien est déjà retiré ne part pas.
+ *   · au départ : un e-mail dont le lien est inconnu, révoqué ou périmé ne part pas.
  *
  * ⛔ Ni l'URL ni le jeton ne sortent d'ici : ni journal, ni erreur.
  */
 
 import { prisma } from "@/lib/prisma";
 import {
+  MOTIF_LIEN_NON_PARTI,
+  MOTIF_REMPLACE,
   jetonDuLienSignature,
   ligneDuLien,
   rendreLienPrecedent,
 } from "@/server/qualiopi/documents/signature/lien-precedent";
 
-export const MOTIF_LIEN_NON_PARTI = "E-mail non parti : lien de signature retiré";
+export { MOTIF_LIEN_NON_PARTI };
 
 export const MOTIF_LIEN_RETIRE_AU_DEPART =
   "Lien de signature retiré : renvoyez depuis la fiche du document.";
@@ -32,13 +34,39 @@ export function liensDeSignature(payload: unknown): string[] {
   );
 }
 
+/**
+ * Un lien déjà remplacé, dont l'e-mail n'est pas parti, change de motif : il n'est plus un
+ * candidat à la restitution (`rendreLienPrecedent`).
+ */
+async function ecarterLeRemplace(id: string): Promise<void> {
+  await prisma.documentSignatureToken.updateMany({
+    where: { id, revokedMotif: MOTIF_REMPLACE, revokedById: null, usedAt: null },
+    data: { revokedMotif: MOTIF_LIEN_NON_PARTI },
+  });
+}
+
+/** Même écriture pour un e-mail arrêté au départ. Lève si la base ne répond pas. */
+export async function ecarterLiensRemplaces(payload: unknown): Promise<void> {
+  for (const url of liensDeSignature(payload)) {
+    const ligne = await ligneDuLien(url);
+    if (ligne !== null && ligne.revokedAt !== null) await ecarterLeRemplace(ligne.id);
+  }
+}
+
 /** Retire les liens d'un e-mail qui n'est pas parti. Lève si la base ne répond pas. */
 export async function revoquerLiensNonPartis(payload: unknown): Promise<void> {
   for (const url of liensDeSignature(payload)) {
-    // Un lien précédent existe : l'échange est défait (le neuf est retiré, l'ancien rendu).
-    if (await rendreLienPrecedent(url, "revoquer")) continue;
     const ligne = await ligneDuLien(url);
-    if (ligne === null || ligne.revokedAt !== null) continue;
+    if (ligne === null) continue;
+    if (ligne.revokedAt !== null) {
+      await ecarterLeRemplace(ligne.id);
+      continue;
+    }
+    // Lien déjà ouvert : la personne l'a reçu, rien n'est touché.
+    if (ligne.usedAt !== null) continue;
+    // Un lien précédent existe : l'échange est défait (le neuf est retiré, l'ancien rendu).
+    // S'il lève, le lien neuf est quand même retiré ci-dessous.
+    if (await rendreLienPrecedent(url, "revoquer").catch(() => false)) continue;
     await prisma.documentSignatureToken.updateMany({
       where: { id: ligne.id, revokedAt: null, usedAt: null },
       data: { revokedAt: new Date(), revokedMotif: MOTIF_LIEN_NON_PARTI },
@@ -46,10 +74,15 @@ export async function revoquerLiensNonPartis(payload: unknown): Promise<void> {
   }
 }
 
-/** Vrai si un lien du payload est révoqué. Lève si la base ne répond pas. */
-export async function porteUnLienRetire(payload: unknown): Promise<boolean> {
+/** Vrai si un lien du payload est inconnu, révoqué ou périmé. Lève si la base ne répond pas. */
+export async function porteUnLienMort(
+  payload: unknown,
+  maintenant: Date = new Date(),
+): Promise<boolean> {
   for (const url of liensDeSignature(payload)) {
-    if ((await ligneDuLien(url))?.revokedAt) return true;
+    const ligne = await ligneDuLien(url);
+    if (ligne === null || ligne.revokedAt !== null) return true;
+    if (ligne.expiresAt.getTime() <= maintenant.getTime()) return true;
   }
   return false;
 }
