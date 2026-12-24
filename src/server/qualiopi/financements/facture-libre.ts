@@ -259,6 +259,12 @@ export async function genererFactureLibre(
         "code" in err &&
         (err as { code: string }).code === "P2002";
       if (isP2002 && attempt < MAX_ATTEMPTS) continue;
+      // P2028 : délai de transaction dépassé (attente du verrou, base occupée), rien n'est écrit.
+      if ((err as { code?: unknown } | null)?.code === "P2028") {
+        throw new Error(
+          "La facture n'a pas été créée : une autre opération de facturation est sans doute en cours. Vérifiez la liste des factures puis réessayez dans quelques instants.",
+        );
+      }
       throw err;
     }
   }

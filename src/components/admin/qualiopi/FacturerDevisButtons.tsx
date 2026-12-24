@@ -27,7 +27,7 @@ export function FacturerDevisButtons({
   totalDevisHtCents: number;
   /** Devis à formules : palier d'échéancier suivant (acompte pré-rempli et verrouillé). */
   palierSuivant?: PalierSuivant;
-  /** Devis à formules dont l'échéancier ne se lit pas : l'acompte est refusé côté serveur. */
+  /** Devis à formules : motif pour lequel le serveur refusera toute facturation. */
   palierIndisponible?: string;
 }) {
   const router = useRouter();
@@ -78,7 +78,7 @@ export function FacturerDevisButtons({
       )}
       {palierIndisponible !== undefined && (
         <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-sm)]">
-          Échéancier illisible : {palierIndisponible}
+          {palierIndisponible}
         </p>
       )}
       {message !== null && (
@@ -114,7 +114,7 @@ export function FacturerDevisButtons({
         <button
           type="button"
           className="admin-button"
-          disabled={isPending || restant <= 0}
+          disabled={isPending || restant <= 0 || palierIndisponible !== undefined}
           onClick={() => facturer(false)}
         >
           {dejaFactureHtCents > 0 ? "Facturer le solde" : "Facturer la totalité"}

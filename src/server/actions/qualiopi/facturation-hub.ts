@@ -45,7 +45,7 @@ import {
   factureCommissionneeParApporteur,
   MESSAGE_AVOIR_COMMISSION,
 } from "@/server/qualiopi/financements/avoir-commission-apporteur";
-import { lirePalierSuivant } from "@/server/qualiopi/devis/palier-suivant";
+import { lirePalierSuivant, motifEcheancierRompu } from "@/server/qualiopi/devis/palier-suivant";
 import { exigerIdccConfirme } from "@/server/qualiopi/financements/blocage-idcc";
 // SSOT du plafond légal (art. L6353-6) : la même constante que `calculerAcompte`
 // applique. Ne pas la recopier en dur ici — c'est ainsi que deux règles divergent.
@@ -272,20 +272,21 @@ export async function genererFactureDepuisDevisAction(
   // Une facture non payée et entièrement annulée par avoir ne compte plus : ni dans le palier,
   // ni dans les acomptes déduits, ni dans le plafond légal.
   const comptees = devis.facturesFormation.filter((f) => !factureEteinteSansPaiement(f));
-  if (devisAFormules) {
-    const premiereEteinte = devis.facturesFormation.findIndex(factureEteinteSansPaiement);
-    const suivante =
-      premiereEteinte < 0
-        ? undefined
-        : devis.facturesFormation
-            .slice(premiereEteinte + 1)
-            .find((f) => !factureEteinteSansPaiement(f));
-    if (suivante) {
-      return {
-        error: `Facturation refusée : une facture annulée par avoir précède la facture ${suivante.numero}, toujours comptée. Annulez aussi cette facture suivante (avoir total), puis refacturez dans l'ordre de l'échéancier.`,
-      };
-    }
-  }
+  const totalLignesHtCents = lignesParsed.data.reduce(
+    (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
+    0,
+  );
+  const echeancierRompu = (factures: typeof devis.facturesFormation): string | null =>
+    devisAFormules
+      ? motifEcheancierRompu({
+          offre: devis.offre,
+          formuleRetenue: devis.formuleRetenue,
+          totalHtCents: totalLignesHtCents,
+          factures,
+        })
+      : null;
+  const rompu = echeancierRompu(devis.facturesFormation);
+  if (rompu !== null) return { error: rompu };
 
   // Devis à formules — l'acompte suit l'échéancier du devis, au centime près : même palier,
   // même montant que celui imprimé (`echeancierPhases`), jamais un % libre.
@@ -294,10 +295,7 @@ export async function genererFactureDepuisDevisAction(
     const lecture = lirePalierSuivant({
       offre: devis.offre,
       formuleRetenue: devis.formuleRetenue,
-      totalHtCents: lignesParsed.data.reduce(
-        (acc, l) => acc + Math.round(l.quantite * l.prixUnitaireHtCents),
-        0,
-      ),
+      totalHtCents: totalLignesHtCents,
       nbFacturesEmises: comptees.length,
     });
     if (!lecture.ok) return { error: lecture.motif };
@@ -450,12 +448,15 @@ export async function genererFactureDepuisDevisAction(
     const relues = await tx.factureFormation.findMany({
       where: { devisId: devis.id, statut: { not: "annulee" }, avoirDeId: null },
       select: SELECT_FACTURE_LIEE_DEVIS,
+      orderBy: { createdAt: "asc" },
     });
     if (empreinte(relues.filter((f) => !factureEteinteSansPaiement(f))) !== vues) {
       throw new Error(
         "Les factures de ce devis viennent de changer : rechargez la page avant de facturer.",
       );
     }
+    const rompuDepuis = echeancierRompu(relues);
+    if (rompuDepuis !== null) throw new Error(rompuDepuis);
   };
 
   try {

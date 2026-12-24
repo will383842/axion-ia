@@ -153,6 +153,25 @@ function offre() {
 }
 const aFormules = { offre: offre(), formuleRetenue: "achat" };
 
+function deuxPaliers(premier: number, second: number) {
+  const o = offre();
+  return {
+    offre: {
+      ...o,
+      achat: {
+        ...o.achat,
+        phases: [premier, second].map((p, i) => ({
+          rang: i + 1,
+          libelle: `Palier ${i + 1}`,
+          pourcentage: p,
+          declencheur: "signature" as const,
+        })),
+      },
+    },
+    formuleRetenue: "achat",
+  };
+}
+
 /** La lecture de l'action et la relecture sous verrou voient les mêmes lignes. */
 function enBase(factures: Facture[], surcharge: Record<string, unknown> = {}, relues = factures) {
   h.devisFind.mockResolvedValue(devis(factures, surcharge));
@@ -215,11 +234,54 @@ describe("devis à formules", () => {
     expect(totalCree()).toBe(30000);
   });
 
-  it("palier 1 éteint avec palier 2 vivant → refus qui demande d'annuler la suivante", async () => {
+  it("palier 1 éteint avec palier 2 vivant → refus qui nomme la facture à régler", async () => {
     enBase([eteinte("a", 30000), facture("b", 20000)], aFormules);
-    expect(await acompte(30)).toMatchObject({
-      error: expect.stringContaining("Annulez aussi cette facture suivante"),
-    });
+    expect(await acompte(30)).toMatchObject({ error: expect.stringContaining("F-b") });
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("palier 1 annulé puis refait → palier 2 accepté, à son montant", async () => {
+    enBase([eteinte("a", 30000), facture("a2", 30000)], aFormules);
+    expect(await acompte(20)).toHaveProperty("data");
+    expect(totalCree()).toBe(20000);
+  });
+
+  it("palier 1 refait et palier 2 émis → solde accepté", async () => {
+    enBase([eteinte("a", 30000), facture("a2", 30000), facture("b", 20000)], aFormules);
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(50000);
+  });
+
+  it("palier 1 payé, palier 2 annulé puis refait → solde accepté", async () => {
+    enBase([payee("a", 30000), eteinte("b", 20000), facture("b2", 20000)], aFormules);
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(50000);
+  });
+
+  it("deux paliers : le premier refait, le second (solde) est accepté", async () => {
+    enBase([eteinte("a", 30000), facture("a2", 30000)], deuxPaliers(30, 70));
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(70000);
+  });
+
+  it("deux paliers égaux, [palier 1 éteint, palier 2 seul] → accepté : le total reste juste", async () => {
+    // Le trou est indétectable par le montant (50 % = 50 %). La facture restante occupe la place
+    // du palier 1 et le solde la complète : 50 000 + 50 000 = le total du devis, rien en double.
+    enBase([eteinte("a", 50000), facture("b", 50000)], deuxPaliers(50, 50));
+    expect(await solder()).toHaveProperty("data");
+    expect(totalCree()).toBe(50000);
+  });
+
+  it("aucune facture éteinte : inchangé, même si un montant diffère de l'échéancier", async () => {
+    enBase([facture("a", 25000)], aFormules);
+    expect(await acompte(20)).toHaveProperty("data");
+    expect(totalCree()).toBe(20000);
+  });
+
+  it("relecture sous verrou : un échéancier rompu entre-temps → rien créé", async () => {
+    // Mêmes factures comptées (même empreinte), mais une éteinte est apparue dans le devis.
+    enBase([facture("b", 20000)], aFormules, [eteinte("a", 30000), facture("b", 20000)]);
+    expect(await acompte(20)).toMatchObject({ error: expect.stringContaining("F-b") });
     expect(h.create).not.toHaveBeenCalled();
   });
 });
@@ -271,6 +333,21 @@ describe("crochet de relecture sous verrou", () => {
     enBase([payee("a", 30000)], {}, relues);
     expect(await solder()).toMatchObject({ error: expect.stringContaining("rechargez la page") });
     expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it.each<[string, unknown]>([
+    ["sur la transaction", "transaction"],
+    ["à la création", "create"],
+  ])("délai de transaction dépassé (P2028) %s → message qui invite à réessayer", async (_n, ou) => {
+    enBase([payee("a", 30000)]);
+    const erreur = Object.assign(new Error("Transaction already closed: timeout"), {
+      code: "P2028",
+    });
+    if (ou === "transaction") h.executeRaw.mockRejectedValueOnce(erreur);
+    else h.create.mockRejectedValueOnce(erreur);
+    const r = await solder();
+    expect(r).toMatchObject({ error: expect.stringContaining("réessayez") });
+    expect((r as { error: string }).error).not.toContain("Transaction already closed");
   });
 
   it("collision de numéro : la reprise rejoue le crochet dans une transaction neuve", async () => {

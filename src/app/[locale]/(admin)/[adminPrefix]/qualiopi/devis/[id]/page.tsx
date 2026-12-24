@@ -55,7 +55,11 @@ import {
   LIBELLE_MONTANT_AU_CHOIX,
   ResumeFormulesDevis,
 } from "@/components/admin/qualiopi/ResumeFormulesDevis";
-import { lirePalierSuivant, totalHtLignesDevis } from "@/server/qualiopi/devis/palier-suivant";
+import {
+  lirePalierSuivant,
+  motifEcheancierRompu,
+  totalHtLignesDevis,
+} from "@/server/qualiopi/devis/palier-suivant";
 import { FacturerDevisButtons } from "@/components/admin/qualiopi/FacturerDevisButtons";
 import { getDevis } from "@/server/qualiopi/crm/devis";
 import { bandeauEtatFonds } from "@/server/qualiopi/financements/etat-fonds-opco";
@@ -261,6 +265,19 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           nbFacturesEmises: comptees.length,
         })
       : null;
+  // Même garde que l'action (indépendante de l'interrupteur) : pas de bouton actif refusé ensuite.
+  const echeancierRompu =
+    devis.offre !== null && devis.formuleRetenue !== null && totalLignesHtCents !== null
+      ? motifEcheancierRompu({
+          offre: devis.offre,
+          formuleRetenue: devis.formuleRetenue,
+          totalHtCents: totalLignesHtCents,
+          factures: facturesLiees,
+        })
+      : null;
+  const palierIndisponible =
+    echeancierRompu ??
+    (lecturePalier?.ok === false ? `Échéancier illisible : ${lecturePalier.motif}` : null);
 
   // Devis à formules accepté dont AUCUN plan récurrent n'a été proposé (la proposition a échoué
   // après le COMMIT) : alerte persistante lue en base, la reprise repropose (idempotente).
@@ -1236,10 +1253,12 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
             devisId={devis.id}
             dejaFactureHtCents={dejaFactureHtCents}
             totalDevisHtCents={devis.montantTotalHtCents}
-            {...(lecturePalier?.ok === true && lecturePalier.palier !== null
+            {...(echeancierRompu === null &&
+            lecturePalier?.ok === true &&
+            lecturePalier.palier !== null
               ? { palierSuivant: lecturePalier.palier }
               : {})}
-            {...(lecturePalier?.ok === false ? { palierIndisponible: lecturePalier.motif } : {})}
+            {...(palierIndisponible !== null ? { palierIndisponible } : {})}
           />
         </section>
       )}
