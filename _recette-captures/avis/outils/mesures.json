@@ -1,0 +1,2406 @@
+[
+  {
+    "nom": "avis-collaborateur-erreur-champs",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Donnez votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 624,
+      "h": 45,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "title"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2423,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-erreur-champs",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Donnez votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 324,
+      "h": 48,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "title"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 4272,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-expire",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien ne fonctionne pas"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1693,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-expire",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien ne fonctionne pas"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2870,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-invalide",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien ne fonctionne pas"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1693,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-invalide",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien ne fonctionne pas"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2870,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-merci",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Merci pour votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1604,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-merci",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Merci pour votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2782,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-normal",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Donnez votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 624,
+      "h": 45,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "title"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2366,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-normal",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Donnez votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 324,
+      "h": 48,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "title"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 4191,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-revoque",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien n'est plus actif"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1603,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-revoque",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien n'est plus actif"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2787,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-utilise",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Vous avez déjà donné votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1665,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-collaborateur-utilise",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Vous avez déjà donné votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2815,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis de collaborateur · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-departement-sous-seuil",
+    "largeur": 1440,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 509,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2049,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Avis clients, département 33 · Axion-IA.com",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/departement/33"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/departement/33"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-departement-sous-seuil",
+    "largeur": 390,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 245,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3328,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Avis clients, département 33 · Axion-IA.com",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/departement/33"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/departement/33"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-departement",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients du département 69"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3722,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients, département 69 · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-departement",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients du département 69"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 6868,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients, département 69 · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-erreur-champs",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Donnez votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 624,
+      "h": 45,
+      "dansPhrase": false,
+      "balise": "select",
+      "zone": "page",
+      "texte": "Choisir…\nJournée IA\nTransformation de l'"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2646,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-erreur-champs",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Donnez votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 324,
+      "h": 46,
+      "dansPhrase": false,
+      "balise": "select",
+      "zone": "page",
+      "texte": "Choisir…\nJournée IA\nTransformation de l'"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 4564,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-expire",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien ne fonctionne pas"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1693,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-expire",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien ne fonctionne pas"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2870,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-invalide",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien ne fonctionne pas"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1693,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-invalide",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien ne fonctionne pas"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2870,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-merci",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Merci pour votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1604,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-merci",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Merci pour votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2782,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-normal",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Donnez votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 624,
+      "h": 45,
+      "dansPhrase": false,
+      "balise": "select",
+      "zone": "page",
+      "texte": "Choisir…\nJournée IA\nTransformation de l'"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2589,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-normal",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Donnez votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 324,
+      "h": 46,
+      "dansPhrase": false,
+      "balise": "select",
+      "zone": "page",
+      "texte": "Choisir…\nJournée IA\nTransformation de l'"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 4483,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-revoque",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien n'est plus actif"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1603,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-revoque",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Ce lien n'est plus actif"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2787,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-utilise",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Vous avez déjà donné votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 1665,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-donner-utilise",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Vous avez déjà donné votre avis"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": null,
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2815,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow, nocache",
+    "titre": "Donner votre avis · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-fiche-introuvable",
+    "largeur": 1440,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 509,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2049,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/recette-en-attente"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/recette-en-attente"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-fiche-introuvable",
+    "largeur": 390,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 245,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3328,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Axion-IA.com — L’IA chez vous, partout en France",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/recette-en-attente"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/recette-en-attente"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-fiche-minimale",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis de Inès R."],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3693,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis de Inès R. · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-fiche-minimale",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis de Inès R."],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 6475,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis de Inès R. · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-fiche-titre-long",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": [
+      "Un état des lieux clair et des priorités bien rangées pour toute l'équipe administrative et commerciale"
+    ],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3846,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Un état des lieux clair et des priorités… · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-fiche-titre-long",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": [
+      "Un état des lieux clair et des priorités bien rangées pour toute l'équipe administrative et commerciale"
+    ],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 6466,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Un état des lieux clair et des priorités… · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-fiche",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Une journée concrète, du début à la fin"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3908,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Une journée concrète, du début à la fin · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-fiche",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Une journée concrète, du début à la fin"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 7050,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Une journée concrète, du début à la fin · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-hub-filtre-sans-resultat",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Axion-IA.com"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 5319,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, follow",
+    "titre": "Avis clients Axion-IA.com · Retours d’expérience",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-hub-filtre-sans-resultat",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Axion-IA.com"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 7462,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, follow",
+    "titre": "Avis clients Axion-IA.com · Retours d’expérience",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-hub-page-2",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Axion-IA.com"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 5672,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, follow",
+    "titre": "Avis clients Axion-IA.com · Retours d’expérience",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-hub-page-2",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Axion-IA.com"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 7789,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, follow",
+    "titre": "Avis clients Axion-IA.com · Retours d’expérience",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-hub-vide",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Axion-IA.com"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 39,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3221,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, follow",
+    "titre": "Avis clients Axion-IA.com · Retours d’expérience",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-hub-vide",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Axion-IA.com"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 5041,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, follow",
+    "titre": "Avis clients Axion-IA.com · Retours d’expérience",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-hub",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Axion-IA.com"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 7421,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients Axion-IA.com · Retours d’expérience",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-hub",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Axion-IA.com"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 12337,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients Axion-IA.com · Retours d’expérience",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-secteur-sous-seuil",
+    "largeur": 1440,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 509,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2049,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Avis clients, secteur Juridique · Axion-IA.com",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/secteur/juridique"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/secteur/juridique"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-secteur-sous-seuil",
+    "largeur": 390,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 245,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3328,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Avis clients, secteur Juridique · Axion-IA.com",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/secteur/juridique"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/secteur/juridique"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-secteur",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients du secteur Artisanat & services"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3764,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients, secteur Artisanat & services · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-secteur",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients du secteur Artisanat & services"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 6247,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients, secteur Artisanat & services · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-service-sous-seuil",
+    "largeur": 1440,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 509,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2049,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Avis clients Site web augmenté par l'IA · Axion-IA.com",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/service/site-web"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/service/site-web"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-service-sous-seuil",
+    "largeur": 390,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 245,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3328,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Avis clients Site web augmenté par l'IA · Axion-IA.com",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/service/site-web"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/service/site-web"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-service",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Journée IA"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3768,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients Journée IA · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-service",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients Journée IA"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 6861,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients Journée IA · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-ville-sous-seuil",
+    "largeur": 1440,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 509,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 2049,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Avis clients à Bordeaux · Axion-IA.com",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/ville/bordeaux"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/ville/bordeaux"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-ville-sous-seuil",
+    "largeur": 390,
+    "http": 404,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Cette page est introuvable"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 245,
+      "h": 50,
+      "dansPhrase": false,
+      "balise": "input",
+      "zone": "page",
+      "texte": "Rechercher sur Axion-IA.com"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3328,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "noindex, nofollow",
+    "titre": "Avis clients à Bordeaux · Axion-IA.com",
+    "consoleErr": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/fr/avis/ville/bordeaux"
+    ],
+    "http400": ["404 http://localhost:3000/fr/avis/ville/bordeaux"],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-ville",
+    "largeur": 1440,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients à Lyon"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 28,
+      "h": 32,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "footer",
+      "texte": "CGV"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 40,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 3722,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients à Lyon · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  },
+  {
+    "nom": "avis-ville",
+    "largeur": 390,
+    "http": 200,
+    "cookies": "refusé",
+    "debordement": 0,
+    "h1": ["Avis clients à Lyon"],
+    "imagesCassees": [],
+    "plusPetiteCible": {
+      "l": 97,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "header",
+      "texte": "Axion-IA.com, accueil"
+    },
+    "plusPetiteCiblePage": {
+      "l": 54,
+      "h": 44,
+      "dansPhrase": false,
+      "balise": "a",
+      "zone": "page",
+      "texte": "Accueil"
+    },
+    "ciblesPageSous44": [],
+    "ciblesAutresSous44": 0,
+    "textesSous14px": 0,
+    "exempleTexteSous14": null,
+    "hauteur": 6833,
+    "mots": [
+      {
+        "zone": "footer",
+        "nom": "start-up",
+        "extrait": "éservées aux professionnels. © 2026 AXION IA SAS, start-up française"
+      }
+    ],
+    "robots": "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1",
+    "titre": "Avis clients à Lyon · Axion-IA.com",
+    "consoleErr": [],
+    "http400": [],
+    "bloquees": []
+  }
+]
