@@ -9,12 +9,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const allume = vi.fn();
 const ecrire = vi.fn();
 const log = vi.fn();
+const aucune = vi.fn();
+const habilitation = vi.fn();
 const redirect = vi.fn((u: string) => {
   throw new Error(`NEXT_REDIRECT ${u}`);
 });
 
 vi.mock("@/server/actions/qualiopi/_guards", () => ({
-  requireHabilitation: vi.fn().mockResolvedValue({ userId: "admin-uuid", role: "super_admin" }),
+  requireHabilitation: (...a: unknown[]) => habilitation(...a),
   logQualiopiActivity: (...a: unknown[]) => log(...a),
 }));
 vi.mock("@/server/qualiopi/formateurs-independants/interrupteur-allume", () => ({
@@ -23,10 +25,16 @@ vi.mock("@/server/qualiopi/formateurs-independants/interrupteur-allume", () => (
 vi.mock("@/server/qualiopi/formateurs-independants/paiement/indemnite-annulation-base", () => ({
   ecrireIndemniteDecidee: (...a: unknown[]) => ecrire(...a),
 }));
+vi.mock("@/server/qualiopi/formateurs-independants/paiement/aucune-indemnite", () => ({
+  declarerAucuneIndemnite: (...a: unknown[]) => aucune(...a),
+}));
 vi.mock("next/navigation", () => ({ redirect: (u: string) => redirect(u) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-import { ecrireIndemniteAnnulationFormAction } from "./indemnite-annulation";
+import {
+  aucuneIndemniteDueFormAction,
+  ecrireIndemniteAnnulationFormAction,
+} from "./indemnite-annulation";
 
 const M = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const RETOUR = "/fr/adm/qualiopi/formateurs/missions";
@@ -44,6 +52,8 @@ async function url(p: Promise<unknown>): Promise<string> {
 beforeEach(() => {
   vi.clearAllMocks();
   allume.mockResolvedValue(true);
+  habilitation.mockResolvedValue({ userId: "admin-uuid", role: "super_admin" });
+  aucune.mockResolvedValue({ issue: "faite", envoi: "envoye" });
   ecrire.mockResolvedValue({ issue: "ecrite", montantHtCents: 45_000, totalTtcCents: 54_000 });
 });
 
@@ -135,5 +145,44 @@ describe("ecrireIndemniteAnnulationFormAction", () => {
   it("retour forgé : on revient à la racine, jamais ailleurs", async () => {
     const u = await url(ecrireIndemniteAnnulationFormAction(fd({ ...ok, retour: "//evil.tld" })));
     expect(u.startsWith("/?")).toBe(true);
+  });
+});
+
+describe("aucuneIndemniteDueFormAction", () => {
+  const champs = { retour: RETOUR, missionId: M, motif: "Force majeure : salle inondée" };
+
+  it("garde de rôle : « remunerer_formateur » ; refusée, rien n'est fait", async () => {
+    habilitation.mockRejectedValueOnce(new Error("interdit"));
+    await expect(aucuneIndemniteDueFormAction(fd(champs))).rejects.toThrow("interdit");
+    expect(habilitation).toHaveBeenCalledWith("remunerer_formateur");
+    expect(aucune).not.toHaveBeenCalled();
+  });
+
+  it("motif obligatoire et interrupteur exigé", async () => {
+    expect(await url(aucuneIndemniteDueFormAction(fd({ ...champs, motif: "  " })))).toMatch(
+      /erreur=.*motif/i,
+    );
+    allume.mockResolvedValue(false);
+    expect(await url(aucuneIndemniteDueFormAction(fd(champs)))).toMatch(/éteinte/);
+    expect(aucune).not.toHaveBeenCalled();
+  });
+
+  it("décide, journalise le motif", async () => {
+    expect(await url(aucuneIndemniteDueFormAction(fd(champs)))).toMatch(/ok=/);
+    expect(aucune).toHaveBeenCalledWith({ missionId: M, motif: champs.motif });
+    expect(log.mock.calls[0]![0]).toMatchObject({
+      action: "formateurs.mission.aucune_indemnite_decidee",
+      targetId: M,
+      changes: { issue: "faite", envoi: "envoye", motif: champs.motif },
+    });
+  });
+
+  it("aucun e-mail retenu : l'administrateur est prévenu qu'il doit écrire lui-même", async () => {
+    aucune.mockResolvedValue({ issue: "faite", envoi: "aucun" });
+    expect(await url(aucuneIndemniteDueFormAction(fd(champs)))).toMatch(/à la main/);
+    aucune.mockResolvedValue({ issue: "faite", envoi: "texte-non-valide" });
+    expect(await url(aucuneIndemniteDueFormAction(fd(champs)))).toMatch(/pas parti/);
+    aucune.mockResolvedValue({ issue: "deja_ecrite" });
+    expect(await url(aucuneIndemniteDueFormAction(fd(champs)))).toMatch(/erreur=.*déjà écrite/);
   });
 });

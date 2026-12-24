@@ -2,8 +2,9 @@
  * Formateurs indépendants — l'indemnité d'annulation, lue et ÉCRITE sur
  * décision de l'administrateur (lot D, M11).
  *
- * Le moteur des missions ne décide jamais seul pour une mission fermée dont la
- * lettre est signée (`MOTIF_FERMEE_LETTRE_SIGNEE`) : il prévient. C'est ici que
+ * Le moteur des missions ne décide jamais seul : lettre signée
+ * (`MOTIF_FERMEE_LETTRE_SIGNEE`) ou annulation peut-être à moins de 72 heures
+ * (`MOTIF_INDEMNITE_A_DECIDER`), il prévient. C'est ici que
  * la décision humaine — instant de l'annulation, annulation par Axion — devient
  * une ligne `indemnite_annulation`, par LA fonction existante
  * (`ecrireIndemniteAnnulation` : une ligne par formateur et session, relevé du
@@ -18,10 +19,18 @@ import {
   prendreVerrousRemuneration,
 } from "@/server/qualiopi/remuneration/verrou-remuneration";
 
-import { jourDeColonneDate } from "../argent/dates";
-import { MOTIF_FERMEE_LETTRE_SIGNEE } from "../moteur-mission";
+import { MOTIF_FERMEE_LETTRE_SIGNEE, MOTIF_INDEMNITE_A_DECIDER } from "../moteur-mission";
 import { ecrireIndemniteAnnulation, type IssueIndemnite } from "./corrections-mission";
 import { apercuIndemniteAnnulation, type ApercuIndemnite } from "./indemnite-annulation-decision";
+import {
+  contresignaturesDeLaMission,
+  journeesDeLaMission,
+  type MissionIndemnisable,
+} from "./indemnite-peut-etre-due";
+import { instantAnnulation } from "./instant-annulation";
+
+/** Les marqueurs du moteur qui attendent une décision. */
+const EN_ATTENTE = () => [MOTIF_FERMEE_LETTRE_SIGNEE, MOTIF_INDEMNITE_A_DECIDER];
 
 export interface DecisionIndemnite {
   readonly missionId: string;
@@ -36,7 +45,13 @@ export interface DecisionIndemnite {
 
 export type IssueDecisionIndemnite =
   | {
-      readonly issue: "refusee" | "non_due" | "apercu_perime" | "instant_anterieur_signature";
+      readonly issue:
+        | "refusee"
+        | "non_due"
+        | "apercu_perime"
+        | "instant_anterieur_signature"
+        /** Tarif ou régime de TVA non figé : rien ne se calcule ici. */
+        | "a_la_main";
     }
   | {
       readonly issue: IssueIndemnite;
@@ -53,6 +68,8 @@ const SELECT_MISSION = {
   lettreBlocageMotif: true,
   session: {
     select: {
+      dateDebut: true,
+      sessionFormateurs: { select: { trainerId: true } },
       jours: { select: { date: true, heureDebut: true, heureFin: true, trainerId: true } },
       // Chantier C4 (défaut 2) : une demi-journée signée n'est jamais « annulée ».
       emargementContresignatures: {
@@ -63,21 +80,11 @@ const SELECT_MISSION = {
   },
 } as const;
 
-type MissionLue = {
+type MissionLue = MissionIndemnisable & {
   id: string;
-  trainerId: string;
-  sessionId: string;
   tarifHtCents: number | null;
   regimeTvaFige: string | null;
   lettreBlocageMotif: string | null;
-  session: {
-    jours: Array<{ date: Date; heureDebut: string; heureFin: string; trainerId: string | null }>;
-    emargementContresignatures?: Array<{
-      trainerId: string;
-      date: Date;
-      demiJournee: "matin" | "apres_midi" | "journee";
-    }>;
-  };
 };
 
 /**
@@ -85,10 +92,10 @@ type MissionLue = {
  * Une mission ne se ferme ainsi qu'après un accord (une lettre n'existe qu'après
  * « J'accepte » ou un accord hors outil) : `accepteeAvant` est donc acquis.
  */
-function apercuDe(m: MissionLue | null, d: Omit<DecisionIndemnite, "missionId">) {
+async function apercuDe(m: MissionLue | null, d: Omit<DecisionIndemnite, "missionId">) {
   if (
     m === null ||
-    m.lettreBlocageMotif !== MOTIF_FERMEE_LETTRE_SIGNEE ||
+    !EN_ATTENTE().includes(m.lettreBlocageMotif ?? "") ||
     m.tarifHtCents === null ||
     m.regimeTvaFige === null
   ) {
@@ -97,21 +104,12 @@ function apercuDe(m: MissionLue | null, d: Omit<DecisionIndemnite, "missionId">)
   const regimeTva = m.regimeTvaFige as TvaRegimeHonoraires;
   const apercu: ApercuIndemnite = apercuIndemniteAnnulation({
     annuleeA: d.annuleeA,
-    // Ses journées : celles qui lui sont attribuées, ou sans formateur désigné.
-    journeesPrevues: m.session.jours
-      .filter((j) => j.trainerId === null || j.trainerId === m.trainerId)
-      .map((j) => ({
-        jour: jourDeColonneDate(j.date),
-        heureDebut: j.heureDebut,
-        heureFin: j.heureFin,
-      })),
+    journeesPrevues: await journeesDeLaMission(m),
     tarifJourneeHtCents: m.tarifHtCents,
     accepteeAvant: true,
     parAxion: d.parAxion,
     regimeTva,
-    contresignatures: (m.session.emargementContresignatures ?? [])
-      .filter((c) => c.trainerId === m.trainerId)
-      .map((c) => ({ jour: jourDeColonneDate(c.date), demiJournee: c.demiJournee })),
+    contresignatures: contresignaturesDeLaMission(m),
   });
   return { apercu, regimeTva };
 }
@@ -124,7 +122,7 @@ export async function apercuDecisionIndemnite(
     where: { id: d.missionId },
     select: SELECT_MISSION,
   })) as MissionLue | null;
-  return apercuDe(m, d)?.apercu ?? null;
+  return (await apercuDe(m, d))?.apercu ?? null;
 }
 
 export async function ecrireIndemniteDecidee(
@@ -134,7 +132,14 @@ export async function ecrireIndemniteDecidee(
     where: { id: d.missionId },
     select: SELECT_MISSION,
   })) as MissionLue | null;
-  const lu = apercuDe(m, d);
+  if (
+    m !== null &&
+    EN_ATTENTE().includes(m.lettreBlocageMotif ?? "") &&
+    (m.tarifHtCents === null || m.regimeTvaFige === null)
+  ) {
+    return { issue: "a_la_main" };
+  }
+  const lu = await apercuDe(m, d);
   if (lu === null) return { issue: "refusee" };
   const { apercu, regimeTva } = lu;
   // Chantier C4 (défaut 2) : l'instant saisi précède une demi-journée signée.
@@ -173,24 +178,32 @@ export interface MissionAIndemniser {
   readonly numero: string;
   readonly intitule: string;
   readonly formateur: string;
-  /** Proposition d'instant d'annulation : le moment où le moteur a prévenu. */
+  /** L'instant réel de l'annulation, ou `null` s'il est introuvable (à saisir). */
   readonly annuleeAProposee: Date | null;
+  /** Tarif ou régime de TVA non figé : l'indemnité s'écrit à la main. */
+  readonly aTraiterALaMain: boolean;
 }
 
 /** Au plus 50 : la liste est un tri de décisions, pas un registre. */
 export async function lireMissionsAIndemniser(): Promise<ReadonlyArray<MissionAIndemniser>> {
   try {
     const ms = await prisma.missionFormateur.findMany({
-      where: { lettreBlocageMotif: MOTIF_FERMEE_LETTRE_SIGNEE },
+      where: { lettreBlocageMotif: { in: EN_ATTENTE() } },
       orderBy: { lettreBlocageNotifieAt: "desc" },
       take: 50,
       select: {
         id: true,
         trainerId: true,
         sessionId: true,
-        lettreBlocageNotifieAt: true,
+        statut: true,
+        reponduAt: true,
+        accordHorsOutilAt: true,
+        tarifHtCents: true,
+        regimeTvaFige: true,
         trainer: { select: { prenom: true, nom: true } },
-        session: { select: { numero: true, titreSession: true } },
+        session: {
+          select: { numero: true, titreSession: true, statut: true, formateurPrincipalId: true },
+        },
       },
     });
     const deja = await prisma.trainerFeeLine.findMany({
@@ -202,16 +215,25 @@ export async function lireMissionsAIndemniser(): Promise<ReadonlyArray<MissionAI
       select: { trainerId: true, sessionId: true },
     });
     const ecrites = new Set(deja.map((l) => `${l.trainerId}|${l.sessionId}`));
-    return ms
-      .filter((m) => !ecrites.has(`${m.trainerId}|${m.sessionId}`))
-      .map((m) => ({
-        missionId: m.id,
-        sessionId: m.sessionId,
-        numero: m.session.numero,
-        intitule: m.session.titreSession,
-        formateur: `${m.trainer.prenom} ${m.trainer.nom}`.trim(),
-        annuleeAProposee: m.lettreBlocageNotifieAt,
-      }));
+    return await Promise.all(
+      ms
+        .filter((m) => !ecrites.has(`${m.trainerId}|${m.sessionId}`))
+        .map(async (m) => ({
+          missionId: m.id,
+          sessionId: m.sessionId,
+          numero: m.session.numero,
+          intitule: m.session.titreSession,
+          formateur: `${m.trainer.prenom} ${m.trainer.nom}`.trim(),
+          annuleeAProposee: await instantAnnulation({
+            sessionId: m.sessionId,
+            trainerId: m.trainerId,
+            sessionStatut: m.session.statut,
+            retire: m.statut === "retiree" || m.session.formateurPrincipalId !== m.trainerId,
+            accepteeAt: m.reponduAt ?? m.accordHorsOutilAt ?? null,
+          }),
+          aTraiterALaMain: m.tarifHtCents === null || m.regimeTvaFige === null,
+        })),
+    );
   } catch {
     return [];
   }

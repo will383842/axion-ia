@@ -28,6 +28,7 @@ import type { EmailJobName } from "@/server/queue/types";
 import { estSuperAdmin } from "@/server/auth/habilitations";
 import { gabaritEnSommeil, MESSAGE_EMAIL_EN_SOMMEIL } from "@/server/qualiopi/financements/sommeil";
 import { refusGabaritFormateur } from "@/server/email/outbox-policy";
+import { refusPromesseIndemnite } from "@/server/qualiopi/formateurs-independants/paiement/garde-promesse-indemnite";
 import {
   GABARITS_AVEC_LIEN_SIGNATURE,
   masquerLienSignaturePayload,
@@ -114,6 +115,7 @@ export async function approuverEmailAction(
       entityType: true,
       entityId: true,
       attachments: true,
+      jobId: true,
     },
   });
   if (!email) return { error: "Email introuvable" };
@@ -124,6 +126,10 @@ export async function approuverEmailAction(
   if (email.statut !== "a_valider") {
     return { error: `Cet email a déjà été traité (statut : ${email.statut}).` };
   }
+
+  // L8-5 — une indemnité annoncée doit d'abord être écrite : refus AVANT le verrou.
+  const refusPromesse = await refusPromesseIndemnite(email);
+  if (refusPromesse) return { error: refusPromesse };
 
   // Verrou : seule la première approbation passe.
   const verrou = await prisma.emailOutbox.updateMany({

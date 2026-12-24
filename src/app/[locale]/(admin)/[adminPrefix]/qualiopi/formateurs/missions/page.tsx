@@ -24,7 +24,10 @@ import {
 } from "@/server/qualiopi/formateurs-independants/missions-console";
 import type { QuiAgit } from "@/server/qualiopi/formateurs-independants/etape-mission";
 import { peutEngager } from "@/server/auth/habilitations";
-import { ecrireIndemniteAnnulationFormAction } from "@/server/actions/qualiopi/indemnite-annulation";
+import {
+  aucuneIndemniteDueFormAction,
+  ecrireIndemniteAnnulationFormAction,
+} from "@/server/actions/qualiopi/indemnite-annulation";
 import { instantParis } from "@/server/qualiopi/formateurs-independants/argent/dates";
 import { ContresignerLotButton } from "@/components/admin/qualiopi/ContresignerLotButton";
 import { estContresignable } from "@/server/qualiopi/documents/signature/contresignables";
@@ -111,7 +114,7 @@ export default async function MissionsFormateursPage({ params, searchParams }: P
   );
   const base = `/${locale}/${adminPrefix}`;
   const compte = (c: QuiAgit) => lignes.filter((l) => l.quiAgit === c).length;
-  // Lot D (M11) — missions fermées, lettre signée : la décision d'indemnité.
+  // Lot D (M11), L8-5 — missions fermées : la décision d'indemnité.
   const aIndemniser = peutEngager(acces.role, "remunerer_formateur")
     ? await lireMissionsAIndemniser()
     : [];
@@ -173,16 +176,18 @@ export default async function MissionsFormateursPage({ params, searchParams }: P
       {aIndemniser.length > 0 && (
         <section className="space-y-[var(--space-admin-3)]" aria-labelledby="indemnites">
           <h2 id="indemnites" className="text-[length:var(--text-admin-lg)] font-semibold">
-            Missions annulées, lettre signée : indemnité à décider
+            Missions fermées : indemnité d&apos;annulation à décider
           </h2>
           {aIndemniser.map((m, i) => (
-            <DecisionIndemnite
-              key={m.missionId}
-              mission={m}
-              saisie={saisies[i] ?? null}
-              apercu={apercus[i] ?? null}
-              retour={`${base}/qualiopi/formateurs/missions`}
-            />
+            <div key={m.missionId} className="space-y-[var(--space-admin-2)]">
+              <DecisionIndemnite
+                mission={m}
+                saisie={saisies[i] ?? null}
+                apercu={apercus[i] ?? null}
+                retour={`${base}/qualiopi/formateurs/missions`}
+              />
+              <AucuneIndemnite mission={m} retour={`${base}/qualiopi/formateurs/missions`} />
+            </div>
           ))}
         </section>
       )}
@@ -305,6 +310,21 @@ function DecisionIndemnite({
   apercu: ApercuIndemnite | null;
   retour: string;
 }) {
+  if (m.aTraiterALaMain) {
+    return (
+      <p
+        id={`indemnite-${m.missionId}`}
+        className="rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-4)] text-[length:var(--text-admin-sm)]"
+      >
+        <strong>
+          {m.intitule} · {m.numero} · {m.formateur}
+        </strong>
+        <br />
+        Honoraires ou régime de TVA non figés sur cette mission : l&apos;indemnité est à traiter à
+        la main.
+      </p>
+    );
+  }
   const champ = `annulee-${m.missionId}`;
   const htVu = apercu === null ? null : apercu.indemnite.due ? apercu.totaux.totalHtCents : 0;
   return (
@@ -372,6 +392,34 @@ function DecisionIndemnite({
       </label>
       <button type="submit" className="admin-button min-h-[40px]">
         Écrire l&apos;indemnité d&apos;annulation
+      </button>
+    </form>
+  );
+}
+
+/** L8-5 — écarter l'indemnité (force majeure, par exemple) : motif obligatoire. */
+function AucuneIndemnite({ mission: m, retour }: { mission: MissionAIndemniser; retour: string }) {
+  const champ = `motif-${m.missionId}`;
+  return (
+    <form
+      action={aucuneIndemniteDueFormAction}
+      className="flex flex-wrap items-end gap-[var(--space-admin-2)] px-[var(--space-admin-4)]"
+    >
+      <input type="hidden" name="retour" value={retour} />
+      <input type="hidden" name="missionId" value={m.missionId} />
+      <label htmlFor={champ} className="admin-label">
+        Motif, si aucune indemnité n&apos;est due
+      </label>
+      <input
+        id={champ}
+        name="motif"
+        required
+        minLength={3}
+        maxLength={500}
+        className="admin-input"
+      />
+      <button type="submit" className="admin-button-secondary min-h-[40px]">
+        Aucune indemnité due
       </button>
     </form>
   );
