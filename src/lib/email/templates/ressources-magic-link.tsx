@@ -30,6 +30,7 @@ export function RessourcesMagicLinkEmail({
       preview="Valable 15 minutes, à usage unique — supports, programmes et livrables."
       title="Connexion à votre espace ressources"
       cta={{ label: "Accéder à mes ressources", href: p.magicLink }}
+      ctaSecret
       locale={locale}
     >
       <Text style={emailStyles.paragraphStyle}>
