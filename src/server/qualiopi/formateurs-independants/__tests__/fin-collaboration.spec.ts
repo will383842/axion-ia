@@ -152,13 +152,16 @@ describe("textes F47 et F49", () => {
   });
 
   it("chaque phrase du F47 vient du texte soumis à Will", () => {
-    const source =
-      TEXTES_FORMATEUR["formateur-fin-collaboration"].variantes[0].paragraphes.join("\n");
-    expect(source).toContain(
+    const [avec, sans] = TEXTES_FORMATEUR["formateur-fin-collaboration"].variantes.map((v) =>
+      v.paragraphes.join("\n"),
+    );
+    expect(avec).toContain(
       "Les missions déjà acceptées sont menées à terme et payées selon votre contrat.",
     );
-    expect(source).toContain("les missions qui n'ont pas commencé sont retirées.");
-    expect(source).toContain("Vos relevés et vos factures vous parviendront par e-mail.");
+    expect(sans).toContain("les missions qui n'ont pas commencé sont retirées.");
+    for (const source of [avec, sans]) {
+      expect(source).toContain("Vos relevés et vos factures vous parviendront par e-mail.");
+    }
   });
 
   it("aucun mot interdit dans ce qui part au formateur", () => {

@@ -53,11 +53,33 @@ export function varianteDe(
   return vs[rang((payload as Payload).etape)] ?? vs[0]!;
 }
 
+/**
+ * « [journées] » et « [période] » (F26) se déduisent des valeurs déjà posées par le moteur
+ * (N, M, date de début, date de fin) : une charge déjà en file reste lisible.
+ */
+function valeursDeduites(valeurs: Record<string, unknown>): Record<string, unknown> {
+  const deduites: Record<string, unknown> = {};
+  const n = Number(texte(valeurs["N"]) ?? Number.NaN);
+  const m = Number(texte(valeurs["M"]) ?? Number.NaN);
+  if (Number.isInteger(n) && Number.isInteger(m)) {
+    const parties = [
+      n > 0 ? `${n} journée${n > 1 ? "s" : ""}` : null,
+      m > 0 ? `${m} demi-journée${m > 1 ? "s" : ""}` : null,
+    ].filter(Boolean);
+    if (parties.length > 0) deduites["journées"] = parties.join(" et ");
+  }
+  const debut = texte(valeurs["date de début"]);
+  const fin = texte(valeurs["date de fin"]);
+  if (debut && fin) deduites["période"] = debut === fin ? `le ${debut}` : `du ${debut} au ${fin}`;
+  return { ...deduites, ...valeurs };
+}
+
 /** Remplit les [crochets] connus ; les autres restent tels quels (visibles à l'aperçu). */
 export function remplir(gabarit: string, payload: Record<string, unknown>): string {
   const v = (payload as Payload).valeurs;
-  const valeurs =
-    v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+  const valeurs = valeursDeduites(
+    v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {},
+  );
   return gabarit.replace(/\[([^[\]]+)\]/g, (tout, cle: string) => {
     const val = Object.prototype.hasOwnProperty.call(valeurs, cle) ? texte(valeurs[cle]) : null;
     return val ?? tout;

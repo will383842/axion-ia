@@ -13,8 +13,10 @@
  * - **Conservation** (G5) : contrat et preuves de vigilance 5 ans après la fin de la
  *   relation, pièces comptables 10 ans. **Aucune purge.**
  *
- * Aucun import : sûr partout.
+ * Seul import : les textes des e-mails (module pur) : sûr partout.
  */
+
+import { TEXTES_FORMATEUR } from "@/lib/email/templates/formateur-independant-textes";
 
 const JOUR_MS = 24 * 60 * 60 * 1000;
 
@@ -178,9 +180,8 @@ export function conservationApresFin(dateEffet: Date): {
 const DATE_FR = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "Europe/Paris" });
 
 /**
- * Le texte F47 tel qu'il part : le texte soumis à Will porte une liste de motifs et deux
- * phrases au choix (avec ou sans préavis) ; on n'en garde que ce qui s'applique. `null` :
- * aucun e-mail (décès).
+ * Le texte F47 tel qu'il part : la variante (avec ou sans préavis) du texte soumis à la
+ * validation, date et motif remplis. `null` : aucun e-mail (décès).
  */
 export function texteFinCollaboration(
   motif: MotifFin,
@@ -195,14 +196,11 @@ export function texteFinCollaboration(
     nda_caduc: "entreprise ou numéro de déclaration devenus caducs",
     manquement: "manquement grave",
   };
-  const missions = avecPreavis(motif)
-    ? "Les missions déjà acceptées sont menées à terme et payées selon votre contrat."
-    : "Les journées déjà réalisées vous sont payées selon votre contrat ; les missions qui n'ont pas commencé sont retirées.";
-  return [
-    `Nous mettons fin à notre collaboration à compter du ${DATE_FR.format(dateEffet)}, ${raison[motif]}.`,
-    missions,
-    "Vos relevés et vos factures vous parviendront par e-mail. Vous pouvez retrouver votre espace avec votre adresse habituelle pour les consulter.",
-  ].join("\n\n");
+  const [avec, sans] = TEXTES_FORMATEUR["formateur-fin-collaboration"].variantes;
+  return (avecPreavis(motif) ? avec : sans).paragraphes
+    .join("\n\n")
+    .replace("[date]", DATE_FR.format(dateEffet))
+    .replace(/\[motif[^\]]*\]/, raison[motif]);
 }
 
 /** Les valeurs des crochets de F49 : le fait écrit par Will, la date limite (+ 8 jours). */
