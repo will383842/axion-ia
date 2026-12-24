@@ -61,6 +61,7 @@ import {
   LIEN_VILLES,
   OFFRES_HUB,
   TITRES_SECTIONS,
+  MENTION_SANS_LICENCE_IA,
 } from "./hub-contenu";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
@@ -277,7 +278,7 @@ export default async function GalleryIndexPage({
         h1={h1}
         bref={
           contenu?.intro ??
-          `${total} image${total > 1 ? "s" : ""} de la banque d’images d’Axion-IA.com. Licence CC BY 4.0, hors logos et images réservées.`
+          `${total} image${total > 1 ? "s" : ""} de la banque d’images d’Axion-IA.com. Licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`
         }
         nbImages={total}
         {...(filters.module === "logo" ? { mention: MENTION_LOGO_DROITS_RESERVES } : {})}
@@ -338,8 +339,8 @@ export default async function GalleryIndexPage({
           {filters.module === "logo"
             ? MENTION_LOGO_DROITS_RESERVES
             : locale === "fr"
-              ? `${total} image${total > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées`
-              : `${total} image${total > 1 ? "s" : ""} · CC BY 4.0 license, excluding logos and reserved-rights images`}
+              ? `${total} image${total > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`
+              : `${total} image${total > 1 ? "s" : ""} · CC BY 4.0 license, excluding logos, reserved-rights and AI-made images`}
         </p>
       </header>
 
@@ -902,7 +903,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-base text-gray-600">
-          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées`}
+          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} · licence CC BY 4.0, hors logos et images réservées. ${MENTION_SANS_LICENCE_IA}`}
         </p>
       </header>
 

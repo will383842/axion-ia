@@ -379,3 +379,9 @@ export const CONTEXTE_MODULE_FR: Readonly<
     cta: "Voir le coaching individuel",
   },
 };
+
+/**
+ * IMAGES-153 — précision de licence affichée à côté de la licence CC BY. Volontairement hors des textes
+ * éditoriaux des vues : ceux-ci ne parlent jamais de la façon dont une image est créée (contrôle PR-1).
+ */
+export const MENTION_SANS_LICENCE_IA = "Les images faites par IA n’annoncent aucune licence.";

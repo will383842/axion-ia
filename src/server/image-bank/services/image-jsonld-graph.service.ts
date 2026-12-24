@@ -421,8 +421,8 @@ export function buildGalleryHubGraph(args: GalleryHubGraphArgs): {
   const pageDescription =
     args.pageDescription ??
     (args.locale === "fr"
-      ? `Banque d'images ${moduleLabel} d'Axion-IA.com — ${args.totalImages} images sous licence CC BY 4.0.`
-      : `${moduleLabel} image bank by Axion-IA.com — ${args.totalImages} CC BY 4.0 licensed images.`);
+      ? `Banque d'images ${moduleLabel} d'Axion-IA.com — ${args.totalImages} images, sous licence CC BY 4.0 hors logos, images réservées et images faites par IA.`
+      : `${moduleLabel} image bank by Axion-IA.com — ${args.totalImages} images, CC BY 4.0 except logos, reserved-rights and AI-made images.`);
 
   const sections = args.sections ?? [{ name: pageName, url: args.pageUrl, images: args.images }];
   const listes = sections.map((section, i) => {
