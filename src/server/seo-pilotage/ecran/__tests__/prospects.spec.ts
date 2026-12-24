@@ -260,10 +260,21 @@ describe("proteger : petits nombres", () => {
 });
 
 describe("lireProspects", () => {
-  it("instantané absent → pages d'arrivée indisponibles, jamais 0", async () => {
+  it("instantané absent → « pas de relevé », jamais 0 ni une panne", async () => {
     const { prisma } = base({});
     const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: {} });
+    expect(r.arrivees).toEqual({ statut: "pas_de_releve" });
+  });
+
+  it("relevé fait mais Plausible en panne, ou base illisible → indisponible", async () => {
+    const panne = { statut: "indisponible", raison: "plausible_injoignable" };
+    const { prisma } = base({ instantane: { calculeLe: "x", pagesArrivee28j: panne } });
+    const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: {} });
     expect(r.arrivees).toEqual({ statut: "indisponible" });
+    const { prisma: p2 } = base({});
+    vi.mocked(p2.contentGenConfig.findUnique).mockRejectedValue(new Error("base"));
+    const r2 = await lireProspects({ prisma: p2, maintenant: MAINTENANT, env: {} });
+    expect(r2.arrivees).toEqual({ statut: "indisponible" });
   });
 
   it("totaux par canal, top 10 trié, cases de 1-2 protégées", async () => {

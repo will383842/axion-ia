@@ -218,7 +218,8 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
           Derniers passages de l&apos;équipe
         </h2>
         <p className="admin-meta-block">
-          Seuls le jour, le mode, le nombre de chantiers{voitLArgent ? " et le coût" : ""} sont
+          Seuls le jour, le mode
+          {voitLArgent ? ", le nombre de chantiers et le coût" : " et le nombre de chantiers"} sont
           montrés. Le détail du rapport reste privé.
         </p>
         <AdminTable

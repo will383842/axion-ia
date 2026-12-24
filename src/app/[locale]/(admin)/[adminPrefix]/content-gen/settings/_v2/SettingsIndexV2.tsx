@@ -8,23 +8,24 @@ import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/u
 const SECTIONS: ReadonlyArray<{ href: string; label: string; description: string }> = [
   {
     href: "providers",
-    label: "Providers IA",
+    label: "Fournisseurs d'IA",
     description: "Activation, modèles, plafonds de dépense, limites d'appels",
   },
   {
     href: "batches",
-    label: "Batches & workers",
+    label: "Lots quotidiens",
     description: "Taille des lots quotidiens, parallélisme, nouvelles tentatives",
   },
   {
     href: "policies",
-    label: "Policies",
-    description: "Skip-existing, plagiat, retention tier-3, RSS auto-publish",
+    label: "Règles de publication",
+    description:
+      "Articles déjà écrits, plagiat, conservation des articles secondaires, actualités publiées seules",
   },
   {
     href: "banned-phrases",
     label: "Phrases interdites",
-    description: "CRUD doctrine (warn / block)",
+    description: "Ajouter ou retirer les phrases à signaler ou à bloquer",
   },
   {
     href: "llms-txt",
@@ -34,11 +35,11 @@ const SECTIONS: ReadonlyArray<{ href: string; label: string; description: string
   {
     href: "coverage-distribution",
     label: "Distribution 5 types",
-    description: "Profils nommés CRUD, somme 100 %",
+    description: "Créer et modifier les profils, somme 100 %",
   },
   {
     href: "audience-mix",
-    label: "Mix audiences",
+    label: "Répartition des publics",
     description: "Matrice taille INSEE × organisation, somme 100 %",
   },
   {
@@ -49,26 +50,26 @@ const SECTIONS: ReadonlyArray<{ href: string; label: string; description: string
   {
     href: "quality-loop",
     label: "Boucle qualité",
-    description: "Toggle + seuils + budget mensuel",
+    description: "Marche ou arrêt, seuils et budget mensuel",
   },
   {
     href: "benefit-gate",
-    label: "Benefit-gate & profils (v2)",
-    description: "Gate bénéfice concret (commercial) + juge LLM PH3 + profils qualité",
+    label: "Contrôle du bénéfice et profils (v2)",
+    description: "Un gain concret exigé, relecture par une IA et profils de qualité",
   },
   {
     href: "qa-policies",
-    label: "Q/R post-process",
-    description: "Auto-create pages, seuil mots, CTR promotion",
+    label: "Questions et réponses",
+    description: "Pages créées automatiquement, nombre de mots minimal, seuil de clics",
   },
   {
     href: "kill-switch",
-    label: "Kill switch",
+    label: "Arrêt d'urgence",
     description: "Arrêter toutes les générations en un clic",
   },
   {
     href: "seed-initial",
-    label: "Init KB + Presets",
+    label: "Amorçage (références et modèles)",
     // 🔴 CES DEUX ÉCRANS ANNONÇAIENT DES CHIFFRES DIFFÉRENTS pour le même bouton :
     // « 130 facts et 6 presets » ici, « 290 facts et 8 presets » sur la page.
     // Aucun des deux n'était calculé — le seed retourne le vrai compte APRÈS
@@ -91,7 +92,7 @@ export function SettingsIndexV2({ adminPrefix }: Props): React.ReactElement {
   return (
     <AdminPageShell>
       <AdminPageHeader
-        title="Réglages content-gen"
+        title="Réglages de la génération de contenu"
         description="Tous les réglages sont modifiables ici et enregistrés en base."
       />
       <AdminCard>

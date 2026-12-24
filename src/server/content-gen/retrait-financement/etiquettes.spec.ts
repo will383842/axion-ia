@@ -1,0 +1,180 @@
+/**
+ * Étiquettes détachées des articles listés : état, plan, empreinte, apply et restore (dépôt en mémoire).
+ */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { type Depot, type LigneJournal, appliquer, restaurer } from "./ecriture";
+import {
+  type ArticleAvecEtiquettes,
+  type ListeEtiquettes,
+  ajouterDetachements,
+  avecEtiquettes,
+  empreinteAvecEtiquettes,
+  etatDesEtiquettes,
+  sectionEtiquettes,
+  separerEtiquettes,
+} from "./etiquettes";
+import liste from "./etiquettes.json";
+import { type Champs, type Proposition, ACTION_RETRAIT, empreintePlan } from "./plan";
+import { construireRapport } from "./rapport";
+
+const NOM = "financement formation";
+const SLUG = "formation-ia-gonesse";
+const tag = { id: "t1", nom: NOM };
+const autre = { id: "t2", nom: "financement formation IA" };
+const article = (id: string, slug: string, etiquettes = [tag]): ArticleAvecEtiquettes => ({
+  id,
+  translations: [{ locale: "fr", slug }],
+  etiquettes,
+});
+const une: ListeEtiquettes = { [SLUG]: [NOM] };
+const etats = (a: ArticleAvecEtiquettes[], l = une, only: Set<string> | null = null) =>
+  etatDesEtiquettes(l, a, [NOM, autre.nom], only);
+const plan = (a: ArticleAvecEtiquettes, l = une): Proposition[] => {
+  const p = ajouterDetachements(null, a.id, etats([a], l));
+  return p ? [p] : [];
+};
+const sha = (a: ArticleAvecEtiquettes[], l: ListeEtiquettes) => {
+  const e = etats(a, l);
+  const p = a.flatMap((x) => ajouterDetachements(null, x.id, e) ?? []);
+  return empreinteAvecEtiquettes(empreintePlan(p), e);
+};
+
+/** Dépôt en mémoire : mêmes aides que le script (`avecEtiquettes`, `separerEtiquettes`). */
+function memoire(liens: Set<string>) {
+  const journal: LigneJournal[] = [];
+  let ecritures = 0;
+  let horloge = 0;
+  const colonnes: Champs = { keyTakeaway: "Texte" };
+  const depot: Depot = {
+    existe: async (action, cle) => journal.some((l) => l.action === action && l.settingKey === cle),
+    existeApres: async (action, cle, apres) =>
+      journal.some((l) => l.action === action && l.settingKey === cle && l.createdAt > apres),
+    lignes: async (actions) => journal.filter((l) => actions.includes(l.action)),
+    transaction: (f) =>
+      f({
+        lire: async () =>
+          avecEtiquettes(
+            colonnes,
+            [tag, autre].filter((t) => liens.has(t.id)),
+          ),
+        ecrire: async (_t, _id, champs) => {
+          ecritures++;
+          const s = separerEtiquettes(champs);
+          Object.assign(colonnes, s.colonnes);
+          for (const id of s.detacher) liens.delete(id);
+          for (const id of s.rattacher) liens.add(id);
+        },
+        journaliser: async (e) => {
+          journal.push({ ...e, createdAt: new Date(++horloge) });
+        },
+      }),
+  };
+  return { depot, journal, ecritures: () => ecritures };
+}
+
+describe("étiquettes à détacher", () => {
+  it("la liste versionnée porte exactement les trois articles", () => {
+    expect(liste).toEqual({
+      "formation-ia-clichy-sous-bois-optimisez-competences": [NOM],
+      "formation-ia-gonesse": [NOM],
+      "formation-ia-fontenay-aux-roses": [NOM],
+    });
+  });
+
+  it("présente sur un article listé : à détacher (espaces et casse ignorés)", () => {
+    const a = article("a", SLUG, [{ id: "t1", nom: "  Financement Formation " }, autre]);
+    const [e] = etats([a]);
+    expect(e!.etat).toBe("a-detacher");
+    expect(e!.liens.map((x) => x.id)).toEqual(["t1"]);
+  });
+
+  it("absente de l'article : déjà détachée, aucune proposition", () => {
+    const a = article("a", SLUG, []);
+    expect(etats([a])[0]!.etat).toBe("deja-detachee");
+    expect(plan(a)).toEqual([]);
+  });
+
+  it("aucune étiquette de ce nom en base, ou article inconnu : signalé", () => {
+    expect(etatDesEtiquettes(une, [article("a", SLUG, [])], [], null)[0]!.etat).toBe(
+      "etiquette-introuvable",
+    );
+    expect(etats([])[0]!.etat).toBe("article-introuvable");
+  });
+
+  it("article non listé portant la même étiquette : rien", () => {
+    const a = article("b", "autre-article");
+    expect(ajouterDetachements(null, "b", etats([article("a", SLUG), a]))).toBeNull();
+  });
+
+  it("étiquette au nom proche : rien", () => {
+    expect(plan(article("a", SLUG, [autre]))).toEqual([]);
+  });
+
+  it("filtre only respecté", () => {
+    const a = article("a", SLUG);
+    expect(etats([a], une, new Set(["x"]))).toEqual([]);
+    expect(etats([a], une, new Set(["a"]))[0]!.etat).toBe("a-detacher");
+  });
+
+  it("PLAN_SHA change quand la liste change ; inchangé sans liste", () => {
+    const a = [article("a", SLUG), article("b", "autre-article")];
+    expect(sha(a, une)).not.toBe(sha(a, { ...une, "autre-article": [NOM] }));
+    expect(sha(a, une)).not.toBe(sha(a, { [SLUG]: [NOM, "inconnue"] }));
+    expect(sha(a, {})).toBe(empreintePlan([]));
+  });
+
+  it("apply retire le seul lien listé, sauvegarde id et nom ; restore rattache", async () => {
+    const liens = new Set(["t1", "t2"]);
+    const m = memoire(liens);
+    const p = plan(article("a", SLUG, [tag, autre]));
+    expect((await appliquer(m.depot, p)).ecrits).toBe(1);
+    expect([...liens]).toEqual(["t2"]);
+    expect(m.journal[0]).toMatchObject({
+      action: ACTION_RETRAIT,
+      settingKey: "article:a",
+      oldValue: { "etiquette:t1": tag },
+      newValue: { "etiquette:t1": null },
+    });
+    // Relance avec le même plan : aucune écriture de plus.
+    await appliquer(m.depot, p);
+    expect(m.ecritures()).toBe(1);
+    const r = await restaurer(m.depot, null, async () => ["/fr/blog/x"]);
+    expect(r).toMatchObject({ restaures: 1, divergences: [], urls: ["/fr/blog/x"] });
+    expect([...liens].sort()).toEqual(["t1", "t2"]);
+  });
+
+  it("article déjà traité : le détachement a sa propre sauvegarde et se restaure", async () => {
+    const liens = new Set(["t1"]);
+    const m = memoire(liens);
+    m.journal.push({
+      action: ACTION_RETRAIT,
+      settingKey: "article:a",
+      oldValue: {},
+      newValue: {},
+      createdAt: new Date(0),
+    });
+    expect((await appliquer(m.depot, plan(article("a", SLUG)))).ecrits).toBe(1);
+    expect(liens.size).toBe(0);
+    await restaurer(m.depot, null, async () => []);
+    expect([...liens]).toEqual(["t1"]);
+  });
+
+  it("le rapport montre article, étiquette et état", () => {
+    const a = article("a", SLUG);
+    expect(sectionEtiquettes(etats([a])).join("\n")).toContain(
+      `- ${SLUG} · « ${NOM} » : à détacher`,
+    );
+    expect(construireRapport("dry-run", plan(a), [], "x")).not.toContain("etiquette:t1");
+  });
+
+  it("le script ne retire que le lien, jamais la ligne ArticleTag", () => {
+    const script = readFileSync(
+      resolve(process.cwd(), "scripts/content-gen/retrait-mentions-financement.ts"),
+      "utf8",
+    );
+    expect(script).toContain("deleteMany: { tagId: { in: detacher } }");
+    expect(script).not.toMatch(/articleTag\.(delete|deleteMany|update)\b/);
+  });
+});

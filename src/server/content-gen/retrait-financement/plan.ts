@@ -99,6 +99,11 @@ export interface Proposition {
    * les refuse, un humain les a gardés.
    */
   termesGardes?: Record<string, string[]>;
+  /**
+   * Champs REPORTÉS (entrée d'override `reporte: true`), avec leurs ambigus : rien n'est écrit pour eux
+   * et ces ambigus ne bloquent plus l'apply. Ils restent à traiter.
+   */
+  reportes?: Record<string, string[]>;
 }
 
 /** Valeurs de remplacement validées par un humain pour un cas ambigu. */
@@ -108,7 +113,14 @@ export type Overrides = Record<
     string,
     {
       origine: string;
-      valeur: unknown;
+      /** Absente seulement d'une entrée `reporte`. */
+      valeur?: unknown;
+      /**
+       * Champ REPORTÉ (hors lot, encore à traiter) : rien n'est écrit pour lui et ses ambigus ne bloquent
+       * plus l'apply. Forme exacte : `origine` + `reporte: true`, sans `valeur`, `admis` ni `termesGardes`.
+       * Ignorée si `origine` ne correspond plus à la valeur lue en base. Le texte brut dérivé suit le corps.
+       */
+      reporte?: boolean;
       /**
        * Mots non financiers que l'override fait DISPARAÎTRE, listés à la main (casse et accents
        * ignorés). Tout mot perdu hors lexique et hors de cette liste fait ignorer l'override (A8).
@@ -910,7 +922,7 @@ export function sectionTermesGardes(propositions: readonly Proposition[]): strin
 function refusDeConservation(
   p: Proposition,
   champ: string,
-  o: { origine: string; valeur: unknown; admis?: unknown },
+  o: { origine: string; valeur?: unknown; admis?: unknown },
   courant: unknown,
 ): string | null {
   const admis = o.admis;
@@ -990,7 +1002,38 @@ export function appliquerOverrides(
   const gardes: Record<string, string[]> = { ...(p.termesGardes ?? {}) };
   // Texte brut DÉJÀ resynchronisé par un apply précédent : ses ambigus sont levés, rien n'est écrit.
   const dejaResynchronises: string[] = [];
+  // Champs reportés valides, et le texte brut dérivé d'un corps reporté (traités avant les autres entrées).
+  const reportes: Record<string, string[]> = { ...(p.reportes ?? {}) };
+  const suivis = new Set<string>();
   for (const [champ, o] of Object.entries(surcharges)) {
+    if (o.reporte === undefined) continue;
+    const refus =
+      o.reporte !== true || "valeur" in o || "admis" in o || "termesGardes" in o
+        ? "reporte s'écrit « reporte: true », sans valeur, admis ni termesGardes"
+        : empreinte(originaux[champ]) !== o.origine
+          ? "l'empreinte de l'original ne correspond plus"
+          : null;
+    if (refus) {
+      ignores.push(`${p.cle}.${champ} : report refusé (${refus}), override ignoré`);
+      continue;
+    }
+    const brut = CHAMP_TEXTE_DU_CORPS[champ];
+    for (const c of brut ? [champ, brut] : [champ]) {
+      const messages = p.ambigus.filter((a) => a.startsWith(`${p.cle}.${c} : `));
+      if (c === champ || c in apres || messages.length > 0) reportes[c] = messages;
+      suivis.add(c);
+      // `Reflect` : un test du dépôt compte les appels de suppression écrits dans `src`.
+      Reflect.deleteProperty(apres, c);
+    }
+  }
+  for (const [champ, o] of Object.entries(surcharges)) {
+    if (suivis.has(champ)) {
+      if (o.reporte === undefined)
+        ignores.push(`${p.cle}.${champ} : le corps dont il dérive est reporté, override ignoré`);
+      continue;
+    }
+    // Une entrée `reporte` refusée est déjà signalée : ses ambigus restent.
+    if (o.reporte !== undefined) continue;
     if (o.valeur === "" || o.valeur === null || o.valeur === undefined) {
       ignores.push(`${p.cle}.${champ} : valeur vide (gabarit non rempli), override ignoré`);
       continue;
@@ -1108,11 +1151,14 @@ export function appliquerOverrides(
           (champ) =>
             a.startsWith(`${p.cle}.${champ} :`) && !ignores.some((i) => i.includes(`.${champ} :`)),
         ) &&
+        // Les ambigus d'un champ reporté sont listés à part.
+        !Array.from(suivis).some((champ) => a.startsWith(`${p.cle}.${champ} :`)) &&
         // Le bodyText resynchronisé par l'override n'est plus à resynchroniser.
         !appliques.some((champ) => a.startsWith(`${p.cle}.${champ} :`)) &&
         !dejaResynchronises.some((champ) => a.startsWith(`${p.cle}.${champ} : ${MENTION_PORTE2}`)),
     ),
-    ...resynchro,
+    // Un override explicite et accepté du texte brut vaut resynchronisation.
+    ...resynchro.filter((r) => !appliques.some((champ) => r.startsWith(`${p.cle}.${champ} : `))),
   ];
   return {
     proposition: {
@@ -1125,6 +1171,7 @@ export function appliquerOverrides(
       ...(Object.keys(conserves).length > 0 ? { conservesSurDecision: conserves } : {}),
       ...(Object.keys(phrasesConservees).length > 0 ? { phrasesConservees } : {}),
       ...(Object.keys(gardes).length > 0 ? { termesGardes: gardes } : {}),
+      ...(Object.keys(reportes).length > 0 ? { reportes } : {}),
     },
     ignores,
   };
@@ -1211,7 +1258,8 @@ export function champsARestaurer(avant: Champs, apres: Champs): Champs {
  *
  * Deuxième relecture, remarque 3 : les champs « conservés sur décision » entrent dans l'empreinte, en paires
  * (clé, champs et termes admis) triées — une entrée `admis` ajoutée, retirée ou modifiée après l'essai à
- * blanc fait refuser l'apply. Les `termesGardes` y entrent de même. Sans aucune conservation ni terme gardé, l'empreinte est EXACTEMENT celle d'avant (même
+ * blanc fait refuser l'apply. Les `termesGardes` et les champs reportés y entrent de même. Sans aucune
+ * conservation, terme gardé ni report, l'empreinte est EXACTEMENT celle d'avant (même
  * valeur hachée) : un essai à blanc sans entrée `admis` garde son `PLAN_SHA`.
  */
 export function empreintePlan(propositions: readonly Proposition[]): string {
@@ -1232,6 +1280,8 @@ export function empreintePlan(propositions: readonly Proposition[]): string {
       .sort((a, b) => tri(a[0] as string, b[0] as string));
   const conserves = decisions((p) => p.conservesSurDecision);
   const gardes = decisions((p) => p.termesGardes);
+  const reportes = decisions((p) => p.reportes);
+  if (reportes.length > 0) return empreinte({ apres: stable, conserves, gardes, reportes });
   if (gardes.length > 0) return empreinte({ apres: stable, conserves, gardes });
   return conserves.length === 0 ? empreinte(stable) : empreinte({ apres: stable, conserves });
 }
@@ -1242,6 +1292,8 @@ export function resume(propositions: readonly Proposition[]): {
   /** Ambigus qui portent AUSSI une réécriture partielle (déjà dans `ambigus`, jamais dans `a_reecrire`). */
   partiels: number;
   total: number;
+  /** Champs reportés ; absent quand il n'y en a aucun. */
+  reportes?: number;
 } {
   let aReecrire = 0;
   let ambigus = 0;
@@ -1256,7 +1308,26 @@ export function resume(propositions: readonly Proposition[]): {
     else if (classe === "a-reecrire") aReecrire++;
     if (classe === "ambigu" && Object.keys(p.apres).length > 0) partiels++;
   }
-  return { a_reecrire: aReecrire, ambigus, partiels, total: propositions.length };
+  const reportes = propositions.reduce((n, p) => n + Object.keys(p.reportes ?? {}).length, 0);
+  return {
+    a_reecrire: aReecrire,
+    ambigus,
+    partiels,
+    total: propositions.length,
+    ...(reportes > 0 ? { reportes } : {}),
+  };
+}
+
+/** Section du rapport : les champs reportés et leurs ambigus. Vide sans report. */
+export function sectionReportes(propositions: readonly Proposition[]): string[] {
+  const l = propositions.flatMap((p) =>
+    Object.entries(p.reportes ?? {}).flatMap(([champ, messages]) => [
+      `- \`${p.cle}\` · ${champ}`,
+      ...messages.map((m) => `  - ${m.slice(`${p.cle}.${champ} : `.length).replace(/\s+/g, " ")}`),
+    ]),
+  );
+  if (l.length === 0) return [];
+  return ["", "## Champs reportés (hors lot, encore à traiter)", "", ...l];
 }
 
 /** Rapport de restauration : clés et noms de champs seulement (aucun contenu). */

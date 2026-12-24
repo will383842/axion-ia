@@ -35,6 +35,11 @@ function q(p: Partial<QuestionnaireDuProjet>): QuestionnaireDuProjet {
     reponseRecueLe: null,
     repondant: null,
     lienEnLigne: URL_LIEN,
+    contactDestinataireId: null,
+    destinataires: [
+      { id: "c1", nom: "Alice Fictive", email: "alice@exemple.fr" },
+      { id: "c2", nom: "Basile Fictif", email: "basile@exemple.fr" },
+    ],
     remplacable: false,
     questions: [
       {
@@ -81,7 +86,21 @@ describe("le questionnaire en ligne se voit dans la console", () => {
     const html = rendre(q({ statut: "copie" }));
     expect(html).toContain(`value="${URL_LIEN}"`);
     expect(html).toContain("Copier");
-    expect(html).not.toContain('value="questionnaire_lien"');
+    expect(html).not.toContain("Lien du questionnaire en ligne</button>");
+    // Le destinataire de l'accusé reste modifiable.
+    expect(html).toContain("Enregistrer la personne choisie");
+  });
+
+  it("accusé : aucune personne n'est présélectionnée à la place de l'utilisateur", () => {
+    const html = rendre(q({ remplacable: true }));
+    expect(html).toContain('<option value="" selected="">Personne (aucun accusé)</option>');
+    expect(html).toContain("Alice Fictive — alice@exemple.fr");
+    expect(html).toContain("les réponses du questionnaire le seront aussi");
+  });
+
+  it("accusé : la personne déjà désignée est présélectionnée", () => {
+    const html = rendre(q({ contactDestinataireId: "c2" }));
+    expect(html).toContain('<option value="c2" selected="">');
   });
 
   it("lien ouvert : « Écrire mes questions » n'est PAS pré-rempli et annonce la fermeture de l'ancien lien", () => {

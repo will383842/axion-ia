@@ -1,6 +1,6 @@
 /**
- * L5c, temps 1 : l'accusé du questionnaire de cadrage est connu du worker, et rien ne l'émet.
- * L'émission (`app/questionnaire/[id]/[jeton]/actions.ts`) est un second lot.
+ * L5c : l'accusé du questionnaire de cadrage. Temps 1, le gabarit ; temps 2, son émission par
+ * `app/questionnaire/[id]/[jeton]/actions.ts`.
  */
 import { describe, expect, it } from "vitest";
 
@@ -12,10 +12,10 @@ import { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } from "../index";
 const NOM = "questionnaire-cadrage-recu";
 
 describe("questionnaire-cadrage-recu", () => {
-  it("est connu du worker, classé automatique et encore sans émetteur", () => {
+  it("est connu du worker, classé automatique, et plus dormant", () => {
     expect(EMAIL_TEMPLATE_NAMES).toContain(NOM);
     expect(EMAILS_AUTOMATIQUES_PAR_DEFAUT).toContain(NOM);
-    expect(DORMANTS).toContain(NOM);
+    expect(DORMANTS).not.toContain(NOM);
   });
 
   it("accuse réception avec civilité et nom, sur la même ligne que la première phrase", async () => {

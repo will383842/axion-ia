@@ -1,7 +1,7 @@
 // E-mail CLIENT — accusé de réception du questionnaire de cadrage en ligne (L5c, temps 1).
 //
-// Connu du worker, émis par PERSONNE pour l'instant : l'émission viendra dans un second lot,
-// une fois celui-ci en ligne.
+// Émis par l'action de la page publique (`app/questionnaire/[id]/[jeton]/actions.ts`), au seul
+// contact désigné du questionnaire.
 //
 // ⛔ AUCUNE réponse du visiteur dans ce message (elles sont chiffrées en base), ni le titre du
 // projet. La charge ne sert qu'à saluer. Aucun délai, aucune promesse.
