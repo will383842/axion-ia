@@ -87,6 +87,10 @@ const S_ESSAI = "5e000000-0000-4000-8000-0000000000e1";
 const E_REELLE = "e0000000-0000-4000-8000-000000000001";
 const E_ESSAI = "e0000000-0000-4000-8000-0000000000e1";
 const ENTREPRISE = "7c000000-0000-4000-8000-000000000005";
+const Q_REEL = "9a000000-0000-4000-8000-000000000001";
+const Q_ESSAI = "9a000000-0000-4000-8000-0000000000e1";
+const Q_MIXTE = "9a000000-0000-4000-8000-000000000002";
+const Q_SANS_SESSION = "9a000000-0000-4000-8000-000000000003";
 
 function sessionLigne(id: string, essai: boolean): Ligne {
   return {
@@ -140,7 +144,18 @@ beforeEach(() => {
   const reelle = sessionLigne(S_REELLE, false);
   const essai = sessionLigne(S_ESSAI, true);
   etat.tables = {
-    trainingSession: [reelle, essai],
+    trainingSession: [
+      { ...reelle, projetId: "p-reel" },
+      { ...essai, projetId: "p-essai" },
+      { ...reelle, id: "s-mixte-reelle", projetId: "p-mixte" },
+      { ...essai, id: "s-mixte-essai", projetId: "p-mixte" },
+    ],
+    questionnaireCadrage: [
+      { id: Q_REEL, projetId: "p-reel" },
+      { id: Q_ESSAI, projetId: "p-essai" },
+      { id: Q_MIXTE, projetId: "p-mixte" },
+      { id: Q_SANS_SESSION, projetId: "p-vide" },
+    ],
     enrollment: [
       { id: E_REELLE, estTestInterne: false, session: reelle },
       { id: E_ESSAI, estTestInterne: true, session: essai },
@@ -208,6 +223,37 @@ describe("e-mail — liste blanche des adresses d'essai", () => {
     );
     expect(r.essaiBloque).toBe(true);
     expect(file.garer).not.toHaveBeenCalled();
+  });
+
+  it.each(["questionnaire-cadrage-recu", "recueil-besoin"] as const)(
+    "🔴 %s d'un projet dont les sessions sont d'essai n'est pas enfilé",
+    async (gabarit) => {
+      const r = await enqueueEmail(
+        gabarit,
+        "client@entreprise.fr",
+        "fr",
+        {},
+        { entityType: "QuestionnaireCadrage", entityId: Q_ESSAI },
+      );
+      expect(r).toEqual({ enqueued: false, essaiBloque: true });
+      expect(file.add).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ["réel", Q_REEL],
+    ["d'un projet qui a aussi une vraie session", Q_MIXTE],
+    ["d'un projet sans session", Q_SANS_SESSION],
+  ])("témoin — un questionnaire %s part", async (_cas, id) => {
+    const r = await enqueueEmail(
+      "questionnaire-cadrage-recu",
+      "client@entreprise.fr",
+      "fr",
+      {},
+      { entityType: "QuestionnaireCadrage", entityId: id },
+    );
+    expect(r.essaiBloque).toBeUndefined();
+    expect(file.add).toHaveBeenCalled();
   });
 
   it("une adresse de la liste blanche reçoit l'e-mail d'essai (casse et espaces ignorés)", async () => {

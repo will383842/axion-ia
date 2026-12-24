@@ -255,7 +255,10 @@ async function defaireDansUneTransaction(
       )
     ) {
       liens.push(
-        "la personne qui reçoit l'accusé d'un questionnaire n'est pas sur la même fiche que lui",
+        "la personne qui reçoit l'accusé d'un questionnaire n'est pas sur la même fiche que lui " +
+          "(tant que son lien est ouvert, choisissez sur ce questionnaire une personne de la " +
+          "même fiche que lui ; une fois les réponses reçues ou le questionnaire clos, la " +
+          "personne ne peut plus être changée depuis la console)",
       );
     }
     if (liens.length > 0) {

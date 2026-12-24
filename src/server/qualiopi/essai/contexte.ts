@@ -7,8 +7,12 @@
  *
  * Entités reconnues : TrainingSession, Enrollment, Questionnaire,
  * DocumentGenere, FactureFormation, SessionFormateur, MissionFormateur,
- * DossierFinancement, PortailAcces. Toute autre entité (candidature, devis,
- * apporteur…) n'appartient à aucune session : pas d'essai.
+ * DossierFinancement, PortailAcces, QuestionnaireCadrage. Toute autre entité
+ * (candidature, devis, apporteur…) n'appartient à aucune session : pas d'essai.
+ *
+ * QuestionnaireCadrage (accusé de réception et recueil du besoin) porte un
+ * projet, pas une session : il est d'essai si TOUTES les sessions du projet le
+ * sont (au moins une). Un projet sans session, ou avec une vraie session, est réel.
  *
  * PortailAcces porte un stagiaire, pas une session : il est d'essai si TOUTES
  * les inscriptions du stagiaire le sont (au moins une). Un stagiaire inscrit à
@@ -115,6 +119,18 @@ export async function verdictEssaiDeLEntite(ref: ReferenceEnvoi): Promise<Verdic
           select: { traineeId: true },
         });
         return a === null ? "reel" : (await stagiaireDEssai(a.traineeId)) ? "essai" : "reel";
+      }
+      case "QuestionnaireCadrage": {
+        const q = await prisma.questionnaireCadrage.findUnique({
+          where: { id },
+          select: { projetId: true },
+        });
+        if (q === null) return "reel";
+        const sessions = await prisma.trainingSession.findMany({
+          where: { projetId: q.projetId },
+          select: { estTestInterne: true },
+        });
+        return verdict(sessions.length === 0 || sessions.some(estSessionReelle));
       }
       default:
         return "reel";

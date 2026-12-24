@@ -136,6 +136,11 @@ describe("le contact choisi à l'ouverture du lien reçoit l'accusé", () => {
     expect(await repondre()).toEqual(["alice@exemple.fr"]);
   });
 
+  it("réouverture sans choix, personne désignée partie : le message le dit", async () => {
+    questionnaire["contactDestinataireId"] = "parti";
+    await expect(ouvrir()).resolves.toContain("la personne choisie ne peut plus le recevoir");
+  });
+
   it("réouverture avec un autre contact : le choix est remplacé", async () => {
     await ouvrir("alice");
     await ouvrir("basile");

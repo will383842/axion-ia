@@ -130,9 +130,8 @@ function tracerSansAccuse(questionnaireId: string, motif: string): void {
  * questionnaire. Rien ici ne fait échouer un envoi déjà écrit.
  *
  * Avec `clientId` : un réglage « à valider » posé pour ce client s'applique.
- * La liste de suppression est celle d'`enqueueEmail`. Sa garde d'essai ne
- * reconnaît PAS l'entité `QuestionnaireCadrage` : elle ne retient pas cet envoi
- * (un recueil lancé depuis une session d'essai écrirait à l'adresse de la fiche).
+ * La liste de suppression est celle d'`enqueueEmail`. Sa garde d'essai retient
+ * cet envoi quand toutes les sessions du projet sont d'essai (hors liste blanche).
  */
 async function accuserReception(questionnaireId: string, clientId: string) {
   try {
