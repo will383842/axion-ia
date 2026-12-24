@@ -193,7 +193,9 @@ on:
           - "SEO_ALERTES_TELEGRAM_ENABLED"
           - "SEO_ALERTES_VALEUR_ENABLED"
           - "SEO_EMPREINTES_ENABLED"
+          - "SEO_DOSSIER_BING_IA_ENABLED"
           - "SEO_INVENTAIRE_ENABLED"
+          - "SEO_PAGES_TEMOINS_ENABLED"
           - "SEO_ROBOTS_DIFF_ENABLED"
           - "SEO_SONDES_ENABLED"
           - "SOURCES_SITE_ENABLED"
@@ -204,6 +206,7 @@ on:
           - "EXPLORATION_HORAIRE_ENABLED"
           - "EXPLORATION_SONDEUR_ROBOTS_ENABLED"
           - "GSC_APPARENCES_ALERTE_ENABLED"
+          - "GSC_APPARENCES_ALERTE_FRAICHE_ENABLED"
           - "GSC_HORAIRE_ENABLED"
           - "INSPECTION_FAMILLES_ENABLED"
           - "SEO_MESURE_PR_ENABLED"
@@ -321,6 +324,21 @@ on:
           # Mode maintenance (R16, docs/runbooks/maintenance-503.md) : `true` = TOUT le site public répond 503.
           # Lu par le proxy du SITE seulement : cible « site ». Valeurs : true | false. ÉTEINT par défaut.
           - "MAINTENANCE_SITE"
+          # Tri des sujets (src/server/content-gen/keyword-selector.ts) : lu par le WORKER seulement (génération),
+          # cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Change l'ordre de tirage des mots-clés,
+          # jamais la publication.
+          - "SUJETS_VOLUME_PRIORITAIRE_ENABLED"
+          # G2-6, lot 2 (docs/runbooks/R37-pilotage-seo-interrupteurs.md, cible et effet de chacun).
+          # Valeurs : true | false. ÉTEINTS par défaut. Certains changent le site public : lire R37 avant.
+          - "SEO_CORRECTEUR_ENABLED"
+          - "SEO_VERIFICATEUR_ENABLED"
+          - "INDEXATION_STAGNANT_ALERT_ENABLED"
+          - "SEO_ECRAN_IMAGES_ENABLED"
+          - "IDENTITE_SANS_DATE_CREATION_ENABLED"
+          - "SEO_DEPLOIEMENTS_RELEVE_ENABLED"
+          - "GSC_SITEMAP_SUBMIT_ENABLED"
+          - "VIDEOS_SITE_ENABLED"
+          - "SEO_ARTICLES_VILLE_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS ; ORIGINES_SUIVANTES_DEPUIS et CRM_RESEAU_DECLARATIONS_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -457,13 +475,16 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # Pilotage SEO : tâches lues par le worker seulement ; la lecture des sitemaps, par le site seulement.
-          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|CONTROLE_PUBLICATION_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|EXPLORATION_STATS_GSC_ENABLED|GSC_APPARENCES_ENABLED|GSC_MARQUE_OFFICIELLE_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|PROSPECTS_OBJECTIFS_ENABLED|SEO_ALERTES_TELEGRAM_ENABLED|SEO_ALERTES_VALEUR_ENABLED|SEO_BATTEMENT_ENABLED|SEO_COHERENCE_PLAN_ENABLED|SEO_EMPREINTES_ENABLED|SEO_INVENTAIRE_ENABLED|SEO_ROBOTS_DIFF_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED|EXPLORATION_HORAIRE_ENABLED|EXPLORATION_SONDEUR_ROBOTS_ENABLED|GSC_APPARENCES_ALERTE_ENABLED|GSC_HORAIRE_ENABLED|INSPECTION_FAMILLES_ENABLED|SEO_MESURE_PR_ENABLED|BING_VOLUMES_ENABLED|OFFRES_FIN_NOTIFIER_ENABLED|SEO_ENRICHIS_SERIE_ENABLED|SEO_INSPECTION_HORS_LISTE_ENABLED|SEO_MOTIFS_ALERTE_ENABLED|SEO_MOTIFS_JOUR_ENABLED|SEO_PLANS_DU_SITE_ENABLED|SEO_PROPOSITIONS_MOTIFS_ENABLED|SEO_ECART_PLAN_ENABLED|ENTITE_SONDE_ENABLED|HOTE_SOUS_DOMAINES_ENABLED|SEO_GSC_QUOTA_ENABLED|SEO_VEILLE_GOOGLE_ENABLED|CLOUDFLARE_DERIVE_ENABLED|PSI_BUREAU_ENABLED|BING_RELEVE_ELARGI_ENABLED|ACTUALITES_PART_PROPRE_ENABLED|SEO_SERIES_DATEES_ENABLED|SEO_CONSERVATION_PURGE_ENABLED|SEO_CONSERVATION_A_BLANC_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|CONTROLE_PUBLICATION_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|EXPLORATION_STATS_GSC_ENABLED|GSC_APPARENCES_ENABLED|GSC_MARQUE_OFFICIELLE_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|PROSPECTS_OBJECTIFS_ENABLED|SEO_ALERTES_TELEGRAM_ENABLED|SEO_ALERTES_VALEUR_ENABLED|SEO_BATTEMENT_ENABLED|SEO_COHERENCE_PLAN_ENABLED|SEO_EMPREINTES_ENABLED|SEO_INVENTAIRE_ENABLED|SEO_ROBOTS_DIFF_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED|EXPLORATION_HORAIRE_ENABLED|EXPLORATION_SONDEUR_ROBOTS_ENABLED|GSC_APPARENCES_ALERTE_ENABLED|GSC_HORAIRE_ENABLED|INSPECTION_FAMILLES_ENABLED|SEO_MESURE_PR_ENABLED|BING_VOLUMES_ENABLED|OFFRES_FIN_NOTIFIER_ENABLED|SEO_ENRICHIS_SERIE_ENABLED|SEO_INSPECTION_HORS_LISTE_ENABLED|SEO_MOTIFS_ALERTE_ENABLED|SEO_MOTIFS_JOUR_ENABLED|SEO_PLANS_DU_SITE_ENABLED|SEO_PROPOSITIONS_MOTIFS_ENABLED|SEO_ECART_PLAN_ENABLED|ENTITE_SONDE_ENABLED|HOTE_SOUS_DOMAINES_ENABLED|SEO_GSC_QUOTA_ENABLED|SEO_VEILLE_GOOGLE_ENABLED|CLOUDFLARE_DERIVE_ENABLED|PSI_BUREAU_ENABLED|BING_RELEVE_ELARGI_ENABLED|ACTUALITES_PART_PROPRE_ENABLED|SEO_PAGES_TEMOINS_ENABLED|GSC_APPARENCES_ALERTE_FRAICHE_ENABLED|SEO_SERIES_DATEES_ENABLED|SEO_CONSERVATION_PURGE_ENABLED|SEO_CONSERVATION_A_BLANC_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "DEPARTEMENTS_VIDES_NOINDEX_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SEO_DOSSIER_BING_IA_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
@@ -549,10 +570,24 @@ jobs:
           if [ "$CLE" = "CONTACTS_REPONSES_RECUES_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
+          # Tri des sujets : la sélection des mots-clés ne tourne que dans le worker.
+          if [[ "$CLE" =~ ^(SUJETS_VOLUME_PRIORITAIRE_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           if [[ "$CLE" =~ ^QUESTIONNAIRE_(RELANCES|CONFIRMATIONS|TELEGRAM)_ENABLED$ ]] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # G2-6, lot 2 : cible imposée par l'application qui lit l'interrupteur.
+          if [[ "$CLE" =~ ^(SEO_CORRECTEUR_ENABLED|SEO_VERIFICATEUR_ENABLED|INDEXATION_STAGNANT_ALERT_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          if [[ "$CLE" =~ ^(SEO_ECRAN_IMAGES_ENABLED|SEO_ARTICLES_VILLE_ENABLED)$ ]] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [[ "$CLE" =~ ^(IDENTITE_SANS_DATE_CREATION_ENABLED|SEO_DEPLOIEMENTS_RELEVE_ENABLED|GSC_SITEMAP_SUBMIT_ENABLED|VIDEOS_SITE_ENABLED)$ ]] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           if [ "$CLE" = "DOSSIER_FICHE_AUTO_DEPUIS" ]; then

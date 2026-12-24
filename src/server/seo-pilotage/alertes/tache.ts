@@ -11,8 +11,8 @@
  * aucune alerte. Aucune requête de recherche ni donnée personnelle dans le courriel.
  */
 import { Prisma, EmailLogStatus, type PrismaClient } from "../../../../prisma/generated/client";
-import { adminPath } from "@/lib/admin-path";
-import { destinataireRapportHebdo } from "@/lib/destinataires-internes";
+import { adminPath } from "../adaptateur/axion-lib-admin-path";
+import { destinataireRapportHebdo } from "../adaptateur/axion-lib-destinataires-internes";
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
@@ -32,7 +32,7 @@ import { lireAlertesBing } from "../bing/alertes";
 import { lireAlertesSourcesTrafic } from "../sources-trafic/tache";
 import { lireClicsGoogleParTypePageEtJour } from "../lecture-unique/clics-google";
 import { lireMotifsParJour } from "../lecture-unique/etalonnage-indexation";
-import { lireDeploiementsEntre } from "@/server/deploiement/journal";
+import { lireDeploiementsEntre } from "../adaptateur/axion-server-deploiement-journal";
 import {
   alertes404Hausse,
   alertesBaisseGabarit,
@@ -86,14 +86,14 @@ import {
   alertesDomaine,
   alertesRendu,
 } from "./detecteurs";
-import { alerteApparencesActive, alertesApparences } from "./apparences";
-import { lireApparencesBrutes } from "../lecture-unique/apparences";
+import { alerteApparencesActive, alerteFraicheActive, alertesApparences } from "./apparences";
+import { lireApparencesBrutes, lireCompletJusquau } from "../lecture-unique/apparences";
 import { motifsJourActif } from "../motifs/compte-jour";
 import { lireJournalMotifs } from "../lecture-unique/motifs";
 import {
   CLE_TITRES_DESCRIPTIONS,
   lireEtatTitres,
-} from "@/server/site-explorer/titres-descriptions";
+} from "../adaptateur/axion-server-site-explorer-titres-descriptions";
 import { alertesChuteTypes, imagesVideosActif, lireEntreeTypes } from "../images-videos/lecture";
 
 /** P-mesure-4 : interrupteur des alertes de valeur (éteint par défaut, comparaison exacte). */
@@ -224,8 +224,8 @@ async function lireDepenseReelle(
   maintenant: Date,
 ): Promise<Depense | null> {
   const [{ CLES_PILOTAGE, lireSousPlafondsPilotage }, ledger] = await Promise.all([
-    import("@/server/content-gen/providers/blog-claude-plafonds"),
-    import("@/server/content-gen/providers/blog-claude-ledger"),
+    import("../adaptateur/axion-server-content-gen-providers-blog-claude-plafonds"),
+    import("../adaptateur/axion-server-content-gen-providers-blog-claude-ledger"),
   ]);
   const lignes = await prisma.contentGenConfig.findMany({
     where: { key: { in: [CLES_PILOTAGE.jour, CLES_PILOTAGE.mois] } },
@@ -592,7 +592,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       ? await sans(async () => {
           const lister =
             d.listerSitemaps ??
-            (async () => (await import("@/server/content-gen/seo/gsc-client")).gscListerSitemaps());
+            (async () =>
+              (
+                await import("../adaptateur/axion-server-content-gen-seo-gsc-client")
+              ).gscListerSitemaps());
           const r = await lister();
           const liste = r.etat === "ok" && r.sitemaps ? [...r.sitemaps] : null;
           if (liste) vuEnAttenteLe = await dateursAttente(d.redis, liste, maintenant);
@@ -638,10 +641,13 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
   });
   const constatsSentinelle = constatsSentinelleFrais(releveSondes, maintenant);
   const constatsPrives = constatsPrivesFrais(releveSondes, maintenant);
+  // P-gsc-3 : jours récents complets, derrière son propre interrupteur.
+  const completJusquau =
+    apparences && alerteFraicheActive(env) ? await lireCompletJusquau(d.prisma, maintenant) : null;
 
   return [
     ...(types ?? []),
-    ...alertesApparences(apparences, maintenant),
+    ...alertesApparences(apparences, maintenant, completJusquau),
     ...alertesPagesEnPanne(pages),
     ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
     ...alertesDesindexation(inspections, maintenant),
@@ -736,7 +742,7 @@ async function notifierGraveParDefaut(a: {
   action: string;
   lien: string;
 }): Promise<void> {
-  const { notify } = await import("@/server/notifications");
+  const { notify } = await import("../adaptateur/axion-server-notifications");
   // `sync: true` : en sévérité « error », notify détache l'envoi et rend « queued » ; on veut le vrai résultat.
   const r = await notify({
     sync: true,
@@ -882,7 +888,7 @@ async function journaliserParDefaut(e: {
   erreur?: string;
   jobId: string;
 }): Promise<void> {
-  const { cloturerJournal } = await import("@/server/email/email-log");
+  const { cloturerJournal } = await import("../adaptateur/axion-server-email-email-log");
   await cloturerJournal({
     template: JOURNAL_GABARIT,
     recipient: e.destinataire,

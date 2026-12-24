@@ -82,7 +82,7 @@ async function fichiersGitHub(numero: number): Promise<string[] | null> {
 }
 
 async function alerterTelegram(a: { readonly pr: string; readonly gabarit: string }) {
-  const { sendTelegram } = await import("@/lib/telegram");
+  const { sendTelegram } = await import("../adaptateur/axion-lib-telegram");
   await sendTelegram({
     tag: "MONITORING",
     silent: false,

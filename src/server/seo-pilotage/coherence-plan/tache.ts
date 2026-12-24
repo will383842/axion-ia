@@ -16,7 +16,7 @@
 import { enregistrerPoint, resumerCoherence } from "../series/ecrire";
 import { createHash } from "node:crypto";
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import { analyserRobots, estAutorise, type GroupeRobots } from "../hote/robots-txt";
 import { ecartPlanActif } from "../inventaire/ecart-plan";
 import { appliquerReleves, empreinteTexte, empreintesActif, type Releve } from "../empreintes";

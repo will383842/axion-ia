@@ -67,7 +67,13 @@ export async function POST(req: NextRequest): Promise<Response> {
   if (!parsed.success) return new Response("invalid_payload", { status: 400 });
 
   const d = parsed.data;
-  const category = d.success ? "DEPLOY_SUCCESS" : "DEPLOY_FAILED";
+  // Un écart relevé par le job `warm` (sha « -warm ») n'est pas un échec de déploiement : le site
+  // est en ligne, le titre de l'alerte doit le dire.
+  const category = d.success
+    ? "DEPLOY_SUCCESS"
+    : d.sha?.endsWith("-warm")
+      ? "CONTROLE_MISE_EN_LIGNE"
+      : "DEPLOY_FAILED";
 
   // En cas d'échec, on porte les conclusions GitHub dans `error` : c'est le
   // champ que le formateur met en avant, et savoir LEQUEL des deux jobs a

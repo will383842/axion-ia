@@ -38,7 +38,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "ROI d'un audit IA PME : chiffres réels 2026",
-      metaTitle: "ROI audit IA PME : chiffres réels | Axion-IA",
+      metaTitle: "ROI audit IA PME : chiffres réels | Axion-IA.com",
       metaDescription:
         "Un audit IA PME rapporte 3 à 8× son coût en gains identifiés sur 12 mois. Découvrez les chiffres et comment les calculer gratuitement.",
       h2Variants: [
@@ -64,7 +64,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Durée d'un audit IA : de 1 jour à 6 semaines selon la formule",
-      metaTitle: "Durée audit IA : 1 jour à 6 semaines | Axion-IA",
+      metaTitle: "Durée audit IA : 1 jour à 6 semaines | Axion-IA.com",
       metaDescription:
         "Un audit IA Flash prend 1 jour (1 190 €), un audit Ciblé 5 à 10 jours, un audit Stratégique PME 3 à 6 semaines.",
       h2Variants: [
@@ -90,11 +90,11 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Contenu d'un audit IA entreprise : les 5 livrables clés",
-      metaTitle: "Contenu audit IA entreprise : livrables | Axion-IA",
+      metaTitle: "Contenu audit IA entreprise : livrables | Axion-IA.com",
       metaDescription:
         "Un audit IA comprend : cartographie des processus, identification des gains, analyse des risques, feuille de route priorisée et rapport de restitution.",
       h2Variants: [
-        "Les 5 livrables d'un audit IA Axion-IA",
+        "Les 5 livrables d'un audit IA Axion-IA.com",
         "Phase de diagnostic et cartographie",
         "Le rapport de restitution et la feuille de route",
       ],
@@ -116,13 +116,13 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA avant automatisation : obligatoire ou optionnel ?",
-      metaTitle: "Faut-il un audit IA avant d'automatiser ? | Axion-IA",
+      metaTitle: "Faut-il un audit IA avant d'automatiser ? | Axion-IA.com",
       metaDescription:
         "Oui : sans audit préalable, 68 % des projets IA échouent faute de priorisation. L'audit identifie les 3 processus à plus fort ROI avant tout investissement",
       h2Variants: [
         "Les risques d'automatiser sans audit",
         "Ce que révèle un audit avant implémentation",
-        "Audit flash ou audit complet avant de démarrer ?",
+        "Audit court ou audit complet avant de démarrer ?",
       ],
     },
     variables: { chiffre: "68", unite: "% d'échecs sans audit préalable" },
@@ -142,7 +142,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA Flash vs Stratégique : comment choisir en 2026 ?",
-      metaTitle: "Audit sur place vs Stratégique : choisir | Axion-IA",
+      metaTitle: "Audit sur place vs Stratégique : choisir | Axion-IA.com",
       metaDescription:
         "L'audit sur place (1 190 €, 1 jour) convient aux TPE/PME pressées. L'audit Stratégique (à partir de 4 900 €, 3-6 semaines) s'impose dès 20 salariés ou un enjeu de",
       h2Variants: [
@@ -167,12 +167,12 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Prix d'un audit IA entreprise en France en 2026",
-      metaTitle: "Prix audit IA entreprise 2026 | Axion-IA",
+      metaTitle: "Prix audit IA entreprise 2026 | Axion-IA.com",
       metaDescription:
-        "Un audit IA Axion-IA démarre à 1 190 € (Flash, 1 jour) ; Ciblé, Stratégique PME et ETI sur devis. Le marché pratique 1 500 à 25 000 €, Axion-IA est positionné PME avec des",
+        "Un audit IA Axion-IA.com démarre à 1 190 € (Flash, 1 jour) ; Ciblé, Stratégique PME et ETI sur devis. Le marché pratique 1 500 à 25 000 €, Axion-IA.com est positionné PME avec des",
       h2Variants: [
-        "Tableau des tarifs audit IA Axion-IA",
-        "Marché des prix : comparatif cabinets IA",
+        "Tableau des tarifs audit IA Axion-IA.com",
+        "Marché des prix : comparatif spécialistes IA",
       ],
     },
     variables: { resultat: "à partir de 1 190 €", delai: "selon taille entreprise" },
@@ -192,7 +192,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA vs diagnostic IA : deux mots, deux réalités",
-      metaTitle: "Audit IA vs diagnostic IA : différences | Axion-IA",
+      metaTitle: "Audit IA vs diagnostic IA : différences | Axion-IA.com",
       metaDescription:
         "Le diagnostic IA est souvent une prise de contact gratuite (1-2h). L'audit IA est une prestation structurée avec livrables, méthode et feuille de route.",
       h2Variants: [
@@ -217,7 +217,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Préparer son entreprise à un audit IA : 5 étapes pratiques",
-      metaTitle: "Préparer un audit IA PME : étapes | Axion-IA",
+      metaTitle: "Préparer un audit IA PME : étapes | Axion-IA.com",
       metaDescription:
         "Avant l'audit : listez vos 10 principaux processus, identifiez les outils existants, notez les frustrations quotidiennes de votre équipe.",
       h2Variants: [
@@ -242,7 +242,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quels processus auditer en premier avec l'IA ? Les 5 priorités",
-      metaTitle: "Processus à auditer en priorité avec l'IA | Axion-IA",
+      metaTitle: "Processus à auditer en priorité avec l'IA | Axion-IA.com",
       metaDescription:
         "Les 5 processus à plus fort ROI IA dans une PME : traitement des emails, création de devis/rapports, tri des candidatures, relance clients, analyse de",
       h2Variants: [
@@ -268,7 +268,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA opérationnel PME : définition et périmètre",
-      metaTitle: "Audit IA opérationnel PME : définition | Axion-IA",
+      metaTitle: "Audit IA opérationnel PME : définition | Axion-IA.com",
       metaDescription:
         "L'audit IA opérationnel analyse les processus métier existants pour identifier où l'IA gagne du temps ou de l'argent.",
       h2Variants: [
@@ -293,7 +293,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA avant recrutement IA : éviter les erreurs coûteuses",
-      metaTitle: "Auditer avant de recruter en IA | Axion-IA",
+      metaTitle: "Auditer avant de recruter en IA | Axion-IA.com",
       metaDescription:
         "Sans audit, 4 entreprises sur 5 recrutent avant de savoir ce dont elles ont besoin.",
       h2Variants: [
@@ -323,7 +323,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Former une équipe à l'IA : combien d'heures pour quel résultat ?",
-      metaTitle: "Heures de formation IA équipe PME | Axion-IA",
+      metaTitle: "Heures de formation IA équipe PME | Axion-IA.com",
       metaDescription:
         "Une équipe de 5 à 20 personnes atteint l'autonomie opérationnelle en 7 à 14 heures (1 à 2 jours).",
       h2Variants: [
@@ -349,7 +349,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Autonomie IA des équipes : le délai réaliste en PME",
-      metaTitle: "Délai autonomie IA équipes PME | Axion-IA",
+      metaTitle: "Délai autonomie IA équipes PME | Axion-IA.com",
       metaDescription:
         "En PME, l'autonomie sur les outils IA du quotidien s'acquiert en 3 à 6 semaines après une formation de 2 jours.",
       h2Variants: [
@@ -375,7 +375,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Formation IA pour non-techniques : accessible et concrète",
-      metaTitle: "Formation IA non-techniques : accessible ? | Axion-IA",
+      metaTitle: "Formation IA non-techniques : accessible ? | Axion-IA.com",
       metaDescription:
         "Oui. 80 % de nos participants sont des non-techniques (commerciaux, RH, comptables, dirigeants).",
       h2Variants: [
@@ -401,7 +401,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA générale vs formation outil : laquelle choisir ?",
-      metaTitle: "Formation IA générale vs outil : choisir | Axion-IA",
+      metaTitle: "Formation IA générale vs outil : choisir | Axion-IA.com",
       metaDescription:
         "La formation générale développe les réflexes IA (prompt, workflows, évaluation). La formation outil (ex.",
       h2Variants: [
@@ -426,7 +426,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Formation IA dirigeants PME : ce qui change en 1 journée",
-      metaTitle: "Formation IA dirigeants PME | Axion-IA",
+      metaTitle: "Formation IA dirigeants PME | Axion-IA.com",
       metaDescription:
         "Les dirigeants PME ont besoin de 3 choses : comprendre la valeur IA (1h), identifier leurs 3 cas d'usage prioritaires (2h), et piloter leurs équipes (2h).",
       h2Variants: [
@@ -451,7 +451,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Mesurer les progrès après une formation IA : méthode et indicateurs pour votre équipe",
-      metaTitle: "Mesurer progrès formation IA | Axion-IA",
+      metaTitle: "Mesurer progrès formation IA | Axion-IA.com",
       metaDescription:
         "3 indicateurs simples : taux d'adoption (outils utilisés semaine 4), temps gagné déclaré par l'équipe, et nombre de cas d'usage autonomes.",
       h2Variants: [
@@ -476,7 +476,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA pour artisans : utile ou gadget ?",
-      metaTitle: "Formation IA artisans et TPE | Axion-IA",
+      metaTitle: "Formation IA artisans et TPE | Axion-IA.com",
       metaDescription:
         "Oui, même les artisans gagnent 2 à 5h par semaine grâce à l'IA : devis automatisés, réponses clients, gestion des réseaux.",
       h2Variants: [
@@ -502,7 +502,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Une journée de formation IA : ce qu'on peut vraiment apprendre",
-      metaTitle: "Une journée formation IA : résultats réels | Axion-IA",
+      metaTitle: "Une journée formation IA : résultats réels | Axion-IA.com",
       metaDescription:
         "En 1 journée, une équipe maîtrise 2 à 3 outils IA sur ses cas d'usage métier. C'est suffisant pour démarrer, insuffisant pour une transformation complète.",
       h2Variants: [
@@ -527,7 +527,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intervention IA vs formation IA : deux approches complémentaires",
-      metaTitle: "Intervention vs formation IA : différences | Axion-IA",
+      metaTitle: "Intervention vs formation IA : différences | Axion-IA.com",
       metaDescription:
         "La formation IA développe des compétences durables dans l'équipe. L'intervention IA résout un problème ou démontre un usage sur votre terrain.",
       h2Variants: [
@@ -552,7 +552,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Prix d'une journée de formation IA collective en 2026",
-      metaTitle: "Tarif journée formation IA entreprise | Axion-IA",
+      metaTitle: "Tarif journée formation IA entreprise | Axion-IA.com",
       metaDescription:
         "Le marché pratique 400 à 2 000 € par personne par jour. En format collectif B2B sur site, notre journée couvre 2 à 15 personnes avec un tarif groupe.",
       h2Variants: [
@@ -576,7 +576,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Prérequis d'une formation IA collective : aucun niveau requis",
-      metaTitle: "Prérequis formation IA collective | Axion-IA",
+      metaTitle: "Prérequis formation IA collective | Axion-IA.com",
       metaDescription:
         "Non : aucun prérequis technique n'est nécessaire. Nos formations partent du zéro absolu.",
       h2Variants: [
@@ -601,7 +601,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA sur site vs distanciel : laquelle choisir ?",
-      metaTitle: "Formation IA sur site vs distanciel | Axion-IA",
+      metaTitle: "Formation IA sur site vs distanciel | Axion-IA.com",
       metaDescription:
         "Sur site : ancrage dans vos outils réels, engagement de l'équipe supérieur, démo en conditions réelles.",
       h2Variants: [
@@ -626,7 +626,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Former ses équipes à l'IA : la méthode en 3 étapes",
-      metaTitle: "Former équipes IA entreprise : méthode | Axion-IA",
+      metaTitle: "Former équipes IA entreprise : méthode | Axion-IA.com",
       metaDescription:
         "3 étapes : 1. Auditer les besoins (0,5 jour), 2. Former par cas d'usage métier (1-2 jours), 3. Pratiquer sur vos dossiers réels.",
       h2Variants: [
@@ -652,7 +652,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Formation IA vs prompt engineering : au-delà du ChatGPT basique",
-      metaTitle: "Formation IA vs prompt engineering | Axion-IA",
+      metaTitle: "Formation IA vs prompt engineering | Axion-IA.com",
       metaDescription:
         "Le prompt engineering est une brique, pas une stratégie. Une vraie formation IA couvre : évaluation des sorties, automatisation de workflows, intégration",
       h2Variants: [
@@ -681,7 +681,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Déployer l'IA en PME : délai réaliste par type de projet",
-      metaTitle: "Déployer l'IA en PME : délai semaines | Axion-IA",
+      metaTitle: "Déployer l'IA en PME : délai semaines | Axion-IA.com",
       metaDescription:
         "Un premier cas d'usage IA (automatisation, chatbot, rapport automatique) se déploie en 2 à 6 semaines. Un projet de transformation complet prend 3 à 6",
       h2Variants: [
@@ -707,7 +707,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Implémenter l'IA sans équipe tech : c'est possible en 2026",
-      metaTitle: "IA sans compétences techniques PME | Axion-IA",
+      metaTitle: "IA sans compétences techniques PME | Axion-IA.com",
       metaDescription:
         "Oui. 70 % de nos implémentations PME ne nécessitent aucun développeur : intégrations no-code (Zapier, Make), outils IA packagés, ou notre équipe technique prend en charge l'intégration clé en main.",
       h2Variants: [
@@ -733,7 +733,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Implémentation IA vs développement IA : deux niveaux distincts",
-      metaTitle: "Implémentation IA vs développement IA | Axion-IA",
+      metaTitle: "Implémentation IA vs développement IA | Axion-IA.com",
       metaDescription:
         "L'implémentation IA configure et intègre des outils existants dans vos processus. Le développement IA crée des modèles ou applications sur mesure.",
       h2Variants: [
@@ -759,12 +759,12 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Prioriser ses projets IA : la matrice ROI × effort",
-      metaTitle: "Prioriser projets IA entreprise | Axion-IA",
+      metaTitle: "Prioriser projets IA entreprise | Axion-IA.com",
       metaDescription:
         "Critères de priorisation : 1. Volume de temps répétitif, 2. Coût d'erreur humaine, 3. Disponibilité des données, 4. Acceptation équipe.",
       h2Variants: [
         "La matrice impact × effort IA",
-        "Les 3 critères de priorisation Axion-IA",
+        "Les 3 critères de priorisation Axion-IA.com",
         "Quick wins vs projets stratégiques IA",
       ],
     },
@@ -784,7 +784,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intégrer l'IA à son logiciel métier : ce qui est possible",
-      metaTitle: "IA intégrée logiciel métier PME | Axion-IA",
+      metaTitle: "IA intégrée logiciel métier PME | Axion-IA.com",
       metaDescription:
         "Oui : via API (la plupart des SaaS modernes), via connecteurs no-code (Zapier, Make), ou via notre équipe pour des intégrations sur mesure. Nous avons intégré l'IA dans des ERP, CRM, outils RH et comptables.",
       h2Variants: [
@@ -809,7 +809,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Budget premier projet IA en PME : les fourchettes réelles",
-      metaTitle: "Budget premier projet IA PME | Axion-IA",
+      metaTitle: "Budget premier projet IA PME | Axion-IA.com",
       metaDescription:
         "Un premier projet IA PME coûte entre 1 500 € (automatisation simple no-code) et 15 000 € (intégration avec développement sur mesure).",
       h2Variants: [
@@ -835,7 +835,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA no-code vs IA sur mesure : lequel choisir en PME ?",
-      metaTitle: "IA no-code vs IA sur mesure PME | Axion-IA",
+      metaTitle: "IA no-code vs IA sur mesure PME | Axion-IA.com",
       metaDescription:
         "No-code : rapide (2-4 semaines), coût faible, limité en personnalisation. Sur mesure : puissant, scalable, coûteux, nécessite un dev. 80 % des PME peuvent démarrer en no-code.",
       h2Variants: [
@@ -861,7 +861,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Mesurer le ROI d'une implémentation IA : méthode et KPI",
-      metaTitle: "ROI implémentation IA : mesure et KPI | Axion-IA",
+      metaTitle: "ROI implémentation IA : mesure et KPI | Axion-IA.com",
       metaDescription:
         "3 indicateurs ROI : temps libéré par semaine × coût horaire, taux d'erreur avant/après, délai de traitement.",
       h2Variants: [
@@ -887,7 +887,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Déployer un chatbot IA en PME : guide pratique 2026",
-      metaTitle: "Chatbot IA PME : déploiement 2026 | Axion-IA",
+      metaTitle: "Chatbot IA PME : déploiement 2026 | Axion-IA.com",
       metaDescription:
         "Un chatbot IA PME se déploie en 3 à 5 semaines : choix de la plateforme (HubSpot, Intercom, solution sur mesure), alimentation de la base de connaissance",
       h2Variants: [
@@ -913,7 +913,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Implémenter l'IA dans son entreprise : par où commencer ?",
-      metaTitle: "Par où commencer pour implémenter l'IA | Axion-IA",
+      metaTitle: "Par où commencer pour implémenter l'IA | Axion-IA.com",
       metaDescription:
         "3 premières étapes : 1. Identifier le processus le plus chronophage et répétitif (30 min), 2. Tester un outil IA gratuit dessus (1 semaine), 3.",
       h2Variants: [
@@ -938,9 +938,9 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Ressources internes pour un projet IA : ce qu'il faut prévoir",
-      metaTitle: "Ressources internes projet IA PME | Axion-IA",
+      metaTitle: "Ressources internes projet IA PME | Axion-IA.com",
       metaDescription:
-        "Un projet IA PME nécessite un référent interne à 20-30 % de son temps sur 6 semaines. Le reste est pris en charge par Axion-IA.",
+        "Un projet IA PME nécessite un référent interne à 20-30 % de son temps sur 6 semaines. Le reste est pris en charge par Axion-IA.com.",
       h2Variants: [
         "Le rôle du référent IA interne",
         "Ce que notre équipe prend en charge",
@@ -963,7 +963,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatiser ses rapports avec l'IA : méthode et outils",
-      metaTitle: "Automatiser rapports IA PME | Axion-IA",
+      metaTitle: "Automatiser rapports IA PME | Axion-IA.com",
       metaDescription:
         "L'IA peut générer un rapport de 5 pages en 3 minutes à partir d'un tableau Excel ou d'une base de données.",
       h2Variants: [
@@ -993,7 +993,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Obligations AI Act 2026 pour les PME : ce qui s'applique depuis le 2 août 2026",
-      metaTitle: "Obligations AI Act 2026 PME | Axion-IA",
+      metaTitle: "Obligations AI Act 2026 PME | Axion-IA.com",
       metaDescription:
         "Depuis le 2 août 2026 (art. 50), selon votre rôle : informer de l'interaction avec une IA, signaler hypertrucages et certains textes générés.",
       h2Variants: [
@@ -1019,7 +1019,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Mon entreprise est-elle concernée par l'AI Act 2026 ?",
-      metaTitle: "Mon entreprise est soumise à l'AI Act ? | Axion-IA",
+      metaTitle: "Mon entreprise est soumise à l'AI Act ? | Axion-IA.com",
       metaDescription:
         "Si vous utilisez un outil IA (ChatGPT, Copilot, Midjourney) ou développez une application avec de l'IA, vous êtes concerné.",
       h2Variants: [
@@ -1044,13 +1044,13 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Se conformer à l'AI Act en PME : guide pratique 2026",
-      metaTitle: "Conformité AI Act PME : guide pratique | Axion-IA",
+      metaTitle: "Conformité AI Act PME : guide pratique | Axion-IA.com",
       metaDescription:
         "5 étapes : 1. Inventorier tous vos systèmes IA, 2. Classifier les risques, 3. Mettre en place l'information utilisateurs (art. 50), 4.",
       h2Variants: [
         "Étape 1 : inventorier vos systèmes IA",
         "Étape 2 : classifier les niveaux de risque",
-        "L'audit AI Act Axion-IA : ce qu'il couvre",
+        "L'audit AI Act Axion-IA.com : ce qu'il couvre",
       ],
     },
     urlCible: "/fr/faq/conformite-ai-act-pme",
@@ -1069,7 +1069,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Sanctions AI Act : les risques réels pour une entreprise",
-      metaTitle: "Risques non-conformité AI Act | Axion-IA",
+      metaTitle: "Risques non-conformité AI Act | Axion-IA.com",
       metaDescription:
         "Les sanctions AI Act vont jusqu'à 7,5 M€ ou 1,5 % du chiffre d'affaires mondial pour les violations de l'art. 50 (information).",
       h2Variants: [
@@ -1095,7 +1095,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "AI Act et formation IA : ce que dit l'article 4 en 2026",
-      metaTitle: "AI Act article 4 formation IA PME | Axion-IA",
+      metaTitle: "AI Act article 4 formation IA PME | Axion-IA.com",
       metaDescription:
         "Art. 4 AI Act (remplacé en 2026) : des mesures pour soutenir la maîtrise de l'IA du personnel, sans niveau garanti ni certificat imposé.",
       h2Variants: [
@@ -1120,7 +1120,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "IA et RGPD en 2026 : les règles à respecter",
-      metaTitle: "IA et RGPD conformité 2026 | Axion-IA",
+      metaTitle: "IA et RGPD conformité 2026 | Axion-IA.com",
       metaDescription:
         "3 règles clés IA × RGPD : ne pas envoyer de données personnelles brutes aux LLM sans contrat DPA, utiliser des modèles hébergés en Europe si possible, et",
       h2Variants: [
@@ -1145,7 +1145,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Documenter l'usage IA en entreprise : les exigences AI Act",
-      metaTitle: "Documenter usage IA entreprise AI Act | Axion-IA",
+      metaTitle: "Documenter usage IA entreprise AI Act | Axion-IA.com",
       metaDescription:
         "L'AI Act exige un registre des systèmes IA utilisés, avec niveau de risque, responsable, date de mise en service et mesures de conformité.",
       h2Variants: [
@@ -1170,7 +1170,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Calendrier AI Act 2026 : les dates clés pour les PME",
-      metaTitle: "AI Act 2026 : dates clés PME | Axion-IA",
+      metaTitle: "AI Act 2026 : dates clés PME | Axion-IA.com",
       metaDescription:
         "AI Act : 2/02/2025 (interdictions, art. 4), 2/08/2025 (IA générale), 2/08/2026 (art. 50), haut risque reporté 2/12/2027 (annexe III), 2/08/2028 (annexe I).",
       h2Variants: [
@@ -1199,7 +1199,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Adopter l'IA en entreprise : le point de départ en 2026",
-      metaTitle: "Par où commencer pour adopter l'IA | Axion-IA",
+      metaTitle: "Par où commencer pour adopter l'IA | Axion-IA.com",
       metaDescription:
         "3 premières étapes : 1. Former 1 à 3 personnes clés en 1 journée, 2. Identifier le processus le plus chronophage, 3. Tester un outil IA 2 semaines.",
       h2Variants: [
@@ -1224,7 +1224,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Heures gagnées par l'IA en PME : chiffres réels 2026",
-      metaTitle: "Heures libérées par l'IA PME 2026 | Axion-IA",
+      metaTitle: "Heures libérées par l'IA PME 2026 | Axion-IA.com",
       metaDescription:
         "En PME, l'IA libère en moyenne 2,4 h par personne par jour sur les tâches répétitives (emails, rapports, recherches, prises de notes).",
       h2Variants: [
@@ -1253,12 +1253,12 @@ export const KW_AEO_G4: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Cabinet IA vs agence IA : deux positionnements distincts",
-      metaTitle: "Cabinet IA vs agence IA : différences | Axion-IA",
+      h1: "Spécialiste IA vs agence IA : deux positionnements distincts",
+      metaTitle: "Spécialiste IA vs agence IA : différences | Axion-IA.com",
       metaDescription:
-        "Un cabinet IA (comme Axion-IA) conseille, forme et accompagne la transformation : indépendance des fournisseurs, approche métier.",
+        "Un spécialiste IA (comme Axion-IA.com) conseille, forme et accompagne la transformation : indépendance des fournisseurs, approche métier.",
       h2Variants: [
-        "Ce que fait un cabinet IA",
+        "Ce que fait un spécialiste IA",
         "Ce que fait une agence IA",
         "Quand choisir l'un plutôt que l'autre ?",
       ],
@@ -1279,7 +1279,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Choisir un prestataire IA en France : 7 critères en 2026",
-      metaTitle: "Choisir prestataire IA France 2026 | Axion-IA",
+      metaTitle: "Choisir prestataire IA France 2026 | Axion-IA.com",
       metaDescription:
         "7 critères : indépendance des outils, références vérifiables, méthode documentée, devis détaillé et ferme, livrables documentés, conformité",
       h2Variants: [
@@ -1304,7 +1304,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "L'IA va-t-elle remplacer les employés ? Ce que montrent les données",
-      metaTitle: "IA et emploi : l'IA remplace-t-elle les salariés | Axion-IA",
+      metaTitle: "IA et emploi : l'IA remplace-t-elle les salariés",
       metaDescription:
         "Non : l'IA remplace des tâches, pas des métiers. 85 % des entreprises ayant déployé l'IA rapportent qu'elles ont réaffecté les employés sur des missions à",
       h2Variants: [
@@ -1330,7 +1330,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Budget IA PME en 2026 : combien investir et comment phaser ?",
-      metaTitle: "Budget IA PME 2026 : combien investir | Axion-IA",
+      metaTitle: "Budget IA PME 2026 : combien investir | Axion-IA.com",
       metaDescription:
         "Un budget IA PME réaliste : 2 000 à 5 000 € pour démarrer (audit + 1 formation + 1 outil). 15 000 à 50 000 € pour une transformation complète sur 12 mois.",
       h2Variants: [
@@ -1356,7 +1356,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA pour les TPE : accessible et rentable en 2026",
-      metaTitle: "IA pour TPE : accessible en 2026 ? | Axion-IA",
+      metaTitle: "IA pour TPE : accessible en 2026 ? | Axion-IA.com",
       metaDescription:
         "Oui : les outils IA gratuits ou à moins de 30 €/mois (ChatGPT, Claude, Mistral) sont accessibles à toute TPE.",
       h2Variants: [
@@ -1382,7 +1382,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Quelle IA choisir pour une PME française en 2026 ?",
-      metaTitle: "Quelle IA pour PME France 2026 | Axion-IA",
+      metaTitle: "Quelle IA pour PME France 2026 | Axion-IA.com",
       metaDescription:
         "Top 3 PME France 2026 : Claude (Anthropic) pour la qualité du raisonnement et RGPD, ChatGPT (OpenAI) pour l'accessibilité, Mistral pour la souveraineté",
       h2Variants: [
@@ -1407,13 +1407,13 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Sécuriser ses données dans un projet IA : les 5 règles",
-      metaTitle: "Sécurité données projet IA | Axion-IA",
+      metaTitle: "Sécurité données projet IA | Axion-IA.com",
       metaDescription:
         "5 règles : 1. Jamais de données personnelles brutes dans les prompts, 2. Contrat DPA signé avec chaque fournisseur IA, 3.",
       h2Variants: [
         "Règle 1 : anonymiser avant d'envoyer à l'IA",
         "Règle 2 : le contrat DPA, un must",
-        "Axion-IA : notre politique sécurité données",
+        "Axion-IA.com : notre politique sécurité données",
       ],
     },
     urlCible: "/fr/faq/securiser-donnees-projet-ia",
@@ -1432,7 +1432,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA en PME : pourquoi l'impact est souvent supérieur aux grands groupes",
-      metaTitle: "IA PME plus impactante que grands groupes | Axion-IA",
+      metaTitle: "IA PME plus impactante que grands groupes | Axion-IA.com",
       metaDescription:
         "En PME, chaque heure libérée représente un % élevé du temps total. La décision est plus rapide, le déploiement plus agile.",
       h2Variants: [
@@ -1457,7 +1457,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Premiers résultats IA en PME : délai réaliste",
-      metaTitle: "Premiers résultats IA PME : délai | Axion-IA",
+      metaTitle: "Premiers résultats IA PME : délai | Axion-IA.com",
       metaDescription:
         "Les premiers gains mesurables apparaissent en 2 à 4 semaines (temps libéré sur les tâches ciblées). L'impact ROI global se consolide sur 3 à 6 mois.",
       h2Variants: [
@@ -1483,7 +1483,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Rentabilité de l'IA en PME : le délai moyen de retour sur investissement",
-      metaTitle: "Rentabilité IA PME : délai ROI | Axion-IA",
+      metaTitle: "Rentabilité IA PME : délai ROI | Axion-IA.com",
       metaDescription:
         "Le ROI médian d'un investissement IA en PME est de 159 % atteint en 7 mois. Les projets bien ciblés (processus répétitifs à fort volume) atteignent",
       h2Variants: [
@@ -1509,7 +1509,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Maturité IA de mon entreprise : comment l'évaluer ?",
-      metaTitle: "Maturité IA entreprise : évaluation | Axion-IA",
+      metaTitle: "Maturité IA entreprise : évaluation | Axion-IA.com",
       metaDescription:
         "3 niveaux de maturité IA : Découverte (outils utilisés ponctuellement), Adoption (processus intégrés), Transformation (IA dans la stratégie).",
       h2Variants: [
@@ -1534,7 +1534,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA vs automatisation : deux technologies complémentaires",
-      metaTitle: "IA vs automatisation : différences clés | Axion-IA",
+      metaTitle: "IA vs automatisation : différences clés | Axion-IA.com",
       metaDescription:
         "L'automatisation exécute des règles fixes (si X alors Y). L'IA apprend et s'adapte aux situations nouvelles.",
       h2Variants: [
@@ -1558,14 +1558,14 @@ export const KW_AEO_G4: KeywordSeed[] = [
     priorite: 2,
     niveau: 3,
     injection: {
-      h1: "Cabinet IA vs freelance IA : lequel choisir pour une PME ?",
-      metaTitle: "Cabinet IA vs freelance IA : choisir | Axion-IA",
+      h1: "Spécialiste IA vs freelance IA : lequel choisir pour une PME ?",
+      metaTitle: "Spécialiste IA vs freelance IA : choisir | Axion-IA.com",
       metaDescription:
-        "Un freelance IA est compétent sur 1 à 2 outils. Un cabinet IA couvre la stratégie, la formation, l'implémentation et la conformité avec une équipe dédiée.",
+        "Un freelance IA maîtrise 1 à 2 outils. Un spécialiste IA couvre stratégie, formation, implémentation et conformité avec une équipe dédiée.",
       h2Variants: [
         "Quand le freelance IA suffit",
-        "Quand le cabinet IA est nécessaire",
-        "Coût cabinet vs freelance sur 12 mois",
+        "Quand le spécialiste IA est nécessaire",
+        "Coût prestataire vs freelance sur 12 mois",
       ],
     },
     urlCible: "/fr/faq/cabinet-ia-vs-freelance",
@@ -1584,7 +1584,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA et croissance PME : les 5 leviers concrets en 2026",
-      metaTitle: "IA pour croissance PME : leviers 2026 | Axion-IA",
+      metaTitle: "IA pour croissance PME : leviers 2026 | Axion-IA.com",
       metaDescription:
         "5 leviers IA pour la croissance PME : prospecter plus vite, personnaliser l'offre clients, réduire les coûts opérationnels, produire plus de contenu, et",
       h2Variants: [
@@ -1610,7 +1610,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA dans mon secteur : cas d'usage et exemples concrets",
-      metaTitle: "IA dans mon secteur : cas d'usage 2026 | Axion-IA",
+      metaTitle: "IA dans mon secteur : cas d'usage 2026 | Axion-IA.com",
       metaDescription:
         "L'IA crée de la valeur dans 35+ secteurs. Les usages varient (RH, comptabilité, marketing, production, service client) mais les gains de temps sont",
       h2Variants: [

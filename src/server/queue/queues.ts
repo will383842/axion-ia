@@ -28,6 +28,7 @@ import {
   PATTERN_SEO_PROPOSITIONS_MOTIFS,
   PATTERN_SEO_OFFRES_GOOGLE,
   PATTERN_SEO_INVENTAIRE,
+  PATTERN_SEO_PAGES_TEMOINS,
   PATTERN_SEO_JSONLD_VALIDATEUR,
   PATTERN_SEO_PLANS_DU_SITE,
   PATTERN_SEO_PROPOSITIONS_MAJ,
@@ -2257,6 +2258,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_VEILLE_DOCS_GOOGLE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // G6 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
+      { tache: "pages-temoins", pattern: PATTERN_SEO_PAGES_TEMOINS, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       // P-mesure-2 : avec l'archive jour × type, le relevé des apparences devient quotidien.

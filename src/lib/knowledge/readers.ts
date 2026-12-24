@@ -24,6 +24,7 @@ import {
   type ServiceSlug,
 } from "@/content/knowledge/services";
 import type { KbType, Locale, IndexationTier, Prisma } from "../../../prisma/generated/client";
+import { photoMontrable, sansPhotoCachee } from "@/lib/galerie/photo-article-cachee";
 
 /**
  * Façade uniforme pour le rendu public.
@@ -637,7 +638,7 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
       },
       orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }],
     });
-    return legacy.map((a) => {
+    return legacy.map(sansPhotoCachee).map((a) => {
       const t = a.translations[0];
       return {
         id: a.id,
@@ -716,6 +717,8 @@ export async function findArticleBySlug(
       include: { article: true },
     });
     if (!translation || translation.article.status !== "published") return null;
+    // Une photo cachée de la banque n'est jamais rendue à la lecture.
+    const article = sansPhotoCachee(translation.article);
     return {
       id: translation.article.id,
       type: "article",
@@ -730,23 +733,23 @@ export async function findArticleBySlug(
       publishedAt: translation.article.publishedAt,
       updatedAt: translation.updatedAt,
       // P2-3 — Image hero article (Article.featuredImage DB String?).
-      featuredImage: translation.article.featuredImage ?? null,
+      featuredImage: article.featuredImage ?? null,
       // Recensement OG 2026-08-17 — la colonne que la console écrivait depuis
       // toujours et que personne ne lisait. Elle est per-locale, comme le reste
       // de la traduction. Aucune dimension connue : c'est une URL libre saisie
       // dans le formulaire, pas un asset mesuré.
-      ogImage: translation.ogImage ?? null,
+      ogImage: photoMontrable(translation.ogImage ?? null),
       // VIS-02/03/08 (audit visibilité 2026-06-05) — tier réel, snippet 0 et alt
       // hero pour que /blog/[slug] rende le bon robots + directAnswer + alt.
       indexationTier: translation.article.indexationTier,
       directAnswer: translation.article.directAnswer ?? null,
       featuredImageAlt:
         locale === "fr"
-          ? altFrOuNull(translation.article.featuredImageAltFr, translation.title)
-          : (translation.article.featuredImageAltEn ?? null),
+          ? altFrOuNull(article.featuredImageAltFr, translation.title)
+          : (article.featuredImageAltEn ?? null),
       // Unsplash hero (Option A 2026-06-16) — attribution CGU §6 (null = image-bank).
-      featuredImagePhotographerName: translation.article.featuredImagePhotographerName ?? null,
-      featuredImagePhotographerUrl: translation.article.featuredImagePhotographerUrl ?? null,
+      featuredImagePhotographerName: article.featuredImagePhotographerName ?? null,
+      featuredImagePhotographerUrl: article.featuredImagePhotographerUrl ?? null,
       // Maillage ville (2026-06-21) — villes mentionnées (inclut la ville ancrée
       // via forceInclude au publish) pour le lien retour article → /implantations.
       mentionedCities: translation.article.mentionedCities ?? [],

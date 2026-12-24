@@ -37,9 +37,9 @@ const KW_WEB_DIGITAL_TRANSACTIONNEL: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intégrer l'IA dans votre site web PME — chatbot, search, personnalisation",
-      metaTitle: "Intégrer l'IA dans votre site web PME | Axion-IA",
+      metaTitle: "Intégrer l'IA dans votre site web PME | Axion-IA.com",
       metaDescription:
-        "Axion-IA greffe l'IA sur votre site ou application : chatbot RAG, recherche sémantique, personnalisation. Next.js, Laravel, Shopify. Livraison 3-6",
+        "Axion-IA.com greffe l'IA sur votre site ou application : chatbot RAG, recherche sémantique, personnalisation. Next.js, Laravel, Shopify. Livraison 3-6",
       h2Variants: [
         "Pourquoi augmenter votre site avec l'IA plutôt que le refaire ?",
         "3 briques IA à greffer sur n'importe quel site web PME",
@@ -61,7 +61,7 @@ const KW_WEB_DIGITAL_TRANSACTIONNEL: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Chatbot IA sur mesure intégré à votre site web — réponses 24h/7j sur vos vraies données",
-      metaTitle: "Chatbot IA intégré site web sur mesure | Axion-IA",
+      metaTitle: "Chatbot IA intégré site web sur mesure | Axion-IA.com",
       metaDescription:
         "Formé sur votre base documentaire, intégré à votre CMS ou site : notre chatbot IA répond précisément à vos visiteurs. Déploiement en 3 semaines.",
       h2Variants: [
@@ -74,7 +74,7 @@ const KW_WEB_DIGITAL_TRANSACTIONNEL: KeywordSeed[] = [
       process: "support et qualification visiteurs web",
       chiffre: "80",
       unite: "% des questions traitées automatiquement",
-      delai: "dès J+21",
+      delai: "après la mise en place",
     },
     urlCible: "/fr/codage-developpement/web-digital",
     canonicalParent: "/fr/codage-developpement",
@@ -90,9 +90,9 @@ const KW_WEB_DIGITAL_TRANSACTIONNEL: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Augmenter votre boutique e-commerce avec l'IA — recommandations, search, service client",
-      metaTitle: "Intégrer IA dans boutique e-commerce | Axion-IA",
+      metaTitle: "Intégrer IA dans boutique e-commerce | Axion-IA.com",
       metaDescription:
-        "Axion-IA greffe l'IA sur votre e-commerce existant : moteur de recommandation, recherche sémantique, chatbot SAV. Compatible Shopify, WooCommerce, custom.",
+        "Axion-IA.com greffe l'IA sur votre e-commerce : recommandation, recherche sémantique, chatbot SAV. Compatible Shopify, WooCommerce, sur mesure.",
       h2Variants: [
         "Moteur de recommandation IA : les produits que vos clients veulent vraiment",
         "Recherche sémantique IA : trouver même quand on tape mal",
@@ -114,9 +114,9 @@ const KW_WEB_DIGITAL_TRANSACTIONNEL: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Moteur de recherche IA pour votre e-commerce — résultats pertinents même avec des fautes",
-      metaTitle: "Recherche IA e-commerce intelligente | Axion-IA",
+      metaTitle: "Recherche IA e-commerce intelligente | Axion-IA.com",
       metaDescription:
-        "Recherche sémantique, synonymes, intentions : Axion-IA intègre un moteur IA dans votre e-commerce. +25 % de clics vers panier en moyenne.",
+        "Recherche sémantique, synonymes, intentions : Axion-IA.com intègre un moteur IA dans votre e-commerce. +25 % de clics vers panier en moyenne.",
       h2Variants: [
         "Recherche sémantique vs recherche par mot-clé exact : la différence",
         "Intégration sur Shopify, WooCommerce et sites custom en 2 semaines",
@@ -127,7 +127,7 @@ const KW_WEB_DIGITAL_TRANSACTIONNEL: KeywordSeed[] = [
       process: "moteur de recherche interne e-commerce",
       chiffre: "25",
       unite: "% de clics supplémentaires vers panier",
-      delai: "dès J+14",
+      delai: "après la mise en place",
     },
     urlCible: "/fr/blog/recherche-ia-site-ecommerce",
     canonicalParent: "/fr/codage-developpement/web-digital",
@@ -143,9 +143,9 @@ const KW_WEB_DIGITAL_TRANSACTIONNEL: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Intégrer un assistant IA dans votre application web B2B — sans recodage intégral",
-      metaTitle: "Assistant IA application web B2B | Axion-IA",
+      metaTitle: "Assistant IA application web B2B | Axion-IA.com",
       metaDescription:
-        "Axion-IA greffe un assistant IA dans votre app web B2B : aide contextuelle, suggestions, recherche documentaire. API LLM connectée à vos données métier.",
+        "Axion-IA.com greffe un assistant IA dans votre app web B2B : aide contextuelle, suggestions, recherche documentaire, connecté à vos données métier.",
       h2Variants: [
         "Aide contextuelle IA : l'assistant qui connaît votre app",
         "Recherche documentaire IA dans votre base de connaissance métier",
@@ -166,9 +166,9 @@ const KW_WEB_DIGITAL_TRANSACTIONNEL: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Personnaliser votre site web avec l'IA — contenu adapté à chaque visiteur",
-      metaTitle: "Personnalisation IA site web PME ETI | Axion-IA",
+      metaTitle: "Personnalisation IA site web PME ETI | Axion-IA.com",
       metaDescription:
-        "L'IA adapte le contenu, les CTAs et les offres de votre site à chaque profil visiteur. Axion-IA intègre la couche de personnalisation IA sans refonte.",
+        "L'IA adapte le contenu, les CTAs et les offres de votre site à chaque profil visiteur. Axion-IA.com intègre la couche de personnalisation IA sans refonte.",
     },
     urlCible: "/fr/blog/personnalisation-ia-site-web-pme",
     canonicalParent: "/fr/codage-developpement/web-digital",
@@ -191,9 +191,9 @@ const KW_WEB_DIGITAL_BENEFICE: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Augmenter le taux de conversion de votre e-commerce avec l'IA : +18 % en 6 semaines",
-      metaTitle: "Augmenter conversions e-commerce IA — Axion-IA",
+      metaTitle: "Augmenter conversions e-commerce IA — Axion-IA.com",
       metaDescription:
-        "Recommandations, personnalisation, search : l'IA augmente le taux de conversion e-commerce de 15 à 25 %. Benchmarks et calculateur ROI par Axion-IA.",
+        "Recommandations, personnalisation, search : l'IA augmente le taux de conversion e-commerce de 15 à 25 %. Benchmarks et calculateur ROI par Axion-IA.com.",
       h2Variants: [
         "Quels modules IA impactent le plus le taux de conversion e-commerce ?",
         "Calculateur ROI : combien vaut +1 % de conversion sur votre CA ?",
@@ -220,7 +220,7 @@ const KW_WEB_DIGITAL_BENEFICE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire l'abandon de panier de 30 % avec l'IA : relances et personnalisation",
-      metaTitle: "Réduire abandon panier IA e-commerce — Axion-IA",
+      metaTitle: "Réduire abandon panier IA e-commerce — Axion-IA.com",
       metaDescription:
         "Relances IA personnalisées, offres contextuelles, chatbot relance : nos clients e-commerce réduisent l'abandon panier de 30 %. Déployé en 4 semaines.",
     },
@@ -244,9 +244,9 @@ const KW_WEB_DIGITAL_BENEFICE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Générer 500 fiches produit par heure avec l'IA — e-commerce sans rédacteur",
-      metaTitle: "Automatiser fiches produit IA e-commerce | Axion-IA",
+      metaTitle: "Automatiser fiches produit IA e-commerce | Axion-IA.com",
       metaDescription:
-        "Pipeline IA de génération de fiches produit : titre SEO, description, bullet points, balises. Axion-IA connecte l'IA générative à votre catalogue.",
+        "Pipeline IA de génération de fiches produit : titre SEO, description, bullet points, balises. Axion-IA.com connecte l'IA générative à votre catalogue.",
       h2Variants: [
         "Comment l'IA rédige des fiches produit qui convertissent et rankent",
         "Contrôle qualité et cohérence de marque dans les fiches IA",
@@ -257,7 +257,7 @@ const KW_WEB_DIGITAL_BENEFICE: KeywordSeed[] = [
       process: "rédaction et optimisation fiches produit",
       chiffre: "500",
       unite: "fiches/heure",
-      delai: "dès J+14",
+      delai: "après la mise en place",
     },
     urlCible: "/fr/blog/automatiser-fiches-produit-ia-ecommerce",
     canonicalParent: "/fr/codage-developpement/web-digital",
@@ -273,15 +273,15 @@ const KW_WEB_DIGITAL_BENEFICE: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Support client site web : économisez 8h/semaine grâce au chatbot IA",
-      metaTitle: "Gain temps support client site web IA — Axion-IA",
+      metaTitle: "Gain temps support client site web IA — Axion-IA.com",
       metaDescription:
-        "Chatbot IA formé sur votre FAQ : 80 % des questions répondues automatiquement, 8h/semaine économisées sur le support. Axion-IA déploie en 3 semaines.",
+        "Chatbot IA formé sur votre FAQ : 80 % des questions répondues automatiquement, 8h/semaine économisées sur le support. Axion-IA.com déploie en 3 semaines.",
     },
     variables: {
       process: "support et service client web",
       chiffre: "8",
       unite: "heures/semaine économisées",
-      delai: "dès J+21",
+      delai: "après la mise en place",
     },
     urlCible: "/fr/blog/gain-temps-support-client-web-ia",
     canonicalParent: "/fr/codage-developpement/web-digital",
@@ -304,7 +304,7 @@ const KW_WEB_DIGITAL_INFO_AEO: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Comment ajouter l'IA à un site web existant ? Les 4 briques à greffer en priorité",
-      metaTitle: "Comment ajouter l'IA à un site web ? — Axion-IA",
+      metaTitle: "Comment ajouter l'IA à un site web ? — Axion-IA.com",
       metaDescription:
         "Chatbot, search sémantique, recommandations, personnalisation : les 4 modules IA à intégrer en priorité sur un site existant. Guide pratique 2026.",
       h2Variants: [
@@ -330,7 +330,7 @@ const KW_WEB_DIGITAL_INFO_AEO: KeywordSeed[] = [
       h1: "Quels usages de l'IA pour un e-commerce en 2026 ? Les 7 cas qui convertissent",
       metaTitle: "Usages IA e-commerce 2026 : les 7 qui convertissent",
       metaDescription:
-        "Recommandations, fiches produit, search, chatbot SAV, pricing dynamique : 7 usages IA e-commerce avec ROI mesurable en 2026. Guide Axion-IA.",
+        "Recommandations, fiches produit, search, chatbot SAV, pricing dynamique : 7 usages IA e-commerce avec ROI mesurable en 2026. Guide Axion-IA.com.",
       h2Variants: [
         "1. Moteur de recommandation IA : le ROI le plus rapide",
         "3. Génération automatique de fiches produit IA",
@@ -352,7 +352,7 @@ const KW_WEB_DIGITAL_INFO_AEO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Site web IA vs site web classique : ce qui change vraiment pour vos visiteurs",
-      metaTitle: "Site web augmenté IA vs classique — Axion-IA",
+      metaTitle: "Site web augmenté IA vs classique — Axion-IA.com",
       metaDescription:
         "Personnalisation, réponses instantanées, search pertinent : ce que l'IA change concrètement dans l'expérience visiteur vs un site statique.",
     },
@@ -389,9 +389,9 @@ const KW_WEB_DIGITAL_INFO_AEO: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Intégrer l'IA dans une application Next.js ou Laravel — guide technique 2026",
-      metaTitle: "Intégrer IA Next.js Laravel application — Axion-IA",
+      metaTitle: "Intégrer IA Next.js Laravel application — Axion-IA.com",
       metaDescription:
-        "Chatbot RAG, search sémantique, assistant LLM : 3 façons d'ajouter l'IA dans une application Next.js ou Laravel sans tout refaire. Guide Axion-IA.",
+        "Chatbot RAG, search sémantique, assistant LLM : 3 façons d'ajouter l'IA dans une application Next.js ou Laravel sans tout refaire. Guide Axion-IA.com.",
     },
     urlCible: "/fr/blog/integrer-ia-application-nextjs-laravel",
     canonicalParent: "/fr/codage-developpement/web-digital",

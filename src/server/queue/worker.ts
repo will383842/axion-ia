@@ -66,9 +66,8 @@ import { startSiteRouteAnomalyDetectorWorker } from "./workers/site-route-anomal
 // Onglet « Toutes les URLs » 2026-06-08 — découverte « vivante » + trafic GSC
 import { startSiteRouteDiscoveryWorker } from "./workers/site-route-discovery-worker";
 import { startSiteRouteGscWorker } from "./workers/site-route-gsc-worker";
-// Sprint v7 Phase 9 + Phase 13 — workers env-gated (throw si flag !=true).
+// Sprint v7 Phase 13 — worker env-gated (throw si flag !=true).
 // Démarrent uniquement si l'opérateur active explicitement le flag Coolify.
-import { startGscHcuMonitorWorker } from "./workers/gsc-hcu-monitor-worker";
 import { startContentRefreshWorker } from "./workers/content-refresh-worker";
 // Qualiopi — Formation Engine T4 (génération IA pédagogique).
 import { startFormationEngineWorker } from "./workers/qualiopi-formation-engine-worker";
@@ -213,7 +212,6 @@ async function main() {
     // Sprint v7 Phase 9 + Phase 13 — workers env-gated.
     // Conditionnal spread : si flag !=true, le worker throw au start. On évite
     // le throw en n'appelant le constructeur que si le flag est true.
-    ...(process.env.GSC_HCU_MONITOR_ENABLED === "true" ? [startGscHcuMonitorWorker()] : []),
     ...(process.env.CONTENT_REFRESH_ENABLED === "true" ? [startContentRefreshWorker()] : []),
     // Qualiopi Formation Engine T4 — génération IA pédagogique (toujours actif).
     startFormationEngineWorker(),

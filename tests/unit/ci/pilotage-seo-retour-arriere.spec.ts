@@ -1,4 +1,5 @@
 // RETOUR-ARRIERE-SEO : chaque interrupteur SEO a son retour arrière écrit dans R37.
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +18,6 @@ const HORS_TABLEAU = [
   "CONTENT_CHAINE_SUIVI",
   "CONTENT_SUIVI_MOTS_CLES",
   "EXPLORATION_SONDEUR_ROBOTS_ENABLED",
-  "GSC_HCU_MONITOR_ENABLED",
   "GSC_SITEMAP_SUBMIT_ENABLED",
   "INDEXATION_STAGNANT_ALERT_ENABLED",
   "JSONLD_VALIDATEUR_ENABLED",
@@ -40,5 +40,16 @@ describe("R37 : retour arrière écrit pour chaque interrupteur", () => {
 
   it.each([...duTableau, ...HORS_TABLEAU])("%s", (cle) => {
     expect(ecrits.get(cle)?.length ?? 0).toBeGreaterThan(20);
+  });
+
+  it("aucun retour arrière pour un interrupteur que plus rien ne lit", () => {
+    const cles = [...ecrits.keys()];
+    const lus = execFileSync(
+      "git",
+      ["grep", "-ohwF", ...cles.flatMap((c) => ["-e", c]), "--", "src", "scripts", "prisma"],
+      { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+    );
+    const vus = new Set(lus.split("\n"));
+    expect(cles.filter((c) => !vus.has(c))).toEqual([]);
   });
 });
