@@ -9,6 +9,10 @@ import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { lirePlafondPublicationEnv } from "@/server/queue/workers/plafond-publication-env";
 import { enrichirContexteReel } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import {
+  alerterDoublonEnPanne,
+  rejouerDoublonSujet,
+} from "@/server/content-gen/quality/rattrapage-doublon-io";
+import {
   CLE_PLAFOND_SECURITE,
   appliquerPointFinal,
   calculerPlafondSecurite,
@@ -75,6 +79,8 @@ export async function appliquerPointFinalPorte(
         compterPublies: async () => Math.max(0, (await compterPubliesAujourdhuiBrut()) - 1),
       },
       enrichirContexte: enrichirContexteReel,
+      rejouerDoublon: rejouerDoublonSujet,
+      alerterDoublonEnPanne: () => alerterDoublonEnPanne(),
       maintenant: () => new Date(),
       journal: (message, detail) => console.warn(JSON.stringify({ event: message, ...detail })),
     },

@@ -68,6 +68,10 @@ const h = vi.hoisted(() => {
   };
 });
 
+const libererSujets = vi.hoisted(() => vi.fn());
+vi.mock("@/server/content-gen/porte-qualite-contexte-reel-io", () => ({
+  libererIntentionsDeJobsEcartes: libererSujets,
+}));
 vi.mock("@/auth", () => ({
   auth: async () => ({ user: { id: "u1", email: "admin@exemple.test", role: "admin" } }),
 }));
@@ -156,6 +160,15 @@ describe("cancelCampaign — écritures gardées", () => {
       },
       data: { status: "pending", reviewedBy: null, reviewedAt: null },
     });
+  });
+
+  it("les sujets réservés par les jobs réellement annulés sont rendus (pas ceux publiés)", async () => {
+    h.etat.apresLecture = () => {
+      h.etat.apresLecture = undefined;
+      h.etat.jobs.find((j) => j.id === "j-review")!.status = "published";
+    };
+    await cancelCampaign(ID, "all");
+    expect(libererSujets).toHaveBeenCalledWith(["j-queued", "j-running"]);
   });
 
   it("aucun job réellement annulé : aucune fiche touchée", async () => {

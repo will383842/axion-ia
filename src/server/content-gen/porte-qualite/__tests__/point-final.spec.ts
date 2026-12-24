@@ -420,3 +420,104 @@ describe("sans humain : doublon non contrôlé ou sujet déjà couvert = retenu"
     }
   });
 });
+
+// ── AUD-L6-SUITES-DOUBLON : le contrôle non effectué est rejoué une fois (titres, sans appel payant) ──
+describe("sans humain : doublon non contrôlé, rejeu puis alerte", () => {
+  const verifiee = { ...sortie, factCheckClaudePasse: true };
+  const panne: Partial<ContextePorte> = {
+    voisinsSemantiques: { etat: "indisponible", raison: "1 article(s) publié(s) sans vecteur" },
+  };
+  const monter = (
+    rejouer: () => Promise<{ detail: string } | null>,
+    surcharge: Partial<ContextePorte> = panne,
+  ) => {
+    const rejouerDoublon = vi.fn(rejouer);
+    const alerterDoublonEnPanne = vi.fn(async () => undefined);
+    const d = deps(
+      {},
+      {
+        rejouerDoublon,
+        alerterDoublonEnPanne,
+        enrichirContexte: async (base: ContextePorte): Promise<ContextePorte> => ({
+          ...base,
+          intention: contexteValide().intention,
+          voisinsSemantiques: { etat: "ok", valeur: [] },
+          pageProprietaire: { etat: "ok", valeur: null },
+          etatLiens: LIENS_SAINS,
+          ...surcharge,
+        }),
+      },
+    );
+    return { d, rejouerDoublon, alerterDoublonEnPanne };
+  };
+  const lancer = (d: ReturnType<typeof deps>, extra: Record<string, unknown> = {}) =>
+    appliquerPointFinal({ ...entree, sortie: verifiee, ...extra }, d, ON);
+  const aucun = async () => null;
+  const enPanne = async (): Promise<never> => {
+    throw new Error("base coupée");
+  };
+
+  it("le rejeu répond « aucun doublon » : publié, sans alerte", async () => {
+    const m = monter(aucun);
+    expect((await lancer(m.d)).action).toBe("publier");
+    expect(m.rejouerDoublon).toHaveBeenCalledTimes(1);
+    expect(m.rejouerDoublon).toHaveBeenCalledWith(
+      expect.objectContaining({ jobId: "j1", titre: sortie.title }),
+    );
+    expect(m.alerterDoublonEnPanne).not.toHaveBeenCalled();
+  });
+  it("le rejeu trouve un doublon : retenu avec le motif doublon, sans alerte", async () => {
+    const m = monter(async () => ({ detail: "titre proche de « X »" }));
+    const r = await lancer(m.d);
+    expect(r).toMatchObject({ action: "retenir", code: "porte_doublon_sujet" });
+    if (r.action === "retenir") expect(r.raison).toContain("titre proche de « X »");
+    expect(m.alerterDoublonEnPanne).not.toHaveBeenCalled();
+  });
+  it("le rejeu échoue : retenu comme avant, alerte demandée ; alerte en panne sans effet", async () => {
+    const m = monter(enPanne);
+    expect(await lancer(m.d)).toMatchObject({
+      action: "retenir",
+      code: "porte_doublon_non_controle",
+    });
+    expect(m.alerterDoublonEnPanne).toHaveBeenCalledTimes(1);
+    m.alerterDoublonEnPanne.mockRejectedValueOnce(new Error("redis"));
+    expect(await lancer(m.d)).toMatchObject({
+      action: "retenir",
+      code: "porte_doublon_non_controle",
+    });
+  });
+  it("jamais publié si une autre raison retient : sujet déjà couvert, faits non vérifiés", async () => {
+    const couverte = monter(aucun, {
+      ...panne,
+      intention: {
+        etat: "ok",
+        valeur: {
+          requeteNormalisee: "demarrer ia pme",
+          etat: "couverte",
+          pageProprietaire: null,
+          reserveePourCeContenu: false,
+        },
+      },
+    });
+    expect(await lancer(couverte.d)).toMatchObject({ code: "porte_sujet_deja_couvert" });
+    const faits = monter(aucun);
+    expect(await lancer(faits.d, { sortie })).toMatchObject({ code: "porte_faits_non_verifies" });
+    expect(faits.rejouerDoublon).not.toHaveBeenCalled();
+  });
+  it("aucun rejeu : contrôle par le sens passé, humain, ou cosinus illisible (reste retenu)", async () => {
+    const ok = monter(aucun, {});
+    expect((await lancer(ok.d)).action).toBe("publier");
+    expect(ok.rejouerDoublon).not.toHaveBeenCalled();
+    const humain = monter(aucun);
+    await lancer(humain.d, { validePar: "admin-1" });
+    expect(humain.rejouerDoublon).not.toHaveBeenCalled();
+    const illisible = monter(aucun, {
+      voisinsSemantiques: {
+        etat: "ok",
+        valeur: [{ id: "a", type: "article", url: null, etat: "publie", cosinus: Number.NaN }],
+      },
+    });
+    expect(await lancer(illisible.d)).toMatchObject({ code: "porte_doublon_non_controle" });
+    expect(illisible.rejouerDoublon).not.toHaveBeenCalled();
+  });
+});

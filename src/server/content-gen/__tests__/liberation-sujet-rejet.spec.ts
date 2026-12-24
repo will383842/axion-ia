@@ -14,7 +14,10 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { libererIntentionsApresRejet } from "../porte-qualite-contexte-reel-io";
+import {
+  libererIntentionsApresRejet,
+  libererIntentionsDeJobsEcartes,
+} from "../porte-qualite-contexte-reel-io";
 
 type Intention = { cle: string; etat: string; source: string };
 let registre: Intention[] = [];
@@ -92,5 +95,22 @@ describe("libererIntentionsApresRejet", () => {
     intentionUpdateMany.mockRejectedValueOnce(new Error("base coupée"));
     await expect(libererIntentionsApresRejet(["r1"])).resolves.toBeUndefined();
     expect(console.warn).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("libererIntentionsDeJobsEcartes (annulation ou écartement à la main)", () => {
+  it("libère la réservation des jobs donnés, et seulement elle", async () => {
+    await libererIntentionsDeJobsEcartes(["job-1"]);
+    expect(registre.map((i) => i.etat)).toEqual(["libre", "couverte", "reservee", "couverte"]);
+  });
+
+  it("liste vide, build factice : aucune écriture ; panne : ne lève jamais", async () => {
+    await libererIntentionsDeJobsEcartes([]);
+    vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
+    await libererIntentionsDeJobsEcartes(["job-1"]);
+    expect(intentionUpdateMany).not.toHaveBeenCalled();
+    vi.stubEnv("DATABASE_URL", "postgresql://u:p@localhost:5432/db");
+    intentionUpdateMany.mockRejectedValueOnce(new Error("base coupée"));
+    await expect(libererIntentionsDeJobsEcartes(["job-1"])).resolves.toBeUndefined();
   });
 });

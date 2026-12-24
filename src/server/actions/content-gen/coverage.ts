@@ -24,6 +24,7 @@ import type {
 } from "../../../../prisma/generated/client";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { rendreFichesDesJobsAnnules } from "@/server/content-gen/quality/demande-humaine-io";
+import { libererIntentionsDeJobsEcartes } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées des files content-gen.
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
@@ -865,7 +866,15 @@ export async function cancelCampaign(
     });
     cancelledJobs = count;
     // Les fiches `needs_edits` de ces jobs reviennent à la relecture (approved/rejected inchangées).
-    if (count > 0) await rendreFichesDesJobsAnnules(jobsToCancel.map((j) => j.id));
+    if (count > 0) {
+      await rendreFichesDesJobsAnnules(jobsToCancel.map((j) => j.id));
+      // Les sujets réservés par les jobs réellement annulés (pas ceux publiés entre-temps).
+      const annules = await prisma.contentGenJob.findMany({
+        where: { id: { in: jobsToCancel.map((j) => j.id) }, status: "cancelled" },
+        select: { id: true },
+      });
+      await libererIntentionsDeJobsEcartes(annules.map((j) => j.id));
+    }
   }
 
   // 3. Purge les BullMQ jobs waiting/delayed correspondants (best-effort).

@@ -373,6 +373,33 @@ export async function libererIntentionReelle(jobId: string, cle: string): Promis
   }
 }
 
+async function rendreIntentions(jobIds: ReadonlyArray<string>): Promise<void> {
+  if (jobIds.length === 0) return;
+  await prisma.contentIntention.updateMany({
+    where: { etat: "reservee", source: { in: jobIds.map(prefixeReservation) } },
+    data: { etat: "libre" },
+  });
+}
+
+/**
+ * B05 : jobs annulés ou fiches écartées à la MAIN (hors rejet de relecture, voir plus bas) : leurs
+ * sujets réservés redeviennent libres. Ne lève jamais ; ne touche pas une intention couverte.
+ */
+export async function libererIntentionsDeJobsEcartes(jobIds: ReadonlyArray<string>): Promise<void> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return;
+  try {
+    await rendreIntentions(jobIds);
+  } catch (e) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.liberation_apres_ecartement_echouee",
+        jobs: jobIds.length,
+        erreur: e instanceof Error ? e.message.slice(0, 160) : "inconnue",
+      }),
+    );
+  }
+}
+
 /**
  * B05 : après le REJET de fiches de relecture, rend les intentions réservées par leurs jobs (jobs
  * annulés avec `review_rejected`). Ne lève jamais ; ne touche ni la réservation d'un autre job, ni
@@ -389,11 +416,7 @@ export async function libererIntentionsApresRejet(reviewIds: ReadonlyArray<strin
       },
       select: { id: true },
     });
-    if (jobs.length === 0) return;
-    await prisma.contentIntention.updateMany({
-      where: { etat: "reservee", source: { in: jobs.map((j) => prefixeReservation(j.id)) } },
-      data: { etat: "libre" },
-    });
+    await rendreIntentions(jobs.map((j) => j.id));
   } catch (e) {
     console.warn(
       JSON.stringify({

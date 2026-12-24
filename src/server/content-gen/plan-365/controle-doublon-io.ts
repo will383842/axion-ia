@@ -10,6 +10,8 @@
  * Aucune migration. Un doublon est ÉCARTÉ (job `cancelled`, motif `plan365_doublon_*`, jamais
  * repris) et ne bloque jamais le sujet suivant. Échec OUVERT sur panne de lecture : une base
  * illisible ne doit pas arrêter la production (le job est alors contrôlé à l'étape suivante).
+ * Exception : le rejeu avant publication sans relecture demande `surPanne: "lever"`, pour ne pas
+ * confondre « aucun doublon » et « contrôle non fait ».
  */
 
 import { prisma } from "@/lib/prisma";
@@ -114,7 +116,7 @@ export function titresDesGuides(): ReadonlyArray<string> {
 
 /**
  * Premier doublon d'un titre contre tous les contenus publiés et en file, ou `null`.
- * `null` aussi quand la lecture échoue (échec ouvert, voir l'en-tête).
+ * `null` aussi quand la lecture échoue (échec ouvert, voir l'en-tête), sauf `surPanne: "lever"`.
  */
 export async function chercherDoublonSujet(args: {
   readonly titre: string;
@@ -127,6 +129,8 @@ export async function chercherDoublonSujet(args: {
    * lisent à part, par `chercherVoisinHorsBlog`.
    */
   readonly horsBlog?: "refuser" | "signaler";
+  /** `"lever"` : toute lecture en panne (FAQ comprise) remonte à l'appelant. Défaut : échec ouvert. */
+  readonly surPanne?: "lever";
 }): Promise<DoublonDetecte | null> {
   try {
     const [publies, enFile, autres] = await Promise.all([
@@ -136,6 +140,7 @@ export async function chercherDoublonSujet(args: {
       args.horsBlog === "signaler"
         ? Promise.resolve([] as ReadonlyArray<AutrePagePubliee>)
         : lireAutresPages().catch((e: unknown) => {
+            if (args.surPanne === "lever") throw e;
             console.warn(
               JSON.stringify({
                 event: "plan365.doublon_autres_pages_illisibles",
@@ -154,7 +159,8 @@ export async function chercherDoublonSujet(args: {
       { titre: args.titre, ...(args.motCle ? { motCle: args.motCle } : {}) },
       corpus,
     );
-  } catch {
+  } catch (e) {
+    if (args.surPanne === "lever") throw e;
     return null;
   }
 }
