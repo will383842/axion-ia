@@ -175,6 +175,8 @@ export interface DepsChargement {
   acteur?: string;
   /** Horloge injectable (tests). */
   maintenant?: () => Date;
+  /** Rend les sujets réservés par les jobs des fiches écartées (hors transaction). */
+  libererSujets?: (jobIds: ReadonlyArray<string>) => Promise<void>;
 }
 
 export function lireEntrees(brut: unknown): EntreeRetouche[] {
@@ -403,7 +405,7 @@ export async function appliquerRetouches(
   deps: DepsChargement = {},
 ): Promise<BilanChargement> {
   const entrees = lireEntrees(brut);
-  const { lignes } = await evaluerTout(db, entrees);
+  const { lignes, parId: fichesLues } = await evaluerTout(db, entrees);
   // Le corpus des publiés est lu UNE fois ici, avant toute transaction (sinon la lecture, faite par le
   // prisma global, pourrait dépasser le délai de la transaction interactive).
   if (entrees.some((e) => e.titre !== undefined)) {
@@ -460,6 +462,14 @@ export async function appliquerRetouches(
         await deps.journal?.(e.id, ligne.action);
       } catch {
         // Le journal ne défait jamais une écriture déjà faite.
+      }
+      const jobId = fichesLues.get(e.id)?.jobId;
+      if (ligne.action === "écarter" && jobId) {
+        try {
+          await deps.libererSujets?.([jobId]);
+        } catch {
+          // Même règle : l'écartement est acquis.
+        }
       }
     }
   }
