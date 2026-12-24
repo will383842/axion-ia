@@ -1,25 +1,18 @@
 // @vitest-environment node
 /**
- * La mise en ligne juge « modifiée » une page stratégique d'après `PLANS_STRATEGIQUES`. Une page absente
- * de ces plans n'irait plus jamais à Bing.
+ * L'envoi quotidien ne donne à Bing que des pages datées du plan du site. Une page stratégique sans date,
+ * ou hors plan, n'irait donc plus jamais à Bing.
  */
 import { expect, it, vi } from "vitest";
 import { STRATEGIC_PATHS } from "@/lib/seo/indexnow-chemins";
-import { PLANS_STRATEGIQUES, parseSitemap } from "@/lib/seo/plan-du-site-lecture";
+import { parseSitemap } from "@/lib/seo/plan-du-site-lecture";
 
 vi.mock("server-only", () => ({}));
 
-it("chaque page stratégique figure, avec une date, dans les plans lus à la mise en ligne", async () => {
+it("chaque page stratégique figure, avec une date, au plan du site", async () => {
   vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
-  const { default: sitemap, generateSitemaps } = await import("@/app/sitemap");
+  const { default: sitemap } = await import("@/app/sitemap");
   const { GET } = await import("@/app/sitemap-recrutement.xml/route");
-  expect(PLANS_STRATEGIQUES).toEqual([
-    "/sitemap/pages.xml",
-    "/sitemap/implantations.xml",
-    "/sitemap-recrutement.xml",
-  ]);
-  // Premier de l'index : sa date l'emporte aussi au passage quotidien (`premieresDates`).
-  expect((await generateSitemaps())[0]?.id).toBe("pages");
   const entrees = [
     ...(await sitemap({ id: Promise.resolve("pages") })),
     ...(await sitemap({ id: Promise.resolve("implantations") })),

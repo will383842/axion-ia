@@ -1475,12 +1475,6 @@ jobs:
     if: needs.deploy.result == 'success' && needs.deploy.outputs.saute != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Même groupe que daily-indexnow-resubmit.yml : l'état Bing (`bing-etat-*`) se lit puis s'écrit, un
-    # job à la fois. Aucun job n'attend celui-ci : la file ne retarde aucune mise en ligne.
-    concurrency:
-      group: bing-etat
-      cancel-in-progress: false
-      queue: max
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -1499,16 +1493,7 @@ jobs:
       - name: Install deps
         run: pnpm install --frozen-lockfile --filter . --prod=false
 
-      # Dernier envoi accepté par Bing pour chaque page : seules les pages modifiées repartent.
-      - name: Restore Bing state
-        uses: actions/cache/restore@v4
-        with:
-          path: .bing-etat
-          key: bing-etat-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: bing-etat-
-
-      - name: Ping IndexNow (strategic paths)
-        id: ping
+      - name: Ping IndexNow (strategic paths + villes indexables)
         env:
           # ⚠️ La valeur DOIT correspondre exactement au fichier servi
           # `/public/3a5c32d22b04f1430690cc33eaec6be9.txt` (sinon IndexNow 403/422).
@@ -1531,18 +1516,9 @@ jobs:
             echo "::warning::INDEXNOW_KEY secret absent — ping IndexNow skip (no-op)."
             exit 0
           fi
-          # Le script gère lui-même l'absence de clé (no-op exit 0). Il sort en 1 quand IndexNow est
-          # refusé partout ET que l'API Bing directe échoue : le job rougit (rien d'autre n'en dépend).
-          # Rien de modifié, ou quota Bing épuisé : pas un échec.
+          # Le script gère lui-même l'absence de clé (no-op exit 0). Il sort en 1 quand NI IndexNow
+          # NI l'API Bing directe n'ont pris les URLs : le job rougit (rien d'autre n'en dépend).
           pnpm exec tsx scripts/indexnow-ping.ts
-
-      # `!cancelled()` : même en échec, ce que Bing a accepté doit être retenu.
-      - name: Save Bing state
-        if: ${{ !cancelled() && steps.ping.outputs.etat_bing == 'modifie' }}
-        uses: actions/cache/save@v4
-        with:
-          path: .bing-etat
-          key: bing-etat-${{ github.run_id }}-${{ github.run_attempt }}
 
   # ───────────────────────────────────────────────────────────────────────
   # Cache warmer post-deploy — Audit indexation 2026-06-20, ÉTENDU 2026-06-23.

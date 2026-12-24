@@ -12,8 +12,6 @@ name: Daily IndexNow re-submit
 #
 # GH secret requis : INDEXNOW_KEY (32+ chars, set 2026-05-13 mémoire).
 # Si secret absent → script fail-soft → workflow vert avec warning.
-# GH secret BING_WMT_API_KEY (aussi utilisé par deploy-coolify.yml) : API Bing directe, pages
-# modifiées seulement (`src/lib/seo/bing-pages-modifiees.ts`). Absent → pages gardées en attente.
 #
 # Output : log seulement (pas de commit/push). Voir GH Actions logs pour
 # le compte URLs pinged.
@@ -47,12 +45,6 @@ jobs:
     name: Daily IndexNow re-submit recent URLs
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Même groupe que le job `indexnow` de deploy-coolify.yml : les deux lisent puis écrivent l'état
-    # Bing (`bing-etat-*`). L'un après l'autre, sinon le dernier écrase l'autre.
-    concurrency:
-      group: bing-etat
-      cancel-in-progress: false
-      queue: max
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -84,22 +76,9 @@ jobs:
           key: indexnow-etat-${{ github.run_id }}
           restore-keys: indexnow-etat-
 
-      # État des envois à l'API Bing, PARTAGÉ avec la mise en ligne. Cache séparé de celui d'IndexNow :
-      # une mise en ligne ne peut donc pas abîmer l'état IndexNow. `run_attempt` : une relance écrit
-      # une clé neuve (une clé de cache ne se réécrit pas).
-      - name: Restore Bing state
-        uses: actions/cache/restore@v4
-        with:
-          path: .bing-etat
-          key: bing-etat-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: bing-etat-
-
       - name: Run re-submit
-        id: envoi
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
-          # API Bing directe : pages modifiées, dans ce qui reste du quota lu chez Bing. La garde
-          # BING_QUOTA_GARDE_ENABLED n'est pas passée : la réserve du script est plus stricte.
           BING_WMT_API_KEY: ${{ secrets.BING_WMT_API_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://axion-ia.com' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
@@ -123,10 +102,3 @@ jobs:
         with:
           path: .indexnow-etat
           key: indexnow-etat-${{ github.run_id }}
-
-      - name: Save Bing state
-        if: ${{ !cancelled() && steps.envoi.outputs.etat_bing == 'modifie' }}
-        uses: actions/cache/save@v4
-        with:
-          path: .bing-etat
-          key: bing-etat-${{ github.run_id }}-${{ github.run_attempt }}

@@ -176,7 +176,10 @@ export async function submitUrlsToBingDetaille(
     } catch (err) {
       failed += lot.length;
       const detail = masquer(err instanceof Error ? err.message : String(err));
-      echecs.push({ statut: null, detail, erreur: err });
+      // Copie masquée : l'erreur d'origine porte l'adresse, donc la clé. Le nom sert à classer l'échec.
+      const erreur = new Error(detail);
+      if (err instanceof Error) erreur.name = err.name;
+      echecs.push({ statut: null, detail, erreur });
       console.warn(`[bing-submit] ${context} — echec reseau sur ${lot.length} URLs : ${detail}`);
     }
   }
@@ -184,15 +187,8 @@ export async function submitUrlsToBingDetaille(
   return { configured: true, submitted, failed, echecs };
 }
 
-/** Quota lu chez Bing avec la clé de l'environnement ; `null` si elle manque ou si la lecture échoue. */
-export async function lireQuotaBing(): Promise<QuotaRestant | "refusee" | null> {
-  const apiKey = process.env["BING_WMT_API_KEY"]?.trim();
-  if (!apiKey) return null;
-  return lireQuotaAvantEnvoi(apiKey, process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL);
-}
-
 /** Quota restant, `"refusee"` si la clé est refusée, `null` si illisible. L'URL (clé) n'est jamais journalisée. */
-async function lireQuotaAvantEnvoi(
+export async function lireQuotaAvantEnvoi(
   apiKey: string,
   siteUrl: string,
 ): Promise<QuotaRestant | "refusee" | null> {

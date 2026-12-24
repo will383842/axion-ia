@@ -30,8 +30,6 @@ export const JOURNAL_MAX = 60;
 export interface UrlSitemap {
   readonly loc: string;
   readonly lastmod?: string | undefined;
-  /** `<priority>` du plan : ordre d'envoi vers l'API Bing (`bing-pages-modifiees.ts`). */
-  readonly priority?: number | undefined;
 }
 
 export interface JournalEnvoi {
@@ -69,6 +67,11 @@ export interface EtatEnvois {
    * plan ce jour-là. Après `JOURS_CHUTE_STABLE` jours à taille stable, le nouveau plan est accepté.
    */
   readonly chuteDepuis?: { readonly jour: string; readonly taille: number } | undefined;
+  /**
+   * API Bing directe : adresse → `lastmod` accepté par Bing (ou connu au premier passage). File à part,
+   * sans lien avec `empreintes` (IndexNow). Absent = premier passage pas encore fait.
+   */
+  readonly empreintesBing?: Readonly<Record<string, string>> | undefined;
 }
 
 export function etatVide(): EtatEnvois {
@@ -99,10 +102,18 @@ export function lireEtat(brut: string | null | undefined): EtatEnvois | null {
           ? o.retireesEnvoyees
           : undefined,
       chuteDepuis: lireChute(o.chuteDepuis),
+      empreintesBing: lireEmpreintesBing(o.empreintesBing),
     };
   } catch {
     return null;
   }
+}
+
+function lireEmpreintesBing(v: unknown): EtatEnvois["empreintesBing"] {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return undefined;
+  return Object.fromEntries(
+    Object.entries(v).filter((e): e is [string, string] => typeof e[1] === "string"),
+  );
 }
 
 function lireChute(v: unknown): EtatEnvois["chuteDepuis"] {
@@ -229,6 +240,7 @@ export function appliquerEnvoi(
     empreintes,
     quota: quotaRecent,
     journal: [...base.journal, entree].slice(-JOURNAL_MAX),
+    empreintesBing: base.empreintesBing,
     // Conserve la mémoire des retirées : `appliquerRetirees` la met à jour.
     planPrecedent: base.planPrecedent,
     retireesEnAttente: base.retireesEnAttente,
@@ -434,4 +446,134 @@ export function appliquerRetirees(
     retireesEnvoyees: memoire,
     chuteDepuis,
   };
+}
+
+// ─── File propre à l'API Bing directe (24/12/2026) ───────────────────────────────────────
+// Microsoft refuse IndexNow (403) : Bing n'apprend les pages neuves et modifiées que par son API, dont
+// le quota du jour est petit. La file n'est pas stockée : c'est l'écart entre le plan du site en ligne
+// et `empreintesBing`. Une page non envoyée y reste donc, sans date limite.
+
+/** Laissées chaque jour aux publications du site et du worker, qui puisent dans le même quota. */
+export const RESERVE_BING_PUBLICATIONS = 30;
+
+/** Premier passage : une page plus ancienne est tenue pour connue de Bing, sans être envoyée. */
+export const JOURS_CONNUES_BING = 14;
+
+/** Une page modifiée passe après ce nombre de pages neuves : les neuves d'abord, sans famine. */
+export const NEUVES_PAR_MODIFIEE = 3;
+
+export interface FileBing {
+  /** Pages à donner à Bing, dans l'ordre d'envoi. */
+  readonly file: ReadonlyArray<UrlSitemap>;
+  readonly empreintes: Readonly<Record<string, string>>;
+  readonly premierPassage: boolean;
+  /** Pages de la file jamais acceptées par Bing. */
+  readonly neuves: number;
+}
+
+interface PageDatee {
+  readonly loc: string;
+  readonly lastmod: string;
+  readonly t: number;
+}
+
+/** Famille d'une page : premier segment après la langue (`/fr/cas-concrets/x` → `cas-concrets`). */
+function familleBing(loc: string): string {
+  return loc.match(/^https?:\/\/[^/]+\/[a-z]{2}\/([^/?#]+)/)?.[1] ?? "";
+}
+
+/** Une page par famille à chaque tour, la plus récente d'abord ; ordre stable. */
+function tourDeRole(pages: ReadonlyArray<PageDatee>): PageDatee[] {
+  const familles = new Map<string, PageDatee[]>();
+  for (const p of [...pages].sort((a, b) => b.t - a.t || a.loc.localeCompare(b.loc))) {
+    const f = familleBing(p.loc);
+    const liste = familles.get(f);
+    if (liste) liste.push(p);
+    else familles.set(f, [p]);
+  }
+  const listes = [...familles.values()];
+  const tours = Math.max(0, ...listes.map((l) => l.length));
+  return Array.from({ length: tours }, (_, i) => listes.flatMap((l) => l[i] ?? [])).flat();
+}
+
+function melanger(
+  neuves: ReadonlyArray<PageDatee>,
+  modifiees: ReadonlyArray<PageDatee>,
+): PageDatee[] {
+  const sortie: PageDatee[] = [];
+  for (let n = 0, m = 0; n < neuves.length || m < modifiees.length; m += 1) {
+    sortie.push(...neuves.slice(n, n + NEUVES_PAR_MODIFIEE), ...modifiees.slice(m, m + 1));
+    n += NEUVES_PAR_MODIFIEE;
+  }
+  return sortie;
+}
+
+/**
+ * File du jour : `lastmod` valide, non futur, différent de l'empreinte Bing. Pages stratégiques d'abord
+ * (dans l'ordre donné), puis trois neuves pour une modifiée, à tour de rôle entre familles.
+ */
+export function preparerBing(
+  etat: EtatEnvois | null,
+  urls: ReadonlyArray<UrlSitemap>,
+  maintenant: Date,
+  strategiques: ReadonlyArray<string>,
+): FileBing {
+  const premierPassage = etat?.empreintesBing === undefined;
+  const empreintes: Record<string, string> = { ...etat?.empreintesBing };
+  const seuil = maintenant.getTime() - JOURS_CONNUES_BING * 86_400_000;
+  const vues = new Set<string>();
+  const eligibles: PageDatee[] = [];
+  for (const { loc, lastmod } of urls) {
+    const t = lastmod === undefined ? Number.NaN : Date.parse(lastmod);
+    if (lastmod === undefined || Number.isNaN(t) || t > maintenant.getTime() + 60_000) continue;
+    if (vues.has(loc)) continue;
+    vues.add(loc);
+    if (premierPassage && t < seuil) {
+      empreintes[loc] = lastmod;
+      continue;
+    }
+    // Comparaison des instants : la même date écrite autrement n'est pas un changement.
+    const connue = empreintes[loc];
+    if (connue !== undefined && (connue === lastmod || Date.parse(connue) === t)) continue;
+    eligibles.push({ loc, lastmod, t });
+  }
+  const rang = new Map(strategiques.map((loc, i) => [loc, i]));
+  const tete = eligibles
+    .filter((p) => rang.has(p.loc))
+    .sort((a, b) => (rang.get(a.loc) ?? 0) - (rang.get(b.loc) ?? 0));
+  const reste = eligibles.filter((p) => !rang.has(p.loc));
+  const estNeuve = (p: PageDatee): boolean => empreintes[p.loc] === undefined;
+  const file = [
+    ...tete,
+    ...melanger(tourDeRole(reste.filter(estNeuve)), tourDeRole(reste.filter((p) => !estNeuve(p)))),
+  ];
+  return {
+    file: file.map(({ loc, lastmod }) => ({ loc, lastmod })),
+    empreintes,
+    premierPassage,
+    neuves: file.filter(estNeuve).length,
+  };
+}
+
+/**
+ * Nombre de pages à donner à Bing : restant du jour moins la réserve, jamais plus que le restant du
+ * mois. `null` : quota illisible (jour ou mois), rien ne doit partir.
+ */
+export function nombrePourBing(quota: {
+  readonly dailyQuota: number | null;
+  readonly monthlyQuota: number | null;
+}): number | null {
+  if (quota.dailyQuota === null || quota.monthlyQuota === null) return null;
+  const libre = Math.min(quota.dailyQuota - RESERVE_BING_PUBLICATIONS, quota.monthlyQuota);
+  return Math.max(0, Math.floor(libre));
+}
+
+/** État après le passage Bing ; `acceptees` : vide dès qu'un lot du passage a été refusé. */
+export function appliquerBing(
+  etat: EtatEnvois,
+  empreintes: Readonly<Record<string, string>>,
+  acceptees: ReadonlyArray<UrlSitemap>,
+): EtatEnvois {
+  const nouvelles = acceptees.flatMap((u) => (u.lastmod ? [[u.loc, u.lastmod] as const] : []));
+  return { ...etat, empreintesBing: { ...empreintes, ...Object.fromEntries(nouvelles) } };
 }

@@ -211,8 +211,8 @@ function echecRepresentatif(echecs: ReadonlyArray<EchecEndpoint> | undefined) {
  *   Plus utilisé par le worker `content-indexnow` (audit M11 : Yandex accepte pendant que
  *   Microsoft refuse, donc le repli ne partait jamais) ; il passe en « toujours ».
  *
- * - `bing: "jamais"` : IndexNow seul. Pour le ping de mise en ligne, qui n'envoie à Bing que les
- *   pages modifiées (`bing-pages-modifiees.ts`).
+ * - `bing: "jamais"` : IndexNow seul. Pour le ping de mise en ligne : l'envoi quotidien donne à Bing
+ *   les pages modifiées (`daily-indexnow-resubmit.ts`).
  *
  * Alerte IndexNow : seulement quand AUCUN endpoint n'accepte (type : `echecRepresentatif`).
  * Alerte `microsoft-refus` : dès qu'un point d'accès Microsoft (api.indexnow.org,
@@ -270,7 +270,7 @@ export async function signalerAuxMoteurs(
           : bing?.configured
             ? "API Bing tentée mais en échec aussi"
             : mode === "jamais"
-              ? "API Bing traitée à part (pages modifiées seulement)"
+              ? "API Bing servie par l'envoi quotidien (pages modifiées)"
               : "aucun repli configuré (BING_WMT_API_KEY absente)",
       });
     }

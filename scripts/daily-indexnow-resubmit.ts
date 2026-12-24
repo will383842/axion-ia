@@ -19,6 +19,8 @@
 //   - Si `INDEXNOW_KEY` non défini → no-op exit 0 (dev sans secret)
 //   - Sinon → fetch sitemap-index + sub-sitemaps + filter récents + POST batch
 //   - Errors non-fatales (log warn + exit 0)
+//   - Puis, quoi qu'ait répondu IndexNow : API Bing directe (2026-12-24), pages neuves et modifiées,
+//     dans le restant lu chez Bing moins une réserve. File propre à Bing dans le même état.
 //
 // Limite : ne couvre que les URLs IN sitemap. Pour KB ressources hors sitemap
 // (V1 = 0 KB entries) ou orphans, voir P1-18 BFS link graph audit.
@@ -29,6 +31,7 @@ import { ENDPOINTS_MICROSOFT, submitToIndexNow, type IndexNowResult } from "../s
 import {
   PLAFOND_QUOTIDIEN,
   PLAFOND_RETIREES,
+  appliquerBing,
   appliquerEnvoi,
   appliquerRetirees,
   choisirRetirees,
@@ -38,11 +41,14 @@ import {
   jourUtc,
   lireEtat,
   ligneJournal,
+  nombrePourBing,
+  preparerBing,
+  type EtatEnvois,
   type UrlSitemap,
 } from "../src/lib/seo/indexnow-delta";
 import { STRATEGIC_PATHS } from "../src/lib/seo/indexnow-chemins";
 import { lireTousLesPlans, premieresDates } from "../src/lib/seo/plan-du-site-lecture";
-import { chargerEtatBing, passageBing } from "./bing-etat-fichier";
+import { lireQuotaAvantEnvoi, submitUrlsToBingDetaille } from "../src/lib/seo/bing-wmt-submit";
 
 /** L'endpoint Microsoft (agrégateur) : le premier de la cascade de `src/lib/indexnow.ts`. */
 export const ENDPOINT_MICROSOFT = "https://api.indexnow.org/indexnow";
@@ -173,6 +179,18 @@ export async function verifierRetirees(
   return { retenues: retenirParCodeHttp(sures, codes, plafond), codes };
 }
 
+function enregistrerEtat(etat: EtatEnvois): void {
+  try {
+    mkdirSync(path.dirname(FICHIER_ETAT), { recursive: true });
+    writeFileSync(FICHIER_ETAT, JSON.stringify(etat));
+  } catch (err) {
+    console.warn(
+      "[daily-indexnow-resubmit] état non enregistré :",
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 function chargerEtat() {
   try {
     return existsSync(FICHIER_ETAT) ? lireEtat(readFileSync(FICHIER_ETAT, "utf8")) : null;
@@ -181,38 +199,80 @@ function chargerEtat() {
   }
 }
 
+/** Annotation visible sur la page du run ; simple ligne ailleurs. */
+function avertirBing(message: string): void {
+  console.warn(
+    process.env["GITHUB_ACTIONS"] === "true"
+      ? `::warning title=API Bing directe::${message}`
+      : `[daily-indexnow-resubmit] API Bing directe : ${message}`,
+  );
+}
+
 /**
- * Donne à l'API Bing directe les pages modifiées, dans ce qui reste du quota du jour (IndexNow répond
- * 403 côté Microsoft : sans elle, Bing ne reçoit rien). Un échec est signalé, jamais bloquant.
+ * Donne à l'API Bing directe les premières pages de sa file, dans le restant lu chez Bing. Rend l'état à
+ * enregistrer. Une page n'est retenue comme envoyée que si Bing a accepté tout le passage.
  */
 async function donnerABing(
+  etat: EtatEnvois,
+  urls: ReadonlyArray<UrlSitemap>,
+  planEntier: boolean,
   siteUrl: string,
-  plans: ReadonlyArray<ReadonlyArray<UrlSitemap>>,
-  complet: boolean,
   maintenant: Date,
-): Promise<void> {
-  const etat = chargerEtatBing();
-  if (!etat) {
-    console.log(
-      "[daily-indexnow-resubmit] pas d'état Bing en cache : seules les pages des 14 derniers jours sont mises en attente.",
-    );
+): Promise<EtatEnvois> {
+  const cle = process.env["BING_WMT_API_KEY"]?.trim();
+  if (!cle) {
+    console.log("[daily-indexnow-resubmit] API Bing directe : clé absente, rien n'est fait.");
+    return etat;
   }
-  const rapport = await passageBing(
-    {
-      etat,
-      urls: premieresDates(plans),
-      complet,
-      strategiques: STRATEGIC_PATHS.map((p) => `${siteUrl}/fr${p === "/" ? "" : p}`),
-      maintenant,
-      profil: "quotidien",
-    },
-    "daily-indexnow-resubmit",
+  const { file, empreintes, premierPassage, neuves } = preparerBing(
+    etat,
+    urls,
+    maintenant,
+    STRATEGIC_PATHS.map((p) => `${siteUrl}/fr${p === "/" ? "" : p}`),
   );
-  if (["echec", "cle-refusee", "cle-absente"].includes(rapport.statut)) {
-    console.warn(
-      `::warning title=API Bing directe::aucun envoi accepté (${rapport.statut}), ${rapport.reportees} page(s) gardée(s) en attente`,
-    );
+  if (premierPassage && !planEntier) {
+    // Les pages d'un plan non lu passeraient demain pour neuves, anciennes comprises.
+    avertirBing("premier passage reporté, tous les plans du site n'ont pas pu être lus");
+    return etat;
   }
+
+  let restant: number | null = null;
+  let lot: ReadonlyArray<UrlSitemap> = [];
+  let acceptees: ReadonlyArray<UrlSitemap> = [];
+  if (file.length > 0) {
+    const quota = await lireQuotaAvantEnvoi(cle, siteUrl);
+    const nombre = quota === null || quota === "refusee" ? null : nombrePourBing(quota);
+    if (quota === "refusee") avertirBing("clé refusée, rien n'est envoyé, file gardée");
+    else if (quota === null || nombre === null)
+      avertirBing("quota illisible, rien n'est envoyé, file gardée");
+    else {
+      restant = quota.dailyQuota;
+      lot = file.slice(0, nombre);
+    }
+  }
+  if (lot.length > 0) {
+    const r = await submitUrlsToBingDetaille(
+      lot.map((u) => u.loc),
+      "daily-indexnow-resubmit",
+    );
+    if (r.configured && r.failed === 0 && r.submitted === lot.length) acceptees = lot;
+    else avertirBing(`envoi refusé ou en échec, ${lot.length} page(s) gardée(s) pour demain`);
+  }
+
+  const ligne =
+    `restant ${restant === null ? "non lu" : `lu ${restant}`} · envoyées ${lot.length} · acceptées ${acceptees.length}` +
+    ` · en attente ${file.length - acceptees.length} (dont jamais acceptées au départ : ${neuves})` +
+    (premierPassage ? " · premier passage" : "");
+  console.log(`[daily-indexnow-resubmit] API Bing directe — ${ligne}`);
+  const resume = process.env["GITHUB_STEP_SUMMARY"];
+  if (process.env["GITHUB_ACTIONS"] === "true" && resume) {
+    try {
+      appendFileSync(resume, `### API Bing directe\n\n- ${ligne}\n`);
+    } catch {
+      // Confort : son échec ne doit rien casser.
+    }
+  }
+  return appliquerBing(etat, empreintes, acceptees);
 }
 
 export async function main(): Promise<void> {
@@ -230,8 +290,7 @@ export async function main(): Promise<void> {
 
   const host = new URL(siteUrl).host;
 
-  // IndexNow : la dernière date lue gagne (comportement d'origine). Le tri « changé ou non » est dans
-  // `indexnow-delta`.
+  // IndexNow : la dernière date lue gagne (comportement d'origine). Le tri est dans `indexnow-delta`.
   const { plans, complet } = await lireTousLesPlans(siteUrl, "daily-indexnow-resubmit");
   const candidates = [...new Map(plans.flat().map((u) => [u.loc, u])).values()];
   if (candidates.length === 0) {
@@ -298,15 +357,8 @@ export async function main(): Promise<void> {
     maintenant,
     retireesEnAttente(retirees.candidates, verif.codes, retenues, acceptee !== null),
   );
-  try {
-    mkdirSync(path.dirname(FICHIER_ETAT), { recursive: true });
-    writeFileSync(FICHIER_ETAT, JSON.stringify(nouvelEtat));
-  } catch (err) {
-    console.warn(
-      "[daily-indexnow-resubmit] état non enregistré :",
-      err instanceof Error ? err.message : err,
-    );
-  }
+  // Enregistré AVANT Bing : rien de ce qui suit ne peut faire perdre l'état d'IndexNow.
+  enregistrerEtat(nouvelEtat);
 
   // Journal des envois : stdout + résumé du run (les 14 derniers passages).
   const dernier = nouvelEtat.journal[nouvelEtat.journal.length - 1];
@@ -327,11 +379,13 @@ export async function main(): Promise<void> {
   }
 
   try {
-    await donnerABing(siteUrl, plans, complet && !retirees.chute, maintenant);
+    // Une adresse d'un autre domaine ferait refuser le lot entier.
+    const urls = premieresDates(plans).filter((u) => u.loc.startsWith(`${siteUrl}/`));
+    const planEntier = complet && !retirees.chute;
+    enregistrerEtat(await donnerABing(nouvelEtat, urls, planEntier, siteUrl, maintenant));
   } catch (err) {
-    console.warn(
-      `::warning title=API Bing directe::passage interrompu (${err instanceof Error ? err.name : "erreur"})`,
-    );
+    // Le nom seul : un message pourrait recopier l'adresse appelée, donc la clé.
+    avertirBing(`passage interrompu (${err instanceof Error ? err.name : "erreur"})`);
   }
 }
 

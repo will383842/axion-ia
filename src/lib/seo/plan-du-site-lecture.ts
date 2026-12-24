@@ -1,20 +1,13 @@
-// Lecture des plans du site EN LIGNE, pour les scripts de signalement (mise en ligne et quotidien).
+// Lecture des plans du site EN LIGNE, pour l'envoi quotidien aux moteurs.
 import type { UrlSitemap } from "./indexnow-delta";
 
 const AGENT = "axion-ia-indexnow-resubmit-bot/1.0";
 const DELAI_MS = 30_000;
 
-/** Plans qui portent les pages stratégiques (`indexnow-chemins.ts`). */
-export const PLANS_STRATEGIQUES: ReadonlyArray<string> = [
-  "/sitemap/pages.xml",
-  "/sitemap/implantations.xml",
-  "/sitemap-recrutement.xml",
-];
-
 const balise = (bloc: string, nom: string): string | undefined =>
   bloc.match(new RegExp(`<${nom}>([^<]+)</${nom}>`))?.[1]?.trim();
 
-/** `<loc>`, `<lastmod>`, `<priority>` d'un plan. XML produit par notre code : une regex suffit. */
+/** `<loc>` et `<lastmod>` d'un plan. XML produit par notre code : une regex suffit. */
 export function parseSitemap(xml: string): UrlSitemap[] {
   const urls: UrlSitemap[] = [];
   for (const m of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
@@ -22,12 +15,7 @@ export function parseSitemap(xml: string): UrlSitemap[] {
     const loc = balise(bloc, "loc");
     if (!loc) continue;
     const lastmod = balise(bloc, "lastmod");
-    const priority = Number(balise(bloc, "priority") ?? Number.NaN);
-    urls.push({
-      loc,
-      ...(lastmod ? { lastmod } : {}),
-      ...(Number.isNaN(priority) ? {} : { priority }),
-    });
+    urls.push({ loc, ...(lastmod ? { lastmod } : {}) });
   }
   return urls;
 }
@@ -53,9 +41,9 @@ async function lireTexte(url: string, etiquette: string): Promise<string | null>
 }
 
 /**
- * Réunit plusieurs plans pour Bing : la PREMIÈRE date lue d'une adresse gagne, dans l'ordre de
- * l'index. Une page figure aussi dans des plans d'images, avec une autre date : la mise en ligne
- * (qui ne lit que `PLANS_STRATEGIQUES`) et le passage quotidien doivent retenir la même.
+ * Réunit les plans pour Bing : la PREMIÈRE date lue d'une adresse gagne, dans l'ordre de l'index. Une
+ * page figure aussi dans des plans d'images, sans date ou avec une autre : la dernière lue la rendrait
+ * « sans date », donc jamais envoyée.
  */
 export function premieresDates(plans: ReadonlyArray<ReadonlyArray<UrlSitemap>>): UrlSitemap[] {
   const vues = new Map<string, UrlSitemap>();
@@ -63,7 +51,10 @@ export function premieresDates(plans: ReadonlyArray<ReadonlyArray<UrlSitemap>>):
   return [...vues.values()];
 }
 
-/** Tous les plans de l'index. `complet` est faux dès qu'un seul n'a pas pu être lu. */
+/**
+ * Tous les plans de l'index. `complet` est faux dès qu'un seul n'a pas pu être lu, ou n'est pas un plan
+ * (page d'attente ou de contrôle servie en 200).
+ */
 export async function lireTousLesPlans(
   siteUrl: string,
   etiquette: string,
@@ -75,27 +66,12 @@ export async function lireTousLesPlans(
     return { plans: [], complet: false };
   }
   const plans: UrlSitemap[][] = [];
+  let lus = 0;
   for (const sub of subs) {
     const xml = await lireTexte(sub, etiquette);
-    if (xml) plans.push(parseSitemap(xml));
+    if (!xml) continue;
+    plans.push(parseSitemap(xml));
+    if (xml.includes("<urlset")) lus += 1;
   }
-  return { plans, complet: plans.length === subs.length };
-}
-
-/**
- * Les pages stratégiques présentes au plan, juste après une mise en ligne. Le paramètre `v` évite la
- * copie du CDN d'avant la mise en ligne (la purge tourne en parallèle).
- */
-export async function lirePagesStrategiques(
-  siteUrl: string,
-  adresses: ReadonlyArray<string>,
-  etiquette: string,
-): Promise<UrlSitemap[]> {
-  const textes = await Promise.all(
-    PLANS_STRATEGIQUES.map((c) => lireTexte(`${siteUrl}${c}?v=${Date.now()}`, etiquette)),
-  );
-  const voulues = new Set(adresses);
-  return premieresDates(textes.map((t) => (t ? parseSitemap(t) : []))).filter((u) =>
-    voulues.has(u.loc),
-  );
+  return { plans, complet: lus === subs.length };
 }
