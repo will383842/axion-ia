@@ -618,38 +618,38 @@ model Submission {
 // Effacement par cascade depuis Submission ; export art. 15 de ces colonnes : à faire (lot L7).
 /// rgpd: dossier-client — réponse écrite à la main à une personne ; les colonnes de livraison (L4a) ne portent aucune adresse en clair (motif masqué par redactEmail)
 model SubmissionReply {
-  id                 String                @id @default(cuid())
-  submissionId       String                @map("submission_id") @db.Uuid
+  id                String                @id @default(cuid())
+  submissionId      String                @map("submission_id") @db.Uuid
   /// FK AdminUser (admin qui a envoyé). Nullable car onDelete=SetNull.
-  repliedByUserId    String?               @map("replied_by_user_id") @db.Uuid
+  repliedByUserId   String?               @map("replied_by_user_id") @db.Uuid
   /// Snapshot du nom au moment de l'envoi (immuable même si user supprimé).
-  repliedByName      String                @map("replied_by_name") @db.VarChar(255)
-  repliedAt          DateTime              @default(now()) @map("replied_at")
+  repliedByName     String                @map("replied_by_name") @db.VarChar(255)
+  repliedAt         DateTime              @default(now()) @map("replied_at")
   /// Snapshot — au cas où Submission.contactEmail change après coup.
-  toEmail            String                @map("to_email") @db.Citext
-  subject            String                @db.VarChar(500)
+  toEmail           String                @map("to_email") @db.Citext
+  subject           String                @db.VarChar(500)
   /// HTML rendu via template React Email (branded Axion-IA).
-  bodyHtml           String                @map("body_html") @db.Text
+  bodyHtml          String                @map("body_html") @db.Text
   /// Version plain text (multipart MIME — auto-générée via @react-email/render).
-  bodyText           String                @map("body_text") @db.Text
-  deliveryStatus     SubmissionReplyStatus @default(pending) @map("delivery_status")
+  bodyText          String                @map("body_text") @db.Text
+  deliveryStatus    SubmissionReplyStatus @default(pending) @map("delivery_status")
   /// Message-ID SMTP / id du provider (PowerMTA / Resend / etc.).
-  providerMessageId  String?               @map("provider_message_id") @db.VarChar(500)
-  sentAt             DateTime?             @map("sent_at")
-  failedAt           DateTime?             @map("failed_at")
-  errorMsg           String?               @map("error_msg") @db.Text
-  retryCount         Int                   @default(0) @map("retry_count")
+  providerMessageId String?               @map("provider_message_id") @db.VarChar(500)
+  sentAt            DateTime?             @map("sent_at")
+  failedAt          DateTime?             @map("failed_at")
+  errorMsg          String?               @map("error_msg") @db.Text
+  retryCount        Int                   @default(0) @map("retry_count")
   /// Ex "default" | "audit_followup" | "intervention_followup" | "custom".
-  templateUsed       String?               @map("template_used") @db.VarChar(40)
+  templateUsed      String?               @map("template_used") @db.VarChar(40)
   /// Note privée admin sur cette réponse (jamais envoyée au user).
-  internalNote       String?               @map("internal_note") @db.Text
+  internalNote      String?               @map("internal_note") @db.Text
   /// Dernier événement de livraison reçu du relais : 'rebond-dur' | 'rebond-mou' | 'plainte'. Texte libre, pas d'énumération Postgres (L4a).
-  livraisonEvenement String?               @map("livraison_evenement") @db.VarChar(20)
-  livraisonLe        DateTime?             @map("livraison_le") @db.Timestamptz(3)
+  livraisonEvenement String?              @map("livraison_evenement") @db.VarChar(20)
+  livraisonLe       DateTime?             @map("livraison_le") @db.Timestamptz(3)
   /// Motif donné par le serveur distant, adresses masquées (redactEmail) avant écriture.
-  livraisonMotif     String?               @map("livraison_motif") @db.Text
+  livraisonMotif    String?               @map("livraison_motif") @db.Text
   /// Alerte Telegram partie (idempotence, au-delà du verrou de 300 s du hub).
-  alerteLivraisonLe  DateTime?             @map("alerte_livraison_le") @db.Timestamptz(3)
+  alerteLivraisonLe DateTime?             @map("alerte_livraison_le") @db.Timestamptz(3)
 
   submission    Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
   repliedByUser AdminUser? @relation(fields: [repliedByUserId], references: [id], onDelete: SetNull)
@@ -730,23 +730,23 @@ model EmailZohoEnvoye {
 // art. 15 : extrait aujourd'hui, `corps_chiffre` déchiffré au lot L7.
 /// rgpd: dossier-client
 model SubmissionInboundReply {
-  id                String    @id @default(cuid())
-  submissionId      String    @map("submission_id") @db.Uuid
+  id                String   @id @default(cuid())
+  submissionId      String   @map("submission_id") @db.Uuid
   /// Date de réception dans la boîte (heure Zoho).
-  receivedAt        DateTime  @map("received_at")
+  receivedAt        DateTime @map("received_at")
   /// `hashEmailForLookup` de l'expéditeur — égale au `contactEmailHash` de la fiche.
-  fromEmailHash     String    @map("from_email_hash") @db.VarChar(64)
-  subject           String    @db.VarChar(500)
+  fromEmailHash     String   @map("from_email_hash") @db.VarChar(64)
+  subject           String   @db.VarChar(500)
   /// Extrait du corps (≤ 300 caractères), chiffré par `encryptPii`.
-  excerpt           String?   @db.Text
+  excerpt           String?  @db.Text
   /// Identifiant du message DANS Zoho — clé d'idempotence du relevé.
-  zohoMessageId     String    @unique @map("zoho_message_id") @db.VarChar(64)
-  zohoFolderId      String?   @map("zoho_folder_id") @db.VarChar(64)
+  zohoMessageId     String   @unique @map("zoho_message_id") @db.VarChar(64)
+  zohoFolderId      String?  @map("zoho_folder_id") @db.VarChar(64)
   /// En-tête `Message-ID` du courriel, s'il a été lu.
-  internetMessageId String?   @map("internet_message_id") @db.VarChar(500)
+  internetMessageId String?  @map("internet_message_id") @db.VarChar(500)
   /// Réponse automatique (absence, accusé) : gardée, n'arrête pas les rappels.
-  auto              Boolean   @default(false)
-  createdAt         DateTime  @default(now()) @map("created_at")
+  auto              Boolean  @default(false)
+  createdAt         DateTime @default(now()) @map("created_at")
   /// Texte entier de la réponse, chiffré par `encryptPii` (≤ 20 000 caractères avant chiffrement).
   corpsChiffre      String?   @map("corps_chiffre") @db.Text
   /// 'apporteur' | 'contact' ; NULL = ancienne ligne (apporteur).
@@ -1843,13 +1843,13 @@ model AdminUser {
 
   // Console éditoriale (lot 0) — relation inverse de `EdMembre.userId`.
   // Aucune colonne n'est ajoutée ici : la clé étrangère vit sur `ed_membres`.
-  edMembre                     EdMembre?
-  auditTerrainSessionsCreees   AuditTerrainSession[]     @relation("AuditTerrainSessionCreePar")
-  auditTerrainRapportsValides  AuditTerrainRapport[]     @relation("AuditTerrainRapportValidePar")
-  emailsManuelsEcrits          EmailManuel[]             @relation("EmailManuelEcritPar")
-  reservationsInterditesCreees InterdictionReservation[] @relation("InterdictionReservationCreePar")
-  reservationsInterditesLevees InterdictionReservation[] @relation("InterdictionReservationLevePar")
-  codesSecours                 AdminCodeSecours[]
+  edMembre                    EdMembre?
+  auditTerrainSessionsCreees  AuditTerrainSession[] @relation("AuditTerrainSessionCreePar")
+  auditTerrainRapportsValides AuditTerrainRapport[] @relation("AuditTerrainRapportValidePar")
+  emailsManuelsEcrits         EmailManuel[]         @relation("EmailManuelEcritPar")
+  reservationsInterditesCreees  InterdictionReservation[] @relation("InterdictionReservationCreePar")
+  reservationsInterditesLevees  InterdictionReservation[] @relation("InterdictionReservationLevePar")
+  codesSecours                  AdminCodeSecours[]
 
   @@index([role])
   @@index([status])
@@ -16799,9 +16799,9 @@ model ApporteurReseau {
 /// jamais supprimé ni réattribué. Aucune donnée personnelle. Lu par l'app seulement (jamais par le worker).
 /// rgpd: technique — code aléatoire et identifiant interne de l'apporteur ; aucune donnée sur la personne (la fiche, elle, est neutralisée à l'effacement)
 model ApporteurCarteCode {
-  code        String    @id @db.VarChar(16)
-  apporteurId String    @unique @map("apporteur_id") @db.Uuid
-  creeLe      DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  code        String   @id @db.VarChar(16)
+  apporteurId String   @unique @map("apporteur_id") @db.Uuid
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
   /// Posé par la console (« QR codes & liens ») : le QR imprimé mène alors à l'accueil. Nullable.
   desactiveLe DateTime? @map("desactive_le") @db.Timestamptz(3)
 
@@ -21451,30 +21451,30 @@ model InterdictionReservation {
 /// des motifs par adresse. Codes en TEXTE (aucune énumération Postgres : deux versions du code coexistent).
 /// rgpd: technique — adresses publiques du site et état d'indexation ; aucune donnée sur une personne
 model SeoUrlConnue {
-  id             String    @id @default(cuid())
-  adresse        String    @unique @db.VarChar(1000) // URL absolue normalisée (schéma+hôte+chemin+requête triée, sans fragment)
-  chemin         String    @db.VarChar(1000) // chemin+requête, sans hôte (jointure GscInspection / GscPageJour)
-  famille        String    @default("a_classer") @db.VarChar(40)
-  etatAttendu    String    @default("a_classer") @map("etat_attendu") @db.VarChar(30)
+  id              String    @id @default(cuid())
+  adresse         String    @unique @db.VarChar(1000)   // URL absolue normalisée (schéma+hôte+chemin+requête triée, sans fragment)
+  chemin          String    @db.VarChar(1000)           // chemin+requête, sans hôte (jointure GscInspection / GscPageJour)
+  famille         String    @default("a_classer") @db.VarChar(40)
+  etatAttendu     String    @default("a_classer") @map("etat_attendu") @db.VarChar(30)
   // indexable | redirection | noindex_voulu | bloquee_voulue | canonique_ailleurs | introuvable_voulue | a_classer
-  siteRouteId    String?   @map("site_route_id")
-  vuSiteRouteLe  DateTime? @map("vu_site_route_le") @db.Date
-  vuPlanLe       DateTime? @map("vu_plan_le") @db.Date
-  vuGscPerfLe    DateTime? @map("vu_gsc_perf_le") @db.Date
-  vuCsvLe        DateTime? @map("vu_csv_le") @db.Date
-  vuGooglebotLe  DateTime? @map("vu_googlebot_le") @db.Date
-  dernierMotif   String?   @map("dernier_motif") @db.VarChar(200)
-  dernierCode    String?   @map("dernier_code") @db.VarChar(60) // code canonique (V2-3)
-  dernierVerdict String?   @map("dernier_verdict") @db.VarChar(40)
-  inspecteLe     DateTime? @map("inspecte_le") @db.Timestamptz(3)
-  codePrecedent  String?   @map("code_precedent") @db.VarChar(60)
-  codeChangeLe   DateTime? @map("code_change_le") @db.Timestamptz(3)
-  motifCsv       String?   @map("motif_csv") @db.VarChar(200)
-  csvLe          DateTime? @map("csv_le") @db.Date
-  statutHttp     Int?      @map("statut_http")
-  statutVuLe     DateTime? @map("statut_vu_le") @db.Timestamptz(3)
-  creeLe         DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
-  misAJourLe     DateTime  @updatedAt @map("mis_a_jour_le") @db.Timestamptz(3)
+  siteRouteId     String?   @map("site_route_id")
+  vuSiteRouteLe   DateTime? @map("vu_site_route_le") @db.Date
+  vuPlanLe        DateTime? @map("vu_plan_le") @db.Date
+  vuGscPerfLe     DateTime? @map("vu_gsc_perf_le") @db.Date
+  vuCsvLe         DateTime? @map("vu_csv_le") @db.Date
+  vuGooglebotLe   DateTime? @map("vu_googlebot_le") @db.Date
+  dernierMotif    String?   @map("dernier_motif") @db.VarChar(200)
+  dernierCode     String?   @map("dernier_code") @db.VarChar(60)   // code canonique (V2-3)
+  dernierVerdict  String?   @map("dernier_verdict") @db.VarChar(40)
+  inspecteLe      DateTime? @map("inspecte_le") @db.Timestamptz(3)
+  codePrecedent   String?   @map("code_precedent") @db.VarChar(60)
+  codeChangeLe    DateTime? @map("code_change_le") @db.Timestamptz(3)
+  motifCsv        String?   @map("motif_csv") @db.VarChar(200)
+  csvLe           DateTime? @map("csv_le") @db.Date
+  statutHttp      Int?      @map("statut_http")
+  statutVuLe      DateTime? @map("statut_vu_le") @db.Timestamptz(3)
+  creeLe          DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  misAJourLe      DateTime  @updatedAt @map("mis_a_jour_le") @db.Timestamptz(3)
 
   @@index([chemin], map: "seo_urls_connues_chemin_idx")
   @@index([etatAttendu, dernierCode], map: "seo_urls_connues_etat_code_idx")
@@ -21506,13 +21506,13 @@ model SeoMotifJour {
 /// rgpd: technique — journal d'import ; `importePar` = identifiant admin seulement
 model SeoImportGsc {
   id         String   @id @default(cuid())
-  type       String   @db.VarChar(40) // gsc_pages_apercu | gsc_pages_motif | bing_ai_performance
+  type       String   @db.VarChar(40)   // gsc_pages_apercu | gsc_pages_motif | bing_ai_performance
   motif      String?  @db.VarChar(200)
   empreinte  String   @unique @db.VarChar(64)
   nbLignes   Int      @default(0) @map("nb_lignes")
   nbRefusees Int      @default(0) @map("nb_refusees")
-  statut     String   @db.VarChar(20) // fait | partiel | refuse
-  detail     Json? // compteurs seulement
+  statut     String   @db.VarChar(20)   // fait | partiel | refuse
+  detail     Json?                       // compteurs seulement
   importePar String?  @map("importe_par") @db.VarChar(80)
   importeLe  DateTime @default(now()) @map("importe_le") @db.Timestamptz(3)
 

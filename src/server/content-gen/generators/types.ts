@@ -17,6 +17,7 @@ import type {
 import type { UnsplashSelectedPhoto } from "../providers/unsplash";
 import type { DossierPreuves } from "../fact-check/verificateur-deux-phases";
 import type { QualityProfile } from "../profiles/quality-profile-table";
+import type { VerdictAffirmation } from "../clients/claude-search";
 
 export interface GeneratorBaseInput {
   readonly jobId: string;
@@ -193,6 +194,16 @@ export interface GeneratorOutput {
   readonly versionsPrecedentes?: ReadonlyArray<VersionPrecedente>;
   /** F135 — URL retirées à la demande d'un relecteur : jamais réinjectées ensuite. */
   readonly sourcesRetirees?: ReadonlyArray<string>;
+  /**
+   * AUD-L5b-2 — Résultat de la vérification web élargie (guides, FAQ, définitions, comparatifs,
+   * cas). Une note pour la relecture, jamais une barrière. Absent = réglage éteint.
+   */
+  readonly verificationWeb?: {
+    readonly statut: "complete" | "partielle" | "impossible";
+    readonly raison?: string;
+    readonly verdicts: ReadonlyArray<VerdictAffirmation>;
+    readonly sources: ReadonlyArray<{ url: string; title: string }>;
+  };
   /** F135 — Bilan de la dernière correction ciblée demandée par un relecteur. */
   readonly correctionHumaine?: {
     readonly pointsNonTraites: ReadonlyArray<string>;
