@@ -10,6 +10,7 @@
  * Tout est en texte brut : aucun HTML venant d'une donnée n'est interprété.
  */
 
+import { ChampsIdentite } from "./ChampsIdentite";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import Link from "next/link";
 
@@ -550,6 +551,10 @@ export function OngletPersonnes({
             Nom
             <input name="nom" maxLength={200} className={inputCls} />
           </label>
+          <ChampsIdentite
+            champ={inputCls}
+            etiquette="flex flex-col gap-1 text-[length:var(--text-admin-sm)]"
+          />
           <label className="flex flex-col gap-1 text-[length:var(--text-admin-sm)]">
             Fonction
             <input name="fonction" maxLength={150} className={inputCls} />

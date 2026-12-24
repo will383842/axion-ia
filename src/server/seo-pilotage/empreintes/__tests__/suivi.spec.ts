@@ -53,6 +53,11 @@ function faux(initial: Ligne[] = [], tableAbsente = false) {
           return [...n].map(([sousPlan, c]) => ({ sousPlan, _count: { _all: c } }));
         },
       ),
+      aggregate: vi.fn(async (a: { where: { verifieeLe: { lt: Date } } }) => {
+        const l = [...t.values()].filter((x) => x.verifieeLe < a.where.verifieeLe.lt);
+        const max = l.length > 0 ? Math.max(...l.map((x) => x.verifieeLe.getTime())) : null;
+        return { _max: { verifieeLe: max === null ? null : new Date(max) } };
+      }),
       updateMany: vi.fn(
         async (a: {
           where: { chemin: { in: string[] }; verifieeLe: { lt: Date } };
@@ -278,6 +283,71 @@ describe("garde gabarit comptée PAR JOUR (plusieurs passages dans la nuit)", ()
     await appliquerReleves(prisma, nuit, { jour: J2, maintenant: maint(J2) });
     const r = await appliquerReleves(prisma, nuit, { jour: J3, maintenant: maint(J3) });
     expect(r).toMatchObject({ confirmees: 5, gabarit: null });
+  });
+});
+
+describe("garde gabarit : relevé manquant pendant un changement de gabarit (« nuit sautée »)", () => {
+  const sp = (n: number, nom: string, e: string) =>
+    Array.from({ length: n }, (_, i) => rel(`/fr/${nom}/${i}`, e, { sousPlan: nom }));
+  const jour = (n: number) => new Date(J1.getTime() + n * 24 * 3_600_000);
+  type Base = ReturnType<typeof faux>;
+  /** Une nuit : les pages lues, en passages de `tranche`. */
+  const nuit = async (p: Base["prisma"], j: Date, l: Releve[], tranche = 200) => {
+    for (let i = 0; i < l.length; i += tranche)
+      await appliquerReleves(p, l.slice(i, i + tranche), { jour: j, maintenant: maint(j) });
+  };
+  const datees = (t: Base["t"]) => [...t.values()].filter((l) => l.origineDate === "empreinte");
+  const plan = (e: string) => Array.from({ length: 20 }, (_, k) => sp(100, `S${k}`, e)).flat();
+
+  it.each([
+    ["une nuit", 3],
+    ["dix nuits", 12],
+  ])("%s sans relevé : aucune des 2 000 pages n'est datée", async (_nom, reprise) => {
+    const { prisma, t } = faux();
+    await nuit(prisma, jour(0), plan("v1"));
+    await nuit(prisma, jour(1), plan("v2"));
+    await nuit(prisma, jour(reprise), plan("v2"));
+    expect(datees(t)).toHaveLength(0);
+    expect(t.get("/fr/S0/0")!.empreinte).toBe("v2");
+  });
+
+  it("nuit incomplète, puis reprise par petits passages : les pages non lues comptent aussi", async () => {
+    const { prisma, t } = faux();
+    await nuit(prisma, jour(0), plan("v1"));
+    await nuit(prisma, jour(1), plan("v2"));
+    await nuit(prisma, jour(2), plan("v2").slice(0, 200));
+    await nuit(prisma, jour(3), plan("v2"), 50);
+    expect(datees(t)).toHaveLength(0);
+  });
+
+  it("queue d'une nuit incomplète : confirmée après les autres, jamais datée", async () => {
+    const { prisma, t } = faux();
+    await nuit(prisma, jour(0), sp(1000, "A", "v1"));
+    await nuit(prisma, jour(1), sp(1000, "A", "v2").slice(0, 900)); // 100 pages non lues
+    await nuit(prisma, jour(2), sp(1000, "A", "v2")); // 900 ignorées, 100 candidates
+    await nuit(prisma, jour(3), sp(1000, "A", "v2")); // 10 % seulement : sous le seuil
+    expect(datees(t)).toHaveLength(0);
+  });
+
+  it("après un changement de gabarit, une vraie modification est datée", async () => {
+    const { prisma, t } = faux();
+    const modifiee = sp(100, "A", "v2").map((r, i) => (i < 5 ? { ...r, empreinte: "v3" } : r));
+    await nuit(prisma, jour(0), sp(100, "A", "v1"));
+    await nuit(prisma, jour(1), sp(100, "A", "v2"));
+    await nuit(prisma, jour(2), sp(100, "A", "v2"));
+    await nuit(prisma, jour(3), modifiee);
+    await nuit(prisma, jour(4), modifiee);
+    expect(datees(t)).toHaveLength(5);
+  });
+
+  it("nuit sautée sans changement de gabarit : les vraies modifications restent datées", async () => {
+    const { prisma, t } = faux();
+    const modifiee = sp(100, "A", "v1").map((r, i) => (i < 5 ? { ...r, empreinte: "v2" } : r));
+    await nuit(prisma, jour(0), sp(100, "A", "v1"));
+    await nuit(prisma, jour(1), modifiee);
+    await nuit(prisma, jour(3), modifiee);
+    expect(datees(t)).toHaveLength(5);
+    expect(t.get("/fr/A/0")!.modifieeLe).toEqual(maint(jour(1)));
   });
 });
 

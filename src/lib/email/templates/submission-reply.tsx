@@ -6,7 +6,7 @@
 //
 // Lot L3b : pour un CLIENT, la réponse est une LETTRE PERSONNELLE. Ni bandeau d'avis, ni réseaux
 // sociaux, ni lien de suivi : un seul lien d'action (le bouton vers /appel, sans paramètre), et la
-// signature de la charte (« Axion-IA.com, start-up française »). Famille « C » : c'est elle qui ne
+// signature de la charte (« Axion-IA.com, entreprise française »). Famille « C » : c'est elle qui ne
 // rend pas le logo cliquable, donc le bouton reste le seul lien hors pied légal. Seuls les NOUVEAUX
 // envois changent (le HTML des anciens est figé en base). Le gabarit est déjà connu du worker
 // (registre `index.tsx`) : aucun nouveau gabarit, aucune charge nouvelle. L'habillage apporteur
@@ -109,7 +109,7 @@ export function SubmissionReplyEmail({
 }) {
   const p = payload as unknown as Payload;
   // Signature : « Williams » (JAMAIS « Williams Jullin » — règle de marque).
-  const signature = p.signature ?? "Williams\nAxion-IA.com, start-up française";
+  const signature = p.signature ?? "Williams\nAxion-IA.com, entreprise française";
   const [sigName, ...sigRest] = signature.split("\n");
   const paragraphs = p.corps ? [] : paragraphes(p.bodyMarkdown ?? "");
   const isEn = locale === "en";

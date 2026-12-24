@@ -10,6 +10,7 @@
 // jamais figé sur le build stub.
 
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
+import { lecteurLastmod, texteLastmod } from "@/lib/seo/lastmod-reel";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
@@ -78,9 +79,13 @@ export async function GET(req?: Request): Promise<Response> {
           .at(-1)!
       : SITE_EDITORIAL_DATE;
 
+  // K8 : dates réelles (éteint : la date actuelle).
+  const hub = `${SITE_URL}/fr/carrieres`;
+  const lastmodPour = await lecteurLastmod([hub, ...offers.map((o) => `${hub}/${o.slug}`)]);
+
   const urls: string[] = [];
   urls.push(
-    `  <url>\n    <loc>${SITE_URL}/fr/carrieres</loc>\n    <lastmod>${hubLastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
+    `  <url>\n    <loc>${hub}</loc>\n    <lastmod>${texteLastmod(lastmodPour(hub, hubLastmod))}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
   );
   for (const o of offers) {
     // P-sitemap-7 (D-Q2) : seule une image servie par notre site est déclarée ; l'image d'un tiers reste
@@ -90,7 +95,7 @@ export async function GET(req?: Request): Promise<Response> {
       ? `\n    <image:image>\n      <image:loc>${xmlEscape(src)}</image:loc>\n    </image:image>`
       : "";
     urls.push(
-      `  <url>\n    <loc>${SITE_URL}/fr/carrieres/${o.slug}</loc>\n    <lastmod>${o.updatedAt.toISOString()}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>${image}\n  </url>`,
+      `  <url>\n    <loc>${hub}/${o.slug}</loc>\n    <lastmod>${texteLastmod(lastmodPour(`${hub}/${o.slug}`, o.updatedAt))}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>${image}\n  </url>`,
     );
   }
 

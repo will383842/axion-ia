@@ -708,6 +708,11 @@ export interface EmailLayoutProps {
    */
   preview: string;
   title: string;
+  /**
+   * Salutation ET première phrase, sur la même ligne (« Bonjour Camille, merci… »), posées
+   * après le titre et AVANT le corps. Jamais une salutation seule. Absente : rien n'est rendu.
+   */
+  ouverture?: ReactNode;
   children: ReactNode;
   cta?: { label: string; href: string };
   /**
@@ -921,6 +926,7 @@ function EmailLayoutActuel({
   famille,
   preview,
   title,
+  ouverture,
   children,
   cta,
   ctaSecret,
@@ -1037,6 +1043,11 @@ function EmailLayoutActuel({
             <Heading style={headingStyle} className="ax-heading ax-title" data-bloc="titre">
               {title}
             </Heading>
+            {ouverture ? (
+              <Text style={paragraphStyle} data-bloc="ouverture">
+                {ouverture}
+              </Text>
+            ) : null}
             {/* Marqueurs de mesure (lot S1) : vides et sautés du rendu texte. Les gardes
                 de `__tests__/` lisent la tranche du corps entre ces deux repères. */}
             <span data-bloc="debut-corps" data-skip-in-text="true" />

@@ -30,6 +30,7 @@
 // stub (le garde `stub.invalid` retourne [] avant même le call Prisma).
 
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
+import { lecteurLastmod, texteLastmod } from "@/lib/seo/lastmod-reel";
 import { prisma } from "@/lib/prisma";
 import {
   SitemapDbIndisponibleError,
@@ -114,11 +115,13 @@ export async function GET(req?: Request): Promise<Response> {
     }
     throw err;
   }
+  // K8 : dates réelles (éteint : la date actuelle).
+  const lastmodPour = await lecteurLastmod(entries.map((e) => e.loc));
   const urlBlocks = entries.map(
     ({ loc, lastmod }) =>
       `  <url>
     <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${texteLastmod(lastmodPour(loc, lastmod))}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`,

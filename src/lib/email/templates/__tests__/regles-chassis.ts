@@ -120,6 +120,12 @@ export function corpsParagraphes(html: string): string[] {
   return corps === null ? [] : paragraphes(corps);
 }
 
+/** Le texte du bloc `ouverture` (prop du châssis), placé avant le corps. Vide si absent. */
+export function ouvertureParagraphes(html: string): string[] {
+  const m = /<p\b[^>]*data-bloc="ouverture"[^>]*>([\s\S]*?)<\/p>/.exec(html);
+  return m ? paragraphes(m[1] ?? "") : [];
+}
+
 /** Pré-en-tête : le texte de `<Preview>` (div masquée, sautée du rendu texte), sans son bourrage invisible. */
 export function preEnTete(html: string): string | null {
   const m = /<div[^>]*data-skip-in-text="true"[^>]*>([^<]*)/.exec(html);
@@ -193,11 +199,15 @@ export async function mesurerGabarit(
   const violees = new Set<Regle>();
   for (const locale of ["fr", "en"] as const) {
     const { html, text } = await rendre(charge, locale);
-    const paras = corpsParagraphes(html);
+    const parasCorps = corpsParagraphes(html);
+    // L'ouverture est lue avec le corps pour toutes les autres règles : la prop n'y échappe pas.
+    const paras = [...ouvertureParagraphes(html), ...parasCorps];
     const corps = paras.join("\n");
 
     if (!html.includes("data-destinataire=")) violees.add("nonMigre");
-    if (SALUTATION_DANS_LE_CORPS.test(corps)) violees.add("salutationHorsOuverture");
+    if (SALUTATION_DANS_LE_CORPS.test(parasCorps.join("\n"))) {
+      violees.add("salutationHorsOuverture");
+    }
     if (new RegExp(`(Bonjour|Hello)[^.\\n]{0,25}${NOM_COMPLET_EXEMPLE}`).test(text)) {
       violees.add("salutationNomComplet");
     }
@@ -214,6 +224,7 @@ export async function mesurerGabarit(
     const lisible = [
       sentinelle.subject ?? "",
       preEnTete(sentinelle.html) ?? "",
+      ...ouvertureParagraphes(sentinelle.html),
       ...corpsParagraphes(sentinelle.html),
     ].join("\n");
     if (lisible.includes(SENTINELLE_TECHNIQUE)) violees.add("valeurTechnique");

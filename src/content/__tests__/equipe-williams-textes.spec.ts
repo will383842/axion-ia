@@ -51,11 +51,13 @@ describe("fiche Williams — vocabulaire interdit", () => {
     expect(texte).not.toMatch(/PME et (les )?TPE|TPE\s?\/\s?PME/);
   });
 
-  it("« start-up » est employé aux trois endroits clés : réponse de tête, fiche, FAQ 1", () => {
+  it("« entreprise française » est employé aux trois endroits clés : réponse de tête, fiche, FAQ 1", () => {
     const { fiche, contenu } = ficheDepuisWilliams();
-    expect(fiche.reponseQui).toMatch(/start-up/);
-    expect(contenu.identite.find((l) => l.terme === "Entreprise")?.valeur).toMatch(/start-up/);
-    expect(contenu.faq[0]?.answer).toMatch(/start-up/);
+    expect(fiche.reponseQui).toMatch(/entreprise française/);
+    expect(contenu.identite.find((l) => l.terme === "Entreprise")?.valeur).toMatch(
+      /entreprise française/,
+    );
+    expect(contenu.faq[0]?.answer).toMatch(/entreprise française/);
   });
 
   it("aucune ville, aucun point sur la carte", () => {

@@ -18,15 +18,15 @@ export const EMPLOYER_BRAND = {
 
   /** Intro hero (sous le H1) — accroche candidat, énergique. */
   heroIntroFr:
-    "Start-up française de l’IA à taille humaine — nous intervenons partout en France et dans les pays francophones. Nous recrutons dans de nombreux métiers (tech & IA, data, design, vidéo, marketing, commercial, RH, administratif, support…) : quel que soit le vôtre, il y a une place pour vous. 👋",
+    "Entreprise française de l’IA à taille humaine — nous intervenons partout en France et dans les pays francophones. Nous recrutons dans de nombreux métiers (tech & IA, data, design, vidéo, marketing, commercial, RH, administratif, support…) : quel que soit le vôtre, il y a une place pour vous. 👋",
   heroIntroEn:
-    "Human-sized French AI start-up — we work across France and French-speaking countries. We're hiring across many roles (tech & AI, data, design, video, marketing, sales, HR, admin, support…): whatever yours is, there's a place for you. 👋",
+    "Human-sized French AI company — we work across France and French-speaking countries. We're hiring across many roles (tech & AI, data, design, video, marketing, sales, HR, admin, support…): whatever yours is, there's a place for you. 👋",
 
-  /** Qui on est (section « Pourquoi nous rejoindre »), ton startup ambitieux. */
+  /** Qui on est (section « Pourquoi nous rejoindre »), ton ambitieux. */
   aboutFr:
-    "Axion-IA.com est une startup tech IA qui accompagne les entreprises sur toute la chaîne de l'IA : formations, coaching 1 to 1, audits en entreprise, intégration & implémentation d'IA, et sites web & SaaS augmentés à l'IA. Notre ambition est claire : accompagner les entreprises de toute la France dans l'IA appliquée. On construit comme une vraie équipe produit — du code en production, pas des promesses — avec l'envie de grandir vite. On voit grand.",
+    "Axion-IA.com est une entreprise française de l'IA qui accompagne ses clients sur toute la chaîne de l'IA : formations, coaching 1 to 1, audits en entreprise, intégration & implémentation d'IA, et sites web & SaaS augmentés à l'IA. Notre ambition est claire : accompagner les entreprises de toute la France dans l'IA appliquée. On construit comme une vraie équipe produit — du code en production, pas des promesses — avec l'envie de grandir vite. On voit grand.",
   aboutEn:
-    "Axion-IA.com is an AI tech startup supporting businesses across the whole AI chain: training, 1-to-1 coaching, on-site audits, AI integration & implementation, and AI-augmented websites & SaaS. Our ambition is clear: support companies across France in applied AI. We build like a real product team — code in production, not promises — eager to grow fast. We think big.",
+    "Axion-IA.com is a French AI company supporting businesses across the whole AI chain: training, 1-to-1 coaching, on-site audits, AI integration & implementation, and AI-augmented websites & SaaS. Our ambition is clear: support companies across France in applied AI. We build like a real product team — code in production, not promises — eager to grow fast. We think big.",
 
   /** Pourquoi rejoindre l'équipe — bénéfices candidat concrets. */
   whyJoin: [
@@ -75,7 +75,7 @@ export const EMPLOYER_BRAND = {
 
   /** Version condensée (encart sur chaque page offre). */
   shortAboutFr:
-    "Axion-IA.com, startup tech IA qui accompagne les entreprises sur l'IA : formations, 1 to 1, audits, intégration/implémentation d'IA et sites web & SaaS augmentés à l'IA. Ici on code pour de vrai et on voit grand.",
+    "Axion-IA.com, entreprise française de l'IA qui accompagne ses clients : formations, 1 to 1, audits, intégration/implémentation d'IA et sites web & SaaS augmentés à l'IA. Ici on code pour de vrai et on voit grand.",
   shortAboutEn:
     "Axion-IA.com, a human-sized tech company in Isère making AI operational. Here you code for real, own your work end to end, and grow fast.",
 

@@ -43,6 +43,7 @@ import {
   libelleMarque,
 } from "@/server/seo-pilotage/opportunites/marque-affichage";
 import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { lirePsiBureau, lireReleveSondes } from "@/server/seo-pilotage/lecture-unique/sondes";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import {
   CLE_CONFIG_SOUS_DOMAINES,
@@ -253,6 +254,9 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ? await lireControlesCi().catch(() => null)
       : undefined;
   const horaire = ouvert === "exploration" ? await lireAnalytiqueHoraire(prisma) : undefined;
+  const releveSondes = ouvert === "exploration" ? await lireReleveSondes(prisma) : undefined;
+  const psiBureau =
+    ouvert === "sante" && modele.etat === "actif" ? await lirePsiBureau(prisma) : undefined;
   const plansDuSite = ouvert === "exploration" ? await lirePlansDuSite(prisma) : undefined;
   // R17 : sous-domaines, réservés aux administrateurs ; `null` = illisible ou jamais relevé.
   const sousDomaines =
@@ -327,6 +331,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sortiesPlan={sortiesPlan}
       controlesCi={controlesCi}
       horaire={horaire}
+      releveSondes={releveSondes}
+      psiBureau={psiBureau}
       plansDuSite={plansDuSite}
       imagesVideos={imagesVideos}
       sousDomaines={sousDomaines}
