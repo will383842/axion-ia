@@ -331,6 +331,7 @@ describe("fusionnerDansEssai", () => {
     const f = essai([article("f", { action: "fusionner", cible, fait: "fusionne" })]);
     const vu = avecRedirections(f, [redirection({ etat: "annulee" })]);
     expect(vu.articles[0]!.geste).toBeUndefined();
+    expect(vu.articles[0]!.fusionAnnulee).toBe(true);
     expect(calendrierEssai(vu, jours(15)).enCours).toBe(false);
   });
 });
