@@ -21644,7 +21644,7 @@ model ApporteurReseauOpposition {
 /// Démenti d'une présentation et suivi de son envoi au CRM Pro : une ligne par présentation.
 /// `dementiPar` : `entreprise` ou `personne` (CHECK en base) ; `saisiLe` / `confirmeLe` : saisie puis
 /// confirmation ; `emisLe` / `acquitteLe` / `resultat` : envoi et réponse ; `refuseLe` / `dernierCode` /
-/// `dernierEssaiLe` / `essais` : refus et essais. Aucun code ne la lit ni ne l'écrit pour l'instant.
+/// `dernierEssaiLe` / `essais` : refus et essais. La console écrit la saisie et la confirmation ; rien ne l'envoie encore.
 /// La table ne contient ni nom, ni adresse, ni e-mail, ni téléphone. Sans clé étrangère, voulu.
 /// rgpd: dossier-client
 model CrmReseauDementi {
