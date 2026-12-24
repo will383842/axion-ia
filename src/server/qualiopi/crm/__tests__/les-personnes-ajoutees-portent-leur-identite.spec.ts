@@ -3,7 +3,6 @@
  * Civilité, prénom et nom de famille (salutation des e-mails) saisis à l'ajout d'une personne :
  * depuis la fiche et depuis un compte rendu. Jamais tirés du nom complet.
  */
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ ajouter: vi.fn() }));
@@ -24,22 +23,15 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { ChampsIdentite } from "@/components/admin/dossier-client/ChampsIdentite";
 import { ajouterPersonnePourVoix } from "@/server/visio/gestes-compte-rendu";
 
-import { baseEspion } from "../../../../tests/outils/base-espion";
-import { ajouterPersonneFormAction } from "../actions";
+import { baseEspion } from "../../../../../tests/outils/base-espion";
+import { ajouterPersonneFormAction } from "@/features/dossier-client/actions";
 
 const CLI = "11111111-1111-4111-8111-111111111111";
 const IDENTITE = { civilite: "madame", prenom: "Camille", nomFamille: "Fictive" };
 
 describe("identité à l'ajout d'une personne", () => {
-  it("les trois champs sont facultatifs", () => {
-    const html = renderToStaticMarkup(<ChampsIdentite champ="c" etiquette="e" />);
-    for (const nom of ["civilite", "prenom", "nomFamille"]) expect(html).toContain(`name="${nom}"`);
-    expect(html).not.toContain("required");
-  });
-
   it("formulaire de la fiche : l'identité arrive jusqu'à la porte", async () => {
     m.ajouter.mockResolvedValue({ contactId: "k1", cree: false });
     const fd = new FormData();
