@@ -147,11 +147,13 @@ describe.skipIf(!jetable)("indicateurs vers le CRM sur Postgres réel", () => {
     const maintenant = new Date("2027-01-06T12:00:00.000Z");
     // Le plafond d'un passage peut être pris par d'autres lignes : ignorées, elles passent ensuite
     // derrière la nôtre. On rejoue donc tant qu'elle n'est pas partie.
-    for (;;) {
+    let fini = false;
+    for (let tour = 0; tour < 50 && !fini; tour += 1) {
       const bilan = await balayer(maintenant);
       expect(bilan.arret).toBeNull();
-      if (envoyes.length > 0 || bilan.envoyes === 0) break;
+      fini = envoyes.length > 0 || bilan.envoyes === 0;
     }
+    expect(fini, "indicateurs toujours pas partis après 50 tours").toBe(true);
     expect(envoyes).toHaveLength(1);
     expect(envoyes[0]).toMatchObject({
       departement: "38",

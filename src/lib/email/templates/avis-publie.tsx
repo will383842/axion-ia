@@ -8,6 +8,7 @@
 import { Text } from "@react-email/components";
 
 import { EmailLayout, emailStyles } from "./_layout";
+import { ouvertureSaluee } from "../salutation";
 import type { Locale } from "../../../../prisma/generated/client";
 
 interface Payload {
@@ -19,10 +20,6 @@ export const COPY_AVIS_PUBLIE = {
   subject: "Votre avis est publié",
   preview: "Merci : il est en ligne.",
   title: "Votre avis est publié",
-  // Pas de « Bonjour » dans le corps : la règle du châssis exige que la salutation soit posée par
-  // l'ouverture, pas par le gabarit. Le prénom ouvre la première phrase.
-  tete: (n: string, phrase: string) =>
-    n ? n.concat(", ", phrase.charAt(0).toLowerCase(), phrase.slice(1)) : phrase,
   corps:
     "Votre avis a été relu et il est désormais publié. Merci d'avoir pris le temps de l'écrire.",
   retrait:
@@ -41,19 +38,18 @@ export function AvisPublieEmail({
 }) {
   const p = payload as Payload;
   const t = COPY_AVIS_PUBLIE;
-  const prenom = typeof p.prenom === "string" ? p.prenom.trim() : "";
   const url = typeof p.url === "string" && p.url ? p.url : null;
   return (
     <EmailLayout
       famille="A"
       preview={t.preview}
       title={t.title}
+      ouverture={ouvertureSaluee({ prenom: p.prenom }, t.corps)}
       locale={locale === "fr" ? "fr" : "en"}
       {...(url ? { cta: { label: t.cta, href: url } } : {})}
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{t.tete(prenom, t.corps)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.retrait}</Text>
     </EmailLayout>
   );

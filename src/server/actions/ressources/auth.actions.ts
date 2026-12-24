@@ -61,14 +61,13 @@ export async function sendRessourcesMagicLinkAction(
 
   const recipient = await prisma.documentRecipient.findFirst({
     where: { email, actif: true },
-    select: { id: true, nom: true },
+    select: { id: true },
   });
 
   if (recipient) {
     const token = await createRessourcesMagicLink(recipient.id, ip);
     await enqueueEmail("ressources-magic-link", email, "fr", {
       magicLink: buildRessourcesMagicLinkUrl(token),
-      destinataireNom: recipient.nom || undefined,
       expiresInMin: 15,
     });
   }

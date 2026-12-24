@@ -232,3 +232,23 @@ describe("construireApercu — libellé du numéro", () => {
     },
   );
 });
+
+describe("invitation à la visio sans lien : la validation le dit", () => {
+  it.each([
+    [{ lienVisio: null }, true],
+    [{}, true],
+    [{ lienVisio: "https://meet.google.com/abc-defg-hij" }, false],
+  ])("%j", (charge, avertit) => {
+    const apercu = construireApercu(charge, "rencontre-invitation");
+    expect(apercu.some((l) => l.label === "Attention")).toBe(avertit);
+  });
+
+  it("la carte affiche la mention ; les autres e-mails n'en ont pas", () => {
+    carte({
+      template: "rencontre-invitation",
+      apercu: construireApercu({ lienVisio: null }, "rencontre-invitation"),
+    });
+    expect(screen.getByText(/aucun lien de visio dans cette invitation/)).toBeTruthy();
+    expect(construireApercu({}, "devis-envoi")).toEqual([]);
+  });
+});

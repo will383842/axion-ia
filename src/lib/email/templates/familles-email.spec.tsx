@@ -41,6 +41,7 @@ import { EMAIL_LEGAL } from "../legal-footer";
 import { GROUPES, PREHEADER_DEPUIS_TEXTE_LIBRE } from "./__tests__/cliquets";
 import {
   corpsParagraphes,
+  ouvertureParagraphes,
   fautePreEnTete,
   lignesSalutationIsolee,
 } from "./__tests__/regles-chassis";
@@ -526,6 +527,8 @@ describe("Référentiel e-mail — première phrase optimisée pour les résumé
   for (const name of EMAIL_TEMPLATE_NAMES) {
     it(`${name} (fr) : aucune salutation isolée dans le corps, pré-en-tête sans salutation`, async () => {
       const { html } = await renderEmailTemplate(name, "fr", payloadDe(name));
+      // Le bloc ouverture n'a aucune dette : une salutation seule y est toujours refusée.
+      expect(lignesSalutationIsolee(ouvertureParagraphes(html)), `${name} : ouverture`).toEqual([]);
       const isolees = lignesSalutationIsolee(corpsParagraphes(html));
       if (!enDette.has(name)) {
         expect(
