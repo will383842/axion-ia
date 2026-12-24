@@ -744,6 +744,23 @@ describe("balayerHistoriqueReseau", () => {
       expect(envoiDe("echue-constat")?.le).toBe(attendu.toISOString());
     });
 
+    it("résiliation antérieure à l'extension : fin datée de l'extension, sans SIRET", async () => {
+      const ligne = await commencee();
+      const etendueAt = d("2027-02-15T01:00:00+01:00");
+      h.etat.etablissements.push({
+        presentationId: ID,
+        siret: "10000000000017",
+        entreprise: true,
+        etendueAt,
+      });
+      Object.assign(ligne.apporteur, { resilieAt: d("2027-02-15T00:00:00+01:00") });
+      await balayerHistoriqueReseau(MAINTENANT);
+      expect(envoiDe("etendue")).toBeDefined();
+      const fin = envoiDe("echue-constat");
+      expect(fin?.le).toBe(etendueAt.toISOString());
+      expect(fin).not.toHaveProperty("siret");
+    });
+
     it("terme de réservation ramené avant la réception", async () => {
       await commencee();
       h.etat.reservations.push(reservation({ reserveeJusquAt: d("2027-01-05T10:00:00Z") }));

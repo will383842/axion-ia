@@ -232,14 +232,23 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
           })
         ).map((d) => [d.presentationId, d.confirmeLe]),
   );
-  // Fin sans date calculée : l'instant donné s'il est passé, sinon le passage ; jamais avant réception.
-  const finSue = (l: Ligne, etape: Etape, instant: Date | null | undefined): EtatAtteint => {
+  // Fin sans date calculée : l'instant donné s'il est passé, sinon le passage ; jamais avant la
+  // réception ni avant un état déjà atteint.
+  const finSue = (
+    l: Ligne,
+    etape: Etape,
+    instant: Date | null | undefined,
+    atteints: EtatAtteint[] = [],
+  ): EtatAtteint => {
     const su = instant && instant <= maintenant ? instant : maintenant;
+    const plancher = atteints
+      .filter((e) => e.le <= maintenant)
+      .reduce((max, e) => (e.le > max ? e.le : max), l.recueAt);
     return etatDate(
       { siren: l.siren, etablissement: etablissements.get(l.id) ?? null },
       etape,
       "echue",
-      su < l.recueAt ? l.recueAt : su,
+      su < plancher ? plancher : su,
     );
   };
 
@@ -264,7 +273,7 @@ async function traiterPage(lignes: Ligne[], maintenant: Date, places: number): P
       });
       // Terminée sans fin calculable, même à venir : la fin est constatée.
       if (l.statut === "terminee" && !etats.some((e) => e.etat === "echue"))
-        etats.push(finSue(l, "echue-constat", l.apporteur.resilieAt));
+        etats.push(finSue(l, "echue-constat", l.apporteur.resilieAt, etats));
       // En file d'attente : seules les fins d'une période déjà ouverte partent.
       if (enAttente.has(l.id)) etats = etats.filter((e) => e.etat === "echue");
     }
