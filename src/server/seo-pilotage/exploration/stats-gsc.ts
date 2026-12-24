@@ -8,7 +8,7 @@
  *
  * Ne contient que des dates et des nombres : aucune URL, aucune IP.
  */
-import { parseCsvRows } from "../../qualiopi/presence/_csv-utils";
+import { parseCsvRows } from "../adaptateur/axion-server-qualiopi-presence-csv-utils";
 
 /** Baisse des demandes d'exploration (7 j contre les 7 précédents) qui déclenche l'alerte. */
 export const SEUIL_BAISSE_EXPLORATION = 0.3;

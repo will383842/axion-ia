@@ -6,7 +6,10 @@
  * Journaux : des compteurs seulement, jamais un chemin ni une URL. Source absente : « indisponible ».
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import type { GscSitemap, GscSitemapsEtat } from "../../content-gen/seo/gsc-client";
+import type {
+  GscSitemap,
+  GscSitemapsEtat,
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { classerCouverture } from "./indexation";
 import { motifsJourActif } from "../motifs/compte-jour";
 
