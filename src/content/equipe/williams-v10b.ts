@@ -84,6 +84,6 @@ export const APPEL_WILLIAMS = {
   texte: "Sans engagement.",
   rassurance:
     "Votre message arrive à Williams et à l’équipe d’Axion-IA.com. Vous recevez aussitôt un e-mail pour réserver une visio si vous le souhaitez.",
-  citation: "Nous prenons vos tâches en charge et nous vous rendons du temps.",
+  citation: "Nous transformons votre entreprise. L’IA est le moyen.",
   signature: "Williams Jullin, fondateur",
 } as const;

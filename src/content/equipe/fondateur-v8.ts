@@ -23,7 +23,7 @@ export const FONDATEUR_V8 = {
   titreSeo: `${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
   metaDescription: `${FOUNDER.fullName}, fondateur d’Axion-IA.com : une équipe qui prend vos tâches en charge et installe l’IA dans vos outils, partout en France.`,
   /** Sous-titre du héros (réponse de tête). */
-  accroche: "Nous prenons vos tâches en charge et nous vous rendons du temps.",
+  accroche: "Nous transformons votre entreprise. L’IA est le moyen.",
   /** Description du `Person` (aucun fait biographique). */
   descriptionPerson: `${FOUNDER.fullName} est le fondateur d’Axion-IA.com et dirige son équipe de collaborateurs et de spécialistes.`,
   altPortrait: `Portrait de ${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
