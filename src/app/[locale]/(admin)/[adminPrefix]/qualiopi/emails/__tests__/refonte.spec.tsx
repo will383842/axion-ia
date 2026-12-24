@@ -3,6 +3,10 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+// S6-SORTIE : composant serveur asynchrone, testé à part ; jsdom ne sait pas le rendre.
+vi.mock("@/components/admin/qualiopi/EmailsIssueInconnue", () => ({
+  EmailsIssueInconnue: () => null,
+}));
 
 import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
 import { EmailAutomationSettings } from "@/components/admin/qualiopi/EmailAutomationSettings";
@@ -108,6 +112,7 @@ const INTERDIT = /qualiopi|opco|financement|prise en charge|certification|cpf/i;
 // Chaînes déjà présentes sur main (chemins d'import) — ni ajoutées ni retirées.
 const LISTE_BLANCHE = new Set([
   "@/components/admin/qualiopi/EmailOutboxItem",
+  "@/components/admin/qualiopi/EmailsIssueInconnue",
   "@/components/admin/qualiopi/EmailAutomationSettings",
   "@/server/actions/qualiopi/email-outbox",
   "@/components/admin/qualiopi/emails-devis-details",

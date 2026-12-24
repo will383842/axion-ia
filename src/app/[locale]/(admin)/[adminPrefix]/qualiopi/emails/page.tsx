@@ -25,6 +25,7 @@ import { AdminEmptyState } from "@/components/admin/ui/AdminEmptyState";
 import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AdminBlocRepliable } from "@/components/admin/ui/AdminBlocRepliable";
 import { EmailOutboxItem } from "@/components/admin/qualiopi/EmailOutboxItem";
+import { EmailsIssueInconnue } from "@/components/admin/qualiopi/EmailsIssueInconnue";
 import { EmailAutomationSettings } from "@/components/admin/qualiopi/EmailAutomationSettings";
 import {
   approuverEmailAction,
@@ -280,6 +281,8 @@ export default async function EmailsAValiderPage({
           </p>
         </div>
       )}
+
+      <EmailsIssueInconnue adminPrefix={adminPrefix} />
 
       <AdminBloc teinte="ambre" niveau={2} titre={`À relire (${enAttente.length})`}>
         {enAttente.length === 0 ? (
