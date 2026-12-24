@@ -30,6 +30,7 @@ import { ensureAsciiSlug } from "../utils/slug";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 import { SANS_IMAGES_MASQUEES, SLUGS_IMAGES_MASQUEES } from "@/lib/galerie/sans-masquees";
+import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
 import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 import { groupeDeProximite } from "@/content/galerie/classement";
 import { sansJumelles } from "@/content/galerie/images-jumelles";
@@ -394,7 +395,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
-      AND: [SANS_IMAGES_RETIREES],
+      AND: [SANS_IMAGES_RETIREES, { id: { notIn: await idsFichesNoindex(lang) } }],
       ...(categorySlug && {
         category: {
           translations: { some: { languageCode: lang, slug: categorySlug } },

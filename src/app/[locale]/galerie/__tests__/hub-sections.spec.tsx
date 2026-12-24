@@ -288,13 +288,35 @@ describe("hub nu en sections", () => {
 describe("images masquées (noindex) : retirées du hub", () => {
   it("toutes les requêtes du hub écartent les images masquées par leur slug", async () => {
     await rendre();
-    const requetes = [...bd.findMany.mock.calls, ...bd.groupBy.mock.calls];
+    // La recherche des fiches `noindex` (textes seuls, rien d'affiché) n'est pas une requête de liste.
+    const listes = bd.findMany.mock.calls.filter(
+      ([a]) => !a.select?.translations?.select?.description,
+    );
+    const requetes = [...listes, ...bd.groupBy.mock.calls];
     expect(requetes.length).toBeGreaterThanOrEqual(4);
     const masques = IMAGES_MASQUEES.map((i) => i.slug);
     for (const [arg] of requetes) {
       const json = JSON.stringify(arg.where.AND);
       expect(json).toContain(masques[0] as string);
       expect(json).toContain(masques[masques.length - 1] as string);
+    }
+  });
+});
+
+describe("fiches noindex : jamais liées depuis le hub", () => {
+  it("chaque requête de liste et de décompte écarte leurs identifiants", async () => {
+    // La recherche des fiches rend ces deux-là sans texte : leurs fiches sont `noindex`.
+    charger([image("sans-texte-a"), image("sans-texte-b")]);
+    await rendre();
+    const listes = bd.findMany.mock.calls.filter(
+      ([a]) => !a.select?.translations?.select?.description,
+    );
+    const requetes = [...listes, ...bd.groupBy.mock.calls, ...bd.count.mock.calls];
+    expect(requetes.length).toBeGreaterThanOrEqual(5);
+    for (const [arg] of requetes) {
+      expect(arg.where.AND).toContainEqual({
+        id: { notIn: ["id-sans-texte-a", "id-sans-texte-b"] },
+      });
     }
   });
 });

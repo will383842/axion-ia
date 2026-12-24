@@ -63,6 +63,7 @@ import {
   TITRES_SECTIONS,
 } from "./hub-contenu";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
 import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
 import {
   LICENCE_DROITS_RESERVES_PRESSE,
@@ -429,6 +430,7 @@ function slugsDuTheme(theme: string): string[] {
 function buildWhere(
   filters: Filters,
   locale: "fr" | "en",
+  idsNoindex: string[],
   idsRegion?: string[],
 ): Prisma.ImageAssetWhereInput {
   return {
@@ -449,6 +451,8 @@ function buildWhere(
       // Décision du fondateur : les images masquées (noindex) quittent les sections, les vues
       // « voir tout » et le JSON-LD du hub. Leur fiche reste en ligne ; rien n'est supprimé.
       SANS_IMAGES_MASQUEES,
+      // Aucune fiche `noindex` n'est liée depuis une liste (même règle que la page).
+      { id: { notIn: idsNoindex } },
       // Grenoble n'apparaît nulle part hors de sa propre fiche.
       ...exclureGrenobleDuHub(),
       ...(filters.theme
@@ -470,9 +474,10 @@ async function whereDeVue(
   filters: Filters,
   locale: "fr" | "en",
 ): Promise<Prisma.ImageAssetWhereInput> {
-  if (!filters.region) return buildWhere(filters, locale);
+  const idsNoindex = await idsFichesNoindex(locale);
+  if (!filters.region) return buildWhere(filters, locale, idsNoindex);
   const villes = await prisma.imageAsset.findMany({
-    where: buildWhere({ module: "ville" }, locale),
+    where: buildWhere({ module: "ville" }, locale, idsNoindex),
     select: {
       id: true,
       module: true,
@@ -492,7 +497,7 @@ async function whereDeVue(
         }) === filters.region,
     )
     .map((v) => v.id);
-  return buildWhere(filters, locale, ids);
+  return buildWhere(filters, locale, idsNoindex, ids);
 }
 
 /** Dernier niveau du fil d'Ariane (vue filtrée) : thème, région ou rubrique. */
@@ -562,7 +567,7 @@ function avec(
 
 async function pageHubEnSections(locale: "fr" | "en") {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
-  const base = buildWhere({}, locale);
+  const base = await whereDeVue({}, locale);
   const slugsVitrines = THEMES.flatMap((t) => [...(VITRINES[t.cle] ?? [])]);
   const avecTraduction = {
     translations: { where: { languageCode: locale }, take: 1 },
