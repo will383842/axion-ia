@@ -85,6 +85,9 @@ on:
           # WORKER seulement. ÉTEINT par défaut ; exige aussi CRM_SYNC_RESEAU_ENABLED.
           - "CRM_SYNC_RESEAU_INDICATEURS_ENABLED"
           - "CRM_INBOUND_DOSSIER_ENABLED"
+          # Retour du CRM : opposition « réseau » d'un apporteur. Cible : site seulement (routes signées).
+          # Valeurs : true | false. ÉTEINT par défaut.
+          - "CRM_INBOUND_RESEAU_ENABLED"
           # En-têtes de fil des réponses écrites à la main (lot L4f) : `Message-ID` calculé, `In-Reply-To` /
           # `References`, nom d'expéditeur. Lu par le WORKER d'e-mails seulement. Cible : worker. ÉTEINT par
           # défaut ; à allumer après une sonde manuelle prouvant que le relais garde notre `Message-ID`.
@@ -438,6 +441,9 @@ jobs:
           fi
           if [ "$CLE" = "CRM_SYNC_RESEAU_INDICATEURS_ENABLED" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          if [ "$CLE" = "CRM_INBOUND_RESEAU_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "REPONSES_ENTETES_FIL" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1

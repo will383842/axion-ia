@@ -19,6 +19,8 @@ interface Etat {
   ordre: string[];
   sqls: string[];
   options: unknown[];
+  /** Lignes lues hors transaction (cumul d'un job). */
+  registre: Array<{ costUsd: number; role: string | null }>;
 }
 const etat: Etat = {
   lignes: [],
@@ -33,6 +35,7 @@ const etat: Etat = {
   ordre: [],
   sqls: [],
   options: [],
+  registre: [],
 };
 
 vi.mock("@/lib/prisma", () => {
@@ -79,8 +82,25 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
   };
+  type FiltreRole = { role: null | { not: string } };
   return {
     prisma: {
+      costLedger: {
+        // Même sémantique que SQL : `role <> 'x'` écarte aussi les NULL.
+        aggregate: vi.fn(async ({ where }: { where: { OR?: FiltreRole[] } }) => ({
+          _sum: {
+            costUsd: etat.registre
+              .filter(
+                (l) =>
+                  !where.OR ||
+                  where.OR.some((f) =>
+                    f.role === null ? l.role === null : l.role !== null && l.role !== f.role.not,
+                  ),
+              )
+              .reduce((t, l) => t + l.costUsd, 0),
+          },
+        })),
+      },
       $transaction: vi.fn(async (fn: (t: typeof tx) => Promise<unknown>, opts?: unknown) => {
         etat.options.push(opts);
         if (etat.echecBase) throw new Error("base KO");
@@ -108,7 +128,10 @@ import {
   auCentimeSuperieur,
   TRANSACTION_MAX_WAIT_MS,
   TRANSACTION_TIMEOUT_MS,
+  coutCumuleJobUsd,
+  coutHorsVerificationWebJobUsd,
 } from "../blog-claude-ledger";
+import { verifierBudgetJob } from "../../queue/reprise-et-budget";
 
 const base = {
   jobId: "job1",
@@ -274,6 +297,32 @@ describe("vérification web élargie (AUD-L5b-2)", () => {
     await expect(reserverCout({ ...base, ...option })).rejects.toMatchObject({
       code: "plafond_job",
     });
+  });
+});
+
+describe("budget du job hors vérification web (AUD-L5b-4)", () => {
+  const verif = (costUsd: number) => ({ costUsd, role: "verification-web" });
+  const plafond = 1.2;
+
+  it("compte les rôles NULL et les autres rôles, exclut verification-web", async () => {
+    etat.registre = [{ costUsd: 0.3, role: null }, { costUsd: 0.2, role: "court" }, verif(1)];
+    expect(await coutHorsVerificationWebJobUsd("job1")).toBeCloseTo(0.5);
+    expect(await coutCumuleJobUsd("job1")).toBeCloseTo(1.5);
+  });
+
+  it("1,16 de vérification + 0,10 de rédaction : passe", async () => {
+    etat.registre = [verif(1.16), { costUsd: 0.1, role: null }];
+    await expect(
+      verifierBudgetJob("job1", coutHorsVerificationWebJobUsd, plafond),
+    ).resolves.toBeUndefined();
+    await expect(verifierBudgetJob("job1", coutCumuleJobUsd, plafond)).rejects.toThrow("Budget");
+  });
+
+  it("1,20 de rédaction : refusé", async () => {
+    etat.registre = [{ costUsd: 1.2, role: null }];
+    await expect(verifierBudgetJob("job1", coutHorsVerificationWebJobUsd, plafond)).rejects.toThrow(
+      "Budget",
+    );
   });
 });
 
