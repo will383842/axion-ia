@@ -203,6 +203,8 @@ export interface GeneratorOutput {
     readonly raison?: string;
     readonly verdicts: ReadonlyArray<VerdictAffirmation>;
     readonly sources: ReadonlyArray<{ url: string; title: string }>;
+    /** AUD-L5b-6 — texte réécrit depuis cette vérification (note reportée, rien de repayé). */
+    readonly texteReecrit?: boolean;
   };
   /**
    * AUD-L5b-5 — vérification web abandonnée APRÈS paiement, sans aucun verdict : raison. Sert
