@@ -6,7 +6,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 
-import { distanceHamming, rapportDoublons } from "../doublons";
+import { distanceHamming, rapportDoublons, referencesDuCode, trouverOrphelines } from "../doublons";
 import { lireInstantane, tacheControleImages } from "../tache";
 
 /** Motif non uniforme : des bandes dont la luminosité dépend de `phase`. */
@@ -72,6 +72,25 @@ describe("doublons de la banque d'images", () => {
   it("distance de Hamming", () => {
     expect(distanceHamming("ff", "ff")).toBe(0);
     expect(distanceHamming("0f", "00")).toBe(4);
+  });
+});
+
+describe("chemins composés", () => {
+  it("`/illustrations/${x}.png` couvre son dossier, pas les sous-dossiers", async () => {
+    const racine = await banque({ "compose.png": await motif(0) });
+    await writeFile(
+      join(racine, "src", "y.ts"),
+      "export const y = (s: string) => `/illustrations/comp${s}.png`;",
+    );
+    const code = await referencesDuCode([join(racine, "src")]);
+    const chemins = ["/illustrations/compose.png", "/illustrations/comp/a.png"];
+    expect(
+      trouverOrphelines(
+        chemins.map((chemin) => ({ chemin, exacte: chemin, perceptuelle: null })),
+        code.noms,
+        code.motifs,
+      ),
+    ).toEqual(["/illustrations/comp/a.png"]);
   });
 });
 

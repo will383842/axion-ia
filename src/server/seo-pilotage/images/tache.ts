@@ -105,8 +105,13 @@ async function releverDoublons(
 ): Promise<ReleveDoublons | null> {
   try {
     const { rapportDoublons, referencesDuCode } = await import("./doublons");
-    const references = new Set([...(await referencesDuCode(banque.code)), ...cites]);
-    const r = await rapportDoublons(banque.racinePublic, DOSSIER_BANQUE, references);
+    const code = await referencesDuCode(banque.code);
+    const r = await rapportDoublons(
+      banque.racinePublic,
+      DOSSIER_BANQUE,
+      new Set([...code.noms, ...cites]),
+      code.motifs,
+    );
     if (r.fichiers === 0) return null;
     return {
       calculeLe: maintenant.toISOString(),

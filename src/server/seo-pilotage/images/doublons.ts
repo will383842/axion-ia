@@ -9,7 +9,8 @@
  * que des chemins relatifs à la banque et des nombres.
  *
  * Une « orpheline » est une CANDIDATE : ni les plans d'images, ni les pages lues, ni le code
- * ne citent son nom de fichier. Un nom composé à l'exécution reste invisible : à vérifier à la main.
+ * ne citent son nom de fichier. Un chemin composé (`/illustrations/x/${slug}.avif`) couvre tous les
+ * fichiers de sa forme ; les autres compositions restent invisibles : à vérifier à la main.
  */
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
@@ -21,6 +22,10 @@ const EXTENSIONS = /\.(avif|webp|jpe?g|png)$/i;
 const PERCEPTUELLE_MUETTE = "0000000000000000";
 const FICHIERS_CODE = /\.(tsx?|jsx?|json|mdx?|css)$/i;
 const NOM_IMAGE = /[\w%.@-]+\.(?:avif|webp|jpe?g|png)/gi;
+
+/** Chemin composé écrit en toutes lettres à partir de `/illustrations/`. */
+const CHEMIN_COMPOSE =
+  /\/illustrations\/(?:[\w./-]|\$\{[^}`\n]*\})*\$\{[^}`\n]*\}(?:[\w./-]|\$\{[^}`\n]*\})*\.(?:avif|webp|jpe?g|png)/gi;
 
 export interface FichierBanque {
   /** Chemin public, ex. `/illustrations/x.avif`. */
@@ -117,10 +122,11 @@ export function trouverDoublons(fichiers: readonly FichierBanque[]): GroupeDoubl
 export function trouverOrphelines(
   fichiers: readonly FichierBanque[],
   references: ReadonlySet<string>,
+  motifs: readonly RegExp[] = [],
 ): string[] {
   return fichiers
     .map((f) => f.chemin)
-    .filter((c) => !references.has(basename(c)))
+    .filter((c) => !references.has(basename(c)) && !motifs.some((m) => m.test(c)))
     .sort();
 }
 
@@ -134,21 +140,35 @@ async function lister(dossier: string): Promise<string[]> {
   return sortie;
 }
 
-/** Noms de fichiers d'images cités en clair par le code (hors tests). Dossier illisible : lève. */
-export async function referencesDuCode(dossiers: readonly string[]): Promise<Set<string>> {
+export interface ReferencesCode {
+  readonly noms: Set<string>;
+  readonly motifs: readonly RegExp[];
+}
+
+/** `…/${slug}.avif` → expression qui couvre un seul segment à chaque emplacement variable. */
+function motifDe(chemin: string): RegExp {
+  const morceaux = chemin.split(/\$\{[^}]*\}/).map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(`${morceaux.join("[^/]+")}$`);
+}
+
+/** Images citées par le code (hors tests). Dossier illisible : lève. */
+export async function referencesDuCode(dossiers: readonly string[]): Promise<ReferencesCode> {
   const noms = new Set<string>();
+  const composes = new Set<string>();
   const visiter = async (dossier: string): Promise<void> => {
     for (const e of await readdir(dossier, { withFileTypes: true })) {
       const p = join(dossier, e.name);
       if (e.isDirectory()) {
         if (e.name !== "__tests__" && e.name !== "node_modules") await visiter(p);
       } else if (FICHIERS_CODE.test(e.name) && !/\.(spec|test)\./.test(e.name)) {
-        for (const m of (await readFile(p, "utf8")).matchAll(NOM_IMAGE)) noms.add(m[0]);
+        const texte = await readFile(p, "utf8");
+        for (const m of texte.matchAll(NOM_IMAGE)) noms.add(m[0]);
+        for (const m of texte.matchAll(CHEMIN_COMPOSE)) composes.add(m[0]);
       }
     }
   };
   for (const d of dossiers) await visiter(d);
-  return noms;
+  return { noms, motifs: [...composes].map(motifDe) };
 }
 
 /** Lit la banque (`public/<sousDossier>`) et rapporte doublons et orphelines. Ne supprime rien. */
@@ -156,6 +176,7 @@ export async function rapportDoublons(
   racinePublic: string,
   sousDossier: string,
   references: ReadonlySet<string>,
+  motifs: readonly RegExp[] = [],
 ): Promise<RapportDoublons> {
   const fichiers: FichierBanque[] = [];
   for (const p of (await lister(join(racinePublic, sousDossier))).sort()) {
@@ -169,6 +190,6 @@ export async function rapportDoublons(
   return {
     fichiers: fichiers.length,
     groupes: trouverDoublons(fichiers),
-    orphelines: trouverOrphelines(fichiers, references),
+    orphelines: trouverOrphelines(fichiers, references, motifs),
   };
 }
