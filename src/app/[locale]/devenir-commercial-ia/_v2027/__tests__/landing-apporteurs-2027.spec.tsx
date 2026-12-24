@@ -215,6 +215,10 @@ describe("rendu du corps", () => {
     }
   });
 
+  it("aucune durée d'échange dans la FAQ", () => {
+    for (const f of contenu.FAQ) expect(f.r, f.q).not.toMatch(/\d+\s*min/);
+  });
+
   it("la FAQ visible est exactement le FAQPage ; le JobPosting prudent est conservé", async () => {
     const html = await rendu();
     const visibles = [...html.matchAll(/<summary data-faq-q="[^"]*">([\s\S]*?)<\/summary>/g)].map(

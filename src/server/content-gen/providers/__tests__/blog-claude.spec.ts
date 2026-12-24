@@ -61,6 +61,8 @@ vi.mock("@/lib/prisma", () => {
         : [{ total: reg.totaux.shift() ?? 0 }],
     ),
     costLedger: {
+      // Aucun lot déjà payé dans ces cas.
+      aggregate: vi.fn(async () => ({ _count: { _all: 0 }, _sum: { costUsd: null } })),
       create: vi.fn(async ({ data }: { data: { costUsd: number; role?: string } }) => {
         const id = `L${reg.lignes.length + 1}`;
         reg.lignes.push({
@@ -749,6 +751,7 @@ describe("vérification web élargie (AUD-L5b-2) : la porte", () => {
     expect(reg.lignes).toHaveLength(0);
     await assertPlafondsClaude(GUIDE, "court", new Date(), 0, undefined, undefined, {
       plafondJobUsd: 3,
+      lot: 0,
     });
     expect(reg.lignes).toEqual([expect.objectContaining({ role: "verification-web" })]);
   });
@@ -762,7 +765,7 @@ describe("vérification web élargie (AUD-L5b-2) : la porte", () => {
         0,
         undefined,
         undefined,
-        { plafondJobUsd: 3 },
+        { plafondJobUsd: 3, lot: 0 },
       ),
     ).rejects.toMatchObject({ code: "config_invalide" });
   });

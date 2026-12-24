@@ -139,7 +139,11 @@ import {
   coutCumuleJobUsd,
   coutHorsVerificationWebJobUsd,
 } from "@/server/content-gen/providers/blog-claude-ledger";
-import { verificationWebActive } from "@/server/content-gen/fact-check/verification-web-elargie";
+import {
+  cumulRedaction,
+  reporterNote,
+  verificationWebActive,
+} from "@/server/content-gen/fact-check/verification-web-elargie";
 import {
   BudgetJobEpuiseError,
   CLE_CONTEXTE_GENERATION,
@@ -1538,9 +1542,19 @@ async function processJobInterne(
         ).catch(() => undefined);
       }
     }
+    // AUD-L5b-6 — la vérification web n'entre pas dans le plafond interne de l'équipe. Les articles
+    // de campagne gardent en plus `inputPayload.plafondJobUsd` (3 $), qui porte sur toutes les
+    // lignes du job, vérification comprise : un appel Claude suivant peut alors être refusé et
+    // l'article retenu pour relecture humaine. Éteinte : le cumul total, comme avant.
+    // Fonctions différées : éteint, le lecteur « hors vérification » n'est jamais touché.
+    const cumulEquipe = cumulRedaction(
+      contentType,
+      (jobId: string) => coutCumuleJobUsd(jobId),
+      (jobId: string) => coutHorsVerificationWebJobUsd(jobId),
+    );
     const suiviEquipe =
       equipeOrchestree && !carteEchec
-        ? new SuiviEquipe(() => coutCumuleJobUsd(contentGenJobId))
+        ? new SuiviEquipe(() => cumulEquipe(contentGenJobId))
         : undefined;
     // Plafond de 3,00 $ vérifié avant CHAQUE appel du routeur de ce job (générateur, réparation de
     // la réponse directe…). Retirée en sortie du traitement (finally plus bas).
@@ -1599,10 +1613,14 @@ async function processJobInterne(
     const compterDepenseReprise = async (): Promise<void> => {
       if (!reprise || !suiviEquipe || depenseRepriseComptee) return;
       depenseRepriseComptee = true;
-      await addQualityLoopSpend(
-        await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe),
-        contentGenJobId,
-      );
+      let depenseUsd = await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe);
+      // AUD-L5b-6 — le cumul de l'équipe exclut la vérification web : le registre total la garde,
+      // comme à la fin normale.
+      if (verificationWebActive(contentType) && debutRegistreReprise !== undefined) {
+        const total = await coutCumuleJobUsd(contentGenJobId).catch(() => undefined);
+        if (total !== undefined) depenseUsd = Math.max(depenseUsd, total - debutRegistreReprise);
+      }
+      await addQualityLoopSpend(depenseUsd, contentGenJobId);
     };
     compterDepenseRepriseAnnulation = compterDepenseReprise;
     // Erreur avant la fin d'une étape de l'équipe : le journal est écrit AVANT l'échec du job
@@ -1623,7 +1641,7 @@ async function processJobInterne(
     if (suiviEquipe) {
       const titreBrief = title || resolvedKeyword || contentType;
       const briefRepli = equipePrecedente?.brief;
-      if (reprise) debutRegistreEquipe = await coutCumuleJobUsd(contentGenJobId).catch(() => 0);
+      if (reprise) debutRegistreEquipe = await cumulEquipe(contentGenJobId).catch(() => 0);
       const avant = await avantEcriture(suiviEquipe, {
         // Reprise de la boucle qualité : même article, déjà arbitré (pas de second brief payé).
         brief: async () =>
@@ -2028,6 +2046,12 @@ async function processJobInterne(
       );
     }
 
+    // AUD-L5b-6 — réécriture : la note déjà payée suit le nouveau texte, sans nouvel appel.
+    if (improvementFeedback !== undefined && !parChaine && verificationWebActive(contentType)) {
+      output = reporterNote(prevOutput as Partial<GeneratorOutput> | null, output);
+      sortieEcrite = output;
+    }
+
     // AUD-L5b-4 — vérification web élargie (ÉTEINTE par défaut). Lancée ICI, après la sauvegarde
     // du brouillon payé ; elle note, elle ne retient rien. Un brouillon déjà noté n'est pas repayé.
     if (
@@ -2046,6 +2070,10 @@ async function processJobInterne(
           {
             tempsRestantMs,
             estAnnule: async () => (await etatExecution(contentGenJobId, jeton)) !== "a_nous",
+            // AUD-L5b-6 — hors réécriture, un paiement perdu reste compté dans le coût du contenu.
+            compterDejaPaye: improvementFeedback === undefined,
+            // AUD-L5b-6 — relance : si le registre refuse, l'ancienne note est gardée.
+            ancienne: prevOutput as Partial<GeneratorOutput> | null,
           },
         );
         sortieEcrite = output;
@@ -2496,7 +2524,8 @@ async function processJobInterne(
           await leverSiAnnule(contentGenJobId, jeton);
           const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
           return {
-            output: nouveau,
+            // AUD-L5b-6 — la note déjà payée suit le texte régénéré, sans nouvel appel.
+            output: verificationWebActive(contentType) ? reporterNote(o, nouveau) : nouveau,
             decision: "réécrit",
             coutUsd: nouveau.totalCostUsd,
             detail: renvois.map((r) => `${r.role}:${r.criteres.join("+")}`).join(" ; "),
@@ -3336,9 +3365,25 @@ async function processJobInterne(
     leverSiDelaiDepasse(contentGenJobId);
     await leverSiAnnule(contentGenJobId, jeton);
     const depenseDeclareeUsd = output.totalCostUsd + coutFactCheckUsd + coutFideliteLlmUsd;
+    // AUD-L5b-6 — équipe et vérification web : son cumul exclut la vérification, le coût final du
+    // job la garde (registre total).
+    const debutTotalUsd = reprise ? debutRegistreReprise : 0;
+    const totalJobUsd =
+      suiviEquipe &&
+      journalEquipe &&
+      verificationWebActive(contentType) &&
+      debutTotalUsd !== undefined
+        ? await coutCumuleJobUsd(contentGenJobId).catch(() => undefined)
+        : undefined;
     const depenseExecutionUsd =
       suiviEquipe && journalEquipe
-        ? Math.max(depenseDeclareeUsd, await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe))
+        ? Math.max(
+            depenseDeclareeUsd,
+            await suiviEquipe.depenseExecutionUsd(debutRegistreEquipe),
+            totalJobUsd === undefined || debutTotalUsd === undefined
+              ? 0
+              : totalJobUsd - debutTotalUsd,
+          )
         : depenseDeclareeUsd;
     // Cause de la retenue à la génération (barrière « porte-qualite »), ou effacement d'une cause
     // `porte_…` périmée (régénération conforme après « Demander des modifications »).
