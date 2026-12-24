@@ -443,4 +443,23 @@ describe("genererAvoirFacture : l'avoir éteint le reste dû (AU32)", () => {
     expect(h.tx.factureFormation.update).not.toHaveBeenCalled();
     expect(pontDossier).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["tout le HT annulé, 1 centime de TTC resté par l'arrondi", -5001, -6001, -5002, -6002, 0],
+    ["avoir partiel qui éteint le reste dû", -2000, -2400, -3834, -4600, 1],
+  ])("%s", async (_cas, ht1, ttc1, ht2, ttc2, soldes) => {
+    passe({ encaisse: 5_004 });
+    h.tx.factureFormation.findUniqueOrThrow.mockResolvedValue({
+      statut: "partiellement_payee",
+      montantTtcCents: 12_004,
+      montantHtCents: 10_003,
+      montantTvaCents: 2_001,
+    } as never);
+    h.tx.factureFormation.findMany.mockResolvedValue([
+      { montantHtCents: ht1, montantTtcCents: ttc1, gesteCommercial: false },
+      { montantHtCents: ht2, montantTtcCents: ttc2, gesteCommercial: false },
+    ] as never);
+    await emettre();
+    expect(h.tx.factureFormation.update).toHaveBeenCalledTimes(soldes);
+  });
 });

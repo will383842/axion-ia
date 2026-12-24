@@ -32,9 +32,10 @@ export function FacturerDevisButtons({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [acomptePercent, setAcomptePercent] = useState(
-    palierSuivant !== undefined && !palierSuivant.estSolde ? palierSuivant.pourcentage : 30,
-  );
+  const [saisie, setAcomptePercent] = useState(30);
+  // Avec un échéancier, le champ est verrouillé : il suit le palier reçu (pas l'état).
+  const acomptePercent =
+    palierSuivant !== undefined && !palierSuivant.estSolde ? palierSuivant.pourcentage : saisie;
   const [message, setMessage] = useState<string | null>(null);
 
   const fmt = (cents: number) =>

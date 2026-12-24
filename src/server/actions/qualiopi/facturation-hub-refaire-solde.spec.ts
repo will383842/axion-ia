@@ -312,6 +312,25 @@ describe("particulier : plafond légal de 30 %", () => {
   });
 });
 
+describe("lecture des factures du devis", () => {
+  it("hors avoirs et annulées, triées par `createdAt` croissant, aux deux lectures", async () => {
+    enBase([payee("a", 30000)]);
+    expect(await solder()).toHaveProperty("data");
+    const filtre = { statut: { not: "annulee" }, avoirDeId: null };
+    const tri = { createdAt: "asc" };
+    expect(h.devisFind).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({
+          facturesFormation: expect.objectContaining({ where: filtre, orderBy: tri }),
+        }),
+      }),
+    );
+    expect(h.factureFind).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { devisId: DEVIS_ID, ...filtre }, orderBy: tri }),
+    );
+  });
+});
+
 describe("crochet de relecture sous verrou", () => {
   it("relecture identique → créé, dans une vraie transaction, après les deux verrous", async () => {
     enBase([payee("a", 30000)]);

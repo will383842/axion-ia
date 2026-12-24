@@ -62,6 +62,32 @@ export function factureEteinteSansPaiement(f: FactureEteinteInput): boolean {
   return f.montantHtCents + actifs.reduce((somme, a) => somme + a.montantHtCents, 0) <= 0;
 }
 
+/** TTC d'une pièce ; non renseigné (pièces anciennes) : HT + TVA. */
+export function ttcCents(piece: {
+  montantTtcCents?: number | null;
+  montantHtCents: number;
+  montantTvaCents?: number | null;
+}): number {
+  return piece.montantTtcCents ?? piece.montantHtCents + (piece.montantTvaCents ?? 0);
+}
+
+type Montants = Parameters<typeof ttcCents>[0];
+
+/**
+ * Éteinte par avoir : au moins un avoir non annulé ET TTC net OU HT net nul. Elle n'attend plus
+ * aucun encaissement. La TVA est arrondie pièce par pièce : des avoirs qui annulent tout le HT
+ * peuvent laisser 1 centime de TTC.
+ */
+export function factureEteinteParAvoir(
+  f: Montants & { avoirs: ReadonlyArray<Montants & { statut?: string }> },
+): boolean {
+  const avoirs = f.avoirs.filter((a) => a.statut !== "annulee");
+  if (avoirs.length === 0) return false;
+  const ttcNet = avoirs.reduce((somme, a) => somme + ttcCents(a), ttcCents(f));
+  const htNet = avoirs.reduce((somme, a) => somme + a.montantHtCents, f.montantHtCents);
+  return ttcNet <= 0 || htNet <= 0;
+}
+
 /** Lecture des factures d'un devis, partagée par l'action et la page du devis. */
 export const SELECT_FACTURE_LIEE_DEVIS = {
   id: true,

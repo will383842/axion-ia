@@ -28,6 +28,7 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { RegenererFacturePdfButton } from "@/components/admin/qualiopi/RegenererFacturePdfButton";
 import { PiecesFacturationOpcoButton } from "@/components/admin/qualiopi/PiecesFacturationOpcoButton";
 import { circuitPaiementSession } from "@/server/qualiopi/financements/circuit-paiement-opco";
+import { factureEteinteParAvoir } from "@/server/qualiopi/financements/facture-vivante";
 import { factureCommissionneeParApporteur } from "@/server/qualiopi/financements/avoir-commission-apporteur";
 import { FactureFormationActions } from "@/components/admin/qualiopi/FactureFormationActions";
 import { lienTelechargement } from "@/lib/content-disposition";
@@ -181,6 +182,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
           statut: true,
           montantTtcCents: true,
           montantHtCents: true,
+          montantTvaCents: true,
           documentId: true,
           createdAt: true,
         },
@@ -516,6 +518,7 @@ export default async function QualiopiFactureDetailPage({ params }: PageProps) {
           resteDuCents={resteDuCents}
           montantHtCents={facture.montantHtCents}
           estAvoir={estAvoir}
+          eteinteParAvoir={factureEteinteParAvoir(facture)}
           contactEmail={facture.client?.contactEmail ?? null}
           canWrite={peutEcrire}
           commissionApporteur={

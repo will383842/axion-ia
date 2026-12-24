@@ -117,7 +117,11 @@ export function motifEcheancierRompu(input: {
       p === null
         ? "est en trop par rapport à l'échéancier"
         : `ne correspond pas au palier ${p.rang}/${p.nbPaliers} de l'échéancier (${eur(p.montantHtCents)})`;
-    return `Facturation refusée : depuis l'annulation par avoir, la facture ${f.numero} (${eur(f.montantHtCents)}) ${attendu}. Annulez aussi cette facture (avoir total), puis refacturez dans l'ordre de l'échéancier. Si elle est déjà encaissée, elle reste comptée : voyez le cas avec la comptabilité.`;
+    // Sur une facture qui porte un geste commercial, l'avoir total est impossible.
+    const consigne = f.avoirs?.some((a) => a.gesteCommercial === true && a.statut !== "annulee")
+      ? "Cette facture porte un geste commercial : voyez le cas avec la comptabilité."
+      : "Annulez aussi cette facture (avoir total), puis refacturez dans l'ordre de l'échéancier. Si elle est déjà encaissée, elle reste comptée : voyez le cas avec la comptabilité.";
+    return `Facturation refusée : depuis l'annulation par avoir, la facture ${f.numero} (${eur(f.montantHtCents)}) ${attendu}. ${consigne}`;
   }
   return null;
 }

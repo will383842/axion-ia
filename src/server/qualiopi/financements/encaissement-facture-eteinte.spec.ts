@@ -20,11 +20,15 @@ const m = vi.hoisted(() => ({
   encaisse: 1000,
   create: vi.fn(async (_args: unknown) => ({ id: "p-1" })),
   update: vi.fn(async (_args: unknown) => ({})),
+  ordre: [] as string[],
 }));
 
 vi.mock("@/lib/prisma", () => {
   const tx = {
-    $queryRaw: vi.fn(async () => []),
+    $queryRaw: vi.fn(async () => {
+      m.ordre.push("verrou");
+      return [];
+    }),
     factureFormation: {
       findUniqueOrThrow: vi.fn(async () => ({
         id: "f-1",
@@ -36,11 +40,12 @@ vi.mock("@/lib/prisma", () => {
         avoirDeId: null,
       })),
       // Applique le filtre réel de la requête (facture visée, statut), pour qu'il morde.
-      findMany: vi.fn(async (args: { where: { avoirDeId: string; statut: { not: string } } }) =>
-        m.avoirs.filter(
+      findMany: vi.fn(async (args: { where: { avoirDeId: string; statut: { not: string } } }) => {
+        m.ordre.push("avoirs");
+        return m.avoirs.filter(
           (a) => a.avoirDeId === args.where.avoirDeId && a.statut !== args.where.statut.not,
-        ),
-      ),
+        );
+      }),
       update: (args: unknown) => m.update(args),
     },
     payment: {
@@ -103,7 +108,7 @@ const avoir = (
 
 beforeEach(() => {
   vi.clearAllMocks();
-  Object.assign(m, { statut: "emise", ttc: 120000, ht: 100000, tva: 20000, avoirs: [] });
+  Object.assign(m, { statut: "emise", ttc: 120000, ht: 100000, tva: 20000, avoirs: [], ordre: [] });
 });
 
 describe("encaissement sur une facture éteinte par avoir", () => {
@@ -132,6 +137,11 @@ describe("encaissement sur une facture éteinte par avoir", () => {
     await expect(encaisser(1)).rejects.toThrow(REFUS);
     expect(m.create).not.toHaveBeenCalled();
     expect(m.update).not.toHaveBeenCalled();
+  });
+
+  it("avoirs lus une seule fois, APRÈS le verrou de la facture", async () => {
+    await encaisser(1000);
+    expect(m.ordre).toEqual(["verrou", "avoirs"]);
   });
 
   it("avoir partiel : accepté", async () => {

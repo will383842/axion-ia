@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { factureEteinteSansPaiement, type FactureEteinteInput } from "./facture-vivante";
+import {
+  factureEteinteParAvoir,
+  factureEteinteSansPaiement,
+  type FactureEteinteInput,
+} from "./facture-vivante";
 
 const avoir = (
   montantHtCents: number,
@@ -54,5 +58,33 @@ describe("factureEteinteSansPaiement", () => {
     const incomplete = { ...facture() };
     delete incomplete[champ];
     expect(factureEteinteSansPaiement(incomplete)).toBe(false);
+  });
+});
+
+describe("factureEteinteParAvoir", () => {
+  const f = { montantHtCents: 10_003, montantTvaCents: 2_001, montantTtcCents: 12_004 };
+  const a = (montantHtCents: number, montantTtcCents: number | null, statut = "emise") => ({
+    statut,
+    montantHtCents,
+    montantTvaCents: Math.round(montantHtCents / 5),
+    montantTtcCents,
+  });
+
+  it.each([
+    ["sans avoir", [], false],
+    ["avoir partiel", [a(-5001, -6001)], false],
+    ["avoir total annulé", [a(-10_003, -12_004, "annulee")], false],
+    ["avoir total", [a(-10_003, -12_004)], true],
+    ["HT net nul, 1 centime de TTC", [a(-5001, -6001), a(-5002, -6002)], true],
+    ["TTC net nul, HT net positif", [a(-9000, -12_004)], true],
+    ["TTC de l'avoir absent : HT + TVA", [a(-10_003, null)], true],
+  ])("%s", (_cas, avoirs, attendu) => {
+    expect(factureEteinteParAvoir({ ...f, avoirs })).toBe(attendu);
+  });
+
+  it("facture sans TTC : repli HT + TVA", () => {
+    const sansTtc = { ...f, montantTtcCents: null };
+    expect(factureEteinteParAvoir({ ...sansTtc, avoirs: [a(-5001, -6001)] })).toBe(false);
+    expect(factureEteinteParAvoir({ ...sansTtc, avoirs: [a(-9000, -12_004)] })).toBe(true);
   });
 });

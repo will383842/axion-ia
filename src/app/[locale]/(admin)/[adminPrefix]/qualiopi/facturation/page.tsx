@@ -40,6 +40,7 @@ import {
   STATUTS_FACTURE_OUVERTE,
   estFactureOuverte,
 } from "@/server/qualiopi/financements/statuts-facture";
+import { factureEteinteParAvoir } from "@/server/qualiopi/financements/facture-vivante";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPagination } from "@/components/admin/ui/AdminPagination";
@@ -171,6 +172,7 @@ export default async function FacturationHubPage({
           refClient: true,
           montantHtCents: true,
           montantTtcCents: true,
+          montantTvaCents: true,
           emiseAt: true,
           echeanceAt: true,
           avoirDeId: true,
@@ -184,7 +186,7 @@ export default async function FacturationHubPage({
           payments: { where: { status: "succeeded" }, select: { amountCents: true } },
           avoirs: {
             where: { statut: { not: "annulee" } },
-            select: { montantTtcCents: true, montantHtCents: true },
+            select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
           },
         },
       }),
@@ -412,7 +414,11 @@ export default async function FacturationHubPage({
     const resteDuCents = (f.montantTtcCents ?? f.montantHtCents) + avoirsTtc - encaisse;
     // « Encaisser » : factures OUVERTES seulement (pas les brouillons ni les
     // avoirs), et uniquement si le rôle peut écrire — les actions throw sinon.
-    const encaissable = peutEcrire && f.avoirDeId === null && estFactureOuverte(f.statut);
+    const encaissable =
+      peutEcrire &&
+      f.avoirDeId === null &&
+      estFactureOuverte(f.statut) &&
+      !factureEteinteParAvoir(f);
     return {
       id: f.id,
       detailHref: `${base}/${f.id}`,

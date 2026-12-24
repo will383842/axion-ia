@@ -46,6 +46,7 @@ import type { FactureData, LigneFacture } from "@/server/qualiopi/documents/temp
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { destinataireEstPersonnePhysique } from "./destinataire-facture";
 import { resoudreConditions } from "./conditions-client";
+import { factureEteinteParAvoir, ttcCents } from "./facture-vivante";
 import { marquerPaiementRecuSiSoldee } from "@/server/qualiopi/financements/dossier-financement";
 import { preparerTransmissionRemboursementOpco } from "./transmission-remboursement-opco";
 import {
@@ -388,15 +389,6 @@ export interface OptionsAvoir {
 /** Statuts d'une facture qui attend encore de l'argent. */
 const STATUTS_OUVERTS: ReadonlySet<string> = new Set(["emise", "partiellement_payee", "en_retard"]);
 
-/** TTC d'une pièce ; non renseigné (pièces anciennes) : HT + TVA. */
-function ttcCents(piece: {
-  montantTtcCents: number | null;
-  montantHtCents: number;
-  montantTvaCents?: number | null;
-}): number {
-  return piece.montantTtcCents ?? piece.montantHtCents + (piece.montantTvaCents ?? 0);
-}
-
 /**
  * AU32 — après un avoir : une facture déjà en partie encaissée dont l'avoir éteint le reste dû
  * passe `payee`. Rien si elle n'a jamais été encaissée, si tout est rendu (dû net nul), s'il
@@ -459,7 +451,9 @@ async function solderParAvoir(
   const encaisse = paiements.reduce((somme, p) => somme + p.amountCents, 0);
   // Même dû net que l'encaissement : TTC (repli HT + TVA) moins les avoirs (montants négatifs).
   const duNet = avoirs.reduce((somme, a) => somme + ttcCents(a), ttcCents(facture));
-  if (encaisse <= 0 || duNet <= 0 || encaisse < duNet) return false;
+  // HT net nul : tout est annulé, même si l'arrondi de la TVA laisse 1 centime de TTC.
+  const htNet = avoirs.reduce((somme, a) => somme + a.montantHtCents, facture.montantHtCents);
+  if (encaisse <= 0 || duNet <= 0 || htNet <= 0 || encaisse < duNet) return false;
 
   const solde = dateDeSolde(paiements, duNet);
   await tx.factureFormation.update({
@@ -886,10 +880,7 @@ export async function enregistrerPaiementFacture(
     const avoirsTtcCents = avoirs.reduce((somme, a) => somme + ttcCents(a), 0); // négatif ou 0
     // Montant dû = TTC net des avoirs (repli HT + TVA pour les anciennes pièces).
     const montantDu = ttcCents(facture) + avoirsTtcCents;
-    // Éteinte : TTC net OU HT net nul. La TVA est arrondie pièce par pièce : des avoirs qui
-    // annulent tout le HT peuvent laisser 1 centime de TTC.
-    const htNet = avoirs.reduce((somme, a) => somme + a.montantHtCents, facture.montantHtCents);
-    if (avoirs.length > 0 && (montantDu <= 0 || htNet <= 0)) {
+    if (factureEteinteParAvoir({ ...facture, avoirs })) {
       throw new Error(
         "Cette facture est entièrement annulée par un avoir : aucun encaissement ne peut y être enregistré. S'il existe une facture de remplacement, saisissez-le sur celle-ci ; sinon, le remboursement au client est à traiter à part.",
       );

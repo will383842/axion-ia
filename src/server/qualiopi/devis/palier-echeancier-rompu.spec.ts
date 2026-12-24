@@ -83,4 +83,23 @@ describe("motifEcheancierRompu", () => {
     expect(m).toContain("F-4");
     expect(m).toContain("en trop");
   });
+
+  const GESTE = "Cette facture porte un geste commercial : voyez le cas avec la comptabilité.";
+  const CONSIGNE =
+    "Annulez aussi cette facture (avoir total), puis refacturez dans l'ordre de l'échéancier. Si elle est déjà encaissée, elle reste comptée : voyez le cas avec la comptabilité.";
+
+  it.each([
+    ["sans avoir", [], CONSIGNE],
+    ["geste commercial actif", [{ statut: "emise", gesteCommercial: true }], GESTE],
+    ["geste commercial annulé", [{ statut: "annulee", gesteCommercial: true }], CONSIGNE],
+    ["avoir partiel ordinaire", [{ statut: "emise", gesteCommercial: false }], CONSIGNE],
+  ])("consigne de la facture fautive : %s", (_cas, avoirs, consigne) => {
+    const fautive = {
+      ...facture("F-2", 20000),
+      avoirs: avoirs.map((a) => ({ ...a, montantHtCents: -100 })),
+    };
+    const m = motif([eteinte("F-1", 30000), fautive]);
+    expect(m).toMatch(/^Facturation refusée : .*F-2/);
+    expect(m?.endsWith(`(300,00 € HT). ${consigne}`)).toBe(true);
+  });
 });
