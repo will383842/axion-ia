@@ -304,7 +304,7 @@ export async function ReplyHistory({
               )}
 
               {isRetryable && <RetryFailedReplyButton replyId={r.id} incertain={incertain} />}
-              {r.deliveryStatus === "failed" && (
+              {r.deliveryStatus === "failed" && incertain && (
                 <MarquerEnvoyeeButton replyId={r.id} gabarit="submission-reply" />
               )}
               {peutRenvoyer && (

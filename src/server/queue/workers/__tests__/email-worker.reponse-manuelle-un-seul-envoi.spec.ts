@@ -342,7 +342,7 @@ describe.each(GABARITS)("$template : un seul envoi", (g) => {
     poser(g, {
       deliveryStatus: "sent",
       sentAt: MAINTENANT,
-      providerMessageId: "marquee-envoyee-a-la-main",
+      providerMessageId: null,
       failedAt: null,
       errorMsg: null,
     });

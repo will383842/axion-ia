@@ -1,6 +1,6 @@
 // « Marquer comme envoyée » : le fondateur a retrouvé dans ZeptoMail une réponse écrite à la main
-// classée « issue inconnue » ou échouée ; on la clôt en `sent`, sans jamais la renvoyer.
-// Jamais une réponse en attente ou en cours d'envoi.
+// classée « issue inconnue » ; on la clôt en `sent`, sans jamais la renvoyer.
+// Jamais une réponse en attente, en cours d'envoi ou simplement échouée (rien n'est alors parti).
 //
 // Partagé par les deux actions serveur (messages, candidatures). N'importe PAS le worker :
 // il ne tire que le module pur des états et des clés.
@@ -11,14 +11,12 @@ import {
   PREFIXE_ISSUE_INCONNUE,
   TTL_MARQUEUR_ENVOYE_SEC,
   cleMarqueurEnvoiReponse,
-  cleVerrouEnvoiReponse,
   estIssueInconnue,
   type GabaritReponse,
 } from "@/lib/email/reponse-manuelle-etat";
 
 export type ResultatMarquage =
-  | { ok: true }
-  | { ok: false; error: "not_found" | "pas_en_echec" | "envoi_en_cours" | "etat_change" };
+  { ok: true } | { ok: false; error: "not_found" | "pas_en_echec" | "etat_change" };
 
 const MARQUEUR_A_LA_MAIN = "marquee-envoyee-a-la-main";
 
@@ -31,7 +29,6 @@ type LigneLue = {
   failedAt: Date | null;
   errorMsg: string | null;
   parentId: string;
-  premiereReponseLe: Date | null;
 };
 
 async function lireLigne(gabarit: GabaritReponse, replyId: string): Promise<LigneLue | null> {
@@ -44,7 +41,6 @@ async function lireLigne(gabarit: GabaritReponse, replyId: string): Promise<Lign
         failedAt: true,
         errorMsg: true,
         submissionId: true,
-        submission: { select: { firstRepliedAt: true } },
       },
     });
     return l
@@ -54,7 +50,6 @@ async function lireLigne(gabarit: GabaritReponse, replyId: string): Promise<Lign
           failedAt: l.failedAt,
           errorMsg: l.errorMsg,
           parentId: l.submissionId,
-          premiereReponseLe: l.submission.firstRepliedAt,
         }
       : null;
   }
@@ -75,7 +70,6 @@ async function lireLigne(gabarit: GabaritReponse, replyId: string): Promise<Lign
         failedAt: l.failedAt,
         errorMsg: l.errorMsg,
         parentId: l.applicationId,
-        premiereReponseLe: null,
       }
     : null;
 }
@@ -89,19 +83,10 @@ export async function marquerReponseEnvoyeeALaMain(args: {
 
   const ligne = await lireLigne(gabarit, replyId);
   if (!ligne) return { ok: false, error: "not_found" };
-  if (ligne.deliveryStatus !== "failed") return { ok: false, error: "pas_en_echec" };
-  const issueInconnue = estIssueInconnue(ligne.errorMsg);
-
-  // Le worker ne renvoie jamais une « issue inconnue » (un verrou resté là n'est qu'une trace).
-  // Une ligne échouée, elle, peut être en train de repartir : verrou tenu ou illisible = refus.
-  if (!issueInconnue) {
-    try {
-      if ((await redis.get(cleVerrouEnvoiReponse(gabarit, replyId))) !== null) {
-        return { ok: false, error: "envoi_en_cours" };
-      }
-    } catch {
-      return { ok: false, error: "envoi_en_cours" };
-    }
+  // Seule l'issue inconnue se marque : un `failed` sans ce préfixe veut dire que rien n'est parti.
+  // Le worker ne renvoie jamais une « issue inconnue » : un verrou resté là n'est qu'une trace.
+  if (ligne.deliveryStatus !== "failed" || !estIssueInconnue(ligne.errorMsg)) {
+    return { ok: false, error: "pas_en_echec" };
   }
 
   // Le marqueur que le worker a posé si le relais avait accepté : on le LIT seulement ici.
@@ -116,12 +101,14 @@ export async function marquerReponseEnvoyeeALaMain(args: {
     etatMarqueur = "illisible";
   }
 
-  const maintenant = new Date();
+  // Date d'envoi = celle où l'issue a été notée, JAMAIS l'heure du clic : un rebond est attribué à
+  // la dernière réponse partie (`livraison-reponse.ts`). Le clic est daté par le journal d'activité.
+  const dateEnvoi = ligne.failedAt ?? new Date();
   try {
     await prisma.$transaction(async (tx) => {
       const donnees = {
         deliveryStatus: "sent" as const,
-        sentAt: maintenant,
+        sentAt: dateEnvoi,
         providerMessageId: marqueur,
         failedAt: null,
         errorMsg: null,
@@ -131,10 +118,9 @@ export async function marquerReponseEnvoyeeALaMain(args: {
         id: replyId,
         deliveryStatus: "failed" as const,
         sentAt: null,
-        // L'état exact qui a été lu : un nouvel essai, même déjà retombé en échec, fait 0 ligne.
-        ...(issueInconnue
-          ? { errorMsg: { startsWith: PREFIXE_ISSUE_INCONNUE } }
-          : { errorMsg: ligne.errorMsg, failedAt: ligne.failedAt }),
+        // L'état exact qui a été lu : un nouvel essai, même retombé en issue inconnue, fait 0 ligne.
+        failedAt: ligne.failedAt,
+        errorMsg: { startsWith: PREFIXE_ISSUE_INCONNUE },
       };
       const { count } =
         gabarit === "submission-reply"
@@ -143,12 +129,17 @@ export async function marquerReponseEnvoyeeALaMain(args: {
       if (count !== 1) throw new EtatChange();
 
       if (gabarit === "submission-reply") {
-        await tx.submission.update({
-          where: { id: ligne.parentId },
-          data: {
-            firstRepliedAt: ligne.premiereReponseLe ?? maintenant,
-            lastRepliedAt: maintenant,
+        // Conditions dans l'écriture : un premier envoi déjà daté reste, le dernier ne recule pas.
+        await tx.submission.updateMany({
+          where: { id: ligne.parentId, firstRepliedAt: null },
+          data: { firstRepliedAt: dateEnvoi },
+        });
+        await tx.submission.updateMany({
+          where: {
+            id: ligne.parentId,
+            OR: [{ lastRepliedAt: null }, { lastRepliedAt: { lt: dateEnvoi } }],
           },
+          data: { lastRepliedAt: dateEnvoi },
         });
       }
 
@@ -164,7 +155,7 @@ export async function marquerReponseEnvoyeeALaMain(args: {
             replyId,
             gabarit,
             marqueurRedis: etatMarqueur,
-            etatAvant: issueInconnue ? "issue_inconnue" : "echec",
+            etatAvant: "issue_inconnue",
             issueNotéeLe: ligne.failedAt ? ligne.failedAt.toISOString() : null,
           },
         },

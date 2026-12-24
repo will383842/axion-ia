@@ -1,5 +1,5 @@
-// « Marquer comme envoyée » (W1-S3, 3b) : le fondateur clôt une réponse « issue inconnue »
-// ou échouée, retrouvée dans ZeptoMail. Cas M1 à M7, pour les deux gabarits.
+// « Marquer comme envoyée » (W1-S3, 3b) : le fondateur clôt une réponse « issue inconnue »,
+// retrouvée dans ZeptoMail ; une réponse simplement échouée est refusée. Pour les deux gabarits.
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const d = vi.hoisted(() => ({
@@ -34,7 +34,7 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     submissionReply: table(),
     jobApplicationReply: table(),
-    submission: { update: (...a: unknown[]) => d.submissionUpdate(...a) },
+    submission: { updateMany: (...a: unknown[]) => d.submissionUpdate(...a) },
     activityLog: { create: (...a: unknown[]) => d.activityCreate(...a) },
   };
   return {
@@ -51,7 +51,11 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import { marquerReponseEnvoyeeALaMain } from "../marquer-reponse-envoyee";
-import { MOTIF_ISSUE_INCONNUE, PREFIXE_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
+import {
+  MOTIF_ECHEC_SANS_ENVOI,
+  MOTIF_ISSUE_INCONNUE,
+  PREFIXE_ISSUE_INCONNUE,
+} from "@/lib/email/reponse-manuelle-etat";
 
 const MAINTENANT = new Date("2026-11-18T10:00:00Z");
 const NOTEE = new Date("2026-11-17T08:00:00Z");
@@ -71,7 +75,6 @@ function ligne(g: (typeof GABARITS)[number], over: Record<string, unknown> = {})
     sentAt: null,
     failedAt: NOTEE,
     errorMsg: MOTIF_ISSUE_INCONNUE,
-    submission: { firstRepliedAt: null },
     ...over,
   };
 }
@@ -82,7 +85,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(MAINTENANT);
   d.updateMany.mockResolvedValue({ count: 1 });
-  d.submissionUpdate.mockResolvedValue({});
+  d.submissionUpdate.mockResolvedValue({ count: 1 });
   d.activityCreate.mockResolvedValue({});
   d.redisGet.mockResolvedValue(null);
   d.redisSet.mockResolvedValue("OK");
@@ -102,11 +105,12 @@ describe.each(GABARITS)("$gabarit : marquer comme envoyée", (g) => {
         id: "r-1",
         deliveryStatus: "failed",
         sentAt: null,
+        failedAt: NOTEE,
         errorMsg: { startsWith: PREFIXE_ISSUE_INCONNUE },
       },
       data: {
         deliveryStatus: "sent",
-        sentAt: MAINTENANT,
+        sentAt: NOTEE,
         providerMessageId: null,
         failedAt: null,
         errorMsg: null,
@@ -138,24 +142,16 @@ describe.each(GABARITS)("$gabarit : marquer comme envoyée", (g) => {
     expect(d.appels).toEqual(["transaction:debut", "updateMany", "transaction:fin", "redis.set"]);
   });
 
-  const echouee = () => ligne(g, { errorMsg: "Envoi non abouti" });
-
-  it("M2 : échouée (sans le préfixe machine) → marquée, à condition que l'état lu n'ait pas bougé", async () => {
-    d.findUnique.mockResolvedValue(echouee());
-    expect(await appeler()).toEqual({ ok: true });
-    expect(d.updateMany.mock.calls[0]?.[0]).toMatchObject({
-      where: {
-        id: "r-1",
-        deliveryStatus: "failed",
-        sentAt: null,
-        errorMsg: "Envoi non abouti",
-        failedAt: NOTEE,
-      },
-      data: { deliveryStatus: "sent" },
-    });
-    const trace = d.activityCreate.mock.calls[0]?.[0] as { data: { changes: unknown } };
-    expect(trace.data.changes).toMatchObject({ etatAvant: "echec" });
-  });
+  it.each(["Envoi non abouti", MOTIF_ECHEC_SANS_ENVOI, null])(
+    "M2 : échouée sans le préfixe « issue inconnue » (%s) → refus, rien n'est parti",
+    async (errorMsg) => {
+      d.findUnique.mockResolvedValue(ligne(g, { errorMsg }));
+      expect(await appeler()).toEqual({ ok: false, error: "pas_en_echec" });
+      expect(d.updateMany).not.toHaveBeenCalled();
+      expect(d.activityCreate).not.toHaveBeenCalled();
+      expect(d.redisSet).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(["pending", "sent", "bounced"])("M3 : statut %s → refus", async (statut) => {
     d.findUnique.mockResolvedValue(ligne(g, { deliveryStatus: statut }));
@@ -164,27 +160,24 @@ describe.each(GABARITS)("$gabarit : marquer comme envoyée", (g) => {
     expect(d.redisSet).not.toHaveBeenCalled();
   });
 
-  it("M8 : échouée dont le verrou d'envoi est tenu → refus, aucune écriture", async () => {
-    d.findUnique.mockResolvedValue(echouee());
-    d.redisGet.mockImplementation(async (cle: string) =>
-      cle === `verrou:envoi-reponse:${g.gabarit}:r-1` ? "job-1-1-1" : null,
-    );
-    expect(await appeler()).toEqual({ ok: false, error: "envoi_en_cours" });
-    expect(d.updateMany).not.toHaveBeenCalled();
-    expect(d.redisSet).not.toHaveBeenCalled();
-  });
-
-  it("M8 : échouée et verrou illisible → refus ; issue inconnue avec un verrou resté → marquée", async () => {
-    d.findUnique.mockResolvedValue(echouee());
-    d.redisGet.mockRejectedValueOnce(new Error("redis lecture"));
-    expect(await appeler()).toEqual({ ok: false, error: "envoi_en_cours" });
-    expect(d.updateMany).not.toHaveBeenCalled();
-
+  it("M8 : issue inconnue avec un verrou resté → marquée (le worker ne la renvoie jamais)", async () => {
     d.findUnique.mockResolvedValue(ligne(g));
     d.redisGet.mockImplementation(async (cle: string) =>
       cle.startsWith("verrou:") ? "job-1-1-1" : null,
     );
     expect(await appeler()).toEqual({ ok: true });
+  });
+
+  it("M9 : la date d'échec lue est exigée à l'écriture (nouvel essai retombé → 0 ligne)", async () => {
+    // La base porte une date d'échec plus récente que celle lue.
+    const enBase = new Date(NOTEE.getTime() + 60_000);
+    d.findUnique.mockResolvedValue(ligne(g));
+    d.updateMany.mockImplementation(async (a: { where: { failedAt?: Date } }) => ({
+      count:
+        a.where.failedAt === undefined || a.where.failedAt.getTime() === enBase.getTime() ? 1 : 0,
+    }));
+    expect(await appeler()).toEqual({ ok: false, error: "etat_change" });
+    expect(d.redisSet).not.toHaveBeenCalled();
   });
 
   it("refuse une réponse introuvable", async () => {
@@ -229,27 +222,56 @@ describe.each(GABARITS)("$gabarit : marquer comme envoyée", (g) => {
     expect(trace.data.changes).toMatchObject({ marqueurRedis: "illisible" });
   });
 
-  it("M7 : firstRepliedAt / lastRepliedAt posés dans la même transaction (message seulement)", async () => {
+  const ecrituresDemande = (dateEnvoi: Date) => [
+    [{ where: { id: PARENT, firstRepliedAt: null }, data: { firstRepliedAt: dateEnvoi } }],
+    [
+      {
+        where: { id: PARENT, OR: [{ lastRepliedAt: null }, { lastRepliedAt: { lt: dateEnvoi } }] },
+        data: { lastRepliedAt: dateEnvoi },
+      },
+    ],
+  ];
+
+  it("M7 : la demande est datée de l'échec noté, pas du clic (message seulement)", async () => {
     d.findUnique.mockResolvedValue(ligne(g));
     await appeler();
-    if (g.gabarit === "submission-reply") {
-      expect(d.submissionUpdate).toHaveBeenCalledWith({
-        where: { id: PARENT },
-        data: { firstRepliedAt: MAINTENANT, lastRepliedAt: MAINTENANT },
-      });
-    } else {
-      expect(d.submissionUpdate).not.toHaveBeenCalled();
-    }
+    expect(d.submissionUpdate.mock.calls).toEqual(
+      g.gabarit === "submission-reply" ? ecrituresDemande(NOTEE) : [],
+    );
   });
 
-  it("M7 : un firstRepliedAt déjà posé est conservé", async () => {
-    if (g.gabarit !== "submission-reply") return;
-    const avant = new Date("2026-11-01T00:00:00Z");
-    d.findUnique.mockResolvedValue(ligne(g, { submission: { firstRepliedAt: avant } }));
+  it("M7 : sans date d'échec, l'heure courante sert de date d'envoi", async () => {
+    d.findUnique.mockResolvedValue(ligne(g, { failedAt: null }));
     await appeler();
-    expect(d.submissionUpdate).toHaveBeenCalledWith({
-      where: { id: PARENT },
-      data: { firstRepliedAt: avant, lastRepliedAt: MAINTENANT },
+    expect(d.updateMany.mock.calls[0]?.[0]).toMatchObject({
+      where: { failedAt: null },
+      data: { sentAt: MAINTENANT },
     });
+    expect(d.submissionUpdate.mock.calls).toEqual(
+      g.gabarit === "submission-reply" ? ecrituresDemande(MAINTENANT) : [],
+    );
+  });
+
+  it("M10 : un premier envoi déjà daté est gardé et le dernier ne recule pas", async () => {
+    if (g.gabarit !== "submission-reply") return;
+    const premier = new Date("2026-11-01T00:00:00Z");
+    const dernier = new Date("2026-11-17T20:00:00Z"); // après l'échec marqué (NOTEE)
+    const demande = { firstRepliedAt: premier, lastRepliedAt: dernier };
+    // Doublure qui APPLIQUE les conditions de l'écriture, comme la base (sans condition : écrase).
+    type Ecriture = {
+      where: { firstRepliedAt?: null; OR?: unknown };
+      data: { firstRepliedAt?: Date; lastRepliedAt?: Date };
+    };
+    d.submissionUpdate.mockImplementation(async ({ where, data }: Ecriture) => {
+      if (where.firstRepliedAt === null && demande.firstRepliedAt !== null) return { count: 0 };
+      if (where.OR && data.lastRepliedAt && demande.lastRepliedAt >= data.lastRepliedAt) {
+        return { count: 0 };
+      }
+      Object.assign(demande, data);
+      return { count: 1 };
+    });
+    d.findUnique.mockResolvedValue(ligne(g));
+    expect(await appeler()).toEqual({ ok: true });
+    expect(demande).toEqual({ firstRepliedAt: premier, lastRepliedAt: dernier });
   });
 });

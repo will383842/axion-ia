@@ -18,6 +18,7 @@ vi.mock("@/features/admin-job-applications/reply-actions", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 import { ComposerReponse } from "../ComposerReponse";
+import { MOTIF_ISSUE_INCONNUE } from "@/lib/email/reponse-manuelle-etat";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -69,9 +70,14 @@ describe("ComposerReponse — rebond", () => {
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeTruthy();
   });
 
-  it("W1-S3 : `failed` sans issue inconnue propose aussi « Marquer comme envoyée »", async () => {
-    await envoyerPuisSonder("failed", "délai dépassé");
+  it("W1-S3 : `failed` en issue inconnue propose « Marquer comme envoyée »", async () => {
+    await envoyerPuisSonder("failed", MOTIF_ISSUE_INCONNUE);
     expect(screen.getByRole("button", { name: "Marquer comme envoyée" })).toBeTruthy();
+  });
+
+  it("W1-S3 : `failed` sans issue inconnue (rien n'est parti) ne le propose pas", async () => {
+    await envoyerPuisSonder("failed", "délai dépassé");
+    expect(screen.queryByRole("button", { name: "Marquer comme envoyée" })).toBeNull();
   });
 
   it("W1-S3 : un rebond ne propose pas « Marquer comme envoyée »", async () => {

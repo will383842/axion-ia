@@ -263,6 +263,8 @@ export function estEmailRetenu(r: unknown): r is EmailRetenu {
 const jobsAyantEnvoye = new WeakSet<object>();
 /** Jobs terminés sur une réponse dont on ne sait pas si elle est partie : même usage. */
 const jobsIssueInconnue = new WeakSet<object>();
+/** Reprise qui a trouvé le marqueur « le relais a accepté » et remis la ligne en `sent`. */
+const jobsEtatRepare = new WeakSet<object>();
 
 export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, EmailJobName> {
   const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
@@ -765,6 +767,8 @@ export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, Ema
       console.log(`[email-worker] sent: ${cible}`);
     } else if (jobsIssueInconnue.has(job)) {
       console.log(`[email-worker] issue inconnue, à vérifier dans ZeptoMail : ${cible}`);
+    } else if (jobsEtatRepare.has(job)) {
+      console.log(`[email-worker] déjà parti, état réparé : ${cible}`);
     } else {
       console.log(`[email-worker] terminé sans envoi : ${cible}`);
     }
@@ -1108,6 +1112,7 @@ async function dejaParti<L extends LigneReponse>(
       captureWorkerError("email", "emails", ctx.job as Job, echec);
       await reporter(ctx, delaiReportCroissant(ctx, REPORT_ECRITURE_MS));
     }
+    jobsEtatRepare.add(ctx.job as object);
     return true;
   }
   // Issue inconnue : seul un humain la débloque (« Réessayer » remet `errorMsg: null`).

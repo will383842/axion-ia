@@ -41,6 +41,7 @@ import {
 } from "@/content/recrutement/modeles-reponse";
 import { MarquerEnvoyeeButton } from "@/components/admin/contacts/MarquerEnvoyeeButton";
 import { fragmenter, paragraphes } from "@/lib/email/markdown-leger";
+import { estIssueInconnue } from "@/lib/email/reponse-manuelle-etat";
 import { OBJET_MAX } from "@/lib/email/objet-email";
 import {
   LIBELLE_ENVOYE,
@@ -463,7 +464,7 @@ export function ComposerReponse({
                 Réessayer
               </button>
             ) : null}
-            {phase.replyId ? (
+            {phase.replyId && estIssueInconnue(phase.message) ? (
               <MarquerEnvoyeeButton
                 replyId={phase.replyId}
                 gabarit="candidature-reponse"

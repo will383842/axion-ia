@@ -1100,7 +1100,7 @@ export async function getReplyDeliveryStatusAction(replyId: string): Promise<{
 
 /**
  * Le fondateur a retrouvé l'e-mail dans ZeptoMail : on clôt une réponse « issue inconnue »
- * ou échouée en `sent`, sans rien renvoyer. Même rôle que « Réessayer », qui peut déjà envoyer.
+ * en `sent`, sans rien renvoyer. Même rôle que « Réessayer », qui peut déjà envoyer.
  */
 export async function marquerReponseEnvoyeeAction(
   replyId: string,

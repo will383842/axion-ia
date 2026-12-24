@@ -1,5 +1,5 @@
-// U1 : « Marquer comme envoyée » n'apparaît dans l'historique que pour `failed` (issue inconnue ou
-// échec), jamais pour une réponse en attente, partie ou en rebond.
+// U1 : « Marquer comme envoyée » n'apparaît dans l'historique que pour `failed` en « issue inconnue »,
+// jamais pour une réponse simplement échouée, en attente, partie ou en rebond.
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup, screen } from "@testing-library/react";
 
@@ -56,11 +56,11 @@ describe("ReplyHistory — Marquer comme envoyée", () => {
   });
 
   it.each(["Envoi non abouti après plusieurs essais", null])(
-    "U1 : failed (%s) → le bouton est là",
+    "U1 : failed (%s), rien n'est parti → pas de bouton",
     async (msg) => {
       findMany.mockResolvedValue([reponse("failed", msg)]);
       await rendre();
-      expect(screen.getByRole("button", { name: "Marquer comme envoyée" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Marquer comme envoyée" })).toBeNull();
     },
   );
 

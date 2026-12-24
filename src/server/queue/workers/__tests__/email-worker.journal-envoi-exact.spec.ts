@@ -4,6 +4,7 @@
 //   J2  envoi réel (chemin général et réponse)       → « sent: » une fois
 //   J3  chemin général retenu (mise à l'écart)       → « retenu: », pas de « sent: »
 //   J4  issue inconnue (au départ ou pendant l'envoi) → « issue inconnue », ni « sent » ni « sans envoi »
+//   J5  marqueur trouvé à la reprise                 → « déjà parti, état réparé »
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const d = vi.hoisted(() => ({
@@ -201,5 +202,15 @@ describe("journal « sent: » exact", () => {
     expect(d.sendEmail).not.toHaveBeenCalled();
     expect(lignes(log, "issue inconnue")).toHaveLength(1);
     expect(lignes(log, "sans envoi")).toHaveLength(0);
+  });
+
+  it("J5 : la reprise trouve le marqueur → « déjà parti, état réparé », aucun envoi", async () => {
+    d.redisMap.set("envoye:envoi-reponse:submission-reply:r-1", "<m0>");
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    await jouerEtCompleter(job("submission-reply", ""));
+    expect(d.sendEmail).not.toHaveBeenCalled();
+    expect(lignes(log, "déjà parti, état réparé :")).toHaveLength(1);
+    expect(lignes(log, "sans envoi")).toHaveLength(0);
+    expect(lignesSent(log)).toHaveLength(0);
   });
 });
