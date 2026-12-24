@@ -28,6 +28,7 @@ import type { LigneVue } from "@/server/seo-pilotage/ecran/vue";
 import type { DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import { EnMesure } from "./EnMesure";
 import { MoteursIa } from "./MoteursIa";
+import { ArticlesExplores, type DonneesExplorees } from "./ArticlesExplores";
 import { MajArticles } from "./MajArticles";
 import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
@@ -53,6 +54,8 @@ import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sortie
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { SanteFeux } from "./SanteFeux";
+import { RedirectionsEtRendu } from "./ReleveSondes";
+import type { PsiBureau, ReleveSondesEcran } from "@/server/seo-pilotage/lecture-unique/sondes";
 import { ControlesCi } from "./ControlesCi";
 import type { LigneControle } from "@/server/seo-pilotage/ci-releve/lecture";
 import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
@@ -502,6 +505,57 @@ const RESULTATS: Readonly<Record<string, string>> = {
   correction_ecartee: "Correction écartée : rien n'a changé sur le site.",
   correction_remise: "Adresse remise au plan du site.",
   correction_introuvable: "Correction introuvable ou déjà traitée.",
+  redirection_creee: "Redirection créée : l'ancienne adresse mène à la nouvelle sous une heure.",
+  redirection_annulee:
+    "Redirection annulée : l'ancienne adresse répond comme avant sous dix minutes.",
+  fusion_annulee_article_archive:
+    "Redirection annulée, mais l'article N'EST PAS revenu en ligne : il a été modifié depuis la fusion. Pour le remettre, l'ouvrir dans « Publications ».",
+  o8_demarre:
+    "Essai démarré : la liste est figée et les témoins sont tirés au sort. Rien n'a changé sur le site.",
+  o8_deja_en_cours: "Un essai est déjà en cours : rien n'a changé.",
+  o8_trop_peu: "Essai refusé : moins de deux articles à traiter dans ce thème.",
+  o8_releve_indisponible: "Essai non démarré : le relevé n'a pas pu être lu, réessayer plus tard.",
+  o8_enrichi: "Noté : article enrichi.",
+  o8_texte_inchange: "Refusé : le texte de l'article est le même qu'au départ de l'essai.",
+  o8_ecarte: "Article écarté de l'essai : rien n'a changé sur le site.",
+  o8_fusionne:
+    "Articles fusionnés : l'ancienne adresse mène à l'autre article sous une heure. Annulable dans « Redirections en place ».",
+  o8_ia_demandee:
+    "Réécriture demandée : elle peut ne rien publier. Cliquer « C'est enrichi » une fois le texte changé.",
+  o8_ia_eteinte: "La réécriture par l'IA est éteinte : rien n'a été demandé.",
+  o8_arrete: "Essai arrêté : les gestes sont fermés, l'historique est gardé.",
+  o8_eteint: "L'essai est éteint : rien n'a été fait.",
+  o8_redirections_eteintes: "Fusion refusée : l'interrupteur des redirections est éteint.",
+  o8_aucun_essai: "Aucun essai en cours : rien n'a changé.",
+  o8_gestes_fermes: "Refusé : la période des gestes est terminée.",
+  o8_refuse: "Refusé : ce geste n'est pas prévu pour cet article (témoin, ou hors essai).",
+  o8_deja_decide: "Cet article a déjà été décidé : rien n'a changé.",
+  o8_illisible: "Rien n'a été écrit : l'état de l'essai est illisible.",
+  o8_indisponible:
+    "Geste peut-être non enregistré : le stockage a répondu en erreur. Vérifier l'état de l'article avant de réessayer.",
+  o8_fusion_source_absente: "Fusion refusée : l'article n'est plus en ligne à cette adresse.",
+  o8_fusion_deja_renomme:
+    "Fusion refusée : cet article a déjà changé d'adresse, ses anciennes adresses se perdraient.",
+  o8_fusion_non_permise: "Fusion refusée : seuls des articles du blog peuvent être fusionnés.",
+  o8_fusion_cible_invalide:
+    "Fusion refusée : la page d'arrivée ne répond pas, est redirigée ou n'est pas indexable.",
+  o8_fusion_deja_faite: "Cette adresse est déjà redirigée : rien n'a changé.",
+  o8_fusion_deja_annulee: "Fusion refusée : elle a déjà été annulée une fois pour cette adresse.",
+  o8_fusion_chaine: "Fusion refusée : elle formerait une chaîne avec une autre redirection.",
+  o8_fusion_plafond: "Fusion refusée : 20 redirections par jour au plus, réessayer demain.",
+  o8_fusion_eteint: "Fusion refusée : l'interrupteur des redirections est éteint.",
+  redirection_introuvable: "Redirection introuvable ou déjà traitée.",
+  redirection_non_permise:
+    "Redirection refusée : seules les adresses d'articles du blog peuvent être redirigées ici.",
+  redirection_source_vivante:
+    "Redirection refusée : l'ancienne adresse ne répond plus « introuvable ».",
+  redirection_cible_invalide:
+    "Redirection refusée : la page d'arrivée ne répond pas, est redirigée ou n'est pas indexable.",
+  redirection_deja_faite: "Cette redirection est déjà en place.",
+  redirection_deja_annulee:
+    "Redirection refusée : elle a déjà été annulée à la main pour cette adresse.",
+  redirection_chaine: "Redirection refusée : elle formerait une chaîne avec une autre redirection.",
+  redirection_plafond: "Redirection refusée : 20 par jour au plus, réessayer demain.",
   correction_indisponible:
     "Correction non enregistrée : le stockage est indisponible, réessayer plus tard.",
   import_fait: "Export importé.",
@@ -622,6 +676,10 @@ interface Props {
   readonly sortiesPlan?: VueSortiesPlan | null | undefined;
   /** R12, onglets « Exploration » et « Santé » : contrôles de la CI (`null` = illisible, absent = non chargé). */
   readonly controlesCi?: ReadonlyArray<LigneControle> | null | undefined;
+  /** Onglet « Exploration » : relevés des sondes (`null` = pas encore mesuré, absent = non chargé). */
+  readonly releveSondes?: ReleveSondesEcran | null | undefined;
+  /** Onglet « Santé » : PageSpeed bureau (`null` = pas encore mesuré, absent = non chargé). */
+  readonly psiBureau?: PsiBureau | null | undefined;
   /** Onglet « Exploration » : relevé horaire Cloudflare (`null` = illisible, absent = non chargé). */
   readonly horaire?: VueHoraire | null | undefined;
   /** Onglet « Exploration » : bloc « Plans du site » (`null` = illisible, absent = non chargé). */
@@ -637,6 +695,8 @@ interface Props {
   readonly imagesVideos?: VueImagesVideos | null | undefined;
   /** P-dc-5 : `undefined` éteint (bloc absent). */
   readonly articlesVille?: ReleveArticlesVille | "a-calculer" | null | undefined;
+  /** O8 : essai « articles explorés » (onglet Équipe) ; `undefined` = éteint, bloc absent. */
+  readonly explorees?: DonneesExplorees | undefined;
   /** Filtre de la liste des pages (onglet « Google »). */
   readonly type?: string | undefined;
 }
@@ -705,9 +765,12 @@ export function PilotageV2({
   sortiesPlan,
   controlesCi,
   horaire,
+  releveSondes,
+  psiBureau,
   imagesVideos,
   plansDuSite,
   articlesVille,
+  explorees,
   voitLArgent = false,
   alertesSeo,
   resultat,
@@ -783,6 +846,7 @@ export function PilotageV2({
                   inventaire={inventaire}
                   depensesEquipe={depensesEquipeSante}
                   controlesCi={controlesCi}
+                  psiBureau={psiBureau}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>
@@ -890,6 +954,7 @@ export function PilotageV2({
       {actif === "exploration" ? (
         <div className="space-y-6">
           <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+          {releveSondes !== undefined ? <RedirectionsEtRendu releve={releveSondes} /> : null}
           <ControlesCi lignes={controlesCi} />
           <AnalytiqueHoraire vue={horaire} />
           {sousDomaines !== undefined ? <SousDomaines releve={sousDomaines} /> : null}
@@ -954,6 +1019,14 @@ export function PilotageV2({
             />
             <MajArticles donnees={majArticles} />
             <CorrectionsIndexationVue donnees={corrections} autorise={prospectsAutorise} />
+            {explorees ? (
+              <ArticlesExplores
+                donnees={explorees}
+                autorise={prospectsAutorise}
+                adminPrefix={adminPrefix}
+                lienCalcul={`/fr/${adminPrefix}/content-gen/pilotage?onglet=equipe&releve=explorees#sec-avalider`}
+              />
+            ) : null}
           </Section>
           <Section id="sec-publies" titre="Changements publiés">
             <EnMesure lignes={decisions?.enMesure ?? null} />

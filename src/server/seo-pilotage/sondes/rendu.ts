@@ -3,6 +3,7 @@
  * demandé en mobile et en ordinateur. Contrôle le contenu présent (H1, texte, liens, JSON-LD,
  * viewport), la parité des deux versions et les ressources interdites à Googlebot par robots.txt.
  */
+import { TEMOINS, type Temoin } from "../donnees-structurees/temoins";
 import { analyserRobots, estAutorise, type GroupeRobots } from "../hote/robots-txt";
 import { requeteBornee, texteBorne, type Fetcher } from "./http";
 
@@ -13,6 +14,39 @@ export const RENDU_MOTS_MIN = 200;
 const UA_MOBILE =
   "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Mobile Safari/537.36 AxionSondeRobots";
 const UA_BUREAU = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 AxionSondeRobots";
+
+export interface PageGabarit {
+  readonly gabarit: string;
+  readonly chemin: string;
+}
+
+/** Dernier relevé d'un gabarit ; gardé d'une semaine sur l'autre. */
+export interface ReleveGabarit {
+  readonly chemin: string;
+  readonly releveLe: string;
+  readonly motifs: ReadonlyArray<MotifRendu>;
+}
+
+/**
+ * Six gabarits par semaine (R13), à tour de rôle. Un gabarit à motif prend la première adresse du
+ * plan qui lui correspond ; sans adresse, il reste « pas encore mesuré ».
+ */
+export function gabaritsDeLaSemaine(
+  jour: Date,
+  cheminsDuPlan: Iterable<string>,
+  temoins: ReadonlyArray<Temoin> = TEMOINS,
+): PageGabarit[] {
+  const tries = [...cheminsDuPlan].sort();
+  const semaine = Math.floor(jour.getTime() / (7 * 86_400_000));
+  const debut = (semaine * RENDU_PAGES_MAX) % Math.max(1, temoins.length);
+  const pages: PageGabarit[] = [];
+  for (let i = 0; i < Math.min(RENDU_PAGES_MAX, temoins.length); i += 1) {
+    const t = temoins[(debut + i) % temoins.length]!;
+    const chemin = t.chemin ?? tries.find((c) => t.motif?.test(c));
+    if (chemin) pages.push({ gabarit: t.gabarit, chemin });
+  }
+  return pages;
+}
 
 export type MotifRendu =
   | "illisible"
@@ -34,6 +68,7 @@ export interface RenduResultat {
   /** `null` = robots.txt illisible : les ressources ne sont pas jugées. */
   readonly ressourcesBloquees: number | null;
   readonly defauts: ReadonlyArray<{ readonly chemin: string; readonly motifs: MotifRendu[] }>;
+  readonly parGabarit?: Readonly<Record<string, ReleveGabarit>>;
 }
 
 interface Vue {

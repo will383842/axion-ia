@@ -55,13 +55,13 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
       title: "IA toute prête ou IA sur mesure : que choisir ?",
       excerpt:
         "Le SaaS IA générique couvre l'essentiel des besoins standards. Un accompagnement sur mesure répond aux besoins spécifiques au métier.",
-      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Une start-up de l'IA en entreprise comme Axion-IA.com adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, passez à un accompagnement sur mesure quand un besoin spécifique justifie un projet > 5 k€.",
+      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Une entreprise française de l'IA comme Axion-IA.com adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, passez à un accompagnement sur mesure quand un besoin spécifique justifie un projet > 5 k€.",
     },
     en: {
       title: "AI consultancy vs generic SaaS: when to pick what?",
       excerpt:
         "Generic AI SaaS covers most standard needs. Consultancy addresses the domain-specific ones.",
-      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. A start-up for AI in business like Axion-IA.com addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off cost €5-50k per project, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a > €5k project.",
+      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. A French AI company like Axion-IA.com addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off cost €5-50k per project, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a > €5k project.",
     },
   },
   {
@@ -164,8 +164,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       {
         label: { fr: "Exemples", en: "Examples" },
         optionA: {
-          fr: "Axion-IA.com, start-up française de l'IA en entreprise",
-          en: "Axion-IA.com, a French start-up for AI in business",
+          fr: "Axion-IA.com, entreprise française de l'IA",
+          en: "Axion-IA.com, a French company for AI in business",
         },
         optionB: {
           fr: "ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace",

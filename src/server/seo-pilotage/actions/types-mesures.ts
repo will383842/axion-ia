@@ -17,6 +17,8 @@ export const TYPES_MESURES = [
   "ville",
   "offre_emploi",
   TYPE_PAGE_CORRIGEE,
+  // K10 : 301 validée à l'écran, mesurée sur la page d'arrivée. Annulable à la main seulement.
+  "redirection_301",
 ] as const;
 export type TypeMesure = (typeof TYPES_MESURES)[number];
 

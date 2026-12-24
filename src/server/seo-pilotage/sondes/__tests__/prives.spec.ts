@@ -373,7 +373,7 @@ describe("tacheSondes : la sonde « privés » est rangée dans le relevé", () 
       return rep("", { status: 404, headers: PRIVE });
     }) as unknown as typeof fetch;
     const r = await tacheSondes({
-      prisma: { contentGenConfig: { upsert } } as never,
+      prisma: { contentGenConfig: { upsert, findUnique: async () => null } } as never,
       env: { SEO_SONDES_ENABLED: "true", ADMIN_URL_PREFIX: "prefixe-factice" },
       fetcher: f,
       pause: async () => {},

@@ -33,6 +33,7 @@ import sitemap, {
   editorialLastmodForSitemapId,
 } from "../sitemap";
 import { SITE_URL } from "@/lib/seo";
+import { lecteurLastmod } from "@/lib/seo/lastmod-reel";
 import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import { prisma } from "@/lib/prisma";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
@@ -332,7 +333,9 @@ export async function GET(req?: Request): Promise<Response> {
   try {
     const entrees = await listKnowledgeSitemapEntries(buildExcludeSlugsByType(), { strict: true });
     kbEmittableCount = entrees.length;
-    dateKb = plusRecenteDate(entrees.map((e) => e.lastModified));
+    // K8 : mêmes dates que le plan lui-même (éteint : la date actuelle).
+    const lastmodPour = await lecteurLastmod(entrees.map((e) => e.url));
+    dateKb = plusRecenteDate(entrees.map((e) => lastmodPour(e.url, e.lastModified)));
   } catch (err) {
     if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     kbEmittableCount = 0;

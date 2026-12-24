@@ -211,8 +211,8 @@ export async function generateMetadata({
       template: "%s · Axion-IA.com",
     },
     description: isFr
-      ? "Axion-IA.com, start-up française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
-      : "Axion-IA.com, a French start-up: a day in your premises to spot your AI gains, then the rollout. Across France.",
+      ? "Axion-IA.com, entreprise française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
+      : "Axion-IA.com, a French company: a day in your premises to spot your AI gains, then the rollout. Across France.",
     // GEO-138 (audit GEO/AEO 2026-08-15) — PAS d'`alternates` ici.
     //
     // Next Metadata fait hériter aux pages tout champ top-level qu'elles ne

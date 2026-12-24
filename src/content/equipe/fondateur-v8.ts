@@ -27,7 +27,7 @@ export const FONDATEUR_V8 = {
   /** Description du `Person` (aucun fait biographique). */
   descriptionPerson: `${FOUNDER.fullName} est le fondateur d’Axion-IA.com et dirige son équipe de collaborateurs et de spécialistes.`,
   altPortrait: `Portrait de ${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
-  bandeReperes: ["Partout en France", "Données dans l’UE", "Start-up française"],
+  bandeReperes: ["Partout en France", "Données dans l’UE", "Entreprise française"],
   ceQueNousFaisons: {
     titre: "Ce que nous faisons",
     reponse: "Nous prenons des tâches en charge et installons l’IA dans vos outils.",
@@ -66,7 +66,7 @@ export function faqFondateurV8({
     {
       id: "qui-est-derriere",
       question: "Qui est derrière Axion-IA.com ?",
-      reponse: `Une start-up française. ${FOUNDER.fullName}, fondateur et CEO, dirige collaborateurs et spécialistes.`,
+      reponse: `Une entreprise française. ${FOUNDER.fullName}, fondateur et CEO, dirige collaborateurs et spécialistes.`,
     },
     {
       id: "concretement",

@@ -52,10 +52,10 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
   general: {
     src: base("general"),
     nameFr: "Axion-IA.com — IA opérationnelle pour les entreprises françaises",
-    nameEn: "Axion-IA.com — French start-up for AI in business",
+    nameEn: "Axion-IA.com — French company for AI in business",
     altFr:
       "Réunion autour d'une longue table en bois : plusieurs personnes prennent des notes, carnets posés devant elles",
-    altEn: "Axion-IA.com team in a meeting — French start-up helping businesses put AI to work.",
+    altEn: "Axion-IA.com team in a meeting — French company helping businesses put AI to work.",
     width: W,
     height: H,
   },

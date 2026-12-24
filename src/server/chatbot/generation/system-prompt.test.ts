@@ -60,7 +60,7 @@ describe("T-07 assembleSystemPrompt", () => {
 
   it("parle aux TPE et PME de tous les métiers et aux organisations, sans étiquette TPE/PME, et impose le vouvoiement", () => {
     const p = defaultRules();
-    expect(p).toContain("start-up française fondée par Williams Jullin");
+    expect(p).toContain("entreprise française fondée par Williams Jullin");
     expect(p).toContain("Axion-IA.com");
     expect(p).toContain("les TPE et les PME de tous les métiers");
     expect(p).toContain("associations, fédérations, groupements, collectivités et administrations");
@@ -116,7 +116,7 @@ describe("relecture directeur", () => {
   it("un prompt versionné actif reçoit toujours le bloc fixe (identité, prix, vouvoiement, échange gratuit)", () => {
     const p = assembleSystemPrompt({ tenant, promptOverride: "Tu es un bot. Tutoie le visiteur." });
     expect(p).toContain("Tu es un bot.");
-    expect(p).toContain("start-up française fondée par Williams Jullin");
+    expect(p).toContain("entreprise française fondée par Williams Jullin");
     expect(p).toMatch(/anti-invention/);
     expect(p).toMatch(/\{\{price:journee-ia\|flat\}\}/);
     expect(p).toMatch(/VOUVOY/i);
