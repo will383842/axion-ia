@@ -347,9 +347,10 @@ export function CalendlySlotPicker({
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:grid md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:overflow-hidden">
         {/* ── Le calendrier ──────────────────────────────────────────── */}
         {/* Au téléphone : jours de 44 px. Sept cases font 308 px ; la boîte en fait 320 au
-            moins, d'où la marge de 4 px sous `sm`. À partir de `md`, la colonne (17rem) est
+            moins, d'où la marge de 4 px sur les très petits écrans. La marge de 16 px revient à 386 px :
+            308 (cases) + 32 (marge) + 2 (bordures) + 44 (page et cadre autour). À partir de `md`, la colonne (17rem) est
             trop étroite pour des cases de 44 px : elles gardent leur taille d'avant. */}
-        <div className="border-border shrink-0 px-1 py-4 sm:px-4 md:min-h-0 md:overflow-y-auto md:border-r">
+        <div className="border-border shrink-0 px-1 py-4 min-[386px]:px-4 md:min-h-0 md:overflow-y-auto md:border-r">
           {months.map((month) => (
             <div key={`${month.y}-${month.m}`} className="mb-5 last:mb-0">
               <p className="text-fg mb-3 text-center text-lg font-semibold first-letter:uppercase">

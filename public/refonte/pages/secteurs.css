@@ -371,6 +371,10 @@
 .p27 .sc-pg .sc-hero .in{gap:var(--s-4)}
 .p27 .sc-pg h1.sc-h1{font-size:clamp(1.9rem,.5rem + 7vw,2.6rem)}
 .p27 .sc-pg h1.sc-h1.long{font-size:clamp(1.55rem,.6rem + 6.2vw,2.4rem)}
+/* Hub des secteurs seulement (les fiches portent `.long`) : titre réduit sur les très petits écrans, interligne de 1 inchangé. */
+@media (max-width: 359px){
+.p27 .sc-pg h1.sc-h1:not(.long){font-size:1.75rem}
+}
 .p27 .sc-pg .sc-st{margin-top:var(--s-3);font-size:1.1875rem}
 .p27 .sc-pg .sc-act{margin-top:var(--s-4);gap:var(--s-2) var(--s-4)}
 .p27 .sc-pg .sc-act .btn-p{width:100%;justify-content:center}
