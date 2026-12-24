@@ -15,6 +15,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { lireDeploiementsEntre } from "../../deploiement/journal";
+import { exigerColonnesRegistre } from "../actions/registre";
 import { tirerGroupe, verdict, type Fenetre, type Releve } from "../actions/mesure";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { lireSommesGoogleParChemin } from "../lecture-unique/clics-google";
@@ -275,6 +276,7 @@ export async function tacheMesurePr(
 ): Promise<{ issue: "saute"; motif: string } | { issue: "fait" }> {
   if (!mesurePrActive(deps.env)) return { issue: "saute", motif: "interrupteur_eteint" };
   const maintenant = (deps.maintenant ?? (() => new Date()))();
+  await exigerColonnesRegistre(deps.prisma);
   const creees = await creerLignes(deps, maintenant);
   const releves = await mesurer(deps, maintenant);
   // eslint-disable-next-line no-console -- des nombres seulement

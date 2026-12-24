@@ -9,7 +9,7 @@ import { jourFr, libelleChamp } from "./Propositions";
 
 /** Libellés des codes connus ; un code nouveau s'affiche tel quel. */
 const LIBELLES: Readonly<Record<string, string>> = {
-  reecrire_meta: "Réécriture du titre ou de la description",
+  titre_meta: "Réécriture du titre ou de la description",
   retirer_du_plan: "Retrait du plan du site",
   amelioration: "Amélioration",
   neutre: "Sans effet",
@@ -21,6 +21,8 @@ const LIBELLES: Readonly<Record<string, string>> = {
   sans_effet: "Sans effet",
   nuisible: "Nuisible",
   indetermine: "Indéterminé",
+  perturbe: "Perturbé par un événement extérieur",
+  inconnu: "Inconnu",
 };
 const libelleCode = (c: string | null): string => (c ? (LIBELLES[c] ?? c) : "Inconnu");
 

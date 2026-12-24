@@ -18,6 +18,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { normaliserChemin } from "../donnees";
+import { exigerColonnesRegistre } from "./registre";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { MISES_A_JOUR_GOOGLE, type MiseAJourGoogle } from "../donnees/mises-a-jour-google";
@@ -225,6 +226,7 @@ export async function tacheMesureEffets(deps: DepsMesure): Promise<IssueMesure> 
   const reexploration =
     deps.reexploration ?? ((c: string, d: Date) => reexplorationParDefaut(prisma, c, d));
 
+  await exigerColonnesRegistre(prisma);
   const config = await prisma.contentGenConfig.findUnique({ where: { key: CLE_RETOUR_AUTO } });
   const retourAuto = retourAutoDepuisValeur(config?.value);
 

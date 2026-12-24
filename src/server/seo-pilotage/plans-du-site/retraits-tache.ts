@@ -10,6 +10,7 @@
  * liste d'exclusion). Aucune migration, aucune action sur la Search Console.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { exigerColonnesRegistre } from "../actions/registre";
 import { SITE_URL } from "../adaptateur/axion-lib-seo";
 import { CLE_CONFIG_RETRAITS } from "../adaptateur/axion-lib-seo-plans-exclusions";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
@@ -160,6 +161,7 @@ export async function tacheRetraitsPlans(deps: DepsRetraits): Promise<IssueRetra
   const env = deps.env ?? process.env;
   if (!retraitsActifs(env)) return { issue: "saute", motif: "eteint" };
   if (buildStub(env)) return { issue: "saute", motif: "build_stub" };
+  await exigerColonnesRegistre(deps.prisma);
   const f = deps.fetchImpl ?? fetch;
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const base = (deps.base ?? SITE_URL).replace(/\/$/, "");
