@@ -9,6 +9,8 @@ import {
   TYPES_VERIFICATION_WEB,
   verificationWebActive,
   verifierSortie,
+  cumulRedaction,
+  reporterNote,
 } from "../verification-web-elargie";
 import { getGenerator } from "../../generators";
 import { guidePilierGenerator } from "../../generators/guide-pilier";
@@ -480,5 +482,97 @@ describe("liste des affirmations à vérifier (AUD-L5b-4)", () => {
     expect(out.verificationWeb?.verdicts).toHaveLength(24);
     expect(out.verificationWeb?.statut).toBe("partielle");
     expect(out.verificationWeb?.raison).toContain("1 affirmation(s) au-delà");
+  });
+});
+
+describe("paiement unique (AUD-L5b-6)", () => {
+  const dejaPayee = () =>
+    Object.assign(new Error("Vérification web déjà payée pour ce contenu"), {
+      code: "verification_deja_payee",
+      chiffres: { cumulUsd: 0.6, plafondUsd: 3 },
+    });
+
+  it("déjà payée : aucun appel HTTP, article inchangé, note impossible", async () => {
+    const d = deps();
+    d.reserver.mockRejectedValue(dejaPayee());
+    const warn = espionnerWarn();
+    const out = await verifierSortie(sortie(), CTX, d);
+    expect(d.appeler).not.toHaveBeenCalled();
+    expect(out.bodyHtml).toBe(sortie().bodyHtml);
+    expect(out.verificationWeb?.statut).toBe("impossible");
+    expect(out.verificationWeb?.raison).toContain("déjà payée");
+    expect(abandons(warn)).toEqual([]);
+  });
+
+  it("déjà payée : coût perdu ajouté si `compterDejaPaye`, jamais sinon", async () => {
+    const d = deps();
+    d.reserver.mockRejectedValue(dejaPayee());
+    const avec = await verifierSortie(sortie(), CTX, { ...d, compterDejaPaye: true });
+    expect(avec.totalCostUsd).toBeCloseTo(0.8, 10);
+    const sans = await verifierSortie(sortie(), CTX, d);
+    expect(sans.totalCostUsd).toBe(0.2);
+  });
+
+  it("journal : lots, recherches, et dépense déjà faite seulement si déjà payée", async () => {
+    const d = deps();
+    await verifierSortie(sortie(20), CTX, d);
+    const meta = (d.journaliser.mock.calls[0] as unknown[])[2] as Record<string, unknown>;
+    expect(meta).toMatchObject({ lots: 2, recherches: 2 });
+    expect(meta).not.toHaveProperty("cout_deja_paye_usd");
+    const e = deps();
+    e.reserver.mockRejectedValue(dejaPayee());
+    await verifierSortie(sortie(), CTX, e);
+    expect((e.journaliser.mock.calls[0] as unknown[])[2]).toMatchObject({
+      lots: 0,
+      cout_deja_paye_usd: 0.6,
+    });
+  });
+
+  it("rang du lot transmis : 0 puis 1", async () => {
+    vi.resetModules();
+    const assertPlafondsClaude = vi.fn(async () => ({
+      model: "claude-sonnet-5-5",
+      reservation: { id: "R1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+      coutReserveUsd: 0,
+    }));
+    vi.doMock("../../providers/blog-claude", async (orig) => ({
+      ...(await orig<object>()),
+      assertPlafondsClaude,
+    }));
+    const frais = await import("../verification-web-elargie");
+    const { appeler, solder, journaliser } = deps();
+    await frais.verifierSortie(sortie(20), CTX, { appeler, solder, journaliser });
+    const options = assertPlafondsClaude.mock.calls.map((c) => (c as unknown[])[6]);
+    expect(options).toEqual([
+      { plafondJobUsd: 3, lot: 0 },
+      { plafondJobUsd: 3, lot: 1 },
+    ]);
+    vi.doUnmock("../../providers/blog-claude");
+  });
+
+  const note = { statut: "complete" as const, verdicts: [], sources: [] };
+
+  it("reporterNote : note gardée et marquée, texte et coût intacts", () => {
+    const neuve = sortie();
+    const out = reporterNote({ verificationWeb: note }, neuve);
+    expect(out).toEqual({ ...neuve, verificationWeb: { ...note, texteReecrit: true } });
+    expect(reporterNote({ verificationWebAbandonnee: "réseau" }, neuve)).toEqual({
+      ...neuve,
+      verificationWebAbandonnee: "réseau",
+    });
+  });
+
+  it("reporterNote : rien à reporter = même référence", () => {
+    const neuve = sortie();
+    expect(reporterNote(null, neuve)).toBe(neuve);
+    expect(reporterNote({}, neuve)).toBe(neuve);
+    expect(reporterNote({ verificationWeb: "x" as never }, neuve)).toBe(neuve);
+    const notee = { ...neuve, verificationWeb: note };
+    expect(reporterNote({ verificationWebAbandonnee: "réseau" }, notee)).toBe(notee);
+  });
+
+  it("cumulRedaction : éteint = cumul total", () => {
+    expect(cumulRedaction("guide_pilier", "total", "hors", {})).toBe("total");
+    expect(cumulRedaction("guide_pilier", "total", "hors", ALLUME)).toBe("hors");
   });
 });
