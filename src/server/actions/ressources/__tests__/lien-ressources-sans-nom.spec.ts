@@ -2,7 +2,7 @@
 // La charge de l'e-mail du lien ressources ne porte aucun nom : le gabarit n'en lit aucun.
 import { describe, expect, it, vi } from "vitest";
 
-const enqueueEmail = vi.fn();
+const { enqueueEmail } = vi.hoisted(() => ({ enqueueEmail: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { documentRecipient: { findFirst: async () => ({ id: "r1", nom: "Camille Exemple" }) } },
 }));
