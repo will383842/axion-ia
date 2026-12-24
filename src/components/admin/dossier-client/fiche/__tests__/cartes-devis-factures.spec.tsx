@@ -235,7 +235,7 @@ describe("cartes devis et factures", () => {
     expect(soldee).not.toContain("en retard depuis");
     expect(soldee).not.toContain("à payer avant");
   });
-  it("facture partielle sans TTC : montants sans étiquette trompeuse, tuile « dont N facture sans TTC »", () => {
+  it("facture partielle sans TTC : montants sans étiquette trompeuse, tuile « TTC calculé sur N facture(s) »", () => {
     const f = { ...partielle, montantTtcCents: null };
     const cartes = plat(
       renderToStaticMarkup(<CartesFactures qBase="/q" statuts={statuts} factures={[f]} />),
@@ -253,10 +253,25 @@ describe("cartes devis et factures", () => {
         />,
       ),
     );
-    expect(tuiles).toContain("TVA incluse sauf sur 1 facture sans TTC");
+    expect(tuiles).toContain("TVA incluse (TTC calculé sur 1 facture : HT + TVA)");
     expect(tuiles).toContain("480 € (TTC non renseigné)");
     expect(tuiles).not.toContain("480 € TTC");
     expect(tuiles).not.toContain("TVA incluse, ");
+  });
+  it("deux factures sans TTC : la tuile le dit au pluriel", () => {
+    const f = { ...partielle, montantTtcCents: null };
+    const tuiles = plat(
+      renderToStaticMarkup(
+        <TuilesArgent
+          encoursDuCents={96000}
+          factures={[f, { ...f, id: "f2" }]}
+          devis={[]}
+          devisPlafonnes={false}
+          factureHorsConsoleLe={null}
+        />,
+      ),
+    );
+    expect(tuiles).toContain("TVA incluse (TTC calculé sur 2 factures : HT + TVA)");
   });
   it("carte en retard : « en retard depuis le », y compris à 23 h 30 à Paris", () => {
     vi.useFakeTimers();

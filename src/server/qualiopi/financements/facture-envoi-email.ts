@@ -129,7 +129,7 @@ export async function preparerEnvoiFactureEmail(
   //
   // La formule vient de `resteDuNetCents` (SSOT de l'encours client, déjà
   // utilisée par la fiche 360°, la fiche facture et la balance âgée) : TTC
-  // (repli HT) + avoirs non annulés (négatifs en base) − encaissements
+  // (repli HT + TVA) + avoirs non annulés (négatifs en base) − encaissements
   // `succeeded`. NE PAS la réécrire ici : c'est exactement ainsi que deux
   // montants divergent d'un écran à l'autre.
   //

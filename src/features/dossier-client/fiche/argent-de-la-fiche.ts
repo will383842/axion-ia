@@ -34,6 +34,7 @@ export interface FacturePourArgent {
 /**
  * Le reste dû de la facture repose sur un TTC absent en base : le sien, ou celui d'un avoir non annulé qui la
  * corrige (`resteDuNetCents` le reconstitue en HT + TVA). Un tel montant garde la mention « TTC non renseigné ».
+ * Malgré le nom de la fonction, le chiffre ne mêle pas HT et TTC.
  */
 export function resteMelangeHtTtc(
   f: Pick<FacturePourArgent, "montantTtcCents" | "avoirs">,
@@ -137,7 +138,7 @@ export function montantHt(cents: number): string {
   return `${montantEnEuros(cents)}\u00a0€\u00a0HT`; // price-exempt
 }
 
-/** Montant dont on ignore s'il est HT ou TTC (facture sans TTC en base) : ni l'un ni l'autre n'est affiché. */
+/** Montant reconstitué en HT + TVA (TTC absent en base) : signalé comme tel, sans suffixe HT ni TTC. */
 export function montantTtcNonRenseigne(cents: number): string {
   return `${montantEnEuros(cents)}\u00a0€ (TTC non renseigné)`; // price-exempt
 }
