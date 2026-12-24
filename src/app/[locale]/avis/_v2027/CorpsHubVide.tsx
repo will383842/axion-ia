@@ -1,7 +1,8 @@
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
-import { AppelFinalAvis, Bouton, CadreAvis, HeroAvis, LienDiscret, VoirAussi } from "./commun";
-import { ETAPES, REGLES } from "./contenu-2027";
+import { AppelFinalAvis, Bouton, CadreAvis, HeroAvis, LienDiscret } from "./commun";
+import { ETAPES, LIENS_HUB, REGLES } from "./contenu-2027";
+import { ReglesAvis, VoirAussiFamille } from "./famille";
 
 /**
  * Hub /avis quand aucun avis n'est affiché (bouton général éteint ou moins de 3 avis publiés).
@@ -31,14 +32,7 @@ export function CorpsHubVide2027() {
           texte={{ avant: "Ce que nous ", accent: "respectons", apres: " pour chaque avis" }}
           id="av-regles"
         />
-        <ul className="av-tuiles">
-          {REGLES.map((r) => (
-            <li key={r.t}>
-              <b>{r.t}</b>
-              <span>{r.d}</span>
-            </li>
-          ))}
-        </ul>
+        <ReglesAvis regles={REGLES} />
       </Section>
 
       <Section etiquette="av-etapes">
@@ -56,14 +50,7 @@ export function CorpsHubVide2027() {
         </ol>
       </Section>
 
-      <VoirAussi
-        liens={[
-          { href: "/fr/avis/charte", nom: "Comment nous contrôlons les avis" },
-          { href: "/fr/avis/deposer", nom: "Déposer un avis" },
-          { href: "/fr/journee-ia", nom: "La Journée IA" },
-          { href: "/fr/contact", nom: "Contact" },
-        ]}
-      />
+      <VoirAussiFamille liens={LIENS_HUB} />
       <AppelFinalAvis />
     </CadreAvis>
   );
