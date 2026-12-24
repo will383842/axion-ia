@@ -308,8 +308,19 @@ export async function enregistrerDecisionGarantieJourneeIaAction(
           }
           // Factures et capacités RELUES sous verrou (un avoir du Hub arrivé entre-temps est vu), puis
           // répartition : tout refus ici annule la transaction et passe par la relecture « double clic ».
+          const aVerrouiller = await resoudreFacturesGarantie(dossier, tx);
+          if (!aVerrouiller.ok) throw new ErreurGarantie(aVerrouiller.message);
+          // Toutes les factures du dossier verrouillées d'UN bloc, dans l'ordre des identifiants,
+          // avant le premier avoir : un avoir du Hub ou un encaissement attend, sans interblocage.
+          const verrouillees = aVerrouiller.factures.map((f) => f.id);
+          await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ANY(${verrouillees}::uuid[]) ORDER BY id FOR UPDATE`;
+          // Seconde lecture, sous verrou : c'est elle qu'on répartit.
           const cible = await resoudreFacturesGarantie(dossier, tx);
           if (!cible.ok) throw new ErreurGarantie(cible.message);
+          if (cible.factures.some((f) => !verrouillees.includes(f.id)))
+            throw new ErreurGarantie(
+              "Les factures de ce dossier viennent de changer : recharger la page et recommencer.",
+            );
           const repart = repartirRemboursement(
             cible.factures.map((f) => ({
               id: f.id,

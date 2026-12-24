@@ -341,6 +341,8 @@ export interface GenererAvoirResult {
   montantHtCents: number;
   /** TTC de l'avoir, valeur ABSOLUE (positive). */
   montantTtcCents: number;
+  /** Vrai quand cet avoir a fait passer la facture d'origine `payee`. */
+  soldeeParAvoir: boolean;
   /** Présent seulement avec `options.tx` : produit le PDF (fail-soft) une fois la transaction validée. */
   produirePdf?: () => Promise<string | null>;
 }
@@ -373,10 +375,21 @@ export interface OptionsAvoir {
 /** Statuts d'une facture qui attend encore de l'argent. */
 const STATUTS_OUVERTS: ReadonlySet<string> = new Set(["emise", "partiellement_payee", "en_retard"]);
 
+/** TTC d'une pièce ; non renseigné (pièces anciennes) : HT + TVA. */
+function ttcCents(piece: {
+  montantTtcCents: number | null;
+  montantHtCents: number;
+  montantTvaCents?: number | null;
+}): number {
+  return piece.montantTtcCents ?? piece.montantHtCents + (piece.montantTvaCents ?? 0);
+}
+
 /**
  * AU32 — après un avoir : une facture déjà en partie encaissée dont l'avoir éteint le reste dû
  * passe `payee`. Rien si elle n'a jamais été encaissée, si tout est rendu (dû net nul), s'il
  * reste dû, ou si un geste commercial (cet avoir ou un précédent) est posé sur elle.
+ * Rien non plus si un remboursement de garantie la concerne (l'un de ses avoirs, elle-même, ou
+ * une facture du même devis) : de l'argent a été rendu, ce n'est pas un solde.
  * `paidAt` = la plus TARDIVE de la date de solde calculée et de la date de l'avoir.
  * À appeler dans la transaction de l'avoir, facture d'origine verrouillée. Aucune reprise du passé.
  */
@@ -387,26 +400,49 @@ async function solderParAvoir(
 ): Promise<boolean> {
   const facture = await tx.factureFormation.findUniqueOrThrow({
     where: { id: factureId },
-    select: { statut: true, montantTtcCents: true, montantHtCents: true },
+    select: {
+      statut: true,
+      montantTtcCents: true,
+      montantHtCents: true,
+      montantTvaCents: true,
+      devisId: true,
+    },
   });
   if (!STATUTS_OUVERTS.has(facture.statut)) return false;
 
   const avoirs = await tx.factureFormation.findMany({
     where: { avoirDeId: factureId, statut: { not: "annulee" } },
-    select: { montantTtcCents: true, gesteCommercial: true },
+    select: {
+      id: true,
+      montantTtcCents: true,
+      montantHtCents: true,
+      montantTvaCents: true,
+      gesteCommercial: true,
+    },
   });
   if (avoirs.some((a) => a.gesteCommercial)) return false;
+
+  const remboursement = await tx.garantieJourneeIa.findFirst({
+    where: {
+      decision: "remboursement",
+      avoirId: { not: null },
+      OR: [
+        { avoirId: { in: avoirs.map((a) => a.id) } },
+        { factureId },
+        ...(facture.devisId ? [{ facture: { devisId: facture.devisId } }] : []),
+      ],
+    },
+    select: { id: true },
+  });
+  if (remboursement) return false;
 
   const paiements = await tx.payment.findMany({
     where: { factureFormationId: factureId, status: "succeeded" },
     select: { amountCents: true, paidAt: true },
   });
   const encaisse = paiements.reduce((somme, p) => somme + p.amountCents, 0);
-  // Même dû net que l'encaissement : TTC (repli HT) moins les avoirs (montants négatifs).
-  const duNet = avoirs.reduce(
-    (somme, a) => somme + (a.montantTtcCents ?? 0),
-    facture.montantTtcCents ?? facture.montantHtCents,
-  );
+  // Même dû net que l'encaissement : TTC (repli HT + TVA) moins les avoirs (montants négatifs).
+  const duNet = avoirs.reduce((somme, a) => somme + ttcCents(a), ttcCents(facture));
   if (encaisse <= 0 || duNet <= 0 || encaisse < duNet) return false;
 
   const solde = dateDeSolde(paiements, duNet);
@@ -425,8 +461,9 @@ async function solderParAvoir(
  * la TVA facturée à l'époque, pas celle d'aujourd'hui).
  *
  * Si l'avoir éteint le reste dû d'une facture déjà en partie encaissée, elle passe `payee`
- * (`solderParAvoir`). Le pont vers le dossier de financement ne joue qu'après NOTRE commit
- * (pas avec `options.tx`), et aucune transmission OPCO n'est lancée ici.
+ * (`solderParAvoir`). Jamais avec `options.tx` : l'appelant rembourse de l'argent (garantie).
+ * Le pont vers le dossier de financement ne joue qu'après notre commit, et aucune transmission
+ * OPCO n'est lancée ici.
  */
 export async function genererAvoirFacture(
   input: GenererAvoirInput,
@@ -439,6 +476,7 @@ export async function genererAvoirFacture(
       documentId: null,
       montantHtCents: 0,
       montantTtcCents: 0,
+      soldeeParAvoir: false,
     };
   }
   if (input.montantTtcCents !== undefined && input.montantPartielHtCents !== undefined) {
@@ -590,26 +628,23 @@ export async function genererAvoirFacture(
         ? { $transaction: (f) => f(options.tx as Prisma.TransactionClient) }
         : prisma;
       const avoir = await executeur.$transaction(async (tx): Promise<AvoirCree> => {
-        if (avecCrochets) {
-          // Verrou par facture d'origine : deux avoirs de GARANTIE simultanés se sérialisent, le second
-          // relit. ⚠️ Le Hub factures (sans crochet) ne prend pas ce verrou : limite connue.
-          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`avoir-origine:${origine.id}`}))`;
-        }
-        // 🔒 Même verrou que l'encaissement, AVANT la création de l'avoir : un encaissement ou un
-        // autre avoir sur cette facture attend, et le solde ci-dessous lit ce qui est validé.
+        // 🔒 TOUJOURS en premier, même verrou que l'encaissement : un encaissement ou un autre avoir
+        // sur cette facture (Hub ou garantie) attend, et les lectures qui suivent voient le validé.
         await tx.$queryRaw`SELECT id FROM "factures_formation" WHERE id = ${origine.id}::uuid FOR UPDATE`;
         if (avecCrochets) {
-          const relu = await tx.factureFormation.aggregate({
-            where: { avoirDeId: origine.id, statut: { not: "annulee" } },
-            _sum: { montantHtCents: true },
-          });
-          if (Math.abs(relu._sum.montantHtCents ?? 0) !== dejaAvoirHtCents) {
-            throw new Error(
-              "Un autre avoir vient d'être émis sur cette facture : recharger la page et recommencer.",
-            );
-          }
-          await options.avant?.(tx);
+          // Puis seulement le verrou par facture d'origine des avoirs à crochets (même ordre partout).
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`avoir-origine:${origine.id}`}))`;
         }
+        const relu = await tx.factureFormation.aggregate({
+          where: { avoirDeId: origine.id, statut: { not: "annulee" } },
+          _sum: { montantHtCents: true },
+        });
+        if (Math.abs(relu._sum.montantHtCents ?? 0) !== dejaAvoirHtCents) {
+          throw new Error(
+            "Un autre avoir vient d'être émis sur cette facture : recharger la page et recommencer.",
+          );
+        }
+        await options.avant?.(tx);
         const cree = await tx.factureFormation.create({
           data: {
             numero,
@@ -648,7 +683,8 @@ export async function genererAvoirFacture(
           montantTtcCents: Math.abs(totaux.totalTtcCents),
         };
         await options.apres?.(tx, complet);
-        soldeeParAvoir = await solderParAvoir(tx, origine.id, now);
+        // Avec `tx`, l'avoir rend de l'argent au client : il ne solde jamais.
+        soldeeParAvoir = options.tx ? false : await solderParAvoir(tx, origine.id, now);
         return complet;
       });
       avoirCree = avoir;
@@ -671,7 +707,7 @@ export async function genererAvoirFacture(
   }
 
   // Pont dossier de financement (best-effort), après NOTRE commit seulement.
-  if (soldeeParAvoir && !options.tx && origine.dossierFinancementId !== null) {
+  if (soldeeParAvoir && origine.dossierFinancementId !== null) {
     await marquerPaiementRecuSiSoldee(origine.dossierFinancementId);
   }
 
@@ -731,6 +767,7 @@ export async function genererAvoirFacture(
       documentId: null,
       montantHtCents: avoirCree.montantHtCents,
       montantTtcCents: avoirCree.montantTtcCents,
+      soldeeParAvoir,
       produirePdf,
     };
   }
@@ -742,6 +779,7 @@ export async function genererAvoirFacture(
     documentId,
     montantHtCents: avoirCree.montantHtCents,
     montantTtcCents: avoirCree.montantTtcCents,
+    soldeeParAvoir,
   };
 }
 
@@ -808,6 +846,7 @@ export async function enregistrerPaiementFacture(
         statut: true,
         montantTtcCents: true,
         montantHtCents: true,
+        montantTvaCents: true,
         dossierFinancementId: true,
         avoirDeId: true,
       },
@@ -823,11 +862,12 @@ export async function enregistrerPaiementFacture(
 
     // Montant dû NET : TTC de la facture MOINS les avoirs émis dessus (revue
     // M3/M4 — une créance éteinte par avoir ne doit plus rien attendre).
-    const avoirs = await tx.factureFormation.aggregate({
+    // Ligne à ligne (pas un `_sum`) : le repli HT + TVA se fait avoir par avoir.
+    const avoirs = await tx.factureFormation.findMany({
       where: { avoirDeId: facture.id, statut: { not: "annulee" } },
-      _sum: { montantTtcCents: true },
+      select: { montantTtcCents: true, montantHtCents: true, montantTvaCents: true },
     });
-    const avoirsTtcCents = avoirs._sum.montantTtcCents ?? 0; // négatif ou 0
+    const avoirsTtcCents = avoirs.reduce((somme, a) => somme + ttcCents(a), 0); // négatif ou 0
 
     const payment = await tx.payment.create({
       data: {
@@ -853,8 +893,8 @@ export async function enregistrerPaiementFacture(
       select: { amountCents: true, paidAt: true },
     });
     const totalEncaisse = paiements.reduce((somme, p) => somme + p.amountCents, 0);
-    // Montant dû = TTC net des avoirs (repli HT pour les anciennes factures).
-    const montantDu = (facture.montantTtcCents ?? facture.montantHtCents) + avoirsTtcCents;
+    // Montant dû = TTC net des avoirs (repli HT + TVA pour les anciennes pièces).
+    const montantDu = ttcCents(facture) + avoirsTtcCents;
     const statut = calculerStatutEncaissement(montantDu, totalEncaisse);
     if (statut === "emise") {
       // Défensif : impossible ici (montant > 0 vient d'être encaissé).

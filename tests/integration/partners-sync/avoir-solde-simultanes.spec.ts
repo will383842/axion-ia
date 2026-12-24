@@ -3,7 +3,7 @@
  * solde par avoir.
  *
  *   (1) un avoir et un encaissement simultanés : aucun interblocage, la facture finit soldée ;
- *   (2) deux avoirs simultanés : aucun interblocage, les deux passent, la facture finit soldée.
+ *   (2) deux avoirs simultanés : aucun interblocage, un seul passe, l'autre est refusé.
  *
  * La simultanéité n'est pas laissée au hasard : une transaction témoin retient la facture jusqu'à
  * ce que les écrivains attendent un verrou, puis les relâche.
@@ -209,7 +209,7 @@ describe.each([
     expect(f.paidAt).not.toBeNull();
   });
 
-  it("deux avoirs simultanés : aucun interblocage, les deux passent, la facture finit soldée", async () => {
+  it("deux avoirs simultanés : aucun interblocage, un seul passe, l'autre est refusé", async () => {
     const id = await facture();
     await encaisser(id, 600, "12");
     let deux!: Promise<PromiseSettledResult<unknown>[]>;
@@ -218,8 +218,11 @@ describe.each([
       await enAttenteDeVerrou(2);
     });
 
-    expect(issuesDe(await deux)).toEqual(["ok", "ok"]);
-    expect(await prisma.factureFormation.count({ where: { avoirDeId: id } })).toBe(2);
-    expect((await lue(id)).statut).toBe("payee");
+    expect(issuesDe(await deux).sort()).toEqual([
+      "Error: Un autre avoir vient d'être émis sur cette facture : recharger la page et recommencer.",
+      "ok",
+    ]);
+    expect(await prisma.factureFormation.count({ where: { avoirDeId: id } })).toBe(1);
+    expect((await lue(id)).statut).toBe("partiellement_payee");
   });
 });

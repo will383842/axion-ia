@@ -14,6 +14,9 @@ const h = vi.hoisted(() => {
     $queryRaw: vi.fn(async () => {
       ordre.push("ligne");
     }),
+    garantieJourneeIa: {
+      findFirst: vi.fn(async (): Promise<{ id: string } | null> => null),
+    },
     payment: {
       findMany: vi.fn(async (): Promise<{ amountCents: number; paidAt: Date | null }[]> => []),
     },
@@ -124,7 +127,7 @@ describe("genererAvoirFacture avec crochets", () => {
     );
     expect(h.prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(transactionFait).not.toHaveBeenCalled();
-    expect(h.ordre).toEqual(["verrou", "ligne", "avant", "create", "apres"]);
+    expect(h.ordre).toEqual(["ligne", "verrou", "avant", "create", "apres"]);
     expect(r).toMatchObject({ montantHtCents: 50_000, montantTtcCents: 60_000 });
   });
   it("TTC = reste, sans avoir antérieur → négation intégrale : 1 788,00 € TTC / 1 490,00 € HT", async () => {
@@ -176,6 +179,16 @@ describe("genererAvoirFacture avec crochets", () => {
     ).rejects.toThrow(/autre avoir/);
     expect(h.tx.factureFormation.create).not.toHaveBeenCalled();
   });
+  it("sans crochet aussi : un autre avoir apparu sous verrou → refus, rien n'est créé", async () => {
+    h.tx.factureFormation.aggregate.mockResolvedValue({ _sum: { montantHtCents: -50_000 } });
+    await expect(
+      genererAvoirFacture({ factureId: "fac-1", montantPartielHtCents: 50_000, motif: "m" }),
+    ).rejects.toThrow(
+      "Un autre avoir vient d'être émis sur cette facture : recharger la page et recommencer.",
+    );
+    expect(h.tx.factureFormation.create).not.toHaveBeenCalled();
+    expect(h.prisma.$transaction).toHaveBeenCalledTimes(1);
+  });
   it("sans crochet : vraie transaction, facture d'origine verrouillée, pas de verrou advisory", async () => {
     await genererAvoirFacture({ factureId: "fac-1", montantPartielHtCents: 50_000, motif: "m" });
     expect(h.prisma.$transaction).toHaveBeenCalledTimes(1);
@@ -218,7 +231,7 @@ describe("genererAvoirFacture avec crochets", () => {
     );
     expect(h.prisma.$transaction).not.toHaveBeenCalled();
     expect(transactionFait).not.toHaveBeenCalled();
-    expect(h.ordre).toEqual(["verrou", "ligne", "create"]);
+    expect(h.ordre).toEqual(["ligne", "verrou", "create"]);
     // Rien n'est validé : pas de PDF ici, l'appelant le produit après commit.
     expect(h.prisma.factureFormation.update).not.toHaveBeenCalled();
     expect(r.documentId).toBeNull();
@@ -301,11 +314,70 @@ describe("genererAvoirFacture : l'avoir éteint le reste dû (AU32)", () => {
     });
   });
 
-  it("avec `tx` de l'appelant : soldée dans sa transaction, pas de pont dossier avant son commit", async () => {
+  it("avec `tx` de l'appelant (remboursement) : jamais soldée, pas de pont dossier", async () => {
     passe({});
-    await emettre({ tx: h.tx as never });
-    expect(h.tx.factureFormation.update).toHaveBeenCalledTimes(1);
+    const r = await emettre({ tx: h.tx as never });
+    expect(h.tx.factureFormation.update).not.toHaveBeenCalled();
     expect(pontDossier).not.toHaveBeenCalled();
+    expect(r.soldeeParAvoir).toBe(false);
+  });
+
+  it("le résultat dit si la facture a été soldée", async () => {
+    passe({});
+    expect((await emettre()).soldeeParAvoir).toBe(true);
+    passe({ encaisse: 100_000 });
+    expect((await emettre()).soldeeParAvoir).toBe(false);
+  });
+
+  it("remboursement de garantie déjà porté par la facture : un avoir ordinaire ne la solde pas", async () => {
+    passe({});
+    h.tx.factureFormation.findUniqueOrThrow.mockResolvedValue({
+      statut: "partiellement_payee",
+      montantTtcCents: 178_800,
+      montantHtCents: 149_000,
+      devisId: "dev-1",
+    } as never);
+    h.tx.factureFormation.findMany.mockResolvedValue([{ id: "avoir-0", ...AVOIR }] as never);
+    h.tx.garantieJourneeIa.findFirst.mockResolvedValueOnce({ id: "g-1" });
+    await emettre();
+    expect(h.tx.factureFormation.update).not.toHaveBeenCalled();
+    expect(h.tx.garantieJourneeIa.findFirst).toHaveBeenCalledWith({
+      where: {
+        decision: "remboursement",
+        avoirId: { not: null },
+        OR: [
+          { avoirId: { in: ["avoir-0"] } },
+          { factureId: "fac-1" },
+          { facture: { devisId: "dev-1" } },
+        ],
+      },
+      select: { id: true },
+    });
+  });
+
+  it("TTC non renseigné (facture et avoirs) : le repli est HT + TVA", async () => {
+    passe({});
+    const sansTtc = { statut: "partiellement_payee", montantTtcCents: null };
+    h.tx.factureFormation.findUniqueOrThrow.mockResolvedValue({
+      ...sansTtc,
+      montantHtCents: 149_000,
+      montantTvaCents: 29_800,
+    } as never);
+    h.tx.factureFormation.findMany.mockResolvedValue([
+      {
+        montantTtcCents: null,
+        montantHtCents: -50_000,
+        montantTvaCents: -10_000,
+        gesteCommercial: false,
+      },
+    ] as never);
+    // Dû net 178 800 − 60 000 = 118 800 : couvert. Un cent de moins encaissé : ouvert.
+    h.tx.payment.findMany.mockResolvedValue([{ amountCents: 118_799, paidAt: null }]);
+    await emettre();
+    expect(h.tx.factureFormation.update).not.toHaveBeenCalled();
+    h.tx.payment.findMany.mockResolvedValue([{ amountCents: 118_800, paidAt: null }]);
+    await emettre();
+    expect(h.tx.factureFormation.update).toHaveBeenCalledTimes(1);
   });
 
   it.each([
