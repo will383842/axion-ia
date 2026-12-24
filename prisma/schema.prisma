@@ -20928,6 +20928,7 @@ model RobotIaJour {
 /// Panel GEO (P11) : une question posée à Claude + `web_search`, un jour donné. On garde les URL et
 /// domaines cités, la présence et le rang d'axion-ia.com ; JAMAIS le texte intégral de la réponse.
 /// `question_id` + `version` désignent la question de la liste validée par Will.
+/// `marque_citee` et `faits_exacts` (P-ia-5) sont calculés en mémoire ; NULL = non mesuré.
 /// rgpd: technique — questions génériques de dirigeants et URL publiques citées ; aucune donnée sur une personne
 model GeoPanelReponse {
   id            Int      @id @default(autoincrement())
@@ -20942,6 +20943,10 @@ model GeoPanelReponse {
   rang          Int?
   nbRecherches  Int      @default(0) @map("nb_recherches")
   coutUsd       Float    @default(0) @map("cout_usd")
+  /// La réponse nomme la marque, avec ou sans lien.
+  marqueCitee   Boolean? @map("marque_citee")
+  /// « vrai », « faux » ou « absent ».
+  faitsExacts   String?  @map("faits_exacts") @db.VarChar(6)
   creeLe        DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
 
   @@unique([date, questionId, version, moteur], map: "geo_panel_reponses_cle_key")

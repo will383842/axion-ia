@@ -11,6 +11,9 @@
  * Argent (fail-closed) : un job porteur de P0 (`origine: "pilotage"`, sous-plafonds 2 $/jour et
  * 30 $/mois) + `assertPlafondsClaude` RÉSERVENT le coût maximal AVANT chaque appel ; le premier refus
  * arrête la passe. Le coût réel solde la réservation. Aucun appel réseau dans les tests (injection).
+ *
+ * V2 (P-ia-5), derrière `PANEL_GEO_V2_ENABLED` : 3 tirages par question, par moteur et par mois
+ * (`tirages.ts`), et deux mesures tirées du texte en mémoire (`mention.ts`). Porte de coût inchangée.
  */
 import type { PrismaClient } from "../../../../../prisma/generated/client";
 import {
@@ -28,8 +31,10 @@ import type { GenerationRequest } from "../../providers/IProvider";
 import { DOMAINE_SITE } from "./domaine-site";
 import { construireReponseGardee } from "./concurrents";
 import { garderReponse, lireConfig } from "./stockage-concurrents";
+import { faitsExacts, marqueCitee } from "./mention";
 import { moteursExternes, type MoteurExterne } from "./moteurs";
 import { listeValidee, type QuestionPanel } from "./panel-questions";
+import { panelGeoV2Actif, tiragesDuJour } from "./tirages";
 
 export const CLE_CONFIG_PANEL = "geo_panel";
 export const CLE_CONFIG_QUESTIONS = "geo_panel_questions";
@@ -353,16 +358,39 @@ export async function tachePanelGeo(
   // G8 : sans liste de concurrents validée en console, le texte des réponses n'est jamais gardé.
   const concurrents = await lireConfig(prisma).catch(() => null);
 
+  const v2 = panelGeoV2Actif();
   const date = new Date(`${jour}T00:00:00Z`);
   const existantes = await prisma.geoPanelReponse.findMany({
-    where: { date, version: liste.version, moteur: { in: moteurs.map((m) => m.id) } },
-    select: { questionId: true, moteur: true },
+    where: {
+      date: v2 ? { gte: new Date(`${jour.slice(0, 7)}-01T00:00:00Z`), lte: date } : date,
+      version: liste.version,
+      moteur: { in: moteurs.map((m) => m.id) },
+    },
+    select: { questionId: true, moteur: true, date: true },
   });
+  const duMois = (id: string) =>
+    existantes
+      .filter((e) => e.moteur === id)
+      .map((e) => ({
+        questionId: e.questionId,
+        jour: v2 ? e.date.toISOString().slice(0, 10) : jour,
+      }));
   const faitesPar = (id: string) =>
-    new Set(existantes.filter((e) => e.moteur === id).map((e) => e.questionId));
-  const aFaire = moteurs.map((m) => ({
+    new Set(
+      duMois(id)
+        .filter((e) => e.jour === jour)
+        .map((e) => e.questionId),
+    );
+  // V2 : le moteur le moins servi du mois passe le premier, sinon un plafond atteint chaque jour
+  // reporterait toujours les tirages du même.
+  const ordre = v2
+    ? [...moteurs].sort((a, b) => duMois(a.id).length - duMois(b.id).length)
+    : moteurs;
+  const aFaire = ordre.map((m) => ({
     moteur: m,
-    restantes: du_jour.filter((q) => !faitesPar(m.id).has(q.id)),
+    restantes: (v2 ? tiragesDuJour(liste.questions, duMois(m.id), jour) : du_jour).filter(
+      (q) => !faitesPar(m.id).has(q.id),
+    ),
   }));
   const dejaFaites = faitesPar(MOTEUR_PANEL).size;
   if (aFaire.every((x) => x.restantes.length === 0))
@@ -401,7 +429,13 @@ export async function tachePanelGeo(
             rang: r.rang,
             nbRecherches: r.nbRecherches,
             coutUsd: r.coutUsd,
+            // Sans texte, rien n'est mesuré : la colonne reste vide, jamais « non cité ».
+            ...(v2 && r.texte
+              ? { marqueCitee: marqueCitee(r.texte), faitsExacts: faitsExacts(r.texte) }
+              : {}),
           },
+          // Ne relit que l'identifiant : un worker en avance sur la migration n'échoue pas ici.
+          select: { id: true },
         });
         posees += 1;
         if (concurrents?.actif && r.texte) {
