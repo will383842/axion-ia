@@ -277,3 +277,76 @@ describe("réponses du modèle sans verdict (AUD-L5b-4)", () => {
     expect(trou.sansVerdict).toBe(1);
   });
 });
+
+/** Phrases réellement envoyées au modèle, tous lots confondus. */
+async function envoyees(output: GeneratorOutput): Promise<string[]> {
+  const d = deps();
+  await verifierSortie(output, CTX, d);
+  return d.appeler.mock.calls.flatMap((c) => {
+    const corps = (c as unknown[])[0] as { messages: Array<{ content: string }> };
+    return [...corps.messages[0]!.content.matchAll(/^Affirmation \d+ : « (.*) »$/gm)].map(
+      (m) => m[1]!,
+    );
+  });
+}
+
+const vide = (extra: Partial<GeneratorOutput> = {}): GeneratorOutput => ({
+  ...sortie(0),
+  faq: [],
+  ...extra,
+});
+
+const long = (fin: string) => `${"Les entreprises du secteur avancent, ".repeat(9)}${fin}`;
+
+describe("liste des affirmations à vérifier (AUD-L5b-4)", () => {
+  it("tableau : chaque ligne devient « en-tête : valeur », même après 280 caractères", async () => {
+    const lignes = Array.from(
+      { length: 12 },
+      (_, i) => `<tr><td>Activité de service numéro ${i}</td><td>à préciser</td></tr>`,
+    ).join("");
+    const bodyHtml = `<table><thead><tr><th>Secteur</th><th>Part équipée</th></tr></thead><tbody>${lignes}<tr><td>Commerce</td><td>42 %</td></tr></tbody></table>`;
+    expect(await envoyees(vide({ bodyHtml }))).toEqual([
+      "Secteur : Commerce ; Part équipée : 42 %",
+    ]);
+  });
+
+  it("phrase longue : le dernier chiffre est envoyé", async () => {
+    const liste = await envoyees(vide({ bodyHtml: `<p>${long("dont 73 % équipées.")}</p>` }));
+    expect(liste.join(" ")).toContain("73 %");
+    for (const phrase of liste) expect(phrase.length).toBeLessThanOrEqual(280);
+  });
+
+  it("phrase longue sans ponctuation : « 1 200 EUR » n'est pas coupé", async () => {
+    for (let n = 255; n <= 285; n++) {
+      const debut = "mot ".repeat(80).slice(0, n - 1);
+      const liste = await envoyees(
+        vide({ bodyHtml: `<p>${debut} 1 200 EUR par poste ${"et ".repeat(20)}fin.</p>` }),
+      );
+      expect(liste.some((p) => p.includes("1 200 EUR"))).toBe(true);
+    }
+  });
+
+  it.each([
+    ["titre", { title: "Titre : 11 % d'entreprises" }],
+    ["metaTitle", { metaTitle: "Méta : 12 % d'entreprises" }],
+    ["metaDescription", { metaDescription: "Description : 13 % d'entreprises." }],
+    ["directAnswer", { directAnswer: "Réponse : 14 % d'entreprises." }],
+    ["keyTakeaway", { keyTakeaway: "Point clé : 15 % d'entreprises." }],
+    ["expertQuote", { expertQuote: { name: "N", title: "T", text: "Avis : 16 % d'entreprises." } }],
+  ])("champ lu : %s", async (_nom, extra) => {
+    expect(await envoyees(vide(extra))).toHaveLength(1);
+  });
+
+  it("la section des sources de la plateforme n'est pas envoyée", async () => {
+    const bodyHtml =
+      '<p>Texte.</p><section id="sources-axion"><h2>Sources</h2><ul><li><a href="https://a.fr" target="_blank" rel="noopener noreferrer">Insee (consulté le 01/02/2026)</a></li></ul></section>';
+    expect(await envoyees(vide({ bodyHtml }))).toEqual([]);
+  });
+
+  it("25 affirmations : partielle", async () => {
+    const out = await verifierSortie(sortie(24), CTX, deps());
+    expect(out.verificationWeb?.verdicts).toHaveLength(24);
+    expect(out.verificationWeb?.statut).toBe("partielle");
+    expect(out.verificationWeb?.raison).toContain("1 affirmation(s) au-delà");
+  });
+});
