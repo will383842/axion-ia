@@ -8,12 +8,14 @@ import type { ComponentProps, ReactNode } from "react";
  * le navigateur doit donc refuser « trois espaces » lui aussi, avant toute question de confirmation.
  */
 export function TexteObligatoire({
+  id,
   minLength = 1,
   ...reste
-}: Omit<ComponentProps<"textarea">, "required" | "onChange">) {
+}: Omit<ComponentProps<"textarea">, "id" | "required" | "onChange"> & { readonly id: string }) {
   return (
     <textarea
       {...reste}
+      id={id}
       required
       minLength={minLength}
       onChange={({ target: t }) =>
