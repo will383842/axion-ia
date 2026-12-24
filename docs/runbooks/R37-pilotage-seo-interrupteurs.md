@@ -266,7 +266,8 @@ décompressé contre 2 Mo et fin de `</head>` contre 300 Ko (information à 60 %
 quand une famille entre en alerte, pas à chaque mise en ligne. Mesure seulement.
 
 Les 30 derniers relevés sont gardés en base (table `settings`, clé `seo_controles_mise_en_ligne`), sans
-migration. L'alerte arrive sous le titre « Site en ligne : écart au contrôle ».
+migration. La console les montre à l'onglet « Santé » (« Contrôles après mise en ligne »). L'alerte arrive sous le
+titre « Site en ligne : écart au contrôle ».
 
 ## Départements sans contenu en `noindex` : éteint
 

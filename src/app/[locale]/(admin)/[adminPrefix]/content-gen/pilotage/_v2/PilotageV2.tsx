@@ -75,6 +75,8 @@ import { Prospects } from "./Prospects";
 import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
+import { JournalMisesEnLigne } from "./JournalMisesEnLigne";
+import type { ReleveControle } from "@/server/seo-pilotage/controles-mise-en-ligne/lecture";
 import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import { ResultatsEnrichis } from "./ResultatsEnrichis";
@@ -577,6 +579,8 @@ interface Props {
   readonly alertesSeo?: ReadonlyArray<LigneAlerteSeo> | null | undefined;
   /** Onglet « Santé » : site réclamé chez Google et Bing. */
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
+  /** Onglet « Santé » : contrôles après mise en ligne (`null` = illisible, absent = non chargé). */
+  readonly journalControles?: ReadonlyArray<ReleveControle> | null | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
   /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
@@ -676,6 +680,7 @@ export function PilotageV2({
   sitemaps = null,
   aujourdhui = null,
   verifications = [],
+  journalControles,
   audience,
   prospects = null,
   prospectsAutorise = false,
@@ -798,6 +803,7 @@ export function PilotageV2({
               <PagesTemoins vue={pagesTemoins} />
             </Section>
           ) : null}
+          <JournalMisesEnLigne journal={journalControles} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
           </Section>
