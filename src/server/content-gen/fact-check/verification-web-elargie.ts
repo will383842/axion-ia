@@ -113,20 +113,20 @@ function morceaux(phrase: string): string[] {
   return sortie;
 }
 
-/** Phrases à vérifier, champ par champ puis bloc par bloc, dédoublonnées. */
+/** Phrases à vérifier, dédoublonnées : le corps d'abord, pour qu'il garde les places des lots. */
 function affirmationsDe(output: GeneratorOutput): string[] {
   const corps = retirerSectionSourcesPlateforme(output.bodyHtml ?? "").replace(
     /<table\b[^>]*>([\s\S]*?)<\/table>/gi,
     (_, interieur: string) => lignesDeTableau(interieur),
   );
   const parties = [
+    ...corps.split(BALISES_DE_BLOC),
     output.title,
     output.metaTitle,
     output.metaDescription,
     output.directAnswer,
     output.keyTakeaway,
     output.expertQuote?.text,
-    ...corps.split(BALISES_DE_BLOC),
     ...output.faq.flatMap((f) => [f.question, f.answer]),
   ];
   const phrases = parties.flatMap((p) => splitSentences(p ?? "").flatMap(morceaux));

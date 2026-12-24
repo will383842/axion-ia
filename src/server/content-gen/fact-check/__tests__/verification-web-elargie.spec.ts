@@ -447,6 +447,29 @@ describe("liste des affirmations à vérifier (AUD-L5b-4)", () => {
     expect(await envoyees(vide({ bodyHtml }))).toEqual([]);
   });
 
+  const champsDeTete = {
+    title: "Titre : 91 % d'entreprises",
+    metaDescription: "Description : 92 % d'entreprises.",
+    directAnswer: "Réponse : 93 % d'entreprises.",
+  };
+
+  it("plus de 24 affirmations dans le corps : que des affirmations du corps (AUD-L5b-5)", async () => {
+    const liste = await envoyees({ ...sortie(30), ...champsDeTete });
+    expect(liste).toHaveLength(24);
+    for (const phrase of liste) expect(phrase).toMatch(/^Le secteur \d+ compte/);
+  });
+
+  it("article court : titre, meta et réponse directe après le corps (AUD-L5b-5)", async () => {
+    const liste = await envoyees({ ...sortie(2), faq: [], ...champsDeTete });
+    expect(liste).toEqual([
+      "Le secteur 1 compte 11 % d'entreprises équipées.",
+      "Le secteur 2 compte 12 % d'entreprises équipées.",
+      champsDeTete.title,
+      champsDeTete.metaDescription,
+      champsDeTete.directAnswer,
+    ]);
+  });
+
   it("25 affirmations : partielle", async () => {
     const out = await verifierSortie(sortie(24), CTX, deps());
     expect(out.verificationWeb?.verdicts).toHaveLength(24);
