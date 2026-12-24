@@ -15,6 +15,7 @@
  * - 401 : signature absente, hors fenêtre, ou invalide.
  * - 422 : corps qui ne respecte pas le contrat.
  * - 500 : secret serveur absent (défaut de configuration, pas d'appelant).
+ * - 503 : portée `reseau` seulement, drapeau fermé ou table absente (le CRM réessaie).
  *
  * 🔴 ANTI-BOUCLE : ce handler n'appelle AUCUNE fonction `sync*ToCrm`. Un
  * événement d'origine `crm` appliqué ici ne repart jamais vers le CRM.
@@ -34,6 +35,13 @@ import {
   processInboundEvent,
   verifyInboundRequest,
 } from "@/server/crm-sync/inbound";
+import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
+import { isCrmInboundReseauEnabled } from "@/server/crm-sync/config";
+import {
+  appliquerRetourReseau,
+  estConsentementReseau,
+  lireConsentementReseau,
+} from "@/server/crm-sync/retour-reseau";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,6 +78,10 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "invalid_json" }, { status: 422 });
   }
 
+  // Portée `reseau` : traitée à part, après la signature. Elle n'entre jamais dans les portées
+  // de `inbound.ts`, dont les effets (lettre, adresse) ne la concernent pas.
+  if (estConsentementReseau(json)) return traiterConsentementReseau(json);
+
   const payload = parseInboundPayload(json);
   if (!payload) {
     return NextResponse.json({ error: "contract_violation" }, { status: 422 });
@@ -80,6 +92,22 @@ export async function POST(req: Request): Promise<NextResponse> {
     return NextResponse.json({ ok: true, outcome: result.outcome }, { status: 200 });
   } catch (error) {
     console.error("[crm-sync][entrant] traitement échoué:", error);
+    return NextResponse.json({ error: "processing_failed" }, { status: 500 });
+  }
+}
+
+async function traiterConsentementReseau(json: unknown): Promise<NextResponse> {
+  if (!isCrmInboundReseauEnabled()) {
+    return NextResponse.json({ error: "closed" }, { status: 503 });
+  }
+  const msg = lireConsentementReseau(json);
+  if (msg === null) return NextResponse.json({ error: "contract_violation" }, { status: 422 });
+  try {
+    const outcome = await appliquerRetourReseau(msg);
+    return NextResponse.json({ ok: true, outcome }, { status: 200 });
+  } catch (error) {
+    if (estTableAbsente(error)) return NextResponse.json({ error: "closed" }, { status: 503 });
+    console.error("[crm-sync][retour-reseau] traitement échoué :", (error as Error).name);
     return NextResponse.json({ error: "processing_failed" }, { status: 500 });
   }
 }

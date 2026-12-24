@@ -136,6 +136,37 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
 ]);
 
 /**
+ * ANIMATION du réseau d'apporteurs : les seuls gabarits que coupe l'opposition « réseau » reçue du
+ * CRM (`apporteur_reseau_opposition`). Liste FERMÉE : relevés, avenants, contrats et tout message
+ * d'exécution n'y entrent jamais.
+ */
+export const GABARITS_ANIMATION_RESEAU: ReadonlySet<string> = new Set([
+  "apporteur-challenge-annonce",
+]);
+
+/** Date de l'opposition « réseau » de l'apporteur qui porte cette adresse, sinon `null`. */
+async function dateOppositionReseau(adresse: string): Promise<Date | null> {
+  const empreinte = hashEmailForLookup(adresse);
+  if (empreinte === null) return null;
+  const apporteur = await prisma.apporteurReseau.findUnique({
+    where: { emailHash: empreinte },
+    select: { id: true },
+  });
+  if (!apporteur) return null;
+  try {
+    const ligne = await prisma.apporteurReseauOpposition.findUnique({
+      where: { apporteurId: apporteur.id },
+      select: { opposeeLe: true },
+    });
+    return ligne?.opposeeLe ?? null;
+  } catch (e) {
+    // Table pas encore migrée : comme avant son arrivée.
+    if ((e as { code?: unknown } | null)?.code === "P2021") return null;
+    throw e;
+  }
+}
+
+/**
  * CAMP-1 — les sollicitations des FORMATEURS INDÉPENDANTS (F1, F2, F7, F22, F55), tenues
  * dans leur propre liste : celle des apporteurs ne bouge pas.
  *
@@ -382,6 +413,20 @@ export async function verdictAvantEnvoi(
         // opposition. Nommer la seule première laisserait chercher du côté de la
         // newsletter un incident qui peut venir de `email_opposition`.
         "[email-suppression] lecture du désabonnement ou de l'opposition impossible à l'enfilage — relue au départ :",
+        codeDErreur(e),
+      );
+    }
+  }
+
+  if (GABARITS_ANIMATION_RESEAU.has(contexte.template)) {
+    try {
+      const depuis = await dateOppositionReseau(adresse);
+      if (depuis !== null) return { retenu: true, motif: "oppose", depuis };
+    } catch (e) {
+      // Comme l'opposition d'adresse : au départ rien ne part (le job est réessayé).
+      if (contexte.auDepart === true) throw e;
+      console.error(
+        "[email-suppression] lecture de l'opposition réseau impossible à l'enfilage — relue au départ :",
         codeDErreur(e),
       );
     }
