@@ -79,7 +79,12 @@ const h = vi.hoisted(() => {
     apporteurChangementEmail: table("changements", "apporteurId"),
     crmReseauSynchro: table("photos", "apporteurId"),
     emailLog: {
-      ...table("rebonds", "entityId"),
+      findMany: vi.fn(async (a: Record<string, unknown>) => {
+        // Lecture par adresses : même panne que la lecture d'une seule adresse.
+        if (etat.panneRebond && "recipient" in (a["where"] as Ligne))
+          throw new Error("base indisponible");
+        return lire("rebonds", etat.rebonds, a, "entityId");
+      }),
       // Lecture « rebond dur » d'une adresse (`lireRebondDur`).
       findFirst: vi.fn(async (a: { where: Ligne }) => {
         etat.lectures += 1;
@@ -421,6 +426,27 @@ describe("envoi", () => {
       count: 3,
       detail: "déclarations refusées (422) : 3",
     });
+  });
+
+  it("422 « apporteur_inactif » : réessai après 24 h à l'identique, sans alerte", async () => {
+    fetchMock.mockResolvedValueOnce(json(422, { erreur: "apporteur_inactif" }));
+    expect(await passage()).toMatchObject({ envoyes: 1, refus: 0, inactifs: 1, arret: null });
+    expect(suivi(1)).toMatchObject({ dernierCode: "422" });
+    expect(alertes()).toEqual([]);
+    expect(await passage(23 * HEURE)).toMatchObject({ envoyes: 0 });
+    expect(await passage(25 * HEURE)).toMatchObject({ acquittes: 1 });
+    expect(appel(1).corps).toBe(appel(0).corps);
+    expect(appel(1).entetes["Idempotency-Key"]).toBe(appel(0).entetes["Idempotency-Key"]);
+  });
+
+  it.each([
+    ["apporteur_inconnu", { erreur: "apporteur_inconnu" }],
+    ["champ « error »", { error: "apporteur_inactif" }],
+    ["sans code", {}],
+  ])("422 %s : toujours signalé", async (_nom, corps) => {
+    fetchMock.mockResolvedValueOnce(json(422, corps));
+    expect(await passage()).toMatchObject({ refus: 1, inactifs: 0 });
+    expect(alertes().map((a) => a.nature)).toEqual(["declaration_refus"]);
   });
 
   it("409 : figée, alerte, plus aucun essai même si la fiche change", async () => {
@@ -810,11 +836,46 @@ describe("adresse en rebond dur, quel que soit l'envoi", () => {
     expect(suivi(2)).toBeUndefined();
   });
 
-  it("lecture du rebond en échec : arrêt du passage, aucun envoi", async () => {
-    h.etat.panneRebond = true;
-    expect((await passage()).arret).toBe("oppositions_illisibles");
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(h.etat.suivis).toEqual([]);
+  it.each([
+    ["partie", [courriel(1)]],
+    ["jamais partie", []],
+  ])(
+    "lecture du rebond en échec (prise de contact %s) : motif propre, aucun envoi",
+    async (_n, l) => {
+      h.etat.rebonds = l;
+      h.etat.panneRebond = true;
+      expect((await passage()).arret).toBe("rebonds_illisibles");
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(h.etat.suivis).toEqual([]);
+      expect(alertes()).toEqual([
+        { kind: "reseau_canal", nature: "declarations_rebonds", detail: "rebonds_illisibles" },
+      ]);
+    },
+  );
+
+  it("vingt adresses mortes rangées devant n'empêchent pas la suivante de partir", async () => {
+    const mortes = Array.from({ length: PLAFOND_DECLARATIONS }, (_, i) => i + 1);
+    const saine = PLAFOND_DECLARATIONS + 1;
+    h.etat.presentations = [...mortes, saine].map((n) => presentation(n));
+    // Rebond relevé sur un AUTRE envoi : seul le contrôle par adresse l'écarte.
+    h.etat.rebonds = [
+      ...[...mortes, saine].map((n) => courriel(n)),
+      ...mortes.map((n) => autreEnvoi(n)),
+    ];
+    expect(await passage()).toMatchObject({ envoyes: 1, acquittes: 1 });
+    expect(appel(0).corps).toContain(id(saine));
+  });
+
+  it("comptage « en attente » : une lecture des rebonds par page, pas une par ligne", async () => {
+    h.etat.presentations = Array.from({ length: 30 }, (_, i) => presentation(i + 1));
+    h.etat.rebonds = [autreEnvoi(2), autreEnvoi(3)];
+    h.prisma.emailLog.findFirst.mockClear();
+    h.prisma.emailLog.findMany.mockClear();
+    const bilan = await passage();
+    expect(bilan.enAttente).toBe(28);
+    expect(h.prisma.emailLog.findFirst).not.toHaveBeenCalled();
+    // Rebond de prise de contact, prise de contact partie, rebonds par adresse.
+    expect(h.prisma.emailLog.findMany).toHaveBeenCalledTimes(3);
   });
 
   it.each(["soft", "hard_leve"])("rebond « %s » : la déclaration part", async (bounceType) => {
@@ -844,6 +905,13 @@ describe("présentation effacée", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(alertes()).toEqual([]);
     expect(suivi(1)).toMatchObject({ dernierCode: "anomalie_effacee", emisLe: T0, essais: 1 });
+  });
+
+  it("effacée et jamais partie : pas « en attente »", async () => {
+    h.etat.presentations[0]!["personneEmail"] = MARQUE_EFFACEMENT;
+    h.etat.rebonds = [];
+    expect(await passage()).toMatchObject({ envoyes: 0, enAttente: 0 });
+    expect(h.etat.suivis).toEqual([]);
   });
 
   it("une autre anomalie (« invalide ») alerte toujours", async () => {
