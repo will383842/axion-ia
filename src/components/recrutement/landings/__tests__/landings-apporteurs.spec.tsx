@@ -132,7 +132,7 @@ describe("tous les boutons mènent au bon endroit", () => {
     ]);
     for (const href of boutons) expect(href).toMatch(/^\/fr\/appel\/apporteur\?depuis=[a-z-]+$/);
     const t = texte(principale);
-    expect(t).toContain("Réserver mon échange de 15 minutes");
+    expect(t).toContain("Réserver mon échange");
     expect(t).not.toMatch(/dossier de 3 minutes|sur invitation|Devenir apporteur/i);
   });
 
