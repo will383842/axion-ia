@@ -242,6 +242,7 @@ function horsExceptionDementis(texte: string): string[] {
  * SEPTIÈME EXCEPTION : la liste « ne pas démarcher » (éteinte par défaut). Elle n'envoie qu'un
  * SIREN ou un SIRET et une date. UN fichier, trois lectures des présentations sous leur forme
  * ENTIÈRE, avec la seule liste fermée ci-dessous : ni nom, ni coordonnée, ni besoin, ni note.
+ * Et une lecture des apporteurs : la seule date de résiliation.
  */
 const FICHIER_DES_ABSTENTIONS = "src/server/crm-sync/reseau-abstention.ts";
 const COLONNES_DES_ABSTENTIONS = `const SELECT_PRESENTATION = {
@@ -265,6 +266,13 @@ const LECTURES_DES_ABSTENTIONS = [
   `.presentationEntreprise.findMany({
     where: { siren: { in: [...new Set(refus.map((p) => p.siren))] }, statut: { in: [...OCCUPANTS] } },
     select: SELECT_PRESENTATION,
+  })`,
+  `.apporteurReseau.findMany({
+    where: {
+      id: { in: [...new Set(terminees.map((p) => p.apporteurId))] },
+      resilieAt: { gte: depuis },
+    },
+    select: { id: true, resilieAt: true },
   })`,
 ];
 
@@ -443,13 +451,14 @@ describe("le dossier client ne part pas au CRM", () => {
     expect(sqlBrut.test("await prisma.$queryRaw`SELECT 1`")).toBe(true);
   });
 
-  it("l'exception « ne pas démarcher » : trois lectures, liste de colonnes fermée", () => {
+  it("l'exception « ne pas démarcher » : quatre lectures, colonnes fermées", () => {
     const source = sansCommentaires(lire(FICHIER_DES_ABSTENTIONS));
     expect(lectureDuDossier().test(source)).toBe(true);
     expect(horsExceptionAbstentions(source)).toEqual([]);
     for (const faute of [
       source.replace("protegeeJusquAt: true,", "protegeeJusquAt: true, personneNom: true,"),
       source.replace('statut: "hors_champ", ', ""),
+      source.replace("resilieAt: true }", "resilieAt: true, nom: true }"),
       `${source}\nawait prisma.presentationEntreprise.findMany({ select: SELECT_PRESENTATION });`,
       `${source}\nawait prisma.presentationCoordonnees.findMany({});`,
     ])

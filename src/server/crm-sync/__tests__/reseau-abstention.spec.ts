@@ -10,6 +10,7 @@ const h = vi.hoisted(() => {
     etablissements: [] as Ligne[],
     propositions: [] as Ligne[],
     attentes: [] as Ligne[],
+    apporteurs: [] as Ligne[],
     priseSociete: false,
     horsEssai: null as null | Set<string>,
     lectures: 0,
@@ -52,6 +53,7 @@ const h = vi.hoisted(() => {
       presentationEtablissement: table("etablissements"),
       propositionRendezVousPresentation: table("propositions"),
       declarationEnAttente: table("attentes"),
+      apporteurReseau: table("apporteurs"),
     },
     redis: {
       get: vi.fn(async (k: string) => etat.redis.get(k) ?? null),
@@ -74,7 +76,12 @@ vi.mock("@/features/apporteurs-reseau/occupation", () => ({
   priseEnChargeSocieteOccupe: vi.fn(async () => h.etat.priseSociete),
 }));
 
-import { balayerAbstentionsReseau, corpsAbstention, finDeLAbstention } from "../reseau-abstention";
+import {
+  balayerAbstentionsReseau,
+  CLE_ETAT_ABSTENTION,
+  corpsAbstention,
+  finDeLAbstention,
+} from "../reseau-abstention";
 
 const SECRET = "s".repeat(64);
 const paris = (s: string) => new Date(s);
@@ -122,6 +129,7 @@ beforeEach(() => {
     etablissements: [],
     propositions: [],
     attentes: [],
+    apporteurs: [],
     priseSociete: false,
     horsEssai: null,
     lectures: 0,
@@ -640,5 +648,165 @@ describe("balayerAbstentionsReseau", () => {
     reponse = echec;
     await balayerAbstentionsReseau(h24(30));
     expect(h.alerte).not.toHaveBeenCalled();
+  });
+
+  describe("série d'échecs : close quand il n'y a plus rien à envoyer", () => {
+    const echec = () => new Response("", { status: 503 });
+    const etat = () =>
+      JSON.parse(h.etat.redis.get(CLE_ETAT_ABSTENTION)!) as Record<string, unknown>;
+
+    it("échec, liste vide, puis échec 10 jours après : pas d'alerte", async () => {
+      finie(1);
+      reponse = echec;
+      await balayerAbstentionsReseau(h24(0));
+      h.etat.presentations = [];
+      await balayerAbstentionsReseau(h24(1));
+      expect(etat()["echecDepuis"]).toBeNull();
+      finie(2);
+      await balayerAbstentionsReseau(h24(241));
+      expect(h.alerte).not.toHaveBeenCalled();
+    });
+
+    it("liste vide ou inchangée : série close, empreinte et refus gardés, une seule écriture", async () => {
+      finie(1);
+      await balayerAbstentionsReseau(h24(0));
+      const bon = etat();
+      finie(2);
+      reponse = echec;
+      await balayerAbstentionsReseau(h24(1));
+      // La liste revient à celle déjà acquittée.
+      h.etat.presentations.pop();
+      h.redis.set.mockClear();
+      await balayerAbstentionsReseau(h24(2));
+      expect(etat()).toMatchObject({
+        echecDepuis: null,
+        empreinte: bon["empreinte"],
+        envoyeLe: bon["envoyeLe"],
+        refuses: [],
+      });
+      await balayerAbstentionsReseau(h24(3));
+      h.etat.presentations = [];
+      await balayerAbstentionsReseau(h24(4));
+      expect(h.redis.set).toHaveBeenCalledTimes(1);
+    });
+
+    it("503, passage tout en 422, puis 503 plus de 24 h après le premier : pas d'alerte", async () => {
+      finie(1);
+      reponse = echec;
+      await balayerAbstentionsReseau(h24(0));
+      await balayerAbstentionsReseau(h24(20));
+      reponse = () => new Response("{}", { status: 422 });
+      await balayerAbstentionsReseau(h24(21));
+      finie(2);
+      reponse = echec;
+      await balayerAbstentionsReseau(h24(26));
+      expect(appels).toHaveLength(4);
+      expect(h.alerte).not.toHaveBeenCalledWith(expect.objectContaining({ kind: "reseau_canal" }));
+    });
+
+    it("échec, canal éteint 10 jours, échec : la série repart de zéro", async () => {
+      finie(1);
+      reponse = echec;
+      await balayerAbstentionsReseau(h24(0));
+      vi.stubEnv("CRM_SYNC_RESEAU_ABSTENTION_ENABLED", "false");
+      await balayerAbstentionsReseau(h24(24));
+      vi.stubEnv("CRM_SYNC_RESEAU_ABSTENTION_ENABLED", "true");
+      await balayerAbstentionsReseau(h24(240));
+      expect(h.alerte).not.toHaveBeenCalled();
+      expect(etat()["echecDepuis"]).toBe(h24(240).getTime());
+    });
+
+    it("ancien état sans l'heure du dernier échec : reste lu", async () => {
+      finie(1);
+      h.etat.redis.set(
+        CLE_ETAT_ABSTENTION,
+        JSON.stringify({
+          empreinte: null,
+          envoyeLe: 0,
+          refuses: [],
+          echecDepuis: h24(0).getTime(),
+        }),
+      );
+      reponse = echec;
+      await balayerAbstentionsReseau(h24(25));
+      expect(h.alerte).toHaveBeenCalledWith(expect.objectContaining({ kind: "reseau_canal" }));
+    });
+  });
+
+  describe("réservation retenue puis contrat résilié", () => {
+    const EFFET = paris("2027-04-01T00:00:00+02:00");
+    const APRES = paris("2027-04-02T08:00:00+02:00");
+    function retenue(n: number, terme: string) {
+      const id = finie(n);
+      Object.assign(reservationDe(id), { echueAt: null, reserveeJusquAt: paris(terme) });
+      return id;
+    }
+    const resilie = () => h.etat.apporteurs.push({ id: "a1", resilieAt: EFFET });
+
+    it("terme 10 mars, résiliation le 1er avril : fin comptée depuis le 1er avril", async () => {
+      retenue(1, "2027-03-10T23:59:59.999+01:00");
+      resilie();
+      await balayerAbstentionsReseau(APRES);
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-05-01" }]);
+    });
+
+    it("terme plus vieux que la fenêtre de lecture, résiliation récente : lue", async () => {
+      retenue(1, "2027-01-20T23:59:59.999+01:00");
+      resilie();
+      await balayerAbstentionsReseau(paris("2027-04-10T08:00:00+02:00"));
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-05-01" }]);
+    });
+
+    it("apporteur non résilié : inchangé", async () => {
+      retenue(1, "2027-03-10T23:59:59.999+01:00");
+      h.etat.apporteurs.push({ id: "a1", resilieAt: null });
+      await balayerAbstentionsReseau(APRES);
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-04-09" }]);
+    });
+
+    it("échue au terme avant la résiliation, ou validée : la résiliation ne change rien", async () => {
+      finie(1);
+      finie(2, { statut: "confirmee", confirmeeAt: VALIDE_LE });
+      resilie();
+      await balayerAbstentionsReseau(APRES);
+      expect(lignes()).toEqual([
+        { siren: "100000001", fin_le: "2027-04-09" },
+        { siren: "100000002", fin_le: "2027-01-09" },
+      ]);
+    });
+  });
+
+  describe("levée d'une attribution à toute l'entreprise dont le SIRET est connu", () => {
+    const SIRET = "10000000100011";
+    const validee = (siret: string) => {
+      const id = finie(1, { statut: "confirmee", confirmeeAt: VALIDE_LE });
+      h.etat.etablissements.push({ presentationId: id, siret, entreprise: true });
+    };
+
+    it("SIREN et SIRET levés, même date", async () => {
+      validee(SIRET);
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([
+        { siren: "100000001", fin_le: "2027-01-09" },
+        { siret: SIRET, fin_le: "2027-01-09" },
+      ]);
+    });
+
+    it.each(["", "20000000000011", "100000001"])("SIRET inconnu (%s) : SIREN seul", async (v) => {
+      validee(v);
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([{ siren: "100000001", fin_le: "2027-01-09" }]);
+    });
+
+    it("une abstention en cours d'une autre présentation sur le SIRET n'est pas levée", async () => {
+      validee(SIRET);
+      const autre = finie(2, { siren: "100000001" });
+      h.etat.etablissements.push({ presentationId: autre, siret: SIRET, entreprise: false });
+      await balayerAbstentionsReseau(MAINTENANT);
+      expect(lignes()).toEqual([
+        { siren: "100000001", fin_le: "2027-01-09" },
+        { siret: SIRET, fin_le: "2027-04-09" },
+      ]);
+    });
   });
 });
