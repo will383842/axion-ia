@@ -239,6 +239,10 @@ describe("calculerCitabilite — un fixture par critère", () => {
     const tete = `<link rel="canonical" href="${URL_PAGE}"><meta name="robots" content="noindex">`;
     expect(points(page({ tete })).indexable).toBe(0);
   });
+  it("indexable : max-image-preview:none n'est pas un noindex", () => {
+    const tete = `<link rel="canonical" href="${URL_PAGE}"><meta name="robots" content="max-image-preview:none">`;
+    expect(points(page({ tete })).indexable).toBe(10);
+  });
   it("indexable : canonique vers une autre page → 0", () => {
     const tete = `<link rel="canonical" href="https://axion-ia.com/fr/autre">`;
     expect(points(page({ tete })).indexable).toBe(0);

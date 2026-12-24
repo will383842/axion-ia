@@ -13,7 +13,7 @@
  */
 import type { PrismaClient } from "../../../prisma/generated/client";
 
-import { buildArticleUrl } from "@/server/content-gen/indexing/url-builder";
+import { buildArticleUrl } from "./adaptateur/axion-server-content-gen-indexing-url-builder";
 import { normaliserChemin, positionMoyenne } from "./donnees";
 import { ajouterJours, enDate, enJour } from "./ingestion/dates";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "./interrupteur";

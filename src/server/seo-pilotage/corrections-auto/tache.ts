@@ -27,8 +27,8 @@ import {
   lireRetraits,
   retraitsConfirmes,
   type RetraitPlan,
-} from "@/lib/seo/plan-retraits";
-import { SITE_URL } from "@/lib/seo";
+} from "../adaptateur/axion-lib-seo-plan-retraits";
+import { SITE_URL } from "../adaptateur/axion-lib-seo";
 
 export const DECIDE_PAR_K10 = "k10_auto";
 export const CIBLE_TYPE_PLAN = "plan_du_site";
@@ -189,7 +189,8 @@ function ecartsEnBond(total: number, reference: number[]): boolean {
 }
 
 async function revaliderParDefaut(plans: ReadonlyArray<string>): Promise<void> {
-  const { revalidateContent } = await import("@/server/content-gen/shared/revalidate-content");
+  const { revalidateContent } =
+    await import("../adaptateur/axion-server-content-gen-shared-revalidate-content");
   await revalidateContent({ paths: plans });
 }
 

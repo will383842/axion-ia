@@ -15,7 +15,7 @@ import {
   CLE_TITRES_DESCRIPTIONS,
   etatTitresFrais,
   lireEtatTitres,
-} from "@/server/site-explorer/titres-descriptions";
+} from "../adaptateur/axion-server-site-explorer-titres-descriptions";
 import { LIBELLES_CAUSE, RECETTES } from "../diagnostic/recettes";
 import {
   proposerCorrections,

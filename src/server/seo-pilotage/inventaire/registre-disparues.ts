@@ -19,7 +19,7 @@
  * change rien. Des adresses du site seulement, aucun chiffre de trafic.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { codeDepartementNormal } from "@/lib/equipe/departements-limitrophes";
+import { codeDepartementNormal } from "../adaptateur/axion-lib-equipe-departements-limitrophes";
 import { normaliserAdresse } from "./adresse";
 
 export const CLE_REGISTRE_DISPARUES = "seo_registre_urls_disparues";

@@ -44,6 +44,10 @@ vi.mock("@/lib/prisma", () => ({
     reviewQueue: { updateMany: ficheUpdateMany },
   },
 }));
+const { libererSujets } = vi.hoisted(() => ({ libererSujets: vi.fn() }));
+vi.mock("@/server/content-gen/porte-qualite-contexte-reel-io", () => ({
+  libererIntentionsDeJobsEcartes: libererSujets,
+}));
 vi.mock("../_auth", () => ({
   requireAdmin: vi.fn().mockResolvedValue({ user: { id: "u" } }),
   requireSuperAdmin: vi.fn(),
@@ -61,6 +65,7 @@ describe("cancelJob", () => {
     process.env.REDIS_URL = "redis://test:6379";
     removeGen.mockClear();
     removeImprove.mockClear();
+    libererSujets.mockClear();
     jobUpdateMany.mockResolvedValue({ count: 1 });
     Object.assign(fiche, { status: "needs_edits", reviewNotes: "Ajoutez un exemple." });
   });
@@ -69,6 +74,15 @@ describe("cancelJob", () => {
     await cancelJob("job-1");
     expect(removeGen).toHaveBeenCalledOnce();
     expect(removeImprove).toHaveBeenCalledOnce();
+  });
+
+  it("le sujet réservé par le job annulé est rendu ; rien d'annulé : rien rendu", async () => {
+    await cancelJob("job-1");
+    expect(libererSujets).toHaveBeenCalledWith(["job-1"]);
+    libererSujets.mockClear();
+    jobUpdateMany.mockResolvedValue({ count: 0 });
+    await cancelJob("job-1");
+    expect(libererSujets).not.toHaveBeenCalled();
   });
 
   it("fiche `needs_edits` rendue à la relecture, consigne conservée", async () => {
