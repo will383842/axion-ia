@@ -494,7 +494,7 @@ const RESULTATS: Readonly<Record<string, string>> = {
   correction_ecartee: "Correction écartée : rien n'a changé sur le site.",
   correction_remise: "Adresse remise au plan du site.",
   correction_introuvable: "Correction introuvable ou déjà traitée.",
-  redirection_creee: "Redirection créée : l'ancienne adresse mène à la nouvelle sous dix minutes.",
+  redirection_creee: "Redirection créée : l'ancienne adresse mène à la nouvelle sous une heure.",
   redirection_annulee:
     "Redirection annulée : l'ancienne adresse répond comme avant sous dix minutes.",
   redirection_introuvable: "Redirection introuvable ou déjà traitée.",

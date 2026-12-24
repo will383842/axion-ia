@@ -217,7 +217,12 @@ const authPipeline = auth(async (req) => {
     if (destSeo) {
       const res = NextResponse.redirect(new URL(destSeo + req.nextUrl.search, req.url), 301);
       // Cache court : une 301 sans en-tête reste des mois dans le navigateur, l'annulation serait sans effet.
-      res.headers.set("Cache-Control", "public, max-age=300, s-maxage=300");
+      // Session ouverte : Auth.js ajoute son cookie renouvelé à cette réponse, jamais en cache partagé.
+      const session = req.cookies.getAll().some((c) => /session-token/i.test(c.name));
+      res.headers.set(
+        "Cache-Control",
+        session ? "private, no-store" : "public, max-age=300, s-maxage=300",
+      );
       return res;
     }
   }

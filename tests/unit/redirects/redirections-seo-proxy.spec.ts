@@ -141,7 +141,7 @@ describe("liste en mémoire", () => {
 });
 
 describe("proxy réel", () => {
-  const passer = (chemin: string, init?: { method: string }) =>
+  const passer = (chemin: string, init?: { method: string; headers?: Record<string, string> }) =>
     proxy(new NextRequest(`https://axion-ia.com${chemin}`, init), {} as never) as Promise<Response>;
   const empreinte = async (r: Response) => ({
     statut: r.status,
@@ -180,5 +180,19 @@ describe("proxy réel", () => {
     }
     expect((await passer(A, { method: "POST" })).status).toBe(200);
     expect((await passer(B)).status).toBe(200);
+  });
+
+  it("administrateur connecté : 301 jamais en cache partagé (Auth.js y ajoute son cookie de session)", async () => {
+    vi.stubGlobal("fetch", liste(`${A}\t${B}\n`));
+    vi.stubEnv("SEO_REDIRECTIONS_ENABLED", "true");
+    await passer(A);
+    await vider();
+    for (const nom of ["__Secure-authjs.session-token", "authjs.session-token.0"]) {
+      const r = await passer(A, { method: "GET", headers: { cookie: `${nom}=x` } });
+      expect(r.status, nom).toBe(301);
+      expect(r.headers.get("cache-control"), nom).toBe("private, no-store");
+    }
+    const autre = await passer(A, { method: "GET", headers: { cookie: "axion_utm=x" } });
+    expect(autre.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
   });
 });

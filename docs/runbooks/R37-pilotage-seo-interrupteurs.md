@@ -263,9 +263,14 @@ gh workflow run coolify-drapeau.yml -f cle=SEO_REDIRECTIONS_ENABLED -f valeur=tr
 ```
 
 Rien n'est créé sans « Valider » d'un administrateur. À la validation, l'ancienne adresse doit répondre
-404 et la page d'arrivée 200, indexable. Le proxy relit la liste toutes les 5 minutes : une création ou
-une annulation prend effet en dix minutes au plus (cache du navigateur compris). Base en panne : plus
+404 et la page d'arrivée 200, indexable. Le proxy relit la liste toutes les 5 minutes : une annulation
+prend effet en dix minutes environ (cache du navigateur compris). Une création aussi, sauf si l'ancienne
+adresse est visitée entre-temps : son 404 peut rester une heure chez Cloudflare. Base en panne : plus
 aucune redirection, la page répond comme avant. Une adresse annulée n'est plus redirigée depuis l'écran.
+
+À savoir : la page d'article redirige déjà (308) tout ancien slug présent dans l'historique, et l'outil ne
+propose que ces slugs-là. « Valider » répond donc presque toujours « l'ancienne adresse ne répond plus
+introuvable » : c'est le comportement attendu, pas une panne.
 
 Vérifier : `curl -sI https://axion-ia.com/<ancienne adresse>` rend `301` et la bonne `location` ;
 `https://axion-ia.com/api/interne/redirections` liste les redirections appliquées.
