@@ -155,12 +155,12 @@ export interface DepsAlertes {
     | "gscPageRequeteJour"
     | "gscInspection"
     | "contentGenConfig"
+    | "seoUrlConnue"
+    | "siteRoute"
     | "$queryRaw"
   > &
     /** P-mesure-4 : tables lues seulement si l'interrupteur de valeur est allumé ; absentes = lecture vide. */
-    Partial<
-      Pick<PrismaClient, "seoMotifJour" | "seoUrlConnue" | "seoDeploiement" | "siteSetting">
-    > &
+    Partial<Pick<PrismaClient, "seoMotifJour" | "seoDeploiement" | "siteSetting">> &
     /** P-mesure-2 : lue seulement si l'alerte des apparences est allumée ; absente = silence. */
     Partial<Pick<PrismaClient, "gscApparenceJour">>;
   readonly redis: RedisMinimal;
@@ -331,7 +331,6 @@ export async function collecterAlertesValeur(
         : null,
     ),
     sans<Omit<Entree404, "serie"> | null>(async () => {
-      if (!d.prisma.seoUrlConnue) return null;
       // Adresses du DERNIER export du motif 404 (import « Pages ») : seules celles-là sont classées.
       const l = await d.prisma.seoUrlConnue.findMany({
         where: { motifCsv: MOTIF_404, csvLe: { gte: enDate(enJour(jours(14))) } },

@@ -206,6 +206,21 @@ test.describe.serial("Visibilité, essai 1 : Santé et Exploration @visibilite",
     }
   });
 
+  test("passage inconnu mais données du jour : la carte donne leur date, sans passer au vert", async () => {
+    await ouvrir(page, "sante");
+    const jour = new Intl.DateTimeFormat("fr-FR", {
+      timeZone: "Europe/Paris",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(new Date());
+    // Aucun worker ne tourne pendant l'essai : l'issue du passage est inconnue.
+    const carte = principal(page).locator("[data-domaine='exploration']");
+    await expect(carte).toContainText(`Dernières données : ${jour}`);
+    await expect(carte).toContainText(/indisponible/i);
+    await expect(carte).not.toContainText("Pas encore de relevé réussi");
+  });
+
   test("interrupteurs : carte repliée, ouverte au clavier, sans bouton, « inconnu » sans relevé", async () => {
     await ouvrir(page, "sante");
     const carte = principal(page).locator("details", { hasText: "CONTENT_PILOTAGE_SEO" });

@@ -245,6 +245,40 @@ export async function poserCorrection(
   return l.id;
 }
 
+/** Une piste « Jamais affichée » en base, avec sa route et son état attendu dans l'inventaire. */
+export async function poserJamaisAffichee(
+  prisma: PrismaClient,
+  chemin: string,
+  voulue: boolean,
+): Promise<void> {
+  await prisma.siteRoute.deleteMany({ where: { pathRendered: chemin } });
+  await prisma.siteRoute.create({
+    data: {
+      pathPattern: chemin,
+      pathRendered: chemin,
+      type: "static",
+      status: "live",
+      source: "e2e",
+      isIndexable: voulue,
+    },
+  });
+  const etatAttendu = voulue ? "indexable" : "noindex_voulu";
+  await prisma.seoUrlConnue.upsert({
+    where: { adresse: `https://axion-ia.com${chemin}` },
+    create: { adresse: `https://axion-ia.com${chemin}`, chemin, etatAttendu },
+    update: { etatAttendu },
+  });
+  await prisma.seoOpportunite.create({
+    data: {
+      semaine: new Date("2026-12-21T00:00:00Z"),
+      detecteur: "f",
+      cible: chemin,
+      priorite: 0.5,
+      details: { action: "inspection", motif: "Aucune impression en 90 j" },
+    },
+  });
+}
+
 /** Panne franche de la base : toute écriture dans `table` échoue, comme un disque plein. */
 export async function panneEcriture(
   prisma: PrismaClient,

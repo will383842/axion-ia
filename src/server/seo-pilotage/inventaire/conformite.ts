@@ -30,3 +30,16 @@ export function estEcart(etatAttendu: string, dernierCode: string | null): boole
   if (!(etatAttendu in CODES_CONFORMES)) return false;
   return !estConforme(etatAttendu, dernierCode);
 }
+
+/**
+ * La page est-elle VOULUE dans l'index ? Deux relevés quotidiens la disent : l'inventaire (`etatAttendu`)
+ * et la route (`SiteRoute.isIndexable`). Un seul « non » suffit ; ni l'un ni l'autre ne dit « oui » : non.
+ */
+export function estVoulueDansIndex(
+  etatAttendu: string | null | undefined,
+  isIndexable: boolean | null | undefined,
+): boolean {
+  if (isIndexable === false) return false;
+  if (etatAttendu == null || etatAttendu === "a_classer") return isIndexable === true;
+  return etatAttendu === "indexable";
+}

@@ -151,7 +151,13 @@ function lireTache(t: LigneTache, maintenant: number): Lecture {
         constat: `« ${t.libelle} » n'est pas encore branchée : pas de relevé.`,
       };
     case "inconnu":
-      return { etat: "indisponible", constat: `« ${t.libelle} » : pas encore de relevé.` };
+      return {
+        etat: "indisponible",
+        constat:
+          t.donneesLe === undefined
+            ? `« ${t.libelle} » : pas encore de relevé.`
+            : `« ${t.libelle} » : dernières données du ${jourFr(t.donneesLe)}, on ne sait pas si son dernier passage a réussi.`,
+      };
     case "fait": {
       const age = t.quand === null ? NaN : maintenant - Date.parse(t.quand);
       if (!Number.isFinite(age)) {
@@ -354,6 +360,7 @@ function construireFeuxDomaines(
   return DOMAINES.filter((d) => d.cle !== "valeurs" || valeursPresent).map<FeuSante>((d) => {
     const lectures: Lecture[] = [...problemesDuDomaine(d.cle, vue)];
     let derniere: string | null = null;
+    let donneesLe: string | null = null;
 
     if (d.taches.length > 0) {
       if (vue.taches.etat === "indisponible") {
@@ -371,6 +378,9 @@ function construireFeuxDomaines(
           lectures.push(lireTache(ligne, maintenant));
           if (ligne.etat === "fait" && ligne.quand !== null) {
             if (derniere === null || ligne.quand > derniere) derniere = ligne.quand;
+          }
+          if (ligne.donneesLe !== undefined && ligne.donneesLe > (donneesLe ?? "")) {
+            donneesLe = ligne.donneesLe;
           }
         }
       }
@@ -418,7 +428,9 @@ function construireFeuxDomaines(
       ? { pied: `Inventaire du ${jourFr(jourInventaire)}/${jourInventaire.slice(0, 4)}` }
       : d.cle === "depenses" && !vue.nonVerifie.includes(NON_VERIFIE_DEPENSES)
         ? { pied: PIED_MOIS_LU }
-        : {};
+        : derniere === null && donneesLe !== null
+          ? { pied: `Dernières données : ${jourFr(donneesLe)}/${donneesLe.slice(0, 4)}` }
+          : {};
 
     const pire = lectures.reduce((a, b) => (GRAVITE[b.etat] > GRAVITE[a.etat] ? b : a));
     if (pire.etat === "ok") {

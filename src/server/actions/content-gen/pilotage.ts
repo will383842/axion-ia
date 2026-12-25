@@ -118,6 +118,7 @@ import {
   travauxDepuisPassages,
 } from "@/server/seo-pilotage/derniers-passages";
 import { lireHoraire } from "@/server/seo-pilotage/ecran/horaire";
+import { lireDernieresDonnees } from "@/server/seo-pilotage/lecture-unique/dernieres-donnees";
 
 export async function chargerPilotageSeo(
   options: { type?: string | undefined } = {},
@@ -206,6 +207,7 @@ export async function chargerAujourdhui(
     journalMotifs,
     valeurs,
     horaire,
+    donnees,
   ] = await Promise.all([
     lireDecisions(prisma),
     chargerIndexationSeo().catch(() => null),
@@ -235,6 +237,7 @@ export async function chargerAujourdhui(
     lireJournalMotifs(prisma),
     lireAlertesValeur(prisma),
     lireHoraire(prisma, maintenant),
+    lireDernieresDonnees(prisma),
   ]);
   const vue = construireAujourdhui({
     motifs:
@@ -247,6 +250,7 @@ export async function chargerAujourdhui(
     propositions: decisions === null ? null : decisions.propositions.length,
     majArticles: maj === null ? null : maj.actif ? maj.lignes.length : "eteint",
     taches,
+    donnees,
     indexation,
     depenses,
     etalonnage,

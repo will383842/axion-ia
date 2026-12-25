@@ -12,6 +12,11 @@ import { lireClicsGoogleParPage, lireClicsGoogleParTypePage } from "../lecture-u
 import { composerVueEnsemble, type AgregatType } from "./vue";
 import { positionMoyenne } from "../donnees/agregats";
 import { filtrerInterdits } from "../donnees/interdits";
+import {
+  comparerPistes,
+  DETECTEURS_JAMAIS_AFFICHEE,
+  lireJamaisAffichees,
+} from "../opportunites/jamais-affichees";
 
 type Lecteur = Pick<
   PrismaClient,
@@ -21,6 +26,8 @@ type Lecteur = Pick<
   | "gscRequete"
   | "seoOpportunite"
   | "contentGenConfig"
+  | "seoUrlConnue"
+  | "siteRoute"
 >;
 
 export interface OptionsLecture {
@@ -100,12 +107,19 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
   }));
 
   const opportunites = await ouNull(async () => {
-    const lignes = await prisma.seoOpportunite.findMany({
+    const autres = await prisma.seoOpportunite.findMany({
       // K10 : les corrections d'indexation (`m`) ont leur propre bloc « À valider », pas la liste des pistes.
-      where: { etat: "ouverte", detecteur: { not: "m" } },
+      where: {
+        etat: "ouverte",
+        detecteur: { not: "m" },
+        NOT: { detecteur: { in: DETECTEURS_JAMAIS_AFFICHEE } },
+      },
       orderBy: { priorite: "desc" },
       take: LIMITE_OPPORTUNITES,
     });
+    const lignes = [...autres, ...(await lireJamaisAffichees(prisma))]
+      .sort(comparerPistes)
+      .slice(0, LIMITE_OPPORTUNITES);
     return lignes.map((l): OpportuniteEcran => {
       const d =
         typeof l.details === "object" && l.details !== null && !Array.isArray(l.details)
