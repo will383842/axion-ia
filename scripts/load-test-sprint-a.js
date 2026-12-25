@@ -34,23 +34,16 @@ const BASE = __ENV.BASE_URL || "http://localhost:3000";
 const URLS = [
   // Services principals
   `${BASE}/fr/audit`,
-  `${BASE}/fr/interventions`,
+  `${BASE}/fr/formations`,
   `${BASE}/fr/implementation`,
   `${BASE}/fr/un-a-un`,
   `${BASE}/fr/sites-web-augmentes`,
-  // Tier 1 — Paris verticales
-  `${BASE}/fr/implantations/ile-de-france/paris/audits`,
-  `${BASE}/fr/implantations/ile-de-france/paris/interventions`,
-  `${BASE}/fr/implantations/ile-de-france/paris/implementations`,
-  `${BASE}/fr/implantations/ile-de-france/paris/un-a-un`,
-  `${BASE}/fr/implantations/ile-de-france/paris/sites-web-ia`,
   // Hub Paris
   `${BASE}/fr/implantations/ile-de-france/paris`,
   // Tier 1 — Lyon
-  `${BASE}/fr/implantations/auvergne-rhone-alpes/lyon/audits`,
-  `${BASE}/fr/implantations/auvergne-rhone-alpes/lyon/interventions`,
+  `${BASE}/fr/implantations/auvergne-rhone-alpes/lyon`,
   // Tier 2 — Annecy
-  `${BASE}/fr/implantations/auvergne-rhone-alpes/annecy/audits`,
+  `${BASE}/fr/implantations/auvergne-rhone-alpes/annecy`,
 ];
 
 export default function () {

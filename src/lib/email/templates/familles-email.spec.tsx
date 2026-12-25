@@ -71,6 +71,9 @@ const PAYLOAD_APPEL: Record<string, unknown> = {
 };
 
 const PAYLOAD: Record<string, unknown> = {
+  // Changement de session (L5d) : le rendu refuse de partir sans « cas » connu.
+  cas: "modification",
+  changements: ["dates"],
   // `apporteur-avenant-appel-enregistre` : la copie de l'avenant accepté (le rendu échoue sans elle).
   texteAvenant: texteAvenantExemple(),
   // E-mail 1 de changement de compte : exige https, l'hôte du site et le chemin de demande.

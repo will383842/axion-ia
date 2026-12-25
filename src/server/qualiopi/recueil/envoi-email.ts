@@ -38,7 +38,11 @@ export const envoyerEmailRecueil: PortEnvoi = async (d) => {
         ...(d.clientId !== null ? { clientId: d.clientId } : {}),
       },
     );
-    return { parti: r.enqueued === true, garePourValidation: r.garePourValidation === true };
+    return {
+      parti: r.enqueued === true,
+      garePourValidation: r.garePourValidation === true,
+      essaiBloque: r.essaiBloque === true,
+    };
   } catch (err) {
     capturerException(err, { tags: { module: "qualiopi-recueil", rang: String(d.rang) } });
     return { parti: false, garePourValidation: false };

@@ -71,7 +71,8 @@ async function cleDeDebit(): Promise<string> {
 /**
  * L'e-mail interne. Classé AUTOMATIQUE (`EMAILS_AUTOMATIQUES_PAR_DEFAUT`) et
  * enfilé SANS `clientId` : une règle « validation » posée pour ce client ne
- * doit pas garer une notification interne. Une panne de file ne fait pas
+ * doit pas garer une notification interne. Rattaché au PROJET, pas au
+ * questionnaire : la garde d'essai ne retient jamais cette alerte. Une panne de file ne fait pas
  * échouer un envoi déjà écrit : elle part chez Sentry.
  */
 async function prevenirAxion(questionnaireId: string, clientId: string, projetId: string) {
@@ -95,8 +96,8 @@ async function prevenirAxion(questionnaireId: string, clientId: string, projetId
       },
       {
         jobId: `questionnaire-reponses-recues-${questionnaireId}`,
-        entityType: "QuestionnaireCadrage",
-        entityId: questionnaireId,
+        entityType: "Projet",
+        entityId: projetId,
         clientId: null,
       },
     );
@@ -130,9 +131,9 @@ function tracerSansAccuse(questionnaireId: string, motif: string): void {
  * questionnaire. Rien ici ne fait échouer un envoi déjà écrit.
  *
  * Avec `clientId` : un réglage « à valider » posé pour ce client s'applique.
- * La liste de suppression est celle d'`enqueueEmail`. Sa garde d'essai ne
- * reconnaît PAS l'entité `QuestionnaireCadrage` : elle ne retient pas cet envoi
- * (un recueil lancé depuis une session d'essai écrirait à l'adresse de la fiche).
+ * La liste de suppression est celle d'`enqueueEmail`. Sa garde d'essai retient
+ * cet envoi pour un recueil du besoin dont toutes les sessions du projet sont
+ * d'essai (hors liste blanche) ; un cadrage ordinaire part toujours.
  */
 async function accuserReception(questionnaireId: string, clientId: string) {
   try {

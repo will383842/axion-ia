@@ -241,6 +241,19 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "le stagiaire",
     source: "server/qualiopi/notifications/notifications-service.ts",
   },
+  "session-changement-stagiaire": {
+    categorie: "formation",
+    quand: "Session annulée, reportée ou modifiée : information du stagiaire — pas encore branché",
+    destinataire: "le stagiaire",
+    source: null,
+  },
+  "session-changement-entreprise": {
+    categorie: "formation",
+    quand:
+      "Session annulée, reportée ou modifiée : information de l'entreprise — pas encore branché",
+    destinataire: "l'entreprise",
+    source: null,
+  },
   "formateur-mission-proposee": {
     categorie: "formation",
     quand:

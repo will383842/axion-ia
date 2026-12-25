@@ -74,15 +74,23 @@ export interface DemandeEnvoi {
   /** 0 = premier envoi ; 1, 2… = relance. */
   readonly rang: number;
 }
-export type PortEnvoi = (
-  a: DemandeEnvoi,
-) => Promise<{ readonly parti: boolean; readonly garePourValidation: boolean }>;
+export type PortEnvoi = (a: DemandeEnvoi) => Promise<{
+  readonly parti: boolean;
+  readonly garePourValidation: boolean;
+  /** Retenu par la garde d'essai : il ne partira pas tant que l'adresse n'est pas autorisée. */
+  readonly essaiBloque?: boolean;
+}>;
 
 export type ResultatLancement =
   | { readonly etat: "eteint" }
   | { readonly etat: "refuse"; readonly message: string }
   | { readonly etat: "deja_lance"; readonly questionnaireId: string }
-  | { readonly etat: "lance"; readonly questionnaireId: string; readonly envoye: boolean };
+  | {
+      readonly etat: "lance";
+      readonly questionnaireId: string;
+      readonly envoye: boolean;
+      readonly essaiBloque?: boolean;
+    };
 
 const JOUR_MS = 24 * 3600 * 1000;
 
@@ -314,9 +322,14 @@ export async function lancerRecueil(
   });
 
   const url = urlQuestionnaire(questionnaireId) as string;
+  let essaiBloque = false;
   const envoye = await envoyerEtTracer(
     db,
-    envoi,
+    async (d) => {
+      const r = await envoi(d);
+      essaiBloque = r.essaiBloque === true;
+      return r;
+    },
     {
       sessionId: session.id,
       clientId: session.clientId,
@@ -331,7 +344,7 @@ export async function lancerRecueil(
     },
     { auteurId: entree.auteurId, maintenant },
   );
-  return { etat: "lance", questionnaireId, envoye };
+  return { etat: "lance", questionnaireId, envoye, ...(essaiBloque ? { essaiBloque } : {}) };
 }
 
 export interface BilanRelances {
