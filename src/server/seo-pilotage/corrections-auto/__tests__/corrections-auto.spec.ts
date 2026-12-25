@@ -122,6 +122,16 @@ function faux(o: {
       create: async (a: { data: Record<string, unknown> }) => {
         journal.push({ ...a.data });
       },
+      findFirst: async (a: {
+        where: { url: string; annulePar: string; annuleeLe: { gt: Date } };
+      }) =>
+        journal.find(
+          (j) =>
+            j["url"] === a.where.url &&
+            j["etat"] === "annulee" &&
+            j["annulePar"] === a.where.annulePar &&
+            (j["annuleeLe"] as Date) > a.where.annuleeLe.gt,
+        ) ?? null,
       updateMany: async (a: { where: { url: string }; data: Record<string, unknown> }) => {
         for (const j of journal) if (j["url"] === a.where.url) Object.assign(j, a.data);
         return { count: 1 };
@@ -418,7 +428,10 @@ describe("K10-auto : « Remettre au plan » (K2)", () => {
     expect(retires(f.config)).toEqual([]);
     expect(o.etat).toBe("ecartee");
     expect(f.journal[0]).toMatchObject({ etat: "annulee", annulePar: "ecran" });
-    expect(await remettreAuPlan(f.prisma, "/fr/a", MAINTENANT)).toBeNull();
+    // Double clic : même résultat ; une minute après, il n'y a plus rien à remettre.
+    expect(await remettreAuPlan(f.prisma, "/fr/a", MAINTENANT)).toBe("/sitemap.xml");
+    const plusTard = new Date(MAINTENANT.getTime() + 60_000);
+    expect(await remettreAuPlan(f.prisma, "/fr/a", plusTard)).toBeNull();
   });
 });
 

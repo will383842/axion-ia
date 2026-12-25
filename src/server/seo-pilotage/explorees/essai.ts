@@ -47,9 +47,11 @@ type RefusGeste = RefusEssai | "gestes_fermes" | "refuse" | "deja_decide";
 const heure = (d: { readonly maintenant?: () => Date }): Date =>
   (d.maintenant ?? (() => new Date()))();
 
+const DOUBLE_CLIC_MS = 60_000;
+
 /** Deux envois du même administrateur à moins d'une minute : un double clic. */
 const doubleClic = (le: string, par: string, auteur: string, maintenant: Date): boolean =>
-  par === auteur && Math.abs(maintenant.getTime() - Date.parse(le)) < 60_000;
+  par === auteur && Math.abs(maintenant.getTime() - Date.parse(le)) < DOUBLE_CLIC_MS;
 
 /** Le dernier essai, fusions lues dans les redirections. `null` : aucun essai. */
 export async function lireDernierEssai(
@@ -325,6 +327,9 @@ export async function arreterEssai(
     const lu = await lireDernierEssai(tx);
     if (lu === "illisible") return "illisible";
     const e = lu.essais.at(-1);
+    // Le second envoi d'un double clic rend le résultat du premier.
+    if (e?.arreteLe && Math.abs(maintenant.getTime() - Date.parse(e.arreteLe)) < DOUBLE_CLIC_MS)
+      return "arrete";
     if (!e || e.arreteLe) return "aucun_essai";
     await ecrire(
       tx,
