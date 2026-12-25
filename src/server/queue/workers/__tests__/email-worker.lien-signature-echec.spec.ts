@@ -224,7 +224,7 @@ describe("W1-S5 — échec final", () => {
     });
   });
 
-  it.each(["submission-reply", "candidature-reponse"])(
+  it.each(["submission-reply", "candidature-reponse", "email-manuel"])(
     "T5b — réponse manuelle (%s) : aucun lien n'est touché",
     async (gabarit) => {
       await echec(job(gabarit, { signatureUrl: LIEN }, 1), refusConnexion());

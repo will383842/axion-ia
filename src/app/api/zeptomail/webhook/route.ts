@@ -38,7 +38,7 @@ import {
   FENETRE_RATTACHEMENT_HEURES,
 } from "@/server/email/bounce-service";
 import { estAdresseDuDomaineDEnvoi } from "@/server/email/domaine-d-envoi";
-import { consignerRebondDur } from "@/server/email/rebond-dur";
+import { consignerRebondDur, GABARIT_REBOND_CONSIGNE } from "@/server/email/rebond-dur";
 import {
   demandesDeLAdresse,
   noterPlainteSurReponses,
@@ -260,6 +260,8 @@ async function traiterRebond(
   let rattache = false;
   // `true` si l'adresse est bloquée par une ligne consignée faute d'envoi rattaché.
   let bloquee = false;
+  // `true` si l'adresse est bloquée par le rebond d'un e-mail écrit à la main.
+  let bloqueeParManuel = false;
   // Lot L2 — `true` si une réponse à un candidat a été marquée « rejetée ».
   // Distinct de `rattache` (qui ne parle que du journal des envois) pour que la
   // réponse rendue à ZeptoMail et le texte de l'alerte restent identiques
@@ -277,19 +279,31 @@ async function traiterRebond(
   // Perdre le lien vaut mieux que perdre le fait.
   if (rebond.destinataire !== null) {
     const depuis = new Date(survenuLe.getTime() - FENETRE_RATTACHEMENT_HEURES * 3600_000);
+    // E-mail écrit à la main plus récent que tout envoi du journal : c'est lui qui a rebondi, le
+    // journal n'est pas touché. Lecture à part, avec son filet.
+    let manuel: EmailManuelVise | null = null;
     try {
-      const envoi = await prisma.emailLog.findFirst({
-        where: {
-          recipient: rebond.destinataire,
-          createdAt: { gte: depuis, lte: survenuLe },
-          // On ne « rebondit » que ce qui est parti. Un `pending` n'a pas encore
-          // quitté la file : le marquer rebondi masquerait une panne d'envoi
-          // derrière un refus du destinataire.
-          status: "sent",
-        },
-        orderBy: { createdAt: "desc" },
-        select: { id: true },
-      });
+      manuel = await lireEmailManuelVise(rebond.destinataire, depuis, survenuLe);
+    } catch {
+      // Jamais d'erreur rendue à ZeptoMail.
+    }
+
+    try {
+      const envoi =
+        manuel !== null
+          ? null
+          : await prisma.emailLog.findFirst({
+              where: {
+                recipient: rebond.destinataire,
+                createdAt: { gte: depuis, lte: survenuLe },
+                // On ne « rebondit » que ce qui est parti. Un `pending` n'a pas encore
+                // quitté la file : le marquer rebondi masquerait une panne d'envoi
+                // derrière un refus du destinataire.
+                status: "sent",
+              },
+              orderBy: { createdAt: "desc" },
+              select: { id: true },
+            });
       if (envoi !== null) {
         await prisma.emailLog.update({
           where: { id: envoi.id },
@@ -359,6 +373,25 @@ async function traiterRebond(
       // Même doctrine que ci-dessus : jamais d'erreur rendue à ZeptoMail.
     }
 
+    // E-mail écrit à la main depuis la console : il porte son propre état. Bloc à part, avec son
+    // filet, comme ci-dessus. S'il bloque l'adresse, une ligne est posée au journal (quel que soit
+    // le motif) : c'est d'elle que part « Lever le blocage ».
+    try {
+      if (manuel !== null) {
+        bloqueeParManuel = await noterRebondSurEmailManuel(manuel, rebond.type, survenuLe);
+      }
+      if (bloqueeParManuel) {
+        bloquee = await consignerRebondDur({
+          destinataire: rebond.destinataire,
+          motif: [rebond.motif, rebond.diagnostic].filter(Boolean).join(" — ") || null,
+          survenuLe,
+          dejaBloquee: true,
+        });
+      }
+    } catch {
+      // Jamais d'erreur rendue à ZeptoMail.
+    }
+
     // Lot L3 (2026-09-24) — le rebond se lit AUSSI sur l'abonné à la lettre :
     // dur → `bounced`, mou → compteur. Jusque-là, le statut « Rejeté » n'était
     // posé par aucun code. Fail-soft, hors du bloc ci-dessus : un échec du
@@ -368,7 +401,7 @@ async function traiterRebond(
     // 🔴 Rebond DUR sans envoi rattaché : l'adresse doit être bloquée quand même. `verdictAvantEnvoi`
     // ne lit que le journal : sans ligne « bounced / hard », les rappels J-1 / H-1 partaient vers
     // une adresse morte. On consigne une ligne dédiée (sans migration).
-    if (rebond.type === "hard" && !rattache) {
+    if (rebond.type === "hard" && !rattache && !bloqueeParManuel) {
       try {
         bloquee = await consignerRebondDur({
           destinataire: rebond.destinataire,
@@ -401,7 +434,7 @@ async function traiterRebond(
         // diagnostic SMTP cite souvent l'adresse).
         `L'adresse « ${rebond.destinataire !== null ? redactEmail(rebond.destinataire) : "inconnue"} » a refusé définitivement un envoi. ` +
         `Motif du serveur : ${masquerMotifLivraison(rebond.motif ?? rebond.diagnostic) ?? "non communiqué"}. ` +
-        `${rattache ? "L'envoi correspondant est marqué « rebond »." : bloquee ? "Aucun envoi n'a pu être rattaché — l'adresse est bloquée quand même (plus aucun envoi). Si elle est correcte, lever le blocage depuis « E-mails envoyés »." : estAdresseDuDomaineDEnvoi(rebond.destinataire ?? "") ? "Adresse du domaine d'envoi : jamais bloquée, alerte seule — vérifier la boîte et les MX." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
+        `${bloqueeParManuel && !estAdresseDuDomaineDEnvoi(rebond.destinataire ?? "") ? "L'e-mail écrit à la main correspondant est marqué « rebond » : l'adresse est bloquée (plus aucun envoi). Si elle est correcte, lever le blocage depuis « E-mails envoyés »." : rattache ? "L'envoi correspondant est marqué « rebond »." : bloquee ? "Aucun envoi n'a pu être rattaché — l'adresse est bloquée quand même (plus aucun envoi). Si elle est correcte, lever le blocage depuis « E-mails envoyés »." : estAdresseDuDomaineDEnvoi(rebond.destinataire ?? "") ? "Adresse du domaine d'envoi : jamais bloquée, alerte seule — vérifier la boîte et les MX." : "Aucun envoi n'a pu être rattaché — le rebond est consigné ici."} ` +
         `Tant que l'adresse n'est pas corrigée, cette personne ne recevra ni convocation, ni attestation.` +
         (reponseCandidatRejetee
           ? ` La dernière réponse envoyée à ce candidat est marquée « rejetée » sur sa candidature.`
@@ -457,6 +490,74 @@ async function traiterPlainte(destinataire: string | null): Promise<Response> {
 /** Début de la fenêtre de rattachement — même calcul que le bloc principal. */
 function depuisRebond(survenuLe: Date): Date {
   return new Date(survenuLe.getTime() - FENETRE_RATTACHEMENT_HEURES * 3600_000);
+}
+
+/** Marge sur l'heure du rebond : `envoyeLe` est écrit APRÈS la réponse du relais. */
+const MARGE_REFUS_IMMEDIAT_MS = 5 * 60_000;
+
+interface EmailManuelVise {
+  readonly id: string;
+  readonly statut: string;
+  readonly rebondType: string | null;
+}
+
+/**
+ * La DERNIÈRE ligne d'`emails_manuels` partie vers cette adresse dans la fenêtre, ou `null` si un
+ * envoi du journal est aussi récent ou plus récent (c'est alors lui qui a rebondi).
+ */
+async function lireEmailManuelVise(
+  destinataire: string,
+  depuis: Date,
+  survenuLe: Date,
+): Promise<EmailManuelVise | null> {
+  const empreinte = hashEmailForLookup(destinataire);
+  if (empreinte === null) return null;
+  const manuel = await prisma.emailManuel.findFirst({
+    where: {
+      destinataireHash: empreinte,
+      statut: { in: ["envoye", "rebondi"] },
+      envoyeLe: { gte: depuis, lte: new Date(survenuLe.getTime() + MARGE_REFUS_IMMEDIAT_MS) },
+    },
+    orderBy: { envoyeLe: "desc" },
+    select: { id: true, statut: true, rebondType: true, envoyeLe: true },
+  });
+  if (manuel === null || manuel.envoyeLe === null) return null;
+  // `bounced` compris : un webhook répété ne doit pas se reporter sur l'autre table.
+  const envoi = await prisma.emailLog.findFirst({
+    where: {
+      recipient: destinataire,
+      createdAt: { gte: depuis, lte: survenuLe },
+      status: { in: ["sent", "bounced"] },
+      template: { not: GABARIT_REBOND_CONSIGNE },
+    },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, sentAt: true },
+  });
+  if (envoi !== null && (envoi.sentAt ?? envoi.createdAt) >= manuel.envoyeLe) return null;
+  return manuel;
+}
+
+/**
+ * Note le rebond sur la ligne visée. Dur : `rebondi` (l'adresse est alors retenue pour tous les
+ * envois, `lireRebondDur`) ; mou : noté, état inchangé. Déjà `rebondi` (webhook reçu deux fois) :
+ * rien. Rend `true` si cette ligne bloque l'adresse.
+ */
+async function noterRebondSurEmailManuel(
+  vise: EmailManuelVise,
+  type: "hard" | "soft",
+  survenuLe: Date,
+): Promise<boolean> {
+  if (vise.statut !== "envoye") return type === "hard" && vise.rebondType === "hard";
+  const { count } = await prisma.emailManuel.updateMany({
+    where: { id: vise.id, statut: "envoye" },
+    data: {
+      ...(type === "hard" ? { statut: "rebondi" } : {}),
+      rebondType: type,
+      rebondiLe: survenuLe,
+      modifieLe: new Date(),
+    },
+  });
+  return type === "hard" && count > 0;
 }
 
 /**

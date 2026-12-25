@@ -158,8 +158,16 @@ describe("le catalogue décrit le code réel", () => {
         "session-changement-entreprise": "server/email/relecture-au-depart.ts",
         "session-changement-stagiaire": "server/email/relecture-au-depart.ts",
       };
+      // Message écrit à la main : la file (exclusion du journal) et le worker (aiguillage) le
+      // nomment sans l'émettre ; son émetteur arrive avec l'action serveur.
+      const NOMME_PAR_LE_DEPART: ReadonlyArray<string> =
+        (nom as string) === "email-manuel"
+          ? ["server/queue/queues.ts", "server/queue/workers/email-worker.ts"]
+          : [];
       const reels = [...(APPELANTS.get(nom) ?? [])].filter(
-        (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
+        (f) =>
+          f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string] &&
+          !NOMME_PAR_LE_DEPART.includes(f.split(sep).join("/")),
       );
       expect(
         reels,
