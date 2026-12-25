@@ -101,8 +101,8 @@ export function SitesWebLandingPage({
         alt: isFr
           ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
           : "Portrait of Williams, Axion-IA.com founder, driving AI integration of websites and SaaS for French small businesses and SMEs.",
-        width: 800,
-        height: 1000,
+        width: 2048,
+        height: 2048,
         encodingFormat: "image/avif",
       },
     ],
