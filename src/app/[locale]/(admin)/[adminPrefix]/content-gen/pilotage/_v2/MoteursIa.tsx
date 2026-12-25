@@ -21,7 +21,7 @@ const PENALITES: Readonly<Record<string, string>> = {
 /** La règle touchée, en clair (codes de `interdits-publication.ts` ; le type exige qu'aucun ne manque). */
 const REGLES_INTERDITES: Readonly<Record<CodeInterdit, string>> = {
   "mention-ia": "« généré par IA »",
-  "depuis-2023": "« depuis 2023 »",
+  "depuis-2023": "expérience datée de 2023",
   "siren-espace": "numéro SIREN",
   qualiopi: "Qualiopi",
   cpf: "CPF",
