@@ -26,6 +26,7 @@ export const dynamic = "force-dynamic";
 const HOTE_DE_BUILD = "stub.invalid";
 
 const ENTETE_DU_SECRET = "x-backlinks-secret";
+const ENTETE_DE_REMPLACEMENT = "x-backlinks-remplacer";
 const SECRET_LONGUEUR_MIN = 32;
 const PLAFOND_PAR_MINUTE = 10;
 const CORPS_MAX_OCTETS = 1_500_000;
@@ -121,7 +122,9 @@ export async function POST(req: NextRequest | Request): Promise<Response> {
   ) {
     return json({ error: "stale_or_future" }, 409);
   }
-  if (enregistree && vue.sites.length < enregistree.sites.length / 2) {
+  // Sortie voulue si une copie gonflée a été enregistrée ; ne lève jamais la garde de date.
+  const remplacer = req.headers.get(ENTETE_DE_REMPLACEMENT) === "OUI";
+  if (!remplacer && enregistree && vue.sites.length < enregistree.sites.length / 2) {
     return json({ error: "too_few_sites" }, 409);
   }
 
