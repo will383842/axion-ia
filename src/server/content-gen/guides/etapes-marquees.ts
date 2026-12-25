@@ -1,7 +1,9 @@
 /**
  * Étapes d'un guide généré, lues dans le HTML du corps : les `<h2>` portant le marqueur
  * `data-section="etape-guide"` (posé par le générateur, issue 4947). Fonction pure : on lui
- * passe le HTML déjà assaini, c'est-à-dire celui que la page affiche.
+ * passe le HTML déjà assaini, bloc « Sources » retiré comme la page le fait : c'est le HTML que
+ * la page affiche, et le rang de chaque titre y donne son ancre. Un titre du bloc « Sources »
+ * n'est jamais une étape.
  * Aucun marqueur : liste vide.
  */
 
@@ -24,6 +26,8 @@ const H2 = /<h2(?=[\s/>])((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/h2\s*>/gi;
 const ATTRIBUT = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
 /** Une étape s'arrête au titre suivant, ou à une section (bloc « Sources »). */
 const FIN_ETAPE = /<(?:h2|section)(?=[\s/>])/i;
+const BLOC_SOURCES = /<section\b[^<>]*\bid=["']sources-axion["'][^<>]*>/gi;
+const FIN_SECTION = /<\/section\s*>/gi;
 const PARAGRAPHE = /<p(?=[\s/>])(?:"[^"]*"|'[^']*'|[^>"'])*>([\s\S]*?)<\/p\s*>/gi;
 
 function attributs(brut: string): ReadonlyMap<string, string> {
@@ -43,6 +47,14 @@ function texteCourt(section: string): string {
   return texteLisible(section);
 }
 
+/** Plages `[début, fin[` des blocs « Sources » ; un bloc jamais fermé va jusqu'au bout. */
+function plagesSources(html: string): ReadonlyArray<readonly [number, number]> {
+  return [...html.matchAll(BLOC_SOURCES)].map((m) => {
+    FIN_SECTION.lastIndex = m.index + m[0].length;
+    return [m.index, FIN_SECTION.exec(html) ? FIN_SECTION.lastIndex : html.length] as const;
+  });
+}
+
 export function etapesMarquees(html: string): ReadonlyArray<EtapeAffichee> {
   const titres = [...html.matchAll(H2)];
   const marques = titres.map((m) => attributs(m[1] ?? "").get("data-section") === "etape-guide");
@@ -50,9 +62,11 @@ export function etapesMarquees(html: string): ReadonlyArray<EtapeAffichee> {
 
   // `buildToc` garde le nombre et l'ordre des `<h2>` : le rang fait le lien.
   const sommaire = [...buildToc(html).html.matchAll(H2)];
+  const sources = plagesSources(html);
   return titres.flatMap((m, rang) => {
     if (!marques[rang]) return [];
-    const suite = html.slice((m.index ?? 0) + m[0].length);
+    if (sources.some(([debut, fin]) => m.index >= debut && m.index < fin)) return [];
+    const suite = html.slice(m.index + m[0].length);
     const fin = suite.search(FIN_ETAPE);
     return [
       {
