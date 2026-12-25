@@ -4864,7 +4864,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "État des lieux de votre poste",
           detail:
-            "On passe en revue vos tâches réelles et on chiffre le temps perdu sur les plus répétitives. Ce n'est pas un audit d'entreprise : le périmètre, c'est votre poste.",
+            "On passe en revue vos tâches réelles et on chiffre le temps que vous pouvez récupérer sur les plus répétitives. Ce n'est pas un audit d'entreprise : le périmètre, c'est votre poste.",
         },
         {
           title: "Prise en main des outils",

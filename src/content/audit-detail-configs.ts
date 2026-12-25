@@ -707,7 +707,7 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     heroMetaFr: "3 à 4 semaines · 1 département · rapport et plan chiffré remis en atelier",
     heroMetaEn: "3 to 4 weeks · 1 department · report and costed plan handed over in a workshop",
     forWhomFr: [
-      "PME dont un département concentre l'essentiel du temps perdu",
+      "PME dont un département concentre l'essentiel des tâches répétitives",
       "Directions marketing, RH, opérations, finance, juridique ou support",
       "Équipes qui veulent un plan chiffré avant d'engager un budget IA",
     ],
